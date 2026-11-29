@@ -12,6 +12,18 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+
+- **MCP-Werkzeuge: `tools/list` nach den Rechten des Tokens, Hinweise fürs Claude-Connector-Directory** (Karte 2583).
+  `McpWerkzeugKatalog` gilt für root und alle geladenen Module: Ein Werkzeug erscheint in `tools/list` nur, wenn sein
+  `@PreAuthorize` für den Aufrufer gilt (Rollen, `@modulRolle`, Scope); Werkzeuge ohne Annotation (Rumpfprüfung,
+  Ausnahmen im Scope-Vertrag) nur mit `SCOPE_ADMIN` und Rolle ADMIN/ROOT. Nur die Liste, der Aufruf wird wie bisher
+  geprüft. Werkzeuge ohne eigenen Titel bekommen Titel und Hinweise aus dem Scope (`SCOPE_READ` allein = readOnlyHint,
+  sonst destructiveHint). Neu `plaintext.mcp.server-info.{title,description,website-url,icon-url}` für `serverInfo`.
+  Bricht nichts: ohne Token (stdio, Tests) bleibt die Liste vollständig.
+- **`plaintext.oberflaeche.benutzermenue`**: Links im Benutzermenü der Topbar unter «Mein Profil» (Karte 2583),
+  z. B. die Seite KI-Verbindung statt im Hauptmenü. Vorgabe leer.
+
 ## [3.95.0] - 2026-11-28
 
 ## [3.94.0] - 2026-11-28

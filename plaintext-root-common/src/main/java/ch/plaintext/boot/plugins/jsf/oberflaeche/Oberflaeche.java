@@ -23,6 +23,7 @@ import java.util.List;
  *   stylesheets: [/stil/presenter.css]
  *   topbar-benachrichtigungen: false
  *   topbar-api-token: false
+ *   benutzermenue: [{text: KI-Verbindung, url: /ki-verbindung.html}]
  *   standard-modus: dark
  * </pre>
  *
@@ -45,6 +46,12 @@ public class Oberflaeche {
 
     /** «API Token» in the user menu of the top bar (a module may offer its own page instead). */
     private boolean topbarApiToken = true;
+
+    /**
+     * Karte 2583: extra entries in the user menu of the top bar, below «Mein Profil». A module page that belongs to
+     * the user's settings (e.g. KI-Verbindung) can live here instead of the main menu. The text goes through i18n.
+     */
+    private List<Link> benutzermenue = new ArrayList<>();
 
     /** {@code dark} or {@code light} for anonymous visitors and new users; empty = as before. */
     private String standardModus = "";
