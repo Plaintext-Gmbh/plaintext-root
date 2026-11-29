@@ -184,6 +184,7 @@ public class UserPreferencesBackingBean implements Serializable {
             prefs.setUniqueId(username);
             prefs.setLanguage(defaultLanguage);
             standardModusSetzen();
+            themaAusCookie(cookieTheme); // Karte 2590: auch ein neues Konto übernimmt die Wahl von vor der Anmeldung
             save();
         }
     }

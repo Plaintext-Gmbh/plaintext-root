@@ -332,7 +332,7 @@ public class SelfServiceController {
     String page(String title, String body) {
         StringBuilder css = new StringBuilder();
         StringBuilder links = new StringBuilder();
-        boolean dunkel = false;
+        String modus = null;
         if (oberflaeche != null) {
             oberflaeche.getStylesheets().stream().filter(u -> u != null && !u.isBlank())
                     .forEach(u -> css.append("<link rel=\"stylesheet\" href=\"").append(escape(u)).append("\"/>"));
@@ -340,16 +340,36 @@ public class SelfServiceController {
                     .forEach(l -> links.append(links.isEmpty() ? "" : " &middot; ")
                             .append("<a href=\"").append(escape(l.getUrl())).append("\">")
                             .append(escape(l.getText())).append("</a>"));
-            dunkel = "dark".equals(oberflaeche.getStandardModus());
+            modus = oberflaeche.getStandardModus();
         }
+        // Karte 2590: die Wahl im Browser (Cookie wie login.js) geht vor der Vorgabe der Instanz, sonst Systemstandard
+        String cookie = themaAusCookie();
+        modus = cookie != null ? cookie : "dark".equals(modus) || "light".equals(modus) ? modus : "";
         String fuss = links.isEmpty() ? "" : "<nav class=\"pt-oeffentlich-links\">" + links + "</nav>";
-        return seite(escape(title), body + fuss, css.toString(), dunkel ? "pt-dunkel" : "");
+        String umschalter = "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"Hell / Dunkel\" "
+                + "aria-label=\"Hell oder dunkel\">&#9680;</button>"
+                + "<script src=\"/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root\"></script>";
+        return seite(escape(title), body + fuss + umschalter, css.toString(), modus);
     }
 
-    private static String seite(String title, String body, String css, String htmlKlasse) {
+    /** Karte 2590: «plaintext-theme» (light/dark) der laufenden Anfrage, sonst null. */
+    private static String themaAusCookie() {
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes a && a.getRequest().getCookies() != null) {
+            for (jakarta.servlet.http.Cookie c : a.getRequest().getCookies()) {
+                if ("plaintext-theme".equals(c.getName()) && ("light".equals(c.getValue()) || "dark".equals(c.getValue()))) {
+                    return c.getValue();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String seite(String title, String body, String css, String modus) {
+        String htmlKlasse = "dark".equals(modus) ? "pt-dunkel" : "light".equals(modus) ? "pt-hell" : "";
         return """
                 <!DOCTYPE html>
-                <html lang="de" class="%s">
+                <html lang="de" class="%s" data-theme="%s">
                 <head>
                     <meta charset="UTF-8">
                     <title>%s &middot; Plaintext</title>
@@ -398,6 +418,13 @@ public class SelfServiceController {
                         .pt-dunkel body { background: linear-gradient(135deg, #1a1a2e 0%%, #16213e 100%%); color: #e0e0e0; }
                         .pt-dunkel .card { background: #2a2b3d; border-color: #3c3d4f; }
                         .pt-dunkel input { background: #1a1a2e; color: #e0e0e0; border-color: #3c3d4f; }
+                        .pt-hell { color-scheme: light; }
+                        .pt-hell body { background: linear-gradient(135deg, #f8fbff 0%%, #e8f4fd 100%%); color: #333; }
+                        .pt-hell .card { background: #fff; border-color: #dee2e6; }
+                        .pt-hell input { background: #fff; color: #333; border-color: #ced4da; }
+                        .pt-modus { position: fixed; top: 0.75rem; right: 0.75rem; width: auto; margin: 0; padding: 0.4rem 0.65rem;
+                                    background: transparent; color: inherit; border: 1px solid currentColor; font-size: 1.1rem; }
+                        .pt-modus:hover { background: rgba(127, 127, 127, 0.2); }
                         body { flex-direction: column; }
                         .pt-oeffentlich-links { margin-top: 1.25rem; font-size: 0.85rem; text-align: center; }
                     </style>
@@ -407,6 +434,6 @@ public class SelfServiceController {
                     %s
                 </body>
                 </html>
-                """.formatted(htmlKlasse, title, css, body);
+                """.formatted(htmlKlasse, modus, title, css, body);
     }
 }

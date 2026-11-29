@@ -194,4 +194,29 @@ class SelfServiceControllerTest {
         assertTrue(html.contains("<link rel=\"stylesheet\" href=\"/stil/presenter.css\"/>"));
         assertTrue(html.contains("class=\"pt-dunkel\""));
     }
+
+    /** Karte 2590: Wahl im Browser (Cookie) vor der Vorgabe der Instanz; Umschalter auf jeder öffentlichen Seite. */
+    @Test
+    void cookieWahlGehtVorDerVorgabeUndUmschalterIstDa() {
+        SelfServiceController c = controller(null);
+        ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche o = new ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche();
+        o.setStandardModus("dark");
+        c.setOberflaeche(o);
+        org.springframework.mock.web.MockHttpServletRequest req = new org.springframework.mock.web.MockHttpServletRequest();
+        try {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                    new org.springframework.web.context.request.ServletRequestAttributes(req));
+            assertTrue(c.page("T", "<p>x</p>").contains("class=\"pt-dunkel\" data-theme=\"dark\""));
+            req.setCookies(new jakarta.servlet.http.Cookie("plaintext-theme", "light"));
+            String html = c.page("T", "<p>x</p>");
+            assertTrue(html.contains("class=\"pt-hell\" data-theme=\"light\""));
+            assertTrue(html.contains("id=\"pt-modus\"") && html.contains("js/oeffentlich-modus.js.xhtml?ln=plaintext-root"));
+            req.setCookies(new jakarta.servlet.http.Cookie("plaintext-theme", "\"><script>"));
+            assertTrue(c.page("T", "<p>x</p>").contains("class=\"pt-dunkel\" data-theme=\"dark\""));
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        }
+        c.setOberflaeche(null);
+        assertTrue(c.page("T", "<p>x</p>").contains("<html lang=\"de\" class=\"\" data-theme=\"\">"));
+    }
 }
