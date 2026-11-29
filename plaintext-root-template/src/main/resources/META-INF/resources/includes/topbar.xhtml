@@ -196,6 +196,15 @@
                                     <span>#{i18n.t('Mein Profil')}</span>
                                 </a>
                             </li>
+                            <!-- Karte 2583: Seiten der Instanz im Benutzermenue (plaintext.oberflaeche.benutzermenue) -->
+                            <ui:repeat value="#{oberflaeche.benutzermenue}" var="b" rendered="#{oberflaeche != null}">
+                                <li role="menuitem">
+                                    <a href="#{b.url}" class="topbar-dropdown-item">
+                                        <i class="pi pi-link"/>
+                                        <span>#{i18n.t(b.text)}</span>
+                                    </a>
+                                </li>
+                            </ui:repeat>
                             <ui:fragment rendered="#{oberflaeche == null or oberflaeche.topbarApiToken}">
                                 <li role="menuitem">
                                     <a href="api-token.xhtml" class="topbar-dropdown-item">

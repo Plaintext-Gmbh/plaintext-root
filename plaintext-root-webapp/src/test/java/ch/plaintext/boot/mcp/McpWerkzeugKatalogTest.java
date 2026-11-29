@@ -1,0 +1,140 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.mcp;
+
+import io.modelcontextprotocol.common.McpTransportContext;
+import io.modelcontextprotocol.spec.McpSchema;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.mcp.annotation.McpTool;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/** Karte 2583: hints derived from the scope barrier, tools/list filtered by the caller's rights. */
+class McpWerkzeugKatalogTest {
+
+    static class Werkzeuge {
+        @McpTool(name = "list_dinge", description = "x")
+        @PreAuthorize("hasAuthority('SCOPE_READ') and hasAnyRole('KUNDE','ADMIN')")
+        public String liste() {
+            return "";
+        }
+
+        @McpTool(name = "erstelle_ding", description = "x")
+        @PreAuthorize("hasAuthority('SCOPE_WRITE') and hasAnyRole('KUNDE','ADMIN')")
+        public String erstelle() {
+            return "";
+        }
+
+        @McpTool(name = "delete_ding", description = "x")
+        @PreAuthorize("hasAuthority('SCOPE_WRITE') and hasRole('ADMIN')")
+        public String loesche() {
+            return "";
+        }
+
+        @McpTool(name = "send_mail", description = "x", annotations = @McpTool.McpAnnotations(title = "Mail senden",
+                destructiveHint = false))
+        @PreAuthorize("hasAuthority('SCOPE_WRITE')")
+        public String sende() {
+            return "";
+        }
+
+        @McpTool(name = "rumpfpruefung", description = "x")
+        public String rumpf() {
+            return "";
+        }
+
+        @McpTool(name = "mit_argument", description = "x")
+        @PreAuthorize("hasAuthority('SCOPE_READ') and #id > 3")
+        public String arg(Long id) {
+            return "";
+        }
+    }
+
+    private final McpWerkzeugKatalog katalog =
+            new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()), new DefaultMethodSecurityExpressionHandler());
+
+    @AfterEach
+    void aufraeumen() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private static McpSchema.Tool tool(String name) {
+        return new McpSchema.Tool(name, name, "x", Map.of("type", "object"), null,
+                new McpSchema.ToolAnnotations("", false, true, false, true, null), null, null);
+    }
+
+    @Test
+    void lesendesWerkzeugIstReadOnly() {
+        McpSchema.Tool t = katalog.mitHinweisen(tool("list_dinge"));
+        assertThat(t.title()).isEqualTo("List dinge");
+        assertThat(t.annotations().title()).isEqualTo("List dinge");
+        assertThat(t.annotations().readOnlyHint()).isTrue();
+        assertThat(t.annotations().destructiveHint()).isFalse();
+        assertThat(t.annotations().openWorldHint()).isFalse();
+        assertThat(t.inputSchema()).isEqualTo(Map.of("type", "object"));
+    }
+
+    @Test
+    void jedesSchreibendeWerkzeugIstDestruktiv() {
+        assertThat(katalog.mitHinweisen(tool("erstelle_ding")).annotations().readOnlyHint()).isFalse();
+        assertThat(katalog.mitHinweisen(tool("erstelle_ding")).annotations().destructiveHint()).isTrue();
+        assertThat(katalog.mitHinweisen(tool("delete_ding")).annotations().destructiveHint()).isTrue();
+    }
+
+    @Test
+    void eigenerTitelBleibtUnveraendert() {
+        McpSchema.Tool t = tool("send_mail");
+        assertThat(katalog.mitHinweisen(t)).isSameAs(t);
+        assertThat(katalog.mitHinweisen(tool("unbekannt")).title()).isEqualTo("unbekannt");
+    }
+
+    @Test
+    void scopeLesenNurOhneAnderenScope() {
+        assertThat(McpWerkzeugKatalog.nurLesen("hasAuthority('SCOPE_READ')")).isTrue();
+        assertThat(McpWerkzeugKatalog.nurLesen("hasAuthority('SCOPE_READ') and hasAuthority('SCOPE_ADMIN')")).isFalse();
+        assertThat(McpWerkzeugKatalog.nurLesen("hasAuthority('SCOPE_WRITE')")).isFalse();
+        assertThat(McpWerkzeugKatalog.nurLesen(null)).isFalse();
+    }
+
+    @Test
+    void kundeSiehtNurSeineWerkzeuge() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("k", "", "SCOPE_READ", "SCOPE_WRITE", "ROLE_KUNDE"));
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("erstelle_ding"))).isTrue();
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("delete_ding"))).isFalse();
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("rumpfpruefung"))).isFalse();
+    }
+
+    @Test
+    void werkzeugOhneAnnotationNurFuerAdminMitAdminScope() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("a", "", "SCOPE_READ", "SCOPE_WRITE", "SCOPE_ADMIN", "ROLE_ADMIN"));
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("rumpfpruefung"))).isTrue();
+    }
+
+    @Test
+    void leseTokenSiehtKeineSchreibwerkzeuge() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("k", "", "SCOPE_READ", "ROLE_KUNDE"));
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("erstelle_ding"))).isFalse();
+    }
+
+    @Test
+    void ohneAufruferOderUnentscheidbarSichtbar() {
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("delete_ding"))).isTrue();
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("k", "", "SCOPE_READ"));
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("unbekannt"))).isTrue();
+        assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("mit_argument"))).isTrue();
+    }
+}
