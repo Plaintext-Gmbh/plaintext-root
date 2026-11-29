@@ -25,6 +25,7 @@ import java.util.List;
  *   topbar-api-token: false
  *   benutzermenue: [{text: KI-Verbindung, url: /ki-verbindung.html}]
  *   standard-modus: dark
+ *   modus-umschalter: true
  * </pre>
  *
  * Pages test {@code oberflaeche == null} first: an application without this bean keeps today's look.
@@ -55,6 +56,13 @@ public class Oberflaeche {
 
     /** {@code dark} or {@code light} for anonymous visitors and new users; empty = as before. */
     private String standardModus = "";
+
+    /**
+     * Karte 2590 (Entscheid Daniel 2582: hell nur auf shorts): light/dark switch on the public self-service pages
+     * (registration, confirmation, password reset), remembered in the cookie {@code plaintext-theme}. Off by default:
+     * every other instance (folien, slides, ...) keeps exactly the look it had.
+     */
+    private boolean modusUmschalter = false;
 
     /** {@code true} when a valid default mode is configured. */
     public boolean hatStandardModus() {

@@ -194,4 +194,33 @@ class SelfServiceControllerTest {
         assertTrue(html.contains("<link rel=\"stylesheet\" href=\"/stil/presenter.css\"/>"));
         assertTrue(html.contains("class=\"pt-dunkel\""));
     }
+
+    /** Karte 2590: nur mit modus-umschalter (shorts) zählt die Wahl im Browser und erscheint der Umschalter. */
+    @Test
+    void cookieWahlGehtVorDerVorgabeUndUmschalterIstDa() {
+        SelfServiceController c = controller(null);
+        ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche o = new ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche();
+        o.setStandardModus("dark");
+        c.setOberflaeche(o);
+        org.springframework.mock.web.MockHttpServletRequest req = new org.springframework.mock.web.MockHttpServletRequest();
+        try {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                    new org.springframework.web.context.request.ServletRequestAttributes(req));
+            assertTrue(c.page("T", "<p>x</p>").contains("class=\"pt-dunkel\" data-theme=\"dark\""));
+            req.setCookies(new jakarta.servlet.http.Cookie("plaintext-theme", "light"));
+            // ohne modus-umschalter (folien, slides): Cookie zählt nicht, kein Umschalter, bleibt dunkel
+            String folien = c.page("T", "<p>x</p>");
+            assertTrue(folien.contains("class=\"pt-dunkel\" data-theme=\"dark\"") && !folien.contains("id=\"pt-modus\""));
+            o.setModusUmschalter(true);
+            String html = c.page("T", "<p>x</p>");
+            assertTrue(html.contains("class=\"pt-hell\" data-theme=\"light\""));
+            assertTrue(html.contains("id=\"pt-modus\"") && html.contains("js/oeffentlich-modus.js.xhtml?ln=plaintext-root"));
+            req.setCookies(new jakarta.servlet.http.Cookie("plaintext-theme", "\"><script>"));
+            assertTrue(c.page("T", "<p>x</p>").contains("class=\"pt-dunkel\" data-theme=\"dark\""));
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        }
+        c.setOberflaeche(null);
+        assertTrue(c.page("T", "<p>x</p>").contains("<html lang=\"de\" class=\"\" data-theme=\"\">"));
+    }
 }
