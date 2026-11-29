@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.96.0] - 2026-11-29
+
 ### Added
 
 - **MCP-Werkzeuge: `tools/list` nach den Rechten des Tokens, Hinweise fürs Claude-Connector-Directory** (Karte 2583).
