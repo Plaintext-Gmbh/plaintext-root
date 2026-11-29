@@ -333,6 +333,7 @@ public class SelfServiceController {
         StringBuilder css = new StringBuilder();
         StringBuilder links = new StringBuilder();
         String modus = null;
+        boolean umschaltbar = oberflaeche != null && oberflaeche.isModusUmschalter();
         if (oberflaeche != null) {
             oberflaeche.getStylesheets().stream().filter(u -> u != null && !u.isBlank())
                     .forEach(u -> css.append("<link rel=\"stylesheet\" href=\"").append(escape(u)).append("\"/>"));
@@ -342,11 +343,12 @@ public class SelfServiceController {
                             .append(escape(l.getText())).append("</a>"));
             modus = oberflaeche.getStandardModus();
         }
-        // Karte 2590: die Wahl im Browser (Cookie wie login.js) geht vor der Vorgabe der Instanz, sonst Systemstandard
-        String cookie = themaAusCookie();
+        // Karte 2590: nur wo die Instanz es erlaubt (modus-umschalter, Entscheid Daniel: nur shorts) geht die Wahl im
+        // Browser (Cookie wie login.js) vor der Vorgabe der Instanz; sonst wie bisher Vorgabe bzw. Systemstandard.
+        String cookie = umschaltbar ? themaAusCookie() : null;
         modus = cookie != null ? cookie : "dark".equals(modus) || "light".equals(modus) ? modus : "";
         String fuss = links.isEmpty() ? "" : "<nav class=\"pt-oeffentlich-links\">" + links + "</nav>";
-        String umschalter = "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"Hell / Dunkel\" "
+        String umschalter = !umschaltbar ? "" : "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"Hell / Dunkel\" "
                 + "aria-label=\"Hell oder dunkel\">&#9680;</button>"
                 + "<script src=\"/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root\"></script>";
         return seite(escape(title), body + fuss + umschalter, css.toString(), modus);

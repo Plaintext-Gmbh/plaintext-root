@@ -77,6 +77,10 @@ public class UserPreferencesBackingBean implements Serializable {
     @Value("${plaintext.oberflaeche.standard-modus:}")
     private String standardModus = "";
 
+    /** Karte 2590: nur wo die Instanz den Umschalter vor der Anmeldung zeigt (shorts), übernimmt ein neues Konto die Wahl. */
+    @Value("${plaintext.oberflaeche.modus-umschalter:false}")
+    private boolean modusUmschalter;
+
     /**
      * Single source of truth for all user preference data.
      * Replaces previous field duplication.
@@ -184,7 +188,9 @@ public class UserPreferencesBackingBean implements Serializable {
             prefs.setUniqueId(username);
             prefs.setLanguage(defaultLanguage);
             standardModusSetzen();
-            themaAusCookie(cookieTheme); // Karte 2590: auch ein neues Konto übernimmt die Wahl von vor der Anmeldung
+            if (modusUmschalter) {
+                themaAusCookie(cookieTheme); // Karte 2590: neues Konto übernimmt die Wahl von vor der Anmeldung
+            }
             save();
         }
     }

@@ -195,7 +195,7 @@ class SelfServiceControllerTest {
         assertTrue(html.contains("class=\"pt-dunkel\""));
     }
 
-    /** Karte 2590: Wahl im Browser (Cookie) vor der Vorgabe der Instanz; Umschalter auf jeder öffentlichen Seite. */
+    /** Karte 2590: nur mit modus-umschalter (shorts) zählt die Wahl im Browser und erscheint der Umschalter. */
     @Test
     void cookieWahlGehtVorDerVorgabeUndUmschalterIstDa() {
         SelfServiceController c = controller(null);
@@ -208,6 +208,10 @@ class SelfServiceControllerTest {
                     new org.springframework.web.context.request.ServletRequestAttributes(req));
             assertTrue(c.page("T", "<p>x</p>").contains("class=\"pt-dunkel\" data-theme=\"dark\""));
             req.setCookies(new jakarta.servlet.http.Cookie("plaintext-theme", "light"));
+            // ohne modus-umschalter (folien, slides): Cookie zählt nicht, kein Umschalter, bleibt dunkel
+            String folien = c.page("T", "<p>x</p>");
+            assertTrue(folien.contains("class=\"pt-dunkel\" data-theme=\"dark\"") && !folien.contains("id=\"pt-modus\""));
+            o.setModusUmschalter(true);
             String html = c.page("T", "<p>x</p>");
             assertTrue(html.contains("class=\"pt-hell\" data-theme=\"light\""));
             assertTrue(html.contains("id=\"pt-modus\"") && html.contains("js/oeffentlich-modus.js.xhtml?ln=plaintext-root"));
