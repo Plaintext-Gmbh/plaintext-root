@@ -191,6 +191,7 @@ public class UserPreferencesBackingBean implements Serializable {
             if (modusUmschalter) {
                 themaAusCookie(cookieTheme); // Karte 2590: neues Konto übernimmt die Wahl von vor der Anmeldung
             }
+            themenAngleichen(); // Karte 2578: sonst bleiben Topbar und Menü bis zur nächsten Anmeldung hell
             save();
         }
     }
