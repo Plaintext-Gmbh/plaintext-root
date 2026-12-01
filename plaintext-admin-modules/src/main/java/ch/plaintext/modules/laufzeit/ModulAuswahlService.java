@@ -148,6 +148,9 @@ public class ModulAuswahlService {
             }
         }
         gewaehlt.keySet().forEach(n -> jeName.computeIfAbsent(n, x -> new ArrayList<>()));
+        if (snapshotVerweigert() == null) {
+            snapshotsAnbieten(jeName);
+        }
         List<Modul> module = new ArrayList<>();
         jeName.forEach((n, v) -> {
             v.sort(Comparator.comparing(Version::version, ModulAuswahl::versionVergleich).reversed());
@@ -195,6 +198,33 @@ public class ModulAuswahlService {
 
     // ------------------------------------------------------------------------------------------- schalten
 
+    /** Karte 2611: null = SNAPSHOT-Kanal auf dieser Instanz frei; sonst der Grund (Freigabe fehlt, Profil prod). */
+    public String snapshotVerweigert() {
+        org.springframework.core.env.Environment env = kontext.getEnvironment();
+        return ModulAuswahl.snapshotVerweigert(System.getenv(), env == null ? null : String.join(",", env.getActiveProfiles()));
+    }
+
+    /** Karte 2611: je Modul die SNAPSHOT-Versionen aus Reposilite als Quelle «snapshots» (unsigniert). */
+    private static void snapshotsAnbieten(Map<String, List<Version>> jeName) {
+        for (Map.Entry<String, List<Version>> e : jeName.entrySet()) {
+            for (String v : snapshotVersionen(e.getKey())) {
+                e.getValue().add(new Version(v, ModulAuswahl.SNAPSHOT_REGISTRY, false, null, null));
+            }
+        }
+    }
+
+    private static List<String> snapshotVersionen(String name) {
+        try {
+            return ModulAuswahl.snapshotVersionen(name);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            return List.of();
+        } catch (IOException | RuntimeException ex) {
+            log.info("SNAPSHOT-Versionen von {} nicht lesbar: {}", name, ex.getMessage());
+            return List.of();
+        }
+    }
+
     /** Schreibt die Auswahl; jedes Modul muss im Angebot stehen, die Version dort oder {@code latest}. */
     public synchronized List<ModulAuswahl.Wahl> speichern(List<ModulAuswahl.Wahl> neu) throws IOException {
         nurRoot();
@@ -203,6 +233,16 @@ public class ModulAuswahlService {
         g.angebot().zeilen().stream().filter(ModulAuswahl.Zeile::istModul)
                 .forEach(z -> angebot.computeIfAbsent(z.name(), n -> new ArrayList<>()).add(z));
         for (ModulAuswahl.Wahl w : neu) {
+            if (ModulAuswahl.istSnapshot(w.version())) { // Karte 2611: nur mit Freigabe, und nur was in Reposilite liegt
+                String nein = snapshotVerweigert();
+                if (nein != null) {
+                    throw new IllegalArgumentException("'" + w.name() + "' " + w.version() + ": " + nein);
+                }
+                if (!snapshotVersionen(w.name()).contains(w.version())) {
+                    throw new IllegalArgumentException("'" + w.name() + "' " + w.version() + " steht nicht in Reposilite snapshots");
+                }
+                continue;
+            }
             List<ModulAuswahl.Zeile> v = angebot.get(w.name());
             if (v == null) {
                 throw new IllegalArgumentException("'" + w.name() + "' steht in keiner erreichbaren Registry");

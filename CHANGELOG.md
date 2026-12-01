@@ -12,6 +12,16 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Module loader: SNAPSHOT channel for development and test** (Karte 2611). A selection `version: <x>-SNAPSHOT` in
+  `auswahl.yaml` loads the newest jar from Reposilite `snapshots` (fixed base, `maven-metadata.xml`) at every start,
+  without signature and without sha256. Only with `PLAINTEXT_MODULE_SNAPSHOTS=erlaubt` (or
+  `-Dplaintext.module.snapshots-erlaubt=true`) and never with profile `prod`; otherwise the module is rejected loudly
+  (`!!! MODUL AUSGELASSEN`, status `TEILWEISE`, deploy red). `UnsigniertWaechter` aborts a prod start as a second
+  barrier. No index may carry such a line, SNAPSHOTs never go into `stand.txt` or a fixed image. status.txt gets
+  `snapshot=…`; the page "Laufzeit-Module" offers the SNAPSHOT versions (source `snapshots`) only on released
+  instances and shows "SNAPSHOT, unsigniert".
+
 ## [3.104.0] - 2026-12-02
 
 ### Fixed

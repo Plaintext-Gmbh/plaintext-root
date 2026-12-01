@@ -31,6 +31,10 @@
                     <h:outputText value="#{modulAuswahlBackingBean.ansicht.huelle}"/>
                 </h:panelGrid>
 
+                <h:panelGroup rendered="#{not empty modulAuswahlBackingBean.ansicht.status['snapshot']}">
+                    <p id="snapshot" class="ui-messages-warn">SNAPSHOT, unsigniert (Karte 2611, nur Entwicklung/Test): #{modulAuswahlBackingBean.ansicht.status['snapshot']}</p>
+                </h:panelGroup>
+
                 <h:panelGroup rendered="#{modulAuswahlBackingBean.ansicht.quellenFehler ne null}">
                     <p class="ui-messages-error">Quellen: #{modulAuswahlBackingBean.ansicht.quellenFehler}</p>
                 </h:panelGroup>

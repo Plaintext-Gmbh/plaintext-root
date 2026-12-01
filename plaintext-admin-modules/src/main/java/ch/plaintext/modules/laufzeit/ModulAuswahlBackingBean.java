@@ -141,7 +141,9 @@ public class ModulAuswahlBackingBean implements Serializable {
         List<String> t = new ArrayList<>();
         t.add(versionen + (versionen == 1 ? " Version" : " Versionen") + " (" + registries + ")");
         for (ModulAuswahlService.Version v : m.versionen()) {
-            if (!v.signiert() || v.passt() != null) {
+            if (ModulAuswahl.SNAPSHOT_REGISTRY.equals(v.registry())) {
+                t.add(v.version() + ": SNAPSHOT, unsigniert"); // Karte 2611
+            } else if (!v.signiert() || v.passt() != null) {
                 t.add(v.version() + " (" + v.registry() + "): " + (v.signiert() ? "" : "Signatur ungültig")
                         + (!v.signiert() && v.passt() != null ? ", " : "") + (v.passt() == null ? "" : "passt nicht: " + v.passt()));
             }

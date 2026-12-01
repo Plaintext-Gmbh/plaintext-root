@@ -33,6 +33,8 @@ final class ModulQuelle {
 
     static final URI PLAINTEXT = URI.create("https://maven.plaintext.ch/releases/");
     static final URI CENTRAL = URI.create("https://repo1.maven.org/maven2/");
+    /** Karte 2611: SNAPSHOT-Kanal (nur Entwicklung/Test), fest wie {@link #PLAINTEXT}; Module liegen unter ch.plaintext. */
+    static final URI SNAPSHOTS = URI.create("https://maven.plaintext.ch/snapshots/");
 
     /** Obergrenze je Jar, damit eine falsche Antwort das PV nicht fuellt. */
     static final long MAX_BYTES = 300L * 1024 * 1024;
@@ -42,18 +44,25 @@ final class ModulQuelle {
 
     private final URI plaintextBasis;
     private final URI centralBasis;
+    private final URI snapshotBasis;
     private final HttpClient client;
     /** Karte 1618: Verzeichnis einer Registry (normalisiert) -> Authorization-Kopf; nur fuer Ziele darunter. */
     private final java.util.Map<String, String> anmeldungen = new java.util.concurrent.ConcurrentHashMap<>();
 
     ModulQuelle() {
-        this(PLAINTEXT, CENTRAL);
+        this(PLAINTEXT, CENTRAL, SNAPSHOTS);
     }
 
     /** Nur fuer Tests: andere feste Basen (z.B. ein lokaler Server). */
     ModulQuelle(URI plaintext, URI central) {
+        this(plaintext, central, SNAPSHOTS);
+    }
+
+    /** Nur fuer Tests: mit eigener SNAPSHOT-Basis (Karte 2611). */
+    ModulQuelle(URI plaintext, URI central, URI snapshots) {
         this.plaintextBasis = plaintext;
         this.centralBasis = central;
+        this.snapshotBasis = snapshots;
         this.client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(15))
@@ -154,6 +163,74 @@ final class ModulQuelle {
             }
             return new String(b, java.nio.charset.StandardCharsets.UTF_8);
         }
+    }
+
+    private static final java.util.regex.Pattern ZEITSTEMPEL = java.util.regex.Pattern.compile("<timestamp>([0-9]{8}\\.[0-9]{6})</timestamp>");
+    private static final java.util.regex.Pattern BUILDNUMMER = java.util.regex.Pattern.compile("<buildNumber>([0-9]{1,9})</buildNumber>");
+    private static final java.util.regex.Pattern VERSION_XML = java.util.regex.Pattern.compile("<version>([^<]+)</version>");
+
+    /** Karte 2611: Ordner von {@code ch.plaintext:<name>[:<version>]} unter der SNAPSHOT-Basis (Muster wie ModulKonfig). */
+    private URI snapshotOrdner(String name, String version) {
+        if (!ModulKonfig.NAME.matcher(name).matches() || version != null && !ModulKonfig.VERSION.matcher(version).matches()) {
+            throw new IllegalArgumentException("SNAPSHOT: ungueltiger Name/Version " + name + " " + version);
+        }
+        URI ziel = snapshotBasis.resolve(ModulKonfig.STANDARD_GRUPPE.replace('.', '/') + "/" + name + "/"
+                + (version == null ? "" : version + "/"));
+        URI n = ziel.normalize();
+        if (!n.getScheme().equals(snapshotBasis.getScheme()) || !java.util.Objects.equals(n.getHost(), snapshotBasis.getHost())
+                || n.getPort() != snapshotBasis.getPort() || !n.getPath().startsWith(snapshotBasis.getPath())) {
+            throw new IllegalArgumentException("SNAPSHOT '" + name + "': Adresse ausserhalb der Quelle: " + ziel);
+        }
+        return ziel;
+    }
+
+    /**
+     * Karte 2611: holt die NEUESTE Jar von {@code ch.plaintext:<name>:<version>} (version endet auf -SNAPSHOT) laut
+     * {@code maven-metadata.xml} nach {@code ziel} (ersetzt eine vorhandene). Ohne Signatur und ohne sha256-Abgleich:
+     * es gibt keinen Wert, gegen den geprueft wuerde. Rueckgabe: Dateiname in Reposilite und sha256 (nur fuers Log).
+     */
+    String[] snapshotLaden(String name, String version, Path ziel) throws IOException, InterruptedException {
+        URI ordner = snapshotOrdner(name, version);
+        String meta = text(ordner.resolve("maven-metadata.xml"));
+        java.util.regex.Matcher ts = ZEITSTEMPEL.matcher(meta);
+        java.util.regex.Matcher bn = BUILDNUMMER.matcher(meta);
+        if (!ts.find() || !bn.find()) {
+            throw new IOException("SNAPSHOT " + name + " " + version + ": maven-metadata.xml ohne timestamp/buildNumber");
+        }
+        String datei = name + "-" + version.substring(0, version.length() - "-SNAPSHOT".length()) + "-" + ts.group(1)
+                + "-" + bn.group(1) + ".jar";
+        Path temp = ziel.resolveSibling("." + ziel.getFileName() + "." + java.util.UUID.randomUUID() + ".tmp");
+        try {
+            String sha = laden(ordner.resolve(datei), temp, "SNAPSHOT '" + name + "' " + version);
+            Files.move(temp, ziel, java.nio.file.StandardCopyOption.ATOMIC_MOVE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return new String[] {datei, sha};
+        } finally {
+            Files.deleteIfExists(temp);
+        }
+    }
+
+    /** Karte 2611: SNAPSHOT-Versionen von {@code ch.plaintext:<name>} (fuer die Seite); leer, wenn es keine gibt. */
+    java.util.List<String> snapshotVersionen(String name) throws IOException, InterruptedException {
+        String meta;
+        try {
+            meta = text(snapshotOrdner(name, null).resolve("maven-metadata.xml"));
+        } catch (java.nio.file.NoSuchFileException ex) {
+            return java.util.List.of();
+        } catch (IOException ex) {
+            if (ex.getMessage() != null && ex.getMessage().endsWith(" antwortet 404")) {
+                return java.util.List.of();
+            }
+            throw ex;
+        }
+        java.util.List<String> v = new java.util.ArrayList<>();
+        java.util.regex.Matcher m = VERSION_XML.matcher(meta);
+        while (m.find()) {
+            String x = m.group(1).strip();
+            if (x.endsWith("-SNAPSHOT") && ModulKonfig.VERSION.matcher(x).matches() && !v.contains(x)) {
+                v.add(x);
+            }
+        }
+        return java.util.List.copyOf(v);
     }
 
     static String sha256(Path datei) throws IOException {
