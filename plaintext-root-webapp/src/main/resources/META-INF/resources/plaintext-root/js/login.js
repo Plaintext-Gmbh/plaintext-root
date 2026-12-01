@@ -13,6 +13,11 @@
 
 // Theme Management
 function initTheme() {
+    // Karte 2608: ?theme=hell|dunkel (auch light|dark) aus einem Login-Link gewinnt und wird gemerkt.
+    const ausLink = {'hell': 'light', 'light': 'light', 'dunkel': 'dark', 'dark': 'dark'}[new URLSearchParams(window.location.search).get('theme')];
+    if (ausLink) {
+        setCookie('plaintext-theme', ausLink, 365);
+    }
     const savedTheme = getCookie('plaintext-theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     // Karte 2566: eine Instanz kann hell/dunkel voreinstellen (plaintext.oberflaeche.standard-modus).

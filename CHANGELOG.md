@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Login links with parameters** (Karte 2608): `/login.html?modus=oidc|lokal|beide&idp=<alias>&theme=hell|dunkel&lang=de|en|fr|it`.
+  The login page is split into «Mit plaintext-Konto (SSO)» and «Mit lokalem Konto»; `modus` shows one or both,
+  `modus=oidc` (or just `idp`) with a single provider redirects straight to it. `idp`, `lang` and `theme` travel on to
+  the provider as `kc_idp_hint`, `ui_locales` and `pt_theme` (read by the Keycloak theme `plaintext`); `lang` also
+  translates the page, `theme` sets the `plaintext-theme` cookie. Instance default `plaintext.login.modus`
+  (default `beide`). Root > OIDC has a builder «Login-Links erstellen». Docs: `docs/LOGIN_LINKS.md`.
+
 ## [3.100.0] - 2026-12-01
 
 ### Fixed

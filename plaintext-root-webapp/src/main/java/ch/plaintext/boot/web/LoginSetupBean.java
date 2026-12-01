@@ -4,6 +4,7 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.oidc.entity.OidcConfig;
+import ch.plaintext.oidc.web.LoginLink;
 import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
@@ -11,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.io.Serializable;
 import java.util.List;
@@ -46,6 +49,44 @@ public class LoginSetupBean implements Serializable {
      */
     @Value("${plaintext.login.demo-hinweis:}")
     private String demoHinweis;
+
+    /**
+     * Karte 2608: was die Login-Seite ohne {@code ?modus=} zeigt: oidc | lokal | beide. Die Wege selbst
+     * (Formular, Magic Link, OIDC-Konfigurationen) bleiben wie bisher konfiguriert; der Modus blendet nur aus.
+     */
+    @Value("${plaintext.login.modus:beide}")
+    private String standardModus = LoginLink.MODUS_BEIDE;
+
+    String param(String name) {
+        return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
+                ? a.getRequest().getParameter(name) : null;
+    }
+
+    /** Karte 2608: Modus aus dem Link, sonst {@code oidc}, wenn der Link einen Anbieter nennt, sonst der Standard der Instanz. */
+    public String getModus() {
+        String ausLink = LoginLink.modus(param("modus"));
+        if (ausLink != null) {
+            return ausLink;
+        }
+        if (LoginLink.idp(param("idp")) != null) {
+            return LoginLink.MODUS_OIDC;
+        }
+        String standard = LoginLink.modus(standardModus);
+        return standard != null ? standard : LoginLink.MODUS_BEIDE;
+    }
+
+    public boolean isLokalSichtbar() {
+        return !LoginLink.MODUS_OIDC.equals(getModus());
+    }
+
+    public boolean isOidcSichtbar() {
+        return !LoginLink.MODUS_LOKAL.equals(getModus());
+    }
+
+    /** Karte 2608: Parameter, die an /oauth2/authorization/{id} weitergehen (idp, theme, lang), z. B. "?idp=google". */
+    public String getOidcWeiter() {
+        return LoginLink.weiter(this::param);
+    }
 
     public String getDemoHinweis() {
         return demoHinweis == null ? "" : demoHinweis.trim();
@@ -101,7 +142,16 @@ public class LoginSetupBean implements Serializable {
     /** The provider the login page redirects to: the one chosen in the setup, else the single one (card 2042). */
     public String getOidcAutoRedirectRegistrationId() {
         try {
+            String modus = getModus();
+            boolean ausLink = LoginLink.modus(param("modus")) != null || LoginLink.idp(param("idp")) != null;
+            if (ausLink && !LoginLink.MODUS_OIDC.equals(modus)) {
+                return null; // Karte 2608: ?modus=lokal|beide zeigt die Seite, statt weiterzuleiten
+            }
             String gewaehlt = gewaehlterIdp();
+            if (gewaehlt == null && LoginLink.MODUS_OIDC.equals(modus) && oidcConfigService != null) {
+                List<OidcConfig> aktiv = oidcConfigService.getActiveConfigs();
+                return aktiv.size() == 1 ? aktiv.get(0).getRegistrationId() : null;
+            }
             return gewaehlt != null ? gewaehlt : einzigerIdp();
         } catch (Exception e) {
             log.debug("Error getting OIDC redirect registration ID: {}", e.getMessage());

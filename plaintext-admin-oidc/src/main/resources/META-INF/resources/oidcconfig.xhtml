@@ -2,6 +2,7 @@
                 xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pe="http://primefaces.org/ui/extensions"
                 template="/includes/template.xhtml">
 
     <ui:define name="content">
@@ -183,6 +184,54 @@
 
                 </h:panelGroup>
             </p:dialog>
+
+            <!-- Karte 2608: Login-Links mit Parametern (Doku: docs/LOGIN_LINKS.md) -->
+            <p:fieldset id="loginLinks" legend="#{i18n.t('Login-Links erstellen')}" styleClass="mt-3">
+                <div class="ui-fluid formgrid grid">
+                    <div class="field col-12 md:col-3">
+                        <p:outputLabel for="llModus" value="#{i18n.t('Anmeldeweg')}"/>
+                        <p:selectOneMenu id="llModus" value="#{oidcConfigBackingBean.linkModus}">
+                            <f:selectItem itemLabel="#{i18n.t('Standard der Instanz')}" itemValue=""/>
+                            <f:selectItem itemLabel="#{i18n.t('Nur SSO (OIDC)')}" itemValue="oidc"/>
+                            <f:selectItem itemLabel="#{i18n.t('Nur lokales Konto')}" itemValue="lokal"/>
+                            <f:selectItem itemLabel="#{i18n.t('Beides')}" itemValue="beide"/>
+                            <p:ajax update="loginLinkWert"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="field col-12 md:col-3">
+                        <p:outputLabel for="llIdp" value="#{i18n.t('Anbieter (Keycloak-Alias)')}"/>
+                        <p:inputText id="llIdp" value="#{oidcConfigBackingBean.linkIdp}" placeholder="google, microsoft, github">
+                            <p:ajax event="keyup" delay="300" update="loginLinkWert"/>
+                        </p:inputText>
+                    </div>
+                    <div class="field col-12 md:col-3">
+                        <p:outputLabel for="llTheme" value="#{i18n.t('Hell/Dunkel')}"/>
+                        <p:selectOneMenu id="llTheme" value="#{oidcConfigBackingBean.linkTheme}">
+                            <f:selectItem itemLabel="#{i18n.t('Wie gespeichert')}" itemValue=""/>
+                            <f:selectItem itemLabel="#{i18n.t('Hell')}" itemValue="hell"/>
+                            <f:selectItem itemLabel="#{i18n.t('Dunkel')}" itemValue="dunkel"/>
+                            <p:ajax update="loginLinkWert"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="field col-12 md:col-3">
+                        <p:outputLabel for="llLang" value="#{i18n.t('Sprache')}"/>
+                        <p:selectOneMenu id="llLang" value="#{oidcConfigBackingBean.linkSprache}">
+                            <f:selectItem itemLabel="#{i18n.t('Wie gespeichert')}" itemValue=""/>
+                            <f:selectItem itemLabel="Deutsch" itemValue="de"/>
+                            <f:selectItem itemLabel="English" itemValue="en"/>
+                            <f:selectItem itemLabel="Français" itemValue="fr"/>
+                            <f:selectItem itemLabel="Italiano" itemValue="it"/>
+                            <p:ajax update="loginLinkWert"/>
+                        </p:selectOneMenu>
+                    </div>
+                </div>
+                <div class="flex gap-2 align-items-center">
+                    <h:outputText id="loginLinkWert" value="#{oidcConfigBackingBean.loginLink}" styleClass="flex-1"/>
+                    <p:commandButton value="#{i18n.t('Kopieren')}" icon="pi pi-copy" type="button">
+                        <pe:clipboard target=":fm:loginLinkWert"/>
+                    </p:commandButton>
+                </div>
+            </p:fieldset>
 
         </h:form>
     </ui:define>
