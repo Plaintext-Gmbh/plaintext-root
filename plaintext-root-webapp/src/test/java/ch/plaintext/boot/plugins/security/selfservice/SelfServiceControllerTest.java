@@ -223,4 +223,36 @@ class SelfServiceControllerTest {
         c.setOberflaeche(null);
         assertTrue(c.page("T", "<p>x</p>").contains("<html lang=\"de\" class=\"\" data-theme=\"\">"));
     }
+
+    /** Karte 2596: Sprache aus ?lang (gemerkt), Cookie oder Browser; Texte über die Übersetzungen, sonst Deutsch. */
+    @Test
+    void oeffentlicheSeiteViersprachig() {
+        SelfServiceController c = controller(null);
+        c.setI18n(new ch.plaintext.I18nProvider() {
+            public String translate(String de, String l) {
+                return "Konto anlegen".equals(de) && "fr".equals(l) ? "Créer un compte" : "X_" + de;
+            }
+            public boolean isI18nEnabled() { return true; }
+            public java.util.List<String> getAvailableLanguages() { return java.util.List.of("de", "fr"); }
+        });
+        org.springframework.mock.web.MockHttpServletRequest req = new org.springframework.mock.web.MockHttpServletRequest();
+        org.springframework.mock.web.MockHttpServletResponse res = new org.springframework.mock.web.MockHttpServletResponse();
+        try {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                    new org.springframework.web.context.request.ServletRequestAttributes(req, res));
+            assertTrue(c.page("{{Konto anlegen}}", "<h1>{{Konto anlegen}}</h1>").contains("<h1>Konto anlegen</h1>"));
+            req.addPreferredLocale(java.util.Locale.forLanguageTag("fr-CH"));
+            String fr = c.page("T", "<h1>{{Konto   anlegen}}</h1><p>{{Fehlt}}</p>");
+            assertTrue(fr.contains("<html lang=\"fr\"") && fr.contains("<h1>Créer un compte</h1>") && fr.contains("<p>Fehlt</p>"), fr);
+            req.setCookies(new jakarta.servlet.http.Cookie("plaintext-lang", "it"));
+            assertTrue(c.page("T", "x").contains("<html lang=\"it\""));
+            req.setParameter("lang", "en");
+            assertTrue(c.page("T", "x").contains("<html lang=\"en\""));
+            assertTrue(res.getHeader("Set-Cookie").startsWith("plaintext-lang=en;"));
+            req.setParameter("lang", "\"><x");
+            assertTrue(c.page("T", "x").contains("<html lang=\"it\""));
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        }
+    }
 }

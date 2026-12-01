@@ -84,16 +84,16 @@ public class SelfServiceController {
 
     @GetMapping(value = "/register", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> registerForm(HttpServletRequest request) {
-        return html(page("Registrieren", """
+        return html(page("{{Registrieren}}", """
                 <form method="post" action="/register" class="card">
-                  <h1>Konto anlegen</h1>
+                  <h1>{{Konto anlegen}}</h1>
                   %s
-                  <label>E-Mail-Adresse
+                  <label>{{E-Mail-Adresse}}
                     <input type="email" name="email" required autofocus/>
                   </label>
-                  <button type="submit">Verifikations-E-Mail senden</button>
+                  <button type="submit">{{Verifikations-E-Mail senden}}</button>
                   %s
-                  <p class="subtle"><a href="/login.html">Zur Anmeldung</a></p>
+                  <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </form>
                 """.formatted(csrfField(request), rechtlicherHinweis())));
     }
@@ -105,21 +105,21 @@ public class SelfServiceController {
                 registrationService.startRegistration(email, mandat(), basisUrl());
         if (outcome == RegistrationService.RegistrationOutcome.VERSAND_FEHLER) {
             // Karte 2554: say it, instead of «check your inbox» for a mail that was never sent.
-            return html(page("Registrieren", """
+            return html(page("{{Registrieren}}", """
                     <div class="card">
-                      <h1>Mail konnte nicht gesendet werden</h1>
-                      <p>An diese Adresse konnten wir den Bestätigungslink nicht schicken.
-                      Bitte prüfen Sie die Schreibweise oder versuchen Sie es später erneut.</p>
-                      <p class="subtle"><a href="/register">Erneut versuchen</a></p>
+                      <h1>{{Mail konnte nicht gesendet werden}}</h1>
+                      <p>{{An diese Adresse konnten wir den Bestätigungslink nicht schicken.
+                      Bitte prüfen Sie die Schreibweise oder versuchen Sie es später erneut.}}</p>
+                      <p class="subtle"><a href="/register">{{Erneut versuchen}}</a></p>
                     </div>
                     """));
         }
-        return html(page("Registrieren", """
+        return html(page("{{Registrieren}}", """
                 <div class="card">
-                  <h1>Prüfen Sie Ihren Posteingang</h1>
-                  <p>Wir haben einen Verifikationslink an die angegebene Adresse
-                  geschickt — sofern dort ein Konto eröffnet werden darf.</p>
-                  <p class="subtle"><a href="/login.html">Zur Anmeldung</a></p>
+                  <h1>{{Prüfen Sie Ihren Posteingang}}</h1>
+                  <p>{{Wir haben einen Verifikationslink an die angegebene Adresse
+                  geschickt — sofern dort ein Konto eröffnet werden darf.}}</p>
+                  <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </div>
                 """));
     }
@@ -131,15 +131,15 @@ public class SelfServiceController {
         if (!registrationService.tokenGueltig(token)) {
             return registrierungLinkUngueltig();
         }
-        return html(page("Passwort setzen", """
+        return html(page("{{Passwort setzen}}", """
                 <form method="post" action="/register/verify" class="card">
-                  <h1>Passwort wählen</h1>
+                  <h1>{{Passwort wählen}}</h1>
                   %s
                   <input type="hidden" name="token" value="%s"/>
-                  <label>Neues Passwort (mindestens 8 Zeichen)
+                  <label>{{Neues Passwort (mindestens 8 Zeichen)}}
                     <input type="password" name="password" minlength="8" required autofocus/>
                   </label>
-                  <button type="submit">Konto anlegen</button>
+                  <button type="submit">{{Konto anlegen}}</button>
                 </form>
                 """.formatted(csrfField(request), escape(token))));
     }
@@ -163,11 +163,11 @@ public class SelfServiceController {
         } catch (Exception e) {
             log.warn("Self-Service: automatische Anmeldung nach der Registrierung nicht moeglich: {}", e.getMessage());
         }
-        return html(page("Konto angelegt", """
+        return html(page("{{Konto angelegt}}", """
                 <div class="card">
-                  <h1>Willkommen!</h1>
-                  <p>Ihr Konto wurde angelegt. Sie können sich jetzt anmelden.</p>
-                  <p><a href="/login.html">Zur Anmeldung</a></p>
+                  <h1>{{Willkommen!}}</h1>
+                  <p>{{Ihr Konto wurde angelegt. Sie können sich jetzt anmelden.}}</p>
+                  <p><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </div>
                 """));
     }
@@ -176,15 +176,15 @@ public class SelfServiceController {
 
     @GetMapping(value = "/password-reset", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> resetForm(HttpServletRequest request) {
-        return html(page("Passwort zurücksetzen", """
+        return html(page("{{Passwort zurücksetzen}}", """
                 <form method="post" action="/password-reset" class="card">
-                  <h1>Passwort zurücksetzen</h1>
+                  <h1>{{Passwort zurücksetzen}}</h1>
                   %s
-                  <label>Benutzername / E-Mail
+                  <label>{{Benutzername / E-Mail}}
                     <input type="text" name="username" required autofocus/>
                   </label>
-                  <button type="submit">Reset-Link senden</button>
-                  <p class="subtle"><a href="/login.html">Zur Anmeldung</a></p>
+                  <button type="submit">{{Reset-Link senden}}</button>
+                  <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </form>
                 """.formatted(csrfField(request))));
     }
@@ -193,12 +193,12 @@ public class SelfServiceController {
     public ResponseEntity<String> resetSubmit(@RequestParam("username") String username,
                                               HttpServletRequest request) {
         passwordResetService.startReset(username, mandat(), basisUrl());
-        return html(page("Passwort zurücksetzen", """
+        return html(page("{{Passwort zurücksetzen}}", """
                 <div class="card">
-                  <h1>Prüfen Sie Ihren Posteingang</h1>
-                  <p>Wir haben einen Reset-Link an die hinterlegte Adresse geschickt —
-                  sofern es ein passendes Konto gibt.</p>
-                  <p class="subtle"><a href="/login.html">Zur Anmeldung</a></p>
+                  <h1>{{Prüfen Sie Ihren Posteingang}}</h1>
+                  <p>{{Wir haben einen Reset-Link an die hinterlegte Adresse geschickt —
+                  sofern es ein passendes Konto gibt.}}</p>
+                  <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </div>
                 """));
     }
@@ -210,15 +210,15 @@ public class SelfServiceController {
         if (!passwordResetService.tokenGueltig(token)) {
             return resetLinkUngueltig();
         }
-        return html(page("Neues Passwort", """
+        return html(page("{{Neues Passwort}}", """
                 <form method="post" action="/password-reset/confirm" class="card">
-                  <h1>Neues Passwort wählen</h1>
+                  <h1>{{Neues Passwort wählen}}</h1>
                   %s
                   <input type="hidden" name="token" value="%s"/>
-                  <label>Neues Passwort (mindestens 8 Zeichen)
+                  <label>{{Neues Passwort (mindestens 8 Zeichen)}}
                     <input type="password" name="password" minlength="8" required autofocus/>
                   </label>
-                  <button type="submit">Passwort speichern</button>
+                  <button type="submit">{{Passwort speichern}}</button>
                 </form>
                 """.formatted(csrfField(request), escape(token))));
     }
@@ -231,11 +231,11 @@ public class SelfServiceController {
         if (!result.ok()) {
             return resetLinkUngueltig();
         }
-        return html(page("Passwort gespeichert", """
+        return html(page("{{Passwort gespeichert}}", """
                 <div class="card">
-                  <h1>Erledigt</h1>
-                  <p>Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.</p>
-                  <p><a href="/login.html">Zur Anmeldung</a></p>
+                  <h1>{{Erledigt}}</h1>
+                  <p>{{Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.}}</p>
+                  <p><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </div>
                 """));
     }
@@ -252,30 +252,30 @@ public class SelfServiceController {
         if (agb.isEmpty() && ds.isEmpty()) {
             return "";
         }
-        String agbLink = agb.isEmpty() ? "" : "<a href=\"" + escape(agb) + "\" target=\"_blank\" rel=\"noopener\">AGB</a>";
-        String dsLink = ds.isEmpty() ? "" : "<a href=\"" + escape(ds) + "\" target=\"_blank\" rel=\"noopener\">Datenschutzerklärung</a>";
-        String beide = agbLink.isEmpty() ? dsLink : dsLink.isEmpty() ? agbLink : agbLink + " und die " + dsLink;
-        return "<p class=\"subtle\">Mit dem Konto gelten die " + beide + ".</p>";
+        String agbLink = agb.isEmpty() ? "" : "<a href=\"" + escape(agb) + "\" target=\"_blank\" rel=\"noopener\">{{AGB}}</a>";
+        String dsLink = ds.isEmpty() ? "" : "<a href=\"" + escape(ds) + "\" target=\"_blank\" rel=\"noopener\">{{Datenschutzerklärung}}</a>";
+        String beide = agbLink.isEmpty() ? dsLink : dsLink.isEmpty() ? agbLink : agbLink + " {{und die}} " + dsLink;
+        return "<p class=\"subtle\">{{Mit dem Konto gelten die}} " + beide + ".</p>";
     }
 
     private ResponseEntity<String> registrierungLinkUngueltig() {
-        return html(page("Fehler", """
+        return html(page("{{Fehler}}", """
                 <div class="card">
-                  <h1>Link ungültig</h1>
-                  <p>Der Verifikationslink ist abgelaufen oder bereits verbraucht.
-                  Bitte starten Sie die Registrierung neu.</p>
-                  <p class="subtle"><a href="/register">Erneut registrieren</a></p>
+                  <h1>{{Link ungültig}}</h1>
+                  <p>{{Der Verifikationslink ist abgelaufen oder bereits verbraucht.
+                  Bitte starten Sie die Registrierung neu.}}</p>
+                  <p class="subtle"><a href="/register">{{Erneut registrieren}}</a></p>
                 </div>
                 """));
     }
 
     private ResponseEntity<String> resetLinkUngueltig() {
-        return html(page("Fehler", """
+        return html(page("{{Fehler}}", """
                 <div class="card">
-                  <h1>Link ungültig</h1>
-                  <p>Der Reset-Link ist abgelaufen oder bereits verbraucht.
-                  Bitte fordern Sie einen neuen an.</p>
-                  <p class="subtle"><a href="/password-reset">Neuen Link anfordern</a></p>
+                  <h1>{{Link ungültig}}</h1>
+                  <p>{{Der Reset-Link ist abgelaufen oder bereits verbraucht.
+                  Bitte fordern Sie einen neuen an.}}</p>
+                  <p class="subtle"><a href="/password-reset">{{Neuen Link anfordern}}</a></p>
                 </div>
                 """));
     }
@@ -340,7 +340,7 @@ public class SelfServiceController {
             oberflaeche.getLinks().stream().filter(l -> l.getUrl() != null && !l.getUrl().isBlank())
                     .forEach(l -> links.append(links.isEmpty() ? "" : " &middot; ")
                             .append("<a href=\"").append(escape(l.getUrl())).append("\">")
-                            .append(escape(l.getText())).append("</a>"));
+                            .append("{{").append(escape(l.getText())).append("}}</a>"));
             modus = oberflaeche.getStandardModus();
         }
         // Karte 2590: nur wo die Instanz es erlaubt (modus-umschalter, Entscheid Daniel: nur shorts) geht die Wahl im
@@ -348,10 +348,67 @@ public class SelfServiceController {
         String cookie = umschaltbar ? themaAusCookie() : null;
         modus = cookie != null ? cookie : "dark".equals(modus) || "light".equals(modus) ? modus : "";
         String fuss = links.isEmpty() ? "" : "<nav class=\"pt-oeffentlich-links\">" + links + "</nav>";
-        String umschalter = !umschaltbar ? "" : "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"Hell / Dunkel\" "
-                + "aria-label=\"Hell oder dunkel\">&#9680;</button>"
+        String umschalter = !umschaltbar ? "" : "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"{{Hell oder dunkel}}\" "
+                + "aria-label=\"{{Hell oder dunkel}}\">&#9680;</button>"
                 + "<script src=\"/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root\"></script>";
-        return seite(escape(title), body + fuss + umschalter, css.toString(), modus);
+        String sprache = sprache();
+        return seite(uebersetzt(escape(title), sprache), uebersetzt(body + fuss + umschalter, sprache), css.toString(), modus, sprache);
+    }
+
+    /** Karte 2596: Übersetzungen der Hülle (Seed plaintext-root.csv); fehlt die Bean, bleibt Deutsch. */
+    private ch.plaintext.I18nProvider i18n;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setI18n(ch.plaintext.I18nProvider i18n) {
+        this.i18n = i18n;
+    }
+
+    private static final java.util.regex.Pattern TEXT = java.util.regex.Pattern.compile("\\{\\{([^{}]+)}}");
+    private static final java.util.List<String> SPRACHEN = java.util.List.of("de", "en", "fr", "it");
+
+    /**
+     * Karte 2596: {@code {{deutscher Text}}} in der Seite durch die Übersetzung ersetzen (Leerraum zusammengefasst, wie
+     * der Schlüssel im Seed). Die Texte stehen im Code, sind also schon escaped bzw. kommen escaped aus der Konfiguration.
+     */
+    String uebersetzt(String html, String sprache) {
+        return TEXT.matcher(html).replaceAll(m -> {
+            String de = m.group(1).replaceAll("\\s+", " ").strip();
+            String text = "de".equals(sprache) || i18n == null || !i18n.isI18nEnabled() ? de : i18n.translate(de, sprache);
+            return java.util.regex.Matcher.quoteReplacement(text == null || text.startsWith("X_") ? de : text);
+        });
+    }
+
+    /**
+     * Karte 2596: Sprache der öffentlichen Seiten: {@code ?lang=} (wird im Cookie «plaintext-lang» gemerkt, wie die
+     * Startseite), sonst das Cookie, sonst die erste unterstützte Sprache des Browsers, sonst Deutsch.
+     */
+    static String sprache() {
+        if (!(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes a)) {
+            return "de";
+        }
+        HttpServletRequest req = a.getRequest();
+        String param = req.getParameter("lang");
+        if (param != null && SPRACHEN.contains(param)) {
+            if (a.getResponse() != null) {
+                a.getResponse().addHeader("Set-Cookie", "plaintext-lang=" + param + "; Max-Age=31536000; Path=/; SameSite=Lax");
+            }
+            return param;
+        }
+        if (req.getCookies() != null) {
+            for (jakarta.servlet.http.Cookie c : req.getCookies()) {
+                if ("plaintext-lang".equals(c.getName()) && SPRACHEN.contains(c.getValue())) {
+                    return c.getValue();
+                }
+            }
+        }
+        for (java.util.Enumeration<java.util.Locale> e = req.getLocales(); e.hasMoreElements(); ) {
+            String l = e.nextElement().getLanguage();
+            if (SPRACHEN.contains(l)) {
+                return l;
+            }
+        }
+        return "de";
     }
 
     /** Karte 2590: «plaintext-theme» (light/dark) der laufenden Anfrage, sonst null. */
@@ -367,11 +424,11 @@ public class SelfServiceController {
         return null;
     }
 
-    private static String seite(String title, String body, String css, String modus) {
+    private static String seite(String title, String body, String css, String modus, String sprache) {
         String htmlKlasse = "dark".equals(modus) ? "pt-dunkel" : "light".equals(modus) ? "pt-hell" : "";
         return """
                 <!DOCTYPE html>
-                <html lang="de" class="%s" data-theme="%s">
+                <html lang="%s" class="%s" data-theme="%s">
                 <head>
                     <meta charset="UTF-8">
                     <title>%s &middot; Plaintext</title>
@@ -436,6 +493,6 @@ public class SelfServiceController {
                     %s
                 </body>
                 </html>
-                """.formatted(htmlKlasse, modus, title, css, body);
+                """.formatted(sprache, htmlKlasse, modus, title, css, body);
     }
 }
