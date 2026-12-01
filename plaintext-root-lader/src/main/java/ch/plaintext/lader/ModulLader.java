@@ -309,15 +309,27 @@ public final class ModulLader {
             huellePruefen();
             ModulAuswahl.Angebot angebot = wahl.isEmpty() ? new ModulAuswahl.Angebot(List.of(), java.util.Map.of())
                     : ModulAuswahl.angebot(q, quelle);
-            List<ModulAuswahl.Zeile> zeilen = ModulAuswahl.aufloesen(wahl, angebot, q.schluessel(), huelle, true);
+            // Karte 2593: Module des ausgerollten App-Jars zuerst; bei einem Versionskonflikt faellt das spaeter gewaehlte raus.
+            wahl = new ArrayList<>(wahl);
+            wahl.sort(java.util.Comparator.comparing(w -> !ausgerollt.containsKey(w.name())));
+            List<String> ausgelassen = new ArrayList<>();
+            List<ModulAuswahl.Zeile> zeilen = ModulAuswahl.aufloesen(wahl, angebot, q.schluessel(), huelle, true, ausgelassen);
             Files.createDirectories(cache);
             List<Path> jars = pruefenUndBereitstellen(zeilen, q, cache, true);
             ModulAuswahl.atomarSchreiben(stand, ModulAuswahl.indexText(zeilen, "letzter guter Stand, geschrieben vom ModulLader"));
             Set<String> behalten = new HashSet<>();
             zeilen.forEach(z -> behalten.add(z.dateiname()));
             cacheAufraeumen(cache, behalten);
-            ModulAuswahl.statusSchreiben(verzeichnis, "OK", angebot.fehler().isEmpty() ? null
-                    : "Registry-Fehler (Auswahl trotzdem aufgeloest): " + angebot.fehler(), zeilen);
+            List<String> gruende = new ArrayList<>();
+            if (!ausgelassen.isEmpty()) {
+                gruende.add("ausgelassen wegen Versionskonflikt: " + String.join("; ", ausgelassen));
+            }
+            if (!angebot.fehler().isEmpty()) {
+                gruende.add("Registry-Fehler (Auswahl trotzdem aufgeloest): " + angebot.fehler());
+            }
+            // Karte 2593: TEILWEISE macht den Deploy rot (lader-status.sh) wie ein Rueckfall, die uebrigen Module laufen.
+            ModulAuswahl.statusSchreiben(verzeichnis, ausgelassen.isEmpty() ? "OK" : "TEILWEISE",
+                    gruende.isEmpty() ? null : String.join(" | ", gruende), zeilen);
             log("Auswahl: " + jars.size() + BEREIT_LOG + namen(zeilen));
             return jars;
         } catch (InterruptedException ex) {

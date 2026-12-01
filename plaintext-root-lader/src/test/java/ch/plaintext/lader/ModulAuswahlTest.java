@@ -419,7 +419,7 @@ class ModulAuswahlTest {
     }
 
     @Test
-    void zweiModuleMitVerschiedenenBibliotheksVersionenBrechenAb() throws Exception {
+    void zweitesModulMitAndererBibliotheksVersionWirdAusgelassen() throws Exception {
         byte[] lib2 = TestJars.zip("org/example/lib/Lib.class", "lib2");
         dateien.put("/reg/lib/lib-1.2.0.jar", LIB);
         dateien.put("/reg/lib/lib-1.3.0.jar", lib2);
@@ -430,8 +430,37 @@ class ModulAuswahlTest {
                 "org.example:lib:1.3.0@" + sha(lib2), schluessel);
         auswahl("plaintext-z-a", "1.0.0", "plaintext-z-b", "1.0.0");
 
-        assertThat(starten()).isEmpty();
-        assertThat(status().get("grund")).contains("Versionskonflikt: Bibliothek org.example:lib");
+        // Karte 2593: nur b faellt raus, a laeuft weiter; Status TEILWEISE macht den Deploy rot
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.0.0.jar", "lib-1.2.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
+        assertThat(status().get("grund")).contains("plaintext-z-b:1.0.0").contains("Versionskonflikt: Bibliothek org.example:lib");
+    }
+
+    @Test
+    void vertragInGleicherLinieNimmtDieHoehereVersion() throws Exception {
+        // Stoerung 2592: Basis waehlt kalenderhost-api 3.0.6, zeiterfassung verlangt 3.0.4 per braucht=
+        veroeffentlichen("modul", "plaintext-z-api", "1.0.4", "1.770.0", API, "", "", schluessel);
+        veroeffentlichen("modul", "plaintext-z-api", "1.0.6", "1.770.0", TestJars.zip("ch/plaintext/api/Api.class", "api6"), "", "", schluessel);
+        veroeffentlichen("modul", "plaintext-z-a", "1.0.0", "1.770.0", A1, "plaintext-z-api:1.0.4", "", schluessel);
+        auswahl("plaintext-z-api", "1.0.6", "plaintext-z-a", "1.0.0");
+
+        assertThat(namen(starten())).containsExactly("plaintext-z-api-1.0.6.jar", "plaintext-z-a-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "OK");
+    }
+
+    @Test
+    void vertragInAndererLinieLaesstNurDasModulAus() throws Exception {
+        veroeffentlichen("modul", "plaintext-z-api", "1.0.4", "1.770.0", API, "", "", schluessel);
+        veroeffentlichen("modul", "plaintext-z-api", "1.1.0", "1.770.0", TestJars.zip("ch/plaintext/api/Api.class", "api11"), "", "", schluessel);
+        veroeffentlichen("modul", "plaintext-z-a", "1.0.0", "1.770.0", A1, "plaintext-z-api:1.0.4", "", schluessel);
+        veroeffentlichen("modul", "plaintext-z-b", "1.0.0", "1.770.0", TestJars.zip("ch/plaintext/b/B.class", "b"), "", "", schluessel);
+        auswahl("plaintext-z-api", "1.1.0", "plaintext-z-a", "1.0.0", "plaintext-z-b", "1.0.0");
+
+        assertThat(namen(starten())).containsExactly("plaintext-z-api-1.1.0.jar", "plaintext-z-b-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
+        assertThat(status().get("grund")).contains("plaintext-z-a:1.0.0").contains("zweimal in verschiedenen Versionen (1.1.0, 1.0.4)");
+        assertThat(ModulAuswahl.gleicheLinie("3.0.4", "3.0.6")).isTrue();
+        assertThat(ModulAuswahl.gleicheLinie("3.0.6", "3.1.0")).isFalse();
     }
 
     @Test

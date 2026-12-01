@@ -619,13 +619,28 @@ public final class ModulAuswahl {
 
     // ------------------------------------------------------------------------------------------ Aufloesen
 
+    /** Karte 2593: Versionskonflikt (Modul oder Bibliothek zweimal in verschiedenen Versionen). */
+    static final class Versionskonflikt extends IllegalStateException {
+        Versionskonflikt(String text) {
+            super(text);
+        }
+    }
+
+    /** Strenge Fassung (festes Image): jeder Konflikt bricht ab. */
+    static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
+                                 ModulLader.Huelle huelle, boolean latestErlaubt) {
+        return aufloesen(wahl, angebot, schluessel, huelle, latestErlaubt, null);
+    }
+
     /**
      * Legt je Wahl die Zeile fest (feste Version oder {@code latest}) und loest {@code braucht} auf.
      * Jede gewaehlte Zeile muss gueltig signiert sein und zur Huelle passen, sonst Fehler (kein stilles
      * Ausweichen auf eine aeltere Version).
+     * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
+     * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
      */
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
-                                 ModulLader.Huelle huelle, boolean latestErlaubt) {
+                                 ModulLader.Huelle huelle, boolean latestErlaubt, List<String> ausgelassen) {
         Map<String, Zeile> ergebnis = new LinkedHashMap<>();
         for (Wahl w : wahl) {
             // ROOT-9: mit registry nur aus dieser; ohne die erste mit passender Version (bisheriges Verhalten)
@@ -653,7 +668,21 @@ public final class ModulAuswahl {
                     throw new IllegalStateException("'" + w.name() + "' " + w.version() + ": " + grund);
                 }
             }
-            hinzufuegen(z, angebot, schluessel, ergebnis);
+            if (ausgelassen == null) {
+                hinzufuegen(z, angebot, schluessel, ergebnis);
+                continue;
+            }
+            Map<String, Zeile> versuch = new LinkedHashMap<>(ergebnis);
+            try {
+                hinzufuegen(z, angebot, schluessel, versuch);
+                bibliotheken(List.copyOf(versuch.values()), angebot.zeilen());
+                ergebnis.clear();
+                ergebnis.putAll(versuch);
+            } catch (Versionskonflikt ex) {
+                System.out.println("[modul-lader] !!! MODUL AUSGELASSEN: " + w.name() + " " + z.version() + ": "
+                        + ex.getMessage() + " - die uebrigen Module laden weiter !!!");
+                ausgelassen.add(w.name() + ":" + z.version() + " (" + ex.getMessage() + ")");
+            }
         }
         List<Zeile> mitBibliotheken = new ArrayList<>(ergebnis.values());
         mitBibliotheken.addAll(bibliotheken(List.copyOf(ergebnis.values()), angebot.zeilen()));
@@ -678,7 +707,7 @@ public final class ModulAuswahl {
                 Zeile da = je.get(ga);
                 if (da != null) {
                     if (!da.version().equals(x.group(3)) || !da.sha256().equals(x.group(4))) {
-                        throw new IllegalStateException("Versionskonflikt: Bibliothek " + ga + " verlangt '" + von.get(ga)
+                        throw new Versionskonflikt("Versionskonflikt: Bibliothek " + ga + " verlangt '" + von.get(ga)
                                 + "' als " + da.version() + ", '" + m.name() + "' als " + x.group(3)
                                 + " - ein gemeinsamer Klassenpfad kann nur eine haben");
                     }
@@ -736,11 +765,20 @@ public final class ModulAuswahl {
         signaturPruefen(z, schluessel);
         Zeile da = ergebnis.get(z.name());
         if (da != null) {
-            if (!da.version().equals(z.version())) {
-                throw new IllegalStateException("'" + z.name() + "' zweimal in verschiedenen Versionen (" + da.version()
-                        + ", " + z.version() + ")");
+            if (da.version().equals(z.version())) {
+                return;
             }
-            return;
+            if (z.name().endsWith("-api") && gleicheLinie(da.version(), z.version())) {
+                // Karte 2593: Vertraege (-api; im Index Art "modul") einer Linie (major.minor) sind abwaertskompatibel,
+                // die hoehere gilt fuer alle (Stoerung 2592: kalenderhost-api 3.0.6 aus der Basis, 3.0.4 aus braucht=).
+                Zeile hoeher = versionVergleich(da.version(), z.version()) >= 0 ? da : z;
+                System.out.println("[modul-lader] !!! WARNUNG: '" + z.name() + "' verlangt in " + da.version() + " und "
+                        + z.version() + " - geladen wird " + hoeher.version() + " (gleiche Linie) !!!");
+                ergebnis.put(z.name(), hoeher);
+                return;
+            }
+            throw new Versionskonflikt("'" + z.name() + "' zweimal in verschiedenen Versionen (" + da.version()
+                    + ", " + z.version() + ")");
         }
         ergebnis.put(z.name(), z);
         for (String b : z.braucht()) {
@@ -751,6 +789,13 @@ public final class ModulAuswahl {
                             + ", das steht in keiner Registry" + fehlerText(angebot)));
             hinzufuegen(dep, angebot, schluessel, ergebnis);
         }
+    }
+
+    /** Karte 2593: gleiche Linie = gleiche major.minor (3.0.4 und 3.0.6 ja, 3.0.6 und 3.1.0 nein). */
+    static boolean gleicheLinie(String a, String b) {
+        String[] x = a.split("\\.");
+        String[] y = b.split("\\.");
+        return x.length >= 2 && y.length >= 2 && x[0].equals(y[0]) && x[1].equals(y[1]);
     }
 
     private static String fehlerText(Angebot a) {

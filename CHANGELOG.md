@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Module loader: a version conflict drops only the affected module, not the whole selection** (Karte 2593, after
+  incident 2592). Two `-api` contracts of the same line (major.minor, e.g. 3.0.4 and 3.0.6) resolve to the higher
+  version with a warning; any other conflict (module or library twice in different versions) skips the module that
+  brought it (with its `braucht=` targets), logs `MODUL AUSGELASSEN` and writes `ergebnis=TEILWEISE` to `status.txt`
+  (the app deploy check treats everything but `OK` as red). Modules of the deployed app jar are resolved first, so a
+  later selection loses a conflict, not the base. The fixed-image path (`einbetten`) stays strict.
+
 ## [3.97.0] - 2026-11-29
 
 ## [3.96.0] - 2026-11-29
