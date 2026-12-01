@@ -468,6 +468,9 @@ class UserPreferencesBackingBeanTest {
         when(storage.findByUniqueId("test@example.com")).thenReturn(null);
         bean.init();
         assertEquals("layout-dark", bean.getLayout());
+        // Karte 2578: Topbar und Menü schon in der ersten Sitzung dunkel, nicht erst nach der nächsten Anmeldung
+        assertEquals("dark", bean.getTopbarTheme());
+        assertEquals("dark", bean.getMenuTheme());
 
         UserPreferencesBackingBean alt = new UserPreferencesBackingBean();
         ReflectionTestUtils.setField(alt, "storage", storage);
