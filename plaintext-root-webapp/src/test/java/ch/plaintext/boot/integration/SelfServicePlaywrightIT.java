@@ -103,7 +103,8 @@ class SelfServicePlaywrightIT {
 
     @BeforeEach
     void newContext() {
-        context = browser.newContext();
+        // Karte 2596: die Seiten folgen jetzt der Browsersprache; die Texte hier sind die deutschen
+        context = browser.newContext(new Browser.NewContextOptions().setLocale("de-CH"));
         page = context.newPage();
     }
 
