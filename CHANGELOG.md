@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.98.0] - 2026-12-01
+
 ### Changed
 - **Module loader: a version conflict drops only the affected module, not the whole selection** (Karte 2593, after
   incident 2592). Two `-api` contracts of the same line (major.minor, e.g. 3.0.4 and 3.0.6) resolve to the higher
