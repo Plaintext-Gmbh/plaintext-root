@@ -127,7 +127,15 @@ class McpWerkzeugListeIT {
             assertThat(a.path("readOnlyHint").asBoolean() || a.path("destructiveHint").asBoolean())
                     .as(t.toString()).isTrue();
         }
+        // Karte 2607/2606: Werkzeuge eines Jars nur mit einer erlaubten Seite dieses Jars (Rollenzuteilung: ADMIN,
+        // Sidecars: ROOT), auch wenn @PreAuthorize nur den Scope prüft.
+        assertThat(namen(lesen)).doesNotContain("list_roles", "list_sidecars", "list_speicher_ablagen");
+        assertThat(namen(admin)).contains("list_roles").doesNotContain("list_sidecars");
         assertThat(lesen.serverInfo().path("title").asText()).isEqualTo("Plaintext Test");
         assertThat(lesen.serverInfo().path("websiteUrl").asText()).isEqualTo("https://test.example");
+    }
+
+    private static List<String> namen(Liste l) {
+        return l.werkzeuge().stream().map(t -> t.path("name").asText()).toList();
     }
 }

@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.mcp;
 
+import ch.plaintext.boot.menu.MenuItemImpl;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncServer;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -38,7 +39,7 @@ public class McpKatalogKonfiguration {
         return new McpWerkzeugKatalog(() -> {
             ServerMcpAnnotatedBeans b = beans.getIfAvailable();
             return b == null ? List.of() : b.getBeansByAnnotation(McpTool.class);
-        }, ausdruecke);
+        }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values());
     }
 
     /** Spring AI builds the tool list from the bean {@code toolSpecs}; the hints are completed on the way. */
