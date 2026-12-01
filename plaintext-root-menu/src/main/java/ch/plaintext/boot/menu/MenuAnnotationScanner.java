@@ -119,6 +119,7 @@ public class MenuAnnotationScanner {
             menuItem.setSecurityProvider(securityProvider);
             menuItem.setMenuVisibilityProvider(menuVisibilityProvider);
             menuItem.setBeanFactory(beanFactory);
+            menuItem.setQuelle(MenuItemImpl.quelleVon(clazz));
 
             log.debug("Found Menu Item: {} (order: {}, parent: {})",
                 menuItem.getTitle(), menuItem.getOrder(), menuItem.getParent());

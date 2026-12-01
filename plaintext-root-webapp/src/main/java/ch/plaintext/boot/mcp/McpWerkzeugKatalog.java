@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.mcp;
 
+import ch.plaintext.boot.menu.MenuItemImpl;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncListFilter;
@@ -23,6 +24,7 @@ import org.springframework.security.util.SimpleMethodInvocation;
 import org.springframework.util.ReflectionUtils;
 
 import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -44,6 +46,11 @@ import java.util.regex.Pattern;
  *       expression holds for the current token (roles, {@code @modulRolle}, scope). A customer of folien then
  *       sees the presentation tools, not 120 admin tools. Listing only; the call is still checked by the
  *       annotation itself (MCP SDK contract of {@link McpSyncListFilter}).</li>
+ *   <li><b>Pages of the same jar</b> (Karte 2607/2606): a tool from a jar that has menu pages is listed and
+ *       callable only if the caller may open one of them ({@link MenuItemImpl#isOn()}, the rule of the page guard:
+ *       menu roles, {@code plaintext.menu.module-roles}, module enabled, tenant). Without it a customer of folien saw
+ *       the invoices, contacts, mailbox and operator tools, whose modules guard only their pages or check in the
+ *       method body. Jars without pages are unaffected.</li>
  * </ol>
  */
 @Slf4j
@@ -65,11 +72,15 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
 
     private final Supplier<List<Object>> werkzeugBeans;
     private final MethodSecurityExpressionHandler ausdruecke;
+    private final Supplier<Collection<MenuItemImpl>> seiten;
     private volatile Map<String, Eintrag> eintraege;
+    private volatile Map<String, List<MenuItemImpl>> seitenJeQuelle;
 
-    public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke) {
+    public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke,
+                              Supplier<Collection<MenuItemImpl>> seiten) {
         this.werkzeugBeans = werkzeugBeans;
         this.ausdruecke = ausdruecke;
+        this.seiten = seiten;
     }
 
     Map<String, Eintrag> eintraege() {
@@ -100,7 +111,11 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
 
     /** Replaces the tools of the given specifications by tools with complete hints. */
     public List<SyncToolSpecification> mitHinweisen(List<SyncToolSpecification> specs) {
-        return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()), s.callHandler())).toList();
+        return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()),
+                (exchange, anfrage) -> seiteErlaubt(s.tool().name()) ? s.callHandler().apply(exchange, anfrage)
+                        : McpSchema.CallToolResult.builder().isError(true)
+                        .addTextContent("Werkzeug " + s.tool().name() + " ist für dieses Konto nicht freigeschaltet.")
+                        .build())).toList();
     }
 
     McpSchema.Tool mitHinweisen(McpSchema.Tool tool) {
@@ -139,8 +154,43 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
 
     // ------------------------------------------------------------------ tools/list
 
+    /**
+     * Karte 2607: may the caller open a page of the tool's jar? True for unknown tools, jars without pages and
+     * calls without a caller (stdio, tests).
+     */
+    boolean seiteErlaubt(String werkzeug) {
+        Eintrag e = eintraege().get(werkzeug);
+        if (e == null || !angemeldet()) {
+            return true;
+        }
+        List<MenuItemImpl> s = seitenJeQuelle().get(MenuItemImpl.quelleVon(AopUtils.getTargetClass(e.bean())));
+        return s == null || s.stream().anyMatch(MenuItemImpl::isOn);
+    }
+
+    private Map<String, List<MenuItemImpl>> seitenJeQuelle() {
+        Map<String, List<MenuItemImpl>> m = seitenJeQuelle;
+        if (m == null) {
+            m = new HashMap<>();
+            for (MenuItemImpl i : seiten.get()) {
+                if (i.getQuelle() != null) {
+                    m.computeIfAbsent(i.getQuelle(), k -> new java.util.ArrayList<>()).add(i);
+                }
+            }
+            seitenJeQuelle = m;
+        }
+        return m;
+    }
+
+    private static boolean angemeldet() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && !(auth instanceof AnonymousAuthenticationToken);
+    }
+
     @Override
     public boolean isVisible(McpTransportContext transportContext, McpSchema.Tool tool) {
+        if (!seiteErlaubt(tool.name())) {
+            return false;
+        }
         Eintrag e = eintraege().get(tool.name());
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String ausdruck = e == null ? null : e.ausdruck() == null ? OHNE_ANNOTATION : e.ausdruck();

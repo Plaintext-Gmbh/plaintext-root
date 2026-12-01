@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- **MCP: a tool is listed and callable only if the caller may open a page of the tool's jar** (Karte 2607, 2606).
+  `McpWerkzeugKatalog` evaluated only `@PreAuthorize`, which for most tools checks just the scope; module roles
+  (`plaintext.menu.module-roles`), menu roles and checks in the method body did not reach `tools/list`. A customer of
+  folien saw 101 tools including invoices, contacts, mailbox and operator tools. Now the page-guard rule
+  (`MenuItemImpl.isOn()`: menu roles, module roles, module enabled, tenant) applies to every tool from a jar with menu
+  pages; a blocked call answers with `isError: true`. Jars without pages behave as before. `MenuItemImpl` carries the
+  jar of its annotated class (`quelle`).
+
 ## [3.99.0] - 2026-12-01
 
 ## [3.98.0] - 2026-12-01

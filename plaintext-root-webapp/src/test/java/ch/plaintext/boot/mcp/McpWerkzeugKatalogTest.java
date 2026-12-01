@@ -3,7 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.mcp;
 
+import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.boot.web.SpringSecurityProvider;
 import io.modelcontextprotocol.common.McpTransportContext;
+import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -60,7 +63,7 @@ class McpWerkzeugKatalogTest {
     }
 
     private final McpWerkzeugKatalog katalog =
-            new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()), new DefaultMethodSecurityExpressionHandler());
+            new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()), new DefaultMethodSecurityExpressionHandler(), List::of);
 
     @AfterEach
     void aufraeumen() {
@@ -136,5 +139,43 @@ class McpWerkzeugKatalogTest {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("k", "", "SCOPE_READ"));
         assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("unbekannt"))).isTrue();
         assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("mit_argument"))).isTrue();
+    }
+
+    /** Karte 2607: the tools' jar has an admin-only page (like rechnungen behind module-roles on folien). */
+    private McpWerkzeugKatalog mitAdminSeite() {
+        MenuItemImpl seite = new MenuItemImpl();
+        seite.setTitle("Dinge");
+        seite.setCommand("dinge.html");
+        seite.setRoles(List.of("ADMIN"));
+        seite.setSecurityProvider(new SpringSecurityProvider());
+        seite.setQuelle(MenuItemImpl.quelleVon(Werkzeuge.class));
+        return new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()), new DefaultMethodSecurityExpressionHandler(),
+                () -> List.of(seite));
+    }
+
+    @Test
+    void werkzeugeEinesJarsNurMitErlaubterSeite() {
+        McpWerkzeugKatalog k = mitAdminSeite();
+        SyncToolSpecification spec = k.mitHinweisen(List.of(new SyncToolSpecification(tool("list_dinge"),
+                (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build()))).getFirst();
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("k", "", "SCOPE_READ", "SCOPE_WRITE", "ROLE_KUNDE"));
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isFalse();
+        assertThat(spec.callHandler().apply(null, null).isError()).isTrue();
+
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("a", "", "SCOPE_READ", "ROLE_ADMIN"));
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(spec.callHandler().apply(null, null).isError()).isNotEqualTo(Boolean.TRUE);
+    }
+
+    @Test
+    void jarOhneSeitenUndOhneAufruferUnveraendert() {
+        McpWerkzeugKatalog k = mitAdminSeite();
+        assertThat(k.seiteErlaubt("list_dinge")).isTrue();
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("k", "", "ROLE_KUNDE"));
+        assertThat(katalog.seiteErlaubt("list_dinge")).isTrue();
+        assertThat(k.seiteErlaubt("unbekannt")).isTrue();
     }
 }

@@ -50,6 +50,18 @@ public class MenuItemImpl extends AbstractMenuItem implements MenuRegistry.MenuI
     private String badge;
 
     /**
+     * Karte 2607: the jar (code source) of the class carrying the {@code @MenuAnnotation}; the MCP catalogue
+     * allows the tools of that jar only to whoever may open one of its pages. {@code null} for created groups.
+     */
+    private String quelle;
+
+    /** Code source of a class as used for {@link #quelle}; {@code null} if the JVM does not tell. */
+    public static String quelleVon(Class<?> klasse) {
+        java.security.CodeSource cs = klasse.getProtectionDomain().getCodeSource();
+        return cs == null || cs.getLocation() == null ? null : cs.getLocation().toString();
+    }
+
+    /**
      * Roles (UPPERCASE, without the {@code ROLE_} prefix) that the application configuration
      * ({@code plaintext.menu.module-roles}) requires for the module of this menu item. Set once by
      * the {@link ModuleRoleService}; empty means "unconfigured" and therefore unchanged
