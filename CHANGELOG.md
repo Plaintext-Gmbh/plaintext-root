@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.100.0] - 2026-12-01
+
 ### Fixed
 - **MCP: a tool is listed and callable only if the caller may open a page of the tool's jar** (Karte 2607, 2606).
   `McpWerkzeugKatalog` evaluated only `@PreAuthorize`, which for most tools checks just the scope; module roles
