@@ -9,6 +9,7 @@ import ch.plaintext.boot.plugins.security.ajax.JsfAjaxResponses;
 import ch.plaintext.boot.plugins.security.magiclink.HashedOneTimeTokenService;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkGenerationSuccessHandler;
 import ch.plaintext.boot.plugins.security.oidc.JdbcClientRegistrationRepository;
+import ch.plaintext.boot.plugins.security.oidc.LoginLinkAuthorizationRequestResolver;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
 import ch.plaintext.boot.plugins.security.service.MyRememberMeRepositoryRepository;
 import ch.plaintext.boot.plugins.security.totp.TotpAuthenticationService;
@@ -400,6 +401,9 @@ public class PlaintextSecurityConfig {
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage(LOGIN_PAGE)
                         .clientRegistrationRepository(clientRegistrationRepository)
+                        // Karte 2608: idp/lang/theme eines Login-Links gehen an Keycloak (kc_idp_hint, ui_locales, pt_theme)
+                        .authorizationEndpoint(a -> a.authorizationRequestResolver(
+                                new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository)))
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(oidcUserService)
                         )

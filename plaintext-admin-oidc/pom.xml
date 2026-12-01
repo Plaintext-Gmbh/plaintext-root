@@ -47,6 +47,11 @@
             <groupId>org.joinfaces</groupId>
             <artifactId>primefaces-spring-boot-starter</artifactId>
         </dependency>
+        <!-- Karte 2608: pe:clipboard für «Login-Links erstellen» (wie plaintext-admin-apitoken). -->
+        <dependency>
+            <groupId>org.primefaces.extensions</groupId>
+            <artifactId>primefaces-extensions</artifactId>
+        </dependency>
 
         <!-- Jackson -->
         <dependency>

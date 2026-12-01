@@ -7,6 +7,7 @@ import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 import java.util.Optional;
@@ -131,5 +135,68 @@ class LoginSetupBeanTest {
         ReflectionTestUtils.setField(bean, "demoHinweis", "  Demo-Zugang: demo/demo · Root: root/root  ");
         assertEquals("Demo-Zugang: demo/demo · Root: root/root", bean.getDemoHinweis());
         assertTrue(bean.isDemoHinweisActive());
+    }
+
+    // ===== Karte 2608: Login-Links =====
+
+    @AfterEach
+    void ohneAnfrage() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    private void link(String... kv) {
+        MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");
+        for (int i = 0; i < kv.length; i += 2) {
+            r.addParameter(kv[i], kv[i + 1]);
+        }
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
+    }
+
+    @Test
+    @DisplayName("Karte 2608: ohne Link beide Wege (Standard), mit modus nur der gewählte")
+    void modusAusLink() {
+        assertEquals("beide", bean.getModus());
+        assertTrue(bean.isLokalSichtbar() && bean.isOidcSichtbar());
+        link("modus", "lokal");
+        assertTrue(bean.isLokalSichtbar());
+        assertFalse(bean.isOidcSichtbar());
+        link("modus", "oidc");
+        assertFalse(bean.isLokalSichtbar());
+        link("idp", "google");
+        assertEquals("oidc", bean.getModus());
+        link("modus", "quatsch");
+        assertEquals("beide", bean.getModus());
+    }
+
+    @Test
+    @DisplayName("Karte 2608: modus=oidc mit genau einem Anbieter leitet weiter und gibt idp/theme/lang mit")
+    void oidcLinkLeitetWeiter() {
+        lenient().when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "plaintext-login")));
+        link("modus", "oidc", "idp", "github", "theme", "hell", "lang", "it");
+        assertEquals("plaintext-login", bean.getOidcAutoRedirectRegistrationId());
+        assertEquals("?idp=github&theme=light&lang=it", bean.getOidcWeiter());
+    }
+
+    @Test
+    @DisplayName("Karte 2608: modus=lokal unterdrückt die im Setup gewählte Weiterleitung (app)")
+    void lokalLinkOhneWeiterleitung() {
+        SetupConfig setup = new SetupConfig();
+        setup.setOidcAutoRedirectConfigId(1L);
+        lenient().when(setupConfigService.findFirstWithOidcAutoRedirect()).thenReturn(Optional.of(setup));
+        lenient().when(oidcConfigService.findAll()).thenReturn(List.of(idp(1, "keycloak")));
+        assertEquals("keycloak", bean.getOidcAutoRedirectRegistrationId());
+        link("modus", "lokal");
+        assertNull(bean.getOidcAutoRedirectRegistrationId());
+        link("modus", "beide");
+        assertFalse(bean.isOidcAutoRedirectActive());
+    }
+
+    @Test
+    @DisplayName("Karte 2608: Standard der Instanz plaintext.login.modus")
+    void standardDerInstanz() {
+        ReflectionTestUtils.setField(bean, "standardModus", "lokal");
+        assertFalse(bean.isOidcSichtbar());
+        link("modus", "beide");
+        assertTrue(bean.isOidcSichtbar());
     }
 }

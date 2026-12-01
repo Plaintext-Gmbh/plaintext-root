@@ -274,6 +274,12 @@
             width: 100%;
         }
 
+        /* Karte 2608: die beiden Wege sichtbar getrennt und beschriftet */
+        .login-weg { margin-top: 1.5rem; }
+        .login-weg-titel { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; color: var(--text-color); margin: 0 0 0.75rem 0; }
+        .login-weg .login-form { margin-top: 0; }
+        .login-weg + .login-weg { border-top: 1px solid var(--border-color); padding-top: 1.5rem; }
+
         /* Karte 2566: Links der Instanz (Datenschutz, Impressum) am unteren Rand */
         .pt-oeffentlich-links { position: fixed; bottom: 0.75rem; left: 0; right: 0; text-align: center; font-size: 0.85rem; }
         .pt-oeffentlich-links a { color: var(--text-secondary); }
@@ -322,6 +328,9 @@
             </div>
         </h:panelGroup>
 
+        <h:panelGroup rendered="#{loginSetupBean.lokalSichtbar and (loginSetupBean.passwordManagementActive or loginSetupBean.magicLinkActive)}">
+        <section class="login-weg" id="login-lokal" aria-labelledby="login-lokal-titel">
+        <h2 class="login-weg-titel" id="login-lokal-titel"><i class="pi pi-user"></i> #{i18n.t('Mit lokalem Konto')}</h2>
         <h:panelGroup rendered="#{loginSetupBean.passwordManagementActive}">
         <form action="#{request.contextPath}/login" method="post" class="login-form">
             <!-- CSRF Token -->
@@ -335,6 +344,7 @@
                        class="ui-inputfield"
                        placeholder="#{i18n.t('Benutzername eingeben')}"
                        required="required"
+                       autocomplete="username"
                        autofocus="autofocus"/>
             </div>
 
@@ -393,11 +403,12 @@
                  inline <script> forces the Content Security Policy to script-src 'unsafe-inline'
                  (wave 4). js/login.js reads the attribute and redirects. -->
             <div id="oidc-auto-redirect" hidden="hidden"
-                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}"></div>
+                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}#{loginSetupBean.oidcWeiter}"></div>
         </h:panelGroup>
 
         <!-- Magic Link Section -->
         <h:panelGroup rendered="#{loginSetupBean.magicLinkActive}">
+            <h:panelGroup rendered="#{loginSetupBean.passwordManagementActive}">
             <div style="margin-top: 1.5rem; text-align: center;">
                 <div style="display: flex; align-items: center; margin-bottom: 1rem;">
                     <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
@@ -405,6 +416,7 @@
                     <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
                 </div>
             </div>
+            </h:panelGroup>
 
             <!-- Success/info message after the link has been requested -->
             <div class="success-message" style="display: #{param.magic_link_sent != null ? 'flex' : 'none'}">
@@ -432,23 +444,21 @@
                 </button>
             </form>
         </h:panelGroup>
+        </section>
+        </h:panelGroup>
 
         <!-- OIDC Login Buttons -->
-        <h:panelGroup rendered="#{oidcConfigService.oidcEnabled}">
-            <div style="margin-top: 1.5rem; text-align: center;">
-                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
-                    <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
-                    <span style="padding: 0 1rem; color: var(--text-secondary); font-size: 0.9rem;">#{i18n.t('oder')}</span>
-                    <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
-                </div>
+        <h:panelGroup rendered="#{oidcConfigService.oidcEnabled and loginSetupBean.oidcSichtbar}">
+            <section class="login-weg" id="login-sso" aria-labelledby="login-sso-titel">
+                <h2 class="login-weg-titel" id="login-sso-titel"><i class="pi pi-shield"></i> #{i18n.t('Mit plaintext-Konto (SSO)')}</h2>
                 <ui:repeat value="#{oidcConfigService.activeConfigs}" var="oidc">
-                    <a href="#{request.contextPath}/oauth2/authorization/#{oidc.registrationId}"
+                    <a href="#{request.contextPath}/oauth2/authorization/#{oidc.registrationId}#{loginSetupBean.oidcWeiter}"
                        style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; background-color: var(--primary-color); color: white; border: none; text-decoration: none; margin-bottom: 0.5rem;">
                         <i class="#{oidc.buttonIcon != null ? oidc.buttonIcon : 'pi pi-sign-in'}"></i>
                         #{oidc.buttonLabel != null ? oidc.buttonLabel : oidc.name}
                     </a>
                 </ui:repeat>
-            </div>
+            </section>
         </h:panelGroup>
     </div>
 

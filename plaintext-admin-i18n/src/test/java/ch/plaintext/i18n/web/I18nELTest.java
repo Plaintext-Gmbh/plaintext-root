@@ -7,7 +7,10 @@ import ch.plaintext.I18nProvider;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -76,5 +79,20 @@ class I18nELTest {
 
         assertEquals("Speichern/fr", el.t("Speichern", "fr"));
         verify(prefs, never()).getLanguage();
+    }
+
+    @Test
+    void karte2608LangAusDemLinkGewinntUngueltigesNicht() {
+        when(prefs.getLanguage()).thenReturn("de");
+        MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");
+        r.addParameter("lang", "fr");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
+        try {
+            assertEquals("Anmelden/fr", el.t("Anmelden"));
+            r.setParameter("lang", "xx");
+            assertEquals("Anmelden", el.t("Anmelden"));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 }

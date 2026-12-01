@@ -1118,3 +1118,46 @@ Personen einladen;it;Invita persone
 Rechtliches;en;Legal
 Rechtliches;fr;Mentions légales
 Rechtliches;it;Note legali
+# Karte 2608: Login-Seite gegliedert, Login-Links
+Mit lokalem Konto;en;With a local account
+Mit lokalem Konto;fr;Avec un compte local
+Mit lokalem Konto;it;Con un account locale
+Mit plaintext-Konto (SSO);en;With a plaintext account (SSO)
+Mit plaintext-Konto (SSO);fr;Avec un compte plaintext (SSO)
+Mit plaintext-Konto (SSO);it;Con un account plaintext (SSO)
+Login-Links erstellen;en;Create login links
+Login-Links erstellen;fr;Créer des liens de connexion
+Login-Links erstellen;it;Crea link di accesso
+Anmeldeweg;en;Sign-in method
+Anmeldeweg;fr;Mode de connexion
+Anmeldeweg;it;Modalità di accesso
+Standard der Instanz;en;Instance default
+Standard der Instanz;fr;Valeur par défaut de l'instance
+Standard der Instanz;it;Predefinito dell'istanza
+Nur SSO (OIDC);en;SSO only (OIDC)
+Nur SSO (OIDC);fr;SSO uniquement (OIDC)
+Nur SSO (OIDC);it;Solo SSO (OIDC)
+Nur lokales Konto;en;Local account only
+Nur lokales Konto;fr;Compte local uniquement
+Nur lokales Konto;it;Solo account locale
+Beides;en;Both
+Beides;fr;Les deux
+Beides;it;Entrambi
+Anbieter (Keycloak-Alias);en;Provider (Keycloak alias)
+Anbieter (Keycloak-Alias);fr;Fournisseur (alias Keycloak)
+Anbieter (Keycloak-Alias);it;Provider (alias Keycloak)
+Hell/Dunkel;en;Light/dark
+Hell/Dunkel;fr;Clair/sombre
+Hell/Dunkel;it;Chiaro/scuro
+Wie gespeichert;en;As saved
+Wie gespeichert;fr;Comme enregistré
+Wie gespeichert;it;Come salvato
+Hell;en;Light
+Hell;fr;Clair
+Hell;it;Chiaro
+Dunkel;en;Dark
+Dunkel;fr;Sombre
+Dunkel;it;Scuro
+Kopieren;en;Copy
+Kopieren;fr;Copier
+Kopieren;it;Copia

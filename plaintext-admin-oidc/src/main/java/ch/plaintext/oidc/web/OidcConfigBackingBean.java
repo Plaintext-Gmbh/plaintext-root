@@ -69,6 +69,23 @@ public class OidcConfigBackingBean implements Serializable {
     private String testResult;
     private transient UploadedFile uploadedFile;
 
+    /** Karte 2608: Auswahl für «Login-Links erstellen» (leer = Parameter fehlt im Link). */
+    @Autowired(required = false)
+    private transient ch.plaintext.framework.EigeneAdresse eigeneAdresse;
+
+    private String linkModus = "";
+    private String linkIdp = "";
+    private String linkTheme = "";
+    private String linkSprache = "";
+
+    /** Karte 2608: der Login-Link dieser Instanz mit den gewählten Parametern. */
+    public String getLoginLink() {
+        // Karte 1068: die eigene Adresse nie aus dem Request; ohne app.ownhost bleibt der Link relativ.
+        String basis = eigeneAdresse == null ? "" : eigeneAdresse.basis("");
+        return LoginLink.link(basis, linkModus, linkIdp == null ? null : linkIdp.trim().toLowerCase(java.util.Locale.ROOT),
+                linkTheme, linkSprache);
+    }
+
     @PostConstruct
     public void init() {
         if (!isRoot()) {

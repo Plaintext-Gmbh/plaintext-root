@@ -9,6 +9,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * Application-scoped CDI bean for i18n translations in XHTML pages.
@@ -49,6 +51,7 @@ public class I18nEL {
 
     /** Language code that everything falls back to — the default texts in the views are German. */
     static final String DEFAULT_LANGUAGE = "de";
+    private static final java.util.Set<String> LINK_SPRACHEN = java.util.Set.of("de", "en", "fr", "it");
 
     @Autowired(required = false)
     private I18nProvider i18nProvider;
@@ -130,6 +133,12 @@ public class I18nEL {
      * bean, no session or no language set.
      */
     String resolveUserLanguage() {
+        // Karte 2608: ein Login-Link mit ?lang=de|en|fr|it bestimmt die Sprache der Seite (auch vor der Anmeldung).
+        String ausLink = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
+                ? a.getRequest().getParameter("lang") : null;
+        if (ausLink != null && LINK_SPRACHEN.contains(ausLink)) {
+            return ausLink;
+        }
         if (userPreferences == null) {
             return DEFAULT_LANGUAGE;
         }
