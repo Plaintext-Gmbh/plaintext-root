@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.106.0] - 2026-12-02
+
 ### Added
 - **Module loader: SNAPSHOT channel for development and test** (Karte 2611). A selection `version: <x>-SNAPSHOT` in
   `auswahl.yaml` loads the newest jar from Reposilite `snapshots` (fixed base, `maven-metadata.xml`) at every start,
