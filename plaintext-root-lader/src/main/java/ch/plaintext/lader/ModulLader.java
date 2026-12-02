@@ -322,7 +322,7 @@ public final class ModulLader {
             cacheAufraeumen(cache, behalten);
             List<String> gruende = new ArrayList<>();
             if (!ausgelassen.isEmpty()) {
-                gruende.add("ausgelassen wegen Versionskonflikt: " + String.join("; ", ausgelassen));
+                gruende.add("ausgelassen (Versionskonflikt oder SNAPSHOT abgelehnt): " + String.join("; ", ausgelassen));
             }
             if (!angebot.fehler().isEmpty()) {
                 gruende.add("Registry-Fehler (Auswahl trotzdem aufgeloest): " + angebot.fehler());

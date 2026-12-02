@@ -72,6 +72,17 @@ public final class ModulAuswahl {
     static final String UNSIGNIERT_WERT = "entwicklung";
     /** System-Property, die der Lader setzt, wenn er unsignierte Module geladen hat (name:version,...). */
     public static final String UNSIGNIERT_GELADEN = "plaintext.module.unsigniert-geladen";
+    /**
+     * Karte 2611: SNAPSHOT-Kanal. Eine Wahl {@code <x>-SNAPSHOT} kommt direkt aus Reposilite {@code snapshots}, ohne
+     * Signatur und ohne sha256, nur mit Freigabe ({@value #SNAPSHOTS_ENV}={@value #SNAPSHOTS_WERT} oder System-Property
+     * {@value #SNAPSHOTS_PROPERTY}=true) und nie mit Profil prod. Die Zeile entsteht nur im Lader, nie aus einem Index.
+     */
+    public static final String SNAPSHOT_SIGNATUR = "SNAPSHOT";
+    public static final String SNAPSHOT_REGISTRY = "snapshots";
+    public static final String SNAPSHOTS_ENV = "PLAINTEXT_MODULE_SNAPSHOTS";
+    public static final String SNAPSHOTS_WERT = "erlaubt";
+    public static final String SNAPSHOTS_PROPERTY = "plaintext.module.snapshots-erlaubt";
+    private static final String SNAPSHOT_ENDUNG = "-SNAPSHOT";
 
     /** Karte 1743 (Sonar java:S1192): Schluessel der Indexzeilen als Konstanten, nie als Literal.
      *  Kommt einer dazu, gehoert er hierher — Parser, Indexformat und Fehlermeldung nutzen denselben Wert. */
@@ -467,6 +478,9 @@ public final class ModulAuswahl {
             quellen = pruefe(quellen, ModulKonfig.SHA256, SCHLUESSEL_QUELLEN, wo);
         }
         String sig = pruefe(w.get(SCHLUESSEL_SIGNATUR), BASE64, SCHLUESSEL_SIGNATUR, wo);
+        if (SNAPSHOT_SIGNATUR.equals(sig)) { // Karte 2611: diese Marke setzt nur der Lader selbst, nie ein Index
+            throw new IllegalArgumentException(wo + ": 'signatur=" + SNAPSHOT_SIGNATUR + "' ist in keinem Index erlaubt");
+        }
         List<String> bibs = bibliothekenWerte(w.getOrDefault("bibliotheken", ""), wo);
         List<String> braucht = brauchtWerte(w.getOrDefault("braucht", ""), wo);
         return new Zeile(t[0], name, version, rootMin, sha, quellen, List.copyOf(braucht), List.copyOf(bibs), datei, sig,
@@ -572,6 +586,16 @@ public final class ModulAuswahl {
         if (z.istBibliothek()) {
             return; // gedeckt durch die Signatur des Moduls (sha256 in dessen Liste 'bibliotheken')
         }
+        if (istSnapshot(z)) {
+            String nein = snapshotVerweigert(env, profilProperty);
+            if (nein != null) {
+                throw new SnapshotAbgelehnt("SNAPSHOT " + z.name() + " " + z.version() + " abgelehnt: " + nein);
+            }
+            System.out.println("[modul-lader] !!! SNAPSHOT, UNSIGNIERT: " + z.name() + " " + z.version()
+                    + " ohne Signatur und sha256 - nur Entwicklung/Test, NIE auf PROD !!!");
+            unsigniertMerken(z);
+            return;
+        }
         if (UNSIGNIERT.equals(z.signatur())) {
             String nein = entwicklungsmodusVerweigert(z, env, profilProperty);
             if (nein != null) {
@@ -580,8 +604,7 @@ public final class ModulAuswahl {
             }
             System.out.println("[modul-lader] !!! ENTWICKLUNGSMODUS: UNSIGNIERTES Modul " + z.name() + " " + z.version()
                     + " aus " + z.index() + " geladen - nur lokal (./traeger), NIE auf PROD !!!");
-            String bisher = System.getProperty(UNSIGNIERT_GELADEN);
-            System.setProperty(UNSIGNIERT_GELADEN, (bisher == null ? "" : bisher + ",") + z.name() + ":" + z.version());
+            unsigniertMerken(z);
             return;
         }
         if (schluessel.isEmpty()) {
@@ -604,12 +627,8 @@ public final class ModulAuswahl {
         if (!UNSIGNIERT_WERT.equals(env.get(UNSIGNIERT_ENV))) {
             return "Entwicklungsmodus aus (" + UNSIGNIERT_ENV + "=" + UNSIGNIERT_WERT + " fehlt)";
         }
-        for (String profile : new String[] {env.get("SPRING_PROFILES_ACTIVE"), profilProperty}) {
-            for (String p : profile == null ? new String[0] : profile.split(",")) {
-                if (p.strip().equalsIgnoreCase("prod")) {
-                    return "Profil prod aktiv - unsignierte Module nie auf PROD";
-                }
-            }
+        if (prodAktiv(env, profilProperty)) {
+            return "Profil prod aktiv - unsignierte Module nie auf PROD";
         }
         if (z.index() == null || !"file".equals(z.index().getScheme())) {
             return "nur aus einer file:-Registry, nicht aus " + z.index();
@@ -617,11 +636,83 @@ public final class ModulAuswahl {
         return null;
     }
 
+    private static boolean prodAktiv(Map<String, String> env, String profilProperty) {
+        for (String profile : new String[] {env.get("SPRING_PROFILES_ACTIVE"), profilProperty}) {
+            for (String p : profile == null ? new String[0] : profile.split(",")) {
+                if (p.strip().equalsIgnoreCase("prod")) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Karte 1610/2611: fuer den {@code UnsigniertWaechter} (zweite Sperre nach dem Spring-Start), jedes Jar einmal. */
+    private static void unsigniertMerken(Zeile z) {
+        String bisher = System.getProperty(UNSIGNIERT_GELADEN);
+        String nv = z.name() + ":" + z.version();
+        if (bisher == null || bisher.isEmpty()) {
+            System.setProperty(UNSIGNIERT_GELADEN, nv);
+        } else if (!java.util.Arrays.asList(bisher.split(",")).contains(nv)) {
+            System.setProperty(UNSIGNIERT_GELADEN, bisher + "," + nv);
+        }
+    }
+
+    /** Karte 2611: Version aus dem SNAPSHOT-Kanal ({@code x-SNAPSHOT}). */
+    public static boolean istSnapshot(String version) {
+        return version != null && version.endsWith(SNAPSHOT_ENDUNG);
+    }
+
+    /** Karte 2611: eine Zeile des SNAPSHOT-Kanals (nur vom Lader erzeugt, siehe {@link #snapshotZeile}). */
+    public static boolean istSnapshot(Zeile z) {
+        return SNAPSHOT_SIGNATUR.equals(z.signatur());
+    }
+
+    /**
+     * Karte 2611: null = SNAPSHOT erlaubt, sonst der Grund. Erlaubt nur mit Freigabe ({@value #SNAPSHOTS_ENV}=
+     * {@value #SNAPSHOTS_WERT} oder System-Property {@value #SNAPSHOTS_PROPERTY}=true) und ohne Profil prod.
+     */
+    public static String snapshotVerweigert(Map<String, String> env, String profilProperty) {
+        if (prodAktiv(env, profilProperty)) {
+            return "Profil prod aktiv - SNAPSHOT-Module nie auf PROD";
+        }
+        if (!SNAPSHOTS_WERT.equals(env.get(SNAPSHOTS_ENV)) && !"true".equals(System.getProperty(SNAPSHOTS_PROPERTY))) {
+            return "SNAPSHOT-Kanal auf dieser Instanz nicht freigegeben (" + SNAPSHOTS_ENV + "=" + SNAPSHOTS_WERT + " fehlt)";
+        }
+        return null;
+    }
+
+    /** Karte 2611: Freigabe wie beim Start (Umgebung, System-Property {@code spring.profiles.active}). */
+    public static String snapshotVerweigert() {
+        return snapshotVerweigert(System.getenv(), System.getProperty("spring.profiles.active"));
+    }
+
+    /**
+     * Karte 2611: Zeile einer SNAPSHOT-Wahl. Ohne sha256 (die Jar wird bei jedem Start neu geholt), ohne braucht und
+     * Bibliotheken, root-min = Huelle (ungeprueft). Signatur = {@link #SNAPSHOT_SIGNATUR}, die kein Index tragen darf.
+     */
+    static Zeile snapshotZeile(String name, String version, ModulLader.Huelle huelle) {
+        return new Zeile("modul", name, version, huelle.version(), null, null, List.of(), List.of(), null,
+                SNAPSHOT_SIGNATUR, SNAPSHOT_REGISTRY, null);
+    }
+
+    /** Karte 2611: SNAPSHOT-Versionen eines Moduls in Reposilite (fuer die Seite). */
+    public static List<String> snapshotVersionen(String name) throws IOException, InterruptedException {
+        return new ModulQuelle().snapshotVersionen(name);
+    }
+
     // ------------------------------------------------------------------------------------------ Aufloesen
 
     /** Karte 2593: Versionskonflikt (Modul oder Bibliothek zweimal in verschiedenen Versionen). */
     static final class Versionskonflikt extends IllegalStateException {
         Versionskonflikt(String text) {
+            super(text);
+        }
+    }
+
+    /** Karte 2611: SNAPSHOT ohne Freigabe; mit {@code ausgelassen} faellt nur dieses Modul raus (laut, Status TEILWEISE). */
+    static final class SnapshotAbgelehnt extends IllegalStateException {
+        SnapshotAbgelehnt(String text) {
             super(text);
         }
     }
@@ -649,7 +740,13 @@ public final class ModulAuswahl {
                     .filter(z -> w.registry() == null || w.registry().equals(z.registry())).toList();
             String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
             Zeile z;
-            if (LATEST.equals(w.version())) {
+            if (istSnapshot(w.version())) {
+                if (!latestErlaubt) {
+                    throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
+                            + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
+                }
+                z = snapshotZeile(w.name(), w.version(), huelle);
+            } else if (LATEST.equals(w.version())) {
                 if (!latestErlaubt) {
                     throw new IllegalArgumentException("'" + w.name() + "': 'latest' ist hier nicht erlaubt (festes Image braucht feste Versionen)");
                 }
@@ -678,7 +775,7 @@ public final class ModulAuswahl {
                 bibliotheken(List.copyOf(versuch.values()), angebot.zeilen());
                 ergebnis.clear();
                 ergebnis.putAll(versuch);
-            } catch (Versionskonflikt ex) {
+            } catch (Versionskonflikt | SnapshotAbgelehnt ex) {
                 System.out.println("[modul-lader] !!! MODUL AUSGELASSEN: " + w.name() + " " + z.version() + ": "
                         + ex.getMessage() + " - die uebrigen Module laden weiter !!!");
                 ausgelassen.add(w.name() + ":" + z.version() + " (" + ex.getMessage() + ")");
@@ -766,6 +863,11 @@ public final class ModulAuswahl {
         Zeile da = ergebnis.get(z.name());
         if (da != null) {
             if (da.version().equals(z.version())) {
+                return;
+            }
+            if (istSnapshot(da)) { // Karte 2611: wer einen SNAPSHOT waehlt, will ihn auch fuer braucht= anderer Module
+                System.out.println("[modul-lader] !!! WARNUNG: '" + z.name() + "' " + z.version() + " verlangt, geladen wird "
+                        + "der gewaehlte SNAPSHOT " + da.version() + " !!!");
                 return;
             }
             if (z.name().endsWith("-api") && gleicheLinie(da.version(), z.version())) {
@@ -864,6 +966,15 @@ public final class ModulAuswahl {
     static Path bereitstellen(Zeile z, Path cache, ModulQuelle quelle, boolean herunterladen)
             throws IOException, InterruptedException {
         Path ziel = cache.resolve(z.dateiname());
+        if (istSnapshot(z)) { // Karte 2611: bei jedem Start neu, ohne sha256-Abgleich
+            if (!herunterladen) {
+                throw new IllegalStateException(z.dateiname() + ": SNAPSHOT nur zur Startzeit aus Reposilite");
+            }
+            String[] geholt = quelle.snapshotLaden(z.name(), z.version(), ziel);
+            System.out.println("[modul-lader] SNAPSHOT geholt: " + z.name() + " " + z.version() + " = " + geholt[0]
+                    + " (sha256 " + geholt[1] + ", ungeprueft)");
+            return ziel;
+        }
         if (Files.isRegularFile(ziel)) {
             if (ModulQuelle.sha256(ziel).equals(z.sha256())) {
                 return ziel;
@@ -906,7 +1017,8 @@ public final class ModulAuswahl {
             throws IOException, InterruptedException {
         quelle.anmeldung(r.url(), benutzerPasswort);
         List<Zeile> angebot = indexParsen(quelle.text(r.url()), r.name(), r.url());
-        List<Wahl> hier = wahl.stream().map(w -> new Wahl(w.name(), w.version(), null)).toList();
+        List<Wahl> hier = wahl.stream().filter(w -> !istSnapshot(w.version())) // Karte 2611: SNAPSHOT holt nur der Lader
+                .map(w -> new Wahl(w.name(), w.version(), null)).toList();
         List<Zeile> soll = aufloesen(hier, new Angebot(angebot, Map.of()), schluessel, huelle, true);
         Path ziel = auswahlVerzeichnis.resolve(VORBEREITET).resolve(r.name());
         Path neu = ziel.resolveSibling("." + r.name() + "." + UUID.randomUUID());
@@ -958,7 +1070,8 @@ public final class ModulAuswahl {
 
     static String indexText(List<Zeile> zeilen, String kommentar) {
         StringBuilder sb = new StringBuilder(INDEX_KOPF).append("\n# ").append(kommentar).append('\n');
-        zeilen.forEach(z -> sb.append(z.alsIndexZeile()).append('\n'));
+        // Karte 2611: SNAPSHOT-Zeilen nie in einen Index (stand.txt, eingebettet, vorgeladen): die bleiben signiert
+        zeilen.stream().filter(z -> !istSnapshot(z)).forEach(z -> sb.append(z.alsIndexZeile()).append('\n'));
         return sb.toString();
     }
 
@@ -977,6 +1090,10 @@ public final class ModulAuswahl {
         String text = "zeit=" + OffsetDateTime.now() + "\nergebnis=" + ergebnis + "\ngrund="
                 + (grund == null ? "" : grund.replaceAll("[\r\n]", " ")) + "\ngeladen="
                 + String.join(",", geladen.stream().map(z -> z.name() + ":" + z.version()).toList()) + "\n";
+        List<String> snapshots = geladen.stream().filter(ModulAuswahl::istSnapshot).map(z -> z.name() + ":" + z.version()).toList();
+        if (!snapshots.isEmpty()) { // Karte 2611: sichtbar fuer Seite und lader-status
+            text += "snapshot=" + String.join(",", snapshots) + "\n";
+        }
         try {
             atomarSchreiben(verzeichnis.resolve(STATUS), text);
         } catch (IOException ex) {

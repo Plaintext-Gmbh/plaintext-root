@@ -357,4 +357,27 @@ class ModulAuswahlServiceTest {
         assertThat(s.ansicht().registryFehler()).containsKey("kunde");
         assertThat(s.ansicht().registryFehler().get("kunde")).contains("Zugang fehlt");
     }
+
+    /** Karte 2611: ohne Freigabe oder mit Profil prod speichert die Seite keinen SNAPSHOT. */
+    @Test
+    void snapshotNurMitFreigabeUndNieMitProd() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        List<ModulAuswahl.Wahl> wahl = List.of(new ModulAuswahl.Wahl("plaintext-z-a", "1.11.0-SNAPSHOT"));
+        assertThatThrownBy(() -> service.speichern(wahl)).hasMessageContaining("nicht freigegeben");
+
+        ApplicationContext prod = mock(ApplicationContext.class);
+        org.springframework.mock.env.MockEnvironment env = new org.springframework.mock.env.MockEnvironment();
+        env.setActiveProfiles("prod");
+        when(prod.getEnvironment()).thenReturn(env);
+        System.setProperty(ModulAuswahl.SNAPSHOTS_PROPERTY, "true");
+        try {
+            ModulAuswahlService p = new ModulAuswahlService(security, audit, prod, module.toString(), konfig.toString(), "");
+            assertThat(p.snapshotVerweigert()).contains("Profil prod");
+            assertThatThrownBy(() -> p.speichern(wahl)).hasMessageContaining("Profil prod");
+            assertThat(service.snapshotVerweigert()).isNull();
+        } finally {
+            System.clearProperty(ModulAuswahl.SNAPSHOTS_PROPERTY);
+        }
+        assertThat(Files.exists(module.resolve(ModulAuswahl.AUSWAHL))).isFalse();
+    }
 }
