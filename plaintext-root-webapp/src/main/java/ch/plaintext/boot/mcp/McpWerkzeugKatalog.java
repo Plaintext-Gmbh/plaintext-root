@@ -112,10 +112,28 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
     /** Replaces the tools of the given specifications by tools with complete hints. */
     public List<SyncToolSpecification> mitHinweisen(List<SyncToolSpecification> specs) {
         return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()),
-                (exchange, anfrage) -> seiteErlaubt(s.tool().name()) ? s.callHandler().apply(exchange, anfrage)
+                (exchange, anfrage) -> seiteErlaubt(s.tool().name()) ? ohneDoppeltenText(s.callHandler().apply(exchange, anfrage))
                         : McpSchema.CallToolResult.builder().isError(true)
                         .addTextContent("Werkzeug " + s.tool().name() + " ist für dieses Konto nicht freigeschaltet.")
                         .build())).toList();
+    }
+
+    /**
+     * Karte 2612: spring-ai-mcp-annotations (2.0.2) schreibt bei einer Ausnahme «Meldung + Zeilenumbruch + Meldung der
+     * Ursache»; ohne Ursache steht dieselbe Meldung zweimal da. Dann bleibt sie einmal stehen.
+     */
+    static McpSchema.CallToolResult ohneDoppeltenText(McpSchema.CallToolResult r) {
+        if (r == null || !Boolean.TRUE.equals(r.isError()) || r.content() == null || r.content().size() != 1
+                || !(r.content().get(0) instanceof McpSchema.TextContent t) || t.text() == null) {
+            return r;
+        }
+        String text = t.text();
+        String sep = System.lineSeparator();
+        int haelfte = (text.length() - sep.length()) / 2;
+        if (haelfte <= 0 || !text.startsWith(sep, haelfte) || !text.substring(0, haelfte).equals(text.substring(haelfte + sep.length()))) {
+            return r;
+        }
+        return McpSchema.CallToolResult.builder().isError(true).addTextContent(text.substring(0, haelfte)).build();
     }
 
     McpSchema.Tool mitHinweisen(McpSchema.Tool tool) {

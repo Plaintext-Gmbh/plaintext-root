@@ -51,6 +51,15 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final SelfServiceProperties properties;
     private final IMailTemplateProvider mailTemplateProvider;
+
+    /** Karte 2612: Mails in der Sprache der Seite; ohne i18n bleibt es Deutsch. */
+    private ch.plaintext.I18nProvider i18n;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setI18n(ch.plaintext.I18nProvider i18n) {
+        this.i18n = i18n;
+    }
+
     /** Card 1495: remember-me tokens and sessions end in one place for every credential change. */
     private final AnmeldedatenWiderruf anmeldedatenWiderruf;
 
@@ -144,6 +153,7 @@ public class PasswordResetService {
             log.warn("Password-reset e-mail not sent: no GLOBAL system mail account configured (mandat={})", mandat);
             return;
         }
+        String sprache = SelfServiceController.sprache();
         String defaultBetreff = "Passwort zurücksetzen";
         String defaultBody = """
                 Hallo,
@@ -156,7 +166,8 @@ public class PasswordResetService {
                 Falls Sie das nicht waren, ignorieren Sie diese Nachricht — Ihr
                 aktuelles Passwort bleibt unverändert.
                 """;
-        RenderedMail mail = mailTemplateProvider.render(mandat, "auth.password-reset", defaultBetreff, defaultBody,
+        RenderedMail mail = mailTemplateProvider.render(mandat, "auth.password-reset", MailSprache.uebersetze(i18n, defaultBetreff, sprache),
+                MailSprache.uebersetze(i18n, defaultBody, sprache),
                 Map.of("stunden", String.valueOf(properties.getPasswordResetTokenTtl().toHours()), "link", link));
         try {
             if (!sender.sendSystemMail(accountId, to, mail.betreff(), mail.body(), false)) {

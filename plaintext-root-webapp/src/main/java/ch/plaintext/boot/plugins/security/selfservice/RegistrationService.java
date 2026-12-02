@@ -55,6 +55,14 @@ public class RegistrationService {
     private final IMailTemplateProvider mailTemplateProvider;
     private final MandateMenuConfigRepository mandateMenuConfigRepository;
 
+    /** Karte 2612: Mails in der Sprache der Seite; ohne i18n bleibt es Deutsch. */
+    private ch.plaintext.I18nProvider i18n;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void setI18n(ch.plaintext.I18nProvider i18n) {
+        this.i18n = i18n;
+    }
+
     /**
      * Initiate registration for {@code email} on {@code mandat}.
      *
@@ -280,6 +288,7 @@ public class RegistrationService {
             log.warn("Verification e-mail not sent: no GLOBAL system mail account configured (mandat={})", mandat);
             return false;
         }
+        String sprache = SelfServiceController.sprache();
         String defaultBetreff = "Bitte bestätigen Sie Ihre E-Mail-Adresse";
         String defaultBody = """
                 Hallo,
@@ -292,7 +301,8 @@ public class RegistrationService {
 
                 Falls Sie das nicht waren, ignorieren Sie diese Nachricht.
                 """;
-        RenderedMail mail = mailTemplateProvider.render(mandat, "auth.registration", defaultBetreff, defaultBody,
+        RenderedMail mail = mailTemplateProvider.render(mandat, "auth.registration", MailSprache.uebersetze(i18n, defaultBetreff, sprache),
+                MailSprache.uebersetze(i18n, defaultBody, sprache),
                 Map.of("stunden", String.valueOf(properties.getRegistrationTokenTtl().toHours()), "link", link));
         return sende(mandat, to, mail);
     }

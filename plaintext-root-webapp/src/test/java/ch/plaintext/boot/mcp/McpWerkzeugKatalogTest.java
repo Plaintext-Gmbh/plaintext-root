@@ -76,6 +76,22 @@ class McpWerkzeugKatalogTest {
     }
 
     @Test
+    void fehlertextNurEinmal() {
+        String sep = System.lineSeparator();
+        McpSchema.CallToolResult doppelt = McpSchema.CallToolResult.builder().isError(true)
+                .addTextContent("Short 40 gibt es nicht." + sep + "Short 40 gibt es nicht.").build();
+        assertThat(((McpSchema.TextContent) McpWerkzeugKatalog.ohneDoppeltenText(doppelt).content().get(0)).text())
+                .isEqualTo("Short 40 gibt es nicht.");
+        assertThat(McpWerkzeugKatalog.ohneDoppeltenText(doppelt).isError()).isTrue();
+        McpSchema.CallToolResult mitUrsache = McpSchema.CallToolResult.builder().isError(true)
+                .addTextContent("Aufruf fehlgeschlagen" + sep + "Verbindung abgelehnt").build();
+        assertThat(McpWerkzeugKatalog.ohneDoppeltenText(mitUrsache)).isSameAs(mitUrsache);
+        McpSchema.CallToolResult ok = McpSchema.CallToolResult.builder().isError(false)
+                .addTextContent("a" + sep + "a").build();
+        assertThat(McpWerkzeugKatalog.ohneDoppeltenText(ok)).isSameAs(ok);
+    }
+
+    @Test
     void lesendesWerkzeugIstReadOnly() {
         McpSchema.Tool t = katalog.mitHinweisen(tool("list_dinge"));
         assertThat(t.title()).isEqualTo("List dinge");
