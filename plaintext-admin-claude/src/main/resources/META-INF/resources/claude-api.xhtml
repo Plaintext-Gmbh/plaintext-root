@@ -16,24 +16,28 @@
                 (<code>plaintext.claude.api-key</code>), Standardmodell <code>#{claudeMonitorBean.defaultModell}</code>.
             </p>
 
-            <p:fieldset legend="Standardmodell" style="margin-bottom:16px;">
-                <p style="color:#666; max-width:900px; margin-top:0;">
-                    Gilt sofort für alle Module, die kein eigenes Modell verlangen.
-                    #{claudeMonitorBean.modellGewaehlt ? 'Hier gewählt' : 'Keine Wahl'}; Vorgabe der Installation
-                    <code>#{claudeMonitorBean.vorgabeModell}</code> (<code>plaintext.claude.default-model</code>).
-                    „Jetzt prüfen“ listet die verfügbaren Modelle.
-                </p>
-                <p:outputLabel for="modell" value="Modell" style="margin-right:8px;"/>
-                <p:selectOneMenu id="modell" value="#{claudeMonitorBean.modell}" editable="true" style="min-width:260px;">
-                    <f:selectItems value="#{claudeMonitorBean.modellAuswahl}"/>
-                </p:selectOneMenu>
-                <p:commandButton value="Modell speichern" icon="pi pi-check" action="#{claudeMonitorBean.modellSpeichern()}"
-                                 process="@this modell" update="fm" style="margin-left:8px;"/>
-                <p:commandButton value="Vorgabe" icon="pi pi-undo" action="#{claudeMonitorBean.modellZuruecksetzen()}"
-                                 process="@this" update="fm" style="margin-left:8px;"
-                                 rendered="#{claudeMonitorBean.modellGewaehlt}"/>
-                <div style="margin-top:8px;">#{claudeMonitorBean.modellMeldung}</div>
+            <p:fieldset legend="Standardmodell">
+                <div class="pt-stapel">
+                    <p>
+                        Gilt sofort für alle Module, die kein eigenes Modell verlangen.
+                        #{claudeMonitorBean.modellGewaehlt ? 'Hier gewählt' : 'Keine Wahl'}; Vorgabe der Installation
+                        <code>#{claudeMonitorBean.vorgabeModell}</code> (<code>plaintext.claude.default-model</code>).
+                        „Jetzt prüfen“ listet die verfügbaren Modelle.
+                    </p>
+                    <div class="pt-reihe">
+                        <p:outputLabel for="modell" value="Modell"/>
+                        <p:selectOneMenu id="modell" value="#{claudeMonitorBean.modell}" editable="true">
+                            <f:selectItems value="#{claudeMonitorBean.modellAuswahl}"/>
+                        </p:selectOneMenu>
+                        <p:commandButton value="Modell speichern" icon="pi pi-check" action="#{claudeMonitorBean.modellSpeichern()}"
+                                         process="@this modell" update="fm"/>
+                        <p:commandButton value="Vorgabe" icon="pi pi-undo" action="#{claudeMonitorBean.modellZuruecksetzen()}"
+                                         process="@this" update="fm" rendered="#{claudeMonitorBean.modellGewaehlt}"/>
+                    </div>
+                    <div>#{claudeMonitorBean.modellMeldung}</div>
+                </div>
             </p:fieldset>
+            <br/>
 
             <p:fieldset legend="1 · Verbindung" style="margin-bottom:16px;">
                 <p:commandButton value="Jetzt prüfen" icon="pi pi-refresh" action="#{claudeMonitorBean.pruefen()}"
