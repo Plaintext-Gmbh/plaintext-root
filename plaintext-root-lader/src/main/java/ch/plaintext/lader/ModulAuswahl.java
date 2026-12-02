@@ -90,6 +90,8 @@ public final class ModulAuswahl {
     /** Karte 2613: System-Property mit den geladenen SNAPSHOTs (name:version,...) fuer den UnsigniertWaechter. */
     public static final String SNAPSHOT_GELADEN = "plaintext.module.snapshot-geladen";
     private static final String SNAPSHOT_ENDUNG = "-SNAPSHOT";
+    private static final String HTTPS = "https";
+    private static final String REGISTRY = "registry";
 
     /** Karte 1743 (Sonar java:S1192): Schluessel der Indexzeilen als Konstanten, nie als Literal.
      *  Kommt einer dazu, gehoert er hierher — Parser, Indexformat und Fehlermeldung nutzen denselben Wert. */
@@ -223,7 +225,7 @@ public final class ModulAuswahl {
                 schluessel.add(schluessel(t[2], datei + ":" + nr));
             } else if (t.length == 2 && t[0].equals("eingebettet") && t[1].equals("ueberschreibbar")) {
                 ueberschreibbar = true;
-            } else if (t.length >= 3 && t[0].equals("registry")) {
+            } else if (t.length >= 3 && t[0].equals(REGISTRY)) {
                 registries.add(registryParsen(t, registries, datei, nr));
             } else {
                 throw unbekannteZeile(datei, nr);
@@ -254,7 +256,7 @@ public final class ModulAuswahl {
         schluessel.addAll(u.schluessel());
         List<Registry> registries = new ArrayList<>(datei.registries());
         for (Registry r : u.registries()) {
-            if (r.anmeldungEnv() != null || !"https".equals(r.url().getScheme())) {
+            if (r.anmeldungEnv() != null || !HTTPS.equals(r.url().getScheme())) {
                 throw new IllegalArgumentException(ui + ": Registry '" + r.name()
                         + "' nur mit https und ohne anmeldung-env (der Zugang liegt im Secret-Store der App)");
             }
@@ -284,10 +286,10 @@ public final class ModulAuswahl {
         }
         URI u = URI.create(t[2]);
         String anmeldung = t.length == 4 ? t[3].substring(ANMELDUNG_PRAEFIX.length()) : null;
-        if (anmeldung != null && !"https".equals(u.getScheme())) {
+        if (anmeldung != null && !HTTPS.equals(u.getScheme())) {
             throw new IllegalArgumentException(datei + ":" + nr + ": Anmeldung nur mit einer https-Adresse");
         }
-        boolean netz = ("https".equals(u.getScheme()) || "http".equals(u.getScheme())) && u.getHost() != null;
+        boolean netz = (HTTPS.equals(u.getScheme()) || "http".equals(u.getScheme())) && u.getHost() != null;
         if (!netz && !"file".equals(u.getScheme())) {
             throw new IllegalArgumentException(datei + ":" + nr + ": Registry braucht eine http(s)- oder file-Adresse");
         }
@@ -361,7 +363,7 @@ public final class ModulAuswahl {
         }
         int dp = rest.indexOf(':');
         String k = dp > 0 ? rest.substring(0, dp).strip() : "";
-        if (!(k.equals("name") || k.equals("version") || k.equals("registry"))
+        if (!(k.equals("name") || k.equals("version") || k.equals(REGISTRY))
                 || aktuell.put(k, rest.substring(dp + 1).strip()) != null) {
             throw new IllegalArgumentException(quelle + ":" + nr
                     + ": erwartet je Eintrag genau 'name' und 'version', optional 'registry'");
@@ -380,7 +382,7 @@ public final class ModulAuswahl {
         if (!namen.add(n)) {
             throw new IllegalArgumentException(quelle + ": Modul '" + n + "' doppelt");
         }
-        String r = m.get("registry");
+        String r = m.get(REGISTRY);
         if (r != null && !REGISTRY_NAME.matcher(r).matches()) {
             throw new IllegalArgumentException(quelle + ": Modul '" + n + "', ungueltiger Registry-Name '" + r + "'");
         }
@@ -750,41 +752,46 @@ public final class ModulAuswahl {
      * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
      * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
      */
+    /** Die Zeile zu einer Wahl: SNAPSHOT, {@code latest} (hoechste zur Huelle passende) oder die feste Version. */
+    private static Zeile gewaehlteZeile(Wahl w, Angebot angebot, ModulLader.Huelle huelle, boolean latestErlaubt) {
+        // ROOT-9: mit registry nur aus dieser; ohne die erste mit passender Version (bisheriges Verhalten)
+        List<Zeile> kandidaten = angebot.zeilen().stream()
+                .filter(z -> z.istModul() && z.name().equals(w.name()))
+                .filter(z -> w.registry() == null || w.registry().equals(z.registry())).toList();
+        String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
+        if (istSnapshot(w.version())) {
+            if (!latestErlaubt) {
+                throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
+                        + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
+            }
+            return snapshotZeile(w.name(), w.version(), huelle);
+        }
+        if (LATEST.equals(w.version())) {
+            if (!latestErlaubt) {
+                throw new IllegalArgumentException("'" + w.name() + "': 'latest' ist hier nicht erlaubt (festes Image braucht feste Versionen)");
+            }
+            return kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
+                    .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich))
+                    .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' latest: keine zur Huelle "
+                            + huelle.version() + " passende Version "
+                            + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
+                            + fehlerText(angebot)));
+        }
+        Zeile z = kandidaten.stream().filter(k -> k.version().equals(w.version())).findFirst()
+                .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' " + w.version()
+                        + " steht " + wo + fehlerText(angebot)));
+        String grund = rootMinPasst(z.rootMin(), huelle);
+        if (grund != null) {
+            throw new IllegalStateException("'" + w.name() + "' " + w.version() + ": " + grund);
+        }
+        return z;
+    }
+
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
                                  ModulLader.Huelle huelle, boolean latestErlaubt, List<String> ausgelassen) {
         Map<String, Zeile> ergebnis = new LinkedHashMap<>();
         for (Wahl w : wahl) {
-            // ROOT-9: mit registry nur aus dieser; ohne die erste mit passender Version (bisheriges Verhalten)
-            List<Zeile> kandidaten = angebot.zeilen().stream()
-                    .filter(z -> z.istModul() && z.name().equals(w.name()))
-                    .filter(z -> w.registry() == null || w.registry().equals(z.registry())).toList();
-            String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
-            Zeile z;
-            if (istSnapshot(w.version())) {
-                if (!latestErlaubt) {
-                    throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
-                            + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
-                }
-                z = snapshotZeile(w.name(), w.version(), huelle);
-            } else if (LATEST.equals(w.version())) {
-                if (!latestErlaubt) {
-                    throw new IllegalArgumentException("'" + w.name() + "': 'latest' ist hier nicht erlaubt (festes Image braucht feste Versionen)");
-                }
-                z = kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
-                        .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich))
-                        .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' latest: keine zur Huelle "
-                                + huelle.version() + " passende Version "
-                                + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
-                                + fehlerText(angebot)));
-            } else {
-                z = kandidaten.stream().filter(k -> k.version().equals(w.version())).findFirst()
-                        .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' " + w.version()
-                                + " steht " + wo + fehlerText(angebot)));
-                String grund = rootMinPasst(z.rootMin(), huelle);
-                if (grund != null) {
-                    throw new IllegalStateException("'" + w.name() + "' " + w.version() + ": " + grund);
-                }
-            }
+            Zeile z = gewaehlteZeile(w, angebot, huelle, latestErlaubt);
             if (ausgelassen == null) {
                 hinzufuegen(z, angebot, schluessel, ergebnis);
                 continue;

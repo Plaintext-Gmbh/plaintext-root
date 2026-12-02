@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Sonar KW49: 15 findings fixed** (Karte 2594), no suppressions. Behaviour unchanged; methods split for cognitive
+  complexity (`ModulAuswahl.aufloesen`, `ModulAuswahlBackingBean`, `MenuDebugController`), duplicated literals as
+  constants, `SecretService.store` no longer calls the transactional `set` via `this`, `FilesApiController` uses
+  `defaultValue`. **API:** `LokaleAblageArt.ART` is renamed to `LokaleAblageArt.KENNUNG` (value `lokal` unchanged; no
+  user outside root-v2 found).
+
 ## [3.108.0] - 2026-12-02
 
 ### Changed

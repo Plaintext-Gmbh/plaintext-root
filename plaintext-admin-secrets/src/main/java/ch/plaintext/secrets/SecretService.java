@@ -77,6 +77,11 @@ public class SecretService implements SecretResolver, SecretWriter {
      */
     @Transactional
     public SecretEntry set(String name, SecretBackendType backend, String value, String note) {
+        return speichere(name, backend, value, note);
+    }
+
+    /** {@link #set}, <b>private</b> wie {@link #schalteBackendUm} (java:S6809): {@link #store} ruft es in seiner eigenen Transaktion. */
+    private SecretEntry speichere(String name, SecretBackendType backend, String value, String note) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name erforderlich");
         }
@@ -115,7 +120,7 @@ public class SecretService implements SecretResolver, SecretWriter {
     @ModulApiUmsetzung(beschreibung = "Stores a credential of the current tenant in the active backend (Karte 2408, e.g. the access of a module source).",
             seiteneffekte = ModulApiUmsetzung.Seiteneffekte.INTERN, hinweise = {"The value never goes to a file or the log"}, beispiele = {})
     public void store(String name, String value, String note) {
-        SecretEntry e = set(name, activeBackend(), value, note);
+        SecretEntry e = speichere(name, activeBackend(), value, note);
         if (Boolean.TRUE.equals(e.getDeleted())) {
             e.setDeleted(false);
             entryRepo.save(e);

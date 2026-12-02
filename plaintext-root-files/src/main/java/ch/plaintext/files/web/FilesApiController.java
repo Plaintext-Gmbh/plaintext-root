@@ -53,7 +53,7 @@ public class FilesApiController {
     private final FilesZugriff zugriff;
 
     @GetMapping(value = BASIS + "/dateien", produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<Map<String, Object>> dateien(@RequestParam(value = "alle", required = false) boolean alle) {
+    public ResponseEntity<Map<String, Object>> dateien(@RequestParam(value = "alle", defaultValue = "false") boolean alle) {
         if (alle && !zugriff.siehtAlle()) {
             return keinZugriff();
         }

@@ -19,7 +19,7 @@ import java.util.Map;
         beispiele = {"plaintext.speicher.files: {art: lokal, pfad: files}"})
 public class LokaleAblageArt implements DateiAblageArt {
 
-    public static final String ART = "lokal";
+    public static final String KENNUNG = "lokal";
 
     private final Path basis;
 
@@ -30,7 +30,7 @@ public class LokaleAblageArt implements DateiAblageArt {
 
     @Override
     public String art() {
-        return ART;
+        return KENNUNG;
     }
 
     @Override

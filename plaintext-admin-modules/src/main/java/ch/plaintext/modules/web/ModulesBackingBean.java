@@ -66,6 +66,7 @@ public class ModulesBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
     private static final String SUCCESS = "success";
     private static final String SECONDARY = "secondary";
+    private static final String TYP_BOOLEAN = "BOOLEAN";
 
     @Autowired
     private transient ModuleService moduleService;
@@ -177,13 +178,13 @@ public class ModulesBackingBean implements Serializable {
         String rolle = ModuleRoleProperties.canonicalRole(zugriffRolle);
         s.setSetting(k + ".zugriff.rolle", SettingsKeys.MANDAT_GLOBAL, rolle, "STRING",
                 "Karte 2390: Modulrolle für " + k + " (leer = frei)");
-        s.setSetting(k + ".zugriff.root", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffRoot), "BOOLEAN",
+        s.setSetting(k + ".zugriff.root", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffRoot), TYP_BOOLEAN,
                 "Karte 2390: ROOT darf " + k + " ohne die Rolle");
-        s.setSetting(k + ".zugriff.admin", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffAdmin), "BOOLEAN",
+        s.setSetting(k + ".zugriff.admin", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffAdmin), TYP_BOOLEAN,
                 "Karte 2390: ADMIN darf " + k + " ohne die Rolle");
-        s.setSetting(k + ".zugriff.sichtbar", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffSichtbar), "BOOLEAN",
+        s.setSetting(k + ".zugriff.sichtbar", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffSichtbar), TYP_BOOLEAN,
                 "Karte 2390: Menü und Kachel zeigen " + k + " (Seite bleibt per Link erreichbar)");
-        s.setSetting(k + ".zugriff.bearbeiten", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffBearbeiten), "BOOLEAN",
+        s.setSetting(k + ".zugriff.bearbeiten", SettingsKeys.MANDAT_GLOBAL, String.valueOf(zugriffBearbeiten), TYP_BOOLEAN,
                 "Karte 2390: wer " + k + " nutzen darf, darf es auch ändern");
         addMessage(FacesMessage.SEVERITY_INFO,
                 "Zugriff für Modul '" + zugriffModuleDisplayName + "' gespeichert.");

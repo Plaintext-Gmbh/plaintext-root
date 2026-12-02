@@ -77,35 +77,7 @@ public class ModulAuswahlBackingBean implements Serializable {
             uiQuellen = new ArrayList<>(service.uiQuellen());
             List<Zeile> neu = new ArrayList<>();
             for (ModulAuswahlService.Modul m : ansicht.module()) {
-                Zeile z = new Zeile();
-                z.setName(m.name());
-                z.setAktiv(m.gewaehlt() != null);
-                z.getOptionen().add(new jakarta.faces.model.SelectItem(ModulAuswahl.LATEST, ModulAuswahl.LATEST));
-                // ROOT-9/Karte 2456: jede Version einmal. Die Registry nennt der Wert (version@registry) nur, wenn die Kopien
-                // einer Version sich unterscheiden (Inhalt, Signatur, Passung); gleiche Kopien laedt der Lader ohne Registry
-                // aus der ersten, das Ergebnis ist dasselbe.
-                Set<String> verschieden = verschiedeneKopien(m);
-                Set<String> schon = new HashSet<>();
-                for (ModulAuswahlService.Version v : m.versionen()) {
-                    if (verschieden.contains(v.version())) {
-                        z.getOptionen().add(new jakarta.faces.model.SelectItem(v.version() + "@" + v.registry(), v.version() + " (" + v.registry() + ")"));
-                    } else if (schon.add(v.version())) {
-                        z.getOptionen().add(new jakarta.faces.model.SelectItem(v.version(), v.version()));
-                    }
-                }
-                // Eine gespeicherte Registry bei gleichen Kopien zeigt die Seite als die eine Version (sonst stuende sie doppelt).
-                String gewaehlt = m.gewaehlt() == null ? ModulAuswahl.LATEST
-                        : m.gewaehltRegistry() == null || !verschieden.contains(m.gewaehlt()) && schon.contains(m.gewaehlt())
-                        ? m.gewaehlt() : m.gewaehlt() + "@" + m.gewaehltRegistry();
-                // Karte 1612: die gespeicherte Version bleibt waehlbar, auch wenn keine Registry sie gerade anbietet
-                // (sonst zeigt die Seite die erste Option vorgewaehlt, und "Auswahl speichern" stellte still um).
-                if (z.getOptionen().stream().noneMatch(o -> gewaehlt.equals(o.getValue()))) {
-                    z.getOptionen().add(new jakarta.faces.model.SelectItem(gewaehlt, gewaehlt.replace("@", " (") + (gewaehlt.contains("@") ? ")" : "")));
-                }
-                z.setVersion(gewaehlt);
-                z.setGeladen(m.geladen());
-                z.setHinweis(hinweis(m));
-                neu.add(z);
+                neu.add(zeile(m));
             }
             zeilen = neu;
         } catch (Exception ex) {
@@ -113,6 +85,39 @@ public class ModulAuswahlBackingBean implements Serializable {
             zeilen = new ArrayList<>();
             meldung(FacesMessage.SEVERITY_ERROR, ex.getMessage());
         }
+    }
+
+    /** Eine Tabellenzeile je Modul: Optionen (latest, jede Version einmal) und die gespeicherte Wahl. */
+    static Zeile zeile(ModulAuswahlService.Modul m) {
+        Zeile z = new Zeile();
+        z.setName(m.name());
+        z.setAktiv(m.gewaehlt() != null);
+        z.getOptionen().add(new jakarta.faces.model.SelectItem(ModulAuswahl.LATEST, ModulAuswahl.LATEST));
+        // ROOT-9/Karte 2456: jede Version einmal. Die Registry nennt der Wert (version@registry) nur, wenn die Kopien
+        // einer Version sich unterscheiden (Inhalt, Signatur, Passung); gleiche Kopien laedt der Lader ohne Registry
+        // aus der ersten, das Ergebnis ist dasselbe.
+        Set<String> verschieden = verschiedeneKopien(m);
+        Set<String> schon = new HashSet<>();
+        for (ModulAuswahlService.Version v : m.versionen()) {
+            if (verschieden.contains(v.version())) {
+                z.getOptionen().add(new jakarta.faces.model.SelectItem(v.version() + "@" + v.registry(), v.version() + " (" + v.registry() + ")"));
+            } else if (schon.add(v.version())) {
+                z.getOptionen().add(new jakarta.faces.model.SelectItem(v.version(), v.version()));
+            }
+        }
+        // Eine gespeicherte Registry bei gleichen Kopien zeigt die Seite als die eine Version (sonst stuende sie doppelt).
+        String gewaehlt = m.gewaehlt() == null ? ModulAuswahl.LATEST
+                : m.gewaehltRegistry() == null || !verschieden.contains(m.gewaehlt()) && schon.contains(m.gewaehlt())
+                ? m.gewaehlt() : m.gewaehlt() + "@" + m.gewaehltRegistry();
+        // Karte 1612: die gespeicherte Version bleibt waehlbar, auch wenn keine Registry sie gerade anbietet
+        // (sonst zeigt die Seite die erste Option vorgewaehlt, und "Auswahl speichern" stellte still um).
+        if (z.getOptionen().stream().noneMatch(o -> gewaehlt.equals(o.getValue()))) {
+            z.getOptionen().add(new jakarta.faces.model.SelectItem(gewaehlt, gewaehlt.replace("@", " (") + (gewaehlt.contains("@") ? ")" : "")));
+        }
+        z.setVersion(gewaehlt);
+        z.setGeladen(m.geladen());
+        z.setHinweis(hinweis(m));
+        return z;
     }
 
     /** Versionen, deren Kopien in den Registries sich unterscheiden (sha256, Signatur oder Passung). */
@@ -144,11 +149,22 @@ public class ModulAuswahlBackingBean implements Serializable {
             if (ModulAuswahl.SNAPSHOT_REGISTRY.equals(v.registry())) {
                 t.add(v.version() + ": SNAPSHOT, unsigniert"); // Karte 2611
             } else if (!v.signiert() || v.passt() != null) {
-                t.add(v.version() + " (" + v.registry() + "): " + (v.signiert() ? "" : "Signatur ungültig")
-                        + (!v.signiert() && v.passt() != null ? ", " : "") + (v.passt() == null ? "" : "passt nicht: " + v.passt()));
+                t.add(v.version() + " (" + v.registry() + "): " + mangel(v));
             }
         }
         return String.join("; ", t);
+    }
+
+    /** Was an einer Kopie nicht geht: Signatur ungueltig und/oder passt nicht zur Huelle. */
+    private static String mangel(ModulAuswahlService.Version v) {
+        List<String> m = new ArrayList<>(2);
+        if (!v.signiert()) {
+            m.add("Signatur ungültig");
+        }
+        if (v.passt() != null) {
+            m.add("passt nicht: " + v.passt());
+        }
+        return String.join(", ", m);
     }
 
     /** {@code <version>@<registry>} aus der Auswahlliste zurueck in eine Wahl mit Registry. */
