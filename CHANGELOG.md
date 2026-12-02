@@ -18,6 +18,7 @@ exhaustive.
   constants, `SecretService.store` no longer calls the transactional `set` via `this`, `FilesApiController` uses
   `defaultValue`. **API:** `LokaleAblageArt.ART` is renamed to `LokaleAblageArt.KENNUNG` (value `lokal` unchanged; no
   user outside root-v2 found).
+  Released by a follow-up merge: the squash commit of #132 carried `[skip ci]` from a CHANGELOG commit and started no release.
 
 ## [3.108.0] - 2026-12-02
 
