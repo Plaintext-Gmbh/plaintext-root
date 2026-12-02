@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.108.0] - 2026-12-02
+
 ### Changed
 - **Module loader: SNAPSHOT allow-list per module, also on prod** (Karte 2613, decision Daniel 02.12.2026).
   `PLAINTEXT_MODULE_SNAPSHOTS=erlaubt:<modul>[,<modul>]` allows exactly these modules as SNAPSHOT, even with profile
