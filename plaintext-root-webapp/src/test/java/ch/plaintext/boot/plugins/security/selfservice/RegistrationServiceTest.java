@@ -210,7 +210,7 @@ class RegistrationServiceTest {
                 ArgumentCaptor.forClass(ch.plaintext.menuesteuerung.model.MandateMenuConfig.class);
         verify(mandateMenuConfigRepository).save(cfg.capture());
         String mandat = cfg.getValue().getMandateName();
-        assertTrue(mandat.matches("k[a-z2-9]{10}"), mandat);
+        assertEquals("u-example-com-2", mandat); // Karte 2596: E-Mail im Namen, erster Name belegt
         ArgumentCaptor<MyUserEntity> userCaptor = ArgumentCaptor.forClass(MyUserEntity.class);
         verify(userRepository).save(userCaptor.capture());
         MyUserEntity user = userCaptor.getValue();
@@ -308,18 +308,37 @@ class RegistrationServiceTest {
         properties.setStandardRollen(java.util.List.of("praesentation", " einladen "));
         when(mandateMenuConfigRepository.existsByMandateName(anyString())).thenReturn(false);
 
-        java.util.Set<String> rollen = service.rollenFuerNeuesKonto();
+        java.util.Set<String> rollen = service.rollenFuerNeuesKonto("Max.Muster@Example.ch");
 
         assertTrue(rollen.contains("user"));
         assertTrue(rollen.contains("praesentation"));
         assertTrue(rollen.contains("einladen"));
-        assertEquals(1, rollen.stream().filter(r -> r.matches("PROPERTY_MANDAT_k[a-z0-9]{10}")).count());
+        assertTrue(rollen.contains("PROPERTY_MANDAT_max-muster-example-ch"));
         verify(mandateMenuConfigRepository).save(any());
     }
 
     @Test
     void rollenFuerNeuesKonto_ohneMandantJeRegistrierung_leer() {
-        assertTrue(service.rollenFuerNeuesKonto().isEmpty());
+        assertTrue(service.rollenFuerNeuesKonto("u@example.com").isEmpty());
         verify(mandateMenuConfigRepository, never()).save(any());
+    }
+
+    // Karte 2596: Mandantname aus der E-Mail, nur Zeichen von DeepLinkFormat.MANDAT
+    @Test
+    void mandantAusEmail_lesbarUndGueltig() {
+        assertEquals("daniel-marthaler-io", RegistrationService.mandantAusEmail("daniel@marthaler.io"));
+        assertEquals("a-b-c-d-ch", RegistrationService.mandantAusEmail("A+b_c@d.CH"));
+        assertNull(RegistrationService.mandantAusEmail("@@"));
+        assertNull(RegistrationService.mandantAusEmail(null));
+        String lang = RegistrationService.mandantAusEmail("x".repeat(80) + "@example.com");
+        assertEquals(60, lang.length());
+        assertTrue(ch.plaintext.boot.deeplink.DeepLinkFormat.MANDAT.matcher(lang + "-9").matches());
+    }
+
+    @Test
+    void rollenFuerNeuesKonto_alleNamenBelegt_zufall() {
+        properties.setMandantJeRegistrierung(true);
+        when(mandateMenuConfigRepository.existsByMandateName(anyString())).thenReturn(true, true, true, true, true, true, true, true, true, false);
+        assertTrue(service.rollenFuerNeuesKonto("u@example.com").stream().anyMatch(r -> r.matches("PROPERTY_MANDAT_k[a-z2-9]{10}")));
     }
 }

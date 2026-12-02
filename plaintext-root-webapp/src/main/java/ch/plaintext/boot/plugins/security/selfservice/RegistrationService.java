@@ -190,7 +190,7 @@ public class RegistrationService {
         user.addRole("user");
         // Karte 2560: eine Einladung bleibt im Mandanten des Einladenden.
         String mandat = !token.isEinladung() && properties.isMandantJeRegistrierung()
-                ? neuerMandant() : token.getMandat().toLowerCase();
+                ? neuerMandant(token.getEmail()) : token.getMandat().toLowerCase();
         user.addRole("PROPERTY_MANDAT_" + mandat);
         properties.getStandardRollen().stream()
                 .filter(r -> r != null && !r.isBlank())
@@ -198,7 +198,9 @@ public class RegistrationService {
                 .forEach(user::addRole);
         userRepository.save(user);
 
-        log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()), mandat);
+        // Karte 2596: der eigene Mandant traegt die Adresse im Namen, darum nicht ins Log
+        log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()),
+                token.isEinladung() || !properties.isMandantJeRegistrierung() ? mandat : "(eigener)");
         return RegistrationResult.success(token.getEmail());
     }
 
@@ -209,13 +211,13 @@ public class RegistrationService {
      * {@link #completeRegistration}; otherwise empty, and the caller keeps its own defaults.
      */
     @Transactional
-    public java.util.Set<String> rollenFuerNeuesKonto() {
+    public java.util.Set<String> rollenFuerNeuesKonto(String email) {
         if (!properties.isMandantJeRegistrierung()) {
             return java.util.Set.of();
         }
         java.util.Set<String> rollen = new java.util.LinkedHashSet<>();
         rollen.add("user");
-        rollen.add("PROPERTY_MANDAT_" + neuerMandant());
+        rollen.add("PROPERTY_MANDAT_" + neuerMandant(email));
         properties.getStandardRollen().stream()
                 .filter(r -> r != null && !r.isBlank())
                 .map(String::trim)
@@ -224,13 +226,16 @@ public class RegistrationService {
     }
 
     /**
-     * Karte 2554: a mandant of its own for one self-registered customer. The key is random (no
-     * personal data in role names or logs); the {@link MandateMenuConfig} row makes it a regular
-     * mandant, exactly as «Mandate › Neu» does.
+     * Karte 2554: a mandant of its own for one self-registered customer; the {@link MandateMenuConfig}
+     * row makes it a regular mandant, exactly as «Mandate › Neu» does. Karte 2596 (Entscheid Daniel):
+     * the name carries the e-mail address ({@link #mandantAusEmail}), taken names get -2 … -9; only
+     * without a usable address (or all taken) it stays random.
      */
-    private String neuerMandant() {
-        for (int versuch = 0; versuch < 5; versuch++) {
-            String kandidat = "k" + zufall(10);
+    private String neuerMandant(String email) {
+        String basis = mandantAusEmail(email);
+        for (int versuch = 0; versuch < 13; versuch++) {
+            String kandidat = basis == null || versuch > 8 ? "k" + zufall(10)
+                    : versuch == 0 ? basis : basis + "-" + (versuch + 1);
             if (!mandateMenuConfigRepository.existsByMandateName(kandidat)) {
                 MandateMenuConfig config = new MandateMenuConfig();
                 config.setMandateName(kandidat);
@@ -239,6 +244,20 @@ public class RegistrationService {
             }
         }
         throw new IllegalStateException("Kein freier Mandantenname gefunden");
+    }
+
+    /**
+     * Karte 2596: «daniel@marthaler.io» → «daniel-marthaler-io». Erlaubt sind nur die Zeichen von
+     * {@code DeepLinkFormat.MANDAT} ([a-z0-9][a-z0-9_-]{0,63}); 60 Zeichen lassen Platz für «-9».
+     */
+    static String mandantAusEmail(String email) {
+        if (email == null) {
+            return null;
+        }
+        String s = email.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
+        s = s.length() > 60 ? s.substring(0, 60) : s;
+        s = s.replaceAll("^-+|-+$", "");
+        return s.isEmpty() ? null : s;
     }
 
     private static String zufall(int laenge) {

@@ -1161,3 +1161,112 @@ Dunkel;it;Scuro
 Kopieren;en;Copy
 Kopieren;fr;Copier
 Kopieren;it;Copia
+# Karte 2596: öffentliche Seiten Registrieren, Bestätigen, Passwort (SelfServiceController) und Fusslinks der Instanz
+AGB;en;Terms
+AGB;fr;CG
+AGB;it;CG
+An diese Adresse konnten wir den Bestätigungslink nicht schicken. Bitte prüfen Sie die Schreibweise oder versuchen Sie es später erneut.;en;We could not send the confirmation link to this address. Please check the spelling or try again later.
+An diese Adresse konnten wir den Bestätigungslink nicht schicken. Bitte prüfen Sie die Schreibweise oder versuchen Sie es später erneut.;fr;Nous n'avons pas pu envoyer le lien de confirmation à cette adresse. Veuillez vérifier l'orthographe ou réessayer plus tard.
+An diese Adresse konnten wir den Bestätigungslink nicht schicken. Bitte prüfen Sie die Schreibweise oder versuchen Sie es später erneut.;it;Non è stato possibile inviare il link di conferma a questo indirizzo. Verificate l'ortografia o riprovate più tardi.
+Benutzername / E-Mail;en;Username / e-mail
+Benutzername / E-Mail;fr;Nom d'utilisateur / e-mail
+Benutzername / E-Mail;it;Nome utente / e-mail
+Datenschutzerklärung;en;Privacy policy
+Datenschutzerklärung;fr;Déclaration de protection des données
+Datenschutzerklärung;it;Informativa sulla privacy
+Der Reset-Link ist abgelaufen oder bereits verbraucht. Bitte fordern Sie einen neuen an.;en;The reset link has expired or has already been used. Please request a new one.
+Der Reset-Link ist abgelaufen oder bereits verbraucht. Bitte fordern Sie einen neuen an.;fr;Le lien de réinitialisation a expiré ou a déjà été utilisé. Veuillez en demander un nouveau.
+Der Reset-Link ist abgelaufen oder bereits verbraucht. Bitte fordern Sie einen neuen an.;it;Il link di reimpostazione è scaduto o è già stato usato. Richiedetene uno nuovo.
+Der Verifikationslink ist abgelaufen oder bereits verbraucht. Bitte starten Sie die Registrierung neu.;en;The verification link has expired or has already been used. Please start the registration again.
+Der Verifikationslink ist abgelaufen oder bereits verbraucht. Bitte starten Sie die Registrierung neu.;fr;Le lien de vérification a expiré ou a déjà été utilisé. Veuillez recommencer l'inscription.
+Der Verifikationslink ist abgelaufen oder bereits verbraucht. Bitte starten Sie die Registrierung neu.;it;Il link di verifica è scaduto o è già stato usato. Ricominciate la registrazione.
+E-Mail-Adresse;en;E-mail address
+E-Mail-Adresse;fr;Adresse e-mail
+E-Mail-Adresse;it;Indirizzo e-mail
+Erneut registrieren;en;Register again
+Erneut registrieren;fr;S'inscrire à nouveau
+Erneut registrieren;it;Registrarsi di nuovo
+Erneut versuchen;en;Try again
+Erneut versuchen;fr;Réessayer
+Erneut versuchen;it;Riprova
+Fehler;en;Error
+Fehler;fr;Erreur
+Fehler;it;Errore
+Hell oder dunkel;en;Light or dark
+Hell oder dunkel;fr;Clair ou sombre
+Hell oder dunkel;it;Chiaro o scuro
+Ihr Konto wurde angelegt. Sie können sich jetzt anmelden.;en;Your account has been created. You can sign in now.
+Ihr Konto wurde angelegt. Sie können sich jetzt anmelden.;fr;Votre compte a été créé. Vous pouvez maintenant vous connecter.
+Ihr Konto wurde angelegt. Sie können sich jetzt anmelden.;it;Il vostro account è stato creato. Ora potete accedere.
+Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.;en;Your password has been updated. You can sign in now.
+Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.;fr;Votre mot de passe a été mis à jour. Vous pouvez maintenant vous connecter.
+Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.;it;La vostra password è stata aggiornata. Ora potete accedere.
+Konto angelegt;en;Account created
+Konto angelegt;fr;Compte créé
+Konto angelegt;it;Account creato
+Link ungültig;en;Invalid link
+Link ungültig;fr;Lien non valide
+Link ungültig;it;Link non valido
+Mail konnte nicht gesendet werden;en;The e-mail could not be sent
+Mail konnte nicht gesendet werden;fr;L'e-mail n'a pas pu être envoyé
+Mail konnte nicht gesendet werden;it;Non è stato possibile inviare l'e-mail
+Mit dem Konto gelten die;en;With the account, the following apply:
+Mit dem Konto gelten die;fr;Avec le compte s'appliquent les
+Mit dem Konto gelten die;it;Con l'account valgono le
+Neuen Link anfordern;en;Request a new link
+Neuen Link anfordern;fr;Demander un nouveau lien
+Neuen Link anfordern;it;Richiedere un nuovo link
+Neues Passwort (mindestens 8 Zeichen);en;New password (at least 8 characters)
+Neues Passwort (mindestens 8 Zeichen);fr;Nouveau mot de passe (au moins 8 caractères)
+Neues Passwort (mindestens 8 Zeichen);it;Nuova password (almeno 8 caratteri)
+Neues Passwort wählen;en;Choose a new password
+Neues Passwort wählen;fr;Choisir un nouveau mot de passe
+Neues Passwort wählen;it;Scegliere una nuova password
+Passwort gespeichert;en;Password saved
+Passwort gespeichert;fr;Mot de passe enregistré
+Passwort gespeichert;it;Password salvata
+Passwort setzen;en;Set password
+Passwort setzen;fr;Définir le mot de passe
+Passwort setzen;it;Impostare la password
+Passwort speichern;en;Save password
+Passwort speichern;fr;Enregistrer le mot de passe
+Passwort speichern;it;Salva password
+Passwort wählen;en;Choose a password
+Passwort wählen;fr;Choisir un mot de passe
+Passwort wählen;it;Scegliere una password
+Passwort zurücksetzen;en;Reset password
+Passwort zurücksetzen;fr;Réinitialiser le mot de passe
+Passwort zurücksetzen;it;Reimpostare la password
+Prüfen Sie Ihren Posteingang;en;Check your inbox
+Prüfen Sie Ihren Posteingang;fr;Vérifiez votre boîte de réception
+Prüfen Sie Ihren Posteingang;it;Controllate la casella di posta
+Registrieren;en;Register
+Registrieren;fr;S'inscrire
+Registrieren;it;Registrarsi
+Reset-Link senden;en;Send reset link
+Reset-Link senden;fr;Envoyer le lien de réinitialisation
+Reset-Link senden;it;Invia link di reimpostazione
+Verifikations-E-Mail senden;en;Send verification e-mail
+Verifikations-E-Mail senden;fr;Envoyer l'e-mail de vérification
+Verifikations-E-Mail senden;it;Invia e-mail di verifica
+Willkommen!;en;Welcome!
+Willkommen!;fr;Bienvenue !
+Willkommen!;it;Benvenuti!
+Wir haben einen Reset-Link an die hinterlegte Adresse geschickt — sofern es ein passendes Konto gibt.;en;We have sent a reset link to the stored address — provided a matching account exists.
+Wir haben einen Reset-Link an die hinterlegte Adresse geschickt — sofern es ein passendes Konto gibt.;fr;Nous avons envoyé un lien de réinitialisation à l'adresse enregistrée — pour autant qu'un compte correspondant existe.
+Wir haben einen Reset-Link an die hinterlegte Adresse geschickt — sofern es ein passendes Konto gibt.;it;Abbiamo inviato un link di reimpostazione all'indirizzo registrato — sempre che esista un account corrispondente.
+Wir haben einen Verifikationslink an die angegebene Adresse geschickt — sofern dort ein Konto eröffnet werden darf.;en;We have sent a verification link to the address you entered — provided an account may be opened there.
+Wir haben einen Verifikationslink an die angegebene Adresse geschickt — sofern dort ein Konto eröffnet werden darf.;fr;Nous avons envoyé un lien de vérification à l'adresse indiquée — pour autant qu'un compte puisse y être ouvert.
+Wir haben einen Verifikationslink an die angegebene Adresse geschickt — sofern dort ein Konto eröffnet werden darf.;it;Abbiamo inviato un link di verifica all'indirizzo indicato — sempre che lì si possa aprire un account.
+Zur Anmeldung;en;Go to sign-in
+Zur Anmeldung;fr;Vers la connexion
+Zur Anmeldung;it;Vai all'accesso
+und die;en;and the
+und die;fr;et la
+und die;it;e la
+Datenschutz;en;Privacy
+Datenschutz;fr;Protection des données
+Datenschutz;it;Protezione dei dati
+Impressum;en;Legal notice
+Impressum;fr;Mentions légales
+Impressum;it;Note legali

@@ -133,7 +133,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
 
             ch.plaintext.boot.plugins.security.selfservice.RegistrationService reg =
                     registrationService == null ? null : registrationService.getIfAvailable();
-            java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto();
+            java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto(username);
             if (!eigene.isEmpty()) {
                 // Karte 2566: ein Konto mit eigenem Mandanten entsteht nur mit verifizierter Adresse,
                 // sonst koennte jemand eine fremde Adresse belegen (die echte Person kaeme nicht mehr hinein).
