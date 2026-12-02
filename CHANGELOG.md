@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Testkonto with one-time link** (Karte 2622): with `plaintext.testkonto.benutzer`, `.mandat` and
+  `.schluessel-sha256` set (env `PLAINTEXT_TESTKONTO_*`, default off) the instance creates the account in its own
+  tenant (role `user` only) and `POST /nosec/testkonto/link` with `Authorization: Bearer <key>` returns the path of a
+  one-time link (`GET /nosec/testkonto/anmelden?t=…`, 5 min, single use, magic-link token store). Everything stays off
+  if the account carries other roles or tenants, or the tenant has other users. For smoke tests on the inactive slot.
+
 ## [3.109.0] - 2026-12-02
 
 ### Changed
