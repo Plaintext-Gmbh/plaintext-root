@@ -396,16 +396,6 @@
         </form>
         </h:panelGroup>
 
-        <!-- OIDC Auto-Redirect (only when no error/logout parameter). Spring appends ?logout / ?error WITHOUT a
-             value: param.logout is then "" and empty("") is true - so test for presence (== null), not emptiness (card 2042). -->
-        <h:panelGroup rendered="#{loginSetupBean.oidcAutoRedirectActive and param.error == null and param.logout == null}">
-            <!-- The target URL arrives as a data attribute, not as EL in a script body: an
-                 inline <script> forces the Content Security Policy to script-src 'unsafe-inline'
-                 (wave 4). js/login.js reads the attribute and redirects. -->
-            <div id="oidc-auto-redirect" hidden="hidden"
-                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}#{loginSetupBean.oidcWeiter}"></div>
-        </h:panelGroup>
-
         <!-- Magic Link Section -->
         <h:panelGroup rendered="#{loginSetupBean.magicLinkActive}">
             <h:panelGroup rendered="#{loginSetupBean.passwordManagementActive}">
@@ -445,6 +435,16 @@
             </form>
         </h:panelGroup>
         </section>
+        </h:panelGroup>
+
+        <!-- OIDC Auto-Redirect (only when no error/logout parameter). Outside #login-lokal: ?modus=oidc hides that section (card 2608). Spring appends ?logout / ?error WITHOUT a
+             value: param.logout is then "" and empty("") is true - so test for presence (== null), not emptiness (card 2042). -->
+        <h:panelGroup rendered="#{loginSetupBean.oidcAutoRedirectActive and param.error == null and param.logout == null}">
+            <!-- The target URL arrives as a data attribute, not as EL in a script body: an
+                 inline <script> forces the Content Security Policy to script-src 'unsafe-inline'
+                 (wave 4). js/login.js reads the attribute and redirects. -->
+            <div id="oidc-auto-redirect" hidden="hidden"
+                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}#{loginSetupBean.oidcWeiter}"></div>
         </h:panelGroup>
 
         <!-- OIDC Login Buttons -->
