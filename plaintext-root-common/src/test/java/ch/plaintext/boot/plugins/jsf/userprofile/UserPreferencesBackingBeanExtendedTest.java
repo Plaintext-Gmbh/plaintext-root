@@ -331,4 +331,11 @@ class UserPreferencesBackingBeanExtendedTest {
         assertEquals("blue", theme.getFile());
         assertEquals("#2c84d8", theme.getColor());
     }
+
+    @Test
+    void karte2612NeuesKontoUebernimmtGewaehlteSprache() {
+        assertEquals("fr", UserPreferencesBackingBean.spracheNeuesKonto("fr", "de"));
+        assertEquals("de", UserPreferencesBackingBean.spracheNeuesKonto(null, "de"));
+        assertEquals("en", UserPreferencesBackingBean.spracheNeuesKonto("xx", "en"));
+    }
 }

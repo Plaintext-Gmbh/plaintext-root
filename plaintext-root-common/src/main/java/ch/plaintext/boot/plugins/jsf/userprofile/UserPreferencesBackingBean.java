@@ -186,7 +186,7 @@ public class UserPreferencesBackingBean implements Serializable {
         } else {
             prefs = new UserPreference();
             prefs.setUniqueId(username);
-            prefs.setLanguage(defaultLanguage);
+            prefs.setLanguage(spracheNeuesKonto(loadCookieValue("plaintext-lang"), defaultLanguage));
             standardModusSetzen();
             if (modusUmschalter) {
                 themaAusCookie(cookieTheme); // Karte 2590: neues Konto übernimmt die Wahl von vor der Anmeldung
@@ -194,6 +194,14 @@ public class UserPreferencesBackingBean implements Serializable {
             themenAngleichen(); // Karte 2578: sonst bleiben Topbar und Menü bis zur nächsten Anmeldung hell
             save();
         }
+    }
+
+    /**
+     * Karte 2612: ein neues Konto spricht die Sprache, die vor der Anmeldung ausdrücklich gewählt wurde (Cookie
+     * «plaintext-lang» von Startseite, Registrierung oder Login-Link), sonst die Vorgabe der Instanz.
+     */
+    static String spracheNeuesKonto(String cookie, String vorgabe) {
+        return cookie != null && java.util.List.of("de", "en", "fr", "it").contains(cookie) ? cookie : vorgabe;
     }
 
     private void standardModusSetzen() {
