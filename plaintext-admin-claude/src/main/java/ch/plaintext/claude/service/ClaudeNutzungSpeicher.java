@@ -57,6 +57,29 @@ public class ClaudeNutzungSpeicher {
                 Date.valueOf(ab));
     }
 
+    static final String MODELL = "modell";
+
+    /** The model chosen on the Root page, or null (none chosen or database unreachable). */
+    public String gewaehltesModell() {
+        try {
+            List<String> w = jdbc.queryForList("SELECT wert FROM claude_einstellung WHERE schluessel = ?", String.class, MODELL);
+            return w.isEmpty() ? null : w.getFirst();
+        } catch (DataAccessException e) {
+            log.warn("Claude-Modellwahl nicht gelesen: {}", e.getMessage());
+            return null;
+        }
+    }
+
+    /** Stores the chosen model; null removes the choice (the property applies again). */
+    public void setzeModell(String modell) {
+        if (modell == null) {
+            jdbc.update("DELETE FROM claude_einstellung WHERE schluessel = ?", MODELL);
+        } else {
+            jdbc.update("INSERT INTO claude_einstellung (schluessel, wert) VALUES (?, ?)"
+                    + " ON CONFLICT (schluessel) DO UPDATE SET wert = EXCLUDED.wert", MODELL, modell);
+        }
+    }
+
     private static String kurz(String s, int max) {
         String w = s == null || s.isBlank() ? "?" : s;
         return w.length() > max ? w.substring(0, max) : w;

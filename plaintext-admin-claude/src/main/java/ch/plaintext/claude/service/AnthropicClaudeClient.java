@@ -34,6 +34,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * {@link ClaudeClient} over the Anthropic HTTP API with the JDK {@link HttpClient} (no SDK, no new
@@ -83,6 +84,8 @@ public class AnthropicClaudeClient implements ClaudeClient {
     public record Kosten(LocalDate von, LocalDate bis, BigDecimal usd) {
     }
 
+    private static final Pattern MODELL_ID = Pattern.compile("[A-Za-z0-9._:@-]{1,100}");
+
     private final HttpClient http;
     private final String apiKey;
     private final String adminKey;
@@ -92,6 +95,8 @@ public class AnthropicClaudeClient implements ClaudeClient {
     private final Schlaefer schlaefer;
 
     private volatile RateLimitStand rateLimitStand;
+    private volatile String gewaehltesModell;
+    private volatile boolean modellGeladen;
     private volatile Verbindung letztePruefung;
 
     @Autowired
@@ -124,8 +129,38 @@ public class AnthropicClaudeClient implements ClaudeClient {
         return adminKey != null;
     }
 
+    /** The model used when a call names none: the one chosen on Root › Claude API, else the property. */
     public String getDefaultModell() {
+        if (!modellGeladen) {
+            gewaehltesModell = speicher.gewaehltesModell();
+            modellGeladen = true;
+        }
+        return gewaehltesModell != null ? gewaehltesModell : defaultModell;
+    }
+
+    /** {@code plaintext.claude.default-model}, used when no model is chosen. */
+    public String getVorgabeModell() {
         return defaultModell;
+    }
+
+    /** True if a model is chosen on the Root page (instead of the property). */
+    public boolean isModellGewaehlt() {
+        getDefaultModell();
+        return gewaehltesModell != null;
+    }
+
+    /**
+     * Chooses the default model for all modules, effective immediately on this instance (another slot
+     * reads it at its start). Blank removes the choice. Throws IllegalArgumentException for an invalid id.
+     */
+    public void waehleModell(String modell) {
+        String m = modell == null || modell.isBlank() ? null : modell.strip();
+        if (m != null && !MODELL_ID.matcher(m).matches()) {
+            throw new IllegalArgumentException("Ungültige Modell-ID: " + m);
+        }
+        speicher.setzeModell(m);
+        gewaehltesModell = m;
+        modellGeladen = true;
     }
 
     public RateLimitStand getRateLimitStand() {
@@ -141,7 +176,7 @@ public class AnthropicClaudeClient implements ClaudeClient {
         if (!isKonfiguriert()) {
             throw new ClaudeException(Art.NICHT_KONFIGURIERT, "plaintext.claude.api-key ist nicht gesetzt");
         }
-        String modell = anfrage.modell() == null || anfrage.modell().isBlank() ? defaultModell : anfrage.modell();
+        String modell = anfrage.modell() == null || anfrage.modell().isBlank() ? getDefaultModell() : anfrage.modell();
         ObjectNode body = JSON.createObjectNode();
         body.put("model", modell);
         body.put("max_tokens", anfrage.maxTokens() > 0 ? anfrage.maxTokens() : DEFAULT_MAX_TOKENS);

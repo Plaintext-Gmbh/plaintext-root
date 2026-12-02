@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.claude.web;
 
+import static org.mockito.Mockito.doThrow;
 import ch.plaintext.claude.ClaudeAnfrage;
 import ch.plaintext.claude.ClaudeAntwort;
 import ch.plaintext.claude.ClaudeException;
@@ -87,5 +88,28 @@ class ClaudeMonitorBeanTest {
         assertNull(bean.getVerbindung());
         assertNull(bean.getRateLimit());
         bean.isAdminKonfiguriert();
+    }
+
+    @Test
+    void modellwahlMitAuswahlUndMeldungen() {
+        when(client.getDefaultModell()).thenReturn("a");
+        when(client.getVorgabeModell()).thenReturn("b");
+        when(client.getLetztePruefung()).thenReturn(new AnthropicClaudeClient.Verbindung(null, true, 1, "o", List.of("b", "c"), null));
+        assertEquals(List.of("a", "b", "c"), bean.getModellAuswahl());
+        assertEquals("a", bean.getModell());
+
+        bean.setModell("c");
+        bean.modellSpeichern();
+        verify(client).waehleModell("c");
+        assertTrue(bean.getModellMeldung().startsWith("Standardmodell gespeichert"));
+
+        doThrow(new IllegalArgumentException("Ungültige Modell-ID: ?")).when(client).waehleModell("?");
+        bean.setModell("?");
+        bean.modellSpeichern();
+        assertEquals("Ungültige Modell-ID: ?", bean.getModellMeldung());
+
+        bean.modellZuruecksetzen();
+        verify(client).waehleModell(null);
+        assertEquals("Wahl entfernt, es gilt wieder die Vorgabe b", bean.getModellMeldung());
     }
 }

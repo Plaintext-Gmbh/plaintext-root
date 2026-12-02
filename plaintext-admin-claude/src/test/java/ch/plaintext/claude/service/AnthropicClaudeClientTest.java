@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.claude.service;
 
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.when;
 import ch.plaintext.claude.ClaudeAnfrage;
 import ch.plaintext.claude.ClaudeAntwort;
 import ch.plaintext.claude.ClaudeException;
@@ -236,5 +238,26 @@ class AnthropicClaudeClientTest {
         AnthropicClaudeClient c = client(KEY, "");
         assertFalse(c.isAdminKonfiguriert());
         assertEquals(ClaudeException.Art.NICHT_KONFIGURIERT, assertThrows(ClaudeException.class, c::kosten30Tage).art());
+    }
+
+    @Test
+    void gewaehltesModellGiltSofortUndVorgabeKommtZurueck() {
+        antworte("/v1/messages", new Antwort(200, OK_BODY, Map.of()));
+        when(speicher.gewaehltesModell()).thenReturn("claude-opus-5-5");
+        AnthropicClaudeClient c = client(KEY, null);
+        assertEquals("claude-opus-5-5", c.getDefaultModell());
+        assertTrue(c.isModellGewaehlt());
+
+        c.waehleModell(" claude-haiku-5-5 ");
+        verify(speicher).setzeModell("claude-haiku-5-5");
+        c.frage(new ClaudeAnfrage("test", null, null, List.of(ClaudeAnfrage.Nachricht.benutzer("Hallo")), 5));
+        assertTrue(empfangeneKoerper.get(0).contains("\"model\":\"claude-haiku-5-5\""), empfangeneKoerper.get(0));
+
+        assertThrows(IllegalArgumentException.class, () -> c.waehleModell("x\"; DROP"));
+        c.waehleModell("");
+        verify(speicher).setzeModell(null);
+        assertEquals("claude-sonnet-5-5", c.getDefaultModell());
+        assertEquals("claude-sonnet-5-5", c.getVorgabeModell());
+        verify(speicher, times(1)).gewaehltesModell();
     }
 }

@@ -13,7 +13,9 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Backing bean of {@code claude-api.xhtml}. Request-scoped: all state worth keeping (last check,
@@ -34,6 +36,8 @@ public class ClaudeMonitorBean {
     private String testAntwort;
     private AnthropicClaudeClient.Kosten kosten;
     private String kostenFehler;
+    private String modell;
+    private String modellMeldung;
 
     public ClaudeMonitorBean(AnthropicClaudeClient client, ClaudeNutzungSpeicher speicher) {
         this.client = client;
@@ -79,6 +83,55 @@ public class ClaudeMonitorBean {
 
     public String getDefaultModell() {
         return client.getDefaultModell();
+    }
+
+    /** Field of the model choice: the input of this request, else the model in use. */
+    public String getModell() {
+        return modell != null ? modell : client.getDefaultModell();
+    }
+
+    public void setModell(String modell) {
+        this.modell = modell;
+    }
+
+    /** Offered ids: the current and the configured model, plus those listed by "Jetzt prüfen". */
+    public List<String> getModellAuswahl() {
+        Set<String> ids = new LinkedHashSet<>(List.of(client.getDefaultModell(), client.getVorgabeModell()));
+        AnthropicClaudeClient.Verbindung v = client.getLetztePruefung();
+        if (v != null) {
+            ids.addAll(v.modelle());
+        }
+        return List.copyOf(ids);
+    }
+
+    /** Button "Modell speichern": effective immediately for every module that names no model. */
+    public void modellSpeichern() {
+        try {
+            client.waehleModell(modell);
+            modell = null;
+            modellMeldung = "Standardmodell gespeichert: " + client.getDefaultModell();
+        } catch (IllegalArgumentException e) {
+            modellMeldung = e.getMessage();
+        }
+    }
+
+    /** Button "Vorgabe": removes the choice, {@code plaintext.claude.default-model} applies again. */
+    public void modellZuruecksetzen() {
+        client.waehleModell(null);
+        modell = null;
+        modellMeldung = "Wahl entfernt, es gilt wieder die Vorgabe " + client.getVorgabeModell();
+    }
+
+    public boolean isModellGewaehlt() {
+        return client.isModellGewaehlt();
+    }
+
+    public String getVorgabeModell() {
+        return client.getVorgabeModell();
+    }
+
+    public String getModellMeldung() {
+        return modellMeldung;
     }
 
     public AnthropicClaudeClient.Verbindung getVerbindung() {
