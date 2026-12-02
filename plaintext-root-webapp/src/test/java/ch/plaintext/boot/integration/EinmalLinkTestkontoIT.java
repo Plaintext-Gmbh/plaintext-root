@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -34,7 +35,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-class TestkontoAnmeldungIT {
+// Name bewusst nicht "Test*": sonst nimmt Surefire die Klasse mit (CI-Lauf 520, "too many clients").
+// Eigener Kontext mit eigener DB, darum nach der Klasse schliessen (wie StartseitenSchleifeChainTest).
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class EinmalLinkTestkontoIT {
 
     private static final String BENUTZER = "testkonto@example.invalid";
     private static final String MANDAT = "testkonto-it";
@@ -42,7 +46,7 @@ class TestkontoAnmeldungIT {
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) throws Exception {
-        EmbeddedPg.registrieren(registry, "testkontoanmeldungit");
+        EmbeddedPg.registrieren(registry, "einmallinktestkontoit");
         // Der Test-Client spricht http; ein secure-Cookie schickte er nicht zurueck (wie Profil dev).
         registry.add("server.servlet.session.cookie.secure", () -> "false");
         registry.add("plaintext.testkonto.benutzer", () -> BENUTZER);
