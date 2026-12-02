@@ -89,7 +89,7 @@ FREMD="$(find "$STAGE" -type f ! -path "$STAGE/$GRUPPE_PFAD/*")"
 [ -z "$FREMD" ] || fehler "nur Dateien unter $GRUPPE_PFAD duerfen im Staging liegen, gefunden: $FREMD"
 while IFS= read -r d; do
     dav -o /dev/null -X MKCOL "$DAV/${d#"$STAGE"/}" 2>/dev/null || true
-done < <(find "$STAGE" -type d | sort)
+done < <(find "$STAGE" -mindepth 1 -type d | sort)   # ohne $STAGE selbst (sonst MKCOL auf .../maven//tmp/... -> 409, Karte 2595)
 hochladen() { dav -o /dev/null -T "$1" "$DAV/${1#"$STAGE"/}"; }
 while IFS= read -r f; do hochladen "$f"; done < <(find "$STAGE" -type f ! -name 'maven-metadata.xml*' | sort)
 while IFS= read -r f; do hochladen "$f"; done < <(find "$STAGE" -type f -name 'maven-metadata.xml*' | sort)
