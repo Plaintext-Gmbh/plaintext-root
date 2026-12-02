@@ -71,6 +71,21 @@ class LoginAutoRedirectSchleifenschutzTest {
     }
 
     @Test
+    @DisplayName("Karte 2608: Auto-Redirect liegt ausserhalb von #login-lokal (?modus=oidc blendet den Abschnitt aus)")
+    void weiterleitungNichtImLokalenAbschnitt() throws IOException {
+        String seite;
+        try (InputStream in = getClass().getResourceAsStream("/META-INF/resources/login.xhtml")) {
+            assertNotNull(in, "login.xhtml im Klassenpfad");
+            seite = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        int lokal = seite.indexOf("id=\"login-lokal\"");
+        int lokalEnde = seite.indexOf("</section>", lokal);
+        int weiter = seite.indexOf("id=\"oidc-auto-redirect\"");
+        assertTrue(lokal > 0 && lokalEnde > lokal && weiter > 0, "Abschnitt und Auto-Redirect in login.xhtml");
+        assertTrue(weiter < lokal || weiter > lokalEnde, "Auto-Redirect darf nicht in #login-lokal stehen");
+    }
+
+    @Test
     @DisplayName("Positivkontrolle: der alte Ausdruck mit empty haette nach ?logout weitergeleitet")
     void alterAusdruckHaetteGeschleift() {
         String alt = "loginSetupBean.oidcAutoRedirectActive and empty param.error and empty param.logout";

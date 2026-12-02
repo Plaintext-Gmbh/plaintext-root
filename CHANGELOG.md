@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- Karte 2608: Login-Link `?modus=oidc` leitet wieder automatisch zu Keycloak weiter (der Auto-Redirect stand im ausgeblendeten Abschnitt «Mit lokalem Konto»).
+
 ## [3.103.0] - 2026-12-02
 
 ## [3.102.0] - 2026-12-02
