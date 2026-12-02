@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.110.0] - 2026-12-02
+
 ### Added
 - **Testkonto with one-time link** (Karte 2622): with `plaintext.testkonto.benutzer`, `.mandat` and
   `.schluessel-sha256` set (env `PLAINTEXT_TESTKONTO_*`, default off) the instance creates the account in its own
