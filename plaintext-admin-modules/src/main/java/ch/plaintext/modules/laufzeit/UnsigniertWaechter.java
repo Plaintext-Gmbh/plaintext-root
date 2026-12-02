@@ -20,6 +20,26 @@ public class UnsigniertWaechter {
 
     public UnsigniertWaechter(Environment env) {
         pruefen(System.getProperty(ModulAuswahl.UNSIGNIERT_GELADEN), env);
+        snapshotsPruefen(System.getProperty(ModulAuswahl.SNAPSHOT_GELADEN), env, System.getenv());
+    }
+
+    /**
+     * Karte 2611/2613: jeder geladene SNAPSHOT muss mit den Profilen, die Spring jetzt kennt, noch erlaubt sein (prod nur
+     * fuer die Module in {@code PLAINTEXT_MODULE_SNAPSHOTS=erlaubt:<liste>}); sonst Start abgebrochen.
+     */
+    static void snapshotsPruefen(String geladen, Environment env, java.util.Map<String, String> umgebung) {
+        if (geladen == null || geladen.isBlank()) {
+            return;
+        }
+        String profile = String.join(",", env.getActiveProfiles());
+        for (String nv : geladen.split(",")) {
+            String name = nv.substring(0, nv.indexOf(':') < 0 ? nv.length() : nv.indexOf(':'));
+            String nein = ModulAuswahl.snapshotVerweigert(name, umgebung, profile);
+            if (nein != null) {
+                throw new IllegalStateException("SNAPSHOT " + nv + " nicht erlaubt (" + nein + "): Start abgebrochen");
+            }
+        }
+        log.warn("!!! SNAPSHOT, UNSIGNIERT geladen: {} (Profile {}) - ohne Signatur und sha256 !!!", geladen, profile);
     }
 
     static void pruefen(String geladen, Environment env) {

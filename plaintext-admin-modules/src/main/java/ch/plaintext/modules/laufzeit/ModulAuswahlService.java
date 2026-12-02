@@ -148,9 +148,7 @@ public class ModulAuswahlService {
             }
         }
         gewaehlt.keySet().forEach(n -> jeName.computeIfAbsent(n, x -> new ArrayList<>()));
-        if (snapshotVerweigert() == null) {
-            snapshotsAnbieten(jeName);
-        }
+        snapshotsAnbieten(jeName);
         List<Modul> module = new ArrayList<>();
         jeName.forEach((n, v) -> {
             v.sort(Comparator.comparing(Version::version, ModulAuswahl::versionVergleich).reversed());
@@ -198,15 +196,18 @@ public class ModulAuswahlService {
 
     // ------------------------------------------------------------------------------------------- schalten
 
-    /** Karte 2611: null = SNAPSHOT-Kanal auf dieser Instanz frei; sonst der Grund (Freigabe fehlt, Profil prod). */
-    public String snapshotVerweigert() {
+    /** Karte 2611/2613: null = SNAPSHOT von {@code modul} auf dieser Instanz frei; sonst der Grund. */
+    public String snapshotVerweigert(String modul) {
         org.springframework.core.env.Environment env = kontext.getEnvironment();
-        return ModulAuswahl.snapshotVerweigert(System.getenv(), env == null ? null : String.join(",", env.getActiveProfiles()));
+        return ModulAuswahl.snapshotVerweigert(modul, System.getenv(), env == null ? null : String.join(",", env.getActiveProfiles()));
     }
 
-    /** Karte 2611: je Modul die SNAPSHOT-Versionen aus Reposilite als Quelle «snapshots» (unsigniert). */
-    private static void snapshotsAnbieten(Map<String, List<Version>> jeName) {
+    /** Karte 2611: je freigegebenem Modul die SNAPSHOT-Versionen aus Reposilite als Quelle «snapshots» (unsigniert). */
+    private void snapshotsAnbieten(Map<String, List<Version>> jeName) {
         for (Map.Entry<String, List<Version>> e : jeName.entrySet()) {
+            if (snapshotVerweigert(e.getKey()) != null) {
+                continue;
+            }
             for (String v : snapshotVersionen(e.getKey())) {
                 e.getValue().add(new Version(v, ModulAuswahl.SNAPSHOT_REGISTRY, false, null, null));
             }
@@ -234,7 +235,7 @@ public class ModulAuswahlService {
                 .forEach(z -> angebot.computeIfAbsent(z.name(), n -> new ArrayList<>()).add(z));
         for (ModulAuswahl.Wahl w : neu) {
             if (ModulAuswahl.istSnapshot(w.version())) { // Karte 2611: nur mit Freigabe, und nur was in Reposilite liegt
-                String nein = snapshotVerweigert();
+                String nein = snapshotVerweigert(w.name());
                 if (nein != null) {
                     throw new IllegalArgumentException("'" + w.name() + "' " + w.version() + ": " + nein);
                 }
