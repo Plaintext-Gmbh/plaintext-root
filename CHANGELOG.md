@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.101.0] - 2026-12-02
+
 ### Added
 - **Login links with parameters** (Karte 2608): `/login.html?modus=oidc|lokal|beide&idp=<alias>&theme=hell|dunkel&lang=de|en|fr|it`.
   The login page is split into «Mit plaintext-Konto (SSO)» and «Mit lokalem Konto»; `modus` shows one or both,
