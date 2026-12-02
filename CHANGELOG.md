@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Root › Claude API: choose the default model** (Karte 2633): a field with the models listed by «Jetzt prüfen»,
+  «Modell speichern» and «Vorgabe». Stored in `claude_einstellung` (migration `V1796249446`), it takes precedence over
+  `plaintext.claude.default-model` and applies at once to every module that names no model; another slot reads it at
+  its start. Not breaking: without a choice everything stays as before.
+
 ## [3.110.0] - 2026-12-02
 
 ### Added
