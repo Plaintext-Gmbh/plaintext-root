@@ -241,6 +241,9 @@ class SelfServiceControllerTest {
             org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
                     new org.springframework.web.context.request.ServletRequestAttributes(req, res));
             assertTrue(c.page("{{Konto anlegen}}", "<h1>{{Konto anlegen}}</h1>").contains("<h1>Konto anlegen</h1>"));
+            // ohne Accept-Language meldet der Container (wie der Mock) Locale en: trotzdem Deutsch
+            assertEquals(java.util.Locale.ENGLISH, req.getLocale());
+            assertTrue(c.page("T", "x").contains("<html lang=\"de\""));
             req.addPreferredLocale(java.util.Locale.forLanguageTag("fr-CH"));
             String fr = c.page("T", "<h1>{{Konto   anlegen}}</h1><p>{{Fehlt}}</p>");
             assertTrue(fr.contains("<html lang=\"fr\"") && fr.contains("<h1>Créer un compte</h1>") && fr.contains("<p>Fehlt</p>"), fr);

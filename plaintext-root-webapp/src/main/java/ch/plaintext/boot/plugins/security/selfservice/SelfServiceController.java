@@ -402,7 +402,9 @@ public class SelfServiceController {
                 }
             }
         }
-        for (java.util.Enumeration<java.util.Locale> e = req.getLocales(); e.hasMoreElements(); ) {
+        // ohne Accept-Language liefert getLocales() die Server-Locale (en), dann bleibt es Deutsch
+        for (java.util.Enumeration<java.util.Locale> e = req.getHeader("Accept-Language") == null
+                ? java.util.Collections.emptyEnumeration() : req.getLocales(); e.hasMoreElements(); ) {
             String l = e.nextElement().getLanguage();
             if (SPRACHEN.contains(l)) {
                 return l;
