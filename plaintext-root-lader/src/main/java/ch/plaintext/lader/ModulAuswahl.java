@@ -82,6 +82,13 @@ public final class ModulAuswahl {
     public static final String SNAPSHOTS_ENV = "PLAINTEXT_MODULE_SNAPSHOTS";
     public static final String SNAPSHOTS_WERT = "erlaubt";
     public static final String SNAPSHOTS_PROPERTY = "plaintext.module.snapshots-erlaubt";
+    /**
+     * Karte 2613 (Entscheid Daniel 02.12.2026): {@code PLAINTEXT_MODULE_SNAPSHOTS=erlaubt:<modul>[,<modul>]} erlaubt GENAU
+     * diese Module als SNAPSHOT, auch mit Profil prod (app: bookmarks). Andere SNAPSHOTs bleiben abgelehnt.
+     */
+    static final String SNAPSHOTS_LISTE_PRAEFIX = SNAPSHOTS_WERT + ":";
+    /** Karte 2613: System-Property mit den geladenen SNAPSHOTs (name:version,...) fuer den UnsigniertWaechter. */
+    public static final String SNAPSHOT_GELADEN = "plaintext.module.snapshot-geladen";
     private static final String SNAPSHOT_ENDUNG = "-SNAPSHOT";
 
     /** Karte 1743 (Sonar java:S1192): Schluessel der Indexzeilen als Konstanten, nie als Literal.
@@ -587,13 +594,13 @@ public final class ModulAuswahl {
             return; // gedeckt durch die Signatur des Moduls (sha256 in dessen Liste 'bibliotheken')
         }
         if (istSnapshot(z)) {
-            String nein = snapshotVerweigert(env, profilProperty);
+            String nein = snapshotVerweigert(z.name(), env, profilProperty);
             if (nein != null) {
                 throw new SnapshotAbgelehnt("SNAPSHOT " + z.name() + " " + z.version() + " abgelehnt: " + nein);
             }
             System.out.println("[modul-lader] !!! SNAPSHOT, UNSIGNIERT: " + z.name() + " " + z.version()
-                    + " ohne Signatur und sha256 - nur Entwicklung/Test, NIE auf PROD !!!");
-            unsigniertMerken(z);
+                    + " ohne Signatur und sha256 (" + SNAPSHOTS_ENV + "=" + env.get(SNAPSHOTS_ENV) + ") !!!");
+            merken(SNAPSHOT_GELADEN, z);
             return;
         }
         if (UNSIGNIERT.equals(z.signatur())) {
@@ -604,7 +611,7 @@ public final class ModulAuswahl {
             }
             System.out.println("[modul-lader] !!! ENTWICKLUNGSMODUS: UNSIGNIERTES Modul " + z.name() + " " + z.version()
                     + " aus " + z.index() + " geladen - nur lokal (./traeger), NIE auf PROD !!!");
-            unsigniertMerken(z);
+            merken(UNSIGNIERT_GELADEN, z);
             return;
         }
         if (schluessel.isEmpty()) {
@@ -648,13 +655,13 @@ public final class ModulAuswahl {
     }
 
     /** Karte 1610/2611: fuer den {@code UnsigniertWaechter} (zweite Sperre nach dem Spring-Start), jedes Jar einmal. */
-    private static void unsigniertMerken(Zeile z) {
-        String bisher = System.getProperty(UNSIGNIERT_GELADEN);
+    private static void merken(String property, Zeile z) {
+        String bisher = System.getProperty(property);
         String nv = z.name() + ":" + z.version();
         if (bisher == null || bisher.isEmpty()) {
-            System.setProperty(UNSIGNIERT_GELADEN, nv);
+            System.setProperty(property, nv);
         } else if (!java.util.Arrays.asList(bisher.split(",")).contains(nv)) {
-            System.setProperty(UNSIGNIERT_GELADEN, bisher + "," + nv);
+            System.setProperty(property, bisher + "," + nv);
         }
     }
 
@@ -669,10 +676,23 @@ public final class ModulAuswahl {
     }
 
     /**
-     * Karte 2611: null = SNAPSHOT erlaubt, sonst der Grund. Erlaubt nur mit Freigabe ({@value #SNAPSHOTS_ENV}=
-     * {@value #SNAPSHOTS_WERT} oder System-Property {@value #SNAPSHOTS_PROPERTY}=true) und ohne Profil prod.
+     * Karte 2611/2613: null = SNAPSHOT von {@code modul} erlaubt, sonst der Grund.
+     * <ul>
+     *   <li>{@value #SNAPSHOTS_ENV}={@code erlaubt:a,b}: genau die Module a und b, auch mit Profil prod (Entscheid Daniel
+     *       02.12.2026, app/bookmarks), jedes andere abgelehnt;</li>
+     *   <li>{@value #SNAPSHOTS_ENV}={@value #SNAPSHOTS_WERT} oder System-Property {@value #SNAPSHOTS_PROPERTY}=true: jedes
+     *       Modul, aber nie mit Profil prod;</li>
+     *   <li>sonst abgelehnt.</li>
+     * </ul>
      */
-    public static String snapshotVerweigert(Map<String, String> env, String profilProperty) {
+    public static String snapshotVerweigert(String modul, Map<String, String> env, String profilProperty) {
+        String wert = env.get(SNAPSHOTS_ENV);
+        if (wert != null && wert.startsWith(SNAPSHOTS_LISTE_PRAEFIX)) {
+            List<String> liste = java.util.Arrays.stream(wert.substring(SNAPSHOTS_LISTE_PRAEFIX.length()).split(","))
+                    .map(String::strip).filter(n -> ModulKonfig.NAME.matcher(n).matches()).toList();
+            return liste.contains(modul) ? null
+                    : "'" + modul + "' steht nicht in " + SNAPSHOTS_ENV + "=" + SNAPSHOTS_LISTE_PRAEFIX + String.join(",", liste);
+        }
         if (prodAktiv(env, profilProperty)) {
             return "Profil prod aktiv - SNAPSHOT-Module nie auf PROD";
         }
@@ -683,8 +703,8 @@ public final class ModulAuswahl {
     }
 
     /** Karte 2611: Freigabe wie beim Start (Umgebung, System-Property {@code spring.profiles.active}). */
-    public static String snapshotVerweigert() {
-        return snapshotVerweigert(System.getenv(), System.getProperty("spring.profiles.active"));
+    public static String snapshotVerweigert(String modul) {
+        return snapshotVerweigert(modul, System.getenv(), System.getProperty("spring.profiles.active"));
     }
 
     /**

@@ -45,6 +45,7 @@ class ModulSnapshotTest {
         System.clearProperty(ModulAuswahl.SNAPSHOTS_PROPERTY);
         System.clearProperty("spring.profiles.active");
         System.clearProperty(ModulAuswahl.UNSIGNIERT_GELADEN);
+        System.clearProperty(ModulAuswahl.SNAPSHOT_GELADEN);
     }
 
     /** Wie {@code mvn deploy} in Reposilite snapshots: Zeitstempel-Jar und maven-metadata.xml. */
@@ -78,7 +79,7 @@ class ModulSnapshotTest {
         assertThat(jars).hasSize(1);
         assertThat(Files.readAllBytes(jars.get(0))).isEqualTo(B1);
         assertThat(status()).containsEntry("ergebnis", "OK").containsEntry("snapshot", NAME + ":" + VERSION);
-        assertThat(System.getProperty(ModulAuswahl.UNSIGNIERT_GELADEN)).isEqualTo(NAME + ":" + VERSION);
+        assertThat(System.getProperty(ModulAuswahl.SNAPSHOT_GELADEN)).isEqualTo(NAME + ":" + VERSION);
         assertThat(Files.readString(dir.resolve(ModulAuswahl.STAND))).doesNotContain(NAME); // letzter guter Stand bleibt signiert
 
         deploy(2, B2); // neuer Push: gleiche Version, neue Jar
@@ -93,7 +94,7 @@ class ModulSnapshotTest {
         assertThat(starten()).isEmpty();
         assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
         assertThat(status().get("grund")).contains("SNAPSHOT " + NAME + " " + VERSION + " abgelehnt").contains("nicht freigegeben");
-        assertThat(System.getProperty(ModulAuswahl.UNSIGNIERT_GELADEN)).isNull();
+        assertThat(System.getProperty(ModulAuswahl.SNAPSHOT_GELADEN)).isNull();
     }
 
     @Test
@@ -105,11 +106,11 @@ class ModulSnapshotTest {
         assertThat(starten()).isEmpty();
         assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
         assertThat(status().get("grund")).contains("Profil prod");
-        assertThat(ModulAuswahl.snapshotVerweigert(Map.of(ModulAuswahl.SNAPSHOTS_ENV, ModulAuswahl.SNAPSHOTS_WERT,
+        assertThat(ModulAuswahl.snapshotVerweigert(NAME, Map.of(ModulAuswahl.SNAPSHOTS_ENV, ModulAuswahl.SNAPSHOTS_WERT,
                 "SPRING_PROFILES_ACTIVE", "prod"), null)).contains("Profil prod");
         System.clearProperty(ModulAuswahl.SNAPSHOTS_PROPERTY);
-        assertThat(ModulAuswahl.snapshotVerweigert(Map.of(ModulAuswahl.SNAPSHOTS_ENV, ModulAuswahl.SNAPSHOTS_WERT), null)).isNull();
-        assertThat(ModulAuswahl.snapshotVerweigert(Map.of(ModulAuswahl.SNAPSHOTS_ENV, "ja"), null)).contains("nicht freigegeben");
+        assertThat(ModulAuswahl.snapshotVerweigert(NAME, Map.of(ModulAuswahl.SNAPSHOTS_ENV, ModulAuswahl.SNAPSHOTS_WERT), null)).isNull();
+        assertThat(ModulAuswahl.snapshotVerweigert(NAME, Map.of(ModulAuswahl.SNAPSHOTS_ENV, "ja"), null)).contains("nicht freigegeben");
     }
 
     @Test
@@ -134,5 +135,16 @@ class ModulSnapshotTest {
         ModulQuelle quelle = new ModulQuelle(ModulQuelle.PLAINTEXT, ModulQuelle.CENTRAL, reposilite.toUri());
         assertThat(quelle.snapshotVersionen(NAME)).containsExactly(VERSION);
         assertThat(quelle.snapshotVersionen("plaintext-modul-gibt-es-nicht")).isEmpty();
+    }
+
+    /** Karte 2613 (Entscheid Daniel): mit Liste genau diese Module, auch mit Profil prod; alle anderen abgelehnt. */
+    @Test
+    void listeErlaubtGenauDieseModuleAuchAufProd() {
+        Map<String, String> app = Map.of(ModulAuswahl.SNAPSHOTS_ENV, "erlaubt:plaintext-modul-bookmarks, " + NAME,
+                "SPRING_PROFILES_ACTIVE", "prod");
+        assertThat(ModulAuswahl.snapshotVerweigert(NAME, app, "prod")).isNull();
+        assertThat(ModulAuswahl.snapshotVerweigert("plaintext-modul-bookmarks", app, null)).isNull();
+        assertThat(ModulAuswahl.snapshotVerweigert("plaintext-modul-wiki", app, "prod")).contains("steht nicht in");
+        assertThat(ModulAuswahl.snapshotVerweigert(NAME, Map.of(ModulAuswahl.SNAPSHOTS_ENV, "erlaubt:"), "prod")).contains("steht nicht in");
     }
 }

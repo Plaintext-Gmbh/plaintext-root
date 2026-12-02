@@ -372,9 +372,9 @@ class ModulAuswahlServiceTest {
         System.setProperty(ModulAuswahl.SNAPSHOTS_PROPERTY, "true");
         try {
             ModulAuswahlService p = new ModulAuswahlService(security, audit, prod, module.toString(), konfig.toString(), "");
-            assertThat(p.snapshotVerweigert()).contains("Profil prod");
+            assertThat(p.snapshotVerweigert("plaintext-z-a")).contains("Profil prod");
             assertThatThrownBy(() -> p.speichern(wahl)).hasMessageContaining("Profil prod");
-            assertThat(service.snapshotVerweigert()).isNull();
+            assertThat(service.snapshotVerweigert("plaintext-z-a")).isNull();
         } finally {
             System.clearProperty(ModulAuswahl.SNAPSHOTS_PROPERTY);
         }

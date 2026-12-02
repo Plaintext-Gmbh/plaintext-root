@@ -27,4 +27,20 @@ class UnsigniertWaechterTest {
         assertThatCode(() -> UnsigniertWaechter.pruefen(null, prod)).doesNotThrowAnyException();
         assertThatCode(() -> UnsigniertWaechter.pruefen("plaintext-z-a:1.0.0", new MockEnvironment())).doesNotThrowAnyException();
     }
+
+    /** Karte 2613: auf prod nur SNAPSHOTs der ausdruecklich genannten Module. */
+    @Test
+    void snapshotAufProdNurAusDerListe() {
+        MockEnvironment prod = new MockEnvironment();
+        prod.setActiveProfiles("prod");
+        java.util.Map<String, String> liste = java.util.Map.of("PLAINTEXT_MODULE_SNAPSHOTS", "erlaubt:plaintext-modul-bookmarks");
+        assertThatCode(() -> UnsigniertWaechter.snapshotsPruefen("plaintext-modul-bookmarks:1.2.0-SNAPSHOT", prod, liste))
+                .doesNotThrowAnyException();
+        assertThatThrownBy(() -> UnsigniertWaechter.snapshotsPruefen(
+                "plaintext-modul-bookmarks:1.2.0-SNAPSHOT,plaintext-modul-wiki:3.1.0-SNAPSHOT", prod, liste))
+                .hasMessageContaining("plaintext-modul-wiki").hasMessageContaining("Start abgebrochen");
+        assertThatThrownBy(() -> UnsigniertWaechter.snapshotsPruefen("plaintext-modul-bookmarks:1.2.0-SNAPSHOT", prod,
+                java.util.Map.of("PLAINTEXT_MODULE_SNAPSHOTS", "erlaubt"))).hasMessageContaining("Profil prod");
+        assertThatCode(() -> UnsigniertWaechter.snapshotsPruefen(null, prod, java.util.Map.of())).doesNotThrowAnyException();
+    }
 }

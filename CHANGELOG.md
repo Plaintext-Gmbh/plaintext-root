@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Module loader: SNAPSHOT allow-list per module, also on prod** (Karte 2613, decision Daniel 02.12.2026).
+  `PLAINTEXT_MODULE_SNAPSHOTS=erlaubt:<modul>[,<modul>]` allows exactly these modules as SNAPSHOT, even with profile
+  `prod` (app: bookmarks); every other SNAPSHOT stays rejected. `erlaubt` alone still means: any module, never prod.
+  Loaded SNAPSHOTs are recorded in `plaintext.module.snapshot-geladen`; `UnsigniertWaechter` aborts a start if one of
+  them is not allowed for the active profiles. Unsigned index lines (Karte 1610) still never run with prod.
+
 ## [3.107.0] - 2026-12-02
 
 ## [3.106.0] - 2026-12-02
