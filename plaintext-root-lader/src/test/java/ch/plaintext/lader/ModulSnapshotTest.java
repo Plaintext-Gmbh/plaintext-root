@@ -112,6 +112,23 @@ class ModulSnapshotTest {
         assertThat(ModulAuswahl.snapshotVerweigert(Map.of(ModulAuswahl.SNAPSHOTS_ENV, "ja"), null)).contains("nicht freigegeben");
     }
 
+    /** Karte 2613: mit Profil prod nur das ausdruecklich genannte Modul, und nur mit beiden Schaltern aus der Umgebung. */
+    @Test
+    void prodAusnahmeNurFuerGenannteModule() {
+        Map<String, String> prod = Map.of("SPRING_PROFILES_ACTIVE", "prod", ModulAuswahl.SNAPSHOTS_ENV, ModulAuswahl.SNAPSHOTS_WERT,
+                ModulAuswahl.SNAPSHOTS_PROD_ENV, " andere , " + NAME);
+        assertThat(ModulAuswahl.snapshotVerweigert(prod, null, NAME)).isNull();
+        assertThat(ModulAuswahl.snapshotVerweigert(prod, null, "plaintext-modul-fremd")).contains("Profil prod");
+        assertThat(ModulAuswahl.snapshotVerweigert(prod, null)).contains("Profil prod");
+        assertThat(ModulAuswahl.snapshotVerweigert(Map.of("SPRING_PROFILES_ACTIVE", "prod", ModulAuswahl.SNAPSHOTS_PROD_ENV, NAME),
+                null, NAME)).as("ohne Freigabe").contains("Profil prod");
+        System.setProperty(ModulAuswahl.SNAPSHOTS_PROPERTY, "true");
+        assertThat(ModulAuswahl.snapshotVerweigert(Map.of("SPRING_PROFILES_ACTIVE", "prod", ModulAuswahl.SNAPSHOTS_PROD_ENV, NAME),
+                null, NAME)).as("Property genuegt auf PROD nicht").contains("Profil prod");
+        System.clearProperty(ModulAuswahl.SNAPSHOTS_PROPERTY);
+        assertThat(ModulAuswahl.snapshotAufProd(prod, NAME + "-x")).isFalse();
+    }
+
     @Test
     void keinIndexDarfEineSnapshotZeileTragen() {
         String index = ModulAuswahl.INDEX_KOPF + "\nmodul " + NAME + " " + VERSION + " root-min=3.0.0 sha256=" + "0".repeat(64)
