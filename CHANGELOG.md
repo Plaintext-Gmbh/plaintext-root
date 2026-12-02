@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.109.0] - 2026-12-02
+
 ### Changed
 - **Sonar KW49: 15 findings fixed** (Karte 2594), no suppressions. Behaviour unchanged; methods split for cognitive
   complexity (`ModulAuswahl.aufloesen`, `ModulAuswahlBackingBean`, `MenuDebugController`), duplicated literals as
