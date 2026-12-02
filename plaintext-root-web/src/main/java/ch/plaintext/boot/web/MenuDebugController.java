@@ -57,6 +57,38 @@ public class MenuDebugController {
 
         html.append("<h1>🔍 Menu Annotation Debug Information</h1>");
 
+        int totalScanned = annotierteKlassen(html);
+
+        // Check registered beans via MenuRegistry
+        html.append("<div class='package-section'>");
+        html.append("<h2>📋 Registered Menu Items (via MenuRegistry)</h2>");
+        List<MenuRegistry.MenuItem> menuItems = menuRegistry.getAllMenuItems();
+
+        html.append("<div class='summary'>");
+        html.append("<strong>Total Scanned:</strong> ").append(totalScanned).append(" | ");
+        html.append("<strong>Total Registered Beans:</strong> ").append(menuItems.size());
+        long gruppen = menuItems.stream().filter(i -> i instanceof MenuItemImpl impl && impl.isGruppe()).count();
+        if (gruppen > 0) {
+            html.append(" | <strong>Gruppen (plaintext.menu.gruppen):</strong> ").append(gruppen);
+        }
+        if (totalScanned != menuItems.size() - gruppen) {
+            html.append(" <span style='color: red;'>⚠️ MISMATCH!</span>");
+        } else {
+            html.append(" <span style='color: green;'>✅ OK</span>");
+        }
+        html.append("</div>");
+
+        for (MenuRegistry.MenuItem item : menuItems) {
+            beanKarte(html, item);
+        }
+        html.append("</div>");
+
+        html.append("</body></html>");
+        return html.toString();
+    }
+
+    /** Abschnitt je Paket: per Klassenpfad gefundene {@link MenuAnnotation}-Klassen; liefert deren Anzahl. */
+    private static int annotierteKlassen(StringBuilder html) {
         String[] packages = {"ch.plaintext"};
         int totalScanned = 0;
 
@@ -82,52 +114,31 @@ public class MenuDebugController {
             html.append("</ul>");
             html.append("</div>");
         }
+        return totalScanned;
+    }
 
-        // Check registered beans via MenuRegistry
-        html.append("<div class='package-section'>");
-        html.append("<h2>📋 Registered Menu Items (via MenuRegistry)</h2>");
-        List<MenuRegistry.MenuItem> menuItems = menuRegistry.getAllMenuItems();
-
-        html.append("<div class='summary'>");
-        html.append("<strong>Total Scanned:</strong> ").append(totalScanned).append(" | ");
-        html.append("<strong>Total Registered Beans:</strong> ").append(menuItems.size());
-        long gruppen = menuItems.stream().filter(i -> i instanceof MenuItemImpl impl && impl.isGruppe()).count();
-        if (gruppen > 0) {
-            html.append(" | <strong>Gruppen (plaintext.menu.gruppen):</strong> ").append(gruppen);
-        }
-        if (totalScanned != menuItems.size() - gruppen) {
-            html.append(" <span style='color: red;'>⚠️ MISMATCH!</span>");
-        } else {
-            html.append(" <span style='color: green;'>✅ OK</span>");
-        }
-        html.append("</div>");
-
-        for (MenuRegistry.MenuItem item : menuItems) {
-            html.append("<div class='bean-card'>");
-            html.append("<div class='bean-title'>").append(item.getFullTitle()).append("</div>");
-            html.append("<div class='bean-detail'><span class='label'>Title:</span> ").append(item.getTitle()).append("</div>");
-            html.append("<div class='bean-detail'><span class='label'>Link:</span> ").append(item.getLink()).append("</div>");
-            html.append("<div class='bean-detail'><span class='label'>Parent:</span> ").append(item.getParent() == null || item.getParent().isEmpty() ? "<em>(root)</em>" : item.getParent()).append("</div>");
-            html.append("<div class='bean-detail'><span class='label'>Order:</span> ").append(item.getOrder()).append("</div>");
-            html.append("<div class='bean-detail'><span class='label'>Icon:</span> ").append(item.getIcon()).append("</div>");
-            if (item instanceof MenuItemImpl impl) {
-                // Karte 2377 ROOT-2: own placement of the module next to the effective one
-                if (!impl.getPlatzierungVorgabe().isEmpty()) {
-                    html.append("<div class='bean-detail'><span class='label'>Vorgabe:</span> ").append(impl.getPlatzierungVorgabe()).append("</div>");
-                }
-                if (!impl.isSichtbar()) {
-                    html.append("<div class='bean-detail'><span class='label'>Im Menue:</span> nein (sichtbar: false)</div>");
-                }
-                if (impl.isGruppe()) {
-                    html.append("<div class='bean-detail'><span class='label'>Gruppe:</span> aus plaintext.menu.gruppen</div>");
-                }
+    /** Eine Karte je registriertem Menue-Eintrag. */
+    private static void beanKarte(StringBuilder html, MenuRegistry.MenuItem item) {
+        html.append("<div class='bean-card'>");
+        html.append("<div class='bean-title'>").append(item.getFullTitle()).append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Title:</span> ").append(item.getTitle()).append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Link:</span> ").append(item.getLink()).append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Parent:</span> ").append(item.getParent() == null || item.getParent().isEmpty() ? "<em>(root)</em>" : item.getParent()).append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Order:</span> ").append(item.getOrder()).append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Icon:</span> ").append(item.getIcon()).append("</div>");
+        if (item instanceof MenuItemImpl impl) {
+            // Karte 2377 ROOT-2: own placement of the module next to the effective one
+            if (!impl.getPlatzierungVorgabe().isEmpty()) {
+                html.append("<div class='bean-detail'><span class='label'>Vorgabe:</span> ").append(impl.getPlatzierungVorgabe()).append("</div>");
             }
-            html.append("<div class='bean-detail'><span class='label'>Roles:</span> ").append(item.getRoles().isEmpty() ? "<em>(all users)</em>" : String.join(", ", item.getRoles())).append("</div>");
-            html.append("</div>");
+            if (!impl.isSichtbar()) {
+                html.append("<div class='bean-detail'><span class='label'>Im Menue:</span> nein (sichtbar: false)</div>");
+            }
+            if (impl.isGruppe()) {
+                html.append("<div class='bean-detail'><span class='label'>Gruppe:</span> aus plaintext.menu.gruppen</div>");
+            }
         }
+        html.append("<div class='bean-detail'><span class='label'>Roles:</span> ").append(item.getRoles().isEmpty() ? "<em>(all users)</em>" : String.join(", ", item.getRoles())).append("</div>");
         html.append("</div>");
-
-        html.append("</body></html>");
-        return html.toString();
     }
 }

@@ -58,6 +58,7 @@ public final class ModulLader {
     static final String PROPERTIES_LAUNCHER = "org.springframework.boot.loader.launch.PropertiesLauncher";
     /** Karte 1743 (Sonar java:S1192): Log-Bestandteil vor der Modulnamensliste, an vier Stellen gleich. */
     private static final String BEREIT_LOG = " Module bereit: ";
+    private static final String UNLESBAR_LOG = " unlesbar (";
 
     /**
      * Version der Huelle, aelteste root-Version, gegen die ein Modul gebaut sein darf, und das Exec-Jar
@@ -249,7 +250,7 @@ public final class ModulLader {
         try {
             return ModulAuswahl.mitUiQuellen(q, auswahlVerzeichnis);
         } catch (Exception ex) {
-            log(ModulAuswahl.QUELLEN_UI + " unlesbar (" + ex.getMessage() + "): ohne Quellen aus der Oberflaeche");
+            log(ModulAuswahl.QUELLEN_UI + UNLESBAR_LOG + ex.getMessage() + "): ohne Quellen aus der Oberflaeche");
             return q;
         }
     }
@@ -421,7 +422,7 @@ public final class ModulLader {
             try {
                 ModulKonfig.lesen(konfig).stream().filter(e -> !e.bibliothek()).forEach(e -> m.put(e.name(), e.version()));
             } catch (Exception ex) {
-                log(konfig + " unlesbar (" + ex.getMessage() + "): Auswahl ohne ausgerollte Versionen");
+                log(konfig + UNLESBAR_LOG + ex.getMessage() + "): Auswahl ohne ausgerollte Versionen");
                 return java.util.Map.of();
             }
         }
@@ -577,7 +578,7 @@ public final class ModulLader {
             try {
                 ModulKonfig.lesen(vorher).forEach(e -> behalten.add(e.dateiname()));
             } catch (IllegalArgumentException ex) {
-                log(vorher + " unlesbar (" + ex.getMessage() + "): Cache wird nicht aufgeraeumt");
+                log(vorher + UNLESBAR_LOG + ex.getMessage() + "): Cache wird nicht aufgeraeumt");
                 return;
             }
         }

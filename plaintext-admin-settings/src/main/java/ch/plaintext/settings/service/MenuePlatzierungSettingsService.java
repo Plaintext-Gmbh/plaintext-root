@@ -34,6 +34,9 @@ import java.util.regex.Pattern;
 public class MenuePlatzierungSettingsService implements SmartInitializingSingleton {
 
     static final String PREFIX = "plaintext.menu.platzierung.";
+    private static final String PARENT = "parent";
+    private static final String ORDER = "order";
+    private static final String SICHTBAR = "sichtbar";
     private static final Pattern SCHLUESSEL = Pattern.compile(
             "^" + Pattern.quote(PREFIX) + "([^.]+)\\.(parent|title|order|icon|sichtbar)$");
 
@@ -92,30 +95,30 @@ public class MenuePlatzierungSettingsService implements SmartInitializingSinglet
                 return;
             }
             Map<String, Object> merken = urspruenge.computeIfAbsent(item.getMenuId(), id -> new HashMap<>());
-            if (eintraege.containsKey("parent")) {
-                merken.putIfAbsent("parent", item.getParent());
-                item.setParent(eintraege.get("parent"));
+            if (eintraege.containsKey(PARENT)) {
+                merken.putIfAbsent(PARENT, item.getParent());
+                item.setParent(eintraege.get(PARENT));
             }
             if (eintraege.containsKey("title")) {
                 merken.putIfAbsent("title", item.getTitle());
                 item.setTitle(eintraege.get("title"));
             }
-            if (eintraege.containsKey("order")) {
+            if (eintraege.containsKey(ORDER)) {
                 try {
-                    merken.putIfAbsent("order", item.getOrder());
-                    item.setOrder(Integer.parseInt(eintraege.get("order").trim()));
+                    merken.putIfAbsent(ORDER, item.getOrder());
+                    item.setOrder(Integer.parseInt(eintraege.get(ORDER).trim()));
                 } catch (NumberFormatException e) {
                     log.warn("Menueplatzierung: order '{}' fuer menuId '{}' keine Zahl, ignoriert",
-                            eintraege.get("order"), item.getMenuId());
+                            eintraege.get(ORDER), item.getMenuId());
                 }
             }
             if (eintraege.containsKey("icon")) {
                 merken.putIfAbsent("icon", item.getIcon());
                 item.setIcon(eintraege.get("icon"));
             }
-            if (eintraege.containsKey("sichtbar")) {
-                merken.putIfAbsent("sichtbar", item.isSichtbar());
-                item.setSichtbar(Boolean.parseBoolean(eintraege.get("sichtbar").trim()));
+            if (eintraege.containsKey(SICHTBAR)) {
+                merken.putIfAbsent(SICHTBAR, item.isSichtbar());
+                item.setSichtbar(Boolean.parseBoolean(eintraege.get(SICHTBAR).trim()));
             }
         });
     }
@@ -140,11 +143,11 @@ public class MenuePlatzierungSettingsService implements SmartInitializingSinglet
                     return; // wird gleich neu gesetzt
                 }
                 switch (feld) {
-                    case "parent" -> item.setParent((String) wert);
+                    case PARENT -> item.setParent((String) wert);
                     case "title" -> item.setTitle((String) wert);
-                    case "order" -> item.setOrder((Integer) wert);
+                    case ORDER -> item.setOrder((Integer) wert);
                     case "icon" -> item.setIcon((String) wert);
-                    case "sichtbar" -> item.setSichtbar((Boolean) wert);
+                    case SICHTBAR -> item.setSichtbar((Boolean) wert);
                     default -> { }
                 }
             });

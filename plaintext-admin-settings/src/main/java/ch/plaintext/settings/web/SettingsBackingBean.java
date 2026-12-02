@@ -48,6 +48,7 @@ import java.util.List;
 @Slf4j
 @SuppressWarnings("java:S6813") // begruendet im Klassenkommentar oben (Karte 1273) — nicht umbauen
 public class SettingsBackingBean implements Serializable {
+    private static final String TYP_STRING = "STRING";
 
     // Feldinjektion, nicht Konstruktorinjektion (Karte 1269). Diese Bohne ist session-scoped und
     // serialisierbar: bei einer Deserialisierung laeuft KEIN Konstruktor. Als `final` gesetzte
@@ -132,7 +133,7 @@ public class SettingsBackingBean implements Serializable {
         selected.setKey("");
         selected.setMandat(security.getMandat());
         selected.setValue("");
-        selected.setValueType("STRING");
+        selected.setValueType(TYP_STRING);
         selected.setDescription("");
     }
 
@@ -302,7 +303,7 @@ public class SettingsBackingBean implements Serializable {
         String secret = "speicher." + n + "." + f;
         try {
             secretSchreiber.store(secret, wert, "Karte 2425: Geheimnis des Speichers «" + n + "» (nur schreiben)");
-            service.setSetting(secret + "-secret", SettingsKeys.MANDAT_GLOBAL, secret, "STRING",
+            service.setSetting(secret + "-secret", SettingsKeys.MANDAT_GLOBAL, secret, TYP_STRING,
                     "Karte 2425: Verweis auf das Geheimnis im Secret-Store");
             log.info("Settings: Geheimnis {} für Speicher {} gesetzt (Wert nicht protokolliert)", secret, n);
             addMessage(FacesMessage.SEVERITY_INFO, "Gespeichert", secret + " im Secret-Store, Verweis " + secret + "-secret in settings");
@@ -316,6 +317,6 @@ public class SettingsBackingBean implements Serializable {
     private static final java.util.regex.Pattern NAME = java.util.regex.Pattern.compile("[a-z0-9][a-z0-9-]*");
 
     public List<String> getValueTypes() {
-        return List.of("STRING", "INTEGER", "BOOLEAN", "DATE", "LIST");
+        return List.of(TYP_STRING, "INTEGER", "BOOLEAN", "DATE", "LIST");
     }
 }
