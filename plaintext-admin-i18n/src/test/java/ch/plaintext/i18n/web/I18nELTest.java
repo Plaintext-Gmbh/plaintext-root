@@ -95,4 +95,21 @@ class I18nELTest {
             RequestContextHolder.resetRequestAttributes();
         }
     }
+
+    @Test
+    void karte2612CookieDerStartseiteNurVorDerAnmeldung() {
+        when(prefs.getLanguage()).thenReturn("de");
+        MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");
+        r.setCookies(new jakarta.servlet.http.Cookie("plaintext-lang", "it"));
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
+        try {
+            assertEquals("Anmelden/it", el.t("Anmelden"));
+            org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+                    new org.springframework.security.authentication.TestingAuthenticationToken("kunde", "x", "user"));
+            assertEquals("Anmelden", el.t("Anmelden"));
+        } finally {
+            org.springframework.security.core.context.SecurityContextHolder.clearContext();
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
 }

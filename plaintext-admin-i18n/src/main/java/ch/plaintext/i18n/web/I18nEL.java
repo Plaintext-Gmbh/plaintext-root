@@ -139,6 +139,11 @@ public class I18nEL {
         if (ausLink != null && LINK_SPRACHEN.contains(ausLink)) {
             return ausLink;
         }
+        // Karte 2612: vor der Anmeldung gilt die Wahl der Startseite (Cookie «plaintext-lang»), danach das Profil.
+        String ausCookie = sprachCookieVorAnmeldung();
+        if (ausCookie != null) {
+            return ausCookie;
+        }
         if (userPreferences == null) {
             return DEFAULT_LANGUAGE;
         }
@@ -153,5 +158,22 @@ public class I18nEL {
             log.debug("Could not resolve user language from UserPreferencesBackingBean: {}", e.toString());
         }
         return DEFAULT_LANGUAGE;
+    }
+
+    private String sprachCookieVorAnmeldung() {
+        org.springframework.security.core.Authentication auth =
+                org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated()
+                && !(auth instanceof org.springframework.security.authentication.AnonymousAuthenticationToken)) {
+            return null;
+        }
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a && a.getRequest().getCookies() != null) {
+            for (jakarta.servlet.http.Cookie c : a.getRequest().getCookies()) {
+                if ("plaintext-lang".equals(c.getName()) && LINK_SPRACHEN.contains(c.getValue())) {
+                    return c.getValue();
+                }
+            }
+        }
+        return null;
     }
 }

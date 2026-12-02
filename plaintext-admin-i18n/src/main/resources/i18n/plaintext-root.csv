@@ -1270,3 +1270,22 @@ Datenschutz;it;Protezione dei dati
 Impressum;en;Legal notice
 Impressum;fr;Mentions légales
 Impressum;it;Note legali
+# Karte 2612: Mails der Selbstbedienung (Bestätigung, Passwort) in der Sprache der Seite, je Absatz (MailSprache)
+Hallo,;en;Hello,
+Hallo,;fr;Bonjour,
+Hallo,;it;Buongiorno,
+Bitte bestätigen Sie Ihre E-Mail-Adresse;en;Please confirm your e-mail address
+Bitte bestätigen Sie Ihre E-Mail-Adresse;fr;Veuillez confirmer votre adresse e-mail
+Bitte bestätigen Sie Ihre E-Mail-Adresse;it;Conferma il tuo indirizzo e-mail
+jemand hat mit dieser E-Mail-Adresse ein Konto angefragt. Bestätigen Sie die Adresse über den folgenden Link (gültig für {stunden} Stunden):;en;Someone requested an account with this e-mail address. Confirm the address with the following link (valid for {stunden} hours):
+jemand hat mit dieser E-Mail-Adresse ein Konto angefragt. Bestätigen Sie die Adresse über den folgenden Link (gültig für {stunden} Stunden):;fr;Quelqu'un a demandé un compte avec cette adresse e-mail. Confirmez l'adresse avec le lien suivant (valable {stunden} heures) :
+jemand hat mit dieser E-Mail-Adresse ein Konto angefragt. Bestätigen Sie die Adresse über den folgenden Link (gültig für {stunden} Stunden):;it;Qualcuno ha richiesto un account con questo indirizzo e-mail. Conferma l'indirizzo con il seguente link (valido per {stunden} ore):
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;en;If this was not you, please ignore this message.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;fr;Si ce n'était pas vous, ignorez ce message.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;it;Se non sei stato tu, ignora questo messaggio.
+jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;en;Someone asked to reset the password for this account. Use the following link (valid for {stunden} hours):
+jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;fr;Quelqu'un a demandé la réinitialisation du mot de passe de ce compte. Utilisez le lien suivant (valable {stunden} heures) :
+jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;it;Qualcuno ha chiesto di reimpostare la password di questo account. Usa il seguente link (valido per {stunden} ore):
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht — Ihr aktuelles Passwort bleibt unverändert.;en;If this was not you, please ignore this message — your current password stays unchanged.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht — Ihr aktuelles Passwort bleibt unverändert.;fr;Si ce n'était pas vous, ignorez ce message — votre mot de passe actuel reste inchangé.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht — Ihr aktuelles Passwort bleibt unverändert.;it;Se non sei stato tu, ignora questo messaggio: la tua password attuale resta invariata.
