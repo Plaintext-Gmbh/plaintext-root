@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **New module `plaintext-admin-performance`** (Karte 2628, root schlank): the performance log (`PerformanceService`,
+  `PerformanceMenu`, `TimingAspect`, `SlowRequestFilter`, `SlowRequestConfig`, `SlowRequestProperties`, `performance.xhtml`)
+  moves out of `plaintext-root-webapp`, same package and paths, tests included. `plaintext-root-webapp` depends on it, so
+  the default is unchanged; it can be opted out of (`docs/OPTIONAL_MODULES.md`, `SchlankerKontextTest`,
+  `AbwaehlbareModuleXhtmlTest`). No consumer breaks.
+
 ## [3.118.0] - 2026-12-03
 
 ### Changed
