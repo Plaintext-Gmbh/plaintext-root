@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.117.0] - 2026-12-03
+
 ### Changed
 - **`plaintext-root-freigabe` can be opted out of** (Karte 2628, root schlank): listed in `docs/OPTIONAL_MODULES.md`, covered by
   `SchlankerKontextTest` and `AbwaehlbareModuleXhtmlTest` (package `ch.plaintext.freigabe.link`; the contracts in `-interfaces` stay).
