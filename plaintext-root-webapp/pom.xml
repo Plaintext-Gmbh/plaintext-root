@@ -195,6 +195,12 @@
             <artifactId>plaintext-admin-claude</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Karte 1548/2628: Styleguide-Seite (Admin -> Styleguide), aus root-webapp ausgelagert. Abwaehlbar. -->
+        <dependency>
+            <groupId>ch.plaintext.v2</groupId>
+            <artifactId>plaintext-admin-styleguide</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Watch-Modul: die kleinen Ansichten fuer Uhren und Telefone. Gehoert hierher, nicht nur
              in den Reactor - ohne diesen Eintrag wird das Modul zwar gebaut, landet aber in keinem
@@ -586,9 +592,10 @@
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-modules</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-role-assignment</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-freigabe</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-styleguide</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>
