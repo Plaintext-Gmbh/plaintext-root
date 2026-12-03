@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.118.0] - 2026-12-03
+
 ### Changed
 - **New module `plaintext-admin-styleguide`** (Karte 2628, root schlank): the UI 2 styleguide (`StyleguideBackingBean`,
   `StyleguideMenu`, `styleguide.xhtml`, `styleguide.css`) moves out of `plaintext-root-webapp`, same package and paths.
