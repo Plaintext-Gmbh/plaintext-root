@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.114.0] - 2026-12-03
+
 ### Changed
 - **Log level `ch.plaintext` INFO instead of DEBUG** in `plaintext-root-webapp/application.yml` (Karte 2646/2628): `TimingAspect`
   logged every call on DEBUG, about 15 MB/min on modules.plaintext.ch. Instances that want DEBUG set it in their own config.
