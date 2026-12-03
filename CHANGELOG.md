@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.112.0] - 2026-12-03
+
 ### Changed
 - **Lader: status.txt also on the `module.yaml` path** (Karte 2626): without a selection (`auswahl.yaml`) the loader now
   writes `status.txt` with `ergebnis=OK` and the loaded modules, so the blue-green guard (Karte 2623) can check
