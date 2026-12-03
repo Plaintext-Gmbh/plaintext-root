@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **New module `plaintext-root-search`** (Karte 2628, root schlank): `SearchService`, `SearchRestController`,
+  `MenuSearchProvider`, `FuzzyText` and their tests move out of `plaintext-root-webapp`, same package. `UserSearchProvider`
+  stays in root-webapp, the contract stays in `plaintext-root-interfaces`. Opt-out possible (`docs/OPTIONAL_MODULES.md`).
+
 ## [3.119.0] - 2026-12-03
 
 ### Changed

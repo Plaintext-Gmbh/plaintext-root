@@ -207,6 +207,12 @@
             <artifactId>plaintext-admin-performance</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Karte 2628: globale Suche (/api/search) aus root-webapp ausgelagert. UserSearchProvider bleibt hier. Abwaehlbar. -->
+        <dependency>
+            <groupId>ch.plaintext.v2</groupId>
+            <artifactId>plaintext-root-search</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Watch-Modul: die kleinen Ansichten fuer Uhren und Telefone. Gehoert hierher, nicht nur
              in den Reactor - ohne diesen Eintrag wird das Modul zwar gebaut, landet aber in keinem
@@ -598,9 +604,10 @@
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-freigabe</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-styleguide</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-performance</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-search</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance,ch.plaintext.v2:plaintext-root-search</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>

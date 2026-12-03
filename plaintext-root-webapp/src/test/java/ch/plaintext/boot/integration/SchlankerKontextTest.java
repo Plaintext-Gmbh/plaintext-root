@@ -66,7 +66,11 @@ class SchlankerKontextTest {
             "ch.plaintext.rollenzuteilung.",
             "ch.plaintext.freigabe.link.",
             "ch.plaintext.boot.styleguide.",
-            "ch.plaintext.boot.performance.");
+            "ch.plaintext.boot.performance.",
+            // Karte 2628: nur die ausgelagerten Klassen; UserSearchProvider bleibt im Paket in root-webapp.
+            "ch.plaintext.boot.search.SearchService",
+            "ch.plaintext.boot.search.SearchRestController",
+            "ch.plaintext.boot.search.MenuSearchProvider");
 
     /** One class from each deselected module jar; loading it has to fail. */
     private static final List<String> ABGEWAEHLTE_KLASSEN = List.of(
@@ -79,7 +83,8 @@ class SchlankerKontextTest {
             "ch.plaintext.rollenzuteilung.service.RollenzuteilungService",
             "ch.plaintext.freigabe.link.service.FreigabeLinkService",
             "ch.plaintext.boot.styleguide.StyleguideBackingBean",
-            "ch.plaintext.boot.performance.PerformanceService");
+            "ch.plaintext.boot.performance.PerformanceService",
+            "ch.plaintext.boot.search.SearchService");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {

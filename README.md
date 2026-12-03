@@ -130,6 +130,7 @@ things are worth knowing:
 | `plaintext-admin-claude` | Claude API access for all modules (`ClaudeClient`) and its monitoring page |
 | `plaintext-admin-styleguide` | UI 2 styleguide page (`/styleguide.html`, Admin → Styleguide), reference for page builders |
 | `plaintext-admin-performance` | Performance log page (`/performance.html`), `TimingAspect` and slow request filter |
+| `plaintext-root-search` | Global search `/api/search` (topbar Cmd+K), `SearchService` and menu provider |
 | `plaintext-admin-requirements` | Requirements management with AI integration |
 | `plaintext-root-archtests` | Shared ArchUnit architecture/lint tests |
 
