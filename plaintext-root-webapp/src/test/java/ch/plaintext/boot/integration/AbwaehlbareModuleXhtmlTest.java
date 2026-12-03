@@ -52,7 +52,8 @@ class AbwaehlbareModuleXhtmlTest {
             "ch.plaintext.secrets",
             "ch.plaintext.modules",
             "ch.plaintext.claude",
-            "ch.plaintext.rollenzuteilung");
+            "ch.plaintext.rollenzuteilung",
+            "ch.plaintext.freigabe.link");
 
     /** Only the XHTML of these two artifacts are "core" — the modules bring their own. */
     private static final List<String> KERN_ARTEFAKTE = List.of(
@@ -106,10 +107,10 @@ class AbwaehlbareModuleXhtmlTest {
         return namen;
     }
 
-    /** All XHTML that come from plaintext-root-webapp or plaintext-root-template. */
+    /** All XHTML (pages and, since card 2628, the tags under META-INF/tags) from plaintext-root-webapp or plaintext-root-template. */
     private static List<Resource> kernXhtml() throws IOException {
         Resource[] alle = new PathMatchingResourcePatternResolver()
-                .getResources("classpath*:META-INF/resources/**/*.xhtml");
+                .getResources("classpath*:META-INF/**/*.xhtml");
         List<Resource> kern = new ArrayList<>();
         for (Resource r : alle) {
             String url = r.getURL().toString();

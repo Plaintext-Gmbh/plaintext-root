@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **`plaintext-root-freigabe` can be opted out of** (Karte 2628, root schlank): listed in `docs/OPTIONAL_MODULES.md`, covered by
+  `SchlankerKontextTest` and `AbwaehlbareModuleXhtmlTest` (package `ch.plaintext.freigabe.link`; the contracts in `-interfaces` stay).
+  The tag `pt:freigabeLinks` renders nothing without the module (null guard). `AbwaehlbareModuleXhtmlTest` now also checks the
+  core tags under `META-INF/tags`, not only the pages. Default unchanged; modules that inject `LinkTokenStore` (drawio,
+  praesentation, files) still need freigabe loaded. No consumer breaks.
+
 ## [3.116.0] - 2026-12-03
 
 ## [3.115.0] - 2026-12-03

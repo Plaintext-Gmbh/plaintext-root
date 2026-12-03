@@ -20,6 +20,8 @@
         teil       Teil des Objekts (z.B. Seite eines Diagramms); leer = ganzes Objekt
         freigabeId Praefix der Komponenten-IDs; Vorgabe "frg". Nur bei zwei Bausteinen auf einer Seite.
     -->
+    <!-- Karte 2628: plaintext-root-freigabe ist abwaehlbar; ohne Modul fehlt die Bean, das Tag rendert dann nichts. -->
+    <c:if test="#{freigabeLinkBean != null}">
     <c:set var="ptFrgId" value="#{empty freigabeId ? 'frg' : freigabeId}"/>
 
     <h:panelGroup layout="block" id="#{ptFrgId}" styleClass="pt-freigabe">
@@ -81,4 +83,5 @@
             </p:column>
         </p:dataTable>
     </h:panelGroup>
+    </c:if>
 </ui:composition>
