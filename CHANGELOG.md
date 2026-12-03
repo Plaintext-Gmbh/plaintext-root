@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.119.0] - 2026-12-03
+
 ### Changed
 - **New module `plaintext-admin-performance`** (Karte 2628, root schlank): the performance log (`PerformanceService`,
   `PerformanceMenu`, `TimingAspect`, `SlowRequestFilter`, `SlowRequestConfig`, `SlowRequestProperties`, `performance.xhtml`)
