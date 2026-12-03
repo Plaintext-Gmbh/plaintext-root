@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.claude.service;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -58,5 +59,16 @@ class ClaudeNutzungSpeicherTest {
         ClaudeNutzungSpeicher kaputt = new ClaudeNutzungSpeicher(
                 new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:1/weg"));
         assertDoesNotThrow(() -> kaputt.erfasse("app", "sonnet", false, 1, 1, 0, 1));
+    }
+
+    @Test
+    void modellwahlSpeichernAendernEntfernen() {
+        assertNull(speicher.gewaehltesModell());
+        speicher.setzeModell("claude-opus-5-5");
+        speicher.setzeModell("claude-haiku-5-5");
+        assertEquals("claude-haiku-5-5", speicher.gewaehltesModell());
+        speicher.setzeModell(null);
+        assertNull(speicher.gewaehltesModell());
+        assertNull(new ClaudeNutzungSpeicher(new DriverManagerDataSource("jdbc:postgresql://127.0.0.1:1/weg")).gewaehltesModell());
     }
 }
