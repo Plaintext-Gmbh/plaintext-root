@@ -128,6 +128,7 @@ things are worth knowing:
 | `plaintext-admin-secrets` | Secret store with pluggable backends |
 | `plaintext-admin-webhooks` | Outgoing webhook configuration |
 | `plaintext-admin-claude` | Claude API access for all modules (`ClaudeClient`) and its monitoring page |
+| `plaintext-admin-styleguide` | UI 2 styleguide page (`/styleguide.html`, Admin → Styleguide), reference for page builders |
 | `plaintext-admin-requirements` | Requirements management with AI integration |
 | `plaintext-root-archtests` | Shared ArchUnit architecture/lint tests |
 

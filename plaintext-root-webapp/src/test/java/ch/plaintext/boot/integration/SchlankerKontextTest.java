@@ -64,7 +64,8 @@ class SchlankerKontextTest {
             "ch.plaintext.modules.",
             "ch.plaintext.claude.",
             "ch.plaintext.rollenzuteilung.",
-            "ch.plaintext.freigabe.link.");
+            "ch.plaintext.freigabe.link.",
+            "ch.plaintext.boot.styleguide.");
 
     /** One class from each deselected module jar; loading it has to fail. */
     private static final List<String> ABGEWAEHLTE_KLASSEN = List.of(
@@ -75,7 +76,8 @@ class SchlankerKontextTest {
             "ch.plaintext.modules.config.ModulesModuleConfiguration",
             "ch.plaintext.claude.config.ClaudeModuleConfiguration",
             "ch.plaintext.rollenzuteilung.service.RollenzuteilungService",
-            "ch.plaintext.freigabe.link.service.FreigabeLinkService");
+            "ch.plaintext.freigabe.link.service.FreigabeLinkService",
+            "ch.plaintext.boot.styleguide.StyleguideBackingBean");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
