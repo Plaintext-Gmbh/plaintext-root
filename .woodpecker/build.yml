@@ -14,6 +14,16 @@
 #  (`inputs.deploy-target != 'release-only'` resp. `== 'release-all'`).
 # ═══════════════════════════════════════════════════════════════════════════════
 
+# Karte 2653: Workflow laeuft auf dem Mac-Agenten (arm64), nicht auf dem NAS.
+# Alle Images haben arm64; die Datenbank kommt aus dem postgres-Service (SPRING_DATASOURCE_*),
+# darum braucht EmbeddedPg kein zonky-Binary (das es fuer linux-arm64 hier nicht gibt).
+# NUR standort=mac, nicht pool=extern: testbericht laedt an 192.168.1.224:1156 (reports-upload)
+# hoch. Der Mac leitet 1156 weiter, Oracle erreicht es nicht (Twingate, gemessen 03.12.2026:
+# root-v2 #543 auf Oracle, testbericht "curl: (56) Connection reset by peer", Lauf rot).
+# Ist der Mac pausiert (Lastschutz), wartet der Lauf auf ihn.
+labels:
+  standort: mac
+
 when:
   # NO `push` on master. That is deliberate and the counterpart of M1 ("build once"):
   # on master the DEPLOY workflow (deploy.yml) builds, and it runs the unit tests

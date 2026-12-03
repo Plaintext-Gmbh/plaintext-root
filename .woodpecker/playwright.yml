@@ -76,6 +76,12 @@
 # the tag along with it. The available tags are listed at
 # https://mcr.microsoft.com/v2/playwright/java/tags/list
 
+# Karte 2653: Workflow laeuft auf einem Agenten mit pool=extern (Mac arm64 oder Oracle), nicht auf dem NAS.
+# Alle Images haben arm64; die Datenbank kommt aus dem postgres-Service (SPRING_DATASOURCE_*),
+# darum braucht EmbeddedPg kein zonky-Binary (das es fuer linux-arm64 hier nicht gibt).
+labels:
+  pool: extern
+
 when:
   # AS ON GITHUB, MINUS `push:master`.
   #
