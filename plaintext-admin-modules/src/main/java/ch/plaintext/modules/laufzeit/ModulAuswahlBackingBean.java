@@ -55,6 +55,9 @@ public class ModulAuswahlBackingBean implements Serializable {
     private transient ModulAuswahlService service;
 
     private ModulAuswahlService.Ansicht ansicht;
+    /** Karte 2631: Blue-Green-Instanz (Neustart ueber den neustart-dienst) und dessen Stand. */
+    private boolean blueGreen;
+    private ModulAuswahlService.NeustartStand neustartStand;
     private List<Zeile> zeilen = new ArrayList<>();
     /** Karte 2408: Quellen aus der Oberflaeche (ohne Zugang). */
     private List<UiQuellen.Quelle> uiQuellen = new ArrayList<>();
@@ -74,6 +77,8 @@ public class ModulAuswahlBackingBean implements Serializable {
     void neuLesen() {
         try {
             ansicht = service.ansicht();
+            blueGreen = service.blueGreen();
+            neustartStand = blueGreen ? service.neustartStand() : null;
             uiQuellen = new ArrayList<>(service.uiQuellen());
             List<Zeile> neu = new ArrayList<>();
             for (ModulAuswahlService.Modul m : ansicht.module()) {
@@ -225,8 +230,14 @@ public class ModulAuswahlBackingBean implements Serializable {
             return;
         }
         try {
-            service.neustart();
-            meldung(FacesMessage.SEVERITY_WARN, "Neustart läuft. Die Instanz ist gleich für etwa eine Minute weg.");
+            if (service.neustart()) {
+                meldung(FacesMessage.SEVERITY_INFO, "Blue-Green-Neustart angefordert. Innerhalb etwa einer Minute startet der "
+                        + "inaktive Slot mit dieser Auswahl; umgeschaltet wird nur, wenn seine Prüfung besteht, sonst bleibt "
+                        + "der jetzige Slot aktiv. Dauer etwa 3 Minuten, das Ergebnis steht danach hier.");
+                neuLesen();
+            } else {
+                meldung(FacesMessage.SEVERITY_WARN, "Neustart läuft. Die Instanz ist gleich für etwa eine Minute weg.");
+            }
         } catch (Exception ex) {
             meldung(FacesMessage.SEVERITY_ERROR, "Neustart nicht möglich: " + ex.getMessage());
         }

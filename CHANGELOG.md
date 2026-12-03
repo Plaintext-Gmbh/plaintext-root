@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Laufzeit-Module: «Neu starten» in blue-green instances** (Karte 2631): with `PLAINTEXT_MODULE_NEUSTART=blue-green`
+  the button no longer exits the app (exit 75 restarted the *active* slot) but writes `neustart.anforderung` into the
+  selection directory; the `neustart-dienst` outside the containers (plaintext-config, plaintext-modules) runs
+  `bg-deploy --neustart` (inactive slot, guard, switch, otherwise the old slot stays). The page shows the pending
+  request, a warning after 15 minutes without a result, and the last result. Without the variable the behaviour is
+  unchanged (exit 75), now with a clear single-instance warning on the page. Not breaking.
+
 ## [3.112.0] - 2026-12-03
 
 ### Changed
