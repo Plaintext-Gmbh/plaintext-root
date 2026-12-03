@@ -155,6 +155,15 @@ class ModulLaderTest {
     }
 
     @Test
+    void moduleYamlOhneAuswahlSchreibtStatusOk() throws Exception {
+        // Karte 2626: bewusst ohne Auswahl ist module.yaml der Sollstand; der Waechter (2623) braucht status.txt
+        konfig(SHA);
+        lader(null).vorbereiten();
+        assertThat(ModulAuswahl.statusLesen(dir)).containsEntry("ergebnis", "OK")
+                .containsEntry("geladen", "plaintext-z-probe:1.0.0");
+    }
+
+    @Test
     void falscherHashWirdNichtGeladen() throws Exception {
         konfig("0".repeat(64));
         assertThatThrownBy(() -> lader(null).vorbereiten())

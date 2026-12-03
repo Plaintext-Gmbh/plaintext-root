@@ -74,6 +74,15 @@ public final class ModulLader {
     private final Path konfigVerzeichnis;
     private final Path eingebettet;
     private final Path auswahlVerzeichnis;
+    /** Karte 2634/2628: bricht den Start ab und darf von keinem Rueckfall-Zweig geschluckt werden. */
+    static final class StartAbbruch extends IllegalStateException {
+        StartAbbruch(String meldung) {
+            super(meldung);
+        }
+    }
+
+    /** Karte 2626: {@code name:version} des letzten erfolgreichen {@code module.yaml}-Wegs (fuer status.txt). */
+    private List<String> konfigGeladen = List.of();
 
     ModulLader(Path verzeichnis, ModulQuelle quelle, String notfallEnv, Huelle huelle) {
         this(verzeichnis, quelle, notfallEnv, huelle, verzeichnis.resolve("kein-konfig-verzeichnis"), null);
@@ -242,7 +251,13 @@ public final class ModulLader {
             }
             return auswahlLaden(mitUiQuellen(q), auswahl);
         }
-        return konfigLaden();
+        // Karte 2626: bewusst ohne Auswahl ist module.yaml der Sollstand -> status.txt OK, damit der Waechter
+        // (Karte 2623) auch Instanzen ohne Auswahl (folien, shorts) vor dem Umschalten pruefen kann.
+        List<Path> jars = konfigLaden();
+        if (Files.isRegularFile(verzeichnis.resolve(KONFIG))) {
+            ModulAuswahl.statusSchreibenKonfig(verzeichnis, "OK", null, konfigGeladen);
+        }
+        return jars;
     }
 
     /** Karte 2408: eine kaputte {@code quellen-ui.txt} (schreibt die App) darf den Start nie kippen: ohne sie weiter. */
@@ -257,6 +272,7 @@ public final class ModulLader {
 
     /** Der {@code module.yaml}-Weg (ohne Auswahl, und Karte 1618 als Rueckfall beim ersten Start). */
     private List<Path> konfigLaden() throws IOException, InterruptedException {
+        konfigGeladen = List.of();
         Path konfig = verzeichnis.resolve(KONFIG);
         if (!Files.isRegularFile(konfig)) {
             log("keine " + konfig + ": Start ohne Module");
@@ -277,6 +293,7 @@ public final class ModulLader {
         }
         ModulPruefung.pruefen(soll, jars, huelle.archiv());
         aufraeumen(cache, soll);
+        konfigGeladen = soll.stream().map(e -> e.name() + ":" + e.version()).toList();
         log(jars.size() + BEREIT_LOG
                 + soll.stream().map(e -> e.name() + ":" + e.version()).collect(Collectors.joining(", ")));
         return jars;
@@ -361,7 +378,7 @@ public final class ModulLader {
             ModulAuswahl.statusSchreiben(verzeichnis, "LETZTER-GUTER-STAND", grund, zeilen);
             log("letzter guter Stand: " + jars.size() + BEREIT_LOG + namen(zeilen));
             return jars;
-        } catch (InterruptedException ex2) {
+        } catch (InterruptedException | StartAbbruch ex2) {
             throw ex2;
         } catch (Exception ex2) {
             log("letzter guter Stand ungueltig (" + ex2.getMessage() + "): Start ohne Module");
@@ -392,7 +409,13 @@ public final class ModulLader {
         if (Files.isRegularFile(verzeichnis.resolve(KONFIG))) {
             log("kein letzter guter Stand (" + stand + "): Rueckfall auf " + KONFIG);
             List<Path> jars = konfigLaden();
-            ModulAuswahl.statusSchreiben(verzeichnis, "RUECKFALL-MODULE-YAML", grund, List.of());
+            if (jars.isEmpty()) {
+                // Karte 2634/2628: ein Rueckfall ohne ein einziges Modul startet nicht (vor Spring und Flyway).
+                String abbruch = grund + "; " + KONFIG + " ergibt keine ladbaren Module: Start abgebrochen";
+                ModulAuswahl.statusSchreiben(verzeichnis, "RUECKFALL-MODULE-YAML", abbruch, List.of());
+                throw new StartAbbruch("Rueckfall auf " + KONFIG + " ohne Module (" + grund + ")");
+            }
+            ModulAuswahl.statusSchreibenKonfig(verzeichnis, "RUECKFALL-MODULE-YAML", grund, konfigGeladen);
             return jars;
         }
         log("kein letzter guter Stand (" + stand + "), keine " + KONFIG + ": Start ohne Module");
