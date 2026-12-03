@@ -3,9 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.magiclink;
 
+import ch.plaintext.boot.menu.ModuleRoleProperties;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
+import ch.plaintext.framework.PrivilegedRoleRules;
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,14 +25,19 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Collection;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * Karte 2622: legt das Testkonto in seinem eigenen Mandanten an und stellt dafuer Einmal-Links aus.
  *
- * <p>Grenzen: nur das konfigurierte Konto; es darf ausser {@code user} und seinem Mandanten keine Rolle
- * tragen, und der Mandant darf keine anderen Benutzer haben (sonst ist alles aus). Ein Link gilt einmal
+ * <p>Grenzen: nur das konfigurierte Konto; es darf ausser {@code user}, seinem Mandanten und den erlaubten
+ * Modulrollen (Karte 2651, {@link #erlaubteModulrollen()}) keine Rolle tragen, und der Mandant darf keine anderen Benutzer haben (sonst ist alles aus). Ein Link gilt einmal
  * und {@link TestkontoProperties#getTtl()} lang; Speicher und Einloesung sind die des Magic-Links
  * (Hash in der DB, atomares Einloesen). Ausgestellt wird er nur gegen den Schluessel aus dem Vault.
  */
@@ -42,6 +49,8 @@ public class TestkontoService {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String ROLLE_USER = "user";
     private static final String MANDATSROLLE = "PROPERTY_MANDAT_";
+    /** Karte 2651: nie fuer das Testkonto, auch wenn sie als Modulrolle eingetragen sind. */
+    private static final Set<String> GESPERRT = Set.of("admin", "root", "terminal");
 
     private final TestkontoProperties properties;
     private final MyUserRepository userRepository;
@@ -50,6 +59,7 @@ public class TestkontoService {
     private final MagicLinkTokenRepository tokenRepository;
     private final HashedOneTimeTokenService oneTimeTokenService;
     private final PasswordEncoder passwordEncoder;
+    private final ModuleRoleProperties moduleRoles;
 
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
@@ -80,11 +90,65 @@ public class TestkontoService {
             user.setNachname("Konto");
             user.addRole(ROLLE_USER);
             user.setMandat(mandat);
+            erlaubteModulrollen().forEach(user::addRole);
             userRepository.save(user);
             log.info("Testkonto: Konto im Mandanten '{}' angelegt", mandat);
+        } else if (modulrollenAbgleichen(user)) {
+            userRepository.save(user);
         } else if (!geeignet(user)) {
             log.error("TESTKONTO AUS: Das konfigurierte Konto hat andere Rollen oder einen anderen Mandanten; es wird nicht veraendert");
         }
+    }
+
+    /**
+     * Karte 2651: die konfigurierten Modulrollen, soweit erlaubt (kleingeschrieben). Erlaubt ist nur ein Wert aus
+     * {@code plaintext.menu.module-roles}, der weder gesperrt noch privilegiert noch Rolle eines strengen Moduls ist.
+     */
+    Set<String> erlaubteModulrollen() {
+        Set<String> modul = klein(moduleRoles.getModuleRoles().values());
+        Set<String> streng = moduleRoles.getStrengeModuleRoles().stream()
+                .map(k -> moduleRoles.getModuleRoles().getOrDefault(k, k)).map(TestkontoService::klein1).collect(Collectors.toSet());
+        Set<String> erlaubt = new TreeSet<>();
+        for (String r : klein(properties.getModulrollen())) {
+            if (modul.contains(r) && !GESPERRT.contains(r) && !streng.contains(r) && !PrivilegedRoleRules.isPrivileged(r)) {
+                erlaubt.add(r);
+            } else {
+                log.error("TESTKONTO: Rolle '{}' abgelehnt (keine erlaubte Modulrolle)", r);
+            }
+        }
+        return erlaubt;
+    }
+
+    /**
+     * Gleicht die Modulrollen eines sonst passenden Kontos an die Konfiguration an; true, wenn etwas geaendert wurde.
+     * Ein Konto mit anderen Rollen (admin, fremde Mandatsrolle, strenge Rolle) bleibt unberuehrt.
+     */
+    private boolean modulrollenAbgleichen(MyUserEntity user) {
+        Set<String> erlaubt = erlaubteModulrollen();
+        Set<String> modul = klein(moduleRoles.getModuleRoles().values());
+        String eigene = MANDATSROLLE + mandat().toUpperCase(Locale.ROOT);
+        List<String> weg = user.getRoles().stream()
+                .filter(r -> !ROLLE_USER.equalsIgnoreCase(r) && !eigene.equalsIgnoreCase(r) && !erlaubt.contains(klein1(r)))
+                .toList();
+        if (!mandat().equals(user.getMandat()) || !weg.stream().allMatch(r -> modul.contains(klein1(r)) && !PrivilegedRoleRules.isPrivileged(r))) {
+            return false;
+        }
+        Set<String> vorher = Set.copyOf(user.getRoles());
+        weg.forEach(user::removeRole);
+        erlaubt.stream().filter(r -> user.getRoles().stream().noneMatch(r::equalsIgnoreCase)).forEach(user::addRole);
+        if (vorher.equals(Set.copyOf(user.getRoles()))) {
+            return false;
+        }
+        log.info("Testkonto: Modulrollen gesetzt: {}", erlaubt);
+        return true;
+    }
+
+    private static Set<String> klein(Collection<String> werte) {
+        return werte.stream().filter(v -> v != null && !v.isBlank()).map(TestkontoService::klein1).collect(Collectors.toSet());
+    }
+
+    private static String klein1(String v) {
+        return v.trim().toLowerCase(Locale.ROOT);
     }
 
     /** Stellt einen Einmal-Link-Token aus, wenn der Schluessel passt; sonst leer. */
@@ -130,7 +194,7 @@ public class TestkontoService {
         return !fremdeBenutzerImMandant(mandat()) && geeignet(userRepository.findByUsername(properties.getBenutzer()));
     }
 
-    /** Nur {@code user} und die eigene Mandatsrolle, sonst nicht. */
+    /** Nur {@code user}, die eigene Mandatsrolle und erlaubte Modulrollen (Karte 2651), sonst nicht. */
     boolean geeignet(MyUserEntity user) {
         if (user == null || !mandat().equals(user.getMandat())) {
             return false;
@@ -142,7 +206,9 @@ public class TestkontoService {
             return false;
         }
         String eigeneMandatsrolle = MANDATSROLLE + mandat().toUpperCase(Locale.ROOT);
-        return user.getRoles().stream().allMatch(r -> ROLLE_USER.equalsIgnoreCase(r) || eigeneMandatsrolle.equalsIgnoreCase(r));
+        Set<String> erlaubt = erlaubteModulrollen();
+        return user.getRoles().stream().allMatch(r -> ROLLE_USER.equalsIgnoreCase(r) || eigeneMandatsrolle.equalsIgnoreCase(r)
+                || erlaubt.contains(klein1(r)));
     }
 
     private boolean fremdeBenutzerImMandant(String mandat) {

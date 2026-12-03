@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.magiclink;
 
+import ch.plaintext.boot.menu.ModuleRoleProperties;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,6 +35,7 @@ class TestkontoServiceTest {
     private final MagicLinkTokenRepository tokens = mock(MagicLinkTokenRepository.class);
     private final HashedOneTimeTokenService ott = mock(HashedOneTimeTokenService.class);
     private final TestkontoProperties props = new TestkontoProperties();
+    private final ModuleRoleProperties modulRollen = new ModuleRoleProperties();
     private TestkontoService service;
     private MyUserEntity konto;
 
@@ -42,7 +45,9 @@ class TestkontoServiceTest {
         props.setMandat("testkonto");
         props.setSchluesselSha256(HashedOneTimeTokenService.hashToken(SCHLUESSEL));
         service = new TestkontoService(props, users, zusatz, mock(MandateMenuConfigRepository.class), tokens, ott,
-                mock(PasswordEncoder.class));
+                mock(PasswordEncoder.class), modulRollen);
+        modulRollen.setModuleRoles(Map.of("bookmarks", "bookmarks", "terminal", "terminal", "wiki", "wiki", "boese", "admin"));
+        modulRollen.setStrengeModuleRoles(List.of("terminal", "wiki"));
         konto = new MyUserEntity();
         konto.setUsername(BENUTZER);
         konto.addRole("user");
@@ -96,5 +101,52 @@ class TestkontoServiceTest {
         when(tokens.findByTokenHash(any())).thenReturn(Optional.of(fremd));
         assertThat(service.einloesen("roh")).isEmpty();
         verify(ott, never()).consume(any());
+    }
+
+    // Karte 2651: Modulrollen fuer das Testkonto
+
+    @Test
+    void erlaubteModulrolleWirdBeimStartGesetztUndErlaubtDenLink() {
+        props.setModulrollen(List.of(" Bookmarks "));
+        service.einrichten();
+        assertThat(konto.getRoles()).contains("bookmarks");
+        verify(users).save(konto);
+        assertThat(service.ausstellen(SCHLUESSEL)).isPresent();
+    }
+
+    @Test
+    void abgelehnteRollenWerdenNieGesetzt() {
+        // keine Modulrolle, gesperrt, Rolle eines strengen Moduls, privilegiert als Modulrolle eingetragen
+        props.setModulrollen(List.of("finanzen", "terminal", "wiki", "admin", "root"));
+        assertThat(service.erlaubteModulrollen()).isEmpty();
+        service.einrichten();
+        assertThat(konto.getRoles()).containsExactlyInAnyOrder("user", "PROPERTY_MANDAT_TESTKONTO");
+        verify(users, never()).save(any());
+    }
+
+    @Test
+    void modulrolleOhneKonfigurationSperrtDenLinkBisZumAbgleich() {
+        konto.addRole("bookmarks");
+        assertThat(service.ausstellen(SCHLUESSEL)).isEmpty();   // Pruefung beim Ausstellen
+        service.einrichten();                                    // Abgleich beim Start nimmt sie weg
+        assertThat(konto.getRoles()).doesNotContain("bookmarks");
+        assertThat(service.ausstellen(SCHLUESSEL)).isPresent();
+    }
+
+    @Test
+    void strengGewordeneRolleSperrtDenLink() {
+        props.setModulrollen(List.of("bookmarks"));
+        service.einrichten();
+        modulRollen.setStrengeModuleRoles(List.of("bookmarks"));
+        assertThat(service.ausstellen(SCHLUESSEL)).isEmpty();
+    }
+
+    @Test
+    void kontoMitAdminWirdBeimStartNichtVeraendert() {
+        props.setModulrollen(List.of("bookmarks"));
+        konto.addRole("admin");
+        service.einrichten();
+        assertThat(konto.getRoles()).doesNotContain("bookmarks").contains("admin");
+        verify(users, never()).save(any());
     }
 }

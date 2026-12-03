@@ -8,6 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Karte 2622: festes Testkonto je Instanz fuer Rauchtests und Agenten im Browser.
@@ -27,6 +29,13 @@ public class TestkontoProperties {
 
     /** SHA-256 (hex) des Schluessels, der einen Einmal-Link ausstellt. Der Schluessel selbst steht nur im Vault. */
     private String schluesselSha256 = "";
+
+    /**
+     * Karte 2651: Modulrollen, die das Testkonto zusaetzlich tragen darf ({@code PLAINTEXT_TESTKONTO_MODULROLLEN},
+     * z. B. {@code bookmarks}). Nur Werte aus {@code plaintext.menu.module-roles}; admin, root, terminal und die
+     * Rollen strenger Module werden abgelehnt.
+     */
+    private List<String> modulrollen = new ArrayList<>();
 
     /** Gueltigkeit eines Einmal-Links. */
     private Duration ttl = Duration.ofMinutes(5);
