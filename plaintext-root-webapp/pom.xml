@@ -584,9 +584,10 @@
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-secrets</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-sidecars</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-modules</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-role-assignment</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>
