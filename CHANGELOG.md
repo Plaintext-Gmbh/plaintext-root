@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.113.0] - 2026-12-03
+
 ### Changed
 - **Laufzeit-Module: «Neu starten» in blue-green instances** (Karte 2631): with `PLAINTEXT_MODULE_NEUSTART=blue-green`
   the button no longer exits the app (exit 75 restarted the *active* slot) but writes `neustart.anforderung` into the
