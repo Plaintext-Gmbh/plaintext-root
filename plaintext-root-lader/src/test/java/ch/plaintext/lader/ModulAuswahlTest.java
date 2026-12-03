@@ -235,9 +235,21 @@ class ModulAuswahlTest {
                 """.formatted(sha(A2)));
 
         assertThat(namen(starten())).containsExactly("plaintext-z-b-2.0.0.jar");
-        assertThat(status()).containsEntry("ergebnis", "RUECKFALL-MODULE-YAML");
+        assertThat(status()).containsEntry("ergebnis", "RUECKFALL-MODULE-YAML").containsEntry("geladen", "plaintext-z-b:2.0.0");
         assertThat(status().get("grund")).contains("Signatur ungueltig");
         assertThat(dir.resolve(ModulAuswahl.STAND)).doesNotExist();
+    }
+
+    @Test
+    void rueckfallOhneLadbareModuleBrichtDenStartAb() throws Exception {
+        // Karte 2634/2628: Auswahl nicht anwendbar, kein stand.txt, module.yaml ohne Module -> kein Start (vor Spring/Flyway)
+        veroeffentlichen("modul", "plaintext-z-a", "1.0.0", "1.770.0", A1, "", "", fremderSchluessel);
+        auswahl("plaintext-z-a", "1.0.0");
+        Files.writeString(dir.resolve(ModulLader.KONFIG), "module: []\n");
+
+        assertThatThrownBy(this::starten).isInstanceOf(IllegalStateException.class).hasMessageContaining("ohne Module");
+        assertThat(status()).containsEntry("ergebnis", "RUECKFALL-MODULE-YAML").containsEntry("geladen", "");
+        assertThat(status().get("grund")).contains("Signatur ungueltig").contains("Start abgebrochen");
     }
 
     private void ausgerollt(String name, String version, byte[] jar) throws Exception {

@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Lader: status.txt also on the `module.yaml` path** (Karte 2626): without a selection (`auswahl.yaml`) the loader now
+  writes `status.txt` with `ergebnis=OK` and the loaded modules, so the blue-green guard (Karte 2623) can check
+  instances such as folien and shorts before switching. A real fallback (selection present but not applicable) stays
+  `RUECKFALL-MODULE-YAML`, now with the modules it loaded. Not breaking: no status file without `module.yaml`.
+- **Lader: a fallback without any loadable module stops the start** (Karte 2634/2628): if the selection is not
+  applicable, there is no last good state and `module.yaml` yields no module, the start ends before Spring and Flyway
+  (`START ABGEBROCHEN`, reason in `status.txt`) instead of running without modules.
+
 ## [3.111.0] - 2026-12-03
 
 ### Added

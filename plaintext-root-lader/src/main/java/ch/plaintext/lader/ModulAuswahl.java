@@ -1114,10 +1114,19 @@ public final class ModulAuswahl {
 
     /** {@code status.txt}: was beim letzten Start geschah (liest die Seite). */
     static void statusSchreiben(Path verzeichnis, String ergebnis, String grund, List<Zeile> geladen) {
+        statusSchreiben(verzeichnis, ergebnis, grund, geladen.stream().map(z -> z.name() + ":" + z.version()).toList(),
+                geladen.stream().filter(ModulAuswahl::istSnapshot).map(z -> z.name() + ":" + z.version()).toList());
+    }
+
+    /** Karte 2626: Status des {@code module.yaml}-Wegs ({@code name:version} je Eintrag, kein SNAPSHOT-Kanal). */
+    static void statusSchreibenKonfig(Path verzeichnis, String ergebnis, String grund, List<String> geladen) {
+        statusSchreiben(verzeichnis, ergebnis, grund, geladen, List.of());
+    }
+
+    private static void statusSchreiben(Path verzeichnis, String ergebnis, String grund, List<String> geladen,
+                                        List<String> snapshots) {
         String text = "zeit=" + OffsetDateTime.now() + "\nergebnis=" + ergebnis + "\ngrund="
-                + (grund == null ? "" : grund.replaceAll("[\r\n]", " ")) + "\ngeladen="
-                + String.join(",", geladen.stream().map(z -> z.name() + ":" + z.version()).toList()) + "\n";
-        List<String> snapshots = geladen.stream().filter(ModulAuswahl::istSnapshot).map(z -> z.name() + ":" + z.version()).toList();
+                + (grund == null ? "" : grund.replaceAll("[\r\n]", " ")) + "\ngeladen=" + String.join(",", geladen) + "\n";
         if (!snapshots.isEmpty()) { // Karte 2611: sichtbar fuer Seite und lader-status
             text += "snapshot=" + String.join(",", snapshots) + "\n";
         }
