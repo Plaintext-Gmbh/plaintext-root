@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Mobil-Framework zeigt Aktionen sofort** (Karte 2635): `mobil.js` markiert den gedrueckten Knopf, schreibt
+  `<Knopf> …` in die Statuszeile und blendet eine bestaetigt geloeschte Zeile aus, bevor der Server antwortet; die
+  Antwort ersetzt das wie bisher. Ohne Verbindung kommt der alte Inhalt zurueck, nichts wird wiederholt. Keine
+  API-Aenderung, kein Modul muss etwas tun (`MobilSeitePlaywrightIT`, WATCH-UI-GUIDE Abschnitt 7).
+
 ## [3.120.0] - 2026-12-04
 
 ### Changed
