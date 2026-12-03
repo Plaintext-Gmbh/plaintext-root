@@ -52,7 +52,8 @@ spring:
 logging:
   level:
     root: WARN
-    ch.plaintext: DEBUG
+    # Karte 2646/2628: INFO, nicht DEBUG. TimingAspect loggt jeden Aufruf auf DEBUG (~15 MB/min auf modules).
+    ch.plaintext: INFO
     # SECURITY (card 1357): no DEBUG here. FilterChainProxy logs every request line including
     # query parameters, e.g. /nosec/watch?t=<JWT>, and the CI logs of this public repo are public.
     org.springframework.security: INFO
