@@ -51,7 +51,8 @@ class AbwaehlbareModuleXhtmlTest {
             "ch.plaintext.notifications",
             "ch.plaintext.secrets",
             "ch.plaintext.modules",
-            "ch.plaintext.claude");
+            "ch.plaintext.claude",
+            "ch.plaintext.rollenzuteilung");
 
     /** Only the XHTML of these two artifacts are "core" — the modules bring their own. */
     private static final List<String> KERN_ARTEFAKTE = List.of(

@@ -17,6 +17,9 @@ exhaustive.
 ### Changed
 - **Log level `ch.plaintext` INFO instead of DEBUG** in `plaintext-root-webapp/application.yml` (Karte 2646/2628): `TimingAspect`
   logged every call on DEBUG, about 15 MB/min on modules.plaintext.ch. Instances that want DEBUG set it in their own config.
+- **`plaintext-root-role-assignment` can be opted out of** (Karte 2628, root schlank): listed in `docs/OPTIONAL_MODULES.md`,
+  covered by `SchlankerKontextTest` and `AbwaehlbareModuleXhtmlTest`. Default unchanged (still in `plaintext-root-webapp`);
+  plaintext-app will load it from modules.plaintext.ch (group root) instead of the shell. No consumer breaks.
 
 ## [3.113.0] - 2026-12-03
 
