@@ -201,6 +201,12 @@
             <artifactId>plaintext-admin-styleguide</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Karte 2628: Performance-Log (Admin -> Performance), TimingAspect und SlowRequestFilter, aus root-webapp ausgelagert. Abwaehlbar. -->
+        <dependency>
+            <groupId>ch.plaintext.v2</groupId>
+            <artifactId>plaintext-admin-performance</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Watch-Modul: die kleinen Ansichten fuer Uhren und Telefone. Gehoert hierher, nicht nur
              in den Reactor - ohne diesen Eintrag wird das Modul zwar gebaut, landet aber in keinem
@@ -502,14 +508,12 @@
                         <!-- Menue-Deklarationen: leere Klassen, die nur @MenuAnnotation tragen; die
                              Annotationen selbst prueft MenuClassesTest per Reflection. -->
                         <exclude>ch/plaintext/boot/menu/*Menu.class</exclude>
-                        <exclude>ch/plaintext/boot/performance/PerformanceMenu.class</exclude>
                         <exclude>ch/plaintext/boot/deeplink/web/DeepLinkMenu.class</exclude>
                         <exclude>ch/plaintext/boot/plugins/security/web/MandateMenu.class</exclude>
                         <!-- Reine Bean-Verdrahtung: @Bean-Methoden ohne Verzweigung, nur new/Registrierung. -->
                         <exclude>ch/plaintext/boot/plugins/security/config/SecurityJpaConfig.class</exclude>
                         <exclude>ch/plaintext/boot/plugins/security/SecurityContextRepositoryConfig.class</exclude>
                         <exclude>ch/plaintext/boot/plugins/maintenance/MaintenanceModeConfig.class</exclude>
-                        <exclude>ch/plaintext/boot/performance/SlowRequestConfig.class</exclude>
                     </excludes>
                 </configuration>
             </plugin>
@@ -593,9 +597,10 @@
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-role-assignment</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-freigabe</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-styleguide</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-performance</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>
