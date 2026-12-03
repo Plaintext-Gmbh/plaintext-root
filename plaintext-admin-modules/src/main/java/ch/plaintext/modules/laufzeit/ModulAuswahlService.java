@@ -23,6 +23,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.PublicKey;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -39,6 +41,10 @@ import java.util.Map;
  *       der Instanz-Konfig und sind hier nicht aenderbar.</li>
  *   <li>Neu starten: Audit, dann beendet sich die App mit {@link #EXIT_NEUSTART}; die Restart-Policy des Containers
  *       startet neu und der ModulLader liest die Auswahl. Kein Docker-Socket.</li>
+ *   <li>Karte 2631: in Blue-Green-Instanzen ({@code PLAINTEXT_MODULE_NEUSTART=blue-green}) beendet sich die App nicht
+ *       (das traefe den aktiven Slot), sondern legt {@code neustart.anforderung} im Auswahl-Verzeichnis ab; der
+ *       neustart-dienst ausserhalb der Container faehrt damit bg-deploy --neustart (inaktiver Slot, Waechter, Umschalten)
+ *       und schreibt {@code neustart.ergebnis} (plaintext-config plaintext-modules/README-ABL9.txt).</li>
  * </ul>
  */
 @Slf4j
@@ -48,6 +54,16 @@ public class ModulAuswahlService {
     /** Eigener Exit-Code fuer den gewollten Neustart (EX_TEMPFAIL), im Log von einem Absturz unterscheidbar. */
     public static final int EXIT_NEUSTART = 75;
     static final String KANAL = "UI";
+    /** Karte 2631: Signaldateien im Auswahl-Verzeichnis, Vertrag mit plaintext-config plaintext-modules/neustart-dienst. */
+    static final String NEUSTART_ANFORDERUNG = "neustart.anforderung";
+    static final String NEUSTART_LAEUFT = "neustart.laeuft";
+    static final String NEUSTART_ERGEBNIS = "neustart.ergebnis";
+    /** Ohne Ergebnis nach dieser Zeit: Dienst haengt oder zorin02 ist weg (der alte Slot laeuft weiter). */
+    static final Duration NEUSTART_UEBERFAELLIG = Duration.ofMinutes(15);
+
+    /** Karte 2631: Stand des Blue-Green-Neustarts fuer die Seite; {@code laufend} null = keine offene Anforderung. */
+    public record NeustartStand(String laufend, boolean ueberfaellig, String letztes) implements Serializable {
+    }
 
     /** Eine Version eines Moduls im Angebot. */
     /** {@code sha256} (Karte 2456): gleiche Version mit gleichem Inhalt in zwei Registries zeigt die Seite einmal. */
@@ -80,6 +96,17 @@ public class ModulAuswahlService {
     /** Karte 2408: Zugang der UI-Quellen; optional wie bei jedem Verbraucher des Secret-Stores. */
     private SecretResolver secretLeser;
     private SecretWriter secretSchreiber;
+    /** Karte 2631: {@code blue-green} = Neustart ueber den neustart-dienst statt Exit 75. */
+    private String neustartArt = "";
+
+    @Value("${PLAINTEXT_MODULE_NEUSTART:}")
+    void setNeustartArt(String art) {
+        this.neustartArt = art == null ? "" : art.trim();
+    }
+
+    public boolean blueGreen() {
+        return "blue-green".equals(neustartArt);
+    }
 
     @Autowired(required = false)
     void setSecretLeser(SecretResolver r) {
@@ -273,11 +300,54 @@ public class ModulAuswahlService {
         return neu;
     }
 
-    /** Kontrolliert beenden; die Restart-Policy startet den Container neu. */
-    public void neustart() {
+    /**
+     * Blue-Green: Anforderung fuer den neustart-dienst ablegen ({@code true}). Sonst kontrolliert beenden, die
+     * Restart-Policy startet den Container neu ({@code false}).
+     */
+    public boolean neustart() throws IOException {
         nurRoot();
+        if (blueGreen()) {
+            Files.createDirectories(auswahlVerzeichnis);
+            atomar(auswahlVerzeichnis.resolve(NEUSTART_ANFORDERUNG), "wer=" + security.getUser() + "\nzeit=" + Instant.now() + "\n");
+            protokoll("MODUL_AUSWAHL_NEUSTART", "Blue-Green-Neustart angefordert", "Auswahl: " + text(nachsichtig()));
+            return true;
+        }
         protokoll("MODUL_AUSWAHL_NEUSTART", "Neustart mit Exit " + EXIT_NEUSTART, "Auswahl: " + text(nachsichtig()));
         beenden();
+        return false;
+    }
+
+    /** Karte 2631: offene Anforderung (Alter, ueberfaellig nach 15 min) und letztes Ergebnis des neustart-dienstes. */
+    public NeustartStand neustartStand() {
+        String laufend = null;
+        boolean ueberfaellig = false;
+        for (String name : List.of(NEUSTART_LAEUFT, NEUSTART_ANFORDERUNG)) { // mv erhaelt die mtime: Zeit der Anforderung
+            Path p = auswahlVerzeichnis.resolve(name);
+            try {
+                Duration alter = Duration.between(Files.getLastModifiedTime(p).toInstant(), Instant.now());
+                ueberfaellig = alter.compareTo(NEUSTART_UEBERFAELLIG) > 0;
+                laufend = (NEUSTART_LAEUFT.equals(name) ? "laeuft" : "wartet auf den neustart-dienst")
+                        + ", angefordert vor " + alter.toMinutes() + " min";
+                break;
+            } catch (IOException ex) {
+                // nicht vorhanden: naechste Datei
+            }
+        }
+        String letztes = null;
+        try {
+            Map<String, String> e = new LinkedHashMap<>();
+            for (String z : Files.readAllLines(auswahlVerzeichnis.resolve(NEUSTART_ERGEBNIS), StandardCharsets.UTF_8)) {
+                int i = z.indexOf('=');
+                if (i > 0) {
+                    e.putIfAbsent(z.substring(0, i), z.substring(i + 1));
+                }
+            }
+            letztes = ("0".equals(e.get("rc")) ? "umgeschaltet, neuer Slot geprueft" : "abgebrochen (rc " + e.get("rc")
+                    + "), der bisherige Slot blieb aktiv") + ", Ende " + e.get("ende");
+        } catch (IOException ex) {
+            // noch kein Ergebnis
+        }
+        return new NeustartStand(laufend, ueberfaellig, letztes);
     }
 
     /** Eigener Thread, damit die Antwort noch ausgeliefert wird. */

@@ -182,13 +182,53 @@ class ModulAuswahlServiceTest {
     }
 
     @Test
-    void rootStartetNeuMitAudit() {
+    void rootStartetNeuMitAudit() throws Exception {
         als("ROOT");
         service.neustart();
 
         assertThat(beendet).hasValue(1);
         verify(audit).logDestructiveAction(eq("UI"), eq("MODUL_AUSWAHL_NEUSTART"), eq("auswahl.yaml"),
                 eq("Neustart mit Exit 75"), anyString());
+    }
+
+    @Test
+    void blueGreenLegtAnforderungAbStattZuBeenden() throws Exception {
+        als("ROOT");
+        service.setNeustartArt("blue-green");
+
+        assertThat(service.neustart()).isTrue();
+
+        assertThat(beendet).hasValue(0);
+        assertThat(Files.readString(module.resolve(ModulAuswahlService.NEUSTART_ANFORDERUNG))).contains("wer=root@plaintext.ch");
+        verify(audit).logDestructiveAction(eq("UI"), eq("MODUL_AUSWAHL_NEUSTART"), eq("auswahl.yaml"),
+                eq("Blue-Green-Neustart angefordert"), anyString());
+        assertThat(service.neustartStand().laufend()).startsWith("wartet auf den neustart-dienst");
+        assertThat(service.neustartStand().ueberfaellig()).isFalse();
+    }
+
+    @Test
+    void neustartStandUeberfaelligUndLetztesErgebnis() throws Exception {
+        service.setNeustartArt("blue-green");
+        assertThat(service.neustartStand()).isEqualTo(new ModulAuswahlService.NeustartStand(null, false, null));
+
+        Path laeuft = Files.writeString(module.resolve(ModulAuswahlService.NEUSTART_LAEUFT), "wer=x\n");
+        Files.setLastModifiedTime(laeuft, java.nio.file.attribute.FileTime.from(java.time.Instant.now().minusSeconds(16 * 60)));
+        Files.writeString(module.resolve(ModulAuswahlService.NEUSTART_ERGEBNIS),
+                "rc=1\nbeginn=03.12.2026 04:42:33\nende=03.12.2026 04:45:35\nrc=99\n");
+
+        ModulAuswahlService.NeustartStand st = service.neustartStand();
+        assertThat(st.laufend()).startsWith("laeuft, angefordert vor 16 min");
+        assertThat(st.ueberfaellig()).isTrue();
+        assertThat(st.letztes()).isEqualTo("abgebrochen (rc 1), der bisherige Slot blieb aktiv, Ende 03.12.2026 04:45:35");
+    }
+
+    @Test
+    void ohneBlueGreenBleibtExit75() throws Exception {
+        als("ROOT");
+        service.setNeustartArt("");
+        assertThat(service.neustart()).isFalse();
+        assertThat(beendet).hasValue(1);
+        assertThat(module.resolve(ModulAuswahlService.NEUSTART_ANFORDERUNG)).doesNotExist();
     }
 
     @Test

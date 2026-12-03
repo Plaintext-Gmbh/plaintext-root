@@ -119,7 +119,28 @@
                     <h:commandButton id="btnSpeichern" value="Auswahl speichern" action="#{modulAuswahlBackingBean.speichern}"/>
                     <h:commandButton id="btnNeustart" value="Neu starten" action="#{modulAuswahlBackingBean.neustart}"/>
                 </p>
-                <p>«Neu starten» beendet die Instanz sofort, sie ist danach etwa eine Minute weg.
+                <!-- Karte 2631: Blue-Green ueber den neustart-dienst; Einzelinstanz: Exit 75 trifft die laufende Instanz. -->
+                <h:panelGroup rendered="#{modulAuswahlBackingBean.blueGreen}">
+                    <p>«Neu starten» startet den inaktiven Slot mit der gespeicherten Auswahl (Blue-Green). Umgeschaltet wird
+                        nur, wenn seine Prüfung besteht (Lader-Status, Modulzahl, Rauchtest); sonst bleibt der jetzige Slot aktiv.</p>
+                    <h:panelGrid columns="2">
+                        <h:outputText value="Neustart:"/>
+                        <h:outputText id="neustartLaufend" value="#{empty modulAuswahlBackingBean.neustartStand.laufend ? 'keiner offen' : modulAuswahlBackingBean.neustartStand.laufend}"/>
+                        <h:outputText value="Letzter Neustart:"/>
+                        <h:outputText id="neustartLetztes" value="#{empty modulAuswahlBackingBean.neustartStand.letztes ? '-' : modulAuswahlBackingBean.neustartStand.letztes}"/>
+                    </h:panelGrid>
+                    <h:panelGroup rendered="#{modulAuswahlBackingBean.neustartStand.ueberfaellig}">
+                        <p id="neustartUeberfaellig" class="pt-chip-warnung" role="alert">Achtung: Der Neustart ist seit über 15 Minuten
+                            angefordert und hat kein Ergebnis. Der neustart-dienst (zorin02) läuft vermutlich nicht. Der jetzige Slot
+                            ist weiter aktiv. Neustart von Hand: plaintext-config, plaintext-modules/README-ABL9.txt, Karte 2631.</p>
+                    </h:panelGroup>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{not modulAuswahlBackingBean.blueGreen}">
+                    <p id="einzelinstanzWarnung" class="pt-chip-warnung" role="alert">Achtung, Einzelinstanz: «Neu starten» beendet
+                        diese laufende Instanz ohne Blue-Green und ohne Prüfung vorher. Sie ist danach etwa eine Minute weg; bei einer
+                        kaputten Auswahl startet sie mit dem letzten guten Stand oder gar nicht.</p>
+                </h:panelGroup>
+                <p>
                     «latest» wird bei jedem Start auf die neueste zur Hülle passende, gültig signierte Version aufgelöst.
                     Liegt eine Version in mehreren Registries, nennt die Auswahl die Registry (Version (Registry)); der Lader lädt
                     dann genau aus dieser.
