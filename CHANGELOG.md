@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- **Growl showed messages twice** (Karte 2666). `FacesMessages.info/warn/error(text)` and `meldung(…, null)` left the
+  detail `null`, and `FacesMessage.getDetail()` then returns the summary, so the global growl (`showDetail="true"`)
+  printed the text twice in every application. The helper now sets an empty detail; calls with a real detail are
+  unchanged.
+
 ## [3.124.0] - 2026-12-04
 
 ### Fixed
