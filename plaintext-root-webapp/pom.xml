@@ -605,9 +605,10 @@
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-styleguide</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-performance</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-search</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-watch</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance,ch.plaintext.v2:plaintext-root-search</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance,ch.plaintext.v2:plaintext-root-search,ch.plaintext.v2:plaintext-root-watch</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>

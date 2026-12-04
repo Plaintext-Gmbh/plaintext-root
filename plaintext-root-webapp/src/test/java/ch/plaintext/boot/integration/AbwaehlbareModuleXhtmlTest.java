@@ -55,7 +55,8 @@ class AbwaehlbareModuleXhtmlTest {
             "ch.plaintext.rollenzuteilung",
             "ch.plaintext.freigabe.link",
             "ch.plaintext.boot.styleguide",
-            "ch.plaintext.boot.performance");
+            "ch.plaintext.boot.performance",
+            "ch.plaintext.watch");
 
     /** Only the XHTML of these two artifacts are "core" — the modules bring their own. */
     private static final List<String> KERN_ARTEFAKTE = List.of(

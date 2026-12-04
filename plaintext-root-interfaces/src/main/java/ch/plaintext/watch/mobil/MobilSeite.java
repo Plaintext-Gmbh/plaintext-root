@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  * What a page shows — described, not drawn (Karte 1355).
  *
  * <p>A module lists a few blocks: a figure, a row of buttons, a list of entries. The framework
- * turns them into HTML ({@link MobilHtml}) with the classes of {@code watch.css}. A module
+ * turns them into HTML ({@code MobilHtml}) with the classes of {@code watch.css}. A module
  * therefore writes no markup at all, and a page cannot drift from the others: the stylesheet
  * contract ({@code WatchStilVertragTest}) and the CSP contract (no inline script, no
  * {@code style} attribute) are kept in exactly one class.</p>
@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
  * <h2>Why a closed vocabulary</h2>
  *
  * <p>A page that needs a new kind of block gets it here, once, for everybody — not as a free
- * HTML string, which would reopen exactly the door the escaping in {@link MobilHtml} closes.</p>
+ * HTML string, which would reopen exactly the door the escaping in {@code MobilHtml} closes.</p>
  *
  * <p>Card 1387 moved every watch page onto this framework and added what they needed, each
  * kind once: {@link Kacheln} for the home screen, {@link Aktion} (the large acting button of

@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **`plaintext-root-watch` can be opted out of** (Karte 2628). The watch contract (`WatchPage`, `WatchWidget`,
+  `MobilWatchPage`, `MobilSeite`, `MobilAntwort`) moves unchanged, same FQN, to `plaintext-root-interfaces`, so business
+  modules built against 3.x keep working. Javadoc links to classes that stay in the watch module became `{@code}`.
+  `WatchVertragTest` (interfaces) pins the behaviour.
+
 ## [3.121.0] - 2026-12-04
 
 ### Changed
