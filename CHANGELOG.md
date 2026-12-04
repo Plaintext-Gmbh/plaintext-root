@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.122.0] - 2026-12-04
+
 ### Changed
 - **`plaintext-root-watch` can be opted out of** (Karte 2628). The watch contract (`WatchPage`, `WatchWidget`,
   `MobilWatchPage`, `MobilSeite`, `MobilAntwort`) moves unchanged, same FQN, to `plaintext-root-interfaces`, so business
