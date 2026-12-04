@@ -304,6 +304,12 @@ public class RateLimitFilter implements Filter {
         if (path.startsWith("/password-reset") || path.startsWith("/register")) {
             return true;
         }
+        // Karte 2676 (M1): POST /ki/oauth/register (RFC 7591, plaintext-modul-mcp-oauth) is permitAll and
+        // creates a row per call; the module stops at 5000 clients with 503, so an unauthenticated flood
+        // locks every new MCP client out. Same abuse pattern as /register, same bucket, no refund.
+        if (endpunkt.equals("/ki/oauth/register")) {
+            return true;
+        }
         // Status report 29.08.2026 (H3): the second factor was the only login stage without a
         // brake. The lockout key "totp:<user>" in the TotpVerificationController counts
         // failed attempts per account; this branch additionally throttles per address, so that an attacker

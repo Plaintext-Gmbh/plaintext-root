@@ -431,6 +431,22 @@ class RateLimitFilterTest {
         verify(response).setStatus(429);
     }
 
+    /** Karte 2676 (M1): the open OAuth client registration runs on the login bucket as well. */
+    @Test
+    void shouldRateLimitOAuthClientRegistration() throws Exception {
+        when(request.getRequestURI()).thenReturn("/ki/oauth/register");
+        when(request.getMethod()).thenReturn("POST");
+        when(request.getRemoteAddr()).thenReturn("203.0.113.22");
+        StringWriter sw = new StringWriter();
+        lenient().when(response.getWriter()).thenReturn(new PrintWriter(sw));
+
+        for (int i = 0; i < 4; i++) {
+            filter.doFilter(request, response, filterChain);
+        }
+        verify(filterChain, times(3)).doFilter(request, response);
+        verify(response).setStatus(429);
+    }
+
     /** GET /password-reset (form display) must NOT be limited. */
     @Test
     void shouldNotRateLimitPasswordResetForm() throws Exception {
