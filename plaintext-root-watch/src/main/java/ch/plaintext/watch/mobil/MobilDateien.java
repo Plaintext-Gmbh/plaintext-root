@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * The two static files of the framework, read once, addressed by their content (Karte 1355).
+ * The static files of the framework, read once, addressed by their content (Karte 1355).
  *
  * <h2>Why the address carries a hash of the content</h2>
  *
@@ -26,6 +26,8 @@ import java.util.Optional;
  * when the file did not change. A hash of the content changes exactly when the content does.
  * On a 4G link the difference is one request of 150 ms per file and page — the file itself
  * is small, the round trip is not.</p>
+ *
+ * <p>{@code sw.js}, the manifest and the offline page (Karte 2636) are served the same way.</p>
  *
  * <p>{@code watch.css} is the very file the Facelet pages use, read from the same place. Two
  * copies of the stylesheet would drift apart within a week.</p>
@@ -60,20 +62,27 @@ public class MobilDateien {
         }
     }
 
-    private static final Map<String, String> QUELLEN = Map.of(
-            WATCH_CSS, "META-INF/resources/watch/watch.css",
-            MOBIL_JS, "META-INF/resources/watch/mobil.js");
+    /** Service Worker, Manifest und Offline-Seite (Karte 2636). */
+    public static final String SW_JS = "sw.js";
+
+    public static final String MANIFEST = "manifest.webmanifest";
+
+    /** Ohne .html: Adressen auf .html prueft der Seitenwaechter und leitet um. */
+    private static final String OFFLINE = "offline";
 
     private static final Map<String, String> TYPEN = Map.of(
             WATCH_CSS, "text/css;charset=UTF-8",
-            MOBIL_JS, "text/javascript;charset=UTF-8");
+            MOBIL_JS, "text/javascript;charset=UTF-8",
+            SW_JS, "text/javascript;charset=UTF-8",
+            MANIFEST, "application/manifest+json;charset=UTF-8",
+            OFFLINE, "text/html;charset=UTF-8");
 
     private final Map<String, Datei> dateien;
 
     public MobilDateien() {
-        this.dateien = Map.of(
-                WATCH_CSS, lies(WATCH_CSS),
-                MOBIL_JS, lies(MOBIL_JS));
+        Map<String, Datei> m = new java.util.HashMap<>();
+        TYPEN.keySet().forEach(n -> m.put(n, lies(n)));
+        this.dateien = Map.copyOf(m);
     }
 
     public Optional<Datei> datei(String name) {
@@ -87,7 +96,7 @@ public class MobilDateien {
     }
 
     private static Datei lies(String name) {
-        String pfad = QUELLEN.get(name);
+        String pfad = "META-INF/resources/watch/" + (OFFLINE.equals(name) ? "offline.html" : name);
         try (InputStream in = MobilDateien.class.getClassLoader().getResourceAsStream(pfad)) {
             if (in == null) {
                 throw new IllegalStateException("Mobil-Framework: " + pfad + " fehlt im Klassenpfad");

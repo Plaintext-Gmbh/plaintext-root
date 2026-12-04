@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Mobil-Framework: Offline-Seite und als App installierbar** (Karte 2636). `/watch/m/_/sw.js` (Bereich `/watch/m/`),
+  `_/manifest.webmanifest` und `_/offline`. The worker caches only `watch.css`, `mobil.js` and the offline page, never a
+  page with user data and never a redirected response; actions are never cached or queued. `MobilHtml.Rahmen` gets
+  `manifestAdresse` (only root builds it). Raw size limit of `mobil.js` 5 KB -> 5.5 KB, gzip limit unchanged.
+
 ## [3.122.0] - 2026-12-04
 
 ### Changed

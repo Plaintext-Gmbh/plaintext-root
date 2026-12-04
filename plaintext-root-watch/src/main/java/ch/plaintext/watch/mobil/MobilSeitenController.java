@@ -43,7 +43,8 @@ import java.util.regex.Pattern;
  *       line, and the page is not reloaded. Asked for anything else (no JavaScript), it
  *       answers 303 back to the page — the classic post/redirect/get.</li>
  *   <li>{@code GET /watch/m/_/{datei}} — {@code watch.css} and {@code mobil.js}, cached for a
- *       year under an address that changes with their content ({@link MobilDateien}).</li>
+ *       year under an address that changes with their content ({@link MobilDateien}); also the
+ *       service worker, the manifest and the offline page (Karte 2636).</li>
  * </ul>
  *
  * <h2>Security, and why nothing here is new</h2>
@@ -145,6 +146,7 @@ public class MobilSeitenController {
                 registry.uebersicht().map(p -> kontext + adresse(p)).orElse(null),
                 kontext + dateien.adresse("watch.css"),
                 kontext + dateien.adresse("mobil.js"),
+                kontext + dateien.adresse(MobilDateien.MANIFEST),
                 meldung,
                 false);
         return ResponseEntity.ok()
@@ -201,7 +203,8 @@ public class MobilSeitenController {
 
     @GetMapping(MobilWatchPage.PFAD + "_/{datei}")
     public ResponseEntity<byte[]> datei(@PathVariable("datei") String name,
-                                        @RequestParam(name = "v", required = false) String marke) {
+                                        @RequestParam(name = "v", required = false) String marke,
+                                        HttpServletRequest request) {
         Optional<MobilDateien.Datei> d = dateien.datei(name);
         if (d.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -213,10 +216,15 @@ public class MobilSeitenController {
         CacheControl cache = datei.marke().equals(marke)
                 ? CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable()
                 : CacheControl.noCache();
-        return ResponseEntity.ok()
+        ResponseEntity.BodyBuilder antwort = ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_TYPE, datei.typ())
-                .cacheControl(cache)
-                .body(datei.inhalt());
+                .header("Content-Security-Policy", CSP)
+                .cacheControl(cache);
+        if (MobilDateien.SW_JS.equals(name)) {
+            // Der Worker liegt unter _/, wirken soll er fuer alle Mobilseiten (Karte 2636).
+            antwort.header("Service-Worker-Allowed", request.getContextPath() + MobilWatchPage.PFAD);
+        }
+        return antwort.body(datei.inhalt());
     }
 
     // ═══════════════════════════════════════════════════════════════════ Hilfen
