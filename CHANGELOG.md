@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.123.0] - 2026-12-04
+
 ### Added
 - **Mobil-Framework: Offline-Seite und als App installierbar** (Karte 2636). `/watch/m/_/sw.js` (Bereich `/watch/m/`),
   `_/manifest.webmanifest` und `_/offline`. The worker caches only `watch.css`, `mobil.js` and the offline page, never a
