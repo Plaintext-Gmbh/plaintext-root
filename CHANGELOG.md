@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Flyway-Lint prueft auch die Vertraeglichkeit** (Karte 2641). Der Pin von plaintext-scripts im Schritt
+  `flyway-dubletten` (`.woodpecker/build.yml`) steht auf b638567 (Karte 2632): neben doppelten Nummern werden
+  zerstoerende Migrationen ohne contract-Kopfzeile rot. Bestand: 84 Migrationen sauber.
+
 ## [3.123.0] - 2026-12-04
 
 ### Added
