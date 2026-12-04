@@ -365,7 +365,8 @@ class MobilSeitePlaywrightIT {
 
             p.evaluate("() => { window.__marke = 1355; }");
             p.getByText("+1").click();
-            p.locator("#m-meldung").waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+            // Karte 2635: die Statuszeile erscheint sofort ("+1 …"); gewartet wird auf die Antwort des Servers.
+            p.waitForFunction("() => document.getElementById('m-meldung').textContent.trim() === 'gezählt'");
 
             assertEquals(vorher + 1, stand(), "Der Druck hat im Dienst nichts gezaehlt");
             assertEquals(1355, ((Number) p.evaluate("() => window.__marke")).intValue(),
