@@ -12,7 +12,7 @@ import java.util.Map;
  *
  * <p>It is an ordinary {@link WatchPage}: same registry, same order, same visibility rules
  * ({@code available()} for the roles, the user's own switch on top), same rotation. The only
- * difference is where it is drawn. {@link #view()} points to {@link MobilSeitenController},
+ * difference is where it is drawn. {@link #view()} points to {@code MobilSeitenController},
  * and because every way into the watch — next, start, the phone link, the overview — only ever
  * reads {@code view()}, a page switches from JSF to this framework by implementing this
  * interface instead of {@code WatchPage}, and nothing else changes.</p>
@@ -83,8 +83,8 @@ public interface MobilWatchPage extends WatchPage {
      *
      * @param felder the fields of the form by their name (without the {@code f-} prefix); never
      *               {@code null}; untrusted like {@code wert}. Only parameters with the prefix are
-     *               in it, at most {@value MobilSeitenController#FELDER_MAX}, each at most
-     *               {@value MobilSeitenController#FELD_LAENGE_MAX} characters.
+     *               in it, at most {@code MobilSeitenController.FELDER_MAX}, each at most
+     *               {@code MobilSeitenController.FELD_LAENGE_MAX} characters.
      */
     default MobilAntwort handle(String aktion, String wert, Map<String, String> felder) {
         return handle(aktion, wert);
@@ -95,7 +95,7 @@ public interface MobilWatchPage extends WatchPage {
      * when it never was one.
      *
      * <p>Addresses of it — {@code .html} as the navigation handed them out, {@code .xhtml} as a
-     * view id — are redirected to {@link #view()} by {@link MobilAltadressenFilter}, so that
+     * view id — are redirected to {@link #view()} by {@code MobilAltadressenFilter}, so that
      * bookmarks, icons on a home screen and old links keep working. The default is the
      * convention every watch page followed: {@code /watch/<id>.xhtml}.</p>
      */

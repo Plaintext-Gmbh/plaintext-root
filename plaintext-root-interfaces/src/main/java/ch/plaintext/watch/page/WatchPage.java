@@ -45,7 +45,7 @@ public interface WatchPage {
      *
      * <p><b>This is not the user's own selection.</b> Since card 1257 every user can additionally
      * switch single pages off; that is stored per user and evaluated in
-     * {@link WatchPageRegistry#sichtbar(WatchPage)}, not here. Both have to say yes: a page
+     * {@code WatchPageRegistry.sichtbar(WatchPage)}, not here. Both have to say yes: a page
      * switched off is additionally invisible, a page locked by role stays locked. A module
      * therefore keeps answering exactly one question here, the one it alone can answer.</p>
      *
