@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.124.0] - 2026-12-04
+
 ### Fixed
 - **Lader: Rueckfall auf den letzten guten Stand auch bei nicht ladbarer module.yaml** (Karte 2648). Ist die Auswahl
   kaputt und weicht `stand.txt` von `module.yaml` ab, ging der Lader auf `module.yaml`; scheiterte deren Download
