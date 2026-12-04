@@ -745,13 +745,6 @@ public final class ModulAuswahl {
         return aufloesen(wahl, angebot, schluessel, huelle, latestErlaubt, null);
     }
 
-    /**
-     * Legt je Wahl die Zeile fest (feste Version oder {@code latest}) und loest {@code braucht} auf.
-     * Jede gewaehlte Zeile muss gueltig signiert sein und zur Huelle passen, sonst Fehler (kein stilles
-     * Ausweichen auf eine aeltere Version).
-     * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
-     * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
-     */
     /** Die Zeile zu einer Wahl: SNAPSHOT, {@code latest} (hoechste zur Huelle passende) oder die feste Version. */
     private static Zeile gewaehlteZeile(Wahl w, Angebot angebot, ModulLader.Huelle huelle, boolean latestErlaubt) {
         // ROOT-9: mit registry nur aus dieser; ohne die erste mit passender Version (bisheriges Verhalten)
@@ -787,6 +780,13 @@ public final class ModulAuswahl {
         return z;
     }
 
+    /**
+     * Legt je Wahl die Zeile fest (feste Version oder {@code latest}) und loest {@code braucht} auf.
+     * Jede gewaehlte Zeile muss gueltig signiert sein und zur Huelle passen, sonst Fehler (kein stilles
+     * Ausweichen auf eine aeltere Version).
+     * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
+     * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
+     */
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
                                  ModulLader.Huelle huelle, boolean latestErlaubt, List<String> ausgelassen) {
         Map<String, Zeile> ergebnis = new LinkedHashMap<>();

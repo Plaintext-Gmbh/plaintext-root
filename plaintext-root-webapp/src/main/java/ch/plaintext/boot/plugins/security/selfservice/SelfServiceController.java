@@ -390,8 +390,9 @@ public class SelfServiceController {
         HttpServletRequest req = a.getRequest();
         String param = req.getParameter("lang");
         if (param != null && SPRACHEN.contains(param)) {
-            if (a.getResponse() != null) {
-                a.getResponse().addHeader("Set-Cookie", "plaintext-lang=" + param + "; Max-Age=31536000; Path=/; SameSite=Lax");
+            HttpServletResponse antwort = a.getResponse();
+            if (antwort != null) {
+                antwort.addHeader("Set-Cookie", "plaintext-lang=" + param + "; Max-Age=31536000; Path=/; SameSite=Lax");
             }
             return param;
         }

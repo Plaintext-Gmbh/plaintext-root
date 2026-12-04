@@ -165,8 +165,8 @@ final class ModulQuelle {
         }
     }
 
-    private static final java.util.regex.Pattern ZEITSTEMPEL = java.util.regex.Pattern.compile("<timestamp>([0-9]{8}\\.[0-9]{6})</timestamp>");
-    private static final java.util.regex.Pattern BUILDNUMMER = java.util.regex.Pattern.compile("<buildNumber>([0-9]{1,9})</buildNumber>");
+    private static final java.util.regex.Pattern ZEITSTEMPEL = java.util.regex.Pattern.compile("<timestamp>(\\d{8}\\.\\d{6})</timestamp>");
+    private static final java.util.regex.Pattern BUILDNUMMER = java.util.regex.Pattern.compile("<buildNumber>(\\d{1,9})</buildNumber>");
     private static final java.util.regex.Pattern VERSION_XML = java.util.regex.Pattern.compile("<version>([^<]+)</version>");
 
     /** Karte 2611: Ordner von {@code ch.plaintext:<name>[:<version>]} unter der SNAPSHOT-Basis (Muster wie ModulKonfig). */

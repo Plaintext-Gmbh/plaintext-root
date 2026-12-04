@@ -184,7 +184,9 @@ public class TestkontoService {
             return Optional.empty();
         }
         try {
-            return Optional.of(oneTimeTokenService.consume(new OneTimeTokenAuthenticationToken(roh)).getUsername());
+            // consume() liefert null fuer ein unbekanntes oder abgelaufenes Token
+            return Optional.ofNullable(oneTimeTokenService.consume(new OneTimeTokenAuthenticationToken(roh)))
+                    .map(org.springframework.security.authentication.ott.OneTimeToken::getUsername);
         } catch (InvalidOneTimeTokenException e) {
             return Optional.empty();
         }
