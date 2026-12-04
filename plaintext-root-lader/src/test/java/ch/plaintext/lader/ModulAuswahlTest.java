@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -250,6 +251,37 @@ class ModulAuswahlTest {
         assertThatThrownBy(this::starten).isInstanceOf(IllegalStateException.class).hasMessageContaining("ohne Module");
         assertThat(status()).containsEntry("ergebnis", "RUECKFALL-MODULE-YAML").containsEntry("geladen", "");
         assertThat(status().get("grund")).contains("Signatur ungueltig").contains("Start abgebrochen");
+    }
+
+    @Test
+    void moduleYamlNichtLadbarNimmtDenLetztenGutenStandTrotzAbweichung() throws Exception {
+        // Karte 2648 (modules, 03.12.2026): Auswahl kaputt, module.yaml veraltet und ihr Jar ohne Netz nicht holbar.
+        // Frueher: OHNE-MODULE «letzter guter Stand ungueltig: null» (ConnectException ohne Meldung).
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        auswahl("plaintext-z-a", "1.0.0");
+        assertThat(starten()).hasSize(1); // stand.txt = 1.0.0
+        Files.writeString(dir.resolve(ModulLader.KONFIG), """
+                module:
+                  - name: plaintext-z-a
+                    version: 0.9.0
+                    sha256: %s
+                    root-min: "1.770.0"
+                """.formatted(sha(A2)));
+        URI tot = URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/");
+        server.stop(0);
+
+        List<Path> jars = new ModulLader(dir, new ModulQuelle(tot, tot), null, huelle, konfig, dir.resolve("gibt-es-nicht"))
+                .vorbereiten();
+        assertThat(namen(jars)).containsExactly("plaintext-z-a-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "LETZTER-GUTER-STAND");
+        assertThat(status().get("grund")).contains("module.yaml gescheitert").contains("trotz Abweichung")
+                .doesNotContain(": null");
+    }
+
+    @Test
+    void meldungOhneTextNenntDenTyp() {
+        assertThat(ModulLader.meldung(new java.net.ConnectException())).isEqualTo("java.net.ConnectException");
+        assertThat(ModulLader.meldung(new IllegalStateException("x"))).isEqualTo("x");
     }
 
     private void ausgerollt(String name, String version, byte[] jar) throws Exception {

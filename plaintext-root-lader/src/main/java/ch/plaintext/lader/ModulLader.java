@@ -353,7 +353,7 @@ public final class ModulLader {
         } catch (InterruptedException ex) {
             throw ex;
         } catch (Exception ex) {
-            String grund = ex.getMessage();
+            String grund = meldung(ex);
             log("AUSWAHL NICHT ANWENDBAR: " + grund + " - starte mit dem letzten guten Stand");
             return letzterGuterStandOderRueckfall(q, cache, stand, grund, ausgerollt);
         }
@@ -368,40 +368,65 @@ public final class ModulLader {
     private List<Path> letzterGuterStandOderRueckfall(ModulAuswahl.Quellen q, Path cache, Path stand, String grund,
                                                        java.util.Map<String, String> ausgerollt)
             throws IOException, InterruptedException {
+        java.util.Optional<String> text;
+        String abweichung;
         try {
-            java.util.Optional<String> text = standLesenGeeignet(stand, ausgerollt);
+            text = ModulAuswahl.lesen(stand);
+            abweichung = text.isEmpty() || ausgerollt.isEmpty() ? null
+                    : abweichung(ModulAuswahl.indexParsen(text.get(), stand.toString(), stand.toUri()), ausgerollt);
+        } catch (Exception ex) {
+            return ohneModule(grund + "; letzter guter Stand ungueltig: " + meldung(ex));
+        }
+        if (text.isPresent() && abweichung == null) {
+            return standLaden(q, cache, stand, text.get(), grund);
+        }
+        if (abweichung != null) {
+            // Karte 1618: der Stand stammt aus einem frueheren Deploy dieses Slots; alte Module zum neuen
+            // App-Jar waeren schlimmer als der module.yaml-Weg mit genau den ausgerollten Modulen.
+            log("letzter guter Stand passt nicht zum ausgerollten App-Jar (" + abweichung + ")");
+        }
+        try {
+            return rueckfallOhneStand(stand, grund);
+        } catch (InterruptedException | StartAbbruch ex) {
+            throw ex;
+        } catch (Exception ex) {
+            String gescheitert = grund + "; Rueckfall auf " + KONFIG + " gescheitert: " + meldung(ex);
             if (text.isEmpty()) {
-                return rueckfallOhneStand(stand, grund);
+                return ohneModule(gescheitert);
             }
-            List<ModulAuswahl.Zeile> zeilen = ModulAuswahl.indexParsen(text.get(), stand.toString(), stand.toUri());
+            // Karte 2648: ist module.yaml nicht ladbar (z.B. kein Netz im Container, veraltete module.yaml), ist der
+            // gepruefte letzte gute Stand trotz Abweichung besser als ein Start ohne Module.
+            log(gescheitert + " - nehme den letzten guten Stand trotz Abweichung (" + abweichung + ")");
+            return standLaden(q, cache, stand, text.get(), gescheitert + "; letzter guter Stand trotz Abweichung ("
+                    + abweichung + ")");
+        }
+    }
+
+    /** Der letzte gute Stand, erneut gegen Signatur und sha256 geprueft; ist er ungueltig: Start ohne Module. */
+    private List<Path> standLaden(ModulAuswahl.Quellen q, Path cache, Path stand, String text, String grund)
+            throws InterruptedException {
+        try {
+            List<ModulAuswahl.Zeile> zeilen = ModulAuswahl.indexParsen(text, stand.toString(), stand.toUri());
             List<Path> jars = pruefenUndBereitstellen(zeilen, q, cache, false);
             ModulAuswahl.statusSchreiben(verzeichnis, "LETZTER-GUTER-STAND", grund, zeilen);
             log("letzter guter Stand: " + jars.size() + BEREIT_LOG + namen(zeilen));
             return jars;
-        } catch (InterruptedException | StartAbbruch ex2) {
-            throw ex2;
-        } catch (Exception ex2) {
-            log("letzter guter Stand ungueltig (" + ex2.getMessage() + "): Start ohne Module");
-            ModulAuswahl.statusSchreiben(verzeichnis, "OHNE-MODULE",
-                    grund + "; letzter guter Stand ungueltig: " + ex2.getMessage(), List.of());
-            return List.of();
+        } catch (InterruptedException | StartAbbruch ex) {
+            throw ex;
+        } catch (Exception ex) {
+            return ohneModule(grund + "; letzter guter Stand ungueltig: " + meldung(ex));
         }
     }
 
-    /** Der letzte gute Stand, wenn er passt; leer bei Abweichung vom ausgerollten App-Jar oder Fehlen. */
-    private java.util.Optional<String> standLesenGeeignet(Path stand, java.util.Map<String, String> ausgerollt)
-            throws IOException {
-        java.util.Optional<String> text = ModulAuswahl.lesen(stand);
-        if (text.isPresent() && !ausgerollt.isEmpty()) {
-            String abweichung = abweichung(ModulAuswahl.indexParsen(text.get(), stand.toString(), stand.toUri()), ausgerollt);
-            if (abweichung != null) {
-                // Karte 1618: der Stand stammt aus einem frueheren Deploy dieses Slots; alte Module zum neuen
-                // App-Jar waeren schlimmer als der module.yaml-Weg mit genau den ausgerollten Modulen.
-                log("letzter guter Stand passt nicht zum ausgerollten App-Jar (" + abweichung + ")");
-                return java.util.Optional.empty();
-            }
-        }
-        return text;
+    private List<Path> ohneModule(String grund) {
+        log(grund + ": Start ohne Module");
+        ModulAuswahl.statusSchreiben(verzeichnis, "OHNE-MODULE", grund, List.of());
+        return List.of();
+    }
+
+    /** Karte 2648: manche Ausnahmen (z.B. ConnectException) haben keine Meldung; dann wenigstens ihr Typ statt «null». */
+    static String meldung(Exception ex) {
+        return ex.getMessage() == null ? ex.getClass().getName() : ex.getMessage();
     }
 
     /** Karte 1618 (Entscheid Daniel): erster Start mit Auswahl ohne letzten guten Stand -> Module wie vor der Umstellung aus module.yaml. */

@@ -168,13 +168,14 @@ steps:
 
       # SHA-GEPINNT wie in deploy.yml (Karte 1093): plaintext-scripts ist oeffentlich; ein
       # unpinned `git clone` liesse jeden Commit dort sofort in diesem Lauf Code ausfuehren.
-      # Dieser SHA ist plaintext-scripts@master vom 08.09.2026 (Karte 1121). Er ist bewusst
-      # NICHT derselbe wie der deploy.yml-Pin — beide gehoeren irgendwann zusammengefuehrt.
+      # Dieser SHA ist plaintext-scripts b638567 (Karte 2632/2641, 03.12.2026): Dubletten UND nur
+      # vertraegliche Migrationen (expand/contract, contract-Kopfzeile). Vorher 978714e (Karte 1121).
+      # Er ist bewusst NICHT derselbe wie der deploy.yml-Pin — beide gehoeren irgendwann zusammengefuehrt.
       - >-
         mkdir -p /tmp/werkzeuge &&
         git -C /tmp/werkzeuge init -q &&
         git -C /tmp/werkzeuge remote add origin https://github.com/Plaintext-Gmbh/plaintext-scripts.git &&
-        git -C /tmp/werkzeuge fetch -q --depth 1 origin 978714ee05b2527256588962981a889b9e157b00 &&
+        git -C /tmp/werkzeuge fetch -q --depth 1 origin b6385674fcb5ae3dbd25f98d158b8e6d04477a3f &&
         git -C /tmp/werkzeuge checkout -q FETCH_HEAD
 
       # Vorsorge, keine Reparatur: laeuft der Klon-Schritt jemals unter einer anderen uid als
