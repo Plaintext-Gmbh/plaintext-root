@@ -63,6 +63,13 @@ class ModulManifestLeserTest {
     }
 
     @Test
+    void zuGrossesManifestWirdNichtEntpackt(@TempDir Path dir) throws Exception {
+        Path jar = dir.resolve("bombe.jar");
+        Files.write(jar, TestJars.zip(ModulManifest.PFAD, "#".repeat(ModulManifest.MAX_BYTES + 1)));
+        assertThrows(IllegalArgumentException.class, () -> ModulManifest.lesen(jar));
+    }
+
+    @Test
     void unbekannteZeileIstEinFehler() {
         String kaputt = FILES.alsYaml().replace("    art: ZUGANG\n", "    art: ZUGANG\n    url: http://x\n");
         assertThrows(IllegalArgumentException.class, () -> ModulManifest.aus(kaputt));

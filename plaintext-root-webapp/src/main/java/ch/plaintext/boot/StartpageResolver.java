@@ -45,7 +45,7 @@ public final class StartpageResolver {
      * no scheme, no leading slash (also no protocol-relative {@code //host}), no {@code ..}.
      */
     private static final Pattern SAFE_PAGE =
-            Pattern.compile("[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\\.x?html(?:\\?[A-Za-z0-9_=&%.+-]*)?");
+            Pattern.compile("[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*+\\.x?html(?:\\?[A-Za-z0-9_=&%.+-]*)?");
 
     private StartpageResolver() {
     }

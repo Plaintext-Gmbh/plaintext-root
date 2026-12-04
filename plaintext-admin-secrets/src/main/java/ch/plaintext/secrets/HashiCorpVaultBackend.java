@@ -71,6 +71,9 @@ public class HashiCorpVaultBackend implements SecretBackend {
             }
             return SecretHealth.down("Vault antwortet mit HTTP " + r.statusCode() + " — URL/Mount prüfen.");
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             return SecretHealth.down("Vault nicht erreichbar (" + c.url + "): " + e.getMessage());
         }
     }
@@ -89,6 +92,9 @@ public class HashiCorpVaultBackend implements SecretBackend {
                 return val.isMissingNode() || val.isNull() ? null : val.asString();
             }
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             log.debug("HashiCorp readValue({}) fehlgeschlagen: {}", name, e.getMessage());
         }
         return null;
@@ -108,6 +114,9 @@ public class HashiCorpVaultBackend implements SecretBackend {
                 return note.isMissingNode() || note.isNull() ? null : note.asString();
             }
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             log.debug("HashiCorp comment({}) fehlgeschlagen: {}", name, e.getMessage());
         }
         return null;
@@ -142,6 +151,9 @@ public class HashiCorpVaultBackend implements SecretBackend {
         } catch (IllegalStateException e) {
             throw e;
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             throw new IllegalStateException("HashiCorp-Vault nicht erreichbar: " + e.getMessage());
         }
     }

@@ -45,6 +45,8 @@ import java.util.List;
 @Slf4j
 public class PlaintextSecurityConfig {
 
+    private static final SecureRandom ZUFALL = new SecureRandom();
+
     /** Login page — form login, OIDC login and the Ajax redirects (card 385) point here. */
     private static final String LOGIN_PAGE = "/login.html";
 
@@ -234,7 +236,7 @@ public class PlaintextSecurityConfig {
                             + "jedem Neustart ungueltig.");
         }
         byte[] random = new byte[32];
-        new SecureRandom().nextBytes(random);
+        ZUFALL.nextBytes(random);
         String generated = Base64.getEncoder().withoutPadding().encodeToString(random);
         log.warn("plaintext.security.remember-me-key is not set; generated an ephemeral key. "
                 + "All remember-me cookies will become invalid on restart. "

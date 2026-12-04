@@ -35,7 +35,7 @@ public class FilesZugriff {
     /** @return die Kennung des Benutzers, {@code null} ohne Anmeldung oder Recht */
     public String benutzer() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!FilesRollen.angemeldet(auth)) {
+        if (auth == null || !FilesRollen.angemeldet(auth)) {
             return null;
         }
         PageAccessGuardService g = guard.getIfAvailable();

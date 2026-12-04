@@ -66,7 +66,7 @@ public final class I18nSeedLinter {
      * The second parameter ({@code i18n.t('x', 'en')}) is irrelevant for the key.
      */
     private static final Pattern I18N_CALL = Pattern.compile(
-            "i18n\\.t\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|\"((?:[^\"\\\\]|\\\\.)*)\")");
+            "i18n\\.t\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*+)'|\"((?:[^\"\\\\]|\\\\.)*+)\")");
 
     /** Opt-out marker as a comment on the same line: the reference is not reported. */
     public static final String EXEMPT_COMMENT = "i18n-seed-ok";

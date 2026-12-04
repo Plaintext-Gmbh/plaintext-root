@@ -77,7 +77,7 @@ public class FieldMetadata implements Serializable {
                fieldType == Long.class || fieldType == long.class ||
                fieldType == Float.class || fieldType == float.class ||
                fieldType == Double.class || fieldType == double.class ||
-               fieldType.getName().equals("java.math.BigDecimal");
+               fieldType == java.math.BigDecimal.class;
     }
 
     /**

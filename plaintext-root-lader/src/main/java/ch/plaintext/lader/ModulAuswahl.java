@@ -102,7 +102,7 @@ public final class ModulAuswahl {
     static final String SCHLUESSEL_QUELLEN = "quellen";
     private static final Set<String> ZEILEN_SCHLUESSEL = Set.of(SCHLUESSEL_ROOT_MIN, SCHLUESSEL_SHA256,
             "braucht", "bibliotheken", "datei", SCHLUESSEL_SIGNATUR, SCHLUESSEL_QUELLEN);
-    private static final Pattern BIBLIOTHEK = Pattern.compile("([a-z][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*):([A-Za-z0-9][A-Za-z0-9_.-]*):([0-9][A-Za-z0-9_.-]*)@([0-9a-f]{64})");
+    private static final Pattern BIBLIOTHEK = Pattern.compile("([a-z][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*+):([A-Za-z0-9][A-Za-z0-9_.-]*):([0-9][A-Za-z0-9_.-]*)@([0-9a-f]{64})");
     private static final Pattern BASE64 = Pattern.compile("[A-Za-z0-9+/=]+");
 
     /**
@@ -745,13 +745,6 @@ public final class ModulAuswahl {
         return aufloesen(wahl, angebot, schluessel, huelle, latestErlaubt, null);
     }
 
-    /**
-     * Legt je Wahl die Zeile fest (feste Version oder {@code latest}) und loest {@code braucht} auf.
-     * Jede gewaehlte Zeile muss gueltig signiert sein und zur Huelle passen, sonst Fehler (kein stilles
-     * Ausweichen auf eine aeltere Version).
-     * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
-     * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
-     */
     /** Die Zeile zu einer Wahl: SNAPSHOT, {@code latest} (hoechste zur Huelle passende) oder die feste Version. */
     private static Zeile gewaehlteZeile(Wahl w, Angebot angebot, ModulLader.Huelle huelle, boolean latestErlaubt) {
         // ROOT-9: mit registry nur aus dieser; ohne die erste mit passender Version (bisheriges Verhalten)
@@ -787,6 +780,13 @@ public final class ModulAuswahl {
         return z;
     }
 
+    /**
+     * Legt je Wahl die Zeile fest (feste Version oder {@code latest}) und loest {@code braucht} auf.
+     * Jede gewaehlte Zeile muss gueltig signiert sein und zur Huelle passen, sonst Fehler (kein stilles
+     * Ausweichen auf eine aeltere Version).
+     * Karte 2593: Ist {@code ausgelassen} nicht null, laesst ein {@link Versionskonflikt} nur DIESE Wahl samt ihren
+     * braucht-Zielen aus (Grund in {@code ausgelassen}), statt die ganze Auswahl zu verwerfen (Stoerung 2592).
+     */
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
                                  ModulLader.Huelle huelle, boolean latestErlaubt, List<String> ausgelassen) {
         Map<String, Zeile> ergebnis = new LinkedHashMap<>();

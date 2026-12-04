@@ -199,32 +199,32 @@ public class MyUserInfoBackingBean implements Serializable {
 
     public boolean isAccountNonExpired() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User) {
-            return ((org.springframework.security.core.userdetails.User) auth.getPrincipal()).isAccountNonExpired();
+        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User u) {
+            return u.isAccountNonExpired();
         }
         return false;
     }
 
     public boolean isAccountNonLocked() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User) {
-            return ((org.springframework.security.core.userdetails.User) auth.getPrincipal()).isAccountNonLocked();
+        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User u) {
+            return u.isAccountNonLocked();
         }
         return false;
     }
 
     public boolean isCredentialsNonExpired() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User) {
-            return ((org.springframework.security.core.userdetails.User) auth.getPrincipal()).isCredentialsNonExpired();
+        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User u) {
+            return u.isCredentialsNonExpired();
         }
         return false;
     }
 
     public boolean isEnabled() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User) {
-            return ((org.springframework.security.core.userdetails.User) auth.getPrincipal()).isEnabled();
+        if (auth != null && auth.getPrincipal() instanceof org.springframework.security.core.userdetails.User u) {
+            return u.isEnabled();
         }
         return false;
     }

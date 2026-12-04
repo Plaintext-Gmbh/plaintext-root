@@ -103,6 +103,16 @@ class TestkontoServiceTest {
         verify(ott, never()).consume(any());
     }
 
+    @Test
+    void abgelaufenesTokenGibtLeerStattNpe() {
+        // Karte 2675 (Sonar S2259): OneTimeTokenService.consume() liefert null fuer ein abgelaufenes Token
+        MagicLinkToken eigen = new MagicLinkToken();
+        eigen.setUsername(BENUTZER);
+        when(tokens.findByTokenHash(any())).thenReturn(Optional.of(eigen));
+        when(ott.consume(any())).thenReturn(null);
+        assertThat(service.einloesen("roh")).isEmpty();
+    }
+
     // Karte 2651: Modulrollen fuer das Testkonto
 
     @Test

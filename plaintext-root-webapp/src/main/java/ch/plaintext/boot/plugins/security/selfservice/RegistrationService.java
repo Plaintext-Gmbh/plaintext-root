@@ -111,7 +111,7 @@ public class RegistrationService {
     @Transactional
     public EinladungOutcome einladen(String email, String mandat, String einladender, String publicBaseUrl) {
         String normalised = email == null ? "" : email.trim().toLowerCase();
-        if (!normalised.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || mandat == null || mandat.isBlank()) {
+        if (!normalised.matches("[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)++") || mandat == null || mandat.isBlank()) {
             return EinladungOutcome.UNGUELTIG;
         }
         if (userRepository.findByUsername(normalised) != null) {
@@ -264,7 +264,7 @@ public class RegistrationService {
         }
         String s = email.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
         s = s.length() > 60 ? s.substring(0, 60) : s;
-        s = s.replaceAll("^-+|-+$", "");
+        s = s.replaceAll("(?:^-+)|(?:-+$)", ""); // s hat hoechstens 60 Zeichen, kein Backtracking-Risiko
         return s.isEmpty() ? null : s;
     }
 

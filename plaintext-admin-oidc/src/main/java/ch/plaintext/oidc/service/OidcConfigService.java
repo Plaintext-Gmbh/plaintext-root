@@ -93,6 +93,9 @@ public class OidcConfigService {
                 return "HTTP " + response.statusCode() + " - Unerwartete Antwort";
             }
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             log.error("OIDC connection test error: {}", e.getMessage());
             return "Fehler: " + e.getMessage();
         }

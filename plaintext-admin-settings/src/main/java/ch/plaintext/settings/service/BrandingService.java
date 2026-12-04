@@ -38,7 +38,7 @@ public class BrandingService {
     private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
             "image/png", "image/webp", "image/jpeg"
     );
-    private static final long MAX_FILE_SIZE = 2 * 1024 * 1024; // 2 MB
+    private static final long MAX_FILE_SIZE = 2L * 1024 * 1024; // 2 MB
 
     private final BrandingLogoRepository logoRepository;
     private final ISettingsService settingsService;

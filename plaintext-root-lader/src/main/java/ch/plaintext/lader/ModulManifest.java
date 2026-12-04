@@ -51,6 +51,9 @@ public final class ModulManifest {
     /** Ort im Jar. */
     public static final String PFAD = "META-INF/plaintext/modul.yaml";
 
+    /** Obergrenze fürs Lesen aus dem Jar (Schutz vor Entpack-Bomben, Sonar S5042); echte Manifeste haben wenige KB. */
+    static final int MAX_BYTES = 1 << 20;
+
     /** Formatstand; ein Leser lehnt einen anderen ab, statt ein neueres Manifest falsch zu lesen. */
     public static final String FORMAT = "1";
 
@@ -159,7 +162,11 @@ public final class ModulManifest {
             }
             String text;
             try (InputStream in = j.getInputStream(e)) {
-                text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                byte[] roh = in.readNBytes(MAX_BYTES + 1);
+                if (roh.length > MAX_BYTES) {
+                    throw new IllegalArgumentException("Manifest in " + jar + " ist groesser als " + MAX_BYTES + " Bytes");
+                }
+                text = new String(roh, StandardCharsets.UTF_8);
             }
             return Optional.of(new Leser(text).lesen(version(j)));
         } catch (IOException ex) {

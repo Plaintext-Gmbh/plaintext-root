@@ -57,7 +57,10 @@ record Anzeige(MediaType typ, boolean sandbox) {
 
     /** @return wie die Datei gezeigt wird; leer = nicht zeigbar, herunterladen */
     static Optional<Anzeige> fuer(String dateiname) {
-        int punkt = dateiname == null ? -1 : dateiname.lastIndexOf('.');
+        if (dateiname == null) {
+            return Optional.empty();
+        }
+        int punkt = dateiname.lastIndexOf('.');
         if (punkt < 0) {
             return Optional.empty();
         }
