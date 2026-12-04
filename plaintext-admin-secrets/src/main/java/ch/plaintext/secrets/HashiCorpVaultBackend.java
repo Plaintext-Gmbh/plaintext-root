@@ -70,10 +70,10 @@ public class HashiCorpVaultBackend implements SecretBackend {
                 return SecretHealth.down("Token ungültig oder abgelaufen (HTTP 403) — Token in den Einstellungen erneuern.");
             }
             return SecretHealth.down("Vault antwortet mit HTTP " + r.statusCode() + " — URL/Mount prüfen.");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return SecretHealth.down("Vault nicht erreichbar (" + c.url + "): " + e.getMessage());
         } catch (Exception e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
             return SecretHealth.down("Vault nicht erreichbar (" + c.url + "): " + e.getMessage());
         }
     }
@@ -91,10 +91,10 @@ public class HashiCorpVaultBackend implements SecretBackend {
                 JsonNode val = JSON.readTree(r.body()).path("data").path("data").path("value");
                 return val.isMissingNode() || val.isNull() ? null : val.asString();
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.debug("HashiCorp readValue({}) fehlgeschlagen: {}", name, e.getMessage());
         } catch (Exception e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
             log.debug("HashiCorp readValue({}) fehlgeschlagen: {}", name, e.getMessage());
         }
         return null;
@@ -113,10 +113,10 @@ public class HashiCorpVaultBackend implements SecretBackend {
                 JsonNode note = JSON.readTree(r.body()).path("data").path("data").path("note");
                 return note.isMissingNode() || note.isNull() ? null : note.asString();
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.debug("HashiCorp comment({}) fehlgeschlagen: {}", name, e.getMessage());
         } catch (Exception e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
             log.debug("HashiCorp comment({}) fehlgeschlagen: {}", name, e.getMessage());
         }
         return null;
@@ -150,10 +150,10 @@ public class HashiCorpVaultBackend implements SecretBackend {
             }
         } catch (IllegalStateException e) {
             throw e;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("HashiCorp-Vault nicht erreichbar: " + e.getMessage());
         } catch (Exception e) {
-            if (e instanceof InterruptedException) {
-                Thread.currentThread().interrupt();
-            }
             throw new IllegalStateException("HashiCorp-Vault nicht erreichbar: " + e.getMessage());
         }
     }
