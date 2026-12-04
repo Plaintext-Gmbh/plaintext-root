@@ -73,7 +73,7 @@ public final class Systemlauf {
             throw new IllegalStateException("Fachrolle " + rolle + " nur innerhalb eines Systemlaufs (Karte 1863)");
         }
         SecurityContext vorher = SecurityContextHolder.getContext();
-        Authentication jetzt = vorher.getAuthentication();
+        Authentication jetzt = java.util.Objects.requireNonNull(vorher.getAuthentication(), "Systemlauf ohne Authentication");
         Set<GrantedAuthority> rechte = new LinkedHashSet<>(jetzt.getAuthorities());
         rechte.add(new SimpleGrantedAuthority("ROLE_" + rolle.toUpperCase(Locale.ROOT)));
         SecurityContext neu = SecurityContextHolder.createEmptyContext();

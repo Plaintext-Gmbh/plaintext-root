@@ -117,6 +117,9 @@ final class OpenBaoClient {
             return s.isEmpty() ? Optional.empty() : Optional.of(s);
 
         } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             // Netzfehler, Timeout, DNS: transient. Der Tresor kann beim Boot noch anlaufen.
             letzterFehler = e.getClass().getSimpleName() + ": " + e.getMessage();
             letzterFehlerTransient = true;

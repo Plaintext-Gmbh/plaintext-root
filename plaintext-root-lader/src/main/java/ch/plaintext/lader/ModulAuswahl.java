@@ -102,7 +102,7 @@ public final class ModulAuswahl {
     static final String SCHLUESSEL_QUELLEN = "quellen";
     private static final Set<String> ZEILEN_SCHLUESSEL = Set.of(SCHLUESSEL_ROOT_MIN, SCHLUESSEL_SHA256,
             "braucht", "bibliotheken", "datei", SCHLUESSEL_SIGNATUR, SCHLUESSEL_QUELLEN);
-    private static final Pattern BIBLIOTHEK = Pattern.compile("([a-z][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*):([A-Za-z0-9][A-Za-z0-9_.-]*):([0-9][A-Za-z0-9_.-]*)@([0-9a-f]{64})");
+    private static final Pattern BIBLIOTHEK = Pattern.compile("([a-z][a-z0-9_-]*(?:\\.[a-z0-9_-]+)*+):([A-Za-z0-9][A-Za-z0-9_.-]*):([0-9][A-Za-z0-9_.-]*)@([0-9a-f]{64})");
     private static final Pattern BASE64 = Pattern.compile("[A-Za-z0-9+/=]+");
 
     /**

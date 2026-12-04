@@ -216,7 +216,7 @@ public class SettingsBackingBean implements Serializable {
     public List<Setting> getFilteredSettings() {
         List<Setting> inGruppe = gruppe == null || gruppe.isBlank() || settings == null ? settings
                 : settings.stream().filter(s -> gruppe.equals(vorgaben.gruppe(s.getKey()))).toList();
-        if (searchFilter == null || searchFilter.trim().isEmpty()) {
+        if (inGruppe == null || searchFilter == null || searchFilter.trim().isEmpty()) {
             return inGruppe;
         }
         String filter = searchFilter.toLowerCase();

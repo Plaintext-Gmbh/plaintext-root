@@ -44,9 +44,9 @@ final class ModulKonfig {
 
     static final String STANDARD_GRUPPE = "ch.plaintext";
 
-    static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*(\\.[a-z0-9-]+)*");
-    private static final Pattern GRUPPE = Pattern.compile("[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*");
-    static final Pattern VERSION = Pattern.compile("[0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*");
+    static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*(\\.[a-z0-9-]+)*+");
+    private static final Pattern GRUPPE = Pattern.compile("[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*+");
+    static final Pattern VERSION = Pattern.compile("[0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*+");
     static final Pattern ROOT_VERSION = Pattern.compile("[0-9]+\\.[0-9]+\\.[0-9]+");
     static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
     private static final String K_ROOT_MIN = "root-min";

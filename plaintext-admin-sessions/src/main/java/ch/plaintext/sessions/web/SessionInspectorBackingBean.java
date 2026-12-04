@@ -192,7 +192,7 @@ public class SessionInspectorBackingBean implements Serializable {
         } catch (Exception e) {
             log.warn("Could not serialize object of type {}: {}", obj.getClass().getName(), e.getMessage());
             // Return estimated size based on class name
-            return obj.getClass().getName().length() + 100;
+            return obj.getClass().getName().length() + 100L;
         }
     }
 

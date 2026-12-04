@@ -485,6 +485,9 @@ public class ModuleRoleService implements SmartInitializingSingleton {
      */
     static Set<String> moduleKeysOf(MenuItemImpl item, Map<String, List<MenuItemImpl>> byTitle) {
         Set<String> keys = new LinkedHashSet<>();
+        if (item == null) {
+            return keys;
+        }
         Set<String> visited = new HashSet<>();
 
         MenuItemImpl current = item;

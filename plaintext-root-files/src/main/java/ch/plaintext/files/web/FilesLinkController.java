@@ -34,16 +34,16 @@ public class FilesLinkController {
 
     @GetMapping(FilesService.PFAD + "{token}")
     public ResponseEntity<byte[]> herunterladen(@PathVariable String token) {
-        Optional<LinkToken> link = filesService.finde(token);
-        byte[] inhalt = link.map(l -> filesService.inhalt(l, token)).orElse(null);
+        LinkToken link = filesService.finde(token).orElse(null);
+        byte[] inhalt = link == null ? null : filesService.inhalt(link, token);
         if (inhalt == null) {
             return ResponseEntity.status(404).cacheControl(CacheControl.noStore())
                     .contentType(MediaType.TEXT_PLAIN)
                     .body("Datei nicht gefunden - der Link ist widerrufen oder die Datei abgelaufen."
                             .getBytes(StandardCharsets.UTF_8));
         }
-        String name = FilesService.datei(link.get());
-        Optional<Anzeige> anzeige = FilesService.imBrowser(link.get()) ? Anzeige.fuer(name) : Optional.empty();
+        String name = FilesService.datei(link);
+        Optional<Anzeige> anzeige = FilesService.imBrowser(link) ? Anzeige.fuer(name) : Optional.empty();
         ResponseEntity.BodyBuilder antwort = ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .header("X-Robots-Tag", "noindex")
                 .header("Referrer-Policy", "no-referrer")

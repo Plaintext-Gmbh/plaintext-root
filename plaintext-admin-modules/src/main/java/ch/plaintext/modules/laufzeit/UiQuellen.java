@@ -31,7 +31,7 @@ public final class UiQuellen {
     static final String FORMAT = "plaintext-modul-quelle/1";
     static final String SECRET_PRAEFIX = "modul-quelle.";
     /** Wie {@code ModulKonfig.NAME} im Lader: der Name wird Verzeichnisname unter {@code vorbereitet/}. */
-    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*(\\.[a-z0-9-]+)*");
+    private static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*(\\.[a-z0-9-]+)*+");
 
     /** Eine Quelle ohne Zugang (so steht sie in quellen-ui.txt). {@code schluessel} = Base64 (X.509, Ed25519). */
     public record Quelle(String name, String index, String schluessel) implements Serializable {

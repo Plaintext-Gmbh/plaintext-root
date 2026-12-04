@@ -40,7 +40,7 @@ final class ModulPruefung {
             "(config/)?(application|bootstrap)(-[^/]*)?\\.(yml|yaml|properties)");
     private static final Pattern SPRING_EINHAENGEN = Pattern.compile(
             "META-INF/spring/[^/]+\\.imports|META-INF/spring\\.factories");
-    private static final Pattern RAHMEN = Pattern.compile("plaintext-(root|admin)-[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern RAHMEN = Pattern.compile("plaintext-(root|admin)-[a-z0-9]+(-[a-z0-9]+)*+");
     private static final int MAX_MELDUNGEN = 5;
     /** Obergrenze je Archiv; die groessten Jars der Huelle haben einige zehntausend Eintraege. */
     static final int MAX_EINTRAEGE = 200_000;

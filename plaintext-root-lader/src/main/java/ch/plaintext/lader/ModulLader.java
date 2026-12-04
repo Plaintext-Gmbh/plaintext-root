@@ -133,6 +133,9 @@ public final class ModulLader {
             try {
                 einbetten(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]), new ModulQuelle(), huelleAusManifest());
             } catch (Exception ex) {
+                if (ex instanceof InterruptedException) {
+                    Thread.currentThread().interrupt();
+                }
                 System.err.println("[modul-lader] EINBETTEN ABGEBROCHEN: " + ex.getMessage());
                 System.exit(1);
             }
@@ -151,6 +154,9 @@ public final class ModulLader {
                     auswahlDir == null || auswahlDir.isBlank() ? verzeichnis : Path.of(auswahlDir))
                     .vorbereiten();
         } catch (Exception ex) {
+            if (ex instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
             System.err.println("[modul-lader] START ABGEBROCHEN: " + ex.getMessage());
             System.err.println("[modul-lader] Notfall: Datei " + verzeichnis.resolve(NOTFALL_DATEI)
                     + " anlegen (oder " + NOTFALL_ENV + "=aus) und neu starten - die Huelle startet dann ohne Module.");
