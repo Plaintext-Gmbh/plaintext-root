@@ -88,7 +88,9 @@ public final class FacesMessages {
     private static void add(FacesMessage.Severity severity, String text, String detail) {
         FacesContext ctx = FacesContext.getCurrentInstance();
         if (ctx != null) {
-            ctx.addMessage(null, new FacesMessage(severity, text, detail));
+            // FacesMessage.getDetail() liefert bei null die Summary: der Growl mit showDetail zeigte
+            // den Text sonst doppelt (Karte 2666). "" heisst: kein Detail.
+            ctx.addMessage(null, new FacesMessage(severity, text, detail == null ? "" : detail));
         }
     }
 }
