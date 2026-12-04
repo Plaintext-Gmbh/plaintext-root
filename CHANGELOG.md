@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- **Lader: Rueckfall auf den letzten guten Stand auch bei nicht ladbarer module.yaml** (Karte 2648). Ist die Auswahl
+  kaputt und weicht `stand.txt` von `module.yaml` ab, ging der Lader auf `module.yaml`; scheiterte deren Download
+  (kein Netz im Container, veraltete `module.yaml` in modules), meldete er `OHNE-MODULE … letzter guter Stand
+  ungueltig: null`. Jetzt laedt er dann den geprueften letzten guten Stand (`LETZTER-GUTER-STAND`, Grund nennt
+  Abweichung und Fehler), und Ausnahmen ohne Meldung erscheinen mit ihrem Typ statt `null`.
+
 ## [3.123.0] - 2026-12-04
 
 ### Added
