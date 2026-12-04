@@ -243,6 +243,9 @@ class RegistrationServiceTest {
     @Test
     void einladenGrenzen() {
         assertEquals(RegistrationService.EinladungOutcome.UNGUELTIG, service.einladen("kein-mail", "k", "x", ""));
+        // Karte 2675 (Sonar S5852): possessive Quantoren, kein Backtracking bei langer Eingabe ohne Punkt
+        assertEquals(RegistrationService.EinladungOutcome.UNGUELTIG, service.einladen("a@" + "b".repeat(50_000), "k", "x", ""));
+        assertEquals(RegistrationService.EinladungOutcome.UNGUELTIG, service.einladen("a@b..ch", "k", "x", ""));
         when(userRepository.findByUsername("da@x.ch")).thenReturn(new MyUserEntity());
         assertEquals(RegistrationService.EinladungOutcome.HAT_KONTO, service.einladen("da@x.ch", "k", "x", ""));
         when(tokenRepository.countByMandatAndEinladungTrueAndConsumedAtIsNullAndExpiresAtAfter(eq("k"), any(Instant.class))).thenReturn(30L);

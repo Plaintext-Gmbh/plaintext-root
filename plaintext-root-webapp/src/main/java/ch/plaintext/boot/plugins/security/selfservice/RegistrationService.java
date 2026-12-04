@@ -111,7 +111,7 @@ public class RegistrationService {
     @Transactional
     public EinladungOutcome einladen(String email, String mandat, String einladender, String publicBaseUrl) {
         String normalised = email == null ? "" : email.trim().toLowerCase();
-        if (!normalised.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") || mandat == null || mandat.isBlank()) {
+        if (!normalised.matches("[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)++") || mandat == null || mandat.isBlank()) {
             return EinladungOutcome.UNGUELTIG;
         }
         if (userRepository.findByUsername(normalised) != null) {
