@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.121.0] - 2026-12-04
+
 ### Changed
 - **Mobil-Framework zeigt Aktionen sofort** (Karte 2635): `mobil.js` markiert den gedrueckten Knopf, schreibt
   `<Knopf> …` in die Statuszeile und blendet eine bestaetigt geloeschte Zeile aus, bevor der Server antwortet; die
