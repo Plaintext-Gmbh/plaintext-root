@@ -59,7 +59,7 @@ public final class MobilHtml {
     /** Everything the frame needs besides the content. Addresses include the context path. */
     public record Rahmen(String titel, String position, String weiterAdresse,
                          String uebersichtAdresse, String cssAdresse, String jsAdresse,
-                         String meldung, boolean meldungFehler) {
+                         String manifestAdresse, String meldung, boolean meldungFehler) {
     }
 
     /**
@@ -106,7 +106,13 @@ public final class MobilHtml {
                 .append("<meta name=\"mobile-web-app-capable\" content=\"yes\">")
                 .append("<meta name=\"theme-color\" content=\"#0b0b0f\">")
                 .append("<link rel=\"stylesheet\" href=\"").append(e(r.cssAdresse())).append("\">")
-                .append("<script src=\"").append(e(r.jsAdresse())).append("\" defer></script>")
+                .append("<script src=\"").append(e(r.jsAdresse())).append("\" defer></script>");
+        if (r.manifestAdresse() != null) {
+            // Ohne Cookie kaeme die Anmeldeseite statt des Manifests (Karte 2636).
+            b.append("<link rel=\"manifest\" href=\"").append(e(r.manifestAdresse()))
+                    .append("\" crossorigin=\"use-credentials\">");
+        }
+        b
                 .append("<title>").append(e(r.titel())).append("</title></head>")
                 .append("<body><div class=\"w-wrap\">")
                 .append("<div class=\"w-head\"><h1>").append(e(r.titel())).append("</h1>")

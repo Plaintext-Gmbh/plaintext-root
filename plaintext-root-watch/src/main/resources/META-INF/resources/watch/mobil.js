@@ -1,12 +1,19 @@
 /*
  * Copyright (C) plaintext.ch, 2026.
  *
- * Mobil-Framework (Karten 1355/1387/2635), WATCH-UI-GUIDE.md Abschnitt 7. CSP: ohne eval.
+ * Mobil-Framework (Karten 1355/1387/2635/2636), WATCH-UI-GUIDE.md Abschnitt 7. CSP: ohne eval.
  */
 (function () {
     'use strict';
 
     var SCHWELLE_MS = 550;   // wie watch.js
+
+    // Karte 2636: Offline-Seite (sw.js), Bereich /watch/m/
+    var sw = document.currentScript;
+    if (sw && navigator.serviceWorker) {
+        sw = sw.src.replace(/mobil\.js.*/, '');
+        navigator.serviceWorker.register(sw + 'sw.js', {scope: sw + '../'}).catch(function () {});
+    }
 
     function el(id) {
         return document.getElementById(id);
@@ -57,12 +64,7 @@
         var text = sofort(form, knopf);
         if (text) { melde(text, false); }
         form.setAttribute('aria-busy', 'true');
-        fetch(ziel, {
-            method: 'POST',
-            body: daten,
-            credentials: 'same-origin',
-            headers: {'Accept': 'application/json'}
-        }).then(function (r) {
+        fetch(ziel, {method: 'POST', body: daten, headers: {'Accept': 'application/json'}}).then(function (r) {
             if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') < 0) {
                 // Sitzung ab, Link widerrufen, CSRF
                 window.location.reload();
@@ -111,12 +113,10 @@
     });
 
     // Langer Druck: Uebersicht
-    var uhr = null;
-    var lang = false;
+    var uhr, lang = false;
 
     function abbrechen() {
-        window.clearTimeout(uhr);
-        uhr = null;
+        uhr = window.clearTimeout(uhr);
     }
 
     document.addEventListener('pointerdown', function (e) {

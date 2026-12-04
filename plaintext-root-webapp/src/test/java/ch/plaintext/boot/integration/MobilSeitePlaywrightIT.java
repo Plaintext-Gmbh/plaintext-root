@@ -414,6 +414,50 @@ class MobilSeitePlaywrightIT {
     }
 
     @Test
+    @DisplayName("Karte 2636: Service Worker zeigt offline die Offline-Seite und haelt keine Seite mit Daten")
+    void offlineSeite() {
+        try (BrowserContext ctx = angemeldeterKontext()) {
+            Page p = ctx.newPage();
+            List<String> fehler = konsolenfehler(p);
+            p.navigate(url(SEITE));
+            p.waitForLoadState();
+            p.waitForFunction("() => navigator.serviceWorker.controller !== null");
+            assertEquals(url("/watch/m/"), p.evaluate("() => navigator.serviceWorker.ready.then(r => r.scope)"));
+
+            String manifest = (String) p.locator("link[rel=manifest]").getAttribute("href");
+            APIResponse m = ctx.request().get(url(manifest));
+            assertEquals(200, m.status(), "Manifest: HTTP " + m.status());
+            assertTrue(m.headers().get("content-type").startsWith("application/manifest+json"), m.headers().toString());
+            assertTrue(m.text().contains("\"display\": \"standalone\""), m.text());
+            APIResponse sw = ctx.request().get(url("/watch/m/_/sw.js"));
+            assertEquals("/watch/m/", sw.headers().get("service-worker-allowed"));
+            assertEquals(200, ctx.request().get(url("/watch/m/_/offline"), RequestOptions.create().setMaxRedirects(0)).status(),
+                    "Offline-Seite wird umgeleitet");
+
+            // Kein Netz: jede Anfrage des Workers ans Netz bricht ab (setOffline erreicht den Worker in Chromium nicht).
+            ctx.route("**/*", Route::abort);
+            p.reload();
+            assertEquals("Keine Verbindung", p.locator(".w-head h1").innerText().trim());
+            // watch.css kommt aus dem Cache: die Offline-Seite ist gestaltet, nicht Standardtext.
+            assertEquals("flex", p.evaluate("() => getComputedStyle(document.querySelector('.w-nav')).display"));
+            ctx.unrouteAll();
+
+            @SuppressWarnings("unchecked")
+            List<String> imCache = (List<String>) p.evaluate(
+                    "() => caches.keys().then(ks => Promise.all(ks.map(k => caches.open(k).then(c => c.keys()))))"
+                            + ".then(l => l.flat().map(r => new URL(r.url).pathname))");
+            assertFalse(imCache.isEmpty(), "Cache leer");
+            assertTrue(imCache.stream().allMatch(u -> u.startsWith("/watch/m/_/")),
+                    "Im Cache liegt mehr als die statischen Dateien: " + imCache);
+
+            p.reload();
+            assertEquals("Zähler", p.locator(".w-head h1").innerText().trim(), "Nach der Verbindung nicht wieder die Seite");
+            assertEquals(List.of(), fehler, "Konsolenfehler");
+            assertEquals(List.of(), p.evaluate("() => window.__csp"), "CSP-Verletzungen");
+        }
+    }
+
+    @Test
     @DisplayName("Karte 2635: ohne Verbindung kommt der alte Stand zurueck, mit Meldung, und nichts wird wiederholt")
     void sofortAnzeigeOhneVerbindung() {
         try (BrowserContext ctx = angemeldeterKontext()) {

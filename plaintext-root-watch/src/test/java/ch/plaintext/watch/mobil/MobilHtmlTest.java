@@ -66,7 +66,7 @@ class MobilHtmlTest {
 
     private static String ganzeSeite(String inhalt) {
         return MobilHtml.seite(new MobilHtml.Rahmen("Titel", "2/5", "/watch/zeit.html",
-                "/watch/elemente.html", "/watch/m/_/watch.css?v=a", "/watch/m/_/mobil.js?v=b", "Erfasst", false), inhalt);
+                "/watch/elemente.html", "/watch/m/_/watch.css?v=a", "/watch/m/_/mobil.js?v=b", "/watch/m/_/manifest.webmanifest?v=c", "Erfasst", false), inhalt);
     }
 
     @Test
@@ -160,10 +160,11 @@ class MobilHtmlTest {
                 .contains("href=\"/watch/zeit.html\" data-lang-ziel=\"/watch/elemente.html\"")
                 .contains("lang drücken: Übersicht")
                 .contains("role=\"status\" aria-live=\"polite\">Erfasst</div>")
-                .contains("<meta name=\"referrer\" content=\"no-referrer\">");
+                .contains("<meta name=\"referrer\" content=\"no-referrer\">")
+                .contains("<link rel=\"manifest\" href=\"/watch/m/_/manifest.webmanifest?v=c\" crossorigin=\"use-credentials\">");
 
-        String ohne = MobilHtml.seite(new MobilHtml.Rahmen("T", "", null, null, "/a.css", "/b.js", null, false), "");
-        assertThat(ohne).doesNotContain("w-nav").contains("aria-live=\"polite\" hidden>");
+        String ohne = MobilHtml.seite(new MobilHtml.Rahmen("T", "", null, null, "/a.css", "/b.js", null, null, false), "");
+        assertThat(ohne).doesNotContain("w-nav").doesNotContain("rel=\"manifest\"").contains("aria-live=\"polite\" hidden>");
     }
 
     @Test

@@ -33,14 +33,15 @@ class MobilJsVertragTest {
     }
 
     @Test
-    @DisplayName("mobil.js ist unter 5 KB, komprimiert unter 2.5 KB")
+    @DisplayName("mobil.js ist unter 5.5 KB, komprimiert unter 2.5 KB")
     void klein() throws IOException {
         byte[] roh = js().getBytes(StandardCharsets.UTF_8);
         ByteArrayOutputStream gz = new ByteArrayOutputStream();
         try (GZIPOutputStream out = new GZIPOutputStream(gz)) {
             out.write(roh);
         }
-        assertThat(roh.length).as("Bytes roh").isPositive().isLessThan(5 * 1024);
+        // 5 KB -> 5.5 KB fuer die Service-Worker-Anmeldung (Karte 2636); gzip bleibt die Grenze, die zaehlt.
+        assertThat(roh.length).as("Bytes roh").isPositive().isLessThan(5632);
         assertThat(gz.size()).as("Bytes gzip").isLessThan(2560);
     }
 

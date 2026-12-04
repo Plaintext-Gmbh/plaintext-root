@@ -356,4 +356,13 @@ antwortet: der gedrueckte Chip erscheint gewaehlt, die Statuszeile sagt `<Knopf>
 «Keine Verbindung. Nochmals tippen.»; das Skript wiederholt nie selbst (Doppelbuchung). Zahl und
 neue Listenzeile nimmt es **nicht** vorweg: Betrag und Art der Aktion kennt nur das Modul.
 
-**Was es nicht gibt:** Service Worker/Offline-Puffer (Karte 2636).
+**Offline-Seite und Installation (Karte 2636):** `mobil.js` meldet `_/sw.js` fuer den Bereich
+`/watch/m/` an (Header `Service-Worker-Allowed`), der Kopf nennt `_/manifest.webmanifest`
+(mit `crossorigin="use-credentials"`, sonst kaeme die Anmeldung). Damit laesst sich die Uhr als
+App auf den Startbildschirm legen. Der Worker haelt **nur** `watch.css`, `mobil.js` und `_/offline`
+im Cache, nie eine Seite mit Benutzerdaten (Widerruf des Handy-Links, geteilte Geraete) und nie
+eine umgeleitete Antwort. Seitenaufrufe gehen immer ans Netz; nur ohne Netz kommt die
+Offline-Seite. Aktionen (POST) laufen nie durch den Worker.
+
+**Was es nicht gibt:** Offline-Puffer fuer Aktionen (braucht eine Client-Id je Aktion gegen
+Doppelbuchung und Verwerfen nach Widerruf; nur auf Daniels Wunsch).

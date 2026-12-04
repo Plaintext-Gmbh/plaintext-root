@@ -305,17 +305,36 @@ class MobilSeitenControllerTest {
     void dateien() {
         MobilDateien d = new MobilDateien();
         String marke = d.datei("mobil.js").orElseThrow().marke();
+        MockHttpServletRequest r = new MockHttpServletRequest();
 
-        ResponseEntity<byte[]> richtig = controller.datei("mobil.js", marke);
+        ResponseEntity<byte[]> richtig = controller.datei("mobil.js", marke, r);
         assertThat(richtig.getHeaders().getCacheControl()).contains("max-age=31536000").contains("immutable");
         assertThat(richtig.getHeaders().getFirst("Content-Type")).startsWith("text/javascript");
 
-        ResponseEntity<byte[]> alt = controller.datei("mobil.js", "000000");
+        ResponseEntity<byte[]> alt = controller.datei("mobil.js", "000000", r);
         assertThat(alt.getHeaders().getCacheControl()).isEqualTo("no-cache");
         assertThat(alt.getBody()).isEqualTo(richtig.getBody());
 
-        assertThat(controller.datei("watch.css", null).getHeaders().getFirst("Content-Type")).startsWith("text/css");
-        assertThat(controller.datei("../application.yml", null).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(controller.datei("watch.css", null, r).getHeaders().getFirst("Content-Type")).startsWith("text/css");
+        assertThat(controller.datei("../application.yml", null, r).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(richtig.getHeaders().getFirst("Service-Worker-Allowed")).isNull();
+    }
+
+    @Test
+    @DisplayName("Karte 2636: Service Worker, Manifest und Offline-Seite, der Worker darf fuer /watch/m/ wirken")
+    void pwaDateien() {
+        MockHttpServletRequest r = new MockHttpServletRequest();
+        r.setContextPath("/app");
+        ResponseEntity<byte[]> sw = controller.datei("sw.js", null, r);
+        assertThat(sw.getHeaders().getFirst("Service-Worker-Allowed")).isEqualTo("/app/watch/m/");
+        assertThat(sw.getHeaders().getCacheControl()).isEqualTo("no-cache");
+        assertThat(controller.datei("manifest.webmanifest", null, r).getHeaders().getFirst("Content-Type"))
+                .startsWith("application/manifest+json");
+        ResponseEntity<byte[]> offline = controller.datei("offline", null, r);
+        assertThat(offline.getHeaders().getFirst("Content-Type")).startsWith("text/html");
+        assertThat(offline.getHeaders().getFirst("Content-Security-Policy")).isEqualTo(MobilSeitenController.CSP);
+        assertThat(new String(offline.getBody(), java.nio.charset.StandardCharsets.UTF_8))
+                .contains("Keine Verbindung").doesNotContain("<script").doesNotContain("style=");
     }
 
     @Test
