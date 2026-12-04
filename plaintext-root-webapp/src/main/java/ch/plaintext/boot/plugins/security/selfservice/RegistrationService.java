@@ -264,7 +264,7 @@ public class RegistrationService {
         }
         String s = email.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
         s = s.length() > 60 ? s.substring(0, 60) : s;
-        s = s.replaceAll("(?:^-+)|(?:-+$)", ""); // s hat hoechstens 60 Zeichen, kein Backtracking-Risiko
+        s = org.apache.commons.lang3.StringUtils.strip(s, "-");
         return s.isEmpty() ? null : s;
     }
 
