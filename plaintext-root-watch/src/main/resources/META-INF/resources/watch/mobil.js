@@ -1,15 +1,12 @@
 /*
  * Copyright (C) plaintext.ch, 2026.
  *
- * Mobil-Framework (Karten 1355/1387), das einzige Skript unter /watch/m/. Formulare mit
- * data-mobil gehen per fetch, die JSON-Antwort bringt Inhalt und Statuszeile. Ohne Skript
- * bleiben es echte POST-Formulare (303). CSP: kein Inline-Skript, kein eval; alles haengt an
- * data-Attributen und Ereignissen auf document. Siehe WATCH-UI-GUIDE.md, Abschnitt 7.
+ * Mobil-Framework (Karten 1355/1387/2635), WATCH-UI-GUIDE.md Abschnitt 7. CSP: ohne eval.
  */
 (function () {
     'use strict';
 
-    var SCHWELLE_MS = 550;   // wie watch.js: kuerzer wirkt wie ein verrutschter Tipper
+    var SCHWELLE_MS = 550;   // wie watch.js
 
     function el(id) {
         return document.getElementById(id);
@@ -23,8 +20,7 @@
         m.classList.toggle('w-card-warn', !!fehler);
     }
 
-    // ── Laufende Zeit (data-laeuft = Sekunden beim Zeichnen): zaehlt ab dem Eintreffen
-    // weiter, nicht ab der Uhr des Telefons — die darf falsch gehen.
+    // Laufende Zeit (data-laeuft), unabhaengig von der Uhr des Telefons.
     function ticke() {
         var l = document.querySelectorAll('[data-laeuft]');
         for (var i = 0; i < l.length; i++) {
@@ -33,19 +29,33 @@
             var s = Number(e.getAttribute('data-laeuft')) + Math.floor((Date.now() - e.t0) / 1000);
             var m = Math.floor(s / 60);
             var t = Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
-            if (e.textContent !== t) { e.textContent = t; }   // nur echte Aenderungen
+            if (e.textContent !== t) { e.textContent = t; }
         }
     }
     window.setInterval(ticke, 15000);
-    // Gesperrtes Telefon friert die Seite ein: beim Zurueckkommen sofort neu rechnen.
     document.addEventListener('visibilitychange', ticke);
 
-    // ── Aktionen ohne Neuladen
+    // Karte 2635: Wirkung vor der Antwort zeigen; liefert die Statuszeile ('' = nichts).
+    function sofort(form, knopf) {
+        var zeile = form.closest('.w-entry');
+        if (zeile && form.closest('.w-confirm')) {
+            zeile.hidden = true;
+            return 'Wird gelöscht …';
+        }
+        if (!knopf) { return ''; }
+        if (knopf.classList.contains('w-chip')) { knopf.classList.add('w-chip-an'); }
+        return (knopf.querySelector('.w-aktion-wort') || knopf).textContent.trim() + ' …';
+    }
+
     function sende(form, knopf) {
         if (form.getAttribute('aria-busy') === 'true') { return; }   // Doppeltipp
         var daten = new URLSearchParams(new FormData(form));
         if (knopf && knopf.name) { daten.append(knopf.name, knopf.value); }
         var ziel = (knopf && knopf.getAttribute('formaction')) || form.getAttribute('action');
+        var inhalt = el('m-inhalt');
+        var vorher = inhalt.innerHTML;
+        var text = sofort(form, knopf);
+        if (text) { melde(text, false); }
         form.setAttribute('aria-busy', 'true');
         fetch(ziel, {
             method: 'POST',
@@ -54,17 +64,19 @@
             headers: {'Accept': 'application/json'}
         }).then(function (r) {
             if (!r.ok || (r.headers.get('content-type') || '').indexOf('json') < 0) {
-                // Abgelaufene Sitzung, widerrufener Link, CSRF: die Seite soll zeigen, was los ist.
+                // Sitzung ab, Link widerrufen, CSRF
                 window.location.reload();
                 return null;
             }
             return r.json();
         }).then(function (a) {
             if (!a) { return; }
-            el('m-inhalt').innerHTML = a.inhalt;
+            inhalt.innerHTML = a.inhalt;   // Stand des Servers gilt
             melde(a.meldung, !a.ok);
             ticke();
         }).catch(function () {
+            // nie selbst wiederholen (Doppelbuchung)
+            if (text) { inhalt.innerHTML = vorher; }
             melde('Keine Verbindung. Nochmals tippen.', true);
         }).then(function () {
             form.removeAttribute('aria-busy');
@@ -82,7 +94,6 @@
         }
     });
 
-    // Felder (data-mobil-auto) speichern bei jeder Aenderung, ohne Knopf.
     document.addEventListener('change', function (e) {
         var form = e.target.form;
         if (mobil(form) && form.hasAttribute('data-mobil-auto')) {
@@ -90,7 +101,7 @@
         }
     });
 
-    // ── Rueckfrage beim Loeschen: auf- und zuklappen ohne Anfrage
+    // Rueckfrage beim Loeschen
     document.addEventListener('click', function (e) {
         var t = e.target.closest ? e.target.closest('[data-frage],[data-zu]') : null;
         var frage = t ? el(t.getAttribute('data-frage') || t.getAttribute('data-zu')) : null;
@@ -99,7 +110,7 @@
         frage.hidden = t.hasAttribute('data-zu') ? true : !frage.hidden;
     });
 
-    // ── Langer Druck auf den Vorwaerts-Knopf: zur Uebersicht
+    // Langer Druck: Uebersicht
     var uhr = null;
     var lang = false;
 
@@ -123,7 +134,6 @@
     ['pointerup', 'pointercancel'].forEach(function (n) {
         document.addEventListener(n, abbrechen);
     });
-    // Nach einem langen Druck darf der Link nicht zusaetzlich weiterblaettern.
     document.addEventListener('click', function (e) {
         if (lang && e.target.closest && e.target.closest('[data-lang-ziel]')) {
             lang = false;

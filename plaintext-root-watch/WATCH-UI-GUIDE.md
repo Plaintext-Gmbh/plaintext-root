@@ -349,4 +349,11 @@ nur fuer Module, die noch eine Facelet-Watch-Seite tragen — guild bindet `plai
 einer app-Version vor Karte 1387 ein. Neue Seiten schreibt niemand mehr als Facelet. Entfernt wird
 der Rahmen, wenn kein Abnehmer mehr eine Facelet-Watch-Seite hat.
 
-**Was es nicht gibt:** Service Worker/Offline-Puffer, optimistische Anzeige (offen in Karte 1355).
+**Sofort-Anzeige (Karte 2635):** `mobil.js` zeigt die Wirkung eines Drucks, bevor der Server
+antwortet: der gedrueckte Chip erscheint gewaehlt, die Statuszeile sagt `<Knopf> …`, nach
+«Loeschen → Ja» verschwindet die Zeile. Die Antwort ersetzt den Inhalt wie bisher, auch bei
+`ok:false` — der Stand des Servers gilt. Ohne Verbindung kommt der alte Inhalt zurueck, mit
+«Keine Verbindung. Nochmals tippen.»; das Skript wiederholt nie selbst (Doppelbuchung). Zahl und
+neue Listenzeile nimmt es **nicht** vorweg: Betrag und Art der Aktion kennt nur das Modul.
+
+**Was es nicht gibt:** Service Worker/Offline-Puffer (Karte 2636).

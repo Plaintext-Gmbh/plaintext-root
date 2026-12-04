@@ -20,6 +20,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.Response;
+import com.microsoft.playwright.Route;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import com.microsoft.playwright.options.WaitForSelectorState;
@@ -364,7 +365,8 @@ class MobilSeitePlaywrightIT {
 
             p.evaluate("() => { window.__marke = 1355; }");
             p.getByText("+1").click();
-            p.locator("#m-meldung").waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE));
+            // Karte 2635: die Statuszeile erscheint sofort ("+1 …"); gewartet wird auf die Antwort des Servers.
+            p.waitForFunction("() => document.getElementById('m-meldung').textContent.trim() === 'gezählt'");
 
             assertEquals(vorher + 1, stand(), "Der Druck hat im Dienst nichts gezaehlt");
             assertEquals(1355, ((Number) p.evaluate("() => window.__marke")).intValue(),
@@ -379,6 +381,66 @@ class MobilSeitePlaywrightIT {
             p.getByText("+1").click();
             p.waitForFunction("n => document.querySelector('.w-value').innerText.trim() === String(n)", vorher + 2);
             assertEquals(vorher + 2, stand());
+        }
+    }
+
+    @Test
+    @DisplayName("Karte 2635: der Druck zeigt sofort Wirkung, bevor der Server antwortet; dessen Antwort ersetzt sie")
+    void sofortAnzeige() {
+        try (BrowserContext ctx = angemeldeterKontext()) {
+            Page p = ctx.newPage();
+            List<String> fehler = konsolenfehler(p);
+            p.navigate(url(SEITE));
+            p.waitForLoadState();
+            int vorher = stand();
+            // Die Aktion wird angehalten: was jetzt zu sehen ist, kommt nur aus mobil.js.
+            List<Route> gehalten = new ArrayList<>();
+            p.route("**" + AKTION, gehalten::add);
+
+            p.getByText("+1").click();
+            p.waitForCondition(() -> !gehalten.isEmpty());
+            assertEquals("+1 …", p.locator("#m-meldung").innerText().trim(), "Keine sofortige Statuszeile");
+            assertTrue(p.locator(".w-chip").getAttribute("class").contains("w-chip-an"), "Knopf nicht als gedrueckt gezeigt");
+            assertEquals(vorher, stand(), "Der Dienst hat schon gezaehlt — dann misst der Test nichts Vorweggenommenes");
+
+            gehalten.get(0).resume();
+            p.waitForFunction("() => document.getElementById('m-meldung').textContent.trim() === 'gezählt'");
+            assertEquals(vorher + 1, stand());
+            assertEquals(String.valueOf(vorher + 1), p.locator(".w-value").innerText().trim());
+            assertFalse(p.locator(".w-chip").getAttribute("class").contains("w-chip-an"),
+                    "Nach der Antwort gilt der Stand des Servers, nicht mehr die Vorwegnahme");
+            assertEquals(List.of(), fehler, "Konsolenfehler");
+        }
+    }
+
+    @Test
+    @DisplayName("Karte 2635: ohne Verbindung kommt der alte Stand zurueck, mit Meldung, und nichts wird wiederholt")
+    void sofortAnzeigeOhneVerbindung() {
+        try (BrowserContext ctx = angemeldeterKontext()) {
+            Page p = ctx.newPage();
+            p.navigate(url(SEITE));
+            p.waitForLoadState();
+            int vorher = stand();
+            String anzeige = p.locator(".w-value").innerText().trim();
+            List<String> versuche = new ArrayList<>();
+            p.route("**" + AKTION, r -> {
+                versuche.add(r.request().url());
+                r.abort();
+            });
+
+            p.getByText("+1").click();
+            p.waitForFunction("() => document.getElementById('m-meldung').textContent.includes('Keine Verbindung')");
+            assertEquals(anzeige, p.locator(".w-value").innerText().trim(), "Anzeige nicht zurueckgesetzt");
+            assertFalse(p.locator(".w-chip").getAttribute("class").contains("w-chip-an"), "Knopf bleibt als gedrueckt stehen");
+            p.waitForTimeout(500);
+            assertEquals(1, versuche.size(), "mobil.js hat die Aktion selbst wiederholt (Doppelbuchung): " + versuche);
+            assertEquals(vorher, stand());
+
+            // Der zurueckgesetzte Inhalt ist bedienbar: nochmals tippen wirkt.
+            p.unrouteAll();
+            p.getByText("+1").click();
+            p.waitForFunction("() => document.getElementById('m-meldung').textContent.trim() === 'gezählt'");
+            assertEquals(vorher + 1, stand());
         }
     }
 
