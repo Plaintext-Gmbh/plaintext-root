@@ -1,0 +1,51 @@
+<ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml"
+                template="/includes/template.xhtml">
+    <ui:define name="title">Lösch-Lebenszyklus</ui:define>
+    <ui:define name="page">
+        <h:form id="fm">
+            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <div class="card">
+                <h2>Lösch-Lebenszyklus</h2>
+                <p>Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit
+                    dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen
+                    Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur
+                    nach einer Kündigung angefragt.</p>
+                <h:panelGroup layout="block" styleClass="pt-hinweisbox" rendered="#{not loeschungBackingBean.aktiv}">
+                    Probelauf: <code>plaintext.loeschung.aktiv</code> ist aus. Der tägliche Lauf rechnet nur. Die Knöpfe je Zeile
+                    wirken trotzdem.
+                </h:panelGroup>
+                <h:panelGroup id="meldung" layout="block" styleClass="pt-hinweisbox" rendered="#{not empty loeschungBackingBean.meldung}">
+                    <h:outputText value="#{loeschungBackingBean.meldung}"/>
+                </h:panelGroup>
+                <p><h:commandButton id="lauf" value="Lauf jetzt ausführen" action="#{loeschungBackingBean.lauf}"/></p>
+                <p><h:outputLabel for="bestaetigung" value="Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen: "/>
+                    <h:inputText id="bestaetigung" value="#{loeschungBackingBean.bestaetigung}"/></p>
+                <h:dataTable id="zeilen" value="#{loeschungBackingBean.zeilen}" var="z">
+                    <h:column><f:facet name="header">Mandant</f:facet>#{z.kunde}</h:column>
+                    <h:column><f:facet name="header">Personen</f:facet>#{z.personen}</h:column>
+                    <h:column><f:facet name="header">Erfasst</f:facet>#{z.erfasst}</h:column>
+                    <h:column><f:facet name="header">Letzte Anmeldung</f:facet>#{z.anmeldung}</h:column>
+                    <h:column><f:facet name="header">Bezahlt bis</f:facet>#{z.bezahltBis}</h:column>
+                    <h:column><f:facet name="header">Gekündigt</f:facet>#{z.gekuendigt}</h:column>
+                    <h:column><f:facet name="header">Zustand</f:facet>#{z.zustand}</h:column>
+                    <h:column><f:facet name="header">Nächste Frist</f:facet>#{z.naechster}</h:column>
+                    <h:column>
+                        <f:facet name="header">Aktionen</f:facet>
+                        <h:panelGroup rendered="#{z.offen}">
+                            <h:commandButton value="Jetzt anfragen" action="#{loeschungBackingBean.anfragen(z.kunde)}"/>
+                            <h:commandButton value="Kündigung erfassen" action="#{loeschungBackingBean.kuendigen(z.kunde)}"/>
+                            <h:commandButton value="Kündigung zurück" action="#{loeschungBackingBean.kuendigungZurueck(z.kunde)}"/>
+                            <h:commandButton value="#{z.ausgenommen ? 'Nicht mehr ausnehmen' : 'Ausnehmen'}"
+                                             action="#{loeschungBackingBean.ausnehmen(z.kunde, not z.ausgenommen)}"/>
+                            <h:commandButton value="Offboarding und Löschung jetzt" action="#{loeschungBackingBean.offboarding(z.kunde)}"/>
+                        </h:panelGroup>
+                    </h:column>
+                    <h:column><f:facet name="header">Protokoll</f:facet><pre>#{z.protokoll}</pre></h:column>
+                </h:dataTable>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

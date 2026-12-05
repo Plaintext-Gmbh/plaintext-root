@@ -247,6 +247,7 @@
         <module>plaintext-admin-claude</module>
         <module>plaintext-admin-styleguide</module>
         <module>plaintext-admin-performance</module>
+        <module>plaintext-admin-loeschung</module>
         <module>plaintext-root-search</module>
     </modules>
 

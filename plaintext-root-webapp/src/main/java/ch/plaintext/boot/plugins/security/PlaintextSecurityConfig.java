@@ -147,7 +147,9 @@ public class PlaintextSecurityConfig {
             "/setup.*",
             "/webhooks.*",
             // Card 1560: Claude API key and credit belong to the installation, not to a tenant.
-            "/claude-api.*"
+            "/claude-api.*",
+            // Card 2588: deletion life cycle of customer tenants (plaintext-admin-loeschung) — can delete a tenant.
+            "/loeschung.*"
     };
 
     /**
