@@ -564,6 +564,12 @@
                              -Dplaintext.arch.ui-grundlage=bestand-schreiben auf der Kommandozeile
                              durchkommt (ein fester Wert hier wuerde sie ueberstimmen). -->
                         <plaintext.arch.ui-grundlage>${plaintext.arch.ui-grundlage}</plaintext.arch.ui-grundlage>
+                        <!-- Karte 2693: dieselbe Grenze wie bei failsafe (Karte 1548). Jede DB-Testklasse hat
+                             ihre eigene Datenbank und damit ihren eigenen Kontext samt Hikari-Pool; mit
+                             AenderungenMcpToolsTest fiel die CI-Postgres (max_connections=100) auf "FATAL: sorry,
+                             too many clients already" (Pipeline 615). Cache-Groesse 1 schliesst den vorigen
+                             Kontext und gibt seine Verbindungen frei. -->
+                        <spring.test.context.cache.maxSize>1</spring.test.context.cache.maxSize>
                     </systemPropertyVariables>
                 </configuration>
                 <executions>
