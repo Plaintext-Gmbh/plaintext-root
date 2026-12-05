@@ -757,7 +757,13 @@ public final class ModulAuswahl {
                 throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
                         + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
             }
-            return snapshotZeile(w.name(), w.version(), huelle);
+            // Karte 2724: braucht und Stueckliste vom neuesten zur Huelle passenden Release desselben Moduls (signiert);
+            // ohne Release leer wie bisher. Sonst fehlen einem SNAPSHOT mit Fremd-Jars (pdfbox, ical4j ...) die Klassen.
+            Zeile rel = kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
+                    .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich)).orElse(null);
+            Zeile s = snapshotZeile(w.name(), w.version(), huelle);
+            return rel == null ? s : new Zeile(s.art(), s.name(), s.version(), s.rootMin(), null, null, rel.braucht(),
+                    rel.bibliotheken(), null, s.signatur(), s.registry(), s.index());
         }
         if (LATEST.equals(w.version())) {
             if (!latestErlaubt) {
@@ -838,7 +844,9 @@ public final class ModulAuswahl {
                     continue;
                 }
                 Zeile ort = alle.stream().filter(z -> z.istBibliothek() && z.name().equals(ga)
-                                && z.version().equals(x.group(3)) && z.registry().equals(m.registry())).findFirst()
+                                && z.version().equals(x.group(3))
+                                // Karte 2724: ein SNAPSHOT hat keine eigene Registry, der Ort kommt aus jeder (sha256 signiert vom Release)
+                                && (istSnapshot(m) || z.registry().equals(m.registry()))).findFirst()
                         .orElseThrow(() -> new IllegalStateException("'" + m.name() + "' braucht Bibliothek " + ga + ":"
                                 + x.group(3) + ", Registry '" + m.registry() + "' hat dafuer keine 'bib'-Zeile"));
                 je.put(ga, new Zeile("bib", ga, x.group(3), null, x.group(4), null, List.of(), List.of(), ort.datei(), null,

@@ -147,4 +147,23 @@ class ModulSnapshotTest {
         assertThat(ModulAuswahl.snapshotVerweigert("plaintext-modul-wiki", app, "prod")).contains("steht nicht in");
         assertThat(ModulAuswahl.snapshotVerweigert(NAME, Map.of(ModulAuswahl.SNAPSHOTS_ENV, "erlaubt:"), "prod")).contains("steht nicht in");
     }
+    /** Karte 2724: ein SNAPSHOT erbt braucht und Bibliotheken vom neuesten Release desselben Moduls. */
+    @Test
+    void snapshotErbtStuecklisteVomRelease() {
+        System.setProperty(ModulAuswahl.SNAPSHOTS_PROPERTY, "true");
+        String sha = "a".repeat(64);
+        java.net.URI idx = java.net.URI.create("https://m.example/index.txt");
+        ModulAuswahl.Zeile rel = new ModulAuswahl.Zeile("modul", NAME, "3.3.0", "3.0.0", "b".repeat(64), null,
+                List.of(), List.of("org.example:lib:1.2.0@" + sha), "b.jar", "sig", "modules", idx);
+        ModulAuswahl.Zeile bib = new ModulAuswahl.Zeile("bib", "org.example:lib", "1.2.0", null, null, null,
+                List.of(), List.of(), "lib/lib-1.2.0.jar", null, "modules", idx);
+        List<ModulAuswahl.Zeile> z = ModulAuswahl.aufloesen(List.of(new ModulAuswahl.Wahl(NAME, VERSION)),
+                new ModulAuswahl.Angebot(List.of(rel, bib), Map.of()), List.of(), huelle, true);
+        assertThat(z).hasSize(2);
+        assertThat(z.get(0).version()).isEqualTo(VERSION);
+        assertThat(ModulAuswahl.istSnapshot(z.get(0))).isTrue();
+        assertThat(z.get(0).bibliotheken()).containsExactly("org.example:lib:1.2.0@" + sha);
+        assertThat(z.get(1).name()).isEqualTo("org.example:lib");
+        assertThat(z.get(1).sha256()).isEqualTo(sha);
+    }
 }
