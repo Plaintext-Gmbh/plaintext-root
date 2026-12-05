@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.133.0] - 2026-12-05
+
 - **`@ModulApi(art = EREIGNIS)`** (Karte 2690): neue Art fuer Bus-Records, die ein Modul per
   `PlaintextEventBus` veroeffentlicht. Flow bietet jeden so markierten Record als Prozess-Ausloeser an;
   die Modul-Ansicht zeigt «Ereignis», die Analyse fuehrt ihn nicht unter «ohne Umsetzer».
