@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.135.0] - 2026-12-05
+
 - **MCP-Werkzeug `was_hat_sich_geaendert`** (Karte 2693, Idee 1467/3): zählt im Mandanten des Aufrufers je
   Entitätstyp, was in den letzten N Tagen (Standard 7) neu, geändert und gelöscht wurde — über alle geladenen
   Module, aus den `SuperModel`-Spalten, ohne neues Log. Nur Zahlen. `SCOPE_READ` und Rolle ADMIN/ROOT.
