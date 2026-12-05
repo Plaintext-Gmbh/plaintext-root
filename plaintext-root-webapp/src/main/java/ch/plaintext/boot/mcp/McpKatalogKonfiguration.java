@@ -42,6 +42,12 @@ public class McpKatalogKonfiguration {
         }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values());
     }
 
+    /** Karte 2697: {@code list_faehigkeiten}, the entry to the tool groups. */
+    @Bean
+    McpFaehigkeitenTools mcpFaehigkeitenTools(ObjectProvider<McpWerkzeugKatalog> katalog) {
+        return new McpFaehigkeitenTools(katalog);
+    }
+
     /** Spring AI builds the tool list from the bean {@code toolSpecs}; the hints are completed on the way. */
     @Bean
     static BeanPostProcessor mcpWerkzeugHinweise(ObjectProvider<McpWerkzeugKatalog> katalog) {
