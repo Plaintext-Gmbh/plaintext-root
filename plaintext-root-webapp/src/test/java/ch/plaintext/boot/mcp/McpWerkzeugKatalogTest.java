@@ -194,4 +194,51 @@ class McpWerkzeugKatalogTest {
         assertThat(katalog.seiteErlaubt("list_dinge")).isTrue();
         assertThat(k.seiteErlaubt("unbekannt")).isTrue();
     }
+
+    /** Karte 2697 */
+    @Test
+    void gruppeAusDemJar() {
+        assertThat(McpWerkzeugKatalog.gruppeVon("jar:nested:/app.jar/!BOOT-INF/lib/plaintext-modul-kalender-1.4.0.jar!/"))
+                .isEqualTo("modul-kalender");
+        assertThat(McpWerkzeugKatalog.gruppeVon("file:/opt/module/plaintext-z-2fa-3.134.0-SNAPSHOT.jar")).isEqualTo("z-2fa");
+        assertThat(McpWerkzeugKatalog.gruppeVon("file:/w/plaintext-admin-modules/target/classes/")).isEqualTo("admin-modules");
+        assertThat(McpWerkzeugKatalog.gruppeVon("nested:/app.jar/!BOOT-INF/classes/")).isEqualTo("anwendung");
+        assertThat(McpWerkzeugKatalog.gruppeVon(null)).isNull();
+        assertThat(McpWerkzeugKatalog.passt("modul-kalender", java.util.Set.of("kalender"))).isTrue();
+        assertThat(McpWerkzeugKatalog.passt("modul-kalender", java.util.Set.of("modul-kalender"))).isTrue();
+        assertThat(McpWerkzeugKatalog.passt("modul-kalender", java.util.Set.of("lender"))).isFalse();
+        assertThat(McpWerkzeugKatalog.passt(null, java.util.Set.of("x"))).isFalse();
+    }
+
+    /** Karte 2697: ?faehigkeiten= narrows the list and the call; list_faehigkeiten always stays. */
+    @Test
+    void faehigkeitenAusDerUrl() {
+        String eigene = McpWerkzeugKatalog.gruppeVon(MenuItemImpl.quelleVon(Werkzeuge.class));
+        SyncToolSpecification spec = katalog.mitHinweisen(List.of(new SyncToolSpecification(tool("list_dinge"),
+                (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build()))).getFirst();
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("a", "", "SCOPE_READ", "SCOPE_WRITE", "ROLE_ADMIN"));
+        org.springframework.mock.web.MockHttpServletRequest r = new org.springframework.mock.web.MockHttpServletRequest();
+        org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(
+                new org.springframework.web.context.request.ServletRequestAttributes(r));
+        try {
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+
+            r.setParameter("faehigkeiten", "gibtsnicht");
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isFalse();
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("unbekannt"))).isFalse();
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool(McpWerkzeugKatalog.EINSTIEG))).isTrue();
+            assertThat(spec.callHandler().apply(null, null).isError()).isTrue();
+
+            r.setParameter("faehigkeiten", "gibtsnicht, " + eigene.toUpperCase(java.util.Locale.ROOT));
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+            assertThat(katalog.isVisible(McpTransportContext.EMPTY, tool("delete_ding"))).isTrue();
+            assertThat(spec.callHandler().apply(null, null).isError()).isNotEqualTo(Boolean.TRUE);
+            // the list ignores the chosen groups and shows only what the caller may use
+            assertThat(katalog.faehigkeiten().get(eigene)).contains("list_dinge", "delete_ding")
+                    .doesNotContain("rumpfpruefung");
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        }
+    }
 }

@@ -72,7 +72,11 @@ class McpWerkzeugListeIT {
     }
 
     private HttpResponse<String> post(String token, String sitzung, String body) throws Exception {
-        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/mcp"))
+        return post("/mcp", token, sitzung, body);
+    }
+
+    private HttpResponse<String> post(String pfad, String token, String sitzung, String body) throws Exception {
+        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + pfad))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json, text/event-stream")
                 .header("Authorization", "Bearer " + token)
@@ -95,19 +99,61 @@ class McpWerkzeugListeIT {
         return n.get("result");
     }
 
-    private record Liste(JsonNode serverInfo, List<JsonNode> werkzeuge) { }
+    private record Liste(JsonNode serverInfo, List<JsonNode> werkzeuge, String pfad, String sitzung) { }
 
     private Liste liste(String token) throws Exception {
-        HttpResponse<String> init = post(token, null, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{"
+        return liste("/mcp", token);
+    }
+
+    private Liste liste(String pfad, String token) throws Exception {
+        HttpResponse<String> init = post(pfad, token, null, "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{"
                 + "\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"it\",\"version\":\"1\"}}}");
         assertThat(init.statusCode()).as(init.body()).isEqualTo(200);
         JsonNode info = ergebnis(init).get("serverInfo");
         String sitzung = init.headers().firstValue("Mcp-Session-Id").orElse(null);
-        post(token, sitzung, "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
+        post(pfad, token, sitzung, "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}");
         List<JsonNode> w = new ArrayList<>();
-        ergebnis(post(token, sitzung, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}"))
+        ergebnis(post(pfad, token, sitzung, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}"))
                 .get("tools").forEach(w::add);
-        return new Liste(info, w);
+        return new Liste(info, w, pfad, sitzung);
+    }
+
+    private JsonNode rufe(Liste l, String token, String werkzeug) throws Exception {
+        return ergebnis(post(l.pfad(), token, l.sitzung(), "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\","
+                + "\"params\":{\"name\":\"" + werkzeug + "\",\"arguments\":{}}}"));
+    }
+
+    /** Karte 2697: groups chosen in the connection URL narrow tools/list and calls; without them nothing changes. */
+    @Test
+    void faehigkeitenAusDerVerbindungsUrl() throws Exception {
+        String token = token("admin", "ADMIN");
+        Liste alle = liste(token);
+        assertThat(namen(alle)).contains("list_faehigkeiten", "list_roles");
+
+        JsonNode gruppen = json.readTree(rufe(alle, token, "list_faehigkeiten").path("content").get(0).path("text").asText());
+        String gruppe = null;
+        List<String> werkzeugeDerGruppe = new ArrayList<>();
+        for (JsonNode g : gruppen) {
+            List<String> w = new ArrayList<>();
+            g.path("werkzeuge").forEach(x -> w.add(x.asText()));
+            if (w.contains("list_roles")) {
+                gruppe = g.path("faehigkeit").asText();
+                werkzeugeDerGruppe = w;
+            }
+        }
+        assertThat(gruppe).as(gruppen.toString()).isNotBlank();
+
+        Liste eine = liste("/mcp?faehigkeiten=" + gruppe, token);
+        assertThat(namen(eine)).contains("list_faehigkeiten", "list_roles");
+        assertThat(namen(eine).size()).isLessThan(namen(alle).size());
+        List<String> erlaubt = new ArrayList<>(werkzeugeDerGruppe);
+        erlaubt.add("list_faehigkeiten");
+        assertThat(erlaubt).containsAll(namen(eine));
+
+        String fremd = namen(alle).stream().filter(n -> !erlaubt.contains(n)).findFirst().orElseThrow();
+        JsonNode gesperrt = rufe(eine, token, fremd);
+        assertThat(gesperrt.path("isError").asBoolean()).as(gesperrt.toString()).isTrue();
+        assertThat(gesperrt.toString()).contains("keiner gewählten Fähigkeit");
     }
 
     @Test

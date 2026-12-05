@@ -22,13 +22,20 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.util.SimpleMethodInvocation;
 import org.springframework.util.ReflectionUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -51,6 +58,10 @@ import java.util.regex.Pattern;
  *       menu roles, {@code plaintext.menu.module-roles}, module enabled, tenant). Without it a customer of folien saw
  *       the invoices, contacts, mailbox and operator tools, whose modules guard only their pages or check in the
  *       method body. Jars without pages are unaffected.</li>
+ *   <li><b>Capabilities</b> (Karte 2697): a group is the jar a tool comes from ({@link #gruppeVon}). The connection
+ *       URL may choose groups, {@code /mcp?faehigkeiten=kalender,mail}; then only their tools are listed and callable,
+ *       plus {@value #EINSTIEG}, which lists the groups. Without the parameter nothing changes. A view to save tokens,
+ *       not a right: the rights are the rules above.</li>
  * </ol>
  */
 @Slf4j
@@ -69,6 +80,11 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
     static final String OHNE_ANNOTATION = "hasAuthority('SCOPE_ADMIN') and hasAnyRole('ADMIN','ROOT')";
     private static final Pattern NUR_LESEN = Pattern.compile("SCOPE_READ");
     private static final Pattern ANDERER_SCOPE = Pattern.compile("SCOPE_(?!READ\\b)[A-Z]+");
+    /** Karte 2697: the tool that lists the capabilities; always visible. */
+    static final String EINSTIEG = "list_faehigkeiten";
+    /** Karte 2697: query parameter of the connection URL. */
+    static final String PARAMETER = "faehigkeiten";
+    private static final Pattern VERSION = Pattern.compile("-\\d+(\\.\\d+)+(-[^/]*)?$");
 
     private final Supplier<List<Object>> werkzeugBeans;
     private final MethodSecurityExpressionHandler ausdruecke;
@@ -112,10 +128,14 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
     /** Replaces the tools of the given specifications by tools with complete hints. */
     public List<SyncToolSpecification> mitHinweisen(List<SyncToolSpecification> specs) {
         return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()),
-                (exchange, anfrage) -> seiteErlaubt(s.tool().name()) ? ohneDoppeltenText(s.callHandler().apply(exchange, anfrage))
-                        : McpSchema.CallToolResult.builder().isError(true)
+                (exchange, anfrage) -> !seiteErlaubt(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
                         .addTextContent("Werkzeug " + s.tool().name() + " ist für dieses Konto nicht freigeschaltet.")
-                        .build())).toList();
+                        .build()
+                        : !gewaehlt(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
+                        .addTextContent("Werkzeug " + s.tool().name() + " gehört zu keiner gewählten Fähigkeit ("
+                                + PARAMETER + " in der Verbindungs-URL); siehe " + EINSTIEG + ".")
+                        .build()
+                        : ohneDoppeltenText(s.callHandler().apply(exchange, anfrage)))).toList();
     }
 
     /**
@@ -178,7 +198,8 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
      */
     boolean seiteErlaubt(String werkzeug) {
         Eintrag e = eintraege().get(werkzeug);
-        if (e == null || !angemeldet()) {
+        // Karte 2697: the entry to the capabilities lists only what the caller may use anyway.
+        if (e == null || EINSTIEG.equals(werkzeug) || !angemeldet()) {
             return true;
         }
         List<MenuItemImpl> s = seitenJeQuelle().get(MenuItemImpl.quelleVon(AopUtils.getTargetClass(e.bean())));
@@ -204,12 +225,84 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
         return auth != null && !(auth instanceof AnonymousAuthenticationToken);
     }
 
+    // ------------------------------------------------------------------ capabilities (Karte 2697)
+
+    /**
+     * Group of a jar location: file name without version and {@code plaintext-} prefix, e.g.
+     * {@code …/plaintext-modul-kalender-1.4.0.jar!/} → {@code modul-kalender}; a build folder {@code …/x/target/classes/}
+     * → {@code x}.
+     */
+    static String gruppeVon(String quelle) {
+        if (quelle == null) {
+            return null;
+        }
+        String q = quelle.replaceAll("[!/]+$", "");
+        if (q.endsWith("BOOT-INF/classes")) {
+            return "anwendung";
+        }
+        if (q.endsWith("/target/classes")) {
+            q = q.substring(0, q.length() - "/target/classes".length());
+        }
+        q = q.substring(q.lastIndexOf('/') + 1).replaceFirst("\\.jar$", "");
+        q = VERSION.matcher(q).replaceFirst("");
+        return q.startsWith("plaintext-") ? q.substring("plaintext-".length()) : q;
+    }
+
+    String gruppe(String werkzeug) {
+        Eintrag e = eintraege().get(werkzeug);
+        return e == null ? null : gruppeVon(MenuItemImpl.quelleVon(AopUtils.getTargetClass(e.bean())));
+    }
+
+    /** Groups chosen in the connection URL; empty = all. */
+    static Set<String> gewaehlteGruppen() {
+        String p = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes r
+                ? r.getRequest().getParameter(PARAMETER) : null;
+        if (p == null || p.isBlank()) {
+            return Set.of();
+        }
+        Set<String> s = new HashSet<>();
+        for (String g : p.split(",")) {
+            if (!g.isBlank()) {
+                s.add(g.strip().toLowerCase(Locale.ROOT));
+            }
+        }
+        return s;
+    }
+
+    /** {@code kalender} chooses {@code modul-kalender}: the whole name or its last part(s) after a dash. */
+    static boolean passt(String gruppe, Set<String> gewaehlt) {
+        return gruppe != null && gewaehlt.stream().anyMatch(g -> gruppe.equals(g) || gruppe.endsWith("-" + g));
+    }
+
+    /** Karte 2697: is the tool in a chosen group (or nothing chosen)? */
+    boolean gewaehlt(String werkzeug) {
+        Set<String> g = gewaehlteGruppen();
+        return g.isEmpty() || EINSTIEG.equals(werkzeug) || passt(gruppe(werkzeug), g);
+    }
+
+    /** Karte 2697: group → tools the caller may use, regardless of the chosen groups. */
+    public Map<String, List<String>> faehigkeiten() {
+        Map<String, List<String>> m = new TreeMap<>();
+        for (String name : eintraege().keySet()) {
+            if (!EINSTIEG.equals(name) && erlaubt(name)) {
+                m.computeIfAbsent(String.valueOf(gruppe(name)), k -> new ArrayList<>()).add(name);
+            }
+        }
+        m.values().forEach(Collections::sort);
+        return m;
+    }
+
     @Override
     public boolean isVisible(McpTransportContext transportContext, McpSchema.Tool tool) {
-        if (!seiteErlaubt(tool.name())) {
+        return gewaehlt(tool.name()) && erlaubt(tool.name());
+    }
+
+    /** Rights of the caller (rules 2 and 3), without the chosen groups. */
+    boolean erlaubt(String name) {
+        if (!seiteErlaubt(name)) {
             return false;
         }
-        Eintrag e = eintraege().get(tool.name());
+        Eintrag e = eintraege().get(name);
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         String ausdruck = e == null ? null : e.ausdruck() == null ? OHNE_ANNOTATION : e.ausdruck();
         if (ausdruck == null || auth == null || auth instanceof AnonymousAuthenticationToken || ausdruck.contains("#")) {
@@ -224,7 +317,7 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
             return ExpressionUtils.evaluateAsBoolean(x, ctx);
         } catch (RuntimeException ex) {
             // Not decidable without the call (e.g. a bean that needs a request): list it.
-            log.debug("MCP tools/list: {} not decidable without arguments ({})", tool.name(), ex.getMessage());
+            log.debug("MCP tools/list: {} not decidable without arguments ({})", name, ex.getMessage());
             return true;
         }
     }

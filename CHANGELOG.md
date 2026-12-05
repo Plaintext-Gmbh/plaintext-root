@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+- **MCP-Fähigkeiten per Verbindungs-URL** (Karte 2697, Idee 1467/24): `/mcp?faehigkeiten=kalender,mail` zeigt und
+  erlaubt nur die Werkzeuge dieser Gruppen (Gruppe = Jar des Werkzeugs, z. B. `modul-kalender`), neues Werkzeug
+  `list_faehigkeiten` listet sie. Ohne Parameter unverändert; nur Sicht, die Rechte bleiben wie sie sind.
+
 ## [3.135.0] - 2026-12-05
 
 - **MCP-Werkzeug `was_hat_sich_geaendert`** (Karte 2693, Idee 1467/3): zählt im Mandanten des Aufrufers je
