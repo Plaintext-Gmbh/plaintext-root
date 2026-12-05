@@ -85,6 +85,8 @@
     <h:outputScript name="js/layout.js" library="plaintext-layout"/>
     <h:outputScript name="js/primefaces-fixes.js" library="plaintext-layout"/>
     <h:outputScript name="js/ui-grundlage.js" library="plaintext-layout"/>
+    <!-- Karte 2714: gefuehrte Tour fuer alle Module (Elemente mit data-tour). -->
+    <h:outputScript name="js/tour.js" library="plaintext-layout"/>
     <ui:insert name="head"/>
 </h:head>
 
@@ -144,6 +146,7 @@
          pages (pt:seitenkopf, pt:tabelle, chips, filter). Only NEW names, so existing pages look
          unchanged; right after the layout file, whose variables the tokens point to. -->
     <h:outputStylesheet name="css/layout.css" library="plaintext-layout"/>
+    <h:outputStylesheet name="css/tour.css" library="plaintext-layout"/>
     <!-- Card 478: buttons never sit flush against one another. Deliberately BEFORE mobile-responsive.css,
          so that its viewport rules still win the cascade. -->
     <h:outputStylesheet name="css/button-spacing.css" library="plaintext-layout"/>

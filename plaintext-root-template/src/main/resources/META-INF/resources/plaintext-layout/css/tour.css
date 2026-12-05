@@ -1,0 +1,24 @@
+/* Karte 2714: gefuehrte Tour (js/tour.js). Farben aus den Variablen des Templates, hell und dunkel. */
+.pt-tour-blase {
+    position: fixed; z-index: 2000; max-width: min(22rem, calc(100vw - 16px));
+    background: var(--pt-surface-0); color: var(--pt-text-dark);
+    border: 1px solid var(--pt-surface-border); border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25); padding: 1rem 1rem .75rem;
+}
+.pt-tour-blase.pt-tour-mitte { top: 50%; left: 50%; transform: translate(-50%, -50%); }
+.pt-tour-blase p { margin: 0 1.5rem .75rem 0; line-height: 1.45; }
+.pt-tour-fuss { display: flex; align-items: center; gap: .5rem; }
+.pt-tour-fuss span { margin-right: auto; color: var(--pt-text-color-secondary); font-size: .85rem; }
+.pt-tour-aktion {
+    font: inherit; cursor: pointer; border-radius: 6px; padding: .4rem .9rem;
+    background: var(--pt-primary-color); color: var(--pt-primary-color-text); border: 1px solid var(--pt-primary-color);
+}
+.pt-tour-aktion.pt-tour-zweit { background: transparent; color: var(--pt-text-dark); border-color: var(--pt-surface-border); }
+.pt-tour-aktion.pt-tour-zu {
+    position: absolute; top: .35rem; right: .35rem; padding: .1rem .5rem; line-height: 1.2;
+    background: transparent; color: var(--pt-text-color-secondary); border: 0; font-size: 1.2rem;
+}
+.pt-tour-aktion:focus-visible { outline: 3px solid var(--pt-focus-ring-color); outline-offset: 2px; }
+.pt-tour-ziel { outline: 3px solid var(--pt-primary-color) !important; outline-offset: 4px; border-radius: 4px; }
+.pt-tour-knopf { position: fixed; left: 12px; bottom: 12px; z-index: 1500; padding: .35rem .8rem; font-size: .85rem; }
+@media print { .pt-tour-blase, .pt-tour-knopf { display: none; } }
