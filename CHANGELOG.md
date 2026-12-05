@@ -15,6 +15,7 @@ exhaustive.
 - **`@ModulApi(art = EREIGNIS)`** (Karte 2690): neue Art fuer Bus-Records, die ein Modul per
   `PlaintextEventBus` veroeffentlicht. Flow bietet jeden so markierten Record als Prozess-Ausloeser an;
   die Modul-Ansicht zeigt «Ereignis», die Analyse fuehrt ihn nicht unter «ohne Umsetzer».
+- Karte 2714: gefuehrte Tour fuer alle Module (`plaintext-layout` `js/tour.js`, `css/tour.css`, im Template geladen). Module markieren Elemente mit `pt:data-tour="<Text>"` und `pt:data-tour-nr`; ohne sichtbares Element oder mit `data-tour-mitte` erscheint der Schritt mittig. Start beim ersten Besuch je Pfad, Knopf «Tour» unten links, Esc/Pfeiltasten, Knopftexte de/en/fr/it nach `html lang`.
 
 ## [3.131.0] - 2026-12-05
 
