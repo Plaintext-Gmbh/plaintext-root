@@ -68,7 +68,15 @@ public @interface ModulApi {
          * {@code SearchProvider}). Listed in the catalog with its implementers; an implementation needs no
          * {@link ModulApiUmsetzung} (card 1422: otherwise every module would carry boilerplate texts).
          */
-        ERWEITERUNG
+        ERWEITERUNG,
+        /**
+         * An event a module publishes on the bus ({@code PlaintextEventBus}): a public record, published
+         * after the fact it names ({@code PostkontoAuszugImportiertEvent}). Card 2690: Flow offers every
+         * such record as a process trigger without code of its own; name = simple name without a trailing
+         * {@code Event}, first letter lower case; process variables = its simple components (text, number,
+         * yes/no, enum). Renaming the record or a component breaks processes that wait for it.
+         */
+        EREIGNIS
     }
 
     /** How far a consumer may rely on the API. */
