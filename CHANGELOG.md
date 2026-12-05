@@ -15,6 +15,9 @@ exhaustive.
 - **MCP-Werkzeug `was_hat_sich_geaendert`** (Karte 2693, Idee 1467/3): zählt im Mandanten des Aufrufers je
   Entitätstyp, was in den letzten N Tagen (Standard 7) neu, geändert und gelöscht wurde — über alle geladenen
   Module, aus den `SuperModel`-Spalten, ohne neues Log. Nur Zahlen. `SCOPE_READ` und Rolle ADMIN/ROOT.
+
+## [3.134.0] - 2026-12-05
+
 - **Lösch-Lebenszyklus in der Hülle** (Karte 2588, Entscheid Daniel 05.12.2026): neues Modul
   `plaintext-admin-loeschung` (im Webapp-Aggregat, abwählbar), Nachfolger von `ch.plaintext:plaintext-modul-loeschung`.
   Gleiche Tabelle `loeschung_mandant`, gleiche Einstellungen `plaintext.loeschung.*`, gleiche Root-Seite
