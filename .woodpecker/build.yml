@@ -21,8 +21,11 @@
 # hoch. Der Mac leitet 1156 weiter, Oracle erreicht es nicht (Twingate, gemessen 03.12.2026:
 # root-v2 #543 auf Oracle, testbericht "curl: (56) Connection reset by peer", Lauf rot).
 # Ist der Mac pausiert (Lastschutz), wartet der Lauf auf ihn.
+# Karte 2697 (Entscheid Daniel 05.12.2026 20:36): VORUEBERGEHEND auf Oracle, solange der Mac rendert
+# (Lastschutz pausiert den Agenten). Rueckbau nach dem Rendering: wieder `standort: mac` und
+# `failure: ignore` am Schritt testbericht entfernen (Revert dieses PRs).
 labels:
-  standort: mac
+  standort: oracle
 
 when:
   # NO `push` on master. That is deliberate and the counterpart of M1 ("build once"):
@@ -366,6 +369,8 @@ steps:
 
   testbericht:
     image: maven:3.10-eclipse-temurin-25
+    # Karte 2697: Oracle erreicht 192.168.1.224:1156 nicht; der Bericht fehlt dort, der Lauf bleibt gruen. Rueckbau mit den Labels.
+    failure: ignore
     # `status: [success, failure]`, same as the step above. The report matters MORE after a
     # red run than after a green one — that is exactly when you want to know WHICH test
     # fails, and today that only exists as a .txt excerpt in the log (which lies about
