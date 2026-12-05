@@ -230,6 +230,18 @@ headers of the last call, consumption today/7/30 days per module and model with 
 a test question (max_tokens 20) and, with an admin key, the costs of the last 30 days. **The remaining credit is
 not available through the API** (only in the Anthropic Console). The key is never shown.
 
+### plaintext-admin-loeschung
+
+Deletion life cycle of self-registered customer tenants (Karte 2588; successor of `ch.plaintext:plaintext-modul-loeschung`,
+Karte 2571/2587). After `frist` (inactivity, free without payment, cancellation) a mail with an «extend» button
+(`/nosec/konto-verlaengern`); without a click after `bedenkzeit` an offboarding mail with the export of every module
+(`MandantDaten.exportiere`), then account, data and tenant are deleted (`MandantDaten.loesche`, every table with a
+`mandat` column). Nothing is deleted unless the export was sent. ROOT page `loeschung.html`, cron 04:15, settings
+`plaintext.loeschung.*`, default `aktiv: false` (dry run). Exceptions: `nie-loeschen` (configuration) and «Ausnehmen» on
+the page. Mails in the recipient's language (de/en/fr/it) when `plaintext.loeschung.sprachen.<lang>.*` is set; overridable
+under Admin | Mail texts (`loeschung.anfrage.<lang>`, `loeschung.offboarding.<lang>`). Steps back while the old module
+is loaded (`@OhneAltesModul`).
+
 ## Template & Application
 
 ### plaintext-root-template

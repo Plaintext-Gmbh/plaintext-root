@@ -12,6 +12,16 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Lösch-Lebenszyklus in der Hülle** (Karte 2588, Entscheid Daniel 05.12.2026): neues Modul
+  `plaintext-admin-loeschung` (im Webapp-Aggregat, abwählbar), Nachfolger von `ch.plaintext:plaintext-modul-loeschung`.
+  Gleiche Tabelle `loeschung_mandant`, gleiche Einstellungen `plaintext.loeschung.*`, gleiche Root-Seite
+  `loeschung.html` (jetzt in `ROOT_ONLY_PAGES`) und gleicher Link `/nosec/konto-verlaengern`. Ohne Konfiguration
+  Probelauf (`aktiv: false`): rechnet und zeigt, verschickt und löscht nichts. Solange eine Instanz das alte Modul
+  noch lädt, tritt die Hülle zurück (`@OhneAltesModul`); Umstieg = Modul aus `auswahl.yaml` nehmen, Stand bleibt.
+  Neu: Mails in der Sprache des Empfängers (de, en, fr, it), sobald die Instanz `plaintext.loeschung.sprachen.<sprache>.*`
+  setzt; Betreff und Text je Sprache unter Admin | Mailtexte überschreibbar (`loeschung.anfrage.<sprache>`,
+  `loeschung.offboarding.<sprache>`). Keine Bruchänderung für Konsumenten.
+
 ## [3.133.0] - 2026-12-05
 
 - **`@ModulApi(art = EREIGNIS)`** (Karte 2690): neue Art fuer Bus-Records, die ein Modul per

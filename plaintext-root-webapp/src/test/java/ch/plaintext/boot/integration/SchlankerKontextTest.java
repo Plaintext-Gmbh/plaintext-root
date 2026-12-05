@@ -67,6 +67,7 @@ class SchlankerKontextTest {
             "ch.plaintext.freigabe.link.",
             "ch.plaintext.boot.styleguide.",
             "ch.plaintext.boot.performance.",
+            "ch.plaintext.admin.loeschung.",
             // Karte 2628: nur die ausgelagerten Klassen; UserSearchProvider bleibt im Paket in root-webapp.
             "ch.plaintext.boot.search.SearchService",
             "ch.plaintext.boot.search.SearchRestController",
@@ -85,6 +86,7 @@ class SchlankerKontextTest {
             "ch.plaintext.freigabe.link.service.FreigabeLinkService",
             "ch.plaintext.boot.styleguide.StyleguideBackingBean",
             "ch.plaintext.boot.performance.PerformanceService",
+            "ch.plaintext.admin.loeschung.LoeschungDienst",
             "ch.plaintext.boot.search.SearchService",
             "ch.plaintext.watch.service.WatchStateService");
 
