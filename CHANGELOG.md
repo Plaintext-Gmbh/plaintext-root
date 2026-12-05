@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.134.0] - 2026-12-05
+
 - **Lösch-Lebenszyklus in der Hülle** (Karte 2588, Entscheid Daniel 05.12.2026): neues Modul
   `plaintext-admin-loeschung` (im Webapp-Aggregat, abwählbar), Nachfolger von `ch.plaintext:plaintext-modul-loeschung`.
   Gleiche Tabelle `loeschung_mandant`, gleiche Einstellungen `plaintext.loeschung.*`, gleiche Root-Seite
