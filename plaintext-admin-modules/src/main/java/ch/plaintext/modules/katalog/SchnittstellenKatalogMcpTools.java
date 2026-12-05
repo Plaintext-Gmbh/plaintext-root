@@ -44,7 +44,7 @@ public class SchnittstellenKatalogMcpTools {
     @PreAuthorize("hasAuthority('SCOPE_READ')")
     @McpTool(name = "list_modul_schnittstellen", description = "Listet die öffentlichen Schnittstellen (Verträge) der "
             + "geladenen Module dieser Anwendung: Modul, Name, Zweck in einem Satz, Art (SCHNITTSTELLE = Dienst, DTO = "
-            + "übergebenes Model, ERWEITERUNG = Erweiterungspunkt des Frameworks, leer = nicht mit @ModulApi markiert), Stabilität (STABIL/NEU/VERALTET), Herkunft "
+            + "übergebenes Model, ERWEITERUNG = Erweiterungspunkt des Frameworks, EREIGNIS = Bus-Ereignis eines Moduls (Flow-Ausloeser), leer = nicht mit @ModulApi markiert), Stabilität (STABIL/NEU/VERALTET), Herkunft "
             + "(interfaces-Modul oder im Modul), Ebene (root = Framework-Funktionalität aus plaintext-root, modul = Fachmodul "
             + "der Anwendung), Anzahl Methoden und welche Module sie umsetzen. Optional auf eine Ebene gefiltert. Grundlage, um neue "
             + "Funktionen aus vorhandenen Bausteinen zu planen; Details mit "

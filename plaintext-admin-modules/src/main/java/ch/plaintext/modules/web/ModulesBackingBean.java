@@ -383,6 +383,7 @@ public class ModulesBackingBean implements Serializable {
             case "SCHNITTSTELLE" -> "Dienst";
             case "DTO" -> "DTO";
             case "ERWEITERUNG" -> "Erweiterungspunkt";
+            case "EREIGNIS" -> "Ereignis";
             default -> "nicht markiert";
         };
     }

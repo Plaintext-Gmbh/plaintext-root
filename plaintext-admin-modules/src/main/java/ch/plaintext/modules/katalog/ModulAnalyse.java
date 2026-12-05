@@ -264,7 +264,7 @@ public class ModulAnalyse {
                 .toList();
 
         List<String> ohneUmsetzer = bilder.stream()
-                .filter(b -> !"DTO".equals(b.art()) && b.umgesetztIn().isEmpty() && !b.nutzer().isEmpty())
+                .filter(b -> !"DTO".equals(b.art()) && !"EREIGNIS".equals(b.art()) && b.umgesetztIn().isEmpty() && !b.nutzer().isEmpty())
                 .map(SchnittstellenBild::name).toList();
         return new Analyse(module, bilder, ohneUmsetzer, folgen(bilder));
     }
