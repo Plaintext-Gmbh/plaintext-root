@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Vorbereitung root schlank, Welle 1** (Karte 2621, Entscheid Daniel 06.12.2026): Der Lader lässt die 13 aus root
+  herausgelösten Framework-Module (`plaintext-modul-requirements`, `-secrets`, `-sidecars`, `-modules`, `-webhooks`,
+  `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`, `-role-assignment`, `-freigabe`, `-watch`) ihre
+  AutoConfiguration mitbringen wie bisher unter `plaintext-admin-*`/`plaintext-root-*` (feste Liste, kein Muster).
+  `PlaintextFlywayVersionSchemaTest` kennt die 18 alten Migrationsdateien auch unter dem neuen Repo-Pfad. Bricht nichts.
+
 ## [3.137.0] - 2026-12-06
 
 ## [3.136.0] - 2026-12-05

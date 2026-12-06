@@ -110,6 +110,18 @@ class ModulPruefungTest {
         assertThatThrownBy(this::laden).as("nur der Name des Frameworks, kein Teiltreffer").hasMessageContaining("AutoConfiguration.imports");
     }
 
+    /** Karte 2621: ein aus root herausgeloestes Framework-Modul (plaintext-modul-*) behaelt seine AutoConfiguration. */
+    @Test
+    void herausgeloestesFrameworkModulDarfAutoConfigurationImportsHaben() throws Exception {
+        modul("plaintext-modul-webhooks", "ch/plaintext/webhooks/W.class", "w",
+                "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports", "ch.plaintext.webhooks.W");
+        assertThat(laden()).hasSize(1);
+        eintraege.clear();
+        modul("plaintext-modul-webhooks2", "ch/plaintext/x/X.class", "x",
+                "META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports", "ch.plaintext.x.X");
+        assertThatThrownBy(this::laden).as("nur die feste Liste, kein Teiltreffer").hasMessageContaining("AutoConfiguration.imports");
+    }
+
     @Test
     void bibliothekDarfSpringFactoriesHaben() throws Exception {
         modul("plaintext-z-a", "ch/plaintext/a/A.class", "a");
