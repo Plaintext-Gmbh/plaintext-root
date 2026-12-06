@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.137.0] - 2026-12-06
+
 ## [3.136.0] - 2026-12-05
 
 - **MCP-Fähigkeiten per Verbindungs-URL** (Karte 2697, Idee 1467/24): `/mcp?faehigkeiten=kalender,mail` zeigt und
