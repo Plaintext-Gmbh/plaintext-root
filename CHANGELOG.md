@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.141.0] - 2026-12-06
+
 ## [3.140.0] - 2026-12-06
 
 - **Lader: unpassende oder doppelte Wahl wird laut übersprungen** (Karte 2621, Entscheid Daniel 06.12.2026): Bei einer
