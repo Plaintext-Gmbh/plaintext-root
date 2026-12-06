@@ -19,7 +19,7 @@ class ModulLaderRollenTest {
     private static Path mitManifest(Path dir) throws Exception {
         Path jar = dir.resolve("plaintext-root-files-3.84.0.jar");
         Files.write(jar, TestJars.zip(ModulManifest.PFAD, ModulManifestLeserTest.FILES.alsYaml(),
-                "META-INF/maven/ch.plaintext.v2/plaintext-root-files/pom.properties", "version=3.84.0\n"));
+                "META-INF/maven/ch.plaintext/plaintext-root-files/pom.properties", "version=3.84.0\n"));
         return jar;
     }
 
