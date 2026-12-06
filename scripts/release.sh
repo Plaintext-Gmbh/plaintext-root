@@ -77,8 +77,11 @@ changelog_umbenennen() {   # <datei> <version> <datum>
 [ -z "$(git status --porcelain)" ] || fehler "Arbeitsbaum nicht sauber"
 GRUPPE="$(awk '/<parent>/{p=1} /<\/parent>/{p=0; next} !p && /<groupId>/{gsub(/.*<groupId>|<\/groupId>.*/,""); print; exit}' pom.xml)"
 [ "$GRUPPE" = "$ERWARTETE_GRUPPE" ] || fehler "Wurzel-groupId ist '$GRUPPE', erwartet '$ERWARTETE_GRUPPE' — sonst wuerden v1-Koordinaten veroeffentlicht"
-if grep -rq "<groupId>ch\.plaintext</groupId>" --include=pom.xml -- . ; then
-    grep -rl "<groupId>ch\.plaintext</groupId>" --include=pom.xml -- . | sed 's/^/release: FEHLER: v1-groupId in /' >&2
+# Nur v1-Koordinaten von root selbst (plaintext-root-*/plaintext-admin-* unter ch.plaintext) sperren; die herausgeloesten
+# Module ch.plaintext:plaintext-modul-* bezieht root-webapp test-scoped (Karte 2621, gleiche Regel wie .woodpecker/build.yml).
+V1_MUSTER='<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-'
+if grep -rPzq "$V1_MUSTER" --include=pom.xml -- . ; then
+    grep -rPzl "$V1_MUSTER" --include=pom.xml -- . | tr '\0' '\n' | sed 's/^/release: FEHLER: v1-groupId in /' >&2
     fehler "Reaktor-POMs mit v1-groupId gefunden — Release verweigert"
 fi
 
