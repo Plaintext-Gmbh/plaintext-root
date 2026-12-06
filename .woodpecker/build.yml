@@ -100,9 +100,11 @@ steps:
       - . .woodpecker/waechter.sh
       - bash -n scripts/release.sh && bash -n scripts/lader-probe.sh && bash -n scripts/test-lader-probe-auswahl.sh && bash -n scripts/release-vollstaendig.sh
       - bash scripts/test-lader-probe-auswahl.sh
+      # Karte 2621: v1-Koordinaten sind ch.plaintext:plaintext-root-*/plaintext-admin-*. Die herausgeloesten
+      # Module (ch.plaintext:plaintext-modul-*) duerfen als test-Abhaengigkeit stehen.
       - >-
-        if grep -rq "<groupId>ch\.plaintext</groupId>" --include=pom.xml -- .; then
-          grep -rl "<groupId>ch\.plaintext</groupId>" --include=pom.xml -- . | sed 's/^/v1-groupId in /' >&2;
+        if grep -rPzq "<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-" --include=pom.xml -- .; then
+          grep -rPzl "<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-" --include=pom.xml -- . | tr '\0' '\n' | sed 's/^/v1-groupId in /' >&2;
           echo "FEHLER: Reaktor traegt v1-groupId ch.plaintext — Release wuerde v1-Koordinaten veroeffentlichen." >&2;
           exit 1;
         fi
