@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.138.0] - 2026-12-06
+
 - **Vorbereitung root schlank, Welle 1** (Karte 2621, Entscheid Daniel 06.12.2026): Der Lader lässt die 13 aus root
   herausgelösten Framework-Module (`plaintext-modul-requirements`, `-secrets`, `-sidecars`, `-modules`, `-webhooks`,
   `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`, `-role-assignment`, `-freigabe`, `-watch`) ihre
