@@ -20,6 +20,19 @@ exhaustive.
   noch über ihre Modul-Auswahl (`registry root`). root-webapp bezieht alle 13 nur als test-Abhängigkeit für die
   Hüllen-Tests (Option 1, Entscheid im Auftrag Daniels 03:16). Unverändert: Java-Pakete, Flyway-Dateien.
 
+## [3.141.0] - 2026-12-06
+
+## [3.140.0] - 2026-12-06
+
+- **Lader: unpassende oder doppelte Wahl wird laut übersprungen** (Karte 2621, Entscheid Daniel 06.12.2026): Bei einer
+  Auswahl aus den Registries verwirft eine Wahl, die nicht zur Hülle passt (root-min höher, `latest` ohne passende
+  Version), oder ein Modul mit Klassen der Hülle nicht mehr die ganze Auswahl (Rückfall auf den letzten guten Stand),
+  sondern fällt allein raus, samt den Modulen, die es per `braucht` voraussetzen; Status TEILWEISE (Deploy rot), Log
+  `!!! MODUL AUSGELASSEN`. Damit lassen sich die aus root herausgelösten Module vorab in die Auswahl aller Instanzen
+  setzen, bevor die Hülle die Teile verliert. Festes Image und eingebettete Module bleiben streng. Bricht nichts.
+
+## [3.138.0] - 2026-12-06
+
 - **Vorbereitung root schlank, Welle 1** (Karte 2621, Entscheid Daniel 06.12.2026): Der Lader lässt die 13 aus root
   herausgelösten Framework-Module (`plaintext-modul-requirements`, `-secrets`, `-sidecars`, `-modules`, `-webhooks`,
   `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`, `-role-assignment`, `-freigabe`, `-watch`) ihre

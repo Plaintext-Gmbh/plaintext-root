@@ -481,6 +481,51 @@ class ModulAuswahlTest {
     }
 
     @Test
+    void latestOhneZurHuellePassendeVersionLaesstNurDiesesModulAus() throws Exception {
+        // Karte 2621 (Entscheid Daniel 06.12.2026): b verlangt eine neuere Huelle (1.790.0 > 1.780.0)
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        modul("plaintext-z-b", "1.0.0", "1.790.0", TestJars.zip("ch/plaintext/b/B.class", "b"));
+        auswahl("plaintext-z-a", "latest", "plaintext-z-b", "latest");
+
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
+        assertThat(status().get("grund")).contains("plaintext-z-b:latest").contains("keine zur Huelle");
+    }
+
+    @Test
+    void festeVersionUeberDerHuelleLaesstNurDiesesModulAus() throws Exception {
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        modul("plaintext-z-b", "1.0.0", "1.790.0", TestJars.zip("ch/plaintext/b/B.class", "b"));
+        auswahl("plaintext-z-a", "1.0.0", "plaintext-z-b", "1.0.0");
+
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
+        assertThat(status().get("grund")).contains("plaintext-z-b:1.0.0").contains("> Huelle");
+        // Gegenprobe: das feste Image (strenge Fassung) bricht weiterhin ab
+        assertThatThrownBy(() -> ModulAuswahl.aufloesen(
+                ModulAuswahl.auswahlParsen(Files.readString(dir.resolve(ModulAuswahl.AUSWAHL)), "t"),
+                ModulAuswahl.angebot(ModulAuswahl.quellenLesen(konfig.resolve(ModulAuswahl.QUELLEN)), new ModulQuelle()),
+                List.of(schluessel.getPublic()), huelle, true))
+                .isInstanceOf(ModulAuswahl.PasstNichtZurHuelle.class);
+    }
+
+    @Test
+    void modulMitKlasseDerHuelleFaelltRausSamtSeinenNutzern() throws Exception {
+        // Karte 2621: c bringt eine Klasse der Huelle mit (herausgeloester Teil auf einer Huelle, die ihn noch hat),
+        // d setzt c per braucht voraus; a laedt weiter, statt dass die ganze Auswahl verworfen wird
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        modul("plaintext-z-c", "1.0.0", "1.770.0", TestJars.zip(TestJars.HUELLE_KLASSE, "c"));
+        veroeffentlichen("modul", "plaintext-z-d", "1.0.0", "1.770.0", TestJars.zip("ch/plaintext/d/D.class", "d"),
+                "plaintext-z-c:1.0.0", "", schluessel);
+        auswahl("plaintext-z-a", "1.0.0", "plaintext-z-c", "1.0.0", "plaintext-z-d", "1.0.0");
+
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.0.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "TEILWEISE");
+        assertThat(status().get("grund")).contains("plaintext-z-c:1.0.0 (Klassen gibt es schon in der Huelle 1.780.0)")
+                .contains("plaintext-z-d:1.0.0 (braucht plaintext-z-c");
+    }
+
+    @Test
     void vertragInGleicherLinieNimmtDieHoehereVersion() throws Exception {
         // Stoerung 2592: Basis waehlt kalenderhost-api 3.0.6, zeiterfassung verlangt 3.0.4 per braucht=
         veroeffentlichen("modul", "plaintext-z-api", "1.0.4", "1.770.0", API, "", "", schluessel);
