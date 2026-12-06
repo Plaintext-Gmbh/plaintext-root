@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.140.0] - 2026-12-06
+
 - **Lader: unpassende oder doppelte Wahl wird laut übersprungen** (Karte 2621, Entscheid Daniel 06.12.2026): Bei einer
   Auswahl aus den Registries verwirft eine Wahl, die nicht zur Hülle passt (root-min höher, `latest` ohne passende
   Version), oder ein Modul mit Klassen der Hülle nicht mehr die ganze Auswahl (Rückfall auf den letzten guten Stand),
