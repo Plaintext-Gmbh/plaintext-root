@@ -767,12 +767,14 @@ public final class ModulAuswahl {
                 throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
                         + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
             }
-            // Karte 2724: braucht und Stueckliste vom neuesten zur Huelle passenden Release desselben Moduls (signiert);
+            // Karte 2724: Stueckliste (bibliotheken) vom neuesten zur Huelle passenden Release desselben Moduls (signiert);
             // ohne Release leer wie bisher. Sonst fehlen einem SNAPSHOT mit Fremd-Jars (pdfbox, ical4j ...) die Klassen.
+            // braucht NICHT: der Release kann andere Vertrags-/Modulversionen verlangen als die Auswahl (app-Lauf 2273:
+            // auszahlungen-api 3.2.0 gegen 3.1.4, files 1.3.10 gegen den gewaehlten SNAPSHOT).
             Zeile rel = kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
                     .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich)).orElse(null);
             Zeile s = snapshotZeile(w.name(), w.version(), huelle);
-            return rel == null ? s : new Zeile(s.art(), s.name(), s.version(), s.rootMin(), null, null, rel.braucht(),
+            return rel == null ? s : new Zeile(s.art(), s.name(), s.version(), s.rootMin(), null, null, s.braucht(),
                     rel.bibliotheken(), null, s.signatur(), s.registry(), s.index());
         }
         if (LATEST.equals(w.version())) {
