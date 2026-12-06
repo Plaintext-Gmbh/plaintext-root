@@ -44,7 +44,7 @@ final class ModulQuelle {
 
     private final URI plaintextBasis;
     private final URI centralBasis;
-    private final URI snapshotBasis;
+    private URI snapshotBasis;
     private final HttpClient client;
     /** Karte 1618: Verzeichnis einer Registry (normalisiert) -> Authorization-Kopf; nur fuer Ziele darunter. */
     private final java.util.Map<String, String> anmeldungen = new java.util.concurrent.ConcurrentHashMap<>();
@@ -67,6 +67,11 @@ final class ModulQuelle {
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofSeconds(15))
                 .build();
+    }
+
+    /** Karte 2724: SNAPSHOT-Kanal ueber den Ordner einer Registry ({@code <index-ordner>/snapshots/}), deren Anmeldung gilt. */
+    void snapshotsUeber(URI index) {
+        this.snapshotBasis = index.normalize().resolve("snapshots/");
     }
 
     /** Karte 1618: HTTP Basic fuer alles unter dem Verzeichnis von {@code index} ({@code benutzerPasswort} = a:b). */

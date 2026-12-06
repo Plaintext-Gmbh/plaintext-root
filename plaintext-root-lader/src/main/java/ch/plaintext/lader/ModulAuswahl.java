@@ -193,7 +193,16 @@ public final class ModulAuswahl {
     static final String ANMELDUNG_PRAEFIX = "anmeldung-env=";
     static final java.util.regex.Pattern ANMELDUNG = java.util.regex.Pattern.compile("anmeldung-env=[A-Z][A-Z0-9_]{0,63}");
 
-    public record Quellen(List<PublicKey> schluessel, List<Registry> registries, boolean eingebettetUeberschreibbar) {
+    /**
+     * {@code snapshotsUeber}: Karte 2724 (Entscheid Daniel 06.12.2026 14:53), Name einer https-Registry, ueber deren Ordner
+     * ({@code <index-ordner>/snapshots/}, gleiche Anmeldung) der SNAPSHOT-Kanal laedt statt direkt aus Reposilite;
+     * fuer Instanzen ohne Netz (folien, shorts). {@code null} = wie bisher.
+     */
+    public record Quellen(List<PublicKey> schluessel, List<Registry> registries, boolean eingebettetUeberschreibbar,
+                          String snapshotsUeber) {
+        public Quellen(List<PublicKey> schluessel, List<Registry> registries, boolean eingebettetUeberschreibbar) {
+            this(schluessel, registries, eingebettetUeberschreibbar, null);
+        }
     }
 
     /** Was alle Registries anbieten, mit Fehler je Registry (fuer Lader und Seite). */
@@ -213,6 +222,7 @@ public final class ModulAuswahl {
         List<PublicKey> schluessel = new ArrayList<>();
         List<Registry> registries = new ArrayList<>();
         boolean ueberschreibbar = false;
+        String snapshotsUeber = null;
         int nr = 0;
         for (String roh : Files.readAllLines(datei, StandardCharsets.UTF_8)) {
             nr++;
@@ -227,11 +237,19 @@ public final class ModulAuswahl {
                 ueberschreibbar = true;
             } else if (t.length >= 3 && t[0].equals(REGISTRY)) {
                 registries.add(registryParsen(t, registries, datei, nr));
+            } else if (t.length == 3 && t[0].equals("snapshots") && t[1].equals("ueber") && snapshotsUeber == null) {
+                snapshotsUeber = t[2];
             } else {
                 throw unbekannteZeile(datei, nr);
             }
         }
-        return new Quellen(List.copyOf(schluessel), List.copyOf(registries), ueberschreibbar);
+        if (snapshotsUeber != null) {
+            String n = snapshotsUeber;
+            if (registries.stream().noneMatch(r -> r.name().equals(n) && HTTPS.equals(r.url().getScheme()))) {
+                throw new IllegalArgumentException(datei + ": 'snapshots ueber " + n + "' braucht eine https-Registry dieses Namens");
+            }
+        }
+        return new Quellen(List.copyOf(schluessel), List.copyOf(registries), ueberschreibbar, snapshotsUeber);
     }
 
     /**
@@ -251,6 +269,9 @@ public final class ModulAuswahl {
         Quellen u = quellenLesen(ui);
         if (u.eingebettetUeberschreibbar()) {
             throw new IllegalArgumentException(ui + ": 'eingebettet ueberschreibbar' nur in " + QUELLEN);
+        }
+        if (u.snapshotsUeber() != null) {
+            throw new IllegalArgumentException(ui + ": 'snapshots ueber' nur in " + QUELLEN);
         }
         List<PublicKey> schluessel = new ArrayList<>(datei.schluessel());
         schluessel.addAll(u.schluessel());
@@ -275,7 +296,8 @@ public final class ModulAuswahl {
             }
             registries.add(new Registry(r.name(), index.toUri()));
         }
-        return new Quellen(List.copyOf(schluessel), List.copyOf(registries), datei.eingebettetUeberschreibbar());
+        return new Quellen(List.copyOf(schluessel), List.copyOf(registries), datei.eingebettetUeberschreibbar(),
+                datei.snapshotsUeber());
     }
 
     /** Eine {@code registry}-Zeile mit Format-, Adress- und Doppelungspruefung ({@code t[0]} ist "registry"). */
@@ -301,7 +323,7 @@ public final class ModulAuswahl {
 
     private static IllegalArgumentException unbekannteZeile(Path datei, int nr) {
         return new IllegalArgumentException(datei + ":" + nr + ": unbekannte Zeile (erlaubt: 'schluessel ed25519 <base64>', "
-                + "'registry <name> <url> [anmeldung-env=<VARIABLE>]', 'eingebettet ueberschreibbar')");
+                + "'registry <name> <url> [anmeldung-env=<VARIABLE>]', 'eingebettet ueberschreibbar', 'snapshots ueber <registry>')");
     }
 
     static PublicKey schluessel(String base64, String wo) {
@@ -536,6 +558,9 @@ public final class ModulAuswahl {
                                 + " fehlt oder ohne ':' (erwartet benutzer:passwort)");
                     }
                     quelle.anmeldung(r.url(), wert);
+                }
+                if (r.name().equals(q.snapshotsUeber())) {
+                    quelle.snapshotsUeber(r.url());
                 }
                 zeilen.addAll(indexParsen(quelle.text(r.url()), r.name(), r.url()));
             } catch (Exception ex) {
