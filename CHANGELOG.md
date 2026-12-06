@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.142.0] - 2026-12-06
+
 - **root schlank, Welle 1: 13 Teile entfernt** (Karte 2621, Entscheid Daniel 06.12.2026): `plaintext-admin-requirements`,
   `-secrets`, `-sidecars`, `-modules`, `-webhooks`, `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`,
   `-freigabe`, `-watch` und `plaintext-root-role-assignment` sind nicht mehr Teil von root. Sie sind eigene Laufzeit-Module
