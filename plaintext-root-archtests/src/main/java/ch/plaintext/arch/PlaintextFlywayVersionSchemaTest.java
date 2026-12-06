@@ -92,6 +92,26 @@ class PlaintextFlywayVersionSchemaTest {
      * liefen — deshalb die Ausnahme und nicht die Umbenennung.</p>
      */
     private static final Set<String> ALTDATEIEN_ALLOWLIST = Set.of(
+            // Karte 2621: dieselben Dateien unter ihrem neuen Pfad im eigenen Modul-Repo (plaintext-modul-<x>),
+            // unveraendert und auf PROD angewendet; umbenennen hiesse erneut ausfuehren.
+            "plaintext-modul-modules/src/main/resources/db/migration/V837712929__create_module_config.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820503544__create_anforderung.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820595160__add_claude_automation.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820611675__extend_claude_automation.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820625502__remove_cron_and_template.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820629636__create_api_settings_and_cleanup_anforderung.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820661894__fix_lockfile_references.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820662288__refactor_anforderung_fields.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820671802__create_howto_and_add_howto_ids.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820708164__fix_missing_howto_table.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820751400__increase_beschreibung_length.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820751865__remove_menu_name_from_api_settings.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820752808__increase_beschreibung_length_fix.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820774656__add_mandat_to_anforderungen_entities.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V820887908__refactor_howto_table_fields.sql",
+            "plaintext-modul-requirements/src/main/resources/db/migration/V821036618__add_wiederkehrend_tage.sql",
+            "plaintext-modul-secrets/src/main/resources/db/migration/V837672022__create_secret_store.sql",
+            "plaintext-modul-role-assignment/src/main/resources/db/migration/V820503550__create_rollenzuteilung.sql",
             "plaintext-admin-cron/src/main/resources/db/migration/V820503545__create_cron_tables.sql",
             "plaintext-admin-cron/src/main/resources/db/migration/V821465986__fix_invalid_cron_patterns.sql",
             "plaintext-admin-cron/src/main/resources/db/migration/V821516397__fix_cron_expressions.sql",

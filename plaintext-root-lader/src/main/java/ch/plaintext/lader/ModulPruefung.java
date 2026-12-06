@@ -41,6 +41,17 @@ final class ModulPruefung {
     private static final Pattern SPRING_EINHAENGEN = Pattern.compile(
             "META-INF/spring/[^/]+\\.imports|META-INF/spring\\.factories");
     private static final Pattern RAHMEN = Pattern.compile("plaintext-(root|admin)-[a-z0-9]+(-[a-z0-9]+)*+");
+    /**
+     * Karte 2621 (Entscheid Daniel 06.12.2026): Framework-Module, die aus root in eigene Repos gezogen wurden und
+     * jetzt plaintext-modul-* heissen (Gruppe root auf modules.plaintext.ch). Sie bringen ihre AutoConfiguration
+     * mit wie vorher unter den Namen plaintext-admin-x und plaintext-root-x. Feste Liste statt Muster: ein Fachmodul darf das nicht.
+     */
+    private static final Set<String> RAHMEN_HERAUSGELOEST = Set.of(
+            "plaintext-modul-requirements", "plaintext-modul-secrets", "plaintext-modul-sidecars",
+            "plaintext-modul-modules", "plaintext-modul-webhooks", "plaintext-modul-notifications",
+            "plaintext-modul-claude", "plaintext-modul-styleguide", "plaintext-modul-performance",
+            "plaintext-modul-search", "plaintext-modul-role-assignment", "plaintext-modul-freigabe",
+            "plaintext-modul-watch");
     private static final int MAX_MELDUNGEN = 5;
     /** Obergrenze je Archiv; die groessten Jars der Huelle haben einige zehntausend Eintraege. */
     static final int MAX_EINTRAEGE = 200_000;
@@ -85,7 +96,7 @@ final class ModulPruefung {
                                        List<String> fehler) {
         if (KONFIG.matcher(n).matches()) {
             fehler.add(e.dateiname() + " enthaelt " + n + " (wuerde die Konfig der Huelle verdraengen)");
-        } else if (!e.bibliothek() && !RAHMEN.matcher(e.name()).matches() && SPRING_EINHAENGEN.matcher(n).matches()) {
+        } else if (!e.bibliothek() && !istRahmen(e.name()) && SPRING_EINHAENGEN.matcher(n).matches()) {
             fehler.add(e.dateiname() + " enthaelt " + n + " (Module haengen sich nicht in den Spring-Start)");
         } else if (istKlasse(n)) {
             String vorher = klasseZuJar.putIfAbsent(n, e.dateiname());
@@ -93,6 +104,10 @@ final class ModulPruefung {
                 fehler.add("Klasse " + klassenname(n) + " doppelt: " + vorher + " und " + e.dateiname());
             }
         }
+    }
+
+    static boolean istRahmen(String name) {
+        return RAHMEN.matcher(name).matches() || RAHMEN_HERAUSGELOEST.contains(name);
     }
 
     /** Karte 2483 (Sonar S5042): ein Archiv mit unplausibel vielen Eintraegen ist kein Jar, sondern ein Angriff. */
