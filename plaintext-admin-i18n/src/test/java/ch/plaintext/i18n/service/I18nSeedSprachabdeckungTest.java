@@ -129,7 +129,8 @@ class I18nSeedSprachabdeckungTest {
         List<String> titel = menuetitel();
 
         // Positive control: an empty scan would silently pass the check below.
-        assertTrue(titel.size() >= 30, "Menuescan hat zu wenig gefunden: " + titel);
+        // Karte 2621: 20 statt 30, seit 13 Teile als plaintext-modul-* aus root herausgeloest sind (24 Titel).
+        assertTrue(titel.size() >= 20, "Menuescan hat zu wenig gefunden: " + titel);
         assertTrue(titel.contains("Übersetzungen") && titel.contains("Mandate"),
                 "Menuescan findet die bekannten Root-Eintraege nicht: " + titel);
 

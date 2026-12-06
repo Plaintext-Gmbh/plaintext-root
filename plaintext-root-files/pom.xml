@@ -36,11 +36,6 @@
             <version>${project.version}</version>
         </dependency>
         <!-- Standard-LinkTokenStore (JPA). Eine Anwendung mit eigenem Store kann das Modul ausschliessen. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-root-freigabe</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -7,7 +7,7 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import org.springframework.test.context.ActiveProfiles;
@@ -41,11 +41,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @ActiveProfiles("test")
 class ClaudeTokenKlartextMigrationIT {
 
-    private static final String SKRIPT = "../plaintext-admin-requirements/src/main/resources/db/migration/"
+    // Karte 2621: das Skript liegt im Jar plaintext-modul-requirements (test-Abhaengigkeit), nicht mehr im Reactor.
+    private static final String SKRIPT = "db/migration/"
             + "V1791865750__clear_plaintext_claude_api_token.sql";
 
     /** Karte 1449, 14.10.2026: Nachtrag fuer Installationen, in denen V1791865750 in der ersten Fassung lief. */
-    private static final String NACHTRAG = "../plaintext-admin-requirements/src/main/resources/db/migration/"
+    private static final String NACHTRAG = "db/migration/"
             + "V1791942373__claude_token_hash_nachziehen.sql";
 
     @DynamicPropertySource
@@ -80,7 +81,7 @@ class ClaudeTokenKlartextMigrationIT {
         jdbc.update("INSERT INTO anforderung_api_settings (mandat, api_token, api_token_hash) VALUES (?, ?, NULL)",
                 "k1449b", ohneHash);
 
-        new ResourceDatabasePopulator(new FileSystemResource(SKRIPT)).execute(dataSource);
+        new ResourceDatabasePopulator(new ClassPathResource(SKRIPT)).execute(dataSource);
 
         Map<String, Object> a = jdbc.queryForMap(
                 "SELECT api_token, api_token_hash FROM anforderung_api_settings WHERE mandat = 'k1449a'");
@@ -110,8 +111,8 @@ class ClaudeTokenKlartextMigrationIT {
         jdbc.update("INSERT INTO anforderung_api_settings (mandat, api_token, api_token_hash) VALUES (?, ?, NULL)",
                 "k1449c", token);
 
-        new ResourceDatabasePopulator(new FileSystemResource(NACHTRAG)).execute(dataSource);
-        new ResourceDatabasePopulator(new FileSystemResource(NACHTRAG)).execute(dataSource);
+        new ResourceDatabasePopulator(new ClassPathResource(NACHTRAG)).execute(dataSource);
+        new ResourceDatabasePopulator(new ClassPathResource(NACHTRAG)).execute(dataSource);
 
         Map<String, Object> c = jdbc.queryForMap(
                 "SELECT api_token, api_token_hash FROM anforderung_api_settings WHERE mandat = 'k1449c'");

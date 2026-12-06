@@ -44,7 +44,23 @@
              Landet in der application.yml (plaintext.root.kompatibel-ab) UND im Manifest des Exec-Jars,
              wo der ModulLader (plaintext-root-lader, nur JDK) es vor dem Spring-Start liest. -->
         <plaintext.root.kompatibel-ab>1.767.0</plaintext.root.kompatibel-ab>
+        <!-- Karte 2621 (Entscheid im Auftrag Daniels 06.12.2026 03:16, Option 1): feste Release-Version der
+             herausgeloesten Module, nur fuer die Huellen-Tests unten (test-Scope, nie im Exec-Jar). -->
+        <plaintext-modul-herausgeloest.version>4.0.0</plaintext-modul-herausgeloest.version>
+        <!-- 4.0.0 von claude scheiterte im Release (initdb als root), erstes Release ist 4.0.1. -->
+        <plaintext-modul-claude.version>4.0.1</plaintext-modul-claude.version>
+        <!-- modules 4.0.1: Schnittstellenkatalog fuehrt die herausgeloesten Module als Ebene root. -->
+        <plaintext-modul-modules.version>4.0.1</plaintext-modul-modules.version>
     </properties>
+
+    <repositories>
+        <!-- Karte 2621: die herausgeloesten Module (nur test-Scope, siehe unten) liegen in Reposilite. -->
+        <repository>
+            <id>plaintext-nas</id>
+            <url>https://maven.plaintext.ch/releases</url>
+            <snapshots><enabled>false</enabled></snapshots>
+        </repository>
+    </repositories>
 
     <dependencies>
 
@@ -106,30 +122,13 @@
             <groupId>ch.plaintext.v2</groupId>
             <artifactId>plaintext-root-jpa</artifactId>
         </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-root-role-assignment</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
         <!-- === Admin Framework Modules ===
-             Alle NICHT optional: die vier Apps haengen an genau diesem einen Artefakt und wuerden
-             mit <optional>true</optional> beim naechsten root-Bump still Module verlieren. Wer ein
-             Modul nicht braucht, nimmt <exclusions> an seiner plaintext-root-webapp-Dependency.
-
-             Abwaehlbar (nachgewiesen durch den Surefire-Lauf 'kontext-ohne-abwaehlbare-module',
-             siehe unten, und AbwaehlbareModuleXhtmlTest):
-                 plaintext-admin-webhooks, -notifications, -secrets, -sidecars, -modules, -claude
-             Nicht abwaehlbar und warum je einzeln: docs/OPTIONAL_MODULES.md,
-             Begruendung des Wegs: docs/adr/0007-admin-module-abwaehlbar-per-exclusions.md. -->
-        <dependency>
-            <!-- Karte 2450: liefert die Huelle mit, damit Apps es als provided einbinden können
-                 (loest den registry.sh-Classifier-Fund bei app, Karte 2459). -->
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-requirements</artifactId>
-            <version>${project.version}</version>
-            <optional>true</optional>
-        </dependency>
+             Karte 2621 (Entscheid Daniel 06.12.2026): requirements, secrets, sidecars, modules, webhooks,
+             notifications, claude, styleguide, performance, search, role-assignment, freigabe und watch
+             sind eigene Modul-Repos (plaintext-modul-<x>) in der Gruppe root auf modules.plaintext.ch;
+             die Anwendungen laden sie ueber die Auswahl (registry root). Hier bleibt der Rest, bis er folgt.
+             Nicht abwaehlbar und warum je einzeln: docs/OPTIONAL_MODULES.md. -->
         <dependency>
             <groupId>ch.plaintext.v2</groupId>
             <artifactId>plaintext-admin-sessions</artifactId>
@@ -161,50 +160,7 @@
         </dependency>
         <dependency>
             <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-secrets</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-sidecars</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-modules</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
             <artifactId>plaintext-admin-mailtemplate</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-webhooks</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-notifications</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- Karte 1560: Claude-API (ClaudeClient) + Seite Root -> Claude API. Abwaehlbar. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-claude</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- Karte 1548/2628: Styleguide-Seite (Admin -> Styleguide), aus root-webapp ausgelagert. Abwaehlbar. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-styleguide</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <!-- Karte 2628: Performance-Log (Admin -> Performance), TimingAspect und SlowRequestFilter, aus root-webapp ausgelagert. Abwaehlbar. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-admin-performance</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- Karte 2588: Lösch-Lebenszyklus für Kundenmandanten (vorher plaintext-modul-loeschung), Probelauf ohne Konfiguration. Abwaehlbar. -->
@@ -213,32 +169,8 @@
             <artifactId>plaintext-admin-loeschung</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- Karte 2628: globale Suche (/api/search) aus root-webapp ausgelagert. UserSearchProvider bleibt hier. Abwaehlbar. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-root-search</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
-        <!-- Watch-Modul: die kleinen Ansichten fuer Uhren und Telefone. Gehoert hierher, nicht nur
-             in den Reactor - ohne diesen Eintrag wird das Modul zwar gebaut, landet aber in keinem
-             Jar der laufenden Anwendung, und die Seiten unter /nosec/watch/ gibt es nirgends. Zugleich
-             stellt der Eintrag die session-scoped WatchFrameBean in das Sichtfeld der geteilten
-             Serialisierbarkeits-Regel (SessionBeanRegelDeckungTest). -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-root-watch</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
-        <!-- Karte 1476: Freigabe-Links ohne Anmeldung (/nosec/freigabe/{token}, Tag pt:freigabeLinks, MCP).
-             Ueber das Aggregat bekommen die Apps das Modul mit dem root-Bump; ohne registrierte
-             FreigabeQuelle antwortet jede Adresse mit 404. -->
-        <dependency>
-            <groupId>ch.plaintext.v2</groupId>
-            <artifactId>plaintext-root-freigabe</artifactId>
-            <version>${project.version}</version>
-        </dependency>
 
         <!-- MCP-Server. optional=true wie in plaintext-admin-apitoken: nicht-transitiv, damit kein
              Consumer die Abhaengigkeit ungefragt erbt (app/guild/schuetu/iot bringen ihn selbst mit,
@@ -447,6 +379,90 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- Karte 2621, Option 1: die Huellen-Tests (u.a. FreigabeLinkKetteTest, KryptoHaertungVertragTest,
+             MenuClassesTest, RootPagesPlaywrightIT, PlaywrightPageIT, GlobaleSucheMenuPlaywrightIT,
+             RessourcenMarkePlaywrightIT) pruefen das Zusammenspiel mit den herausgeloesten Modulen; alle 13
+             kommen nur als test-Abhaengigkeit, damit der Test-Classpath derselbe bleibt wie vorher.
+             Folgepunkt (Option 2): Huellen-Testeinrichtung in den Modul-Repos, dann faellt das weg. -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-claude</artifactId>
+            <version>${plaintext-modul-claude.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-freigabe</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-modules</artifactId>
+            <version>${plaintext-modul-modules.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-notifications</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-performance</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-requirements</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-role-assignment</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-search</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-secrets</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-sidecars</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-styleguide</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-watch</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-modul-webhooks</artifactId>
+            <version>${plaintext-modul-herausgeloest.version}</version>
+            <scope>test</scope>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -606,22 +622,22 @@
                                 <exclude>**/*$*</exclude>
                             </excludes>
                             <classpathDependencyExcludes>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-webhooks</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-claude</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-notifications</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-secrets</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-sidecars</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-modules</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-role-assignment</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-freigabe</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-styleguide</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-performance</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-loeschung</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-search</classpathDependencyExclude>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-root-watch</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-claude</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-freigabe</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-modules</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-notifications</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-performance</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-role-assignment</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-search</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-secrets</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-sidecars</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-styleguide</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-watch</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-modul-webhooks</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-webhooks,ch.plaintext.v2:plaintext-admin-notifications,ch.plaintext.v2:plaintext-admin-secrets,ch.plaintext.v2:plaintext-admin-sidecars,ch.plaintext.v2:plaintext-admin-modules,ch.plaintext.v2:plaintext-admin-claude,ch.plaintext.v2:plaintext-root-role-assignment,ch.plaintext.v2:plaintext-root-freigabe,ch.plaintext.v2:plaintext-admin-styleguide,ch.plaintext.v2:plaintext-admin-performance,ch.plaintext.v2:plaintext-admin-loeschung,ch.plaintext.v2:plaintext-root-search,ch.plaintext.v2:plaintext-root-watch</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-loeschung,ch.plaintext:plaintext-modul-claude,ch.plaintext:plaintext-modul-freigabe,ch.plaintext:plaintext-modul-modules,ch.plaintext:plaintext-modul-notifications,ch.plaintext:plaintext-modul-performance,ch.plaintext:plaintext-modul-role-assignment,ch.plaintext:plaintext-modul-search,ch.plaintext:plaintext-modul-secrets,ch.plaintext:plaintext-modul-sidecars,ch.plaintext:plaintext-modul-styleguide,ch.plaintext:plaintext-modul-watch,ch.plaintext:plaintext-modul-webhooks</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>

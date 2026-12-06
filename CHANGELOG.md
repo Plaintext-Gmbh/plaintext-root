@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+- **root schlank, Welle 1: 13 Teile entfernt** (Karte 2621, Entscheid Daniel 06.12.2026): `plaintext-admin-requirements`,
+  `-secrets`, `-sidecars`, `-modules`, `-webhooks`, `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`,
+  `-freigabe`, `-watch` und `plaintext-root-role-assignment` sind nicht mehr Teil von root. Sie sind eigene Laufzeit-Module
+  `ch.plaintext:plaintext-modul-<x>` (Releases 4.0.0, claude und modules 4.0.1) in der Gruppe root auf modules.plaintext.ch.
+  **Bricht Consumer**, die die Teile über `plaintext-root-webapp` bezogen: eine Anwendung lädt sie ab dieser Version nur
+  noch über ihre Modul-Auswahl (`registry root`). root-webapp bezieht alle 13 nur als test-Abhängigkeit für die
+  Hüllen-Tests (Option 1, Entscheid im Auftrag Daniels 03:16). Unverändert: Java-Pakete, Flyway-Dateien.
+
 - **Vorbereitung root schlank, Welle 1** (Karte 2621, Entscheid Daniel 06.12.2026): Der Lader lässt die 13 aus root
   herausgelösten Framework-Module (`plaintext-modul-requirements`, `-secrets`, `-sidecars`, `-modules`, `-webhooks`,
   `-notifications`, `-claude`, `-styleguide`, `-performance`, `-search`, `-role-assignment`, `-freigabe`, `-watch`) ihre
