@@ -108,7 +108,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: Plaintext-Gmbh/plaintext-scripts
-          ref: 37e557a6fe2f314c40ba0e751b8ba6265b3f47fc
+          ref: dd4f13162b347b81b185ff6f53c5adda24cd06a4
           path: werkzeuge
           token: ${{ secrets.MVN_DEPLOY_TOKEN }}
 

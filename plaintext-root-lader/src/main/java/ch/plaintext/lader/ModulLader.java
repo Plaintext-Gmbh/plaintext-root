@@ -339,6 +339,7 @@ public final class ModulLader {
             List<String> ausgelassen = new ArrayList<>();
             List<ModulAuswahl.Zeile> zeilen = ModulAuswahl.aufloesen(wahl, angebot, q.schluessel(), huelle, true, ausgelassen);
             Files.createDirectories(cache);
+            zeilen = ohneHuellenDubletten(zeilen, q, cache, ausgelassen);
             List<Path> jars = pruefenUndBereitstellen(zeilen, q, cache, true);
             ModulAuswahl.atomarSchreiben(stand, ModulAuswahl.indexText(zeilen, "letzter guter Stand, geschrieben vom ModulLader"));
             Set<String> behalten = new HashSet<>();
@@ -346,7 +347,7 @@ public final class ModulLader {
             cacheAufraeumen(cache, behalten);
             List<String> gruende = new ArrayList<>();
             if (!ausgelassen.isEmpty()) {
-                gruende.add("ausgelassen (Versionskonflikt oder SNAPSHOT abgelehnt): " + String.join("; ", ausgelassen));
+                gruende.add("ausgelassen (Versionskonflikt, passt nicht zur Huelle oder SNAPSHOT abgelehnt): " + String.join("; ", ausgelassen));
             }
             if (!angebot.fehler().isEmpty()) {
                 gruende.add("Registry-Fehler (Auswahl trotzdem aufgeloest): " + angebot.fehler());
@@ -512,6 +513,64 @@ public final class ModulLader {
             }
         }
         return null;
+    }
+
+    /**
+     * Karte 2621 (Entscheid Daniel 06.12.2026): ein Modul mit einer Klasse, die schon in der Huelle steckt (z.B. ein
+     * aus root herausgeloestes Modul auf einer Huelle, die den Teil noch enthaelt), faellt laut raus, samt den Modulen,
+     * die es per braucht voraussetzen; die uebrigen laden weiter (Status TEILWEISE), statt die Auswahl zu verwerfen.
+     */
+    private List<ModulAuswahl.Zeile> ohneHuellenDubletten(List<ModulAuswahl.Zeile> zeilen, ModulAuswahl.Quellen q,
+                                                          Path cache, List<String> ausgelassen)
+            throws IOException, InterruptedException {
+        huellePruefen();
+        List<ModulAuswahl.Zeile> module = zeilen.stream().filter(z -> !z.istBibliothek()).toList();
+        module.forEach(z -> ModulAuswahl.signaturPruefen(z, q.schluessel()));
+        List<Path> jars = new ArrayList<>();
+        for (ModulAuswahl.Zeile z : module) {
+            jars.add(ModulAuswahl.bereitstellen(z, cache, quelle, true));
+        }
+        Set<Path> doppelt = ModulPruefung.mitHuelleDoppelt(jars, huelle.archiv());
+        if (doppelt.isEmpty()) {
+            return zeilen;
+        }
+        Set<String> raus = new HashSet<>();
+        for (int i = 0; i < module.size(); i++) {
+            if (doppelt.contains(jars.get(i))) {
+                raus.add(module.get(i).name());
+                ausgelassen.add(module.get(i).name() + ":" + module.get(i).version()
+                        + " (Klassen gibt es schon in der Huelle " + huelle.version() + ")");
+            }
+        }
+        return ohne(zeilen, raus, ausgelassen);
+    }
+
+    /** Ohne die Module {@code raus} und alle, die eines davon per braucht voraussetzen; Bibliotheken neu bestimmt. */
+    static List<ModulAuswahl.Zeile> ohne(List<ModulAuswahl.Zeile> zeilen, Set<String> raus, List<String> ausgelassen) {
+        Set<String> weg = new HashSet<>(raus);
+        List<ModulAuswahl.Zeile> module = new ArrayList<>(zeilen.stream().filter(z -> !z.istBibliothek()).toList());
+        boolean mehr = true;
+        while (mehr) {
+            mehr = false;
+            for (java.util.Iterator<ModulAuswahl.Zeile> it = module.iterator(); it.hasNext(); ) {
+                ModulAuswahl.Zeile z = it.next();
+                String fehlt = z.braucht().stream().map(b -> b.substring(0, b.indexOf(':')))
+                        .filter(weg::contains).findFirst().orElse(null);
+                if (weg.contains(z.name())) {
+                    it.remove();
+                } else if (fehlt != null) {
+                    ausgelassen.add(z.name() + ":" + z.version() + " (braucht " + fehlt + ", ausgelassen)");
+                    weg.add(z.name());
+                    it.remove();
+                    mehr = true;
+                }
+            }
+        }
+        weg.forEach(n -> System.out.println("[modul-lader] !!! MODUL AUSGELASSEN: " + n
+                + " (Klassen der Huelle oder braucht ein ausgelassenes Modul) - die uebrigen Module laden weiter !!!"));
+        List<ModulAuswahl.Zeile> ergebnis = new ArrayList<>(module);
+        ergebnis.addAll(ModulAuswahl.bibliotheken(module, zeilen));
+        return List.copyOf(ergebnis);
     }
 
     /** Signatur, Jar (sha256), Kompatibilitaet und Inhaltspruefung; erst danach ist ein Jar ladbar. */

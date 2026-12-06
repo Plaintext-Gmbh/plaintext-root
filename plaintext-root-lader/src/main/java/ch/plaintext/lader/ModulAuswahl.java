@@ -739,6 +739,16 @@ public final class ModulAuswahl {
         }
     }
 
+    /**
+     * Karte 2621 (Entscheid Daniel 06.12.2026): die Wahl passt nicht zur Huelle (root-min hoeher, bei {@code latest}
+     * keine passende Version). Mit {@code ausgelassen} faellt nur diese Wahl raus (laut, Status TEILWEISE).
+     */
+    static final class PasstNichtZurHuelle extends IllegalStateException {
+        PasstNichtZurHuelle(String text) {
+            super(text);
+        }
+    }
+
     /** Strenge Fassung (festes Image): jeder Konflikt bricht ab. */
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
                                  ModulLader.Huelle huelle, boolean latestErlaubt) {
@@ -771,7 +781,11 @@ public final class ModulAuswahl {
             }
             return kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
                     .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich))
-                    .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' latest: keine zur Huelle "
+                    .orElseThrow(() -> kandidaten.isEmpty()
+                            ? new IllegalStateException("'" + w.name() + "' latest: keine Version "
+                            + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
+                            + fehlerText(angebot))
+                            : new PasstNichtZurHuelle("'" + w.name() + "' latest: keine zur Huelle "
                             + huelle.version() + " passende Version "
                             + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
                             + fehlerText(angebot)));
@@ -781,7 +795,7 @@ public final class ModulAuswahl {
                         + " steht " + wo + fehlerText(angebot)));
         String grund = rootMinPasst(z.rootMin(), huelle);
         if (grund != null) {
-            throw new IllegalStateException("'" + w.name() + "' " + w.version() + ": " + grund);
+            throw new PasstNichtZurHuelle("'" + w.name() + "' " + w.version() + ": " + grund);
         }
         return z;
     }
@@ -797,7 +811,18 @@ public final class ModulAuswahl {
                                  ModulLader.Huelle huelle, boolean latestErlaubt, List<String> ausgelassen) {
         Map<String, Zeile> ergebnis = new LinkedHashMap<>();
         for (Wahl w : wahl) {
-            Zeile z = gewaehlteZeile(w, angebot, huelle, latestErlaubt);
+            Zeile z;
+            try {
+                z = gewaehlteZeile(w, angebot, huelle, latestErlaubt);
+            } catch (PasstNichtZurHuelle ex) {
+                if (ausgelassen == null) {
+                    throw ex;
+                }
+                System.out.println("[modul-lader] !!! MODUL AUSGELASSEN: " + w.name() + " " + w.version() + ": "
+                        + ex.getMessage() + " - die uebrigen Module laden weiter !!!");
+                ausgelassen.add(w.name() + ":" + w.version() + " (" + ex.getMessage() + ")");
+                continue;
+            }
             if (ausgelassen == null) {
                 hinzufuegen(z, angebot, schluessel, ergebnis);
                 continue;

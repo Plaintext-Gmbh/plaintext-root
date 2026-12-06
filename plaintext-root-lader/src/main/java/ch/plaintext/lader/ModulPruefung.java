@@ -70,7 +70,7 @@ final class ModulPruefung {
                 throw new IllegalStateException("Exec-Jar der Huelle unbekannt: Klassen-Duplikate nicht pruefbar,"
                         + " keine Module geladen");
             }
-            huelleVergleichen(huelle, klasseZuJar, fehler);
+            huelleVergleichen(huelle, klasseZuJar, fehler, null);
         }
         if (!fehler.isEmpty()) {
             int mehr = fehler.size() - MAX_MELDUNGEN;
@@ -78,6 +78,35 @@ final class ModulPruefung {
                     fehler.subList(0, Math.min(MAX_MELDUNGEN, fehler.size())))
                     + (mehr > 0 ? "; und " + mehr + " weitere" : ""));
         }
+    }
+
+    /**
+     * Karte 2621 (Entscheid Daniel 06.12.2026): die Jars, die eine Klasse mit der Huelle teilen. Der Lader laesst
+     * solche Module bei einer Auswahl laut aus, statt die ganze Auswahl zu verwerfen.
+     *
+     * @return die Pfade (wie uebergeben) der Jars mit mindestens einer Klasse der Huelle
+     */
+    static Set<Path> mitHuelleDoppelt(List<Path> jars, Path huelle) throws IOException {
+        Map<String, String> klasseZuJar = new HashMap<>();
+        Map<String, Path> jarZuPfad = new HashMap<>();
+        for (Path jar : jars) {
+            jarZuPfad.put(jar.toString(), jar);
+            try (ZipFile zip = new ZipFile(jar.toFile())) {
+                mengePruefen(zip.size(), jar.getFileName().toString());
+                Enumeration<? extends ZipEntry> eintraege = zip.entries();
+                while (eintraege.hasMoreElements()) {
+                    String n = eintraege.nextElement().getName();
+                    if (istKlasse(n)) {
+                        klasseZuJar.putIfAbsent(n, jar.toString());
+                    }
+                }
+            }
+        }
+        Set<String> treffer = new HashSet<>();
+        huelleVergleichen(huelle, klasseZuJar, new ArrayList<>(), treffer);
+        Set<Path> doppelt = new java.util.LinkedHashSet<>();
+        treffer.forEach(j -> doppelt.add(jarZuPfad.get(j)));
+        return doppelt;
     }
 
     /** Liest nur das Inhaltsverzeichnis des Jars (nichts wird entpackt), hoechstens {@link #MAX_EINTRAEGE} Namen. */
@@ -118,8 +147,8 @@ final class ModulPruefung {
         }
     }
 
-    private static void huelleVergleichen(Path huelle, Map<String, String> klasseZuJar, List<String> fehler)
-            throws IOException {
+    private static void huelleVergleichen(Path huelle, Map<String, String> klasseZuJar, List<String> fehler,
+                                          Set<String> jarsMitTreffer) throws IOException {
         Set<String> gesehen = new HashSet<>();
         try (ZipFile zip = new ZipFile(huelle.toFile())) {
             mengePruefen(zip.size(), huelle.getFileName().toString());
@@ -128,9 +157,9 @@ final class ModulPruefung {
                 ZipEntry z = eintraege.nextElement();
                 String n = z.getName();
                 if (n.startsWith("BOOT-INF/classes/")) {
-                    treffer(n.substring("BOOT-INF/classes/".length()), "BOOT-INF/classes", klasseZuJar, gesehen, fehler);
+                    treffer(n.substring("BOOT-INF/classes/".length()), "BOOT-INF/classes", klasseZuJar, gesehen, fehler, jarsMitTreffer);
                 } else if (n.startsWith("BOOT-INF/lib/") && n.endsWith(".jar")) {
-                    innenVergleichen(zip, z, klasseZuJar, gesehen, fehler);
+                    innenVergleichen(zip, z, klasseZuJar, gesehen, fehler, jarsMitTreffer);
                 }
             }
         }
@@ -138,23 +167,26 @@ final class ModulPruefung {
 
     /** Ein Jar in {@code BOOT-INF/lib}: nur die Namen, hoechstens {@link #MAX_EINTRAEGE}; Inhalte werden ueberlesen, nie gespeichert. */
     private static void innenVergleichen(ZipFile zip, ZipEntry z, Map<String, String> klasseZuJar, Set<String> gesehen,
-                                         List<String> fehler) throws IOException {
+                                         List<String> fehler, Set<String> jarsMitTreffer) throws IOException {
         String lib = z.getName().substring("BOOT-INF/lib/".length());
         int anzahl = 0;
         try (InputStream rein = zip.getInputStream(z); ZipInputStream inner = new ZipInputStream(rein)) {
             ZipEntry k;
             while ((k = inner.getNextEntry()) != null) {
                 mengePruefen(++anzahl, lib);
-                treffer(k.getName(), lib, klasseZuJar, gesehen, fehler);
+                treffer(k.getName(), lib, klasseZuJar, gesehen, fehler, jarsMitTreffer);
             }
         }
     }
 
     private static void treffer(String n, String ort, Map<String, String> klasseZuJar, Set<String> gesehen,
-                                List<String> fehler) {
+                                List<String> fehler, Set<String> jarsMitTreffer) {
         String jar = klasseZuJar.get(n);
         if (jar != null && istKlasse(n) && gesehen.add(n)) {
             fehler.add("Klasse " + klassenname(n) + " aus " + jar + " gibt es schon in der Huelle (" + ort + ")");
+            if (jarsMitTreffer != null) {
+                jarsMitTreffer.add(jar);
+            }
         }
     }
 
