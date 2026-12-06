@@ -558,8 +558,8 @@ class RootPagesPlaywrightIT {
         int module = page.locator(zeilen).count();
         assertTrue(module >= 5, "zu wenige Module in root: " + module);
 
-        // Secrets (plaintext-admin-secrets) setzt SecretResolver aus plaintext-root-interfaces um
-        Locator secrets = page.locator(zeilen).filter(new Locator.FilterOptions().setHasText("plaintext-admin-secrets"));
+        // Secrets (plaintext-modul-secrets, Karte 2621 aus root herausgeloest) setzt SecretResolver aus plaintext-root-interfaces um
+        Locator secrets = page.locator(zeilen).filter(new Locator.FilterOptions().setHasText("plaintext-modul-secrets"));
         assertEquals(1, secrets.count(), "Zeile Secrets fehlt: " + page.locator("#fm\\:tbl").innerText());
         assertTrue(secrets.innerText().contains("root"), "Badge root fehlt an der Modulzeile: " + secrets.innerText());
         secrets.locator(".ui-row-toggler").click();

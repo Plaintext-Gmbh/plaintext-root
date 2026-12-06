@@ -210,7 +210,6 @@
         <module>plaintext-root-menu-visibility</module>
         <module>plaintext-root-pageguard</module>
         <module>plaintext-root-web</module>
-        <module>plaintext-root-role-assignment</module>
 
         <!-- template -->
         <module>plaintext-root-template</module>
@@ -222,15 +221,12 @@
         <module>plaintext-root-lader</module>
 
         <!-- geteilte Architektur-/Lint-Tests (via Surefire dependenciesToScan in Consumern nutzbar) -->
-        <module>plaintext-root-watch</module>
-        <module>plaintext-root-freigabe</module>
         <module>plaintext-root-files</module>
         <module>plaintext-root-archtests</module>
         <!-- geteilte Test-Hilfsklassen (EmbeddedPg, Seitenliste), Karte 1298 -->
         <module>plaintext-root-testsupport</module>
 
         <!-- admin -->
-        <module>plaintext-admin-requirements</module>
         <module>plaintext-admin-cron</module>
 
         <module>plaintext-admin-sessions</module>
@@ -238,17 +234,8 @@
         <module>plaintext-admin-i18n</module>
         <module>plaintext-admin-oidc</module>
         <module>plaintext-admin-apitoken</module>
-        <module>plaintext-admin-secrets</module>
-        <module>plaintext-admin-sidecars</module>
-        <module>plaintext-admin-modules</module>
         <module>plaintext-admin-mailtemplate</module>
-        <module>plaintext-admin-webhooks</module>
-        <module>plaintext-admin-notifications</module>
-        <module>plaintext-admin-claude</module>
-        <module>plaintext-admin-styleguide</module>
-        <module>plaintext-admin-performance</module>
         <module>plaintext-admin-loeschung</module>
-        <module>plaintext-root-search</module>
     </modules>
 
     <dependencyManagement>
@@ -328,11 +315,6 @@
             </dependency>
             <dependency>
                 <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-root-role-assignment</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
                 <artifactId>plaintext-root-webapp</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
@@ -349,11 +331,6 @@
             <dependency>
                 <groupId>ch.plaintext.v2</groupId>
                 <artifactId>plaintext-admin-settings</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-requirements</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
 
@@ -374,42 +351,7 @@
             </dependency>
             <dependency>
                 <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-secrets</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-sidecars</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-modules</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
                 <artifactId>plaintext-admin-mailtemplate</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-webhooks</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-admin-notifications</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-root-watch</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext.v2</groupId>
-                <artifactId>plaintext-root-freigabe</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
