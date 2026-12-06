@@ -143,6 +143,13 @@
             <artifactId>plaintext-admin-settings</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Karte 2621: die Huelle liefert den Lader (nur JDK) selbst. Bis 3.141 kam er nur ueber plaintext-admin-modules mit;
+             plaintext-modul-modules bezieht ihn seit dem Herausloesen provided (ModulAuswahl, ModulQuelle). -->
+        <dependency>
+            <groupId>ch.plaintext.v2</groupId>
+            <artifactId>plaintext-root-lader</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>ch.plaintext.v2</groupId>
             <artifactId>plaintext-admin-i18n</artifactId>
