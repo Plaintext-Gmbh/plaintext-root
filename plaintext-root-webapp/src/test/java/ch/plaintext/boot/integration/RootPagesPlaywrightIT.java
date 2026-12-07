@@ -85,6 +85,7 @@ class RootPagesPlaywrightIT {
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired ISettingsService settingsService;
     @Autowired SidecarRepository sidecarRepository;
+    @Autowired ch.plaintext.cron.CronController cronController;
     @Autowired SpeicherAblageRepository ablageRepository;
 
     private Playwright playwright;
@@ -330,7 +331,13 @@ class RootPagesPlaywrightIT {
 
     @Test
     @DisplayName("Sidecars: Reiter mit Anzahl, Fehlerzeile offen mit Token-Feld, beide Dialoge gehen mit Feldern auf")
-    void sidecarCockpit() {
+    void sidecarCockpit() throws InterruptedException {
+        // Karte 2784: die Start-Crons laufen nach dem Start im Hintergrund; SidecarAbfrageCron wuerde
+        // den festen Teststand unten sonst neu abfragen und ueberschreiben.
+        long bis = System.currentTimeMillis() + 120_000;
+        while (!cronController.isStartAnstoesseFertig() && System.currentTimeMillis() < bis) {
+            Thread.sleep(200);
+        }
         if (sidecarRepository.findFirstByNameAndDeletedFalse("pw-kaputt").isEmpty()) {
             Sidecar s = new Sidecar();
             s.setName("pw-kaputt");

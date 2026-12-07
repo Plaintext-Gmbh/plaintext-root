@@ -60,6 +60,13 @@ public class CronController implements Serializable {
      */
     private transient List<CronConfigEntity> verwaiste = List.of();
 
+    /** Karte 2784: true, sobald die Start-Anstoesse durch sind (Tests warten darauf). */
+    private volatile boolean startAnstoesseFertig;
+
+    public boolean isStartAnstoesseFertig() {
+        return startAnstoesseFertig;
+    }
+
     public List<CronConfigEntity> getVerwaiste() {
         return verwaiste == null ? List.of() : verwaiste;
     }
@@ -272,12 +279,18 @@ public class CronController implements Serializable {
     /** Stoesst die Start-Crons nacheinander an; ein Fehler haelt die uebrigen nicht auf. */
     void stosseAn(List<CronConfigEntity> start) {
         for (CronConfigEntity real : start) {
+            // Geschlossener Kontext (Testlauf vorbei, Herunterfahren): nicht weiter anstossen.
+            if (ctx instanceof org.springframework.context.ConfigurableApplicationContext c && !c.isActive()) {
+                log.info("Start-Anstoesse abgebrochen: Kontext geschlossen");
+                return;
+            }
             try {
                 trigger(real.getCronName(), real.getMandat());
             } catch (RuntimeException e) {
                 log.error("Start-Anstoss fehlgeschlagen: '{}' (mandant: {})", real.getCronName(), real.getMandat(), e);
             }
         }
+        startAnstoesseFertig = true;
         log.info("Start-Anstoesse fertig: {}", start.size());
     }
 

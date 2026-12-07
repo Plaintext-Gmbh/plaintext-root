@@ -101,6 +101,11 @@ class CronStartAnstossTest {
         assertThat(ms).isLessThan(900);
         // die Anstoesse laufen trotzdem: trigger() schreibt je Anstoss die Statistik zurueck
         verify(cronConfigStore, timeout(5000).atLeast((int) beimEnde + 2)).save(any(CronConfigEntity.class));
+        long bis = System.currentTimeMillis() + 5000;
+        while (!cronController.isStartAnstoesseFertig() && System.currentTimeMillis() < bis) {
+            Thread.sleep(20);
+        }
+        assertThat(cronController.isStartAnstoesseFertig()).isTrue();
     }
 
     @Test
@@ -109,5 +114,6 @@ class CronStartAnstossTest {
         cronController.stosseAn(List.of(unbekannt));
         // kein Wurf: trigger() wirft IllegalStateException (keine Task-ID), stosseAn protokolliert nur
         verify(cronConfigStore, never()).save(any(CronConfigEntity.class));
+        assertThat(cronController.isStartAnstoesseFertig()).isTrue();
     }
 }
