@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.147.0] - 2026-12-07
+
 - **module.yaml nimmt Maven-Namen mit Grossbuchstaben für Bibliotheken** (Karte 2772): Der Rückfall auf die module.yaml
   scheiterte an `com.googlecode.javaewah:JavaEWAH` (jgit) mit «ungueltige Bibliothek». Bibliotheksnamen prüft jetzt das
   Muster der Maven-artifactId, Modulnamen bleiben klein.
