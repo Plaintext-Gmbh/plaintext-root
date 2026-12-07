@@ -340,6 +340,32 @@ class ModulLaderTest {
     }
 
     @Test
+    void bibliothekMitGrossbuchstabenImMavenNamenWirdGelesen() {
+        // Karte 2772: com.googlecode.javaewah:JavaEWAH (jgit) in der module.yaml der app
+        List<ModulKonfig.Eintrag> e = ModulKonfig.parsen("""
+                module:
+                  - name: plaintext-z-probe
+                    version: 1.0.0
+                    sha256: %s
+                    root-min: 1.770.0
+                    bibliotheken: [com.googlecode.javaewah:JavaEWAH:1.2.3]
+                  - name: JavaEWAH
+                    gruppe: com.googlecode.javaewah
+                    version: 1.2.3
+                    sha256: %s
+                """.formatted(SHA, SHA), "t");
+        assertThat(e.get(1).bibliothek()).isTrue();
+        assertThat(e.get(1).mavenPfad()).isEqualTo("com/googlecode/javaewah/JavaEWAH/1.2.3/JavaEWAH-1.2.3.jar");
+        assertThatThrownBy(() -> ModulKonfig.parsen("""
+                module:
+                  - name: Plaintext-Gross
+                    version: 1.0.0
+                    sha256: %s
+                    root-min: 1.770.0
+                """.formatted(SHA), "t")).as("Modulnamen bleiben klein").hasMessageContaining("ungueltiger Wert fuer 'name'");
+    }
+
+    @Test
     void stuecklisteMitPassendemHashWirdGeladen() throws Exception {
         dateien.put(LIB_PFAD, LIB);
         konfigMitStueckliste("org.example:lib:1.2.0", "1.2.0", sha(LIB));
