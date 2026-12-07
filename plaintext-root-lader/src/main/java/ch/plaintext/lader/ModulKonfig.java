@@ -45,6 +45,8 @@ final class ModulKonfig {
     static final String STANDARD_GRUPPE = "ch.plaintext";
 
     static final Pattern NAME = Pattern.compile("[a-z0-9][a-z0-9-]*(\\.[a-z0-9-]+)*+");
+    /** Karte 2772: Bibliotheken tragen ihre Maven-artifactId, auch mit Grossbuchstaben (JavaEWAH); Module bleiben bei NAME. */
+    private static final Pattern ARTEFAKT = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*+");
     private static final Pattern GRUPPE = Pattern.compile("[a-z][a-z0-9_-]*(\\.[a-z0-9_-]+)*+");
     static final Pattern VERSION = Pattern.compile("[0-9][A-Za-z0-9_-]*(\\.[A-Za-z0-9_-]+)*+");
     static final Pattern ROOT_VERSION = Pattern.compile("[0-9]+\\.[0-9]+\\.[0-9]+");
@@ -172,6 +174,9 @@ final class ModulKonfig {
         List<Eintrag> ergebnis = new ArrayList<>();
         for (Eintrag e : eintraege) {
             boolean bibliothek = genannt.contains(e.name());
+            if (!bibliothek && !NAME.matcher(e.name()).matches()) {
+                throw new IllegalArgumentException(quelle + ": Modul '" + e.name() + "', ungueltiger Wert fuer 'name'");
+            }
             if (!bibliothek && e.rootMin() == null) {
                 String grund = istPlaintext(e.gruppe())
                         ? "Modul '" + e.name() + "' ohne 'root-min'"
@@ -212,7 +217,7 @@ final class ModulKonfig {
     }
 
     private static Eintrag eintrag(Map<String, String> m, String quelle) {
-        String name = pflicht(m, "name", NAME, quelle, "?");
+        String name = pflicht(m, "name", ARTEFAKT, quelle, "?");
         String version = pflicht(m, "version", VERSION, quelle, name);
         String sha256 = pflicht(m, "sha256", SHA256, quelle, name, true);
         String rootMin = m.containsKey(K_ROOT_MIN) ? pflicht(m, K_ROOT_MIN, ROOT_VERSION, quelle, name) : null;
@@ -236,7 +241,7 @@ final class ModulKonfig {
         for (String teil : innen.split(",")) {
             String k = ohneAnfuehrung(teil.strip());
             java.util.regex.Matcher m = KOORDINATE.matcher(k);
-            if (!m.matches() || !GRUPPE.matcher(m.group(1)).matches() || !NAME.matcher(m.group(2)).matches()
+            if (!m.matches() || !GRUPPE.matcher(m.group(1)).matches() || !ARTEFAKT.matcher(m.group(2)).matches()
                     || !VERSION.matcher(m.group(3)).matches()) {
                 throw new IllegalArgumentException(quelle + ": Modul '" + modul + "', ungueltige Bibliothek: " + k);
             }
