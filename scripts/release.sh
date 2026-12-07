@@ -150,7 +150,7 @@ fi
 # ── 1. Tag ZUERST raus (Karte 518) ──────────────────────────────────────────
 git tag -a "$TAG" -m "Release $NEU
 
-Direct development on plaintext-root-v2 (Karte 1621, v1 archived).
+Direct development on plaintext-root (Karte 1621, v1 archived).
 Commit: $(git rev-parse HEAD)
 Koordinaten: $ERWARTETE_GRUPPE, Uebergang ch.plaintext.v2 als Relocation (GitHub Packages plaintext-mvn + Reposilite maven.plaintext.ch)"
 if ! git push origin "refs/tags/$TAG"; then
@@ -249,7 +249,7 @@ fi
 
 # ── 4. Zusammenfassung ──────────────────────────────────────────────────────
 echo "────────────────────────────────────────────────────────────────"
-echo "RELEASE $NEU (plaintext-root-v2)"
+echo "RELEASE $NEU (plaintext-root)"
 echo "  Tag:             $TAG"
 echo "  Commit:          $(git rev-parse --short HEAD)"
 echo "  groupId:         $ERWARTETE_GRUPPE"
