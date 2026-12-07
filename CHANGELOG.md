@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.149.0] - 2026-12-07
+
 ## [3.148.0] - 2026-12-07
 
 - **Sonar KW50** (Karte 2799, ohne Verhaltensänderung): doppelte Literale als Konstanten (`ModulManifest`,
