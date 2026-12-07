@@ -85,7 +85,11 @@
     <h:outputScript name="js/layout.js" library="plaintext-layout"/>
     <h:outputScript name="js/primefaces-fixes.js" library="plaintext-layout"/>
     <h:outputScript name="js/ui-grundlage.js" library="plaintext-layout"/>
-    <!-- Karte 2714: gefuehrte Tour fuer alle Module (Elemente mit data-tour). -->
+    <!-- Karte 2714: gefuehrte Tour fuer alle Module (Elemente mit data-tour). Karte 2792: «aus» je Person
+         (Benutzer-Einstellungen), gemerkt nach dem Ende einer Tour; ohne Anmeldung fehlt die Angabe (dann localStorage). -->
+    <ui:fragment rendered="#{request.userPrincipal != null}">
+        <meta name="pt-tour" content="#{userPreferencesBackingBean.tourAus ? 'aus' : 'an'}"/>
+    </ui:fragment>
     <h:outputScript name="js/tour.js" library="plaintext-layout"/>
     <ui:insert name="head"/>
 </h:head>

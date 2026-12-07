@@ -264,6 +264,16 @@
                 </div>
                 </p:outputPanel>
 
+                <!-- Karte 2792 (Entscheid Daniel): gefuehrte Touren je Person; nach dem Ende einer Tour automatisch aus. -->
+                <h3>#{i18n.t('Touren')}</h3>
+                <p>
+                    <p:selectBooleanCheckbox id="tourAn" value="#{userPreferencesBackingBean.tourAn}"
+                                             itemLabel="#{i18n.t('Geführte Touren anzeigen')}">
+                        <p:ajax/>
+                    </p:selectBooleanCheckbox><br/>
+                    <small>#{i18n.t('Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.')}</small>
+                </p>
+
                 <!-- Magic link by email -->
                 <p:outputPanel id="magicLinkPanel">
                     <h3 style="margin-bottom: 15px; color: var(--text-color, #333);">#{i18n.t('Magic-Link')}</h3>

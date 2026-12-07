@@ -46,8 +46,8 @@ class StandResourceHandlerTest {
         RessourcenStand.setze("1.714.0");
         String nachher = StandResourceHandler.ergaenze(WATCH_CSS, RessourcenStand.stand());
 
-        assertEquals(WATCH_CSS + "&rev=1.713.0", vorher);
-        assertEquals(WATCH_CSS + "&rev=1.714.0", nachher);
+        assertTrue(vorher.startsWith(WATCH_CSS + "&rev=1.713.0-"), vorher);
+        assertTrue(nachher.startsWith(WATCH_CSS + "&rev=1.714.0-"), nachher);
         assertNotEquals(vorher, nachher,
                 "Genau das war der Fehler: die Adresse lautete nach jedem Release gleich, und "
                         + "der Browser fragte sieben Tage lang nicht nach.");
@@ -102,7 +102,7 @@ class StandResourceHandlerTest {
         RessourcenStand.setze("1.714.0");
 
         Resource markiert = handler.createResource("watch.css", "watch");
-        assertTrue(markiert.getRequestPath().endsWith("&rev=1.714.0"), markiert.getRequestPath());
+        assertTrue(markiert.getRequestPath().contains("&rev=1.714.0-"), markiert.getRequestPath());
         assertNull(handler.createResource("fehlt.css", "watch"),
                 "Eine nicht gefundene Ressource muss null bleiben — eine Huelle um null "
                         + "verwandelte den klaren Fehler in eine NullPointerException im Renderer.");
@@ -117,6 +117,15 @@ class StandResourceHandlerTest {
                 "In der Entwicklung bleibt die Version ueber hunderte Baue dieselbe. Ohne Zusatz "
                         + "stellte die Marke dort genau den Fehler wieder her: " + stand);
         assertTrue(stand.length() <= RessourcenStand.MAX_LAENGE, stand);
+    }
+
+    @Test
+    @DisplayName("Karte 2792: auch ein Release traegt die Startzeit, sonst aendert ein reines Modul-Release die Adresse nicht")
+    void releaseBekommtDieStartzeit() {
+        RessourcenStand.setze("3.143.0");
+        String stand = RessourcenStand.stand();
+        RessourcenStand.setze("");
+        assertEquals("3.143.0-" + RessourcenStand.stand(), stand);
     }
 
     @Test

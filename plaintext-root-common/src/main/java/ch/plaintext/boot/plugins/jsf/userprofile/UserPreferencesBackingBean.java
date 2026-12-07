@@ -327,6 +327,32 @@ public class UserPreferencesBackingBean implements Serializable {
         save();
     }
 
+    /** Karte 2792: Schlüssel des Merkers «Touren aus» in den Benutzer-Einstellungen (Ablage wie die Spaltenauswahl). */
+    static final String TOUR = "tour";
+
+    /**
+     * Karte 2792 (Entscheid Daniel): Touren je Person aus. Gesetzt, sobald eine Tour zu Ende ist (tour.js meldet es
+     * über {@code /api/preferences/tour}), und über den Schalter in den Benutzer-Einstellungen wieder einzuschalten.
+     */
+    public boolean isTourAus() {
+        List<String> tour = tabellenSpalten(TOUR);
+        return tour != null && tour.contains("aus");
+    }
+
+    /** Karte 2792: Touren aus- oder wieder einschalten (gespeichert je Person). */
+    public void setTourAus(boolean aus) {
+        merkeTabellenSpalten(TOUR, aus ? List.of("aus") : List.of());
+    }
+
+    /** Karte 2792: Schalter «Touren anzeigen» in den Benutzer-Einstellungen. */
+    public boolean isTourAn() {
+        return !isTourAus();
+    }
+
+    public void setTourAn(boolean an) {
+        setTourAus(!an);
+    }
+
     /**
      * The remembered column selection of a table.
      *

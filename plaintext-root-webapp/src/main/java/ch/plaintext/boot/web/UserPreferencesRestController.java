@@ -322,6 +322,22 @@ public class UserPreferencesRestController {
         }
     }
 
+    /**
+     * Karte 2792 (Entscheid Daniel): tour.js meldet das Ende einer Tour; danach sind Touren für diese Person aus
+     * (Benutzer-Einstellungen, Schalter «Touren anzeigen»).
+     */
+    @Operation(summary = "Turn guided tours off or on for the current user",
+               description = "Called by tour.js when a tour ends (aus=true). Stored in the user's preferences.")
+    @PostMapping("/tour")
+    public ResponseEntity<String> tour(@RequestParam(defaultValue = "true") boolean aus) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+        }
+        userPreferencesBackingBean.setTourAus(aus);
+        return ResponseEntity.ok("OK");
+    }
+
     private void validateParam(String name, String value, Set<String> allowed) {
         if (value != null && !value.isEmpty() && !allowed.contains(value)) {
             throw new IllegalArgumentException(
