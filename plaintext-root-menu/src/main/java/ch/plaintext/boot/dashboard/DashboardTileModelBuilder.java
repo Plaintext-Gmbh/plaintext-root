@@ -12,8 +12,10 @@ import org.springframework.context.ApplicationContext;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 /**
@@ -21,8 +23,12 @@ import java.util.function.Predicate;
  * tiles – analogous to the {@link ch.plaintext.boot.menu.MenuModelBuilder}.
  * <p>
  * For every tile the static metadata of the {@code @DashboardTile} annotation is taken over and
- * then – if one is present – dynamically enriched through a matching
- * {@link DashboardTileDataProvider}.
+ * then dynamically enriched through every matching {@link DashboardTileDataProvider}.
+ * <p>
+ * Karte 2748: several providers may share one tile id (e.g. the ROOT tile «Betreiber-Sicht» of
+ * rechnungen, postkonto and vertraege); all of them enrich the same tile one after another. Several
+ * modules may also declare the same tile id: the first visible one (by {@code order}) is shown,
+ * the others are skipped, so the shared tile appears once.
  * <p>
  * The tile and provider beans are static (registered at startup time) and are therefore resolved
  * and cached <strong>once</strong>. Per page request only the request-dependent
@@ -40,8 +46,8 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
     /** Tiles resolved once and sorted by {@code order} (static at startup time). */
     private volatile List<TileItemImpl> cachedTiles;
 
-    /** Providers resolved once, indexed by tile ID (static at startup time). */
-    private volatile Map<String, DashboardTileDataProvider> cachedProviders;
+    /** Providers resolved once, indexed by tile ID, several per tile (static at startup time). */
+    private volatile Map<String, List<DashboardTileDataProvider>> cachedProviders;
 
     @Override
     public void afterSingletonsInstantiated() {
@@ -81,21 +87,24 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
         }
 
         List<DashboardTileData> result = new ArrayList<>();
+        Set<String> gezeigt = new HashSet<>();
         for (TileItemImpl item : cachedTiles) {
-            // Only visible tiles (roles + tenant-specific visibility) – request-dependent
-            if (!item.isOn()) {
+            // Only visible tiles (roles + tenant-specific visibility) – request-dependent;
+            // a tile id declared by several modules is shown once (Karte 2748)
+            if (!item.isOn() || !gezeigt.add(item.getId())) {
                 continue;
             }
 
             DashboardTileData tile = toData(item);
 
-            DashboardTileDataProvider provider = cachedProviders.get(item.getId());
-            if (provider != null && auswahl.test(item.getId())) {
-                try {
-                    provider.enrich(tile);
-                } catch (Exception e) {
-                    // A single faulty tile must not paralyse the whole dashboard
-                    log.error("Fehler beim Anreichern der Kachel '{}': {}", item.getId(), e.getMessage(), e);
+            if (auswahl.test(item.getId())) {
+                for (DashboardTileDataProvider provider : cachedProviders.getOrDefault(item.getId(), List.of())) {
+                    try {
+                        provider.enrich(tile);
+                    } catch (Exception e) {
+                        // A single faulty provider must not paralyse the tile or the whole dashboard
+                        log.error("Fehler beim Anreichern der Kachel '{}': {}", item.getId(), e.getMessage(), e);
+                    }
                 }
             }
 
@@ -126,12 +135,12 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
         // The ordering is static -> sort once up front, then only filter per request.
         tiles.sort(Comparator.comparingInt(TileItemImpl::getOrder));
 
-        Map<String, DashboardTileDataProvider> providers = new HashMap<>();
+        Map<String, List<DashboardTileDataProvider>> providers = new HashMap<>();
         try {
             for (DashboardTileDataProvider p :
                     applicationContext.getBeansOfType(DashboardTileDataProvider.class).values()) {
                 if (p.tileId() != null) {
-                    providers.put(p.tileId(), p);
+                    providers.computeIfAbsent(p.tileId(), id -> new ArrayList<>()).add(p);
                 }
             }
         } catch (Exception e) {
@@ -140,7 +149,7 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
 
         cachedProviders = providers;
         cachedTiles = tiles;
-        log.debug("Dashboard-Beans aufgelöst: {} Kacheln, {} Provider", tiles.size(), providers.size());
+        log.debug("Dashboard-Beans aufgelöst: {} Kacheln, {} Provider", tiles.size(), providers.values().stream().mapToInt(List::size).sum());
     }
 
     private DashboardTileData toData(TileItemImpl item) {
