@@ -49,7 +49,8 @@ public class CronController implements Serializable {
     @Getter
     private Map<String, List<CronConfigEntity>> cronsMap = new HashMap<>();
 
-    private Map<String, String> cronsId = new HashMap<>();
+    // Karte 2784: ConcurrentHashMap, weil die Start-Anstoesse in einem eigenen Thread lesen.
+    private Map<String, String> cronsId = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Rows in {@code cron_config} whose cron name no loaded {@link SuperCron} carries (card 1521): the
@@ -67,7 +68,11 @@ public class CronController implements Serializable {
     void init() {
         cronsMap = createCronsMap();
         verwaiste = findeVerwaiste();
-        scheduleTheMap();
+        // Karte 2784: Planen synchron, Start-Anstoesse in einem eigenen Thread. trigger() wartet je
+        // Anstoss 500 ms; im ApplicationReadyEvent hielt das die Readiness (health UP) beim
+        // app-Start um 48 s auf (94 Anstoesse, Lauf 2779 07.12.2026).
+        List<CronConfigEntity> start = planeAlle();
+        Thread.ofVirtual().name("cron-startanstoss").start(() -> stosseAn(start));
     }
 
     private List<CronConfigEntity> findeVerwaiste() {
@@ -234,6 +239,11 @@ public class CronController implements Serializable {
     }
 
     public void scheduleTheMap() {
+        stosseAn(planeAlle());
+    }
+
+    /** Plant alle aktiven Crons und liefert die, die beim Start einmal angestossen werden. */
+    private List<CronConfigEntity> planeAlle() {
         log.info("CronController.scheduleTheMap() starting...");
 
         // 3) Schedule the crons
@@ -244,17 +254,31 @@ public class CronController implements Serializable {
         for (List<CronConfigEntity> list : cronsMap.values()) {
             allCrons.addAll(list);
         }
+        List<CronConfigEntity> start = new ArrayList<>();
         for (CronConfigEntity real : allCrons) {
             if(!real.isEnabled()){
                 continue;
             }
             schedule(real);
             if(real.isStartup()){
-                trigger(real.getCronName(),real.getMandat());
+                start.add(real);
             }
         }
 
-        log.info("scheduleTheMap.init() completed. Initialized {} cron jobs", allCrons.size());
+        log.info("scheduleTheMap.init() completed. Initialized {} cron jobs, {} start trigger(s)", allCrons.size(), start.size());
+        return start;
+    }
+
+    /** Stoesst die Start-Crons nacheinander an; ein Fehler haelt die uebrigen nicht auf. */
+    void stosseAn(List<CronConfigEntity> start) {
+        for (CronConfigEntity real : start) {
+            try {
+                trigger(real.getCronName(), real.getMandat());
+            } catch (RuntimeException e) {
+                log.error("Start-Anstoss fehlgeschlagen: '{}' (mandant: {})", real.getCronName(), real.getMandat(), e);
+            }
+        }
+        log.info("Start-Anstoesse fertig: {}", start.size());
     }
 
     public void unschedule(CronConfigEntity entity){

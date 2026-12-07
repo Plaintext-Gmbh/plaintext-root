@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Cron-Start-Anstösse blockieren die Readiness nicht mehr** (Karte 2784): `CronController.init()` plant weiter synchron,
+  stösst die Start-Crons aber in einem eigenen Thread an. `trigger()` wartet je Anstoss 500 ms; im `ApplicationReadyEvent`
+  hielt das health UP der app um 48 s auf (94 Anstösse). Ein fehlerhafter Anstoss hält die übrigen nicht mehr auf.
+
 ## [3.144.0] - 2026-12-07
 
 ## [3.143.0] - 2026-12-06
