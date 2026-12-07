@@ -1,9 +1,10 @@
-> **plaintext-root-v2 (Karte 1563, seit Karte 1621 das Entwicklungsrepo):** dieses Repo ist die
-> Fortsetzung von plaintext-root (v1, archiviert) mit groupId `ch.plaintext.v2`. Es wird DIREKT
-> entwickelt — Sync und Transformation sind abgebaut, Release via `scripts/release.sh`
-> (Tags `v2-X`, Versionsschnitt 3.0.0). Die Hintergruende der Umbauzeit stehen in
-> `docs/v2/README.md` und `docs/v2/analyse.md`. Der Rest dieser Datei ist der bewaehrte
-> upstream-Stand.
+> **plaintext-root (Karte 2750, 07.12.2026):** bis 06.12.2026 hiess dieses Repo `plaintext-root-v2`
+> (groupId `ch.plaintext.v2`); das alte v1-Repo heisst jetzt `plaintext-root-v1-archiv` (archiviert).
+> Ab 3.144.0 ist die groupId `ch.plaintext`. Unter `ch.plaintext.v2` veroeffentlicht `v2-uebergang/`
+> nur noch einen Ersatz-Parent und Relocation-POMs, damit nicht umgestellte Module weiterbauen; der
+> Schritt `koordinaten` in `.woodpecker/build.yml` laesst `ch.plaintext.v2` nur dort zu, und jedes neue
+> `plaintext-*`-Modul braucht dort sein Relocation-POM. Release via `scripts/release.sh` (Tags ohne
+> Praefix, z.B. `3.144.0`). Hintergrund der Umbauzeit: `docs/v2/README.md`, `docs/v2/analyse.md`.
 
 # plaintext-root — Claude orientation
 

@@ -1,6 +1,6 @@
 # `pt:tableSettings` einsetzen — Anleitung für KIs
 
-Stand: Karte 2333 (17.11.2026). Repo: `Plaintext-Gmbh/plaintext-root-v2`
+Stand: Karte 2333 (17.11.2026). Repo: `Plaintext-Gmbh/plaintext-root` (bis 06.12.2026 `plaintext-root-v2`)
 (Tag + CSS + JS in `plaintext-root-template`, Java in `plaintext-root-tablesettings`).
 
 Karte 2333 (17.11., gilt vor allem Älteren weiter unten): Die Griffe im Tabellenkopf hängen am
