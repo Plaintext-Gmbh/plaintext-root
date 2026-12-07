@@ -201,6 +201,20 @@ class UserPreferencesBackingBeanExtendedTest {
         assertEquals("green", prefs.getComponentTheme());
     }
 
+    // ==================== Karte 2792: Touren je Person ====================
+
+    @Test
+    void tourAusWirdGemerktUndLaesstSichWiederEinschalten() {
+        assertFalse(bean.isTourAus());
+        assertTrue(bean.isTourAn());
+        bean.setTourAus(true);
+        assertTrue(bean.isTourAus());
+        assertEquals(java.util.List.of("aus"), prefs.getTabellenSpalten().get("tour"));
+        bean.setTourAn(true);
+        assertFalse(bean.isTourAus());
+        verify(storage, org.mockito.Mockito.times(2)).save(prefs);
+    }
+
     // ==================== save ====================
 
     @Test

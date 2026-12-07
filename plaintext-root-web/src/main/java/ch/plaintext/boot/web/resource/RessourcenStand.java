@@ -99,10 +99,10 @@ public final class RessourcenStand {
         if (version == null || version.isBlank()) {
             return STARTMARKE;
         }
-        String roh = version.trim();
-        if (roh.endsWith("-SNAPSHOT")) {
-            roh = roh + "-" + STARTMARKE;
-        }
+        // Karte 2792: immer mit Startzeit. Module kommen zur Laufzeit (Lader, Karte 2611); ein reines Modul-Release
+        // laesst die Huellenversion stehen, die Adresse blieb gleich und der Browser hielt sieben Tage den alten Stand
+        // (shorts 1.11.0: Tour-Knopf blieb). Jedes Ausrollen startet neu, die Startzeit wechselt also mit jedem Stand.
+        String roh = version.trim() + "-" + STARTMARKE;
         String sauber = roh.replaceAll("[^A-Za-z0-9._-]", "-");
         return sauber.length() > MAX_LAENGE ? sauber.substring(0, MAX_LAENGE) : sauber;
     }

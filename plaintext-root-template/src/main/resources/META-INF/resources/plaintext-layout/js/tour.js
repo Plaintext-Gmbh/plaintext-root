@@ -5,6 +5,10 @@
  * pt:data-tour-nr="<Reihenfolge>". Ist das Element unsichtbar oder traegt es data-tour-mitte, erscheint der Schritt
  * mittig (z. B. Willkommen). Beim ersten Besuch einer Seite mit Schritten startet die Tour von selbst (gemerkt im
  * localStorage je Pfad); der Knopf «Tour» unten links startet sie wieder. Texte nur ueber textContent (kein HTML).
+ *
+ * Karte 2792 (Entscheid Daniel): Angemeldete merken das serverseitig je Person (meta pt-tour aus dem Template, Ablage in
+ * den Benutzer-Einstellungen). Endet eine Tour (Fertig, ×, Escape), sind Touren fuer diese Person aus: Knopf sofort weg,
+ * auch nach Neuladen und in anderen Browsern. Wieder einschalten: Benutzer-Einstellungen, «Touren anzeigen».
  */
 (function () {
     'use strict';
@@ -18,6 +22,17 @@
     var t = TEXTE[(document.documentElement.lang || 'de').slice(0, 2)] || TEXTE.de;
     var schluessel = 'pt-tour:' + location.pathname;
     var schritte = [], nr = 0, blase = null, ziel = null;
+    var server = document.querySelector('meta[name="pt-tour"]'); // fehlt ohne Anmeldung
+
+    function ausMelden() {
+        server.content = 'aus';
+        document.querySelectorAll('.pt-tour-knopf').forEach(function (k) { k.remove(); });
+        var csrf = document.querySelector('input[name="_csrf"]');
+        var daten = new URLSearchParams({aus: 'true'});
+        if (csrf) { daten.append('_csrf', csrf.value); }
+        fetch('/api/preferences/tour', {method: 'POST', body: daten, credentials: 'same-origin'})
+            .catch(function () { /* naechster Seitenaufruf zeigt den Knopf wieder; kein Datenverlust */ });
+    }
 
     function sichtbar(el) {
         return !el.hasAttribute('data-tour-mitte') && el.getClientRects().length > 0;
@@ -36,6 +51,7 @@
         if (ziel) { ziel.classList.remove('pt-tour-ziel'); ziel = null; }
         if (blase) { blase.remove(); blase = null; }
         document.removeEventListener('keydown', taste);
+        if (server) { ausMelden(); return; }
         try { localStorage.setItem(schluessel, '1'); } catch (e) { /* privater Modus: Tour kommt wieder */ }
     }
 
@@ -100,12 +116,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        if (!document.querySelector('[data-tour]')) { return; }
+        if (!document.querySelector('[data-tour]') || (server && server.content === 'aus')) { return; }
         var k = knopf(t.tour, function () { if (!blase) { start(); } }, 'pt-tour-knopf');
         k.setAttribute('aria-haspopup', 'dialog');
         document.body.appendChild(k);
         var gesehen = false;
-        try { gesehen = localStorage.getItem(schluessel) === '1'; } catch (e) { /* ohne Speicher: zeigen */ }
+        try { gesehen = !server && localStorage.getItem(schluessel) === '1'; } catch (e) { /* ohne Speicher: zeigen */ }
         if (!gesehen) { setTimeout(start, 600); }
     });
     window.addEventListener('resize', function () { if (blase) { platziere(ziel); } });

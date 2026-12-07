@@ -1292,3 +1292,12 @@ Falls Sie das nicht waren, ignorieren Sie diese Nachricht — Ihr aktuelles Pass
 Lösch-Lebenszyklus;en;Deletion life cycle
 Lösch-Lebenszyklus;fr;Cycle de suppression
 Lösch-Lebenszyklus;it;Ciclo di cancellazione
+Touren;en;Tours
+Touren;fr;Visites guidées
+Touren;it;Tour guidati
+Geführte Touren anzeigen;en;Show guided tours
+Geführte Touren anzeigen;fr;Afficher les visites guidées
+Geführte Touren anzeigen;it;Mostra i tour guidati
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;en;After you finish a tour, tours switch off by themselves. Switch them back on here.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;fr;Après une visite terminée, les visites se désactivent d'elles-mêmes. Réactive-les ici.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;it;Dopo un tour completato, i tour si disattivano da soli. Riattivali qui.
