@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.144.0] - 2026-12-07
+
 ## [3.143.0] - 2026-12-06
 
 - **Hülle liefert den Lader wieder** (Karte 2621): `plaintext-root-lader` ist direkte Abhängigkeit von root-webapp. In 3.142.0
