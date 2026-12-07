@@ -104,23 +104,27 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
         if (e == null) {
             e = new HashMap<>();
             for (Object bean : werkzeugBeans.get()) {
-                Class<?> klasse = AopUtils.getTargetClass(bean);
-                for (Method m : ReflectionUtils.getUniqueDeclaredMethods(klasse)) {
-                    McpTool t = AnnotatedElementUtils.findMergedAnnotation(m, McpTool.class);
-                    if (t == null) {
-                        continue;
-                    }
-                    PreAuthorize p = AnnotatedElementUtils.findMergedAnnotation(m, PreAuthorize.class);
-                    if (p == null) {
-                        p = AnnotatedElementUtils.findMergedAnnotation(klasse, PreAuthorize.class);
-                    }
-                    String name = t.name().isBlank() ? m.getName() : t.name();
-                    e.put(name, new Eintrag(bean, m, p == null ? null : p.value(), t));
-                }
+                eintraegeVon(bean, e);
             }
             eintraege = e;
         }
         return e;
+    }
+
+    private static void eintraegeVon(Object bean, Map<String, Eintrag> e) {
+        Class<?> klasse = AopUtils.getTargetClass(bean);
+        for (Method m : ReflectionUtils.getUniqueDeclaredMethods(klasse)) {
+            McpTool t = AnnotatedElementUtils.findMergedAnnotation(m, McpTool.class);
+            if (t == null) {
+                continue;
+            }
+            PreAuthorize p = AnnotatedElementUtils.findMergedAnnotation(m, PreAuthorize.class);
+            if (p == null) {
+                p = AnnotatedElementUtils.findMergedAnnotation(klasse, PreAuthorize.class);
+            }
+            String name = t.name().isBlank() ? m.getName() : t.name();
+            e.put(name, new Eintrag(bean, m, p == null ? null : p.value(), t));
+        }
     }
 
     // ------------------------------------------------------------------ Hints

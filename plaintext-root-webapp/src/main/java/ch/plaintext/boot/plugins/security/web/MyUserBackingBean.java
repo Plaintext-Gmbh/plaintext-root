@@ -77,8 +77,10 @@ public class MyUserBackingBean implements Serializable {
      * Row selection of the table, kept apart from {@link #selected} (27.11.2026): every request that
      * decodes the table (filter, sort, page) writes the selection, and with nothing selected that
      * wiped the entity of an open "Neuer Benutzer" dialog; the next blur failed with "Target Unreachable".
+     * {@code transient} (java:S1948, card 2799): like {@link #gefilterteUsers} only a view of the table;
+     * after a session restore it is {@code null}, which is "nothing selected".
      */
-    private MyUserEntity tabellenAuswahl;
+    private transient MyUserEntity tabellenAuswahl;
     private String myUserPw;
     private MyRememberMe selectedRememberMe;
 

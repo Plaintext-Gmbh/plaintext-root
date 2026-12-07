@@ -61,6 +61,11 @@ public final class ModulManifest {
             + "# Nicht von Hand aendern: -Dplaintext.manifest.schreiben=true schreibt die Datei neu.\n";
     private static final Pattern WORT = Pattern.compile("[A-Za-z0-9_.-]+");
     private static final Pattern ZAHL = Pattern.compile("-?[0-9]+");
+    private static final String LEER = " []\n";
+    private static final String AUTHORITY = "authority";
+    private static final String MENU_ID = "menuId";
+    private static final String ROLLEN = "rollen";
+    private static final String PROPERTIES = "properties";
 
     /** Eine Rolle, die das Modul deklariert. */
     public record Rolle(String name, String authority, String beschreibung, String art, boolean ohneUmgehung) {
@@ -112,30 +117,30 @@ public final class ModulManifest {
     public String alsYaml() {
         StringBuilder sb = new StringBuilder(KOPF).append("format: ").append(FORMAT).append('\n')
                 .append("modul: ").append(modul).append('\n');
-        sb.append("rollen:").append(rollen.isEmpty() ? " []\n" : "\n");
+        sb.append("rollen:").append(rollen.isEmpty() ? LEER : "\n");
         for (Rolle r : rollen) {
             sb.append("  - name: ").append(pruefeWort("name", r.name())).append('\n')
-                    .append("    authority: ").append(pruefeWort("authority", r.authority())).append('\n')
+                    .append("    authority: ").append(pruefeWort(AUTHORITY, r.authority())).append('\n')
                     .append("    beschreibung: ").append(text(r.beschreibung())).append('\n')
                     .append("    art: ").append(pruefeWort("art", r.art())).append('\n')
                     .append("    ohneUmgehung: ").append(r.ohneUmgehung()).append('\n');
         }
-        sb.append("menue:").append(menue.isEmpty() ? " []\n" : "\n");
+        sb.append("menue:").append(menue.isEmpty() ? LEER : "\n");
         for (Menue m : menue) {
-            sb.append("  - menuId: ").append(pruefeWort("menuId", m.menuId())).append('\n')
+            sb.append("  - menuId: ").append(pruefeWort(MENU_ID, m.menuId())).append('\n')
                     .append("    parent: ").append(text(m.parent())).append('\n')
                     .append("    order: ").append(m.order()).append('\n')
                     .append("    title: ").append(text(m.title())).append('\n')
                     .append("    link: ").append(text(m.link())).append('\n')
                     .append("    rollen: [");
             for (int i = 0; i < m.rollen().size(); i++) {
-                sb.append(i == 0 ? "" : ", ").append(pruefeWort("rollen", m.rollen().get(i)));
+                sb.append(i == 0 ? "" : ", ").append(pruefeWort(ROLLEN, m.rollen().get(i)));
             }
             sb.append("]\n");
         }
-        sb.append("properties:").append(properties.isEmpty() ? " []\n" : "\n");
+        sb.append("properties:").append(properties.isEmpty() ? LEER : "\n");
         for (String p : properties) {
-            sb.append("  - ").append(pruefeWort("properties", p)).append('\n');
+            sb.append("  - ").append(pruefeWort(PROPERTIES, p)).append('\n');
         }
         return sb.toString();
     }
@@ -223,46 +228,64 @@ public final class ModulManifest {
                 throw fehler("Format " + format + " unbekannt, dieser Leser kennt " + FORMAT);
             }
             String modul = wert(naechste(), "", "modul");
-            List<Rolle> rollen = new ArrayList<>();
-            List<Menue> menue = new ArrayList<>();
-            List<String> properties = new ArrayList<>();
-            if (abschnitt("rollen")) {
-                while (i < zeilen.size() && zeilen.get(i).startsWith("  - name: ")) {
-                    String name = wert(naechste(), "  - ", "name");
-                    String authority = wert(naechste(), "    ", "authority");
-                    String beschreibung = zeichenkette(wert(naechste(), "    ", "beschreibung"));
-                    String art = wert(naechste(), "    ", "art");
-                    String ohne = wert(naechste(), "    ", "ohneUmgehung");
-                    if (!ohne.equals("true") && !ohne.equals("false")) {
-                        throw fehler("ohneUmgehung '" + ohne + "' ist weder true noch false");
-                    }
-                    rollen.add(new Rolle(pruefeWort("name", name), pruefeWort("authority", authority), beschreibung,
-                            pruefeWort("art", art), Boolean.parseBoolean(ohne)));
-                }
-            }
-            if (abschnitt("menue")) {
-                while (i < zeilen.size() && zeilen.get(i).startsWith("  - menuId: ")) {
-                    String menuId = pruefeWort("menuId", wert(naechste(), "  - ", "menuId"));
-                    String parent = zeichenkette(wert(naechste(), "    ", "parent"));
-                    String order = wert(naechste(), "    ", "order");
-                    if (!ZAHL.matcher(order).matches()) {
-                        throw fehler("order '" + order + "' ist keine Zahl");
-                    }
-                    String title = zeichenkette(wert(naechste(), "    ", "title"));
-                    String link = zeichenkette(wert(naechste(), "    ", "link"));
-                    menue.add(new Menue(menuId, parent, Integer.parseInt(order), title, link,
-                            liste(wert(naechste(), "    ", "rollen"))));
-                }
-            }
-            if (abschnitt("properties")) {
-                while (i < zeilen.size() && zeilen.get(i).startsWith("  - ")) {
-                    properties.add(pruefeWort("properties", naechste().substring(4)));
-                }
-            }
+            List<Rolle> rollen = rollen();
+            List<Menue> menue = menue();
+            List<String> properties = properties();
             if (i < zeilen.size()) {
                 throw fehler("unerwartete Zeile");
             }
             return new ModulManifest(modul, version, rollen, menue, properties);
+        }
+
+        private List<Rolle> rollen() {
+            List<Rolle> rollen = new ArrayList<>();
+            if (!abschnitt(ROLLEN)) {
+                return rollen;
+            }
+            while (i < zeilen.size() && zeilen.get(i).startsWith("  - name: ")) {
+                String name = wert(naechste(), "  - ", "name");
+                String authority = wert(naechste(), "    ", AUTHORITY);
+                String beschreibung = zeichenkette(wert(naechste(), "    ", "beschreibung"));
+                String art = wert(naechste(), "    ", "art");
+                String ohne = wert(naechste(), "    ", "ohneUmgehung");
+                if (!ohne.equals("true") && !ohne.equals("false")) {
+                    throw fehler("ohneUmgehung '" + ohne + "' ist weder true noch false");
+                }
+                rollen.add(new Rolle(pruefeWort("name", name), pruefeWort(AUTHORITY, authority), beschreibung,
+                        pruefeWort("art", art), Boolean.parseBoolean(ohne)));
+            }
+            return rollen;
+        }
+
+        private List<Menue> menue() {
+            List<Menue> menue = new ArrayList<>();
+            if (!abschnitt("menue")) {
+                return menue;
+            }
+            while (i < zeilen.size() && zeilen.get(i).startsWith("  - menuId: ")) {
+                String menuId = pruefeWort(MENU_ID, wert(naechste(), "  - ", MENU_ID));
+                String parent = zeichenkette(wert(naechste(), "    ", "parent"));
+                String order = wert(naechste(), "    ", "order");
+                if (!ZAHL.matcher(order).matches()) {
+                    throw fehler("order '" + order + "' ist keine Zahl");
+                }
+                String title = zeichenkette(wert(naechste(), "    ", "title"));
+                String link = zeichenkette(wert(naechste(), "    ", "link"));
+                menue.add(new Menue(menuId, parent, Integer.parseInt(order), title, link,
+                        liste(wert(naechste(), "    ", ROLLEN))));
+            }
+            return menue;
+        }
+
+        private List<String> properties() {
+            List<String> properties = new ArrayList<>();
+            if (!abschnitt(PROPERTIES)) {
+                return properties;
+            }
+            while (i < zeilen.size() && zeilen.get(i).startsWith("  - ")) {
+                properties.add(pruefeWort(PROPERTIES, naechste().substring(4)));
+            }
+            return properties;
         }
 
         /** @return true, wenn Einträge folgen; false bei {@code name: []} */
@@ -325,7 +348,7 @@ public final class ModulManifest {
             List<String> ret = new ArrayList<>();
             if (!innen.isEmpty()) {
                 for (String s : innen.split(",")) {
-                    ret.add(pruefeWort("rollen", s.strip()));
+                    ret.add(pruefeWort(ROLLEN, s.strip()));
                 }
             }
             return ret;

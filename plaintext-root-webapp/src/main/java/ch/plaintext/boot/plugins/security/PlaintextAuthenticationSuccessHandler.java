@@ -69,15 +69,8 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         this.rememberMeServices = rememberMeServices;
     }
 
-    @Override
-    public void onAuthenticationSuccess(HttpServletRequest request,
-                                       HttpServletResponse response,
-                                       Authentication authentication) throws IOException, ServletException {
-
-        String userEmail = authentication.getName();
-        Long userId = extractUserId(authentication);
-        String mandat = extractMandat(authentication);
-
+    /** Target page after login: forced password change, remembered deep link, module return, or the start page. */
+    private String zielseite(HttpServletRequest request, Authentication authentication) {
         // Secured start page: the individual (valid) startpage or the fallback index.html -
         // nobody is locked out of the start page by an empty/invalid value.
         // Card 1331: and it has to exist - a non-existing start page looped via the 404 redirect.
@@ -88,28 +81,40 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         // password form. Applies to the direct path as well as to the TOTP two-step path,
         // since both use the same `page` below.
         if (hasMustChangePassword(authentication)) {
-            page = MUST_CHANGE_PASSWORD_PAGE;
-        } else {
-            // Card 345: if the user arrived through a deep link from a mail and was not logged in at
-            // the time, the DeepLinkController remembered the target in the session. Instead of the
-            // start page it now goes back there - but NOT as a URL passed through: from the
-            // three remembered identifiers a /deeplink call is built again, which runs through the complete
-            // chain of checks (tenant access, record access) anew. This is therefore
-            // no open redirect point: the target can only ever be this one application,
-            // and the login alone opens nothing that the user is not allowed to see anyway.
-            // An enforced password change takes precedence (else branch).
-            String deepLink = deepLinkZielAusSession(request);
-            if (deepLink != null) {
-                page = deepLink;
-            }
-            // Karte 2566: ein Modul (KI-Verbindung, OAuth) hat die Anmeldung angestossen und will zurueck.
-            if (deepLink == null) {
-                String zurueck = ruecksprungZiel(request);
-                if (zurueck != null) {
-                    page = zurueck;
-                }
+            return MUST_CHANGE_PASSWORD_PAGE;
+        }
+        // Card 345: if the user arrived through a deep link from a mail and was not logged in at
+        // the time, the DeepLinkController remembered the target in the session. Instead of the
+        // start page it now goes back there - but NOT as a URL passed through: from the
+        // three remembered identifiers a /deeplink call is built again, which runs through the complete
+        // chain of checks (tenant access, record access) anew. This is therefore
+        // no open redirect point: the target can only ever be this one application,
+        // and the login alone opens nothing that the user is not allowed to see anyway.
+        // An enforced password change takes precedence (returned above).
+        String deepLink = deepLinkZielAusSession(request);
+        if (deepLink != null) {
+            page = deepLink;
+        }
+        // Karte 2566: ein Modul (KI-Verbindung, OAuth) hat die Anmeldung angestossen und will zurueck.
+        if (deepLink == null) {
+            String zurueck = ruecksprungZiel(request);
+            if (zurueck != null) {
+                page = zurueck;
             }
         }
+        return page;
+    }
+
+    @Override
+    public void onAuthenticationSuccess(HttpServletRequest request,
+                                       HttpServletResponse response,
+                                       Authentication authentication) throws IOException, ServletException {
+
+        String userEmail = authentication.getName();
+        Long userId = extractUserId(authentication);
+        String mandat = extractMandat(authentication);
+
+        String page = zielseite(request, authentication);
         String contextPath = (request.getContextPath() != null) ? request.getContextPath() : "";
 
         // === two-factor gate ===

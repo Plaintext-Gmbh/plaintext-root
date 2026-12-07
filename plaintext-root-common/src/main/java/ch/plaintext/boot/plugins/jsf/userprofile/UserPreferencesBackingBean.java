@@ -62,6 +62,7 @@ public class UserPreferencesBackingBean implements Serializable {
     /** Name, den Spring Security einem nicht angemeldeten Aufruf gibt. */
     static final String ANONYM = "anonymousUser";
 
+    private static final String LIGHT = "light";
     private static final String LAYOUT_MENU = "layout-menu";
     private static final String LAYOUT_TOPBAR = "layout-topbar";
     private static final String LAYOUT_HORIZONTAL = "layout-horizontal";
@@ -205,7 +206,7 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     private void standardModusSetzen() {
-        if ("dark".equals(standardModus) || "light".equals(standardModus)) {
+        if ("dark".equals(standardModus) || LIGHT.equals(standardModus)) {
             prefs.setDarkMode(standardModus);
         }
     }
@@ -220,7 +221,7 @@ public class UserPreferencesBackingBean implements Serializable {
             prefs.setDarkMode(cookieTheme);
             prefs.setTopbarTheme(cookieTheme);
             prefs.setMenuTheme(cookieTheme);
-            prefs.setLightLogo(!cookieTheme.equals("light"));
+            prefs.setLightLogo(!cookieTheme.equals(LIGHT));
         }
     }
 
@@ -717,7 +718,7 @@ public class UserPreferencesBackingBean implements Serializable {
         prefs().setDarkMode(darkMode);
         prefs().setMenuTheme(darkMode);
         prefs().setTopbarTheme(darkMode);
-        prefs().setLightLogo(!darkMode.equals("light"));
+        prefs().setLightLogo(!darkMode.equals(LIGHT));
         // Update data-theme attribute on HTML element to prevent flash
         PrimeFaces.current().executeScript("document.documentElement.setAttribute('data-theme', '" + darkMode + "')");
         // Save theme to cookie for consistent login experience
@@ -726,7 +727,7 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void toggleDarkMode() {
-        String newTheme = "light".equals(prefs().getDarkMode()) ? "dark" : "light";
+        String newTheme = LIGHT.equals(prefs().getDarkMode()) ? "dark" : LIGHT;
         setDarkMode2(newTheme);
     }
 
@@ -736,7 +737,7 @@ public class UserPreferencesBackingBean implements Serializable {
      */
     private String loadThemeFromCookie() {
         String value = loadCookieValue("plaintext-theme");
-        if (value != null && ("light".equals(value) || "dark".equals(value))) {
+        if (value != null && (LIGHT.equals(value) || "dark".equals(value))) {
             return value;
         }
         return null;
@@ -820,7 +821,7 @@ public class UserPreferencesBackingBean implements Serializable {
 
     public void setTopbarTheme(String topbarTheme) {
         prefs().setTopbarTheme(topbarTheme);
-        prefs().setLightLogo(!topbarTheme.equals("light"));
+        prefs().setLightLogo(!topbarTheme.equals(LIGHT));
 
         PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + topbarTheme + "' , '" + LAYOUT_TOPBAR + "')");
         if (LAYOUT_HORIZONTAL.equals(prefs().getMenuMode())) {

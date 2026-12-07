@@ -48,6 +48,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Slf4j
 public class SelfServiceController {
 
+    private static final String LIGHT = "light";
+    private static final String A_HREF = "<a href=\"";
+
     private final RegistrationService registrationService;
     private final PasswordResetService passwordResetService;
     private final SelfServiceProperties properties;
@@ -252,8 +255,8 @@ public class SelfServiceController {
         if (agb.isEmpty() && ds.isEmpty()) {
             return "";
         }
-        String agbLink = agb.isEmpty() ? "" : "<a href=\"" + escape(agb) + "\" target=\"_blank\" rel=\"noopener\">{{AGB}}</a>";
-        String dsLink = ds.isEmpty() ? "" : "<a href=\"" + escape(ds) + "\" target=\"_blank\" rel=\"noopener\">{{Datenschutzerklärung}}</a>";
+        String agbLink = agb.isEmpty() ? "" : A_HREF + escape(agb) + "\" target=\"_blank\" rel=\"noopener\">{{AGB}}</a>";
+        String dsLink = ds.isEmpty() ? "" : A_HREF + escape(ds) + "\" target=\"_blank\" rel=\"noopener\">{{Datenschutzerklärung}}</a>";
         String beide = agbLink.isEmpty() ? dsLink : dsLink.isEmpty() ? agbLink : agbLink + " {{und die}} " + dsLink;
         return "<p class=\"subtle\">{{Mit dem Konto gelten die}} " + beide + ".</p>";
     }
@@ -339,14 +342,14 @@ public class SelfServiceController {
                     .forEach(u -> css.append("<link rel=\"stylesheet\" href=\"").append(escape(u)).append("\"/>"));
             oberflaeche.getLinks().stream().filter(l -> l.getUrl() != null && !l.getUrl().isBlank())
                     .forEach(l -> links.append(links.isEmpty() ? "" : " &middot; ")
-                            .append("<a href=\"").append(escape(l.getUrl())).append("\">")
+                            .append(A_HREF).append(escape(l.getUrl())).append("\">")
                             .append("{{").append(escape(l.getText())).append("}}</a>"));
             modus = oberflaeche.getStandardModus();
         }
         // Karte 2590: nur wo die Instanz es erlaubt (modus-umschalter, Entscheid Daniel: nur shorts) geht die Wahl im
         // Browser (Cookie wie login.js) vor der Vorgabe der Instanz; sonst wie bisher Vorgabe bzw. Systemstandard.
         String cookie = umschaltbar ? themaAusCookie() : null;
-        modus = cookie != null ? cookie : "dark".equals(modus) || "light".equals(modus) ? modus : "";
+        modus = cookie != null ? cookie : "dark".equals(modus) || LIGHT.equals(modus) ? modus : "";
         String fuss = links.isEmpty() ? "" : "<nav class=\"pt-oeffentlich-links\">" + links + "</nav>";
         String umschalter = !umschaltbar ? "" : "<button type=\"button\" class=\"pt-modus\" id=\"pt-modus\" title=\"{{Hell oder dunkel}}\" "
                 + "aria-label=\"{{Hell oder dunkel}}\">&#9680;</button>"
@@ -419,7 +422,7 @@ public class SelfServiceController {
         if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
                 instanceof org.springframework.web.context.request.ServletRequestAttributes a && a.getRequest().getCookies() != null) {
             for (jakarta.servlet.http.Cookie c : a.getRequest().getCookies()) {
-                if ("plaintext-theme".equals(c.getName()) && ("light".equals(c.getValue()) || "dark".equals(c.getValue()))) {
+                if ("plaintext-theme".equals(c.getName()) && (LIGHT.equals(c.getValue()) || "dark".equals(c.getValue()))) {
                     return c.getValue();
                 }
             }
@@ -428,7 +431,7 @@ public class SelfServiceController {
     }
 
     private static String seite(String title, String body, String css, String modus, String sprache) {
-        String htmlKlasse = "dark".equals(modus) ? "pt-dunkel" : "light".equals(modus) ? "pt-hell" : "";
+        String htmlKlasse = "dark".equals(modus) ? "pt-dunkel" : LIGHT.equals(modus) ? "pt-hell" : "";
         return """
                 <!DOCTYPE html>
                 <html lang="%s" class="%s" data-theme="%s">
