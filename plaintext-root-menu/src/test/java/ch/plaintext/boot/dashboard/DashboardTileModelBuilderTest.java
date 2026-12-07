@@ -164,6 +164,47 @@ class DashboardTileModelBuilderTest {
         assertEquals("Zur Karte", result.get(0).getActions().get(0).getLabel());
     }
 
+    private static DashboardTileDataProvider anhaenger(String tileId, String teil) {
+        return new DashboardTileDataProvider() {
+            @Override
+            public String tileId() {
+                return tileId;
+            }
+
+            @Override
+            public void enrich(DashboardTileData tile) {
+                if (teil == null) {
+                    throw new IllegalStateException("kaputt");
+                }
+                tile.setStatusText(tile.getStatusText() == null ? teil : tile.getStatusText() + " · " + teil);
+            }
+        };
+    }
+
+    @Test
+    void shouldEnrichSharedTileWithAllProvidersAndShowItOnce() {
+        // Karte 2748: three modules declare the same ROOT tile and each brings a provider
+        TileItemImpl rechnungen = tile("betreiber-sicht", "Betreiber-Sicht", 31, "rechnungen.html");
+        TileItemImpl postkonto = tile("betreiber-sicht", "Betreiber-Sicht", 31, "postkonto.html");
+        TileItemImpl vertraege = tile("betreiber-sicht", "Betreiber-Sicht", 31, "vertraege.html");
+        Map<String, TileItemImpl> tiles = new LinkedHashMap<>();
+        tiles.put("t1", rechnungen);
+        tiles.put("t2", postkonto);
+        tiles.put("t3", vertraege);
+        when(applicationContext.getBeansOfType(TileItemImpl.class)).thenReturn(tiles);
+        Map<String, DashboardTileDataProvider> providers = new LinkedHashMap<>();
+        providers.put("p1", anhaenger("betreiber-sicht", "Rechnungen"));
+        providers.put("p2", anhaenger("betreiber-sicht", null));
+        providers.put("p3", anhaenger("betreiber-sicht", "Verträge"));
+        when(applicationContext.getBeansOfType(DashboardTileDataProvider.class)).thenReturn(providers);
+
+        List<DashboardTileData> result = builder.buildTiles();
+
+        assertEquals(1, result.size(), "gleiche Kachel-Id nur einmal");
+        // the faulty provider in between does not stop the others
+        assertEquals("Rechnungen · Verträge", result.get(0).getStatusText());
+    }
+
     @Test
     void shouldNotFailWhenProviderThrows() {
         TileItemImpl t = tile("boom", "Boom", 1, null);
