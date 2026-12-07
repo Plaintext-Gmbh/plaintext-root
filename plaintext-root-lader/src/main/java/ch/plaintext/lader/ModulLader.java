@@ -108,50 +108,20 @@ public final class ModulLader {
 
     public static void main(String[] args) throws Throwable {
         if (args.length > 0 && "--rollen".equals(args[0])) {
-            if (args.length < 2) {
-                System.err.println("Aufruf: java -jar plaintext-root-lader.jar --rollen <modul.jar>...");
-                System.exit(2);
-            }
-            List<Path> jars = new ArrayList<>();
-            for (int i = 1; i < args.length; i++) {
-                jars.add(Path.of(args[i]));
-            }
-            boolean ok = true;
-            for (String zeile : rollenTabelle(jars)) {
-                System.out.println(zeile);
-                ok &= !zeile.startsWith(UNLESBAR);
-            }
-            System.exit(ok ? 0 : 1);
+            rollenAufruf(args);
             return;
         }
         if (args.length > 0 && "--einbetten".equals(args[0])) {
-            if (args.length != 4) {
-                System.err.println("Aufruf: java -cp app.jar:lader.jar " + ModulLader.class.getName()
-                        + " --einbetten <auswahl.yaml> <module-quellen.txt> <zielverzeichnis>");
-                System.exit(2);
-            }
-            try {
-                einbetten(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]), new ModulQuelle(), huelleAusManifest());
-            } catch (Exception ex) {
-                if (ex instanceof InterruptedException) {
-                    Thread.currentThread().interrupt();
-                }
-                System.err.println("[modul-lader] EINBETTEN ABGEBROCHEN: " + ex.getMessage());
-                System.exit(1);
-            }
+            einbettenAufruf(args);
             return;
         }
-        String dir = System.getenv(VERZEICHNIS_ENV);
-        Path verzeichnis = Path.of(dir == null || dir.isBlank() ? STANDARD_VERZEICHNIS : dir);
-        String konfig = System.getenv(ModulAuswahl.KONFIG_ENV);
-        String eingebettet = System.getenv(ModulAuswahl.EINGEBETTET_ENV);
-        String auswahlDir = System.getenv(ModulAuswahl.AUSWAHL_VERZEICHNIS_ENV);
+        Path verzeichnis = Path.of(envOder(VERZEICHNIS_ENV, STANDARD_VERZEICHNIS));
         List<Path> jars;
         try {
             jars = new ModulLader(verzeichnis, new ModulQuelle(), System.getenv(NOTFALL_ENV), huelleAusManifest(),
-                    Path.of(konfig == null || konfig.isBlank() ? ModulAuswahl.STANDARD_KONFIG : konfig),
-                    Path.of(eingebettet == null || eingebettet.isBlank() ? ModulAuswahl.STANDARD_EINGEBETTET : eingebettet),
-                    auswahlDir == null || auswahlDir.isBlank() ? verzeichnis : Path.of(auswahlDir))
+                    Path.of(envOder(ModulAuswahl.KONFIG_ENV, ModulAuswahl.STANDARD_KONFIG)),
+                    Path.of(envOder(ModulAuswahl.EINGEBETTET_ENV, ModulAuswahl.STANDARD_EINGEBETTET)),
+                    Path.of(envOder(ModulAuswahl.AUSWAHL_VERZEICHNIS_ENV, verzeichnis.toString())))
                     .vorbereiten();
         } catch (Exception ex) {
             if (ex instanceof InterruptedException) {
@@ -165,6 +135,46 @@ public final class ModulLader {
         }
         rollenLog(jars).forEach(ModulLader::log);
         starten(jars, args);
+    }
+
+    private static void rollenAufruf(String[] args) {
+        if (args.length < 2) {
+            System.err.println("Aufruf: java -jar plaintext-root-lader.jar --rollen <modul.jar>...");
+            System.exit(2);
+        }
+        List<Path> jars = new ArrayList<>();
+        for (int i = 1; i < args.length; i++) {
+            jars.add(Path.of(args[i]));
+        }
+        boolean ok = true;
+        for (String zeile : rollenTabelle(jars)) {
+            System.out.println(zeile);
+            ok &= !zeile.startsWith(UNLESBAR);
+        }
+        System.exit(ok ? 0 : 1);
+    }
+
+    private static void einbettenAufruf(String[] args) {
+        if (args.length != 4) {
+            System.err.println("Aufruf: java -cp app.jar:lader.jar " + ModulLader.class.getName()
+                    + " --einbetten <auswahl.yaml> <module-quellen.txt> <zielverzeichnis>");
+            System.exit(2);
+        }
+        try {
+            einbetten(Path.of(args[1]), Path.of(args[2]), Path.of(args[3]), new ModulQuelle(), huelleAusManifest());
+        } catch (Exception ex) {
+            if (ex instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            System.err.println("[modul-lader] EINBETTEN ABGEBROCHEN: " + ex.getMessage());
+            System.exit(1);
+        }
+    }
+
+    /** @return die Umgebungsvariable, oder {@code standard}, wenn sie fehlt oder leer ist */
+    private static String envOder(String name, String standard) {
+        String wert = System.getenv(name);
+        return wert == null || wert.isBlank() ? standard : wert;
     }
 
     private static final String UNLESBAR = "# UNLESBAR ";

@@ -102,52 +102,66 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
 
         // 2. Try to find by username/email (first login migration)
         if (localUser == null) {
-            localUser = userRepository.findByUsername(username);
-            if (localUser != null) {
-                // SECURITY (card 314, item 12): account takeover protection when linking.
-                // Here an EXISTING local account is bound to an IdP 'sub' solely on the basis of
-                // the mail address delivered by the IdP. If the IdP permits
-                // unverified addresses, somebody could register there with the address of an
-                // existing user and afterwards take over that user's account.
-                // On the first linking we therefore require email_verified=true.
-                // Deliberately ONLY at this point: already linked accounts (findByOidcSubject)
-                // and auto-create are not affected; an IdP without the claim is not
-                // accepted silently, but rejected with a clear message.
-                requireVerifiedEmail(oidcUser, username, usernameAttr);
-                // Link existing user with OIDC subject
-                localUser.setOidcSubject(oidcSubject);
-                userRepository.save(localUser);
-                log.info("Linked existing user '{}' (id={}) with OIDC subject {}",
-                        Log.mail(username), localUser.getId(), oidcSubject);
-            }
+            localUser = verknuepfeBestehenden(oidcUser, username, usernameAttr);
         }
 
         // 3. Auto-create if configured
         if (localUser == null) {
-            if (!config.isAutoCreateUsers()) {
-                log.warn("OIDC login rejected: user '{}' not found and auto-create disabled", Log.mail(username));
-                throw new OAuth2AuthenticationException(
-                        new OAuth2Error("user_not_found"),
-                        "Benutzer '" + username + "' ist nicht registriert");
-            }
-
-            ch.plaintext.boot.plugins.security.selfservice.RegistrationService reg =
-                    registrationService == null ? null : registrationService.getIfAvailable();
-            java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto(username);
-            if (!eigene.isEmpty()) {
-                // Karte 2566: ein Konto mit eigenem Mandanten entsteht nur mit verifizierter Adresse,
-                // sonst koennte jemand eine fremde Adresse belegen (die echte Person kaeme nicht mehr hinein).
-                requireVerifiedEmail(oidcUser, username, usernameAttr);
-            }
-            localUser = eigene.isEmpty() ? createNewUser(username, oidcSubject, config)
-                    : createNewUser(username, oidcSubject, eigene);
-            log.info("Auto-created new user '{}' (id={}) from OIDC login", Log.mail(username), localUser.getId());
+            localUser = neuAnlegen(oidcUser, username, usernameAttr, config);
         }
 
         // Build authorities matching local login format
         List<GrantedAuthority> authorities = buildAuthorities(localUser);
 
         return new DefaultOidcUser(authorities, oidcUser.getIdToken(), oidcUser.getUserInfo(), usernameAttr);
+    }
+
+    /** Step 2: links an existing local account (same username) to the IdP subject, or returns null. */
+    private MyUserEntity verknuepfeBestehenden(OidcUser oidcUser, String username, String usernameAttr) {
+        String oidcSubject = oidcUser.getSubject();
+        MyUserEntity localUser = userRepository.findByUsername(username);
+        if (localUser != null) {
+            // SECURITY (card 314, item 12): account takeover protection when linking.
+            // Here an EXISTING local account is bound to an IdP 'sub' solely on the basis of
+            // the mail address delivered by the IdP. If the IdP permits
+            // unverified addresses, somebody could register there with the address of an
+            // existing user and afterwards take over that user's account.
+            // On the first linking we therefore require email_verified=true.
+            // Deliberately ONLY at this point: already linked accounts (findByOidcSubject)
+            // and auto-create are not affected; an IdP without the claim is not
+            // accepted silently, but rejected with a clear message.
+            requireVerifiedEmail(oidcUser, username, usernameAttr);
+            // Link existing user with OIDC subject
+            localUser.setOidcSubject(oidcSubject);
+            userRepository.save(localUser);
+            log.info("Linked existing user '{}' (id={}) with OIDC subject {}",
+                    Log.mail(username), localUser.getId(), oidcSubject);
+        }
+        return localUser;
+    }
+
+    /** Step 3: creates the account if the configuration allows it, otherwise rejects the login. */
+    private MyUserEntity neuAnlegen(OidcUser oidcUser, String username, String usernameAttr, OidcConfig config) {
+        String oidcSubject = oidcUser.getSubject();
+        if (!config.isAutoCreateUsers()) {
+            log.warn("OIDC login rejected: user '{}' not found and auto-create disabled", Log.mail(username));
+            throw new OAuth2AuthenticationException(
+                    new OAuth2Error("user_not_found"),
+                    "Benutzer '" + username + "' ist nicht registriert");
+        }
+
+        ch.plaintext.boot.plugins.security.selfservice.RegistrationService reg =
+                registrationService == null ? null : registrationService.getIfAvailable();
+        java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto(username);
+        if (!eigene.isEmpty()) {
+            // Karte 2566: ein Konto mit eigenem Mandanten entsteht nur mit verifizierter Adresse,
+            // sonst koennte jemand eine fremde Adresse belegen (die echte Person kaeme nicht mehr hinein).
+            requireVerifiedEmail(oidcUser, username, usernameAttr);
+        }
+        MyUserEntity localUser = eigene.isEmpty() ? createNewUser(username, oidcSubject, config)
+                : createNewUser(username, oidcSubject, eigene);
+        log.info("Auto-created new user '{}' (id={}) from OIDC login", Log.mail(username), localUser.getId());
+        return localUser;
     }
 
     private String extractAttribute(OidcUser oidcUser, String attributeName) {

@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Sonar KW50** (Karte 2799, ohne Verhaltensänderung): doppelte Literale als Konstanten (`ModulManifest`,
+  `SelfServiceController`, `UserPreferencesBackingBean`), `MyUserBackingBean.tabellenAuswahl` transient (java:S1948),
+  zu komplexe Methoden aufgeteilt (`ModulManifest.Leser.lesen`, `ModulLader.main`, `PlaintextOidcUserService.loadUser`,
+  `PlaintextAuthenticationSuccessHandler.onAuthenticationSuccess`, `McpWerkzeugKatalog.eintraege`).
+
 ## [3.147.0] - 2026-12-07
 
 - **module.yaml nimmt Maven-Namen mit Grossbuchstaben für Bibliotheken** (Karte 2772): Der Rückfall auf die module.yaml
