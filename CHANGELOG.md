@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.146.0] - 2026-12-07
+
 ## [3.145.0] - 2026-12-07
 
 - **Cron-Start-Anstösse blockieren die Readiness nicht mehr** (Karte 2784): `CronController.init()` plant weiter synchron,
