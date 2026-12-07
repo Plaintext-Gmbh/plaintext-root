@@ -5,7 +5,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>ch.plaintext.v2</groupId>
+        <groupId>ch.plaintext</groupId>
         <artifactId>plaintext-root-parent</artifactId>
         <version>3.143.0-SNAPSHOT</version>
     </parent>
@@ -47,15 +47,15 @@
         </dependency>
         <!-- ModulManifestTest (Karte 2377 ROOT-7): Rollen-Provider, Menue-Scanner, Manifest-Format des Laders -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-common</artifactId>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-menu</artifactId>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-lader</artifactId>
             <version>${project.version}</version>
         </dependency>

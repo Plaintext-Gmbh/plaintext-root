@@ -4,7 +4,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>ch.plaintext.v2</groupId>
+        <groupId>ch.plaintext</groupId>
         <artifactId>plaintext-root-parent</artifactId>
         <version>3.143.0-SNAPSHOT</version>
     </parent>
@@ -66,28 +66,28 @@
 
         <!-- === Template === -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-template</artifactId>
         </dependency>
 
         <!-- === Plaintext Framework Modules === -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-interfaces</artifactId>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-common</artifactId>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-menu-visibility</artifactId>
         </dependency>
 
         <!-- Seiten-Zugriffsschutz aus der Menue-Sichtbarkeit. Eigenes Modul, damit ihn auch Apps
              nutzen koennen, die nicht auf plaintext-root-webapp aufsetzen. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-pageguard</artifactId>
         </dependency>
 
@@ -95,31 +95,31 @@
              Eigenes Modul, damit auch Apps sie nutzen koennen, die nicht auf
              plaintext-root-webapp aufsetzen. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-web</artifactId>
         </dependency>
 
         <!-- Karte 1297: ch.plaintext.boot.menu.MenuItemImpl wird hier benutzt, kam aber nur
              transitiv ueber plaintext-root-web. Jetzt deklariert. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-menu</artifactId>
         </dependency>
 
         <!-- Testfabrik des Guards, genutzt von MenuLinkInvariantTest. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-pageguard</artifactId>
             <type>test-jar</type>
             <scope>test</scope>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-flyway</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-jpa</artifactId>
         </dependency>
 
@@ -130,49 +130,49 @@
              die Anwendungen laden sie ueber die Auswahl (registry root). Hier bleibt der Rest, bis er folgt.
              Nicht abwaehlbar und warum je einzeln: docs/OPTIONAL_MODULES.md. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-sessions</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-cron</artifactId>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-settings</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- Karte 2621: die Huelle liefert den Lader (nur JDK) selbst. Bis 3.141 kam er nur ueber plaintext-admin-modules mit;
              plaintext-modul-modules bezieht ihn seit dem Herausloesen provided (ModulAuswahl, ModulQuelle). -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-lader</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-i18n</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-oidc</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-apitoken</artifactId>
             <version>${project.version}</version>
         </dependency>
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-mailtemplate</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- Karte 2588: Lösch-Lebenszyklus für Kundenmandanten (vorher plaintext-modul-loeschung), Probelauf ohne Konfiguration. Abwaehlbar. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-loeschung</artifactId>
             <version>${project.version}</version>
         </dependency>
@@ -360,7 +360,7 @@
         <!-- Seit Karte 1298 kommt embedded-postgres ueber plaintext-root-testsupport, zusammen mit
              EmbeddedPg und Seitenliste (vorher fuenfmal kopiert: root, app, guild, schuetu, iot). -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-testsupport</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
@@ -380,7 +380,7 @@
              Moduls ausgefuehrt — Referenz-Implementierung des geteilten Musters. archunit-junit5
              kommt transitiv (compile) ueber dieses Modul auf den Test-Classpath. -->
         <dependency>
-            <groupId>ch.plaintext.v2</groupId>
+            <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-archtests</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
@@ -521,7 +521,7 @@
                             <goal>unpack-dependencies</goal>
                         </goals>
                         <configuration>
-                            <includeGroupIds>ch.plaintext.v2</includeGroupIds>
+                            <includeGroupIds>ch.plaintext</includeGroupIds>
                             <includeArtifactIds>plaintext-root-template</includeArtifactIds>
                             <includes>META-INF/resources/**</includes>
                             <outputDirectory>${project.build.outputDirectory}</outputDirectory>
@@ -561,7 +561,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
                     <dependenciesToScan>
-                        <dependency>ch.plaintext.v2:plaintext-root-archtests</dependency>
+                        <dependency>ch.plaintext:plaintext-root-archtests</dependency>
                     </dependenciesToScan>
                     <!-- SchlankerKontextTest gehoert in die zweite Ausfuehrung (siehe unten); mit
                          den Modul-Jars auf dem Classpath beweist er nichts und schlaegt bewusst fehl. -->
@@ -629,7 +629,7 @@
                                 <exclude>**/*$*</exclude>
                             </excludes>
                             <classpathDependencyExcludes>
-                                <classpathDependencyExclude>ch.plaintext.v2:plaintext-admin-loeschung</classpathDependencyExclude>
+                                <classpathDependencyExclude>ch.plaintext:plaintext-admin-loeschung</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext:plaintext-modul-claude</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext:plaintext-modul-freigabe</classpathDependencyExclude>
                                 <classpathDependencyExclude>ch.plaintext:plaintext-modul-modules</classpathDependencyExclude>
@@ -644,7 +644,7 @@
                                 <classpathDependencyExclude>ch.plaintext:plaintext-modul-webhooks</classpathDependencyExclude>
                             </classpathDependencyExcludes>
                             <systemPropertyVariables>
-                                <plaintext.abgewaehlte.module>ch.plaintext.v2:plaintext-admin-loeschung,ch.plaintext:plaintext-modul-claude,ch.plaintext:plaintext-modul-freigabe,ch.plaintext:plaintext-modul-modules,ch.plaintext:plaintext-modul-notifications,ch.plaintext:plaintext-modul-performance,ch.plaintext:plaintext-modul-role-assignment,ch.plaintext:plaintext-modul-search,ch.plaintext:plaintext-modul-secrets,ch.plaintext:plaintext-modul-sidecars,ch.plaintext:plaintext-modul-styleguide,ch.plaintext:plaintext-modul-watch,ch.plaintext:plaintext-modul-webhooks</plaintext.abgewaehlte.module>
+                                <plaintext.abgewaehlte.module>ch.plaintext:plaintext-admin-loeschung,ch.plaintext:plaintext-modul-claude,ch.plaintext:plaintext-modul-freigabe,ch.plaintext:plaintext-modul-modules,ch.plaintext:plaintext-modul-notifications,ch.plaintext:plaintext-modul-performance,ch.plaintext:plaintext-modul-role-assignment,ch.plaintext:plaintext-modul-search,ch.plaintext:plaintext-modul-secrets,ch.plaintext:plaintext-modul-sidecars,ch.plaintext:plaintext-modul-styleguide,ch.plaintext:plaintext-modul-watch,ch.plaintext:plaintext-modul-webhooks</plaintext.abgewaehlte.module>
                             </systemPropertyVariables>
                             <reportsDirectory>${project.build.directory}/surefire-reports-schlank</reportsDirectory>
                         </configuration>

@@ -31,8 +31,10 @@
 #  mvn deploy danach, liefert scripts/release-nachliefern.sh --runden nach (Karte 1596); bleibt
 #  es halb, meldet es release-vollstaendig.sh im naechsten Lauf (TAG_PRAEFIX=).
 #
-#  SPERRE: Die Wurzel-groupId MUSS ch.plaintext.v2 sein, und kein Reaktor-POM darf eine
-#  v1-Koordinate (ch.plaintext) tragen — sonst wuerde dieser Lauf v1-Koordinaten veroeffentlichen.
+#  SPERRE (Karte 2750): Die Wurzel-groupId MUSS ch.plaintext sein, und ausser v2-uebergang/ darf kein
+#  Reaktor-POM mehr ch.plaintext.v2 tragen. Die v1-Linie unter ch.plaintext endet bei 1.821.0, die
+#  Versionen ab 3.x kollidieren nicht (Kollisionspruefung unten). v2-uebergang/ veroeffentlicht je
+#  Release ch.plaintext.v2:plaintext-root-parent (Ersatz-Parent) und Relocation-POMs auf ch.plaintext.
 #
 #  AUFRUF
 #    scripts/release.sh              Release (in Woodpecker: .woodpecker/deploy.yml)
@@ -53,7 +55,7 @@ WURZEL="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$WURZEL"
 REPOSILITE_BASIS="${REPOSILITE_BASIS:-https://maven.plaintext.ch/releases}"
 ZWEIG="${RELEASE_ZWEIG:-master}"
-ERWARTETE_GRUPPE="ch.plaintext.v2"
+ERWARTETE_GRUPPE="ch.plaintext"
 TAG_PRAEFIX=""
 
 sag() { echo "release: $*"; }
@@ -77,12 +79,10 @@ changelog_umbenennen() {   # <datei> <version> <datum>
 [ -z "$(git status --porcelain)" ] || fehler "Arbeitsbaum nicht sauber"
 GRUPPE="$(awk '/<parent>/{p=1} /<\/parent>/{p=0; next} !p && /<groupId>/{gsub(/.*<groupId>|<\/groupId>.*/,""); print; exit}' pom.xml)"
 [ "$GRUPPE" = "$ERWARTETE_GRUPPE" ] || fehler "Wurzel-groupId ist '$GRUPPE', erwartet '$ERWARTETE_GRUPPE' — sonst wuerden v1-Koordinaten veroeffentlicht"
-# Nur v1-Koordinaten von root selbst (plaintext-root-*/plaintext-admin-* unter ch.plaintext) sperren; die herausgeloesten
-# Module ch.plaintext:plaintext-modul-* bezieht root-webapp test-scoped (Karte 2621, gleiche Regel wie .woodpecker/build.yml).
-V1_MUSTER='<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-'
-if grep -rPzq "$V1_MUSTER" --include=pom.xml -- . ; then
-    grep -rPzl "$V1_MUSTER" --include=pom.xml -- . | tr '\0' '\n' | sed 's/^/release: FEHLER: v1-groupId in /' >&2
-    fehler "Reaktor-POMs mit v1-groupId gefunden — Release verweigert"
+# Karte 2750: ch.plaintext.v2 nur noch in v2-uebergang/ (Ersatz-Parent und Relocations), nirgends sonst im Reaktor.
+if grep -rlq --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- . ; then
+    grep -rl --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- . | sed 's/^/release: FEHLER: ch.plaintext.v2 in /' >&2
+    fehler "Reaktor-POMs mit ch.plaintext.v2 ausserhalb von v2-uebergang/ — Release verweigert"
 fi
 
 POM_VERSION="$(awk '/<parent>/{p=1} /<\/parent>/{p=0; next} !p && /<version>/{gsub(/.*<version>|<\/version>.*/,""); print; exit}' pom.xml)"
@@ -150,9 +150,9 @@ fi
 # ── 1. Tag ZUERST raus (Karte 518) ──────────────────────────────────────────
 git tag -a "$TAG" -m "Release $NEU
 
-Direct development on plaintext-root-v2 (Karte 1621, v1 archived).
+Direct development on plaintext-root (Karte 1621, v1 archived).
 Commit: $(git rev-parse HEAD)
-Koordinaten: $ERWARTETE_GRUPPE (GitHub Packages plaintext-mvn + Reposilite maven.plaintext.ch)"
+Koordinaten: $ERWARTETE_GRUPPE, Uebergang ch.plaintext.v2 als Relocation (GitHub Packages plaintext-mvn + Reposilite maven.plaintext.ch)"
 if ! git push origin "refs/tags/$TAG"; then
     git tag -d "$TAG" >/dev/null 2>&1 || true
     fehler "Tag-Push abgelehnt — nichts veroeffentlicht, Zustand konsistent."
@@ -185,11 +185,14 @@ fi
 # nimmt die eben veroeffentlichten Dateien aus ~/.m2 und wiederholt keinen Bau. Fehlschlag wie
 # in root nur als Warnung: Das Release ist gueltig, `mirror_to_plaintext_mvn` liesse sich nachholen.
 RED=""; YELLOW=""; BLUE=""; GREEN=""; NC=""
-SPIEGEL="$(sed -n '/^mirror_to_plaintext_mvn() {/,/^}/p' build | sed 's#/repository/ch/plaintext"#/repository/ch/plaintext/v2"#')"
-if grep -q '/repository/ch/plaintext/v2"' <<<"$SPIEGEL"; then
-    eval "$SPIEGEL"
-    mirror_to_plaintext_mvn "$NEU" && sag "plaintext-mvn: $NEU gespiegelt." \
-        || sag "WARNUNG: Spiegelung nach plaintext-mvn fehlgeschlagen, Release bleibt gueltig."
+# Karte 2750: einmal ch/plaintext (die Artefakte), einmal ch/plaintext/v2 (Ersatz-Parent und Relocations).
+SPIEGEL="$(sed -n '/^mirror_to_plaintext_mvn() {/,/^}/p' build)"
+if grep -q '/repository/ch/plaintext"' <<<"$SPIEGEL"; then
+    for PFAD in ch/plaintext ch/plaintext/v2; do
+        eval "$(sed "s#/repository/ch/plaintext\"#/repository/$PFAD\"#" <<<"$SPIEGEL")"
+        mirror_to_plaintext_mvn "$NEU" && sag "plaintext-mvn: $NEU ($PFAD) gespiegelt." \
+            || sag "WARNUNG: Spiegelung $PFAD nach plaintext-mvn fehlgeschlagen, Release bleibt gueltig."
+    done
 else
     sag "WARNUNG: mirror_to_plaintext_mvn in ./build nicht gefunden oder Pfad geaendert, Spiegelung entfaellt."
 fi
@@ -201,8 +204,8 @@ fi
 # plaintext-mvn-Spiegelung: Das Release bleibt gueltig.
 if [ -z "${MAVEN_NEXTCLOUD_DAV:-}" ] || [ -z "${MAVEN_NEXTCLOUD:-}" ]; then
     sag "nextcloud: MAVEN_NEXTCLOUD_DAV/MAVEN_NEXTCLOUD nicht gesetzt — Ablage uebersprungen."
-elif bash scripts/maven-dav-sync.sh "$NEU"; then
-    sag "nextcloud: $NEU maven-konform abgelegt."
+elif bash scripts/maven-dav-sync.sh "$NEU" && GRUPPE_MAVEN=ch.plaintext.v2 bash scripts/maven-dav-sync.sh "$NEU"; then
+    sag "nextcloud: $NEU maven-konform abgelegt (ch.plaintext und v2-Relocations)."
 else
     sag "WARNUNG: Nextcloud-Ablage fehlgeschlagen, Release bleibt gueltig (nachlieferbar)."
 fi
@@ -246,11 +249,11 @@ fi
 
 # ── 4. Zusammenfassung ──────────────────────────────────────────────────────
 echo "────────────────────────────────────────────────────────────────"
-echo "RELEASE $NEU (plaintext-root-v2)"
+echo "RELEASE $NEU (plaintext-root)"
 echo "  Tag:             $TAG"
 echo "  Commit:          $(git rev-parse --short HEAD)"
 echo "  groupId:         $ERWARTETE_GRUPPE"
 echo "  Module:          $(grep -c '<module>' pom.xml) + Parent"
 echo "  naechster Snap:  $NEXT_SNAPSHOT"
-echo "  Repos:           $REPOSILITE_BASIS/ch/plaintext/v2/  und  https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn"
+echo "  Repos:           $REPOSILITE_BASIS/ch/plaintext/ (+ v2-Relocations)  und  https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn"
 echo "────────────────────────────────────────────────────────────────"

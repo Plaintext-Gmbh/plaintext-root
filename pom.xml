@@ -10,7 +10,7 @@
         <version>4.1.2</version>
     </parent>
 
-    <groupId>ch.plaintext.v2</groupId>
+    <groupId>ch.plaintext</groupId>
     <artifactId>plaintext-root-parent</artifactId>
     <version>3.143.0-SNAPSHOT</version>
     <packaging>pom</packaging>
@@ -236,6 +236,8 @@
         <module>plaintext-admin-apitoken</module>
         <module>plaintext-admin-mailtemplate</module>
         <module>plaintext-admin-loeschung</module>
+        <!-- Karte 2750: v2-Koordinaten als Uebergang (Ersatz-Parent und Relocations), faellt nach der Umstellung aller Module weg. -->
+        <module>v2-uebergang</module>
     </modules>
 
     <dependencyManagement>
@@ -256,126 +258,126 @@
 
             <!-- Interne Module -->
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-interfaces</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-common</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-tablesettings</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-tablesettings</artifactId>
                 <classifier>ohne-taglib</classifier>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-menu</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-pageguard</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-web</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-pageguard</artifactId>
                 <version>${plaintext-root.version}</version>
                 <type>test-jar</type>
                 <scope>test</scope>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-menu-visibility</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-jpa</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-flyway</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-webapp</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-cron</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-sessions</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-settings</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-i18n</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-oidc</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-apitoken</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-mailtemplate</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-files</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
 
             <!-- Geteilte Architektur-/Lint-Tests -->
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-archtests</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
             <!-- Geteilte Test-Hilfsklassen (EmbeddedPg, Seitenliste), Karte 1298 -->
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-testsupport</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
 
             <!-- Template -->
             <dependency>
-                <groupId>ch.plaintext.v2</groupId>
+                <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-root-template</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
@@ -652,7 +654,7 @@
                         <release>21</release>
                         <annotationProcessorPaths>
                             <path>
-                                <groupId>ch.plaintext.v2</groupId>
+                                <groupId>ch.plaintext</groupId>
                                 <artifactId>plaintext-root-katalog</artifactId>
                                 <version>${plaintext-root.version}</version>
                             </path>

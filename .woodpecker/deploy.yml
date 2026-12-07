@@ -9,10 +9,10 @@
 #      wieder unproblematisch.
 #    * KEIN NAS-Staging, KEIN SSH-Schluessel, KEIN Docker-CLI (.m3-jar-volume liest nur ./build).
 #    * KEIN git-Spiegel nach Plaintext-Gmbh/plaintext-mvn: die Spiegelung laeuft IN
-#      scripts/release.sh aus dem lokalen Maven-Repo (Karte 1653, Pfad ch/plaintext/v2).
-#    * Vollstaendigkeitspruefung (Karte 1281) mit TAG_PRAEFIX= und Gruppenpfad ch/plaintext/v2.
+#      scripts/release.sh aus dem lokalen Maven-Repo (Karte 1653; Karte 2750: ch/plaintext und ch/plaintext/v2).
+#    * Vollstaendigkeitspruefung (Karte 1281) mit TAG_PRAEFIX=, Gruppenpfad aus der Wurzel-POM des Tags.
 #
-#  Veroeffentlicht wird unter groupId ch.plaintext.v2 — scripts/release.sh verweigert jede andere.
+#  Veroeffentlicht wird unter groupId ch.plaintext, dazu die v2-Relocations aus v2-uebergang/ (Karte 2750).
 #  Reihenfolge wie in root (Karte 518): Tag raus, dann deploy; kein deployAtEnd (pom.xml).
 #
 #  Runs ONLY if `.ci-engine` contains the word `woodpecker` (waechter.sh).

@@ -88,23 +88,26 @@ services:
       POSTGRES_PASSWORD: plaintext
 
 steps:
-  # ── Koordinaten-Guard (Karte 1621): die groupId ch.plaintext.v2 ist das Kernmerkmal dieser
-  # Linie — ein Reaktor-POM mit v1-groupId wuerde beim Release v1-Koordinaten veroeffentlichen.
-  # Dazu Syntaxcheck und Auswahl-Selbsttest der Release-/Probe-Skripte (Sekunden).
+  # ── Koordinaten-Guard (Karte 2750): Wurzel-groupId ist ch.plaintext. ch.plaintext.v2 lebt nur noch in
+  # v2-uebergang/ (Ersatz-Parent und Relocations fuer Module, die noch nicht umgestellt sind), und dort
+  # braucht jedes Reaktor-Modul seine Relocation. Dazu Syntaxcheck und Auswahl-Selbsttest der
+  # Release-/Probe-Skripte (Sekunden).
   koordinaten:
     image: maven:3.10-eclipse-temurin-25
     commands:
       - . .woodpecker/waechter.sh
-      - bash -n scripts/release.sh && bash -n scripts/lader-probe.sh && bash -n scripts/test-lader-probe-auswahl.sh && bash -n scripts/release-vollstaendig.sh
+      - bash -n scripts/release.sh && bash -n scripts/lader-probe.sh && bash -n scripts/test-lader-probe-auswahl.sh && bash -n scripts/release-vollstaendig.sh && bash -n scripts/maven-dav-sync.sh
       - bash scripts/test-lader-probe-auswahl.sh
-      # Karte 2621: v1-Koordinaten sind ch.plaintext:plaintext-root-*/plaintext-admin-*. Die herausgeloesten
-      # Module (ch.plaintext:plaintext-modul-*) duerfen als test-Abhaengigkeit stehen.
       - >-
-        if grep -rPzq "<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-" --include=pom.xml -- .; then
-          grep -rPzl "<groupId>ch\.plaintext</groupId>\s*<artifactId>plaintext-(root|admin)-" --include=pom.xml -- . | tr '\0' '\n' | sed 's/^/v1-groupId in /' >&2;
-          echo "FEHLER: Reaktor traegt v1-groupId ch.plaintext — Release wuerde v1-Koordinaten veroeffentlichen." >&2;
+        if grep -rlq --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- .; then
+          grep -rl --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- . | sed 's/^/ch.plaintext.v2 in /' >&2;
+          echo "FEHLER: ch.plaintext.v2 ausserhalb von v2-uebergang/ (Karte 2750)." >&2;
           exit 1;
         fi
+      - >-
+        for m in $(sed -n 's#.*<module>\(plaintext-[^<]*\)</module>.*#\1#p' pom.xml); do
+          [ -f "v2-uebergang/$m/pom.xml" ] && grep -q "<module>$m</module>" v2-uebergang/pom.xml || { echo "FEHLER: v2-uebergang/$m fehlt (Relocation fuer ch.plaintext.v2:$m, Karte 2750)." >&2; exit 1; };
+        done
       - 'echo "Wurzel-groupId: $(mvn -q -N help:evaluate -Dexpression=project.groupId -DforceStdout)"'
 
   # ── Purge-Tests (Karte 1563): scripts/purge.py raeumt alte Releases beider Paket-Repos auf
