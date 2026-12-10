@@ -1,6 +1,6 @@
 # Plaintext Root
 
-[![Build Status](https://ci.plaintext.ch/api/badges/6/status.svg)](https://ci.plaintext.ch/repos/6)
+[![Build Status](https://ci.plaintext.ch/api/badges/18/status.svg)](https://ci.plaintext.ch/repos/18)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 [![Java](https://img.shields.io/badge/Java-25-blue.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-green.svg)](https://spring.io/projects/spring-boot)

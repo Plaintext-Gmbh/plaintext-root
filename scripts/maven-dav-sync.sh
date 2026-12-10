@@ -13,13 +13,14 @@
 #   Env:  MAVEN_NEXTCLOUD_DAV   Ziel-Basis, z.B. https://host/remote.php/dav/files/<user>/maven
 #         MAVEN_NEXTCLOUD       <user>:<app-passwort> fuer den Schreib-Zugriff (Woodpecker-Secret)
 #         MAVEN_LOCAL_REPO      Quelle, Default ~/.m2/repository
-#         GRUPPE_MAVEN          groupId, Default ch.plaintext (Karte 2750)
+#         GRUPPE_MAVEN          groupId, Default ch.plaintext
 set -euo pipefail
 cd "$(dirname "$0")/.."
 V="${1:?Aufruf: maven-dav-sync.sh <version>}"
 [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "maven-dav-sync: FEHLER: '$V' ist keine Version X.Y.Z" >&2; exit 1; }
 
-# Karte 2750: Standard ch.plaintext; release.sh ruft fuer die v2-Relocations ein zweites Mal mit GRUPPE_MAVEN=ch.plaintext.v2.
+# Karte 2787: nur noch ch.plaintext (v2-uebergang/ ist abgebaut); der Parameter bleibt fuer
+# Test-Attrappen und den Fall eines künftigen Gruppenwechsels ueberschreibbar.
 GRUPPE_MAVEN="${GRUPPE_MAVEN:-ch.plaintext}"
 GRUPPE_PFAD="${GRUPPE_MAVEN//.//}"
 QUELLE="${MAVEN_LOCAL_REPO:-$HOME/.m2/repository}/$GRUPPE_PFAD"

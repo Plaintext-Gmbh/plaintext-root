@@ -1,5 +1,10 @@
 # plaintext-root-v2 — die Root-Entwicklungslinie (Karte 1621)
 
+> **Historie (Karte 2787, 10.12.2026):** Diese Datei beschreibt die v2-Umbauzeit. Die groupId
+> ist seit root **3.144.0** (07.12.2026) `ch.plaintext`, der Übergangsordner `v2-uebergang/`
+> (Ersatz-Parent und Relocations, Karte 2750) ist mit Karte 2787 abgebaut. Gültige Koordinaten
+> stehen im [Wurzel-README](../../README.md) und im Banner von `CLAUDE.md`.
+
 `plaintext-root-v2` ist seit dem 08.11.2026 **das** Root-Entwicklungsrepo. Die v1
 (`Plaintext-Gmbh/plaintext-root`) ist archiviert (lesend). Früher war dieses Repo eine
 Synchronisations-Kopie von v1 plus `v2/transformation.sh` — Sync, Transformation und
@@ -8,13 +13,17 @@ Historie: [analyse.md](analyse.md) (Karten 1563/1595).
 
 ## Koordinaten
 
-- groupId aller 33 Reaktor-Artefakte: `ch.plaintext.v2` (Parent `ch.plaintext.v2:plaintext-root-parent`).
-  Java-Pakete bleiben `ch.plaintext.…`. Ein Reaktor-POM mit `<groupId>ch.plaintext</groupId>`
-  ist ein Fehler — der CI-Schritt `koordinaten` (`.woodpecker/build.yml`) und `scripts/release.sh`
-  weigern sich.
+- Seit 3.144.0 ist die groupId aller 32 Reaktor-Artefakte `ch.plaintext` (Parent
+  `ch.plaintext:plaintext-root-parent`). Von 3.0.0 bis 3.143.x galt `ch.plaintext.v2`; in
+  der Übergangszeit (Karte 2750, 07.–10.12.2026) veröffentlichte `v2-uebergang/` unter
+  `ch.plaintext.v2` einen Ersatz-Parent und Relocation-POMs, damit nicht umgestellte Module
+  weiterbauen konnten. `v2-uebergang/` ist mit Karte 2787 abgebaut — ein Reaktor-POM mit
+  `ch.plaintext.v2` ist ein Fehler, der CI-Schritt `koordinaten` (`.woodpecker/build.yml`)
+  und `scripts/release.sh` weigern sich.
+- Java-Pakete bleiben `ch.plaintext.…`.
 - Veröffentlicht wird in beide Paket-Repos: GitHub Packages
   (`https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn`) und Reposilite
-  (`https://maven.plaintext.ch/releases/ch/plaintext/v2/`). Der öffentliche git-Spiegel
+  (`https://maven.plaintext.ch/releases/ch/plaintext/`). Der öffentliche git-Spiegel
   `Plaintext-Gmbh/plaintext-mvn` wird vom Release aus dem lokalen Maven-Repo gefüttert
   (Karte 1653).
 
@@ -38,9 +47,9 @@ Historie: [analyse.md](analyse.md) (Karten 1563/1595).
 Läuft auf jeden Push nach `master` (`release-only`). Reihenfolge (Karte 518): Tag zuerst
 pushen, dann `mvn clean deploy` in beide Paket-Repos; bei einem halben Release liefert
 `scripts/release-nachliefern.sh --runden` nach (Karte 1596); die Vollständigkeitsprüfung
-(`scripts/release-vollstaendig.sh`, `TAG_PRAEFIX=v2-`, Gruppenpfad aus der POM) zählt beide
-Repos. Danach Spiegelung nach `plaintext-mvn` und GitHub-Release mit Notes (best effort),
-zuletzt der SNAPSHOT-Commit.
+(`scripts/release-vollstaendig.sh`, `TAG_PRAEFIX=` leer — die 3.x-Tags sind präfixfrei,
+Gruppenpfad aus der POM) zählt beide Repos. Danach Spiegelung nach `plaintext-mvn` und
+GitHub-Release mit Notes (best effort), zuletzt der SNAPSHOT-Commit.
 
 Manuell: "Run pipeline" mit `deploy_target=release-only`; ohne Variable tut der Lauf nichts
 (ci-only). `[fast]` im Betreff überspringt die Tests.
@@ -54,7 +63,7 @@ Manuell: "Run pipeline" mit `deploy_target=release-only`; ohne Variable tut der 
   ein released Modul-Jar gegen eine leere Postgres (CI-Schritte `lader-probe`,
   `lader-probe-flyway`).
 - `release-vollstaendig.sh`, `release-nachliefern.sh` — wie in root (Karten 1281/1596),
-  `TAG_PRAEFIX=v2-` setzen.
+  `TAG_PRAEFIX=` leer (präfixfreie 3.x-Tags).
 
 ## Was von der v2-Umbauzeit übrig ist
 

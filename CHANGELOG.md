@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Abbau `ch.plaintext.v2`** (Karte 2787, Folge von 2750): `v2-uebergang/` (Ersatz-Parent und
+  Relocation-POMs für die GROUPID-UMSTELLUNG) samt Moduleintrag in der Wurzel-POM entfernt; der
+  Guard im CI-Schritt `koordinaten` und in `scripts/release.sh` verweigert seither jedes
+  Reaktor-POM mit `ch.plaintext.v2`. Das Release veröffentlicht nur noch unter `ch.plaintext`:
+  Spiegelung nach `plaintext-mvn` und Nextcloud-Ablage laufen ohne den v2-Zweig. Doku-Reste
+  aufgeräumt (Badge im README zeigt wieder auf Woodpecker-Repo 18, `deploy.yml`-Kopf,
+  `docs/v2/README.md` als Historie mit korrigierten Koordinaten, `docs/CI.md`).
+
 ## [3.153.0] - 2026-12-10
 
 ## [3.152.0] - 2026-12-07

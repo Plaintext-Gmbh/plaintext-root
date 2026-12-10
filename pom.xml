@@ -236,8 +236,6 @@
         <module>plaintext-admin-apitoken</module>
         <module>plaintext-admin-mailtemplate</module>
         <module>plaintext-admin-loeschung</module>
-        <!-- Karte 2750: v2-Koordinaten als Uebergang (Ersatz-Parent und Relocations), faellt nach der Umstellung aller Module weg. -->
-        <module>v2-uebergang</module>
     </modules>
 
     <dependencyManagement>

@@ -1,18 +1,21 @@
 # ═══════════════════════════════════════════════════════════════════════════════
-#  plaintext-root-v2 — Woodpecker workflow 2 of 3: RELEASE (Maven-Artefakt), Karte 1563/1621
+#  plaintext-root — Woodpecker workflow 2 of 3: RELEASE (Maven-Artefakt), Karte 1563/1621
 #
-#  Seit Karte 1621 ist plaintext-root-v2 das Entwicklungsrepo (v1 archiviert). Der Release
-#  laeuft weiterhin ohne ./build / plaintext-scripts:
-#    * scripts/release.sh taggt (v2-<version>), setzt die Version im Arbeitsbaum, baut und
+#  Seit Karte 1621 ist plaintext-root das Entwicklungsrepo (v1 archiviert, das Repo hiess
+#  waehrend der Umbauzeit plaintext-root-v2). Der Release laeuft weiterhin ohne
+#  ./build / plaintext-scripts:
+#    * scripts/release.sh taggt (präfixfrei, z. B. 3.154.0 — Entscheid Daniel 08.11.2026),
+#      setzt die Version im Arbeitsbaum, baut und
 #      deployt in BEIDE Paket-Repos und committet danach die naechste SNAPSHOT-Version
 #      ("Prepare next development iteration", [skip ci]) — Versions-Commits sind ohne Sync
 #      wieder unproblematisch.
 #    * KEIN NAS-Staging, KEIN SSH-Schluessel, KEIN Docker-CLI (.m3-jar-volume liest nur ./build).
 #    * KEIN git-Spiegel nach Plaintext-Gmbh/plaintext-mvn: die Spiegelung laeuft IN
-#      scripts/release.sh aus dem lokalen Maven-Repo (Karte 1653; Karte 2750: ch/plaintext und ch/plaintext/v2).
+#      scripts/release.sh aus dem lokalen Maven-Repo (Karte 1653; Karte 2787: nur noch ch/plaintext).
 #    * Vollstaendigkeitspruefung (Karte 1281) mit TAG_PRAEFIX=, Gruppenpfad aus der Wurzel-POM des Tags.
 #
-#  Veroeffentlicht wird unter groupId ch.plaintext, dazu die v2-Relocations aus v2-uebergang/ (Karte 2750).
+#  Veroeffentlicht wird unter groupId ch.plaintext (Karte 2787: v2-uebergang/ ist abgebaut,
+#  es gibt keine v2-Relocations mehr).
 #  Reihenfolge wie in root (Karte 518): Tag raus, dann deploy; kein deployAtEnd (pom.xml).
 #
 #  Runs ONLY if `.ci-engine` contains the word `woodpecker` (waechter.sh).
