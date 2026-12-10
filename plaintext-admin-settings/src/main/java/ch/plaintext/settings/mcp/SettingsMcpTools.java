@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -56,6 +57,10 @@ public class SettingsMcpTools {
     private static final Set<String> VERWALTER_ROLLEN = Set.of("ROLE_ADMIN", "ROLE_ROOT");
     private static final Set<String> ERLAUBTE_TYPEN = Set.of("STRING", "INTEGER", "BOOLEAN", "DATE", "LIST");
     private static final String FEHLER_KEIN_SCHLUESSEL = "FEHLER: Bitte einen Schluessel angeben.";
+    // Wert wie McpBearerTokenFilter.TOKEN_MANDAT_PREFIX (Karte 670): einziger Mandanten-Eintrag,
+    // der genau einmal vorkommt und exakt den Mandanten des Tokens traegt (keine Modul-Abhaengigkeit).
+    private static final String TOKEN_MANDAT_PREFIX = "PROPERTY_TOKEN_MANDAT_";
+    private static final String MANDAT_PREFIX = "PROPERTY_MANDAT_";
 
     private final ISettingsService settingsService;
 
@@ -229,8 +234,12 @@ public class SettingsMcpTools {
         if (VERWALTER_ROLLEN.stream().noneMatch(authorities::contains)) {
             throw new ZugriffVerweigert("FEHLER: Einstellungen erfordern die Rolle ADMIN oder ROOT.");
         }
-        String mandat = praefixWert(authorities, "TOKEN_MANDAT_")
-                .or(() -> praefixWert(authorities, "PROPERTY_MANDAT_"))
+        // Karte 2836: vorher suchte der Code nach "TOKEN_MANDAT_" und traf damit PROPERTY_TOKEN_MANDAT_*
+        // nie; der Rueckfall lieferte je nach Hash-Reihenfolge PROPERTY_MANDAT_PLAINTEXT (GROSS).
+        // Wie PlaintextSecurityImpl.getMandat() wird der Mandant kleingeschrieben.
+        String mandat = praefixWert(authorities, TOKEN_MANDAT_PREFIX)
+                .or(() -> praefixWert(authorities, MANDAT_PREFIX))
+                .map(s -> s.toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> new ZugriffVerweigert("FEHLER: Mandant im Sicherheitskontext nicht bestimmbar."));
         return new Aufrufer(mandat, auth.getName());
     }
