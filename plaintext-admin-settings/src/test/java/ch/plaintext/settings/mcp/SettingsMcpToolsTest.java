@@ -23,6 +23,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -61,7 +62,7 @@ class SettingsMcpToolsTest {
     }
 
     private void alsAdmin() {
-        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "TOKEN_MANDAT_plaintext");
+        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "PROPERTY_TOKEN_MANDAT_plaintext");
     }
 
     // ── Der erlaubte Weg ────────────────────────────────────────────────────
@@ -158,7 +159,7 @@ class SettingsMcpToolsTest {
     @Test
     @DisplayName("GEGENPROBE: ein Token mit SCOPE_WRITE genuegt nicht — auch nicht zum Lesen")
     void schreibtokenGenuegtNicht() {
-        anmelden("SCOPE_WRITE", "ROLE_ADMIN", "TOKEN_MANDAT_plaintext");
+        anmelden("SCOPE_WRITE", "ROLE_ADMIN", "PROPERTY_TOKEN_MANDAT_plaintext");
 
         assertThat(tools.setSetting("a.b", "x", null, null)).contains("scope=ADMIN");
         assertThat(String.valueOf(tools.listSettings())).contains("scope=ADMIN");
@@ -168,7 +169,7 @@ class SettingsMcpToolsTest {
     @Test
     @DisplayName("GEGENPROBE: Admin-Scope OHNE Admin-Rolle genuegt nicht")
     void scopeAlleinGenuegtNicht() {
-        anmelden("SCOPE_ADMIN", "ROLE_USER", "TOKEN_MANDAT_plaintext");
+        anmelden("SCOPE_ADMIN", "ROLE_USER", "PROPERTY_TOKEN_MANDAT_plaintext");
 
         assertThat(tools.setSetting("a.b", "x", null, null)).contains("Rolle ADMIN oder ROOT");
         verify(settingsService, never()).setSetting(anyString(), anyString(), any(), any(), any());
@@ -186,9 +187,32 @@ class SettingsMcpToolsTest {
     @Test
     @DisplayName("Die ROOT-Rolle darf ebenfalls")
     void rootDarfAuch() {
-        anmelden("SCOPE_ADMIN", "ROLE_ROOT", "TOKEN_MANDAT_plaintext");
+        anmelden("SCOPE_ADMIN", "ROLE_ROOT", "PROPERTY_TOKEN_MANDAT_plaintext");
 
         assertThat(tools.setSetting("a.b", "x", null, null)).startsWith("OK");
+    }
+
+    @Test
+    @DisplayName("Karte 2836: PROPERTY_TOKEN_MANDAT_ schlaegt die grossgeschriebene Benutzerrolle PROPERTY_MANDAT_")
+    void tokenMandatSchlaegtBenutzerrolleGross() {
+        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "PROPERTY_MANDAT_PLAINTEXT", "PROPERTY_TOKEN_MANDAT_plaintext");
+        when(settingsService.exists("board.pushover.aktiv", "plaintext")).thenReturn(true);
+
+        assertThat(tools.setSetting("board.pushover.aktiv", "true", "BOOLEAN", null)).startsWith("OK");
+        verify(settingsService).setSetting("board.pushover.aktiv", "plaintext", "true", "BOOLEAN", null);
+        verify(settingsService, never()).setSetting(anyString(), eq("PLAINTEXT"), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("Karte 2836: Rueckfall auf PROPERTY_MANDAT_ wird wie in PlaintextSecurityImpl kleingeschrieben")
+    void benutzerrolleGrossWirdKleinNormalisiert() {
+        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "PROPERTY_MANDAT_PLAINTEXT");
+        when(settingsService.getAllKeys("plaintext")).thenReturn(List.of("board.pushover.aktiv"));
+        when(settingsService.getString("board.pushover.aktiv", "plaintext")).thenReturn("true");
+
+        assertThat(String.valueOf(tools.listSettings())).contains("board.pushover.aktiv").contains("true");
+        verify(settingsService).getAllKeys("plaintext");
+        verify(settingsService, never()).getAllKeys("PLAINTEXT");
     }
 
     // ── Eingaben ────────────────────────────────────────────────────────────
@@ -238,11 +262,11 @@ class SettingsMcpToolsTest {
     // ── Modul-Zugriff (Karte 2390, Übergabe chef 417) ───────────────────────
 
     private void alsGlobalerAdmin() {
-        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "TOKEN_MANDAT_global");
+        anmelden("SCOPE_ADMIN", "ROLE_ADMIN", "PROPERTY_TOKEN_MANDAT_global");
     }
 
     private void alsGlobalerRoot() {
-        anmelden("SCOPE_ADMIN", "ROLE_ROOT", "TOKEN_MANDAT_global");
+        anmelden("SCOPE_ADMIN", "ROLE_ROOT", "PROPERTY_TOKEN_MANDAT_global");
     }
 
     @Test
