@@ -88,9 +88,10 @@ services:
       POSTGRES_PASSWORD: plaintext
 
 steps:
-  # ── Koordinaten-Guard (Karte 2750): Wurzel-groupId ist ch.plaintext. ch.plaintext.v2 lebt nur noch in
-  # v2-uebergang/ (Ersatz-Parent und Relocations fuer Module, die noch nicht umgestellt sind), und dort
-  # braucht jedes Reaktor-Modul seine Relocation. Dazu Syntaxcheck und Auswahl-Selbsttest der
+  # ── Koordinaten-Guard (Karte 2750, Abbau 2787): Die Wurzel-groupId ist ch.plaintext. Der
+  # Übergangsordner v2-uebergang/ (Ersatz-Parent und Relocations für die GROUPID-UMSTELLUNG) ist
+  # mit Karte 2787 abgebaut; seitdem darf KEIN Reaktor-POM mehr ch.plaintext.v2 tragen — der
+  # Guard fängt eine Wiedereinführung ab. Dazu Syntaxcheck und Auswahl-Selbsttest der
   # Release-/Probe-Skripte (Sekunden).
   koordinaten:
     image: maven:3.10-eclipse-temurin-25
@@ -99,15 +100,11 @@ steps:
       - bash -n scripts/release.sh && bash -n scripts/lader-probe.sh && bash -n scripts/test-lader-probe-auswahl.sh && bash -n scripts/release-vollstaendig.sh && bash -n scripts/maven-dav-sync.sh
       - bash scripts/test-lader-probe-auswahl.sh
       - >-
-        if grep -rlq --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- .; then
-          grep -rl --include=pom.xml --exclude-dir=v2-uebergang -F 'ch.plaintext.v2' -- . | sed 's/^/ch.plaintext.v2 in /' >&2;
-          echo "FEHLER: ch.plaintext.v2 ausserhalb von v2-uebergang/ (Karte 2750)." >&2;
+        if grep -rlq --include=pom.xml -F 'ch.plaintext.v2' -- .; then
+          grep -rl --include=pom.xml -F 'ch.plaintext.v2' -- . | sed 's/^/ch.plaintext.v2 in /' >&2;
+          echo "FEHLER: ch.plaintext.v2 im Reaktor (Karten 2750/2787: v2 ist abgebaut)." >&2;
           exit 1;
         fi
-      - >-
-        for m in $(sed -n 's#.*<module>\(plaintext-[^<]*\)</module>.*#\1#p' pom.xml); do
-          [ -f "v2-uebergang/$m/pom.xml" ] && grep -q "<module>$m</module>" v2-uebergang/pom.xml || { echo "FEHLER: v2-uebergang/$m fehlt (Relocation fuer ch.plaintext.v2:$m, Karte 2750)." >&2; exit 1; };
-        done
       - 'echo "Wurzel-groupId: $(mvn -q -N help:evaluate -Dexpression=project.groupId -DforceStdout)"'
 
   # ── Purge-Tests (Karte 1563): scripts/purge.py raeumt alte Releases beider Paket-Repos auf

@@ -121,8 +121,9 @@ development iteration" commit. Two things changed:
    nachliefern refuses and the original error stays the error.
    The rounds and the final check live in `scripts/release-nachliefern.sh
    --runden <version>` (Karte 1596), so plaintext-root (formerly -v2) can call the same
-   path: groupId and path come from the tagged `pom.xml`, `TAG_PRAEFIX=v2-`
-   selects `v2-<version>` tags, and the tokens reach curl only through
+   path: groupId and path come from the tagged `pom.xml` (since Karte 2787 always
+   `ch.plaintext`; `TAG_PRAEFIX` stays empty because the 3.x tags are prefix-free since
+   08.11.2026, Entscheid Daniel), and the tokens reach curl only through
    `--config` files in `/dev/shm`, never on the command line. Self-test with
    mock server, mock curl and mock mvn: `scripts/test-release-nachliefern.sh`.
    `scripts/release-vollstaendig.sh` passes `GITHUB_TOKEN` the same way

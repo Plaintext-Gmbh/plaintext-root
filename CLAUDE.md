@@ -1,10 +1,10 @@
-> **plaintext-root (Karte 2750, 07.12.2026):** bis 06.12.2026 hiess dieses Repo `plaintext-root-v2`
-> (groupId `ch.plaintext.v2`); das alte v1-Repo heisst jetzt `plaintext-root-v1-archiv` (archiviert).
-> Ab 3.144.0 ist die groupId `ch.plaintext`. Unter `ch.plaintext.v2` veroeffentlicht `v2-uebergang/`
-> nur noch einen Ersatz-Parent und Relocation-POMs, damit nicht umgestellte Module weiterbauen; der
-> Schritt `koordinaten` in `.woodpecker/build.yml` laesst `ch.plaintext.v2` nur dort zu, und jedes neue
-> `plaintext-*`-Modul braucht dort sein Relocation-POM. Release via `scripts/release.sh` (Tags ohne
-> Praefix, z.B. `3.144.0`). Hintergrund der Umbauzeit: `docs/v2/README.md`, `docs/v2/analyse.md`.
+> **plaintext-root (Karte 2787, 10.12.2026):** bis 06.12.2026 hiess dieses Repo `plaintext-root-v2`
+> (groupId `ch.plaintext.v2`); das alte v1-Repo heisst `plaintext-root-v1-archiv` (archiviert).
+> Ab 3.144.0 ist die groupId `ch.plaintext`; der Übergangsordner `v2-uebergang/` (Ersatz-Parent und
+> Relocation-POMs für die GROUPID-UMSTELLUNG, Karte 2750) ist mit Karte 2787 abgebaut — kein Reaktor-POM
+> darf `ch.plaintext.v2` mehr tragen, der Schritt `koordinaten` in `.woodpecker/build.yml` und
+> `scripts/release.sh` verweigern das. Release via `scripts/release.sh` (Tags ohne
+> Praefix, z.B. `3.154.0`). Hintergrund der Umbauzeit: `docs/v2/README.md`, `docs/v2/analyse.md`.
 
 # plaintext-root — Claude orientation
 

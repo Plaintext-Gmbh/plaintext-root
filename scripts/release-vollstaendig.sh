@@ -53,8 +53,9 @@ set -uo pipefail
 REPOSILITE_BASIS="${REPOSILITE_BASIS:-https://maven.plaintext.ch/releases}"
 # Ueberschreibbar nur fuer Tests gegen eine Attrappe (Karte 1563); im Betrieb bleibt es dieser Wert.
 GITHUB_BASIS="${GITHUB_BASIS:-https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn}"
-# Karte 1563: Gruppenpfad und Tag-Praefix sind Umgebung mit Standard, kein Festwert mehr —
-# plaintext-root-v2 veroeffentlicht unter ch/plaintext/v2 und taggt v2-<version>. Ohne die beiden
+# Karte 1563: Gruppenpfad und Tag-Praefix sind Umgebung mit Standard, kein Festwert mehr.
+# plaintext-root veroeffentlicht unter ch/plaintext (Karte 2787: v2-uebergang/ ist abgebaut)
+# und taggt präfixfrei (3.x-Tags seit dem Schnitt 08.11.2026). Ohne die beiden
 # Variablen verhaelt sich das Skript genau wie vorher (ch/plaintext, Tags ohne Praefix).
 #   GRUPPE_PFAD   Standard: groupId der Wurzel-pom des geprueften Standes, Punkte -> Schraegstriche
 #   TAG_PRAEFIX   Standard leer; "v2-" -> Tags v2-X.Y.Z, Version im Aufruf ohne Praefix
