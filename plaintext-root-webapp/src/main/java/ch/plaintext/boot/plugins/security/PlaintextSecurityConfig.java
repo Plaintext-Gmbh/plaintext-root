@@ -139,7 +139,6 @@ public class PlaintextSecurityConfig {
             "/root-api-token.*",
             "/secrets.*",
             "/flyway.*",
-            "/module.*",
             "/oidcconfig.*",
             "/performance.*",
             "/sessioninsights.*",
@@ -159,6 +158,9 @@ public class PlaintextSecurityConfig {
      */
     private static final String[] ADMIN_PAGES = {
             "/useradmin.*",
+            // Karte 2876: the one module view hangs under Root and Admin; Admin sees only the MCP grid of his
+            // tenant, every Root part of the page is checked server-side in plaintext-modul-modules.
+            "/module.*",
             // Instruction by Daniel, 29.08.2026: mail texts are tenant-related and belong to the admin —
             // moved here from ROOT_ONLY_PAGES, menu entry now under "Admin".
             "/mailtemplates.*",

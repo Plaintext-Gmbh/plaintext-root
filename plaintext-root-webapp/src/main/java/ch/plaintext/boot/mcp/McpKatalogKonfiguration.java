@@ -4,6 +4,7 @@
 package ch.plaintext.boot.mcp;
 
 import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncServer;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -32,14 +33,15 @@ import java.util.List;
 public class McpKatalogKonfiguration {
 
     @Bean
-    McpWerkzeugKatalog mcpWerkzeugKatalog(ObjectProvider<ServerMcpAnnotatedBeans> beans, ApplicationContext ctx) {
+    McpWerkzeugKatalog mcpWerkzeugKatalog(ObjectProvider<ServerMcpAnnotatedBeans> beans, ApplicationContext ctx,
+                                          ObjectProvider<McpFreigabe> freigabe) {
         DefaultMethodSecurityExpressionHandler ausdruecke = new DefaultMethodSecurityExpressionHandler();
         // Bean references in expressions (@modulRolle.darf('x')) need the context.
         ausdruecke.setApplicationContext(ctx);
         return new McpWerkzeugKatalog(() -> {
             ServerMcpAnnotatedBeans b = beans.getIfAvailable();
             return b == null ? List.of() : b.getBeansByAnnotation(McpTool.class);
-        }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values());
+        }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values(), freigabe::getIfAvailable);
     }
 
     /** Karte 2697: {@code list_faehigkeiten}, the entry to the tool groups. */
