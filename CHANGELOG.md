@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.155.0] - 2026-12-13
+
 ## [3.154.0] - 2026-12-10
 
 - **Abbau `ch.plaintext.v2`** (Karte 2787, Folge von 2750): `v2-uebergang/` (Ersatz-Parent und
