@@ -241,4 +241,37 @@ class McpWerkzeugKatalogTest {
             org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
         }
     }
+
+    /** Karte 2876: with a release the group of the tool decides, in the list and in the call; without one nothing changes. */
+    @Test
+    void freigabeJeGruppeSperrtListeUndAufruf() {
+        String eigene = McpWerkzeugKatalog.gruppeVon(MenuItemImpl.quelleVon(Werkzeuge.class));
+        java.util.Set<String> frei = new java.util.HashSet<>();
+        McpWerkzeugKatalog k = new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()),
+                new DefaultMethodSecurityExpressionHandler(), List::of, () -> frei::contains);
+        SyncToolSpecification spec = k.mitHinweisen(List.of(
+                new SyncToolSpecification(tool("list_dinge"), (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build()),
+                new SyncToolSpecification(tool("von_hand"), (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build())))
+                .getFirst();
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("a", "", "SCOPE_READ", "SCOPE_WRITE", "ROLE_ADMIN"));
+
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isFalse();
+        assertThat(spec.callHandler().apply(null, null).isError()).isTrue();
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool(McpWerkzeugKatalog.EINSTIEG))).isTrue();
+        assertThat(k.faehigkeiten()).doesNotContainKey(eigene);
+        // a tool without @McpTool belongs to the group ohne-gruppe and is switched like any other
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("von_hand"))).isFalse();
+
+        frei.add(eigene);
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(spec.callHandler().apply(null, null).isError()).isNotEqualTo(Boolean.TRUE);
+        assertThat(k.werkzeugeJeGruppe().get(eigene)).contains("list_dinge", "delete_ding");
+        assertThat(k.werkzeugeJeGruppe().get(McpWerkzeugKatalog.OHNE_GRUPPE)).containsExactly("von_hand");
+
+        // without a caller (stdio, tests) and without a release: as before
+        SecurityContextHolder.clearContext();
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(katalog.freigegeben("list_dinge")).isTrue();
+    }
 }

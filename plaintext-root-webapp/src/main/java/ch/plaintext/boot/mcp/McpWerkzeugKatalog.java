@@ -4,6 +4,9 @@
 package ch.plaintext.boot.mcp;
 
 import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.mcpfreigabe.McpFreigabe;
+import ch.plaintext.mcpfreigabe.McpWerkzeugVerzeichnis;
+import ch.plaintext.modules.ModulApiUmsetzung;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncListFilter;
@@ -62,10 +65,17 @@ import java.util.regex.Pattern;
  *       URL may choose groups, {@code /mcp?faehigkeiten=kalender,mail}; then only their tools are listed and callable,
  *       plus {@value #EINSTIEG}, which lists the groups. Without the parameter nothing changes. A view to save tokens,
  *       not a right: the rights are the rules above.</li>
+ *   <li><b>Release per module and role</b> (Karte 2876): if an {@link McpFreigabe} is present (module management),
+ *       a tool is listed and callable only if its group is released for the caller's role and tenant. A refused call
+ *       is logged. Without it nothing changes (the shell works without the module management).</li>
  * </ol>
  */
 @Slf4j
-public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
+@ModulApiUmsetzung(beschreibung = "Lists every MCP tool of the instance by group (jar without plaintext- and version), regardless of the caller's rights.",
+        seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
+        hinweise = {"Tools without @McpTool are in the group ohne-gruppe", "list_faehigkeiten is not listed, it is always visible"},
+        beispiele = {"werkzeugeJeGruppe() -> {modul-kalender=[create_event, list_events]}"})
+public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, McpWerkzeugVerzeichnis {
 
     /** One tool method with its target bean (for the expression context). */
     record Eintrag(Object bean, Method methode, String ausdruck, McpTool tool) { }
@@ -89,14 +99,26 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
     private final Supplier<List<Object>> werkzeugBeans;
     private final MethodSecurityExpressionHandler ausdruecke;
     private final Supplier<Collection<MenuItemImpl>> seiten;
+    /** Karte 2876: the release of the module management, {@code null} supplied if it is not loaded. */
+    private final Supplier<McpFreigabe> freigabe;
+    /** Karte 2876: names of all registered tools, also those without {@code @McpTool} (group {@value #OHNE_GRUPPE}). */
+    private final Set<String> alleNamen = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** Group of tools that are not found as an {@code @McpTool} method (registered by hand). */
+    static final String OHNE_GRUPPE = "ohne-gruppe";
     private volatile Map<String, Eintrag> eintraege;
     private volatile Map<String, List<MenuItemImpl>> seitenJeQuelle;
 
     public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke,
                               Supplier<Collection<MenuItemImpl>> seiten) {
+        this(werkzeugBeans, ausdruecke, seiten, () -> null);
+    }
+
+    public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke,
+                              Supplier<Collection<MenuItemImpl>> seiten, Supplier<McpFreigabe> freigabe) {
         this.werkzeugBeans = werkzeugBeans;
         this.ausdruecke = ausdruecke;
         this.seiten = seiten;
+        this.freigabe = freigabe;
     }
 
     Map<String, Eintrag> eintraege() {
@@ -131,8 +153,9 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
 
     /** Replaces the tools of the given specifications by tools with complete hints. */
     public List<SyncToolSpecification> mitHinweisen(List<SyncToolSpecification> specs) {
+        specs.forEach(s -> alleNamen.add(s.tool().name()));
         return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()),
-                (exchange, anfrage) -> !seiteErlaubt(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
+                (exchange, anfrage) -> !seiteErlaubt(s.tool().name()) || !freigegebenProtokolliert(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
                         .addTextContent("Werkzeug " + s.tool().name() + " ist für dieses Konto nicht freigeschaltet.")
                         .build()
                         : !gewaehlt(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
@@ -229,6 +252,46 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
         return auth != null && !(auth instanceof AnonymousAuthenticationToken);
     }
 
+    // ------------------------------------------------------------------ release per module and role (Karte 2876)
+
+    /** Is the tool's group released for the caller? True without a caller, for the entry and without a release. */
+    boolean freigegeben(String werkzeug) {
+        if (EINSTIEG.equals(werkzeug) || !angemeldet()) {
+            return true;
+        }
+        McpFreigabe f = freigabe.get();
+        return f == null || f.erlaubt(gruppeOderOhne(werkzeug));
+    }
+
+    /** Call path: like {@link #freigegeben}, a refusal is logged (who, tool, group). */
+    private boolean freigegebenProtokolliert(String werkzeug) {
+        if (freigegeben(werkzeug)) {
+            return true;
+        }
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        log.warn("SECURITY: MCP-Aufruf abgelehnt (Karte 2876, Modul nicht freigegeben): Werkzeug {}, Gruppe {}, Benutzer {}",
+                werkzeug, gruppeOderOhne(werkzeug), auth == null ? "?" : auth.getName());
+        return false;
+    }
+
+    private String gruppeOderOhne(String werkzeug) {
+        String g = gruppe(werkzeug);
+        return g == null ? OHNE_GRUPPE : g;
+    }
+
+    @Override
+    public Map<String, List<String>> werkzeugeJeGruppe() {
+        Set<String> namen = new HashSet<>(alleNamen);
+        namen.addAll(eintraege().keySet());
+        namen.remove(EINSTIEG);
+        Map<String, List<String>> m = new TreeMap<>();
+        for (String name : namen) {
+            m.computeIfAbsent(gruppeOderOhne(name), k -> new ArrayList<>()).add(name);
+        }
+        m.values().forEach(Collections::sort);
+        return m;
+    }
+
     // ------------------------------------------------------------------ capabilities (Karte 2697)
 
     /**
@@ -303,7 +366,7 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool> {
 
     /** Rights of the caller (rules 2 and 3), without the chosen groups. */
     boolean erlaubt(String name) {
-        if (!seiteErlaubt(name)) {
+        if (!seiteErlaubt(name) || !freigegeben(name)) {
             return false;
         }
         Eintrag e = eintraege().get(name);

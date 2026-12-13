@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+- **MCP-Freigabe pro Modul und Rolle** (Karte 2876): neuer Vertrag `ch.plaintext.mcpfreigabe.McpFreigabe`
+  (darf der Aufrufer die MCP-Werkzeuge einer Gruppe nutzen?) und `McpWerkzeugVerzeichnis` (alle Werkzeuge je
+  Gruppe, umgesetzt von `McpWerkzeugKatalog`). Ist eine `McpFreigabe` geladen (Modulverwaltung
+  `plaintext-modul-modules`), listet `tools/list` nur freigegebene Werkzeuge, ein direkter Aufruf eines
+  gesperrten wird abgelehnt und als `SECURITY:` protokolliert. Ohne Umsetzung ändert sich nichts.
+  Werkzeuge ohne `@McpTool` gehören zur Gruppe `ohne-gruppe`. Kein Bruch für Konsumenten.
+
 ## [3.155.0] - 2026-12-13
 
 ## [3.154.0] - 2026-12-10
