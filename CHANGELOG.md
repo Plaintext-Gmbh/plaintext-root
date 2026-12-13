@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.156.0] - 2026-12-13
+
 - **MCP-Freigabe pro Modul und Rolle** (Karte 2876): neuer Vertrag `ch.plaintext.mcpfreigabe.McpFreigabe`
   (darf der Aufrufer die MCP-Werkzeuge einer Gruppe nutzen?) und `McpWerkzeugVerzeichnis` (alle Werkzeuge je
   Gruppe, umgesetzt von `McpWerkzeugKatalog`). Ist eine `McpFreigabe` geladen (Modulverwaltung
