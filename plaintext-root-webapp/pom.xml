@@ -150,6 +150,13 @@
             <artifactId>plaintext-root-lader</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Karte 2899: freemarker verwaltet der Spring-Boot-BOM, also liefert es die Huelle (Huellen-Regel, Karte 1610).
+             plaintext-modul-kontakte nimmt es provided: ez-vcard braucht es schon beim Parsen (VCardReader),
+             nicht nur fuer hCard. Ohne es warf CardDAV-PUT auf PROD NoClassDefFoundError. Version vom BOM (2.3.35). -->
+        <dependency>
+            <groupId>org.freemarker</groupId>
+            <artifactId>freemarker</artifactId>
+        </dependency>
         <dependency>
             <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-admin-i18n</artifactId>
