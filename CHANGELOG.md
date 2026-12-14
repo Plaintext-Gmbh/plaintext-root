@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Remember-me: paralleles Löschen ohne HTTP 500** (Karte 2898): `MyRememberMeRepository.deleteAllByUsername` löscht per Bulk-JPQL statt Laden-und-einzeln-Löschen. Zwei gleichzeitige Anfragen mit demselben veralteten Cookie liefen beide in den Diebstahl-Zweig; die zweite scheiterte mit `StaleStateException` (PROD 14.12.2026, `/nosec/watch` → 500 statt 403). Regressionstest `RememberMeParallelLoeschenIT`.
+
 ## [3.157.0] - 2026-12-14
 
 ## [3.156.0] - 2026-12-13
