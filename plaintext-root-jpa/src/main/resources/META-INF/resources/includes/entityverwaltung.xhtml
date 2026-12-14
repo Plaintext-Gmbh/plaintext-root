@@ -66,6 +66,14 @@
                 background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
             }
         }
+
+        /* Karte 2888: Hinweis unter den Aktionsbuttons, wenn das anhaengende Audit-Log gewaehlt ist */
+        .audit-log-hinweis {
+            grid-column: 1 / -1;
+            padding: 6px 10px;
+            background: #fff3cd;
+            border-radius: 5px;
+        }
     </style>
 
     <!-- Readable URL in the address bar. The URL arrives as a data attribute, not as EL in the
@@ -147,8 +155,7 @@
                                  action="#{bean.loadEntities()}"
                                  update="entityTable,actionButtons"
                                  process="@this"/>
-                <h:panelGroup rendered="#{bean.auditLogSelected}" layout="block"
-                              style="grid-column: 1 / -1; padding: 6px 10px; background: #fff3cd; border-radius: 5px;">
+                <h:panelGroup rendered="#{bean.auditLogSelected}" layout="block" styleClass="audit-log-hinweis">
                     <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
                 </h:panelGroup>
                 <ui:fragment rendered="#{exportImport}">
