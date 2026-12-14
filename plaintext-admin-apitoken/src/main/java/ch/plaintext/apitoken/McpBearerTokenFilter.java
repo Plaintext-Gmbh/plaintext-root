@@ -6,6 +6,7 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import ch.plaintext.security.Systemlauf;
 import ch.plaintext.McpUserRoles;
 import jakarta.servlet.Filter;
@@ -115,7 +116,7 @@ public class McpBearerTokenFilter implements Filter {
             return null; // Karte 1863: die Maschinenrolle vergibt kein Anmeldeweg
         }
         String r = role.toUpperCase();
-        if (r.startsWith(TOKEN_MANDAT_PREFIX)) {
+        if (r.startsWith(TOKEN_MANDAT_PREFIX) || r.startsWith(McpFreigabe.TOKEN_KENNUNG)) {
             log.warn("Rolle {} des Benutzers {} ignoriert: {}* ist fuer den Token-Mandanten reserviert",
                     role, userId, TOKEN_MANDAT_PREFIX);
             return null;
@@ -371,6 +372,11 @@ public class McpBearerTokenFilter implements Filter {
         // Unambiguous second copy of the same value — see TOKEN_MANDAT_PREFIX. It is the only
         // tenant authority that is guaranteed to occur exactly once.
         authorities.add(new SimpleGrantedAuthority(TOKEN_MANDAT_PREFIX + validation.mandat()));
+        // Karte 2890: the name of the presented token (OAuth: one per connector connection, stable across refresh),
+        // reserved like the token tenant; the MCP release narrows per token with it. Never the token value.
+        if (validation.tokenName() != null && !validation.tokenName().isBlank()) {
+            authorities.add(new SimpleGrantedAuthority(McpFreigabe.TOKEN_KENNUNG + validation.tokenName()));
+        }
         addScopeAuthorities(authorities, scope);
         // Real roles of the user (ROOT/ADMIN/PROPERTY_MANDAT_* etc.) — so that getAllowedMandate() is correct.
         for (String role : userRoles) {
