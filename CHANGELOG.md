@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.159.0] - 2026-12-14
+
 ## [3.158.0] - 2026-12-14
 
 - **Die Hülle liefert freemarker mit** (Karte 2899): `plaintext-root-webapp` hängt an `org.freemarker:freemarker`
