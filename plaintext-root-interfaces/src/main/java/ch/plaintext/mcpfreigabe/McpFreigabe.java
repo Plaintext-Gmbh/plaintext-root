@@ -15,6 +15,13 @@ import ch.plaintext.modules.ModulApi;
 public interface McpFreigabe {
 
     /**
+     * Karte 2890: prefix of the authority that names the presented API/OAuth token ({@code McpBearerTokenFilter}),
+     * e.g. {@code PROPERTY_MCP_TOKEN_KI-Verbindung 3f9a…}. Only on bearer calls, exactly once, never from the user
+     * roles. The release may narrow per token with it.
+     */
+    String TOKEN_KENNUNG = "PROPERTY_MCP_TOKEN_";
+
+    /**
      * May the caller of the current SecurityContext (role from OIDC/token, tenant) use the MCP tools of this group?
      *
      * @param gruppe tool group as {@link McpWerkzeugVerzeichnis} names it, e.g. {@code modul-kalender}

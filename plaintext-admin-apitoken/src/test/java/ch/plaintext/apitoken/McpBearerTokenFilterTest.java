@@ -200,10 +200,27 @@ class McpBearerTokenFilterTest {
         assertTrue(namen.contains("PROPERTY_MANDAT_mandat1"), "Basis-Mandat-Authority behält Original-Case: " + namen);
         assertTrue(namen.contains("PROPERTY_TOKEN_MANDAT_mandat1"),
                 "Karte 670: eindeutige Mandanten-Authority aus dem Token: " + namen);
-        assertEquals(7, namen.size(),
+        assertTrue(namen.contains("PROPERTY_MCP_TOKEN_test-token"), "Karte 2890: Token-Name: " + namen);
+        assertEquals(8, namen.size(),
                 "null/blank ignoriert; erwartet ROLE_USER + 3 PROPERTY-Basis (inkl. TOKEN_MANDAT, Karte 670) "
-                        + "+ 1 SCOPE_READ (fehlender Claim = READ, fail-closed seit Karte 312) + 2 gemappte: "
-                        + namen);
+                        + "+ Token-Name (Karte 2890) + 1 SCOPE_READ (fehlender Claim = READ, fail-closed seit Karte 312) "
+                        + "+ 2 gemappte: " + namen);
+    }
+
+    /** Karte 2890: the token name comes only from the token; a user role with the same prefix is discarded. */
+    @Test
+    void tokenKennung_nurAusDemToken_nieAusDenRollen() throws Exception {
+        JwtTokenService jwt = jwtValidating("gueltig", 7L, "plaintext", "root@plaintext.ch");
+        McpUserRoles roles = mock(McpUserRoles.class);
+        when(roles.rolesForUser(7L)).thenReturn(new LinkedHashSet<>(
+                Arrays.asList("root", "PROPERTY_MCP_TOKEN_fremd", "property_mcp_token_klein")));
+        AtomicReference<Authentication> waehrendKette = new AtomicReference<>();
+        jwtFilter(jwt, roles).doFilter(requestWithAuth("Bearer gueltig"), mock(HttpServletResponse.class),
+                (rq, rs) -> waehrendKette.set(SecurityContextHolder.getContext().getAuthentication()));
+
+        List<String> kennungen = waehrendKette.get().getAuthorities().stream().map(Object::toString)
+                .filter(n -> n.toUpperCase().startsWith("PROPERTY_MCP_TOKEN_")).toList();
+        assertEquals(List.of("PROPERTY_MCP_TOKEN_test-token"), kennungen);
     }
 
     /**
