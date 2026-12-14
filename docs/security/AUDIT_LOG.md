@@ -5,7 +5,7 @@ entity `DestructiveActionAudit`, migration `V1784705858`). Every app of the fami
 (root/app/guild/iot/schuetu) holds its **own local copy** of the table and writes through
 `DestructiveActionAuditService.logDestructiveAction` — no cross-service calls.
 
-> **Security default: append-only (Karte 2888, seit 3.158.0).** Entries can be created by
+> **Security default: append-only (Karte 2888, seit 3.159.0).** Entries can be created by
 > the code path only; nobody can alter or remove them — not via UI, not via the generic
 > service, not via SQL from the application. An admin (or a stolen admin token) must not be
 > able to wipe traces of their own changes.
