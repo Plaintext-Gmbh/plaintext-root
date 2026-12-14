@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.157.0] - 2026-12-14
+
 ## [3.156.0] - 2026-12-13
 
 - **MCP-Freigabe pro Modul und Rolle** (Karte 2876): neuer Vertrag `ch.plaintext.mcpfreigabe.McpFreigabe`
