@@ -122,21 +122,22 @@
                                  action="#{bean.newEntity()}"
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
-                                 process="@this"/>
+                                 process="@this"
+                                 disabled="#{bean.auditLogSelected}"/>
                 <p:commandButton value="Bearbeiten"
                                  icon="pi pi-pencil"
                                  action="#{bean.selectEntity()}"
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
                                  process="@this"
-                                 disabled="#{bean.selectedEntity == null}"/>
+                                 disabled="#{bean.selectedEntity == null or bean.auditLogSelected}"/>
                 <p:commandButton value="Löschen"
                                  icon="pi pi-trash"
                                  styleClass="ui-button-danger"
                                  action="#{bean.deleteEntity()}"
                                  update="entityTable actionButtons"
                                  process="@this"
-                                 disabled="#{bean.selectedEntity == null}">
+                                 disabled="#{bean.selectedEntity == null or bean.auditLogSelected}">
                     <p:confirm header="Bestätigung"
                                message="Möchten Sie diesen Eintrag wirklich löschen?"
                                icon="pi pi-exclamation-triangle"/>
@@ -146,6 +147,10 @@
                                  action="#{bean.loadEntities()}"
                                  update="entityTable,actionButtons"
                                  process="@this"/>
+                <h:panelGroup rendered="#{bean.auditLogSelected}" layout="block"
+                              style="grid-column: 1 / -1; padding: 6px 10px; background: #fff3cd; border-radius: 5px;">
+                    <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
+                </h:panelGroup>
                 <ui:fragment rendered="#{exportImport}">
                     <p:commandButton value="Export"
                                      icon="pi pi-download"

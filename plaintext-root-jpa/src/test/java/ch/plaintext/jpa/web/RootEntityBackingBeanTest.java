@@ -4,6 +4,7 @@
 package ch.plaintext.jpa.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.audit.DestructiveActionAudit;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.model.FieldMetadata;
 import ch.plaintext.jpa.service.EntityRegistryService;
@@ -451,6 +452,50 @@ class RootEntityBackingBeanTest {
         bean.importEntities();
 
         verify(facesContext).addMessage(isNull(), any());
+    }
+
+    @Test
+    void newEntity_rejectedForAuditLog() throws Exception {
+        bean.setSelectedEntityType(auditDescriptor());
+
+        bean.newEntity();
+
+        assertNull(bean.getSelectedEntity());
+        assertFalse(bean.isEditMode());
+        verify(entityService, never()).createNew(any());
+        verify(facesContext).addMessage(isNull(), any());
+    }
+
+    @Test
+    void saveEntity_rejectedForAuditLog() throws Exception {
+        bean.setSelectedEntityType(auditDescriptor());
+        bean.setSelectedEntity(new Object());
+
+        bean.saveEntity();
+
+        verify(entityService, never()).setFieldValue(any(), any(), any());
+        verify(entityService, never()).save(any(), any());
+        verify(facesContext).addMessage(isNull(), any());
+    }
+
+    @Test
+    void deleteEntity_rejectedForAuditLog() throws Exception {
+        bean.setSelectedEntityType(auditDescriptor());
+        bean.setSelectedEntity(new Object());
+
+        bean.deleteEntity();
+
+        verify(entityService, never()).getFieldValue(any(), any());
+        verify(entityService, never()).delete(any(), any());
+        verify(facesContext).addMessage(isNull(), any());
+    }
+
+    private EntityDescriptor auditDescriptor() {
+        EntityDescriptor audit = new EntityDescriptor();
+        audit.setEntityName("DestructiveActionAudit");
+        audit.setDisplayName("Audit-Log destruktiver Aktionen");
+        audit.setEntityClass(DestructiveActionAudit.class);
+        return audit;
     }
 
     @Test

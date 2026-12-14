@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.jpa.service;
 
+import ch.plaintext.audit.DestructiveActionAudit;
 import ch.plaintext.framework.PlaintextRepository;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.jpa.model.FieldMetadata;
@@ -83,13 +84,33 @@ public class JpaEntityService {
     }
 
     public Object save(String entityName, Object entity) {
+        verbieteAuditMutation(entityName, "Speichern");
         JpaRepository repository = getRepository(entityName);
         return repository.save(entity);
     }
 
     public void delete(String entityName, Long id) {
+        verbieteAuditMutation(entityName, "Löschen");
         JpaRepository repository = getRepository(entityName);
         repository.deleteById(id);
+    }
+
+    /**
+     * SECURITY (Karte 2888): das Audit-Log destruktiver Aktionen ist anhaengend. Weder Admin
+     * noch Root duerfen Eintraege ueber die generische Datenverwaltung (UI, JSON-Import)
+     * anlegen, aendern oder loeschen — sonst koennte ein Admin (oder ein kompromittiertes
+     * Admin-Token) Spuren eigener Aenderungen entfernen. Geschrieben wird ausschliesslich
+     * ueber {@link DestructiveActionAuditService#logDestructiveAction}, das direkt auf dem
+     * Repository arbeitet und von dieser Sperre nicht beruehrt wird.
+     */
+    private void verbieteAuditMutation(String entityName, String aktion) {
+        if (DestructiveActionAudit.class.getSimpleName().equals(entityName)) {
+            log.error("SECURITY (Karte 2888): {} von {} abgewiesen — Audit-Log ist anhaengend",
+                    aktion, entityName);
+            throw new IllegalStateException(
+                    "Das Audit-Log (DestructiveActionAudit) ist anhängend: " + aktion
+                            + " ist nicht erlaubt (Karte 2888).");
+        }
     }
 
     public Object createNew(String entityName) throws Exception {

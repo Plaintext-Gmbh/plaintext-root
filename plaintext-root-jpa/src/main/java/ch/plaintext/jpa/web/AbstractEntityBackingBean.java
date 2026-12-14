@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.jpa.web;
 
+import ch.plaintext.audit.DestructiveActionAudit;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.jpa.model.EntityDescriptor;
@@ -100,6 +101,28 @@ public abstract class AbstractEntityBackingBean implements Serializable {
         // Subclasses (Admin: enforce the tenant)
     }
 
+    /**
+     * SECURITY (Karte 2888): true, wenn der gewaehlte Entitaetstyp das anhaengende Audit-Log ist.
+     * Das Audit-Log destruktiver Aktionen darf in der generischen Datenverwaltung weder erstellt
+     * noch geaendert noch geloescht werden (Admin UND Root, "oder gar nicht" — Karte 2888);
+     * gelesen wird es weiterhin (Admin nur im eigenen Mandat). Genutzt von den Aktionen unten
+     * und als #{bean.auditLogSelected} in entityverwaltung.xhtml zum Deaktivieren der Buttons.
+     */
+    public boolean isAuditLogSelected() {
+        return getSelectedEntityType() != null
+                && DestructiveActionAudit.class.getSimpleName().equals(getSelectedEntityType().getEntityName());
+    }
+
+    private boolean abweisenWennAuditLog() {
+        if (isAuditLogSelected()) {
+            addErrorMessage("Audit-Log ist anhängend",
+                    "Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht "
+                            + "werden (Karte 2888).");
+            return true;
+        }
+        return false;
+    }
+
     @PostConstruct
     public void initThis() {
         loadAvailableEntities();
@@ -161,6 +184,10 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             return;
         }
 
+        if (abweisenWennAuditLog()) {
+            return;
+        }
+
         try {
             selectedEntity = entityService.createNew(selectedEntityType.getEntityName());
             editMode = true;
@@ -209,6 +236,10 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             return;
         }
 
+        if (abweisenWennAuditLog()) {
+            return;
+        }
+
         try {
             // Copy values from map back to entity
             for (FieldMetadata field : selectedEntityType.getEditableFields()) {
@@ -232,6 +263,10 @@ public abstract class AbstractEntityBackingBean implements Serializable {
     public void deleteEntity() {
         if (selectedEntity == null || selectedEntityType == null) {
             addErrorMessage("Fehler", "Keine Entität ausgewählt.");
+            return;
+        }
+
+        if (abweisenWennAuditLog()) {
             return;
         }
 
