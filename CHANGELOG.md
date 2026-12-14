@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.158.0] - 2026-12-14
+
+- **Die Hülle liefert freemarker mit** (Karte 2899): `plaintext-root-webapp` hängt an `org.freemarker:freemarker`
+  (Version vom Spring-Boot-BOM, 2.3.35). `plaintext-modul-kontakte` nimmt es `provided`; ez-vcard braucht es schon beim
+  Parsen einer vCard, darum warf CardDAV-PUT auf app-PROD `NoClassDefFoundError`. Kein Bruch für Konsumenten.
+
 ## [3.157.0] - 2026-12-14
 
 ## [3.156.0] - 2026-12-13
