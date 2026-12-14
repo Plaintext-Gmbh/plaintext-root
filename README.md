@@ -483,6 +483,7 @@ states when it was last checked against the code.
 | [Prometheus and Grafana](docs/operator/PROMETHEUS.md) | Metrics endpoint and a starter dashboard |
 | [Two-factor authentication](docs/security/TOTP_2FA.md) | TOTP: opt-in, off by default |
 | [Login paths](docs/security/LOGIN_PATHS.md) | The supported ways in — and the two that were removed, with the reasoning |
+| [Audit log](docs/security/AUDIT_LOG.md) | Destructive-action audit: who/when/what, append-only for admins and root since 3.159.0 |
 | [Security policy](SECURITY.md) | Reporting a vulnerability |
 
 ### Known gaps

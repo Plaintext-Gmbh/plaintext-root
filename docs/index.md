@@ -31,7 +31,7 @@ maintained in one place so the two cannot drift apart. The entry points:
 | understand how it is built | [Architecture](ARCHITECTURE.md) · [Module reference](MODULE_REFERENCE.md) · [ADRs](adr/) |
 | build an application on it | [Getting started](GETTING_STARTED.md) · [Menu system](MENU_SYSTEM.md) · [Page access guard](security/PAGE_ACCESS_GUARD.md) |
 | contribute to the framework | [Contributing](https://github.com/Plaintext-Gmbh/plaintext-root/blob/master/CONTRIBUTING.md) · [CI pipeline](CI.md) · [Flyway migrations](FLYWAY_MIGRATIONS.md) |
-| run it | [Prometheus](operator/PROMETHEUS.md) · [Two-factor auth](security/TOTP_2FA.md) · [Login paths](security/LOGIN_PATHS.md) |
+| run it | [Prometheus](operator/PROMETHEUS.md) · [Two-factor auth](security/TOTP_2FA.md) · [Login paths](security/LOGIN_PATHS.md) · [Audit log](security/AUDIT_LOG.md) |
 
 ## At a glance
 

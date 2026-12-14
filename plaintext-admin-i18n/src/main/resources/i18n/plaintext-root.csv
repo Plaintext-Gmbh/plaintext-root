@@ -1301,3 +1301,6 @@ Geführte Touren anzeigen;it;Mostra i tour guidati
 Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;en;After you finish a tour, tours switch off by themselves. Switch them back on here.
 Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;fr;Après une visite terminée, les visites se désactivent d'elles-mêmes. Réactive-les ici.
 Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;it;Dopo un tour completato, i tour si disattivano da soli. Riattivali qui.
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;en;Audit log is append-only: entries can be read here but not created, changed or deleted.
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;fr;Le journal d'audit est append-only : les entrées peuvent être lues ici mais pas créées, modifiées ou supprimées.
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;it;Il log di audit è append-only: le voci qui sono solo leggibili, non creabili, modificabili o cancellabili.

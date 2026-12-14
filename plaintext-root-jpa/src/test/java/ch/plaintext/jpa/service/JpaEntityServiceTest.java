@@ -86,6 +86,23 @@ class JpaEntityServiceTest {
     }
 
     @Test
+    void save_rejectedForDestructiveActionAudit() {
+        // SECURITY (Karte 2888): Audit-Log ist anhaengend — kein Speichern (auch kein
+        // Ueberschreiben per JSON-Import) ueber den generischen Pfad.
+        Object entity = new Object();
+
+        assertThrows(IllegalStateException.class, () -> service.save("DestructiveActionAudit", entity));
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void delete_rejectedForDestructiveActionAudit() {
+        // SECURITY (Karte 2888): Admin- (und Root-) Loeschversuch muss abgewiesen werden.
+        assertThrows(IllegalStateException.class, () -> service.delete("DestructiveActionAudit", 1L));
+        verify(repository, never()).deleteById(any());
+    }
+
+    @Test
     void getRepository_throwsForNull() {
         when(registryService.getRepository("Unknown")).thenReturn(null);
 
