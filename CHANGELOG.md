@@ -13,6 +13,9 @@ exhaustive.
 ## [Unreleased]
 
 - **Remember-me: paralleles Löschen ohne HTTP 500** (Karte 2898): `MyRememberMeRepository.deleteAllByUsername` löscht per Bulk-JPQL statt Laden-und-einzeln-Löschen. Zwei gleichzeitige Anfragen mit demselben veralteten Cookie liefen beide in den Diebstahl-Zweig; die zweite scheiterte mit `StaleStateException` (PROD 14.12.2026, `/nosec/watch` → 500 statt 403). Regressionstest `RememberMeParallelLoeschenIT`.
+- **Die Hülle liefert freemarker mit** (Karte 2899): `plaintext-root-webapp` hängt an `org.freemarker:freemarker`
+  (Version vom Spring-Boot-BOM, 2.3.35). `plaintext-modul-kontakte` nimmt es `provided`; ez-vcard braucht es schon beim
+  Parsen einer vCard, darum warf CardDAV-PUT auf app-PROD `NoClassDefFoundError`. Kein Bruch für Konsumenten.
 
 ## [3.157.0] - 2026-12-14
 
