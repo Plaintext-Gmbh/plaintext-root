@@ -761,37 +761,51 @@ public final class ModulAuswahl {
         List<Zeile> kandidaten = angebot.zeilen().stream()
                 .filter(z -> z.istModul() && z.name().equals(w.name()))
                 .filter(z -> w.registry() == null || w.registry().equals(z.registry())).toList();
-        String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
         if (istSnapshot(w.version())) {
             if (!latestErlaubt) {
                 throw new IllegalArgumentException("'" + w.name() + "' " + w.version()
                         + ": SNAPSHOT nicht im festen Image (nur zur Startzeit mit Freigabe)");
             }
-            // Karte 2724: Stueckliste (bibliotheken) vom neuesten zur Huelle passenden Release desselben Moduls (signiert);
-            // ohne Release leer wie bisher. Sonst fehlen einem SNAPSHOT mit Fremd-Jars (pdfbox, ical4j ...) die Klassen.
-            // braucht NICHT: der Release kann andere Vertrags-/Modulversionen verlangen als die Auswahl (app-Lauf 2273:
-            // auszahlungen-api 3.2.0 gegen 3.1.4, files 1.3.10 gegen den gewaehlten SNAPSHOT).
-            Zeile rel = kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
-                    .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich)).orElse(null);
-            Zeile s = snapshotZeile(w.name(), w.version(), huelle);
-            return rel == null ? s : new Zeile(s.art(), s.name(), s.version(), s.rootMin(), null, null, s.braucht(),
-                    rel.bibliotheken(), null, s.signatur(), s.registry(), s.index());
+            return snapshotMitBibliotheken(w, kandidaten, huelle);
         }
         if (LATEST.equals(w.version())) {
             if (!latestErlaubt) {
                 throw new IllegalArgumentException("'" + w.name() + "': 'latest' ist hier nicht erlaubt (festes Image braucht feste Versionen)");
             }
-            return kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
-                    .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich))
-                    .orElseThrow(() -> kandidaten.isEmpty()
-                            ? new IllegalStateException("'" + w.name() + "' latest: keine Version "
-                            + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
-                            + fehlerText(angebot))
-                            : new PasstNichtZurHuelle("'" + w.name() + "' latest: keine zur Huelle "
-                            + huelle.version() + " passende Version "
-                            + (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'")
-                            + fehlerText(angebot)));
+            return hoechstePassende(kandidaten, huelle).orElseThrow(() -> keineLatest(w, kandidaten, angebot, huelle));
         }
+        return festeVersion(w, kandidaten, angebot, huelle);
+    }
+
+    private static Optional<Zeile> hoechstePassende(List<Zeile> kandidaten, ModulLader.Huelle huelle) {
+        return kandidaten.stream().filter(k -> rootMinPasst(k.rootMin(), huelle) == null)
+                .max(Comparator.comparing(Zeile::version, ModulAuswahl::versionVergleich));
+    }
+
+    /**
+     * Karte 2724: Stueckliste (bibliotheken) vom neuesten zur Huelle passenden Release desselben Moduls (signiert);
+     * ohne Release leer wie bisher. Sonst fehlen einem SNAPSHOT mit Fremd-Jars (pdfbox, ical4j ...) die Klassen.
+     * braucht NICHT: der Release kann andere Vertrags-/Modulversionen verlangen als die Auswahl (app-Lauf 2273:
+     * auszahlungen-api 3.2.0 gegen 3.1.4, files 1.3.10 gegen den gewaehlten SNAPSHOT).
+     */
+    private static Zeile snapshotMitBibliotheken(Wahl w, List<Zeile> kandidaten, ModulLader.Huelle huelle) {
+        Zeile s = snapshotZeile(w.name(), w.version(), huelle);
+        return hoechstePassende(kandidaten, huelle)
+                .map(rel -> new Zeile(s.art(), s.name(), s.version(), s.rootMin(), null, null, s.braucht(),
+                        rel.bibliotheken(), null, s.signatur(), s.registry(), s.index()))
+                .orElse(s);
+    }
+
+    private static IllegalStateException keineLatest(Wahl w, List<Zeile> kandidaten, Angebot angebot, ModulLader.Huelle huelle) {
+        String wo = (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'") + fehlerText(angebot);
+        return kandidaten.isEmpty()
+                ? new IllegalStateException("'" + w.name() + "' latest: keine Version " + wo)
+                : new PasstNichtZurHuelle("'" + w.name() + "' latest: keine zur Huelle " + huelle.version()
+                + " passende Version " + wo);
+    }
+
+    private static Zeile festeVersion(Wahl w, List<Zeile> kandidaten, Angebot angebot, ModulLader.Huelle huelle) {
+        String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
         Zeile z = kandidaten.stream().filter(k -> k.version().equals(w.version())).findFirst()
                 .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' " + w.version()
                         + " steht " + wo + fehlerText(angebot)));
@@ -870,18 +884,21 @@ public final class ModulAuswahl {
                     }
                     continue;
                 }
-                Zeile ort = alle.stream().filter(z -> z.istBibliothek() && z.name().equals(ga)
-                                && z.version().equals(x.group(3))
-                                // Karte 2724: ein SNAPSHOT hat keine eigene Registry, der Ort kommt aus jeder (sha256 signiert vom Release)
-                                && (istSnapshot(m) || z.registry().equals(m.registry()))).findFirst()
-                        .orElseThrow(() -> new IllegalStateException("'" + m.name() + "' braucht Bibliothek " + ga + ":"
-                                + x.group(3) + ", Registry '" + m.registry() + "' hat dafuer keine 'bib'-Zeile"));
+                Zeile ort = bibliothekOrt(m, ga, x.group(3), alle);
                 je.put(ga, new Zeile("bib", ga, x.group(3), null, x.group(4), null, List.of(), List.of(), ort.datei(), null,
                         ort.registry(), ort.index()));
                 von.put(ga, m.name());
             }
         }
         return List.copyOf(je.values());
+    }
+
+    private static Zeile bibliothekOrt(Zeile m, String ga, String version, List<Zeile> alle) {
+        return alle.stream().filter(z -> z.istBibliothek() && z.name().equals(ga) && z.version().equals(version)
+                        // Karte 2724: ein SNAPSHOT hat keine eigene Registry, der Ort kommt aus jeder (sha256 signiert vom Release)
+                        && (istSnapshot(m) || z.registry().equals(m.registry()))).findFirst()
+                .orElseThrow(() -> new IllegalStateException("'" + m.name() + "' braucht Bibliothek " + ga + ":"
+                        + version + ", Registry '" + m.registry() + "' hat dafuer keine 'bib'-Zeile"));
     }
 
     /**

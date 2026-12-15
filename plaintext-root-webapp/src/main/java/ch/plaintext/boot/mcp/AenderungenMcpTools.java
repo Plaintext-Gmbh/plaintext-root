@@ -7,6 +7,11 @@ import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.framework.SuperModel;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import jakarta.persistence.metamodel.EntityType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -82,7 +87,7 @@ public class AenderungenMcpTools {
                 continue;
             }
             try {
-                Zeile z = zaehle(et.getName(), mandat, Date.from(seit));
+                Zeile z = zaehle(et, mandat, Date.from(seit));
                 if (z.summe() > 0) {
                     zeilen.add(z);
                 }
@@ -101,19 +106,22 @@ public class AenderungenMcpTools {
         return SuperModel.class.isAssignableFrom(et.getJavaType()) && !(et.getSupertype() instanceof EntityType);
     }
 
-    private Zeile zaehle(String entitaet, String mandat, Date seit) {
-        Object[] r = em.createQuery("select"
-                        + " sum(case when e.createdDate >= :seit then 1 else 0 end),"
-                        + " sum(case when e.createdDate >= :seit then 0 when e.deleted = true then 1 else 0 end),"
-                        + " count(e)"
-                        + " from " + entitaet + " e where e.mandat = :mandat"
-                        + " and (e.lastModifiedDate >= :seit or e.createdDate >= :seit)", Object[].class)
-                .setParameter("seit", seit)
-                .setParameter("mandat", mandat)
-                .getSingleResult();
+    /** Criteria statt zusammengesetztem JPQL: die Entität kommt als Typ aus dem Metamodell, nie als Text (Karte 2893). */
+    private Zeile zaehle(EntityType<?> typ, String mandat, Date seit) {
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Object[]> q = cb.createQuery(Object[].class);
+        Root<?> e = q.from(typ);
+        Predicate istNeu = cb.greaterThanOrEqualTo(e.<Date>get("createdDate"), seit);
+        Expression<Long> neuZaehler = cb.<Long>selectCase().when(istNeu, 1L).otherwise(0L);
+        Expression<Long> geloeschtZaehler = cb.<Long>selectCase().when(istNeu, 0L)
+                .when(cb.isTrue(e.<Boolean>get("deleted")), 1L).otherwise(0L);
+        q.multiselect(cb.sum(neuZaehler), cb.sum(geloeschtZaehler), cb.count(e))
+                .where(cb.equal(e.get("mandat"), mandat),
+                        cb.or(cb.greaterThanOrEqualTo(e.<Date>get("lastModifiedDate"), seit), istNeu));
+        Object[] r = em.createQuery(q).getSingleResult();
         long neu = zahl(r[0]);
         long geloescht = zahl(r[1]);
-        return new Zeile(entitaet, neu, zahl(r[2]) - neu - geloescht, geloescht);
+        return new Zeile(typ.getName(), neu, zahl(r[2]) - neu - geloescht, geloescht);
     }
 
     private static long zahl(Object o) {

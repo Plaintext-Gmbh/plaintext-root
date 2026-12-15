@@ -64,8 +64,8 @@ public final class ModulManifest {
     private static final String LEER = " []\n";
     private static final String AUTHORITY = "authority";
     private static final String MENU_ID = "menuId";
-    private static final String ROLLEN = "rollen";
-    private static final String PROPERTIES = "properties";
+    private static final String ABSCHNITT_ROLLEN = "rollen";
+    private static final String ABSCHNITT_PROPERTIES = "properties";
 
     /** Eine Rolle, die das Modul deklariert. */
     public record Rolle(String name, String authority, String beschreibung, String art, boolean ohneUmgehung) {
@@ -134,13 +134,13 @@ public final class ModulManifest {
                     .append("    link: ").append(text(m.link())).append('\n')
                     .append("    rollen: [");
             for (int i = 0; i < m.rollen().size(); i++) {
-                sb.append(i == 0 ? "" : ", ").append(pruefeWort(ROLLEN, m.rollen().get(i)));
+                sb.append(i == 0 ? "" : ", ").append(pruefeWort(ABSCHNITT_ROLLEN, m.rollen().get(i)));
             }
             sb.append("]\n");
         }
         sb.append("properties:").append(properties.isEmpty() ? LEER : "\n");
         for (String p : properties) {
-            sb.append("  - ").append(pruefeWort(PROPERTIES, p)).append('\n');
+            sb.append("  - ").append(pruefeWort(ABSCHNITT_PROPERTIES, p)).append('\n');
         }
         return sb.toString();
     }
@@ -239,7 +239,7 @@ public final class ModulManifest {
 
         private List<Rolle> rollen() {
             List<Rolle> rollen = new ArrayList<>();
-            if (!abschnitt(ROLLEN)) {
+            if (!abschnitt(ABSCHNITT_ROLLEN)) {
                 return rollen;
             }
             while (i < zeilen.size() && zeilen.get(i).startsWith("  - name: ")) {
@@ -272,18 +272,18 @@ public final class ModulManifest {
                 String title = zeichenkette(wert(naechste(), "    ", "title"));
                 String link = zeichenkette(wert(naechste(), "    ", "link"));
                 menue.add(new Menue(menuId, parent, Integer.parseInt(order), title, link,
-                        liste(wert(naechste(), "    ", ROLLEN))));
+                        liste(wert(naechste(), "    ", ABSCHNITT_ROLLEN))));
             }
             return menue;
         }
 
         private List<String> properties() {
             List<String> properties = new ArrayList<>();
-            if (!abschnitt(PROPERTIES)) {
+            if (!abschnitt(ABSCHNITT_PROPERTIES)) {
                 return properties;
             }
             while (i < zeilen.size() && zeilen.get(i).startsWith("  - ")) {
-                properties.add(pruefeWort(PROPERTIES, naechste().substring(4)));
+                properties.add(pruefeWort(ABSCHNITT_PROPERTIES, naechste().substring(4)));
             }
             return properties;
         }
@@ -348,7 +348,7 @@ public final class ModulManifest {
             List<String> ret = new ArrayList<>();
             if (!innen.isEmpty()) {
                 for (String s : innen.split(",")) {
-                    ret.add(pruefeWort(ROLLEN, s.strip()));
+                    ret.add(pruefeWort(ABSCHNITT_ROLLEN, s.strip()));
                 }
             }
             return ret;
