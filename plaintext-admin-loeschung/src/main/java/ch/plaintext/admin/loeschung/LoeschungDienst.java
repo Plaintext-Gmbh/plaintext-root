@@ -143,29 +143,34 @@ public class LoeschungDienst {
         // der Knopf in der Mail. Eine Anmeldung setzt nur die Frist VOR der Anfrage zurueck.
         boolean bezahlt = u.bezahltBis() != null && u.bezahltBis().isAfter(jetzt);
         String k = z.kunde();
-        if (z.angefragt() == null && faellig) {
-            if (p.isAktiv()) {
-                frageAn(k, jetzt);
+        if (z.angefragt() == null) {
+            if (faellig) {
+                if (p.isAktiv()) {
+                    frageAn(k, jetzt);
+                }
+                bericht.add(k + ": Anfrage (" + u.naechster().get().ausloeser() + ")");
             }
-            bericht.add(k + ": Anfrage (" + u.naechster().get().ausloeser() + ")");
-        } else if (z.angefragt() != null && p.isAnmeldungNimmtAnfrageZurueck() && z.letzteAnmeldung() != null
+            return;
+        }
+        if (p.isAnmeldungNimmtAnfrageZurueck() && z.letzteAnmeldung() != null
                 && z.letzteAnmeldung().isAfter(z.angefragt())) {
-            if (p.isAktiv()) {
-                speicher.anfrageZurueck(k);
-                speicher.protokoll(k, DATUM.format(jetzt) + " Anfrage zurückgenommen (angemeldet)");
-            }
+            anfrageZurueck(k, jetzt, " Anfrage zurückgenommen (angemeldet)");
             bericht.add(k + ": Anfrage zurueckgenommen (angemeldet)");
-        } else if (z.angefragt() != null && bezahlt) {
-            if (p.isAktiv()) {
-                speicher.anfrageZurueck(k);
-                speicher.protokoll(k, DATUM.format(jetzt) + " Anfrage zurückgenommen");
-            }
+        } else if (bezahlt) {
+            anfrageZurueck(k, jetzt, " Anfrage zurückgenommen");
             bericht.add(k + ": Anfrage zurueckgenommen (bezahlt)");
-        } else if (z.angefragt() != null && !z.angefragt().plus(p.getBedenkzeit()).isAfter(jetzt)) {
+        } else if (!z.angefragt().plus(p.getBedenkzeit()).isAfter(jetzt)) {
             if (p.isAktiv()) {
                 offboarding(k, jetzt);
             }
             bericht.add(k + ": Offboarding");
+        }
+    }
+
+    private void anfrageZurueck(String kunde, Instant jetzt, String text) {
+        if (p.isAktiv()) {
+            speicher.anfrageZurueck(kunde);
+            speicher.protokoll(kunde, DATUM.format(jetzt) + text);
         }
     }
 

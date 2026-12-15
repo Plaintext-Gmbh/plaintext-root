@@ -20,9 +20,11 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.stream.Stream;
 
 /**
  * Karte 2390 (Entscheide Daniel 21.11.2026): wer ein Modul mit Modulrolle nutzen darf, steht je App in settings
@@ -178,27 +180,10 @@ public class ModulZugriff {
         Set<String> keys = new TreeSet<>(ymlRollen.keySet());
         try {
             for (String s : settings.getAllKeys(SettingsKeys.MANDAT_GLOBAL)) {
-                if (s == null) {
-                    continue;
-                }
-                // Karte 2390 Teil 2: auch Module ohne Rollen-Eintrag koennen sichtbar/bearbeiten gesetzt haben.
-                if (s.endsWith(ROLLE) && s.length() > ROLLE.length()) {
-                    keys.add(ModuleRoleProperties.canonicalKey(s.substring(0, s.length() - ROLLE.length())));
-                } else if (s.endsWith(SICHTBAR) && s.length() > SICHTBAR.length()) {
-                    keys.add(ModuleRoleProperties.canonicalKey(s.substring(0, s.length() - SICHTBAR.length())));
-                } else if (s.endsWith(BEARBEITEN) && s.length() > BEARBEITEN.length()) {
-                    keys.add(ModuleRoleProperties.canonicalKey(s.substring(0, s.length() - BEARBEITEN.length())));
-                }
+                modulAus(s).ifPresent(keys::add);
             }
             for (String k : keys) {
-                if (settings.exists(k + ROLLE, SettingsKeys.MANDAT_GLOBAL)) {
-                    String r = ModuleRoleProperties.canonicalRole(settings.getString(k + ROLLE, SettingsKeys.MANDAT_GLOBAL));
-                    if (r.isEmpty()) {
-                        rollen.remove(k);
-                    } else {
-                        rollen.put(k, r);
-                    }
-                }
+                rolleSetzen(rollen, k);
                 setzen(ohneRoot, k, settings.getString(k + ROOT, SettingsKeys.MANDAT_GLOBAL));
                 setzen(ohneAdmin, k, settings.getString(k + ADMIN, SettingsKeys.MANDAT_GLOBAL));
                 // Fehlt der Schalter, gilt der yml-Stand bzw. der Standard (sichtbar, bearbeitbar);
@@ -223,6 +208,32 @@ public class ModulZugriff {
         rollenDienst.ifAvailable(ModuleRoleService::neuAufloesen);
         log.info("Modul-Zugriff aus settings: Rollen {}, ohne Root-Umgehung {}, ohne Admin-Umgehung {}, "
                 + "nicht sichtbar {}, ohne Bearbeitung {}", rollen, ohneRoot, ohneAdmin, nichtSichtbar, ohneBearbeitung);
+    }
+
+    /**
+     * Der Modulschluessel aus einem settings-Schluessel, leer bei jedem anderen.
+     * Karte 2390 Teil 2: auch Module ohne Rollen-Eintrag koennen sichtbar/bearbeiten gesetzt haben.
+     */
+    private static Optional<String> modulAus(String key) {
+        if (key == null) {
+            return Optional.empty();
+        }
+        return Stream.of(ROLLE, SICHTBAR, BEARBEITEN)
+                .filter(endung -> key.endsWith(endung) && key.length() > endung.length())
+                .findFirst()
+                .map(endung -> ModuleRoleProperties.canonicalKey(key.substring(0, key.length() - endung.length())));
+    }
+
+    private void rolleSetzen(Map<String, String> rollen, String key) {
+        if (!settings.exists(key + ROLLE, SettingsKeys.MANDAT_GLOBAL)) {
+            return;
+        }
+        String r = ModuleRoleProperties.canonicalRole(settings.getString(key + ROLLE, SettingsKeys.MANDAT_GLOBAL));
+        if (r.isEmpty()) {
+            rollen.remove(key);
+        } else {
+            rollen.put(key, r);
+        }
     }
 
     /** Fehlt der Wert, bleibt die yml; sonst «true» = Umgehung erlaubt, alles andere = nicht. */

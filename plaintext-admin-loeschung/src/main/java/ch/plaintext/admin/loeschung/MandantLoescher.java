@@ -49,16 +49,23 @@ public class MandantLoescher {
         for (MandantDaten m : module.orderedStream().toList()) {
             protokoll.put("modul " + m.modul(), m.loesche(kunde));
         }
+        loescheMandatZeilen(kunde, protokoll);
+        loescheBenutzer(benutzer, protokoll);
+        protokoll.put("mandate_menu_config",
+                jdbc.update("DELETE FROM mandate_menu_config WHERE LOWER(mandate_name) = LOWER(?)", kunde));
+        log.info("Loeschung: Mandant {} geloescht: {}", kunde, protokoll);
+        return protokoll;
+    }
+
+    /** Bis zu fünf Durchgänge: eine Tabelle mit Fremdschlüssel kommt einfach im nächsten an die Reihe. */
+    private void loescheMandatZeilen(String kunde, Map<String, Integer> protokoll) {
         List<String> offen = new ArrayList<>(tabellenMit("mandat"));
         offen.remove("loeschung_mandant");
         for (int durchgang = 0; durchgang < 5 && !offen.isEmpty(); durchgang++) {
             List<String> spaeter = new ArrayList<>();
             for (String t : offen) {
                 try {
-                    int n = jdbc.update("DELETE FROM " + t + " WHERE LOWER(mandat) = LOWER(?)", kunde);
-                    if (n > 0) {
-                        protokoll.merge(t, n, Integer::sum);
-                    }
+                    loescheZeilen("DELETE FROM %I WHERE LOWER(mandat) = LOWER(?)", t, kunde, protokoll);
                 } catch (DataAccessException fk) {
                     spaeter.add(t);
                 }
@@ -68,15 +75,15 @@ public class MandantLoescher {
         if (!offen.isEmpty()) {
             throw new IllegalStateException("Nicht geloescht (Fremdschluessel?): " + offen);
         }
+    }
+
+    private void loescheBenutzer(List<String> benutzer, Map<String, Integer> protokoll) {
         List<String> mitBenutzer = tabellenMit("username");
         boolean einstellungen = !tabellenMit("unique_id").isEmpty();
         boolean registrierung = tabellenMit("email").contains("registration_token");
         for (String b : benutzer) {
             for (String t : mitBenutzer) {
-                int n = jdbc.update("DELETE FROM " + t + " WHERE username = ?", b);
-                if (n > 0) {
-                    protokoll.merge(t, n, Integer::sum);
-                }
+                loescheZeilen("DELETE FROM %I WHERE username = ?", t, b, protokoll);
             }
             // Karte 2578: die Registrierung hängt an der Adresse (Mandant default), nicht am Kundenmandanten.
             if (registrierung) {
@@ -88,10 +95,20 @@ public class MandantLoescher {
                         Integer::sum);
             }
         }
-        protokoll.put("mandate_menu_config",
-                jdbc.update("DELETE FROM mandate_menu_config WHERE LOWER(mandate_name) = LOWER(?)", kunde));
-        log.info("Loeschung: Mandant {} geloescht: {}", kunde, protokoll);
-        return protokoll;
+    }
+
+    /**
+     * Ein Tabellenname lässt sich nicht als Parameter binden. Darum setzt ihn PostgreSQL selbst ein: {@code format} mit
+     * {@code %I} liefert ihn als zitierten Bezeichner; der Wert bleibt ein gebundener Parameter (Karte 2893).
+     *
+     * @param vorlage feste Anweisung mit {@code %I} für die Tabelle und {@code ?} für den Wert
+     */
+    private void loescheZeilen(String vorlage, String tabelle, String wert, Map<String, Integer> protokoll) {
+        String anweisung = jdbc.queryForObject("SELECT format(?::text, ?::text)", String.class, vorlage, tabelle);
+        int n = jdbc.update(anweisung, wert);
+        if (n > 0) {
+            protokoll.merge(tabelle, n, Integer::sum);
+        }
     }
 
     /** Benutzernamen, die (auch) in einem anderen Mandanten eingetragen sind; die bleiben bestehen. */

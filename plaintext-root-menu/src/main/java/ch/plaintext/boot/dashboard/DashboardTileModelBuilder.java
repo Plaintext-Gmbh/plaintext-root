@@ -98,14 +98,7 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
             DashboardTileData tile = toData(item);
 
             if (auswahl.test(item.getId())) {
-                for (DashboardTileDataProvider provider : cachedProviders.getOrDefault(item.getId(), List.of())) {
-                    try {
-                        provider.enrich(tile);
-                    } catch (Exception e) {
-                        // A single faulty provider must not paralyse the tile or the whole dashboard
-                        log.error("Fehler beim Anreichern der Kachel '{}': {}", item.getId(), e.getMessage(), e);
-                    }
-                }
+                enrich(tile, item.getId());
             }
 
             // Fallback: if no actions were set but a main link exists
@@ -118,6 +111,17 @@ public class DashboardTileModelBuilder implements SmartInitializingSingleton {
 
         log.debug("Dashboard mit {} sichtbaren Kacheln aufgebaut", result.size());
         return result;
+    }
+
+    private void enrich(DashboardTileData tile, String tileId) {
+        for (DashboardTileDataProvider provider : cachedProviders.getOrDefault(tileId, List.of())) {
+            try {
+                provider.enrich(tile);
+            } catch (Exception e) {
+                // A single faulty provider must not paralyse the tile or the whole dashboard
+                log.error("Fehler beim Anreichern der Kachel '{}': {}", tileId, e.getMessage(), e);
+            }
+        }
     }
 
     /**

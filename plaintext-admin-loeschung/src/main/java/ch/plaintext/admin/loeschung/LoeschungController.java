@@ -31,6 +31,7 @@ import java.util.stream.Collectors;
 public class LoeschungController {
 
     public static final String PFAD = "/nosec/konto-verlaengern";
+    private static final String OBERFLAECHE = "plaintext.oberflaeche.";
 
     private final LoeschungDienst dienst;
     private final Environment umgebung;
@@ -92,22 +93,25 @@ public class LoeschungController {
      * {@code plaintext.oberflaeche.*} der Hülle; ohne Konfiguration wie bisher der Presenter-Stil ohne Links.
      */
     private ResponseEntity<String> seite(String sprache, String titel, String inhalt) {
-        String o = "plaintext.oberflaeche.";
         List<String> css = new ArrayList<>();
-        for (int i = 0; umgebung.containsProperty(o + "stylesheets[" + i + "]"); i++) {
-            css.add(umgebung.getProperty(o + "stylesheets[" + i + "]"));
+        for (int i = 0; umgebung.containsProperty(OBERFLAECHE + "stylesheets[" + i + "]"); i++) {
+            css.add(umgebung.getProperty(OBERFLAECHE + "stylesheets[" + i + "]"));
         }
         if (css.isEmpty()) {
             css.add("/jakarta.faces.resource/stil/presenter.css.xhtml");
         }
         List<String> links = new ArrayList<>();
-        for (int i = 0; umgebung.containsProperty(o + "links[" + i + "].url"); i++) {
-            links.add("<a href=\"" + HtmlUtils.htmlEscape(umgebung.getProperty(o + "links[" + i + "].url")) + "\">"
-                    + HtmlUtils.htmlEscape(umgebung.getProperty(o + "links[" + i + "].text", "")) + "</a>");
+        for (int i = 0; umgebung.containsProperty(linkSchluessel(i) + "url"); i++) {
+            links.add("<a href=\"" + HtmlUtils.htmlEscape(umgebung.getProperty(linkSchluessel(i) + "url")) + "\">"
+                    + HtmlUtils.htmlEscape(umgebung.getProperty(linkSchluessel(i) + "text", "")) + "</a>");
         }
-        String modus = umgebung.getProperty(o + "standard-modus", "");
+        String modus = umgebung.getProperty(OBERFLAECHE + "standard-modus", "");
         return seite(sprache, titel, inhalt, css, String.join(" &middot; ", links),
                 "dark".equals(modus) ? " class=\"pt-dunkel\"" : "light".equals(modus) ? " class=\"pt-hell\"" : "");
+    }
+
+    private static String linkSchluessel(int i) {
+        return OBERFLAECHE + "links[" + i + "].";
     }
 
     private static ResponseEntity<String> seite(String sprache, String titel, String inhalt, List<String> css, String links, String htmlKlasse) {

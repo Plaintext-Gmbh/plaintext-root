@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Sonar KW51** (Karte 2893): dynamische SQL-Texte entfernt (java:S2077). `AenderungenMcpTools` zählt über die
+  Criteria-API statt über zusammengesetztes JPQL, `MandantLoescher` lässt den Tabellennamen von PostgreSQL zitieren
+  (`format` mit `%I`). Dazu Konstanten (java:S1192, S1845) und aufgeteilte Methoden (java:S3776) in Lader, Menü,
+  Settings und Löschung. Kein geändertes Verhalten, kein Bruch für Konsumenten.
+
 ## [3.160.0] - 2026-12-15
 
 - **Remember-me: paralleles Löschen ohne HTTP 500** (Karte 2898): `MyRememberMeRepository.deleteAllByUsername` löscht per Bulk-JPQL statt Laden-und-einzeln-Löschen. Zwei gleichzeitige Anfragen mit demselben veralteten Cookie liefen beide in den Diebstahl-Zweig; die zweite scheiterte mit `StaleStateException` (PROD 14.12.2026, `/nosec/watch` → 500 statt 403). Regressionstest `RememberMeParallelLoeschenIT`.

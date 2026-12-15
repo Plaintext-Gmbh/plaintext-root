@@ -51,22 +51,28 @@ public class ModulVorgaben {
         int neu = 0;
         for (ModuleDescriptor m : module.orderedStream().toList()) {
             for (ModuleDescriptor.Vorgabe v : vorgaben(m)) {
-                if (!zulaessig(m, v)) {
-                    continue;
-                }
-                try {
-                    if (!settings.exists(v.schluessel(), SettingsKeys.MANDAT_GLOBAL)) {
-                        settings.setSetting(v.schluessel(), SettingsKeys.MANDAT_GLOBAL, v.wert(),
-                                v.typ() == null || v.typ().isBlank() ? "STRING" : v.typ().strip(), v.beschreibung());
-                        neu++;
-                        log.info("Settings: Vorgabe {} = {} von Modul {} angelegt", v.schluessel(), v.wert(), m.moduleId());
-                    }
-                } catch (RuntimeException e) {
-                    log.warn("Settings: Vorgabe {} von Modul {} nicht geschrieben: {}", v.schluessel(), m.moduleId(), e.getMessage());
+                if (zulaessig(m, v) && anlegen(m, v)) {
+                    neu++;
                 }
             }
         }
         return neu;
+    }
+
+    /** @return true, wenn die Vorgabe fehlte und jetzt geschrieben ist */
+    private boolean anlegen(ModuleDescriptor m, ModuleDescriptor.Vorgabe v) {
+        try {
+            if (settings.exists(v.schluessel(), SettingsKeys.MANDAT_GLOBAL)) {
+                return false;
+            }
+            settings.setSetting(v.schluessel(), SettingsKeys.MANDAT_GLOBAL, v.wert(),
+                    v.typ() == null || v.typ().isBlank() ? "STRING" : v.typ().strip(), v.beschreibung());
+            log.info("Settings: Vorgabe {} = {} von Modul {} angelegt", v.schluessel(), v.wert(), m.moduleId());
+            return true;
+        } catch (RuntimeException e) {
+            log.warn("Settings: Vorgabe {} von Modul {} nicht geschrieben: {}", v.schluessel(), m.moduleId(), e.getMessage());
+            return false;
+        }
     }
 
     private static boolean zulaessig(ModuleDescriptor m, ModuleDescriptor.Vorgabe v) {

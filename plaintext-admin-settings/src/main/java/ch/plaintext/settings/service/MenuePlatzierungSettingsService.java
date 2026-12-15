@@ -35,7 +35,9 @@ public class MenuePlatzierungSettingsService implements SmartInitializingSinglet
 
     static final String PREFIX = "plaintext.menu.platzierung.";
     private static final String PARENT = "parent";
+    private static final String TITLE = "title";
     private static final String ORDER = "order";
+    private static final String ICON = "icon";
     private static final String SICHTBAR = "sichtbar";
     private static final Pattern SCHLUESSEL = Pattern.compile(
             "^" + Pattern.quote(PREFIX) + "([^.]+)\\.(parent|title|order|icon|sichtbar)$");
@@ -94,33 +96,37 @@ public class MenuePlatzierungSettingsService implements SmartInitializingSinglet
             if (eintraege == null) {
                 return;
             }
-            Map<String, Object> merken = urspruenge.computeIfAbsent(item.getMenuId(), id -> new HashMap<>());
-            if (eintraege.containsKey(PARENT)) {
-                merken.putIfAbsent(PARENT, item.getParent());
-                item.setParent(eintraege.get(PARENT));
-            }
-            if (eintraege.containsKey("title")) {
-                merken.putIfAbsent("title", item.getTitle());
-                item.setTitle(eintraege.get("title"));
-            }
-            if (eintraege.containsKey(ORDER)) {
-                try {
-                    merken.putIfAbsent(ORDER, item.getOrder());
-                    item.setOrder(Integer.parseInt(eintraege.get(ORDER).trim()));
-                } catch (NumberFormatException e) {
-                    log.warn("Menueplatzierung: order '{}' fuer menuId '{}' keine Zahl, ignoriert",
-                            eintraege.get(ORDER), item.getMenuId());
-                }
-            }
-            if (eintraege.containsKey("icon")) {
-                merken.putIfAbsent("icon", item.getIcon());
-                item.setIcon(eintraege.get("icon"));
-            }
-            if (eintraege.containsKey(SICHTBAR)) {
-                merken.putIfAbsent(SICHTBAR, item.isSichtbar());
-                item.setSichtbar(Boolean.parseBoolean(eintraege.get(SICHTBAR).trim()));
-            }
+            platzieren(item, eintraege);
         });
+    }
+
+    private void platzieren(MenuItemImpl item, Map<String, String> eintraege) {
+        Map<String, Object> merken = urspruenge.computeIfAbsent(item.getMenuId(), id -> new HashMap<>());
+        if (eintraege.containsKey(PARENT)) {
+            merken.putIfAbsent(PARENT, item.getParent());
+            item.setParent(eintraege.get(PARENT));
+        }
+        if (eintraege.containsKey(TITLE)) {
+            merken.putIfAbsent(TITLE, item.getTitle());
+            item.setTitle(eintraege.get(TITLE));
+        }
+        if (eintraege.containsKey(ORDER)) {
+            try {
+                merken.putIfAbsent(ORDER, item.getOrder());
+                item.setOrder(Integer.parseInt(eintraege.get(ORDER).trim()));
+            } catch (NumberFormatException e) {
+                log.warn("Menueplatzierung: order '{}' fuer menuId '{}' keine Zahl, ignoriert",
+                        eintraege.get(ORDER), item.getMenuId());
+            }
+        }
+        if (eintraege.containsKey(ICON)) {
+            merken.putIfAbsent(ICON, item.getIcon());
+            item.setIcon(eintraege.get(ICON));
+        }
+        if (eintraege.containsKey(SICHTBAR)) {
+            merken.putIfAbsent(SICHTBAR, item.isSichtbar());
+            item.setSichtbar(Boolean.parseBoolean(eintraege.get(SICHTBAR).trim()));
+        }
     }
 
     /** Setzt Felder zurueck, deren Schluessel es nicht mehr gibt (alle, wenn keine Settings mehr da sind). */
@@ -144,9 +150,9 @@ public class MenuePlatzierungSettingsService implements SmartInitializingSinglet
                 }
                 switch (feld) {
                     case PARENT -> item.setParent((String) wert);
-                    case "title" -> item.setTitle((String) wert);
+                    case TITLE -> item.setTitle((String) wert);
                     case ORDER -> item.setOrder((Integer) wert);
-                    case "icon" -> item.setIcon((String) wert);
+                    case ICON -> item.setIcon((String) wert);
                     case SICHTBAR -> item.setSichtbar((Boolean) wert);
                     default -> { }
                 }
