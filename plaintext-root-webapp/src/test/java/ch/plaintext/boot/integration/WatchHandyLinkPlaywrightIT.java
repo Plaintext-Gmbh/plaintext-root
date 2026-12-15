@@ -891,9 +891,10 @@ class WatchHandyLinkPlaywrightIT {
         // Karte 1277: eine Adresse ohne Schema und Host ist auf einem Telefon kein Link. Der
         // Test ruft genau diese Zeichenkette auf — waere sie relativ, pruefte er eine Adresse,
         // die er sich selbst zusammengebaut haette.
-        assertTrue(link.startsWith(basis() + "/nosec/watch?t="),
+        // Karte 2898: ab plaintext-modul-watch 4.0.1 /nosec/watch/<code> statt /nosec/watch?t=<jwt>
+        assertTrue(link.startsWith(basis() + "/nosec/watch"),
                 "Der ausgegebene Link ist keine vollstaendige Adresse: " + redigiert(link));
-        assertTrue(link.length() > (basis() + "/nosec/watch?t=").length() + 20,
+        assertTrue(link.length() > (basis() + "/nosec/watch/").length() + 20,
                 "Im Link steht kein Token: " + redigiert(link));
         return link;
     }
@@ -1072,7 +1073,7 @@ class WatchHandyLinkPlaywrightIT {
         if (link == null) {
             return "null";
         }
-        int i = link.indexOf("?t=");
-        return i < 0 ? link : link.substring(0, i) + "?t=<redigiert>";
+        int i = link.indexOf("/nosec/watch");
+        return i < 0 ? link : link.substring(0, i) + "/nosec/watch<redigiert>";
     }
 }
