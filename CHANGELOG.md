@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.161.0] - 2026-12-15
+
 - **Sonar KW51** (Karte 2893): dynamische SQL-Texte entfernt (java:S2077). `AenderungenMcpTools` zählt über die
   Criteria-API statt über zusammengesetztes JPQL, `MandantLoescher` lässt den Tabellennamen von PostgreSQL zitieren
   (`format` mit `%I`). Dazu Konstanten (java:S1192, S1845) und aufgeteilte Methoden (java:S3776) in Lader, Menü,
