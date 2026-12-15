@@ -48,22 +48,19 @@ class AenderungenMcpToolsTest {
     @AfterEach
     void aufraeumen() {
         SecurityContextHolder.clearContext();
-        jdbc.update("delete from destructive_action_audit where mandat in (?, 'anderer')", MANDAT);
+        // Karte 2888: Das Audit-Log ist anhaengend, DELETE wird vom Trigger abgewiesen. Die
+        // Datenbank gehoert nur dieser Testklasse (EmbeddedPg «aenderungen2693»), darum reicht TRUNCATE.
+        jdbc.update("truncate destructive_action_audit");
     }
 
     @Test
     void zaehltNeuGeaendertGeloeschtNurImEigenenMandanten() {
         speichere(MANDAT, false);
         speichere(MANDAT, false);
-        Long alt = speichere(MANDAT, false);
-        Long altGeloescht = speichere(MANDAT, true);
-        Long ganzAlt = speichere(MANDAT, false);
+        einfuegeAlt(MANDAT, false, false);  // geändert: vor 30 Tagen erstellt, heute zuletzt geändert
+        einfuegeAlt(MANDAT, true, false);   // gelöscht: vor 30 Tagen erstellt, heute als gelöscht markiert
+        einfuegeAlt(MANDAT, false, true);   // ganzAlt: beide Daten ausserhalb des Fensters, zählt nicht
         speichere("anderer", false);
-        // alt: vor 30 Tagen angelegt, gestern geändert; ganzAlt: ausserhalb des Fensters
-        jdbc.update("update destructive_action_audit set created_date = now() - interval '30 days'"
-                + " where id in (?, ?)", alt, altGeloescht);
-        jdbc.update("update destructive_action_audit set created_date = now() - interval '30 days',"
-                + " last_modified_date = now() - interval '30 days' where id = ?", ganzAlt);
         anmelden("ROLE_ADMIN");
 
         String text = tools.wasHatSichGeaendert(null);
@@ -93,6 +90,19 @@ class AenderungenMcpToolsTest {
         a.setActionType("TEST_2693");
         a.setDeleted(geloescht);
         return repo.save(a).getId();
+    }
+
+    /**
+     * Karte 2888: Das Audit-Log ist anhaengend, UPDATE/DELETE werden vom Trigger abgewiesen.
+     * Eintraege mit «Vergangenheit» werden deshalb gleich mit altem Erstell-/Aenderungsdatum
+     * eingefuegt (INSERT ist weiterhin erlaubt und der einzige Schreibweg).
+     */
+    private void einfuegeAlt(String mandat, boolean geloescht, boolean ganzAlt) {
+        String modified = ganzAlt ? "now() - interval '30 days'" : "now()";
+        jdbc.update("insert into destructive_action_audit (mandat, action_type, deleted,"
+                + " created_date, last_modified_date)"
+                + " values (?, 'TEST_2693', ?, now() - interval '30 days', " + modified + ")",
+                mandat, geloescht);
     }
 
     private static void anmelden(String rolle) {
