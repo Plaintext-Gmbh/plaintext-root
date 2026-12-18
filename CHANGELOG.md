@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Limit je gültigem Modul-Token** (Karte 2933): neue Schnittstelle `NosecTokenSchluessel` in
+  `plaintext-root-interfaces`. Ein Modul nennt für eine `/nosec`-Anfrage mit einem **gültigen** eigenen Token
+  einen Topf; der `RateLimitFilter` zählt sie dann im Topf `nosec-saal` je Token
+  (`plaintext.rate-limit.nosec-saal.max-requests`, Vorgabe 1200/60 s) statt im IP-Topf `nosec-public` (60/min).
+  Grund: ein Saal hängt hinter einer IP, 30 Handys mit Reaktionen sprengten die 60/min. Erfundene oder
+  abgelaufene Tokens liefern keinen Schlüssel und bleiben im IP-Topf; ein Modul, das wirft, ebenso. Ohne
+  Umsetzer verhält sich der Filter wie bisher. Nebenbei räumt `cleanupExpiredBuckets` auch den DAV-Topf auf
+  (fehlte). Kein Bruch für Konsumenten.
+
 ## [3.161.0] - 2026-12-15
 
 - **Sonar KW51** (Karte 2893): dynamische SQL-Texte entfernt (java:S2077). `AenderungenMcpTools` zählt über die
