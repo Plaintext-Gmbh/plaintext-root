@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Touren per Konfiguration** (Karte 2924): ein Modul legt je Seite `META-INF/plaintext-tour/<name>.properties`
+  (`seite=`, `schritt.N.ziel=<CSS-Selektor>`, `schritt.N.text=`) ins Jar, ohne sein XHTML anzufassen. Neue Bean
+  `tourKonfiguration` (plaintext-root-common, auch über `UserProfileAutoConfiguration`), das Template gibt die
+  Schritte als `<meta name="pt-tour-schritt">` aus, `tour.js` zeigt auf das erste passende Element (sonst mittig).
+  `data-tour` im XHTML bleibt gültig. Anleitung: `docs/ui/TOUREN.md`.
+
 ## [3.162.0] - 2026-12-18
 
 - **Limit je gültigem Modul-Token** (Karte 2933): neue Schnittstelle `NosecTokenSchluessel` in
