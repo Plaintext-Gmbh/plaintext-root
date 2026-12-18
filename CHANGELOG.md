@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.162.0] - 2026-12-18
+
 - **Limit je gültigem Modul-Token** (Karte 2933): neue Schnittstelle `NosecTokenSchluessel` in
   `plaintext-root-interfaces`. Ein Modul nennt für eine `/nosec`-Anfrage mit einem **gültigen** eigenen Token
   einen Topf; der `RateLimitFilter` zählt sie dann im Topf `nosec-saal` je Token
