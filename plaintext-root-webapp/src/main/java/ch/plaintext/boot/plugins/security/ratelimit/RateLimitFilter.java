@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.ratelimit;
 
+import ch.plaintext.NosecTokenSchluessel;
 import ch.plaintext.arch.AllowRawScheduled;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -14,6 +15,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.web.util.UriUtils;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -55,6 +58,15 @@ public class RateLimitFilter implements Filter {
      */
     private final RateLimiter davLimiter;
     private final ClientIpResolver clientIpResolver;
+    /**
+     * Karte 2933: /nosec requests with a token a module recognises as valid ({@link NosecTokenSchluessel}) count per
+     * token instead of per IP. A room shares one address; 30 phones reacting used to exhaust the 60/min IP bucket.
+     */
+    private RateLimiter nosecSaalLimiter = new RateLimiter(DEFAULT_SAAL_MAX_REQUESTS, 60_000L);
+    private ObjectProvider<NosecTokenSchluessel> tokenSchluessel;
+
+    /** Default of the per-token bucket: the presentation module itself caps a room at 20 reactions/s. */
+    static final int DEFAULT_SAAL_MAX_REQUESTS = 1200;
 
     /** Default of the DAV bucket, also for the test constructors (card 657). */
     static final int DEFAULT_DAV_MAX_REQUESTS = 240;
@@ -98,6 +110,17 @@ public class RateLimitFilter implements Filter {
                 claudeMaxRequests, claudeWindowSeconds, nosecTokenMaxRequests, nosecTokenWindowSeconds,
                 nosecPublicMaxRequests, nosecPublicWindowSeconds, davMaxRequests, davWindowSeconds,
                 maxBuckets, trustedProxies);
+    }
+
+    /** Karte 2933: modules that name the bucket of their valid /nosec tokens, and the size of that bucket. */
+    @Autowired
+    void setTokenSchluessel(ObjectProvider<NosecTokenSchluessel> tokenSchluessel,
+                            @Value("${plaintext.rate-limit.nosec-saal.max-requests:" + DEFAULT_SAAL_MAX_REQUESTS + "}") int max,
+                            @Value("${plaintext.rate-limit.nosec-saal.window-seconds:60}") int sekunden,
+                            @Value("${plaintext.rate-limit.max-buckets:" + RateLimiter.DEFAULT_MAX_BUCKETS + "}") int maxBuckets) {
+        this.tokenSchluessel = tokenSchluessel;
+        this.nosecSaalLimiter = new RateLimiter(max, sekunden * 1000L, maxBuckets);
+        log.info("Rate limiting: Nosec-Saal (valid module token)={} req/{}s", max, sekunden);
     }
 
     /** Convenience constructor for tests: default trusted proxies and default bucket cap. */
@@ -268,6 +291,15 @@ public class RateLimitFilter implements Filter {
                 rejectJson(response);
                 return true;
             }
+        } else if (path.startsWith("/nosec/") && !path.startsWith("/nosec/api/claude")
+                && saalSchluessel(request, path) instanceof String saal) {
+            // Karte 2933: a valid module token (audience or screen link of a running presentation) gets its own,
+            // larger bucket. Invented tokens yield no key and fall through to the IP bucket below.
+            if (!nosecSaalLimiter.tryConsume(saal)) {
+                log.warn("Rate limit exceeded for nosec token bucket {} on {}", saal, path);
+                rejectJson(response);
+                return true;
+            }
         } else if (path.startsWith("/nosec/") && !path.startsWith("/nosec/api/claude")) {
             // SECURITY (card 314, item 16): generic catch-all branch for ALL remaining
             // /nosec/ paths. Until now only /nosec/api/claude and /nosec/schiri-mobile were
@@ -289,6 +321,24 @@ public class RateLimitFilter implements Filter {
             }
         }
         return false;
+    }
+
+    /** Karte 2933: the bucket key of the first module that recognises a valid token, else {@code null}. Never throws. */
+    private String saalSchluessel(HttpServletRequest request, String path) {
+        if (tokenSchluessel == null) {
+            return null;
+        }
+        for (NosecTokenSchluessel q : (Iterable<NosecTokenSchluessel>) tokenSchluessel.orderedStream()::iterator) {
+            try {
+                String k = q.schluessel(path, request::getParameter);
+                if (k != null && !k.isBlank()) {
+                    return "saal:" + k;
+                }
+            } catch (RuntimeException e) { // NOSONAR - a broken module must not open or block /nosec; IP bucket then
+                log.warn("NosecTokenSchluessel {} failed on {}: {}", q.getClass().getName(), path, e.toString());
+            }
+        }
+        return null;
     }
 
     /**
@@ -384,5 +434,7 @@ public class RateLimitFilter implements Filter {
         claudeLimiter.cleanup();
         nosecTokenLimiter.cleanup();
         nosecPublicLimiter.cleanup();
+        nosecSaalLimiter.cleanup();
+        davLimiter.cleanup();
     }
 }
