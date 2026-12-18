@@ -5,4 +5,5 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 18.12.2026 | 2924 | Touren per Konfiguration: `TourKonfiguration` (root-common, auch per AutoConfiguration), `meta name="pt-tour-schritt"` im Template, `data-tour-ziel` in `tour.js`; Doku `docs/ui/TOUREN.md` |
 | 15.12.2026 | 2893 | 15 Sonar-Befunde behoben (java:S2077, S1845, S3776, S1192); arc42-Pflichtdateien `docs/01`–`05` und `kontext.drawio.svg` angelegt |

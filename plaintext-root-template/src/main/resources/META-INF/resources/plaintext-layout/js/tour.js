@@ -9,6 +9,10 @@
  * Karte 2792 (Entscheid Daniel): Angemeldete merken das serverseitig je Person (meta pt-tour aus dem Template, Ablage in
  * den Benutzer-Einstellungen). Endet eine Tour (Fertig, ×, Escape), sind Touren fuer diese Person aus: Knopf sofort weg,
  * auch nach Neuladen und in anderen Browsern. Wieder einschalten: Benutzer-Einstellungen, «Touren anzeigen».
+ *
+ * Karte 2924: Touren rein per Konfiguration. Das Template setzt je konfiguriertem Schritt ein
+ * <meta name="pt-tour-schritt" data-tour data-tour-nr data-tour-ziel="<CSS-Selektor>">; der Schritt zeigt auf das
+ * erste passende Element, ohne Treffer (oder ohne Selektor) erscheint er mittig.
  */
 (function () {
     'use strict';
@@ -34,8 +38,14 @@
             .catch(function () { /* naechster Seitenaufruf zeigt den Knopf wieder; kein Datenverlust */ });
     }
 
-    function sichtbar(el) {
-        return !el.hasAttribute('data-tour-mitte') && el.getClientRects().length > 0;
+    // Das Element, auf das ein Schritt zeigt, oder null (mittig): konfigurierter Selektor oder das Element selbst.
+    function zielVon(el) {
+        if (el.hasAttribute('data-tour-mitte')) { return null; }
+        var sel = el.getAttribute('data-tour-ziel');
+        if (el.hasAttribute('data-tour-ziel')) {
+            try { el = sel ? document.querySelector(sel) : null; } catch (e) { el = null; /* ungueltiger Selektor */ }
+        }
+        return el && el.getClientRects().length > 0 ? el : null;
     }
 
     function knopf(text, aktion, klasse) {
@@ -74,7 +84,7 @@
         nr = i;
         if (ziel) { ziel.classList.remove('pt-tour-ziel'); }
         var el = schritte[i];
-        ziel = sichtbar(el) ? el : null;
+        ziel = zielVon(el);
         if (!blase) {
             blase = document.createElement('div');
             blase.className = 'pt-tour-blase';

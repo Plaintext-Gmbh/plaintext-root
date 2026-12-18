@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.jsf.userprofile;
 
+import ch.plaintext.boot.plugins.jsf.oberflaeche.TourKonfiguration;
 import ch.plaintext.boot.plugins.objstore.GenericEntityService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -81,6 +82,13 @@ public class UserProfileAutoConfiguration {
     @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
     public UserPreferencesBackingBean userPreferencesBackingBean() {
         return new UserPreferencesBackingBean();
+    }
+
+    /** Karte 2924: Touren aus {@code META-INF/plaintext-tour/*.properties}, auch ohne {@code ch.plaintext}-Scan. */
+    @Bean("tourKonfiguration")
+    @ConditionalOnMissingBean
+    public TourKonfiguration tourKonfiguration() {
+        return new TourKonfiguration();
     }
 
     /**
