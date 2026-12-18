@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.163.0] - 2026-12-18
+
 - **Touren per Konfiguration** (Karte 2924): ein Modul legt je Seite `META-INF/plaintext-tour/<name>.properties`
   (`seite=`, `schritt.N.ziel=<CSS-Selektor>`, `schritt.N.text=`) ins Jar, ohne sein XHTML anzufassen. Neue Bean
   `tourKonfiguration` (plaintext-root-common, auch über `UserProfileAutoConfiguration`), das Template gibt die
