@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.ajax;
 
+import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,6 +50,10 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
     @Override
     public void handle(HttpServletRequest request, HttpServletResponse response,
                        AccessDeniedException accessDeniedException) throws IOException, ServletException {
+        if (accessDeniedException instanceof CsrfException) {
+            // Karte 2965: Ajax and full-page alike; angemeldet=true after a deploy is mostly a stale tab.
+            SicherheitsEreignis.melde(request, "csrf_abgewiesen", "angemeldet", String.valueOf(isAuthenticated()));
+        }
         if (!JsfAjaxResponses.isJsfAjaxRequest(request)) {
             delegate.handle(request, response, accessDeniedException);
             return;

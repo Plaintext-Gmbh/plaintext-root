@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.ratelimit;
 
 import ch.plaintext.NosecTokenSchluessel;
 import ch.plaintext.arch.AllowRawScheduled;
+import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -182,18 +183,21 @@ public class RateLimitFilter implements Filter {
         String path = UriUtils.decode(PFAD_PARAMETER.matcher(request.getRequestURI()).replaceAll(""), StandardCharsets.UTF_8);
         String endpunkt = path.length() > 1 && path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
 
+        // Karte 2965: the spoof-safe client IP for SicherheitsEreignis further down the chain
+        // (ForwardedHeaderFilter hides the XFF chain after this filter).
+        request.setAttribute(SicherheitsEreignis.IP_ATTRIBUT, getClientIp(request));
         if (pfadAbgewiesen(request, response, path)) {
             return;
         }
 
         boolean post = "POST".equalsIgnoreCase(request.getMethod());
-        if (post && loginBremseOhneRueckgabe(path, endpunkt) && loginGebremst(response, path, getClientIp(request))) {
+        if (post && loginBremseOhneRueckgabe(path, endpunkt) && loginGebremst(request, response, path, getClientIp(request))) {
             return;
         }
 
         if (post && endpunkt.equals("/login")) {
             String clientIp = getClientIp(request);
-            if (loginGebremst(response, path, clientIp)) {
+            if (loginGebremst(request, response, path, clientIp)) {
                 return;
             }
             // The limit is meant to slow down guessing attempts, not real logins. Therefore the
@@ -215,11 +219,11 @@ public class RateLimitFilter implements Filter {
     }
 
     /** Verbraucht ein Token des Login-Limiters; {@code true} wenn keines mehr da war und die 429 geschrieben ist. */
-    private boolean loginGebremst(HttpServletResponse response, String path, String clientIp) throws IOException {
+    private boolean loginGebremst(HttpServletRequest request, HttpServletResponse response, String path, String clientIp) throws IOException {
         if (loginLimiter.tryConsume(clientIp)) {
             return false;
         }
-        rejectLogin(response, path, clientIp);
+        rejectLogin(request, response, path, clientIp);
         return true;
     }
 
@@ -230,7 +234,7 @@ public class RateLimitFilter implements Filter {
             String clientIp = getClientIp(request);
             if (!apiLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for API from IP: {}", clientIp);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
             response.setHeader("X-RateLimit-Remaining", String.valueOf(apiLimiter.getRemainingRequests(clientIp)));
@@ -242,7 +246,7 @@ public class RateLimitFilter implements Filter {
             String clientIp = getClientIp(request);
             if (!claudeLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for Claude automation API from IP: {}", clientIp);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
         }
@@ -262,7 +266,7 @@ public class RateLimitFilter implements Filter {
             String clientIp = getClientIp(request);
             if (!nosecTokenLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for nosec-token endpoint {} from IP: {}", path, clientIp);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
         } else if (path.startsWith("/nosec/caldav/") || path.startsWith("/nosec/carddav/")) {
@@ -290,7 +294,7 @@ public class RateLimitFilter implements Filter {
             String clientIp = getClientIp(request);
             if (!davLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for CalDAV/CardDAV endpoint {} from IP: {}", path, clientIp);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
         } else if (nosecOhneClaude(path) && saalSchluessel(request, path) instanceof String saal) {
@@ -298,7 +302,7 @@ public class RateLimitFilter implements Filter {
             // larger bucket. Invented tokens yield no key and fall through to the IP bucket below.
             if (!nosecSaalLimiter.tryConsume(saal)) {
                 log.warn("Rate limit exceeded for nosec token bucket {} on {}", saal, path);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
         } else if (nosecOhneClaude(path)) {
@@ -317,7 +321,7 @@ public class RateLimitFilter implements Filter {
             String clientIp = getClientIp(request);
             if (!nosecPublicLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for public nosec endpoint {} from IP: {}", path, clientIp);
-                rejectJson(response);
+                rejectJson(request, response);
                 return true;
             }
         }
@@ -396,7 +400,8 @@ public class RateLimitFilter implements Filter {
                 && !(authentication instanceof AnonymousAuthenticationToken);
     }
 
-    private void rejectJson(HttpServletResponse response) throws IOException {
+    private void rejectJson(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        SicherheitsEreignis.melde(request, "rate_limit");
         response.setStatus(429);
         response.setContentType("application/json");
         response.setHeader("Retry-After", "60");
@@ -410,7 +415,8 @@ public class RateLimitFilter implements Filter {
      * limited (the target page does not evaluate {@code error=rate_limited} anywhere either). Now a
      * real 429 with {@code Retry-After} and a short, linked message goes out.
      */
-    private void rejectLogin(HttpServletResponse response, String path, String clientIp) throws IOException {
+    private void rejectLogin(HttpServletRequest request, HttpServletResponse response, String path, String clientIp) throws IOException {
+        SicherheitsEreignis.melde(request, "rate_limit", "bucket", "login");
         log.warn("Rate limit exceeded for login path {} from IP: {}", path, clientIp);
         response.setStatus(429);
         response.setContentType("text/html;charset=UTF-8");

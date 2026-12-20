@@ -4,9 +4,11 @@
 package ch.plaintext.boot.plugins.security.lockout;
 
 import ch.plaintext.boot.plugins.log.Log;
+import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.event.EventListener;
+import org.springframework.security.authentication.event.AbstractAuthenticationFailureEvent;
 import org.springframework.security.authentication.event.AuthenticationFailureBadCredentialsEvent;
 import org.springframework.security.authentication.event.AuthenticationSuccessEvent;
 import org.springframework.security.core.Authentication;
@@ -32,11 +34,28 @@ public class AccountLockoutEventListener {
     public void onBadCredentials(AuthenticationFailureBadCredentialsEvent event) {
         String username = extractUsername(event.getAuthentication());
         if (username != null) {
+            boolean vorherGesperrt = lockoutService.isLocked(username);
             lockoutService.recordFailure(username);
+            if (!vorherGesperrt && lockoutService.isLocked(username)) {
+                SicherheitsEreignis.melde("konto_gesperrt", "benutzer", Log.mail(username));
+            }
             if (log.isDebugEnabled()) {
                 log.debug("Recorded bad-credentials failure for username '{}'", Log.mail(username));
             }
         }
+    }
+
+    /**
+     * Karte 2965: every failed authentication (form, OIDC callback, magic link, remember-me …) as one
+     * {@link SicherheitsEreignis} line, so Wazuh can alert on it. Wrong passwords typed at Keycloak never
+     * reach the app; Keycloak's own brute-force detection covers those.
+     */
+    @EventListener
+    public void onAuthenticationFailure(AbstractAuthenticationFailureEvent event) {
+        String username = extractUsername(event.getAuthentication());
+        SicherheitsEreignis.melde("login_fehlgeschlagen",
+                "grund", event.getException().getClass().getSimpleName(),
+                "benutzer", username == null ? null : Log.mail(username));
     }
 
     @EventListener
