@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.165.0] - 2026-12-21
+
 ### Fixed
 - Karte 2720: Übersetzungen der Bestätigungs- und Passwort-Mails (it «Lei» statt «tu», fr/en idiomatischer); bestehende Instanzen über Root → Übersetzungen bzw. `/api/i18n/import`.
 
