@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.164.0] - 2026-12-21
+
 ### Fixed
 
 - **Instanz-Stylesheets mit Startmarke** (Karte 2971): `plaintext.oberflaeche.stylesheets` erscheinen in App-Vorlage,
