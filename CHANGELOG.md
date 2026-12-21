@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.167.0] - 2026-12-21
+
 ### Fixed
 
 - **Lader: kein Rückfall bei fehlender Version** (Karte 2981): nennt die Auswahl eine Version (oder ein `braucht`-Ziel),
