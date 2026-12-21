@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Lader: kein Rückfall bei fehlender Version** (Karte 2981): nennt die Auswahl eine Version (oder ein `braucht`-Ziel),
+  die in keiner antwortenden Registry steht, bricht der Lader vor Spring/Flyway ab (`status.txt` `AUSWAHL-FEHLT`,
+  Log `START ABGEBROCHEN`). Bisher fiel er auf den letzten guten Stand bzw. `module.yaml` zurück, der an den schon
+  angewandten Migrationen des anderen Slots scheiterte: Neustartschleife (18./19.12.2026, 5× «Application run failed»).
+  Rückfall bleibt bei nicht erreichbarer Registry, nicht vorgeladener UI-Quelle und der Version des App-Jars.
+
 ## [3.166.0] - 2026-12-21
 
 ### Fixed

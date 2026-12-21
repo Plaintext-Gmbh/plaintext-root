@@ -369,11 +369,33 @@ public final class ModulLader {
             return jars;
         } catch (InterruptedException ex) {
             throw ex;
+        } catch (ModulAuswahl.VersionFehlt ex) {
+            if (!abbrechen(ex, q, ausgerollt)) {
+                log("AUSWAHL NICHT ANWENDBAR: " + ex.getMessage() + " - starte mit dem letzten guten Stand");
+                return letzterGuterStandOderRueckfall(q, cache, stand, ex.getMessage(), ausgerollt);
+            }
+            // Karte 2981: kein Rueckfall (jeder aeltere Stand scheitert an Flyway, Neustartschleife). Abbruch vor Spring;
+            // der naechste Neustart startet von selbst, sobald die Registry die Version hat. Logzeile liest lader-trocken.
+            log("AUSWAHL NICHT ANWENDBAR: " + ex.getMessage() + " - kein Rueckfall, Start abgebrochen (Karte 2981)");
+            ModulAuswahl.statusSchreiben(verzeichnis, "AUSWAHL-FEHLT", ex.getMessage()
+                    + "; kein Rueckfall (aeltere Staende scheitern an Flyway), Start abgebrochen", List.of());
+            throw new StartAbbruch("Auswahl nennt eine Version, die in keiner Registry steht: " + ex.getMessage());
         } catch (Exception ex) {
             String grund = meldung(ex);
             log("AUSWAHL NICHT ANWENDBAR: " + grund + " - starte mit dem letzten guten Stand");
             return letzterGuterStandOderRueckfall(q, cache, stand, grund, ausgerollt);
         }
+    }
+
+    /**
+     * Karte 2981: Abbruch nur, wenn die Registry der Wahl wirklich abgefragt wurde (nicht etwa eine noch nicht
+     * vorgeladene UI-Quelle) und das ausgerollte App-Jar die Version nicht selbst mitbringt (dann traegt der
+     * {@code module.yaml}-Rueckfall genau diese Version, Deploy vor dem Upload, Karte 1618).
+     */
+    static boolean abbrechen(ModulAuswahl.VersionFehlt ex, ModulAuswahl.Quellen q, java.util.Map<String, String> ausgerollt) {
+        boolean abgefragt = ex.registry == null || q.registries().stream().anyMatch(r -> r.name().equals(ex.registry));
+        boolean mitgebracht = ex.version.equals(ausgerollt.get(ex.name));
+        return abgefragt && !mitgebracht;
     }
 
     /**
