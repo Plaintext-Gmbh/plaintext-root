@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.168.0] - 2026-12-21
+
 ### Fixed
 
 - **Löschungs-Mails en/fr/it gegengelesen** (Karte 2983, `plaintext-admin-loeschung`): fr «Prolongez-le alors de un
