@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.166.0] - 2026-12-21
+
 ### Fixed
 
 - **Sonar KW52** (Karte 2972): drei neue Befunde im neuen Code behoben, ohne Verhaltensänderung. `RateLimitFilter`:
