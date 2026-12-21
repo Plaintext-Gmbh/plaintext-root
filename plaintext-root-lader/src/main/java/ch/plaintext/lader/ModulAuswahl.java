@@ -749,6 +749,31 @@ public final class ModulAuswahl {
         }
     }
 
+    /**
+     * Karte 2981 (Entscheid Daniel 21.12.2026): eine gewaehlte oder per braucht verlangte Version steht in keiner
+     * Registry, obwohl alle Registries geantwortet haben (Wettlauf Release / Auswahl). Kein Rueckfall: jeder aeltere
+     * Stand scheitert an den Flyway-Migrationen, die der andere Slot schon angewandt hat (Karte 2343).
+     */
+    static final class VersionFehlt extends IllegalStateException {
+        final String name;
+        final String version;
+        /** die in der Auswahl genannte Registry, sonst null (alle). */
+        final String registry;
+
+        VersionFehlt(String text, String name, String version, String registry) {
+            super(text);
+            this.name = name;
+            this.version = version;
+            this.registry = registry;
+        }
+    }
+
+    /** Karte 2981: nur mit antwortenden Registries ist «fehlt» sicher; sonst bleibt der Rueckfall (kein Netz). */
+    private static IllegalStateException fehlt(String text, Angebot angebot, String name, String version, String registry) {
+        return angebot.fehler().isEmpty() ? new VersionFehlt(text, name, version, registry)
+                : new IllegalStateException(text + fehlerText(angebot));
+    }
+
     /** Strenge Fassung (festes Image): jeder Konflikt bricht ab. */
     static List<Zeile> aufloesen(List<Wahl> wahl, Angebot angebot, List<PublicKey> schluessel,
                                  ModulLader.Huelle huelle, boolean latestErlaubt) {
@@ -797,18 +822,17 @@ public final class ModulAuswahl {
     }
 
     private static IllegalStateException keineLatest(Wahl w, List<Zeile> kandidaten, Angebot angebot, ModulLader.Huelle huelle) {
-        String wo = (w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'") + fehlerText(angebot);
+        String wo = w.registry() == null ? "in den Registries" : "in Registry '" + w.registry() + "'";
         return kandidaten.isEmpty()
-                ? new IllegalStateException("'" + w.name() + "' latest: keine Version " + wo)
+                ? fehlt("'" + w.name() + "' latest: keine Version " + wo, angebot, w.name(), LATEST, w.registry())
                 : new PasstNichtZurHuelle("'" + w.name() + "' latest: keine zur Huelle " + huelle.version()
-                + " passende Version " + wo);
+                + " passende Version " + wo + fehlerText(angebot));
     }
 
     private static Zeile festeVersion(Wahl w, List<Zeile> kandidaten, Angebot angebot, ModulLader.Huelle huelle) {
         String wo = w.registry() == null ? "in keiner Registry" : "nicht in Registry '" + w.registry() + "'";
         Zeile z = kandidaten.stream().filter(k -> k.version().equals(w.version())).findFirst()
-                .orElseThrow(() -> new IllegalStateException("'" + w.name() + "' " + w.version()
-                        + " steht " + wo + fehlerText(angebot)));
+                .orElseThrow(() -> fehlt("'" + w.name() + "' " + w.version() + " steht " + wo, angebot, w.name(), w.version(), w.registry()));
         String grund = rootMinPasst(z.rootMin(), huelle);
         if (grund != null) {
             throw new PasstNichtZurHuelle("'" + w.name() + "' " + w.version() + ": " + grund);
@@ -966,8 +990,7 @@ public final class ModulAuswahl {
             String[] nv = b.split(":");
             Zeile dep = angebot.zeilen().stream()
                     .filter(k -> k.name().equals(nv[0]) && k.version().equals(nv[1])).findFirst()
-                    .orElseThrow(() -> new IllegalStateException("'" + z.name() + "' braucht " + b
-                            + ", das steht in keiner Registry" + fehlerText(angebot)));
+                    .orElseThrow(() -> fehlt("'" + z.name() + "' braucht " + b + ", das steht in keiner Registry", angebot, nv[0], nv[1], null));
             hinzufuegen(dep, angebot, schluessel, ergebnis);
         }
     }

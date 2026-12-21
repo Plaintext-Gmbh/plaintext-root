@@ -57,6 +57,20 @@ Database migration management. Migrations are located in each module's `src/main
 |-------|---------|
 | `FlywayRepairCallback` | Auto-repairs failed migrations on startup |
 
+### plaintext-root-lader
+
+JDK-only `ModulLader`, runs before Spring: resolves `auswahl.yaml` against the signed registries
+(`module-quellen.txt`), checks sha256/signature, writes `status.txt` and the per-slot `stand.txt`
+("last good state"), then starts the shell with `loader.path`. Results in `status.txt`: `OK`,
+`TEILWEISE`, `LETZTER-GUTER-STAND`, `RUECKFALL-MODULE-YAML`, `OHNE-MODULE`, `AUSWAHL-FEHLT`.
+
+- **`AUSWAHL-FEHLT` (Karte 2981):** a chosen or `braucht` version is in no registry although every
+  registry answered (release/selection race). The loader aborts before Spring and Flyway (exit 1)
+  instead of falling back: an older state always fails at the migrations the other slot already
+  applied (shared DB, Karte 2343), which only produced a restart loop. The next restart succeeds by
+  itself once the registry has the version. Still falling back: registry not reachable, a named UI
+  source not yet preloaded, or the version is the one the deployed app jar brings (`module.yaml`).
+
 ## Business Modules
 
 ### plaintext-root-menu

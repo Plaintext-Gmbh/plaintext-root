@@ -422,6 +422,52 @@ class ModulAuswahlTest {
     }
 
     @Test
+    void fehlendeVersionBrichtOhneRueckfallAbUndStartetSobaldSieInDerRegistrySteht() throws Exception {
+        // Karte 2981 (18./19.12.2026): Auswahl nennt 3.21.0 vor dem Release; der Rueckfall auf den alten Stand scheiterte
+        // jedes Mal an Flyway (Neustartschleife). Jetzt: Abbruch vor Spring, stand.txt bleibt, Positivkontrolle danach.
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        auswahl("plaintext-z-a", "1.0.0");
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.0.0.jar");
+        String standVorher = Files.readString(dir.resolve(ModulAuswahl.STAND));
+
+        auswahl("plaintext-z-a", "1.1.0");
+        assertThatThrownBy(this::starten).isInstanceOf(ModulLader.StartAbbruch.class)
+                .hasMessageContaining("'plaintext-z-a' 1.1.0 steht in keiner Registry");
+        assertThat(status()).containsEntry("ergebnis", "AUSWAHL-FEHLT").containsEntry("geladen", "");
+        assertThat(status().get("grund")).contains("kein Rueckfall");
+        assertThat(Files.readString(dir.resolve(ModulAuswahl.STAND))).isEqualTo(standVorher);
+
+        modul("plaintext-z-a", "1.1.0", "1.770.0", A2); // Release liegt jetzt in der Registry
+        assertThat(namen(starten())).containsExactly("plaintext-z-a-1.1.0.jar");
+        assertThat(status()).containsEntry("ergebnis", "OK");
+    }
+
+    @Test
+    void fehlendeVersionInDerGenanntenRegistryBrichtAbNichtVorgeladeneQuelleNicht() throws Exception {
+        // Karte 2981: PROD nennt meist die Registry (registry: root); abgefragt -> Abbruch
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        Files.writeString(dir.resolve(ModulAuswahl.AUSWAHL), ModulAuswahl.auswahlText(
+                List.of(new ModulAuswahl.Wahl("plaintext-z-a", "1.1.0", "test")), "Test"));
+        assertThatThrownBy(this::starten).isInstanceOf(ModulLader.StartAbbruch.class);
+        assertThat(status()).containsEntry("ergebnis", "AUSWAHL-FEHLT");
+    }
+
+    @Test
+    void fehlendesBrauchtZielBrichtOhneRueckfallAb() throws Exception {
+        // Karte 2981/2770: fotos 3.0.5 braucht fotos-api 3.0.5, die noch nicht in der Registry stand
+        modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
+        auswahl("plaintext-z-a", "1.0.0");
+        assertThat(starten()).hasSize(1);
+        veroeffentlichen("modul", "plaintext-z-b", "1.0.0", "1.770.0", TestJars.zip("ch/plaintext/b/B.class", "b"),
+                "plaintext-z-b-api:1.0.0", "", schluessel);
+        auswahl("plaintext-z-a", "1.0.0", "plaintext-z-b", "1.0.0");
+
+        assertThatThrownBy(this::starten).isInstanceOf(ModulLader.StartAbbruch.class)
+                .hasMessageContaining("braucht plaintext-z-b-api:1.0.0");
+        assertThat(status()).containsEntry("ergebnis", "AUSWAHL-FEHLT");
+    }
+
+    @Test
     void manipulierterLetzterGuterStandStartetOhneModule() throws Exception {
         modul("plaintext-z-a", "1.0.0", "1.770.0", A1);
         auswahl("plaintext-z-a", "1.0.0");
