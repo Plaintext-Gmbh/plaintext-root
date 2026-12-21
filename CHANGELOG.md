@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.169.0] - 2026-12-21
+
 ### Fixed
 
 - **API-Token: Klartext nur einmal sichtbar** (Karte 2991, `plaintext-admin-apitoken`): Nach dem Erstellen oder
