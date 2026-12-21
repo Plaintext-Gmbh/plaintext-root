@@ -160,6 +160,8 @@ JWT API tokens for REST/MCP access (`JwtTokenService`, `ApiTokenValidatorService
 The plaintext JWT of a new or renewed token is shown exactly once: it lives only in the JSF request
 map of the response that opens the dialog, never in the session bean (Karte 2991,
 `ApiTokenEinmalAnzeigeTest`).
+Each row stores its `scope` (Karte 2992); renewing keeps scope and lifetime of the old row and checks
+the scope against the role cap again. `scope = NULL` means issued without a claim (READ only).
 
 ### plaintext-admin-secrets
 

@@ -385,6 +385,41 @@ class ApiTokenScopeDeckelTest {
             assertTrue(b.hasNewlyCreatedToken());
         }
 
+        /**
+         * Karte 2992: renewing keeps the old scope, so it must pass the role cap. Who lost ADMIN
+         * does not get an ADMIN token back by renewing.
+         */
+        @Test
+        void erneuern_adminTokenOhneAdminRolle_wirdNichtErneuert() {
+            ApiTokenService service = mock(ApiTokenService.class);
+            ApiToken alt = new ApiToken();
+            alt.setId(9L);
+            alt.setScope("ADMIN");
+            when(service.getAllTokens(5L, "default")).thenReturn(List.of(alt));
+            ApiTokenBackingBean b = bean(service, "ROLE_USER");
+
+            b.regenerateToken(9L);
+
+            verify(service, never()).regenerateToken(any(), any(), anyString(), any());
+            assertFalse(b.hasNewlyCreatedToken());
+        }
+
+        /** Positive check: with the ADMIN role the same token is renewed. */
+        @Test
+        void erneuern_adminTokenMitAdminRolle_wirdErneuert() {
+            ApiTokenService service = mock(ApiTokenService.class);
+            ApiToken alt = new ApiToken();
+            alt.setId(9L);
+            alt.setScope("ADMIN");
+            when(service.getAllTokens(5L, "default")).thenReturn(List.of(alt));
+            when(service.regenerateToken(9L, 5L, "default", "u@x.ch")).thenReturn("jwt");
+            ApiTokenBackingBean b = bean(service, "ROLE_USER", "ROLE_ADMIN");
+
+            b.regenerateToken(9L);
+
+            assertTrue(b.hasNewlyCreatedToken());
+        }
+
         @Test
         void nichtAdmin_verlangtRead_wirdAusgestellt() {
             ApiTokenService service = mock(ApiTokenService.class);

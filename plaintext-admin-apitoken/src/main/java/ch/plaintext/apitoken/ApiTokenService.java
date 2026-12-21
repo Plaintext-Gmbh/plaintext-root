@@ -140,6 +140,7 @@ public class ApiTokenService implements IApiTokenService {
         token.setTokenName(tokenName);
         token.setUserEmail(email);
         token.setDescription("JWT API Token" + (tokenName != null ? " - " + tokenName : ""));
+        token.setScope(scope);
         token.setExpiresAt(LocalDateTime.ofInstant(expiresAt, ZoneId.systemDefault()));
         token.setDeleted(false);
 
@@ -208,6 +209,7 @@ public class ApiTokenService implements IApiTokenService {
         token.setTokenName(tokenName);
         token.setUserEmail(email);
         token.setDescription("Service-Token" + (tokenName != null ? " - " + tokenName : ""));
+        token.setScope(scope);
         token.setExpiresAt(LocalDateTime.ofInstant(expiresAt, ZoneId.systemDefault()));
         token.setDeleted(false);
         apiTokenRepository.save(token);
@@ -266,8 +268,15 @@ public class ApiTokenService implements IApiTokenService {
         return erneuereToken(tokenId, userId, mandat, email, validityDays);
     }
 
-    /** Implementation of the regeneration — private for the reason given at {@link #erzeugeToken}. */
-    private String erneuereToken(Long tokenId, Long userId, String mandat, String email, int validityDays) {
+    /**
+     * Implementation of the regeneration — private for the reason given at {@link #erzeugeToken}.
+     *
+     * <p>Karte 2992: the new token keeps the scope of the old one. Before, it was issued with
+     * {@code scope=null}, i.e. without a claim, and a WRITE token silently became READ (403).</p>
+     *
+     * @param validityDays {@code null} = keep the lifetime of the old token
+     */
+    private String erneuereToken(Long tokenId, Long userId, String mandat, String email, Integer validityDays) {
         Optional<ApiToken> existing = apiTokenRepository.findById(tokenId);
 
         if (existing.isEmpty() || existing.get().getDeleted() ||
@@ -284,18 +293,31 @@ public class ApiTokenService implements IApiTokenService {
         oldToken.setDeleted(true);
         apiTokenRepository.save(oldToken);
 
-        // Create a new token with the same name
-        return erzeugeToken(userId, mandat, tokenName, email, validityDays, null);
+        int tage = validityDays != null ? validityDays : laufzeitTage(oldToken);
+        // Create a new token with the same name, scope and (by default) lifetime
+        return erzeugeToken(userId, mandat, tokenName, email, tage, oldToken.getScope());
     }
 
     /**
-     * Regenerate a specific token with default validity (90 days).
+     * Regenerate a specific token with the lifetime and scope of the old one (Karte 2992).
      *
      * @return The new JWT token string (one-time, not recoverable)
      */
     @Transactional
     public String regenerateToken(Long tokenId, Long userId, String mandat, String email) {
-        return erneuereToken(tokenId, userId, mandat, email, JwtTokenService.DEFAULT_VALIDITY_DAYS);
+        return erneuereToken(tokenId, userId, mandat, email, null);
+    }
+
+    /**
+     * Lifetime the token was issued with, in whole days (rounded: {@code createdAt} is set at
+     * persist, a moment after {@code expiresAt} was computed). Without both timestamps the default.
+     */
+    static int laufzeitTage(ApiToken token) {
+        if (token.getCreatedAt() == null || token.getExpiresAt() == null) {
+            return JwtTokenService.DEFAULT_VALIDITY_DAYS;
+        }
+        long sekunden = Duration.between(token.getCreatedAt(), token.getExpiresAt()).getSeconds();
+        return (int) Math.round(sekunden / 86_400.0);
     }
 
     /**

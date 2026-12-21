@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **API-Token: Erneuern behält Scope und Laufzeit, Scope sichtbar** (Karte 2992, `plaintext-admin-apitoken`): «Token
+  erneuern» stellte das neue Token ohne Scope-Claim aus (Filter gibt dann nur READ, 403) und nahm ohne Angabe immer
+  90 Tage. Neue Spalte `api_token.scope` (Flyway `V1797874161`, nullable; Bestandszeilen unberührt, ihr Erneuern
+  bleibt ohne Claim). Erneuern übernimmt Scope und Laufzeit der alten Zeile und prüft den Scope gegen den
+  Rollen-Deckel (Karten 1363/1365): wer ADMIN verloren hat, erhält per Erneuern kein ADMIN-Token zurück. Spalte
+  «Zugriff» in `api-token.html`, `scope=` in `list_api_tokens`.
+
 ## [3.172.0] - 2026-12-22
 
 ### Added

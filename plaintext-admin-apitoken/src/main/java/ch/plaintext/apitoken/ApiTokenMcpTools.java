@@ -130,7 +130,7 @@ public class ApiTokenMcpTools {
     }
 
     @McpTool(name = "list_api_tokens",
-            description = "Listet die aktiven API-Tokens des aufrufenden Benutzers (Id, Name, Ablauf, "
+            description = "Listet die aktiven API-Tokens des aufrufenden Benutzers (Id, Name, Scope, Ablauf, "
             + "letzte Nutzung) — ohne Token-Strings, die sind nicht wiederherstellbar. Erfordert Scope ADMIN "
             + "sowie die Rolle ADMIN oder ROOT.")
     public String listApiTokens() {
@@ -149,6 +149,7 @@ public class ApiTokenMcpTools {
         for (ApiToken t : tokens) {
             sb.append("- id=").append(t.getId())
                     .append(" name=").append(t.getTokenName())
+                    .append(" scope=").append(t.getScope() == null ? "ohne(READ)" : t.getScope())
                     .append(" laeuft_ab=").append(t.getExpiresAt() == null ? "-" : DATUM.format(t.getExpiresAt()))
                     .append(" zuletzt_genutzt=")
                     .append(t.getLastUsedAt() == null ? "nie" : DATUM.format(t.getLastUsedAt()))

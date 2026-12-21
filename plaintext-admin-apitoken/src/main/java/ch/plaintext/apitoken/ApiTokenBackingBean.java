@@ -171,6 +171,8 @@ public class ApiTokenBackingBean implements Serializable {
             display.setExpired(t.isExpired());
             display.setUserEmail(t.getUserEmail());
             display.setUseCount(t.getUseCount());
+            // Karte 2992: null = issued without a scope claim, the filter grants READ only
+            display.setScope(t.getScope() != null ? t.getScope() : "READ (ohne Scope)");
 
             if (t.getExpiresAt() != null) {
                 long daysUntilExpiry = Duration.between(LocalDateTime.now(), t.getExpiresAt()).toDays();
@@ -270,6 +272,17 @@ public class ApiTokenBackingBean implements Serializable {
         }
         String mandat = PlaintextSecurityHolder.getMandat();
 
+        // Karte 2992: renewing keeps the old scope, so the role cap (cards 1363/1365) applies here
+        // too: whoever lost ADMIN must not get an ADMIN token back by renewing an old one.
+        String alterScope = apiTokenService.getAllTokens(userId, mandat).stream()
+                .filter(t -> tokenId.equals(t.getId()))
+                .map(ApiToken::getScope)
+                .findFirst().orElse(null);
+        if (alterScope != null && !getVerfuegbareScopes().contains(alterScope.toUpperCase(java.util.Locale.ROOT))) {
+            addError("Zugriff " + alterScope + " ist für Ihre Rollen nicht mehr erlaubt - bitte ein neues Token erstellen.");
+            return;
+        }
+
         try {
             String jwt = apiTokenService.regenerateToken(tokenId, userId, mandat, PlaintextSecurityHolder.getUser());
             zeigeEinmal(jwt, "Erneuertes Token");
@@ -368,5 +381,6 @@ public class ApiTokenBackingBean implements Serializable {
         private boolean expired;
         private long daysUntilExpiry;
         private long useCount;
+        private String scope;
     }
 }
