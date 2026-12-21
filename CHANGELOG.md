@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Löschungs-Mails en/fr/it gegengelesen** (Karte 2983, `plaintext-admin-loeschung`): fr «Prolongez-le alors de un
+  mois de plus» → «en un clic pour un mois de plus», «sur» statt «chez», Apostroph ’; it Höflichkeitsform «Suo»/«Le»
+  wie 2720; en «another month» statt «another one month»; Seitentitel mit «your/votre/il Suo»; nicht geschlechtsgebunden («Vous pouvez revenir», «Può tornare»). Deutsch unverändert.
+
 ## [3.167.0] - 2026-12-21
 
 ### Fixed

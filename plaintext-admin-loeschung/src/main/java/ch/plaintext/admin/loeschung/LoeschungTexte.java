@@ -95,11 +95,11 @@ public final class LoeschungTexte {
         };
     }
 
-    /** «weitere drei Monate», «another 3 months», «3 mois de plus», «altri 3 mesi». */
+    /** «weitere drei Monate», «another month»/«another 3 months», «3 mois de plus», «altri 3 mesi». */
     static String weitere(String s, Period f) {
         return switch (s) {
             case "de" -> Fristen.weitere(f);
-            case "en" -> "another " + dauer(s, f, false);
+            case "en" -> f.toTotalMonths() == 1 && f.getDays() == 0 ? "another month" : "another " + dauer(s, f, false);
             case "fr" -> dauer(s, f, false) + " de plus";
             default -> (f.toTotalMonths() == 1 && f.getDays() == 0 ? "un altro mese" : "altri " + dauer(s, f, false));
         };
@@ -123,8 +123,8 @@ public final class LoeschungTexte {
         return "\n" + switch (s) {
             case "de" -> "Oder melden Sie sich einfach an, dann bleibt es ebenfalls bestehen: ";
             case "en" -> "Or simply sign in, and it will be kept as well: ";
-            case "fr" -> "Ou connectez-vous simplement, il sera alors également conservé : ";
-            default -> "Oppure acceda semplicemente, così verrà mantenuto anch'esso: ";
+            case "fr" -> "Ou connectez-vous simplement, il sera également conservé : ";
+            default -> "Oppure acceda semplicemente, e anche così verrà mantenuto: ";
         } + url + "\n";
     }
 
@@ -146,11 +146,11 @@ public final class LoeschungTexte {
                     Kind regards
                     Plaintext GmbH, hallo@plaintext.ch
                     """);
-            case "fr" -> new Vorlage("Votre {konto} chez {produkt} : prolonger ?", """
+            case "fr" -> new Vorlage("Votre {konto} sur {produkt} : prolonger ?", """
                     Bonjour
 
-                    Votre {konto} chez {produkt} ({host}) est {grund} depuis {dauer}, ou il a été résilié. Souhaitez-vous le garder ?
-                    Prolongez-le alors de {weitere} en un clic :
+                    Votre {konto} sur {produkt} ({host}) est {grund} depuis {dauer}, ou il a été résilié. Souhaitez-vous le garder ?
+                    Prolongez-le alors en un clic pour {weitere} :
 
                     {link}
                     {anmelden}
@@ -160,16 +160,16 @@ public final class LoeschungTexte {
                     Meilleures salutations
                     Plaintext GmbH, hallo@plaintext.ch
                     """);
-            case "it" -> new Vorlage("Il suo {konto} su {produkt}: prolungare?", """
+            case "it" -> new Vorlage("Il Suo {konto} su {produkt}: prolungare?", """
                     Buongiorno
 
-                    Il suo {konto} su {produkt} ({host}) è {grund} da {dauer}, oppure è stato disdetto. Desidera mantenerlo?
+                    Il Suo {konto} su {produkt} ({host}) è {grund} da {dauer}, oppure è stato disdetto. Desidera mantenerlo?
                     Allora lo prolunghi di {weitere} con un clic:
 
                     {link}
                     {anmelden}
-                    Se non fa nulla, il {bis} le invieremo {exportInhalt} per e-mail e poi cancelleremo
-                    il suo account con tutti i contenuti.
+                    Se non fa nulla, il {bis} Le invieremo {exportInhalt} per e-mail e poi cancelleremo
+                    il Suo account con tutti i contenuti.
 
                     Cordiali saluti
                     Plaintext GmbH, hallo@plaintext.ch
@@ -200,7 +200,7 @@ public final class LoeschungTexte {
                     As announced, we are deleting your {konto} at {produkt} ({host}).
                     Attached you will find {exportInhalt} ({exportDatei}).
 
-                    Account, content and your area are now being deleted. We keep invoices for ten years as required by law.
+                    Your account, its content and your area are now being deleted. We keep invoices for ten years as required by law.
                     You are welcome back at any time: {produktUrl}
 
                     Kind regards
@@ -209,11 +209,11 @@ public final class LoeschungTexte {
             case "fr" -> """
                     Bonjour
 
-                    Comme annoncé, nous supprimons votre {konto} chez {produkt} ({host}).
+                    Comme annoncé, nous supprimons votre {konto} sur {produkt} ({host}).
                     Vous trouverez en annexe {exportInhalt} ({exportDatei}).
 
-                    Le compte, les contenus et votre espace sont maintenant supprimés. Nous conservons les factures dix ans, comme l'exige la loi.
-                    Vous êtes à tout moment le bienvenu : {produktUrl}
+                    Le compte, les contenus et votre espace sont maintenant supprimés. Nous conservons les factures dix ans, comme l’exige la loi.
+                    Vous pouvez revenir à tout moment : {produktUrl}
 
                     Meilleures salutations
                     Plaintext GmbH, hallo@plaintext.ch
@@ -221,11 +221,11 @@ public final class LoeschungTexte {
             case "it" -> """
                     Buongiorno
 
-                    Come annunciato, cancelliamo il suo {konto} su {produkt} ({host}).
+                    Come annunciato, cancelliamo il Suo {konto} su {produkt} ({host}).
                     In allegato trova {exportInhalt} ({exportDatei}).
 
-                    Account, contenuti e il suo spazio vengono ora cancellati. Conserviamo le fatture per dieci anni, come previsto dalla legge.
-                    È sempre il benvenuto: {produktUrl}
+                    L’account, i contenuti e il Suo spazio vengono ora cancellati. Conserviamo le fatture per dieci anni, come previsto dalla legge.
+                    Può tornare in qualsiasi momento: {produktUrl}
 
                     Cordiali saluti
                     Plaintext GmbH, hallo@plaintext.ch
@@ -251,18 +251,18 @@ public final class LoeschungTexte {
 
     static Seite seite(String s) {
         return switch (s) {
-            case "en" -> new Seite("Extend {konto}?", "Your account at {produkt} will be kept for {weitere}.",
+            case "en" -> new Seite("Extend your {konto}?", "Your account at {produkt} will be kept for {weitere}.",
                     "Yes, extend account", "Thank you, your account has been extended.", "It will be kept for {weitere}.",
                     "Sign in", "This link is no longer valid.",
                     "It has already been used, or the account has been deleted in the meantime. Questions: hallo@plaintext.ch");
-            case "fr" -> new Seite("Prolonger {konto} ?", "Votre compte chez {produkt} est conservé {weitere}.",
-                    "Oui, prolonger le compte", "Merci, votre compte est prolongé.", "Il est conservé {weitere}.",
-                    "Se connecter", "Ce lien n'est plus valable.",
+            case "fr" -> new Seite("Prolonger votre {konto} ?", "Votre compte sur {produkt} est conservé pour {weitere}.",
+                    "Oui, prolonger le compte", "Merci, votre compte est prolongé.", "Il est conservé pour {weitere}.",
+                    "Se connecter", "Ce lien n’est plus valable.",
                     "Il a déjà été utilisé, ou le compte a été supprimé entre-temps. Questions : hallo@plaintext.ch");
-            case "it" -> new Seite("Prolungare {konto}?", "Il suo account su {produkt} viene mantenuto per {weitere}.",
-                    "Sì, prolungare l'account", "Grazie, il suo account è prolungato.", "Viene mantenuto per {weitere}.",
+            case "it" -> new Seite("Prolungare il Suo {konto}?", "Il Suo account su {produkt} viene mantenuto per {weitere}.",
+                    "Sì, prolungare l’account", "Grazie, il Suo account è stato prolungato.", "Viene mantenuto per {weitere}.",
                     "Accedi", "Questo link non è più valido.",
-                    "È già stato usato, oppure l'account è stato cancellato nel frattempo. Domande: hallo@plaintext.ch");
+                    "È già stato usato, oppure l’account è stato cancellato nel frattempo. Domande: hallo@plaintext.ch");
             default -> new Seite("{konto} verlängern?", "Ihr Konto bei {produkt} bleibt {weitere} bestehen.",
                     "Ja, Konto verlängern", "Danke, Ihr Konto ist verlängert.", "Es bleibt {weitere} bestehen.",
                     "Zur Anmeldung", "Dieser Link ist nicht mehr gültig.",

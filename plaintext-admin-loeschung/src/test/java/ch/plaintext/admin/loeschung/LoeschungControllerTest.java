@@ -48,7 +48,7 @@ class LoeschungControllerTest {
         p.getSprachen().put("it", new LoeschungProperties.Texte());
         when(dienst.einstellungen()).thenReturn(p);
         String it = new LoeschungController(dienst, new MockEnvironment()).frage("t", "it").getBody();
-        assertThat(it).contains("<html lang=\"it\">", "Prolungare Gratis-Konto?", "name=\"l\" value=\"it\"");
+        assertThat(it).contains("<html lang=\"it\">", "Prolungare il Suo Gratis-Konto?", "name=\"l\" value=\"it\"");
         String fr = new LoeschungController(dienst, new MockEnvironment()).frage("t", "fr").getBody();
         assertThat(fr).contains("<html lang=\"de\">", "Gratis-Konto verlängern?");
     }

@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 21.12.2026 | 2983 | Löschungs-Mails und Verlängern-Seite en/fr/it gegengelesen (`LoeschungTexte`): fr «de un mois de plus» behoben, «sur» statt «chez», it «Suo»/«Le» wie 2720, nicht geschlechtsgebunden; wirkt nur, wo die Instanz `plaintext.loeschung.sprachen.<sprache>` setzt (shorts: plaintext-config) |
 | 21.12.2026 | 2972 | Sonar KW52: S1192/S3776 in `RateLimitFilter`, S3077 in `TourKonfiguration` (`SingletonSupplier`); keine Verhaltensänderung |
 | 21.12.2026 | 2720 | Übersetzungen der Selbstbedienungs-Mails (Bestätigung, Passwort) korrigiert: it durchgehend «Lei» wie de «Sie»/fr «vous» (vorher «tu», «Se non sei stato tu»), fr/en idiomatischer; wirkt bei neuen Instanzen; bestehende über Root → Übersetzungen bzw. `/api/i18n/import` (Seed füllt nur fehlende Schlüssel, UPDATE-Migration verbietet der Lint, Karte 2632). |
 | 18.12.2026 | 2924 | Touren per Konfiguration: `TourKonfiguration` (root-common, auch per AutoConfiguration), `meta name="pt-tour-schritt"` im Template, `data-tour-ziel` in `tour.js`; Doku `docs/ui/TOUREN.md` |
