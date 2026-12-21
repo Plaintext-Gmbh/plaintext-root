@@ -157,6 +157,9 @@ ROOT-only page.
 JWT API tokens for REST/MCP access (`JwtTokenService`, `ApiTokenValidatorServiceImpl`,
 `McpBearerTokenFilterConfig`). Separate ROOT and ADMIN pages (`RootApiTokenMenu`,
 `AdminApiTokenMenu`).
+The plaintext JWT of a new or renewed token is shown exactly once: it lives only in the JSF request
+map of the response that opens the dialog, never in the session bean (Karte 2991,
+`ApiTokenEinmalAnzeigeTest`).
 
 ### plaintext-admin-secrets
 
