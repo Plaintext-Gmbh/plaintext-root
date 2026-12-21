@@ -191,7 +191,7 @@ class SelfServiceControllerTest {
 
         String html = c.page("T", "<p>x</p>");
         assertTrue(html.contains("<a href=\"/datenschutz.html?a=1&amp;b=&quot;2&quot;\">Datenschutz</a>"));
-        assertTrue(html.contains("<link rel=\"stylesheet\" href=\"/stil/presenter.css\"/>"));
+        assertTrue(html.contains("<link rel=\"stylesheet\" href=\"/stil/presenter.css?rev="));
         assertTrue(html.contains("class=\"pt-dunkel\""));
     }
 

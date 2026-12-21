@@ -64,6 +64,27 @@ public class Oberflaeche {
      */
     private boolean modusUmschalter = false;
 
+    /**
+     * Karte 2971: marker of this start, appended to every instance stylesheet. Those links bypass JSF's resource
+     * handler (no {@code rev=}, Karte 1311/2792), so the browser kept a module's old CSS for the seven days of
+     * {@code max-age}: slides showed the dark-only presenter.css from before Karte 2900 although the user chose light.
+     * Every rollout restarts, so the marker changes with every module release.
+     */
+    static final String STAND = Long.toString(System.currentTimeMillis() / 1000L, 36);
+
+    /** The configured stylesheets with {@link #mitStand(String) the start marker}, for the {@code <link>} tags. */
+    public List<String> getStylesheetAdressen() {
+        return stylesheets.stream().filter(u -> u != null && !u.isBlank()).map(Oberflaeche::mitStand).toList();
+    }
+
+    /** {@code url} with {@code rev=<start>}; untouched if it already carries {@code rev=} or {@code v=}. */
+    public static String mitStand(String url) {
+        if (url.contains("rev=") || url.contains("?v=") || url.contains("&v=")) {
+            return url;
+        }
+        return url + (url.indexOf('?') >= 0 ? '&' : '?') + "rev=" + STAND;
+    }
+
     /** {@code true} when a valid default mode is configured. */
     public boolean hatStandardModus() {
         return "dark".equals(standardModus) || "light".equals(standardModus);

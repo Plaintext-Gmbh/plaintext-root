@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.admin.loeschung;
 
+import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import org.springframework.core.env.Environment;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -95,10 +96,10 @@ public class LoeschungController {
     private ResponseEntity<String> seite(String sprache, String titel, String inhalt) {
         List<String> css = new ArrayList<>();
         for (int i = 0; umgebung.containsProperty(OBERFLAECHE + "stylesheets[" + i + "]"); i++) {
-            css.add(umgebung.getProperty(OBERFLAECHE + "stylesheets[" + i + "]"));
+            css.add(Oberflaeche.mitStand(umgebung.getProperty(OBERFLAECHE + "stylesheets[" + i + "]")));
         }
         if (css.isEmpty()) {
-            css.add("/jakarta.faces.resource/stil/presenter.css.xhtml");
+            css.add(Oberflaeche.mitStand("/jakarta.faces.resource/stil/presenter.css.xhtml"));
         }
         List<String> links = new ArrayList<>();
         for (int i = 0; umgebung.containsProperty(linkSchluessel(i) + "url"); i++) {

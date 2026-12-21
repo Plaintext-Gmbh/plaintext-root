@@ -286,7 +286,7 @@
     </style>
 
     <!-- Karte 2566: Stylesheets der Instanz (z. B. plaintext-modul-stil) nach dem eigenen Stil. -->
-    <ui:repeat value="#{oberflaeche.stylesheets}" var="css" rendered="#{oberflaeche != null}">
+    <ui:repeat value="#{oberflaeche.stylesheetAdressen}" var="css" rendered="#{oberflaeche != null}">
         <link rel="stylesheet" href="#{css}"/>
     </ui:repeat>
     <h:outputScript library="plaintext-root" name="js/login.js"/>

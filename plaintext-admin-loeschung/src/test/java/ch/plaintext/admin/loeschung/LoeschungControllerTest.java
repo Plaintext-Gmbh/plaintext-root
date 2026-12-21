@@ -30,7 +30,7 @@ class LoeschungControllerTest {
                 .withProperty("plaintext.oberflaeche.standard-modus", "dark");
         String html = new LoeschungController(dienst, env).frage("<t>", null).getBody();
 
-        assertThat(html).contains("<html lang=\"de\" class=\"pt-dunkel\">", "href=\"/css/instanz.css\"",
+        assertThat(html).contains("<html lang=\"de\" class=\"pt-dunkel\">", "href=\"/css/instanz.css?rev=",
                 "<a href=\"/datenschutz\">Datenschutz</a> &middot; <a href=\"https://plaintext.ch/impressum/\">Impressum</a>",
                 "value=\"&lt;t&gt;\"").doesNotContain("presenter.css");
     }

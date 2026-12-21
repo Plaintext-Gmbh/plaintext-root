@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Instanz-Stylesheets mit Startmarke** (Karte 2971): `plaintext.oberflaeche.stylesheets` erscheinen in App-Vorlage,
+  Login, Self-Service- und Löschseiten jetzt als `…?rev=<Startzeit>` (`Oberflaeche.getStylesheetAdressen()` /
+  `mitStand`). Bisher liefen sie am `StandResourceHandler` vorbei, der Browser hielt Modul-CSS sieben Tage
+  (`max-age=604800`): auf slides blieb nach Hell die alte, nur dunkle presenter.css (vor stil 1.1.3) aktiv. Adressen mit
+  `rev=` oder `v=` bleiben unverändert.
+
 ## [3.163.0] - 2026-12-18
 
 - **Touren per Konfiguration** (Karte 2924): ein Modul legt je Seite `META-INF/plaintext-tour/<name>.properties`

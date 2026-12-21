@@ -338,7 +338,7 @@ public class SelfServiceController {
         String modus = null;
         boolean umschaltbar = oberflaeche != null && oberflaeche.isModusUmschalter();
         if (oberflaeche != null) {
-            oberflaeche.getStylesheets().stream().filter(u -> u != null && !u.isBlank())
+            oberflaeche.getStylesheetAdressen()
                     .forEach(u -> css.append("<link rel=\"stylesheet\" href=\"").append(escape(u)).append("\"/>"));
             oberflaeche.getLinks().stream().filter(l -> l.getUrl() != null && !l.getUrl().isBlank())
                     .forEach(l -> links.append(links.isEmpty() ? "" : " &middot; ")
