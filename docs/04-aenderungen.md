@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 21.12.2026 | 2972 | Sonar KW52: S1192/S3776 in `RateLimitFilter`, S3077 in `TourKonfiguration` (`SingletonSupplier`); keine Verhaltensänderung |
 | 21.12.2026 | 2720 | Übersetzungen der Selbstbedienungs-Mails (Bestätigung, Passwort) korrigiert: it durchgehend «Lei» wie de «Sie»/fr «vous» (vorher «tu», «Se non sei stato tu»), fr/en idiomatischer; wirkt bei neuen Instanzen; bestehende über Root → Übersetzungen bzw. `/api/i18n/import` (Seed füllt nur fehlende Schlüssel, UPDATE-Migration verbietet der Lint, Karte 2632). |
 | 18.12.2026 | 2924 | Touren per Konfiguration: `TourKonfiguration` (root-common, auch per AutoConfiguration), `meta name="pt-tour-schritt"` im Template, `data-tour-ziel` in `tour.js`; Doku `docs/ui/TOUREN.md` |
 | 15.12.2026 | 2893 | 15 Sonar-Befunde behoben (java:S2077, S1845, S3776, S1192); arc42-Pflichtdateien `docs/01`–`05` und `kontext.drawio.svg` angelegt |

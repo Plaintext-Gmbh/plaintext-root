@@ -7,6 +7,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
+import org.springframework.util.function.SingletonSupplier;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -48,14 +49,12 @@ public class TourKonfiguration {
     public record Schritt(int nr, String ziel, String text) {
     }
 
-    private volatile Map<String, List<Schritt>> jeSeite;
+    /** Erst beim ersten Aufruf geladen, genau einmal, auch wenn zwei Anfragen gleichzeitig kommen. */
+    private final SingletonSupplier<Map<String, List<Schritt>>> jeSeite = SingletonSupplier.of(() -> lade(MUSTER));
 
     /** Die konfigurierten Schritte der Seite (View-ID wie {@code /shorts.xhtml}), sortiert; leer, wenn keine. */
     public List<Schritt> schritte(String seite) {
-        if (jeSeite == null) {
-            jeSeite = lade(MUSTER);
-        }
-        return jeSeite.getOrDefault(seite, List.of());
+        return jeSeite.obtain().getOrDefault(seite, List.of());
     }
 
     static Map<String, List<Schritt>> lade(String muster) {

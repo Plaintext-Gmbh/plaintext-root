@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Sonar KW52** (Karte 2972): drei neue Befunde im neuen Code behoben, ohne Verhaltensänderung. `RateLimitFilter`:
+  Konstante für `/nosec/api/claude` (S1192), Prüfung «/nosec ausser Claude» als Methode (S3776).
+  `TourKonfiguration`: Touren über `SingletonSupplier` statt `volatile`-Feld, einmal geladen auch bei gleichzeitigen
+  Anfragen (S3077). Die 15 Befunde der Wochenkarte hatte schon Karte 2893 behoben (Analyse vom 21.12.: FIXED).
+
 ## [3.165.0] - 2026-12-21
 
 ### Fixed
