@@ -42,6 +42,8 @@ import java.util.regex.Pattern;
 @AllowRawScheduled // System guard: cleanup of rate-limit buckets on a sub-minute interval, no cron expression possible
 public class RateLimitFilter implements Filter {
 
+    private static final String CLAUDE_PFAD = "/nosec/api/claude";
+
     /** Card 1495 (S-4): a path parameter ({@code ;x=1}) up to the end of its segment. */
     private static final Pattern PFAD_PARAMETER = Pattern.compile(";[^/]*");
 
@@ -236,7 +238,7 @@ public class RateLimitFilter implements Filter {
 
         // H3 hardening: brute-force brake for the token-based Claude automation endpoints.
         // /nosec/** is permitAll — without a limit one IP could guess tokens without bound.
-        if (path.startsWith("/nosec/api/claude")) {
+        if (path.startsWith(CLAUDE_PFAD)) {
             String clientIp = getClientIp(request);
             if (!claudeLimiter.tryConsume(clientIp)) {
                 log.warn("Rate limit exceeded for Claude automation API from IP: {}", clientIp);
@@ -291,8 +293,7 @@ public class RateLimitFilter implements Filter {
                 rejectJson(response);
                 return true;
             }
-        } else if (path.startsWith("/nosec/") && !path.startsWith("/nosec/api/claude")
-                && saalSchluessel(request, path) instanceof String saal) {
+        } else if (nosecOhneClaude(path) && saalSchluessel(request, path) instanceof String saal) {
             // Karte 2933: a valid module token (audience or screen link of a running presentation) gets its own,
             // larger bucket. Invented tokens yield no key and fall through to the IP bucket below.
             if (!nosecSaalLimiter.tryConsume(saal)) {
@@ -300,7 +301,7 @@ public class RateLimitFilter implements Filter {
                 rejectJson(response);
                 return true;
             }
-        } else if (path.startsWith("/nosec/") && !path.startsWith("/nosec/api/claude")) {
+        } else if (nosecOhneClaude(path)) {
             // SECURITY (card 314, item 16): generic catch-all branch for ALL remaining
             // /nosec/ paths. Until now only /nosec/api/claude and /nosec/schiri-mobile were
             // covered by name; /nosec/wiki and /nosec/challenge (plaintext-app) had
@@ -321,6 +322,11 @@ public class RateLimitFilter implements Filter {
             }
         }
         return false;
+    }
+
+    /** /nosec, ausser der Claude-Automation: die hat oben ihren eigenen Bucket. */
+    private static boolean nosecOhneClaude(String path) {
+        return path.startsWith("/nosec/") && !path.startsWith(CLAUDE_PFAD);
     }
 
     /** Karte 2933: the bucket key of the first module that recognises a valid token, else {@code null}. Never throws. */
