@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **API-Token: Klartext nur einmal sichtbar** (Karte 2991, `plaintext-admin-apitoken`): Nach dem Erstellen oder
+  Erneuern zeigte jedes Neuladen (F5) der Seite `api-token.html` den Dialog «Token erstellt – jetzt kopieren» samt
+  Klartext erneut, weil die Session-Bean `ApiTokenBackingBean` das JWT als Feld hielt. Der Klartext liegt jetzt nur in
+  der JSF-Request-Map der Ajax-Antwort, die den Dialog zeigt; nach Neuladen ist er weg, in der Session steht er nie.
+  EL-Namen (`newlyCreatedToken`, `newlyCreatedTokenName`) unverändert — kein Umbau in den Anwendungen nötig.
+
 ## [3.168.0] - 2026-12-21
 
 ### Fixed

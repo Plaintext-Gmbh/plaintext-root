@@ -310,6 +310,24 @@ class ApiTokenScopeDeckelTest {
     @Nested
     class Oberflaeche {
 
+        /** Karte 2991: the one-time token lives in the JSF request map, so each test is one request. */
+        private org.mockito.MockedStatic<jakarta.faces.context.FacesContext> fc;
+
+        @org.junit.jupiter.api.BeforeEach
+        void request() {
+            jakarta.faces.context.FacesContext ctx = mock(jakarta.faces.context.FacesContext.class);
+            jakarta.faces.context.ExternalContext ext = mock(jakarta.faces.context.ExternalContext.class);
+            when(ctx.getExternalContext()).thenReturn(ext);
+            when(ext.getRequestMap()).thenReturn(new java.util.HashMap<>());
+            fc = org.mockito.Mockito.mockStatic(jakarta.faces.context.FacesContext.class);
+            fc.when(jakarta.faces.context.FacesContext::getCurrentInstance).thenReturn(ctx);
+        }
+
+        @org.junit.jupiter.api.AfterEach
+        void requestEnde() {
+            fc.close();
+        }
+
         private ApiTokenBackingBean bean(ApiTokenService service, String... authorities) {
             ApiTokenBackingBean bean = new ApiTokenBackingBean();
             ReflectionTestUtils.setField(bean, "apiTokenService", service);

@@ -24,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Backing Bean for API Token management UI.
@@ -119,18 +120,14 @@ public class ApiTokenBackingBean implements Serializable {
     @Getter
     private int maxValidityDays = JwtTokenService.MAX_VALIDITY_DAYS;
 
-    /**
-     * Transient: holds the newly created JWT token string.
-     * Only available once after creation - cleared on next page load.
+    /*
+     * Karte 2991: the plaintext JWT lives in the JSF request map, never in a field of this
+     * session bean. As a field it survived the Ajax response, and every reload (F5) rendered the
+     * "Token erstellt" dialog again; it also sat in the serialized session. The request map dies
+     * with the response that shows the dialog, so the token is visible exactly once.
      */
-    @Getter
-    private String newlyCreatedToken;
-
-    /**
-     * Name of the newly created token (for display in the dialog).
-     */
-    @Getter
-    private String newlyCreatedTokenName;
+    private static final String NEUES_TOKEN = ApiTokenBackingBean.class.getName() + ".neuesToken";
+    private static final String NEUES_TOKEN_NAME = ApiTokenBackingBean.class.getName() + ".neuesTokenName";
 
     @Value("${plaintext.baseurl:http://localhost:8080}")
     private String baseUrl;
@@ -190,7 +187,7 @@ public class ApiTokenBackingBean implements Serializable {
 
     /**
      * Create a new token with the given name.
-     * The JWT is stored in {@link #newlyCreatedToken} and shown once in a dialog.
+     * The JWT is put into the request map and shown once in a dialog (Karte 2991).
      */
     public void createToken() {
         Long userId = PlaintextSecurityHolder.getId();
@@ -222,8 +219,7 @@ public class ApiTokenBackingBean implements Serializable {
 
         try {
             String jwt = apiTokenService.createToken(userId, mandat, newTokenName.trim(), PlaintextSecurityHolder.getUser(), newTokenValidityDays, newTokenScope);
-            this.newlyCreatedToken = jwt;
-            this.newlyCreatedTokenName = newTokenName.trim();
+            zeigeEinmal(jwt, newTokenName.trim());
             addInfo("Token '" + newTokenName + "' wurde erstellt (" + newTokenValidityDays + " Tage gültig, Zugriff: " + newTokenScope + "). Bitte jetzt kopieren - es wird nicht erneut angezeigt!");
             log.info("API token '{}' created for user {} in mandat {}, validity {} days, scope {}", newTokenName, userId, mandat, newTokenValidityDays, newTokenScope);
             newTokenName = null;
@@ -238,8 +234,28 @@ public class ApiTokenBackingBean implements Serializable {
      * Clear the one-time token display (after user has copied it).
      */
     public void dismissNewToken() {
-        this.newlyCreatedToken = null;
-        this.newlyCreatedTokenName = null;
+        Map<String, Object> request = requestMap();
+        request.remove(NEUES_TOKEN);
+        request.remove(NEUES_TOKEN_NAME);
+    }
+
+    /** The JWT shown in the one-time dialog; {@code null} in every later request (Karte 2991). */
+    public String getNewlyCreatedToken() {
+        return (String) requestMap().get(NEUES_TOKEN);
+    }
+
+    public String getNewlyCreatedTokenName() {
+        return (String) requestMap().get(NEUES_TOKEN_NAME);
+    }
+
+    private static void zeigeEinmal(String jwt, String name) {
+        Map<String, Object> request = requestMap();
+        request.put(NEUES_TOKEN, jwt);
+        request.put(NEUES_TOKEN_NAME, name);
+    }
+
+    private static Map<String, Object> requestMap() {
+        return FacesContext.getCurrentInstance().getExternalContext().getRequestMap();
     }
 
     /**
@@ -256,8 +272,7 @@ public class ApiTokenBackingBean implements Serializable {
 
         try {
             String jwt = apiTokenService.regenerateToken(tokenId, userId, mandat, PlaintextSecurityHolder.getUser());
-            this.newlyCreatedToken = jwt;
-            this.newlyCreatedTokenName = "Erneuertes Token";
+            zeigeEinmal(jwt, "Erneuertes Token");
             addWarning("Token wurde erneuert. Bitte jetzt kopieren - es wird nicht erneut angezeigt! Der alte Token ist nicht mehr gültig.");
             loadTokens();
         } catch (Exception e) {
@@ -299,8 +314,9 @@ public class ApiTokenBackingBean implements Serializable {
      * Get example curl command with the newly created token.
      */
     public String getNewTokenCurlExample() {
-        if (newlyCreatedToken == null) return "";
-        return "curl -H \"Authorization: Bearer " + newlyCreatedToken + "\" " + getApiEndpoint();
+        String jwt = getNewlyCreatedToken();
+        if (jwt == null) return "";
+        return "curl -H \"Authorization: Bearer " + jwt + "\" " + getApiEndpoint();
     }
 
     public boolean hasTokens() {
@@ -308,7 +324,7 @@ public class ApiTokenBackingBean implements Serializable {
     }
 
     public boolean hasNewlyCreatedToken() {
-        return newlyCreatedToken != null;
+        return getNewlyCreatedToken() != null;
     }
 
     /** Roles of the logged-in user as authority names ({@code ROLE_ADMIN}, ...). */
