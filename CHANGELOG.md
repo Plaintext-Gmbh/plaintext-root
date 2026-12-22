@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- `PlaintextSecurity.getId()` liest die Benutzer-Id nur noch aus dem Präfix `PROPERTY_MYUSERID_` (Karte 3050).
+- Nach einer Anmeldung über OIDC ist der Sitzungsname der Benutzername des lokalen Kontos. Die Adresse vom Anbieter
+  bleibt als Claim erhalten (Karte 3050).
+
+### Changed
+- `herdr`, `support-betreiber`, `shortsrenderer`, `modul-ablage-admin` und `modul-ablage-publizieren` vergibt nur noch
+  `ROOT`. Bestehende Zuteilungen bleiben (Karte 3052).
+
 ## [3.180.0] - 2026-12-22
 
 ### Added
