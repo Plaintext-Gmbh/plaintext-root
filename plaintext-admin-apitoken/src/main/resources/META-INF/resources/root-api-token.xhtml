@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
@@ -16,70 +17,71 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <p:fieldset id="fs1" legend="API Tokens - Alle Mandate">
+            <pt:seitenkopf titel="API Tokens – Alle Mandate"/>
 
-                <h:panelGrid columns="1" style="width: 100%; margin-bottom: 20px;">
-                    <h:outputText value="Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)."
-                                  style="font-style: italic; color: #666;"/>
+            <p:outputPanel id="fs1" styleClass="pt-karte">
+
+                <h:panelGrid columns="1" styleClass="w-full mb-4">
+                    <h:outputText value="Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)." styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <p:outputPanel id="tokenTable">
 
-                    <h:panelGrid columns="1" style="width: 100%;" rendered="#{!rootApiTokenBean.hasTokens()}">
-                        <h:outputText value="Es gibt keine aktiven API-Tokens." style="color: #666; font-style: italic;"/>
+                    <h:panelGrid columns="1" rendered="#{!rootApiTokenBean.hasTokens()}" styleClass="w-full">
+                        <h:outputText value="Es gibt keine aktiven API-Tokens." styleClass="pt-leise font-italic"/>
                     </h:panelGrid>
 
                     <p:dataTable value="#{rootApiTokenBean.tokens}"
                                  var="t"
                                  rendered="#{rootApiTokenBean.hasTokens()}"
-                                 styleClass="token-table"
-                                 rowStyleClass="#{t.expired ? 'expired-row' : (t.expiresSoon ? 'warning-row' : '')}">
+                                 styleClass="pt-tabelle token-table"
+                                 rowStyleClass="#{t.expired ? 'pt-zeile-fehler' : (t.expiresSoon ? 'pt-zeile-warnung' : '')}" reflow="true">
 
-                        <p:column headerText="Mandat" style="width: 120px;">
-                            <h:outputText value="#{t.mandat}" style="font-weight: bold;"/>
+                        <p:column headerText="Mandat">
+                            <h:outputText value="#{t.mandat}" styleClass="font-bold"/>
                         </p:column>
 
-                        <p:column headerText="Benutzer" style="width: 180px;">
+                        <p:column headerText="Benutzer">
                             <h:outputText value="#{t.userEmail}"/>
                             <br/>
-                            <h:outputText value="(ID: #{t.userId})" style="font-size: 11px; color: #666;"/>
+                            <h:outputText value="(ID: #{t.userId})" styleClass="pt-klein pt-leise"/>
                         </p:column>
 
-                        <p:column headerText="Token-Name" style="width: 180px;">
-                            <h:outputText value="#{t.tokenName}" style="font-weight: bold;"/>
+                        <p:column headerText="Token-Name">
+                            <h:outputText value="#{t.tokenName}" styleClass="font-bold"/>
                         </p:column>
 
-                        <p:column headerText="Gültig bis" style="width: 140px;">
+                        <p:column headerText="Gültig bis">
                             <h:panelGroup rendered="#{t.expired}">
-                                <i class="pi pi-exclamation-circle" style="color: #dc3545;"/>
-                                <h:outputText value=" Abgelaufen" style="color: #dc3545; font-weight: bold;"/>
+                                <i class="pi pi-exclamation-circle pt-text-fehler"/>
+                                <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!t.expired and t.expiresSoon}">
-                                <i class="pi pi-exclamation-triangle" style="color: #ffc107;"/>
-                                <h:outputText value=" #{t.expiresAt}" style="color: #856404;"/>
+                                <i class="pi pi-exclamation-triangle pt-text-warnung"/>
+                                <h:outputText value=" #{t.expiresAt}" styleClass="pt-text-warnung"/>
                                 <br/>
-                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" style="font-size: 11px; color: #856404;"/>
+                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!t.expired and !t.expiresSoon}">
                                 <h:outputText value="#{t.expiresAt}"/>
                                 <br/>
-                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" style="font-size: 11px; color: #666;"/>
+                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
                             </h:panelGroup>
                         </p:column>
 
-                        <p:column headerText="Zuletzt verwendet" style="width: 140px;">
+                        <p:column headerText="Zuletzt verwendet">
                             <h:outputText value="#{t.lastUsedAt}"/>
                         </p:column>
 
-                        <p:column headerText="Verwendet" style="width: 90px; text-align: center;">
+                        <p:column headerText="Verwendet" styleClass="text-center">
                             <h:outputText value="#{t.useCount}x"/>
                         </p:column>
 
-                        <p:column headerText="Erstellt" style="width: 140px;">
+                        <p:column headerText="Erstellt">
                             <h:outputText value="#{t.createdAt}"/>
                         </p:column>
 
-                        <p:column headerText="Aktion" style="width: 100px;">
+                        <p:column headerText="Aktion">
                             <p:commandButton icon="pi pi-ban"
                                              styleClass="ui-button-danger ui-button-rounded"
                                              title="Token invalidieren"
@@ -96,22 +98,8 @@
 
                 </p:outputPanel>
 
-            </p:fieldset>
-
-            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                <p:commandButton value="Ja" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
-                <p:commandButton value="Nein" type="button" styleClass="ui-confirmdialog-no"/>
-            </p:confirmDialog>
+            </p:outputPanel>
 
         </h:form>
-
-        <style>
-            .token-table .expired-row {
-                background-color: #f8d7da !important;
-            }
-            .token-table .warning-row {
-                background-color: #fff3cd !important;
-            }
-        </style>
     </ui:define>
 </ui:composition>

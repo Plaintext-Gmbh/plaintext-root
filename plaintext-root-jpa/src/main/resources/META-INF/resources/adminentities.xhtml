@@ -14,6 +14,7 @@
              see /includes/entityverwaltung.xhtml. Admin: own tenant, without export/import. -->
         <ui:include src="/includes/entityverwaltung.xhtml">
             <ui:param name="bean" value="#{adminEntityBackingBean}"/>
+            <ui:param name="seitentitel" value="#{i18n.t('Datenverwaltung')} (Admin)"/>
             <ui:param name="pageUrl" value="/adminentities.html"/>
             <ui:param name="exportImport" value="#{false}"/>
         </ui:include>

@@ -1,6 +1,7 @@
 <ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:f="http://java.sun.com/jsf/core"
                 xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
                 xmlns="http://www.w3.org/1999/xhtml">
@@ -12,6 +13,7 @@
          Parameters (ui:param):
            bean         the backing bean (rootEntityBackingBean | adminEntityBackingBean),
                         both are an AbstractEntityBackingBean
+           seitentitel  title in the page header
            pageUrl      URL for history.pushState (e.g. /rootentities.html)
            exportImport true = offer JSON export/import (root only; needs bean.exportFile,
                         bean.exportEntities(), bean.importEntities())
@@ -37,7 +39,7 @@
         .action-buttons {
             margin-bottom: 15px;
             padding: 10px;
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            background: var(--pt-flaeche-leise);
             border-radius: 8px;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -60,18 +62,12 @@
             }
         }
 
-        /* Dark mode support */
-        @media (prefers-color-scheme: dark) {
-            .action-buttons {
-                background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
-            }
-        }
-
         /* Karte 2888: Hinweis unter den Aktionsbuttons, wenn das anhaengende Audit-Log gewaehlt ist */
         .audit-log-hinweis {
             grid-column: 1 / -1;
             padding: 6px 10px;
-            background: #fff3cd;
+            color: var(--pt-status-warnung);
+            background: var(--pt-status-warnung-flaeche);
             border-radius: 5px;
         }
     </style>
@@ -83,13 +79,7 @@
     <h:outputScript library="plaintext-layout" name="js/pushstate.js"/>
 
 
-    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-        <h:form id="confirmForm">
-            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <p:commandButton value="Ja" type="button" styleClass="ui-confirmdialog-yes"/>
-            <p:commandButton value="Nein" type="button" styleClass="ui-confirmdialog-no"/>
-        </h:form>
-    </p:confirmDialog>
+    <pt:seitenkopf titel="#{seitentitel}"/>
 
     <!-- Entity Type Selector -->
     <div class="entity-selector">
@@ -185,7 +175,7 @@
                          rowsPerPageTemplate="20,50,100,200,300,500,1000"
                          paginatorPosition="bottom"
                          emptyMessage="#{i18n.t('Keine Daten gefunden')}"
-                         reflow="true">
+                         reflow="true" styleClass="pt-tabelle">
 
                 <p:ajax event="rowSelect" update="@form"/>
                 <p:ajax event="rowUnselect" update="@form"/>
@@ -223,7 +213,7 @@
                                   accept=".json"
                                   required="true"/>
 
-                    <div style="margin-top: 20px; padding: 10px; background: #fffacd; border-radius: 5px;">
+                    <div class="pt-hinweisbox pt-hinweisbox-warnung mt-3">
                         <strong>#{i18n.t('Warnung')}:</strong> #{i18n.t('Beim Import werden bestehende Daten überschrieben, wenn dieselbe ID vorhanden ist.')}
                     </div>
                 </div>
@@ -257,7 +247,7 @@
                   height="700"
                   dynamic="true">
 
-            <h:panelGrid columns="2" styleClass="dialog-grid">
+            <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
                 <c:forEach items="#{bean.editableFields}" var="field">
                     <h:outputText value="#{field.displayName}:"/>
 
@@ -266,8 +256,7 @@
                         <p:selectOneMenu id="mandatDropdown"
                                          value="#{bean.fieldValues[field.fieldName]}"
                                          rendered="#{field.fieldName == 'mandat'}"
-                                         required="#{field.required}"
-                                         style="width: 450px;">
+                                         required="#{field.required}" styleClass="w-30rem max-w-full">
                             <f:selectItem itemLabel="-- Kein Mandat --" itemValue="" noSelectionOption="true"/>
                             <f:selectItems value="#{bean.allMandate}"
                                            var="m"
@@ -287,8 +276,7 @@
                                          value="#{bean.fieldValues[field.fieldName]}"
                                          rows="5"
                                          rendered="#{field.lob}"
-                                         required="#{field.required}"
-                                         style="width: 450px;"/>
+                                         required="#{field.required}" styleClass="w-30rem max-w-full"/>
 
                         <!-- Numeric input -->
                         <p:inputNumber id="numberInput"

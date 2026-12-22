@@ -128,7 +128,7 @@ public class CronBackingBean implements Serializable {
 
         if (SchedulingPattern.validate(crone)) {
             Predictor pr = new Predictor(crone);
-            FacesMessages.info("Naechste Ausfuehrungen:", "");
+            FacesMessages.info("Nächste Ausführungen:", "");
             for (int i = 0; i < 5; i++) {
                 FacesMessages.info(TimeUtil.getDateTimeAsStringWochentag(pr.nextMatchingDate()), "");
             }

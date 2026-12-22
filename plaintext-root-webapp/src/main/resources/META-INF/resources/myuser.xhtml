@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:pe="http://primefaces.org/ui/extensions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -29,7 +30,7 @@
             }
             .info-label {
                 font-weight: bold;
-                color: var(--text-color, #495057);
+                color: var(--pt-text);
             }
             .status-badge {
                 padding: 4px 12px;
@@ -38,36 +39,42 @@
                 font-weight: 500;
             }
             .status-active {
-                background-color: var(--green-100, #d4edda);
-                color: var(--green-700, #155724);
+                background-color: var(--pt-status-ok-flaeche);
+                color: var(--pt-status-ok);
             }
             .status-inactive {
-                background-color: var(--red-100, #f8d7da);
-                color: var(--red-700, #721c24);
+                background-color: var(--pt-status-fehler-flaeche);
+                color: var(--pt-status-fehler);
             }
             .role-tag {
                 display: inline-block;
                 padding: 4px 10px;
                 margin: 2px;
-                background-color: var(--blue-100, #e3f2fd);
-                color: var(--blue-700, #1976d2);
+                background-color: var(--pt-status-info-flaeche);
+                color: var(--pt-status-info);
                 border-radius: 8px;
                 font-size: 0.9em;
             }
+            .role-tag.property-tag {
+                background-color: var(--pt-status-warnung-flaeche);
+                color: var(--pt-status-warnung);
+            }
         </style>
 
-        <p:fieldset legend="#{i18n.t('Benutzerinformationen')}">
+        <pt:seitenkopf titel="#{i18n.t('Benutzerinformationen')}"/>
 
-            <div style="padding: 20px;">
+        <div class="pt-karte">
+
+            <div class="p-3">
 
                 <p:outputPanel id="dynamicContentPanel">
 
                 <!-- Basic information -->
-                <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--text-color, #333);">#{i18n.t('Basis Informationen')}</h3>
-                <p:panelGrid columns="2" styleClass="user-info-grid" style="margin-bottom: 30px; width: 100%; max-width: 800px;">
+                <h3 class="mt-0 mb-4">#{i18n.t('Basis Informationen')}</h3>
+                <p:panelGrid columns="2" styleClass="user-info-grid mb-5 w-full pt-lesebreite">
 
                     <h:outputText value="#{i18n.t('Benutzername')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.username}" style="font-size: 1.1em;"/>
+                    <h:outputText value="#{myUserInfoBackingBean.username}"/>
 
                     <h:outputText value="User ID:" styleClass="info-label"/>
                     <h:outputText value="#{myUserInfoBackingBean.myUserId}"/>
@@ -82,31 +89,27 @@
 
                 <!-- Change password -->
                 <p:outputPanel rendered="#{myUserInfoBackingBean.passwordManagementEnabled}">
-                <h3 style="margin-bottom: 20px; color: var(--text-color, #333);">#{i18n.t('Passwort ändern')}</h3>
+                <h3 class="mb-4">#{i18n.t('Passwort ändern')}</h3>
                 <p:outputPanel id="passwordPanel">
-                    <p:messages id="passwordMessages" showDetail="true" closable="true"/>
-                    <p:panelGrid columns="2" styleClass="user-info-grid" style="margin-bottom: 30px; width: 100%; max-width: 800px;">
+                    <p:panelGrid columns="2" styleClass="user-info-grid mb-5 w-full pt-lesebreite">
 
-                        <h:outputText value="#{i18n.t('Aktuelles Passwort')}:" styleClass="info-label"/>
+                        <p:outputLabel for="currentPassword" value="#{i18n.t('Aktuelles Passwort')}:" styleClass="info-label"/>
                         <p:password id="currentPassword"
                                     value="#{myUserInfoBackingBean.currentPassword}"
                                     feedback="false"
-                                    toggleMask="true"
-                                    style="width: 300px;"/>
+                                    toggleMask="true" styleClass="w-20rem max-w-full"/>
 
-                        <h:outputText value="#{i18n.t('Neues Passwort')}:" styleClass="info-label"/>
+                        <p:outputLabel for="newPassword" value="#{i18n.t('Neues Passwort')}:" styleClass="info-label"/>
                         <p:password id="newPassword"
                                     value="#{myUserInfoBackingBean.newPassword}"
                                     feedback="true"
-                                    toggleMask="true"
-                                    style="width: 300px;"/>
+                                    toggleMask="true" styleClass="w-20rem max-w-full"/>
 
-                        <h:outputText value="#{i18n.t('Passwort bestätigen')}:" styleClass="info-label"/>
+                        <p:outputLabel for="confirmPassword" value="#{i18n.t('Passwort bestätigen')}:" styleClass="info-label"/>
                         <p:password id="confirmPassword"
                                     value="#{myUserInfoBackingBean.confirmPassword}"
                                     feedback="false"
-                                    toggleMask="true"
-                                    style="width: 300px;"/>
+                                    toggleMask="true" styleClass="w-20rem max-w-full"/>
 
                         <h:outputText value=""/>
                         <p:commandButton value="#{i18n.t('Passwort ändern')}"
@@ -122,10 +125,8 @@
 
                 <!-- Two-factor authentication (only when the feature is active + local user) -->
                 <p:outputPanel id="totpPanel" rendered="#{myUserInfoBackingBean.totpFeatureAvailable}">
-                    <h3 style="margin-bottom: 20px; color: var(--text-color, #333);">#{i18n.t('Zwei-Faktor-Authentifizierung')}</h3>
-                    <p:messages id="totpMessages" showDetail="true" closable="true"/>
-
-                    <div style="margin-bottom: 15px;">
+                    <h3 class="mb-4">#{i18n.t('Zwei-Faktor-Authentifizierung')}</h3>
+                    <div class="mb-3">
                         <span class="status-badge #{myUserInfoBackingBean.totpEnabled ? 'status-active' : 'status-inactive'}">
                             #{myUserInfoBackingBean.totpEnabled ? i18n.t('Aktiviert') : i18n.t('Nicht aktiviert')}
                         </span>
@@ -133,7 +134,7 @@
 
                     <!-- STATE A: not activated, no setup in progress -> start button -->
                     <p:outputPanel rendered="#{not myUserInfoBackingBean.totpEnabled and empty myUserInfoBackingBean.totpSetupSecret and empty myUserInfoBackingBean.generatedRecoveryCodes}">
-                        <p style="color: var(--text-color-secondary, #6c757d); max-width: 640px;">
+                        <p class="pt-leise pt-lesebreite">
                             #{i18n.t('Schützen Sie Ihr Konto mit einem zweiten Faktor (Authenticator-App wie Google Authenticator, Aegis, 1Password).')}
                         </p>
                         <p:commandButton value="#{i18n.t('Einrichten')}"
@@ -147,12 +148,12 @@
 
                     <!-- STATE B: setup in progress -> QR + secret + confirmation code -->
                     <p:outputPanel rendered="#{not empty myUserInfoBackingBean.totpSetupSecret}">
-                        <p:panelGrid columns="2" styleClass="user-info-grid" style="margin-bottom: 20px; width: 100%; max-width: 800px;">
+                        <p:panelGrid columns="2" styleClass="user-info-grid mb-4 w-full pt-lesebreite">
                             <h:outputText value="#{i18n.t('QR-Code scannen')}:" styleClass="info-label"/>
                             <h:graphicImage value="#{myUserInfoBackingBean.totpQrCodeDataUri}" alt="TOTP QR" style="width: 200px; height: 200px;"/>
 
                             <h:outputText value="#{i18n.t('Oder Schlüssel manuell eingeben')}:" styleClass="info-label"/>
-                            <h:outputText value="#{myUserInfoBackingBean.totpSetupSecret}" style="font-family: 'Courier New', monospace; word-break: break-all;"/>
+                            <h:outputText value="#{myUserInfoBackingBean.totpSetupSecret}" styleClass="pt-code"/>
 
                             <h:outputText value="#{i18n.t('Bestätigungscode')}:" styleClass="info-label"/>
                             <p:inputText id="totpConfirmationCode"
@@ -173,7 +174,6 @@
                                 <p:commandButton value="#{i18n.t('Abbrechen')}"
                                                  icon="pi pi-times"
                                                  styleClass="ui-button-secondary"
-                                                 style="margin-left: 8px;"
                                                  action="#{myUserInfoBackingBean.cancelTotpSetup}"
                                                  update="totpPanel"
                                                  process="@this"
@@ -185,21 +185,20 @@
 
                     <!-- Recovery codes: ONCE ONLY, after successful activation -->
                     <p:outputPanel rendered="#{not empty myUserInfoBackingBean.generatedRecoveryCodes}">
-                        <div style="background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; border-radius: 6px; padding: 12px 16px; margin-bottom: 12px; max-width: 640px;">
+                        <div class="pt-hinweisbox pt-hinweisbox-warnung pt-lesebreite">
                             #{i18n.t('Bewahren Sie diese Recovery-Codes sicher auf. Jeder Code funktioniert genau einmal, falls Sie keinen Zugriff auf Ihre App haben. Sie werden nur JETZT angezeigt.')}
                         </div>
-                        <pre style="background: #f5f5f5; color: #333; padding: 14px; border-radius: 6px; font-size: 1.05rem; max-width: 640px;"><ui:repeat value="#{myUserInfoBackingBean.generatedRecoveryCodes}" var="rc">#{rc}
+                        <pre class="pt-code pt-lesebreite p-3"><ui:repeat value="#{myUserInfoBackingBean.generatedRecoveryCodes}" var="rc">#{rc}
 </ui:repeat></pre>
                     </p:outputPanel>
 
                     <!-- STATE C: activated -> deactivate (with password) -->
                     <p:outputPanel rendered="#{myUserInfoBackingBean.totpEnabled and empty myUserInfoBackingBean.generatedRecoveryCodes}">
-                        <p:panelGrid columns="2" styleClass="user-info-grid" style="margin-bottom: 20px; width: 100%; max-width: 800px;">
-                            <h:outputText value="#{i18n.t('Passwort zur Bestätigung')}:" styleClass="info-label"/>
+                        <p:panelGrid columns="2" styleClass="user-info-grid mb-4 w-full pt-lesebreite">
+                            <p:outputLabel for="totpDisablePassword" value="#{i18n.t('Passwort zur Bestätigung')}:" styleClass="info-label"/>
                             <p:password id="totpDisablePassword"
                                         value="#{myUserInfoBackingBean.totpDisablePassword}"
-                                        feedback="false" toggleMask="true"
-                                        style="width: 300px;"/>
+                                        feedback="false" toggleMask="true" styleClass="w-20rem max-w-full"/>
                             <h:outputText value=""/>
                             <p:commandButton value="#{i18n.t('Zwei-Faktor deaktivieren')}"
                                              icon="pi pi-times"
@@ -211,13 +210,13 @@
                         </p:panelGrid>
                     </p:outputPanel>
 
-                    <div style="margin-bottom: 30px;"></div>
+                    <div class="mb-5"></div>
                 </p:outputPanel>
 
                 <!-- Account Status (only visible in advanced mode) -->
                 <p:outputPanel rendered="#{myUserInfoBackingBean.advancedMode}">
-                <h3 style="margin-bottom: 20px; color: var(--text-color, #333);">#{i18n.t('Account Status')}</h3>
-                <p:panelGrid columns="2" styleClass="user-info-grid" style="margin-bottom: 30px; width: 100%; max-width: 800px;">
+                <h3 class="mb-4">#{i18n.t('Account Status')}</h3>
+                <p:panelGrid columns="2" styleClass="user-info-grid mb-5 w-full pt-lesebreite">
 
                     <h:outputText value="#{i18n.t('Authentifiziert')}:" styleClass="info-label"/>
                     <h:outputText value="#{myUserInfoBackingBean.authenticated ? 'Ja' : 'Nein'}"
@@ -243,24 +242,22 @@
                 </p:outputPanel>
 
                 <!-- Roles -->
-                <h3 style="margin-bottom: 15px; color: var(--text-color, #333);">#{i18n.t('Zugewiesene Rollen')}</h3>
-                <div style="margin-bottom: 30px;">
+                <h3 class="mb-3">#{i18n.t('Zugewiesene Rollen')}</h3>
+                <div class="mb-5">
                     <ui:repeat value="#{myUserInfoBackingBean.roles}" var="role">
                         <span class="role-tag">#{role}</span>
                     </ui:repeat>
-                    <h:outputText value="#{i18n.t('Keine Rollen zugewiesen')}" rendered="#{empty myUserInfoBackingBean.roles}"
-                                  style="color: var(--text-color-secondary, #6c757d); font-style: italic;"/>
+                    <h:outputText value="#{i18n.t('Keine Rollen zugewiesen')}" rendered="#{empty myUserInfoBackingBean.roles}" styleClass="pt-leise font-italic"/>
                 </div>
 
                 <!-- Properties (only visible in advanced mode) -->
                 <p:outputPanel rendered="#{myUserInfoBackingBean.advancedMode}">
-                <h3 style="margin-bottom: 15px; color: var(--text-color, #333);">#{i18n.t('Weitere Eigenschaften')}</h3>
-                <div style="margin-bottom: 30px;">
+                <h3 class="mb-3">#{i18n.t('Weitere Eigenschaften')}</h3>
+                <div class="mb-5">
                     <ui:repeat value="#{myUserInfoBackingBean.properties}" var="property">
-                        <span class="role-tag" style="background-color: #fff3cd; color: #856404;">#{property}</span>
+                        <span class="role-tag property-tag">#{property}</span>
                     </ui:repeat>
-                    <h:outputText value="#{i18n.t('Keine weiteren Eigenschaften')}" rendered="#{empty myUserInfoBackingBean.properties}"
-                                  style="color: var(--text-color-secondary, #6c757d); font-style: italic;"/>
+                    <h:outputText value="#{i18n.t('Keine weiteren Eigenschaften')}" rendered="#{empty myUserInfoBackingBean.properties}" styleClass="pt-leise font-italic"/>
                 </div>
                 </p:outputPanel>
 
@@ -276,18 +273,17 @@
 
                 <!-- Magic link by email -->
                 <p:outputPanel id="magicLinkPanel">
-                    <h3 style="margin-bottom: 15px; color: var(--text-color, #333);">#{i18n.t('Magic-Link')}</h3>
-                    <p:messages id="magicLinkMessages" showDetail="true" closable="true"/>
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap;">
+                    <h3 class="mb-3">#{i18n.t('Magic-Link')}</h3>
+                    <div class="flex align-items-center gap-2 mb-2 flex-wrap">
                         <p:commandButton value="#{i18n.t('Magic-Link an meine Adresse senden')}"
                                          icon="pi pi-envelope"
                                          styleClass="ui-button-info"
                                          actionListener="#{myUserInfoBackingBean.sendMagicLinkToSelf}"
-                                         update="magicLinkPanel magicLinkMessages"
+                                         update="magicLinkPanel"
                                          process="@this"
                                          ajax="true"/>
                     </div>
-                    <small style="display: block; color: var(--text-color-secondary, #6c757d);">
+                    <small class="block pt-leise">
                         #{i18n.t('Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.')}
                     </small>
                 </p:outputPanel>
@@ -296,7 +292,7 @@
 
             </div>
 
-        </p:fieldset>
+        </div>
 
         </h:form>
     </ui:define>

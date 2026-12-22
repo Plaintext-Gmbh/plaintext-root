@@ -18,34 +18,34 @@
          data-theme-colors="#{themeColorProvider.colorsJson}">
         <h:form id="config-form" styleClass="layout-config-form">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <h5 style="margin-top: 0">Menu Type</h5>
+            <h5 style="margin-top: 0">#{i18n.t('Menü')}</h5>
             <p:selectOneRadio id="menuModeRadio" value="#{userPreferencesBackingBean.menuMode}" layout="pageDirection"
                               onchange="handleChange('menuMode', this.value, function(val) { changeMenuMode(val); });">
-                <f:selectItem itemLabel="Horizontal" itemValue="layout-horizontal" />
-                <f:selectItem itemLabel="Sidebar" itemValue="layout-sidebar" />
+                <f:selectItem itemLabel="#{i18n.t('Oben')}" itemValue="layout-horizontal" />
+                <f:selectItem itemLabel="#{i18n.t('Seitlich')}" itemValue="layout-sidebar" />
             </p:selectOneRadio>
 
             <hr/>
 
-            <h5>Color Scheme</h5>
+            <h5>#{i18n.t('Farbschema')}</h5>
             <p:selectOneRadio id="darkModeRadio" value="#{userPreferencesBackingBean.darkMode}" layout="pageDirection"
                               onchange="handleChange('darkMode', this.value, function(val) { changeDarkMode(val); });">
-                <f:selectItem itemLabel="Light" itemValue="light" />
-                <f:selectItem itemLabel="Dark" itemValue="dark" />
+                <f:selectItem itemLabel="#{i18n.t('Hell')}" itemValue="light" />
+                <f:selectItem itemLabel="#{i18n.t('Dunkel')}" itemValue="dark" />
             </p:selectOneRadio>
 
             <hr/>
 
-            <h5>Input Style</h5>
+            <h5>#{i18n.t('Eingabefelder')}</h5>
             <p:selectOneRadio id="inputStyleRadio" value="#{userPreferencesBackingBean.inputStyle}" layout="pageDirection"
                               onchange="handleChange('inputStyle', this.value, function(val) { changeInputStyle(val); });">
-                <f:selectItem itemLabel="Outlined" itemValue="outlined" />
-                <f:selectItem itemLabel="Filled" itemValue="filled" />
+                <f:selectItem itemLabel="#{i18n.t('Mit Rahmen')}" itemValue="outlined" />
+                <f:selectItem itemLabel="#{i18n.t('Gefüllt')}" itemValue="filled" />
             </p:selectOneRadio>
 
             <hr/>
 
-            <h5>Theme Colors</h5>
+            <h5>#{i18n.t('Farben')}</h5>
             <div id="themeColorGrid" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
                 <!-- Predefined colors (filtered by hidden) -->
                 <ui:repeat value="#{userPreferencesBackingBean.visibleComponentThemes}" var="componentTheme">
@@ -82,7 +82,7 @@
                    style="display:flex; align-items:center; justify-content:center; gap:8px; padding:6px 10px; border-radius:16px; border:2px dashed var(--pt-surface-border); background:var(--pt-surface-50); text-decoration:none; color:var(--pt-text-color-secondary); cursor:pointer; transition:border-color 0.2s;"
                    data-pt-config-aktion="farbe-hinzufuegen-oeffnen">
                     <span style="font-size:1.1rem; font-weight:bold;">+</span>
-                    <span style="font-size:0.85rem;">New Color</span>
+                    <span style="font-size:0.85rem;">#{i18n.t('Neue Farbe')}</span>
                 </a>
             </div>
 
@@ -104,7 +104,7 @@
             <div id="restoreColorsLink" style="margin-top:6px; display:#{userPreferencesBackingBean.hasHiddenColors ? 'block' : 'none'};">
                 <a href="#" data-pt-config-aktion="farben-wiederherstellen"
                    style="font-size:0.8rem; color:var(--pt-text-color-secondary); text-decoration:underline;">
-                    Show all colors
+                    #{i18n.t('Alle Farben anzeigen')}
                 </a>
             </div>
 

@@ -60,7 +60,7 @@
                      p:dialog ist wieder zu, und die Adresse, die «nur jetzt» zu sehen ist, sähe niemand (Karte 2354). -->
                 <h:panelGroup id="dlgInhalt" layout="block">
                 <p>Wer den Link kennt, bekommt die Datei ohne Anmeldung.</p>
-                <h:panelGrid columns="2" cellpadding="4">
+                <h:panelGrid columns="2" styleClass="pt-formular">
                     <p:outputLabel for="tage" value="Gültig (Tage, 0 = solange die Datei lebt)"/>
                     <p:inputNumber id="tage" value="#{filesBean.linkTage}" decimalPlaces="0" minValue="0" maxValue="3650"/>
                     <p:outputLabel for="zweck" value="Zweck"/>

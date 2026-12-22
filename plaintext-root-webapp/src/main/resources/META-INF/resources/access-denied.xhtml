@@ -23,7 +23,7 @@
                         #{i18n.t('Sie haben keinen Zugriff auf diese Seite.')}
                     </p>
 
-                    <div style="max-width: 600px; margin: 0 auto 2rem auto;">
+                    <div class="pt-lesebreite mt-0 mr-auto mb-5 ml-auto">
                         <p:panel header="#{i18n.t('Mögliche Gründe')}">
                             <ul style="text-align: left; list-style-position: inside;">
                                 <li>#{i18n.t('Diese Funktion erfordert spezielle Berechtigungen (Rollen)')}</li>
@@ -43,11 +43,10 @@
                         <p:commandButton value="#{i18n.t('Zurück')}"
                                          onclick="history.back(); return false;"
                                          icon="pi pi-arrow-left"
-                                         styleClass="ui-button-lg ui-button-secondary"
-                                         style="margin-left: 1rem;"/>
+                                         styleClass="ui-button-lg ui-button-secondary"/>
                     </div>
 
-                    <p style="margin-top: 2rem; font-size: 0.9rem; color: var(--text-color-secondary);">
+                    <p class="mt-5 pt-klein pt-leise">
                         #{i18n.t('Bei Fragen wenden Sie sich bitte an Ihren Administrator.')}
                     </p>
                 </div>
