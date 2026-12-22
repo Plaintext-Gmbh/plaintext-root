@@ -24,6 +24,8 @@ exhaustive.
   auf Farbflächen wird schwarz, sobald Weiss den Kontrast 4.5:1 nicht erreicht (auch bei Blau, Orange und im Dunkelmodus). Der Knopf
   auf der Anmeldeseite und beim zweiten Faktor übernimmt die eingestellte Farbe. Knöpfe werden beim Überfahren und Drücken nicht mehr
   fest blau, sondern dunkeln die eingestellte Farbe ab.
+- **Grüne Knöpfe «Speichern», «Erstellen»** (`ui-button-success`, Entscheid Daniel, Karte 3044): ebenfalls `#2E7D32` mit weisser
+  Schrift (Kontrast 5.13, vorher 3.2). Sie bleiben grün, auch wenn eine andere Farbe eingestellt ist.
 - Farbwahl in der Seitenleiste und Bestätigungsdialog sind übersetzt (vorher englisch bzw. fest deutsch, Karte 3044).
 
 ### Fixed

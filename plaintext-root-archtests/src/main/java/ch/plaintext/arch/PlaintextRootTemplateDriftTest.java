@@ -202,7 +202,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/topbar.js",
                 "2369f7e76dc883e5b42334a86281db088700673e3e5d79e4c0c3fb79cf7865cb");
         GETEILTE_DATEIEN.put("META-INF/resources/primefaces-plaintext/theme.css",
-                "26ca095945d5214976a5332d9b0958b99eb0371f27ec04f734afc90577b25a62");
+                "39f7efe0fc2eff1aa9e2799a0567590d9c927be1a02423c7eaf90f1a271f1abc");
         GETEILTE_DATEIEN.put("META-INF/tags/colAmount.xhtml",
                 "a60109c833b9728cabb16c335dcfdde0b0052ba46a4ca390183d667541bf21a6");
         GETEILTE_DATEIEN.put("META-INF/tags/colDate.xhtml",
