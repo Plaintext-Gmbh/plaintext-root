@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.174.0] - 2026-12-22
+
 ### Fixed
 
 - **API-Token: Erneuern behält Scope und Laufzeit, Scope sichtbar** (Karte 2992, `plaintext-admin-apitoken`): «Token
