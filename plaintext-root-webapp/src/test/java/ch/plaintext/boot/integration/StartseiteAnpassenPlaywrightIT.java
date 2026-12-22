@@ -16,6 +16,7 @@ import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.BoundingBox;
+import com.microsoft.playwright.options.LoadState;
 import com.microsoft.playwright.options.WaitForSelectorState;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -268,7 +269,8 @@ class StartseiteAnpassenPlaywrightIT {
         seite.locator("#password").press("Enter");
         seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
         seite.navigate(url("/index.html"));
-        seite.waitForLoadState();
+        // dashboardNachladen ersetzt das Raster nach dem Laden per Ajax; vorher gemessene Kacheln sind dann weg.
+        seite.waitForLoadState(LoadState.NETWORKIDLE);
         seite.locator("#dashboard-grid").waitFor();
         return seite;
     }
