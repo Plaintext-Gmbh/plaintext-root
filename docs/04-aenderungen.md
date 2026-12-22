@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 22.12.2026 | 3021 | `I18nService.isI18nEnabled()` liest den Schalter je Anfrage und Mandat einmal (Request-Attribut) statt je Beschriftung; vorher 94 von 105 DB-Abfragen je Seite |
 | 22.12.2026 | 2994 | Selbstbedienungs-Seiten (`SelfServiceController`): Abstand zwischen Beschriftung und Feld (`label > input`), «E-Mail-Adresse» klebte am Feld; dunkle Registrierung nach dunkler Startseite ist Konfiguration (`plaintext.oberflaeche.modus-umschalter`, slides: plaintext-config) |
 | 22.12.2026 | 3004 | Abstände zentral in der Hülle: `button-spacing.css` mit `body`-Präfix (wirkte wegen `theme.css` `body .ui-button{margin:0}` nie, 0 px zwischen Knöpfen), Rand `2px 4px` = 8 px; neue Klasse `pt-knopfleiste`; `.layout-content .card` mit `--pt-abstand-4` Innenabstand (Rahmen lag 1 px an den Panels); Regel im Style Guide `docs/ui/UI_GRUNDLAGE.md` |
 | 21.12.2026 | 2906 | `McpBearerTokenFilter`: 401 bei fehlendem `Authorization`-Kopf, falschem Präfix (nicht genau `Bearer `) oder leerem Token schreibt jetzt eine WARN-Zeile (Methode, Pfad, Kopf da/fehlt, Präfix ok/falsch, Länge; nie der Wert). Vorher der einzige stille Zweig: Health Auto Export bekam 401 ohne Spur |

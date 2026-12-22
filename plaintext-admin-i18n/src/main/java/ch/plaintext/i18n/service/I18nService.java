@@ -17,6 +17,8 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
@@ -236,14 +238,37 @@ public class I18nService implements I18nProvider {
      * status report both are declared once in {@link SettingsKeys}). Result: the
      * language switch stayed in the topbar although it was switched off in the setup. The order is
      * now: tenant switch from the setup, then the old key, otherwise on.</p>
+     *
+     * <p>Read once per request and tenant (Karte 3021): every label and menu entry asks, which cost
+     * up to four queries each time, 94 per page.</p>
      */
     @Override
     public boolean isI18nEnabled() {
         if (settingsService == null) {
             return true;
         }
+        String mandat;
         try {
-            String mandat = PlaintextSecurityHolder.getMandat();
+            mandat = PlaintextSecurityHolder.getMandat();
+        } catch (Exception e) {
+            log.debug("Could not read i18n setting, defaulting to true: {}", e.toString());
+            return true;
+        }
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        if (request == null) {
+            return readI18nEnabled(mandat);
+        }
+        String key = I18nService.class.getName() + ".enabled." + mandat;
+        if (request.getAttribute(key, RequestAttributes.SCOPE_REQUEST) instanceof Boolean known) {
+            return known;
+        }
+        boolean enabled = readI18nEnabled(mandat);
+        request.setAttribute(key, enabled, RequestAttributes.SCOPE_REQUEST);
+        return enabled;
+    }
+
+    private boolean readI18nEnabled(String mandat) {
+        try {
             if (mandat != null && !mandat.isBlank()) {
                 Boolean setup = settingsService.getBoolean(SettingsKeys.I18N_ENABLED, mandat);
                 if (setup != null) {

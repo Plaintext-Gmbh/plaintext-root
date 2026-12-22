@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+
+- **i18n-Schalter nur einmal je Anfrage gelesen** (Karte 3021, `plaintext-admin-i18n`): `I18nService.isI18nEnabled()`
+  fragte `setting` für jede Beschriftung und jeden Menüeintrag, bis zu vier Abfragen je Aufruf, 94 von 105 je Seite.
+  Jetzt je Anfrage und Mandat einmal; ein geänderter Schalter gilt ab der nächsten Anfrage. Kein Flyway.
+
 ## [3.174.0] - 2026-12-22
 
 ### Fixed
