@@ -41,6 +41,19 @@ Regeln, die der Lint hält (`PlaintextUiGrundlageLinterTest`): kein `style="…"
 `p:growl`, `_csrf` in jedem `h:form`. Der Bestand steht je Datei in `plaintext-ui-bestand.txt` und
 darf nur sinken.
 
+## Knöpfe und Rahmen: Abstand kommt aus der Hülle (Karte 3004)
+
+- **Knöpfe kleben nie.** Jeder `.ui-button` hat rundum `2px 4px` Rand aus `button-spacing.css`, also 8 px
+  zwischen zwei Knöpfen einer Zeile und Luft beim Umbruch. Seiten setzen keinen eigenen `margin` an Knöpfen.
+  Ausnahmen sind zusammengesetzte Bedienelemente (Buttonset, Splitbutton, Inputgroup, Paginator, Datepicker, Chips).
+  Sie stehen zentral in derselben Datei.
+- **Knopfleiste:** Knöpfe, Checkbox und Beschriftung in einer Zeile gehören in `<div class="pt-knopfleiste">`
+  (Flex, `gap: 8px`, bricht um; die Knöpfe darin ohne eigenen Rand). Vorbild: `praesentation.html` (Editor-Leiste).
+- **Rahmen halten Abstand:** `.card` auf App-Seiten hat `var(--pt-abstand-4)` (1.5rem) Innenabstand aus `layout.css`,
+  damit Rahmen nie an inneren Panels oder Text kleben.
+- Selektoren der Hülle beginnen mit `body`, sonst gewinnt `theme.css` (`body .ui-button{margin:0}`). Genau das
+  hatte die Regel aus Karte 478 bis 3004 unwirksam gemacht.
+
 ## Farbvarianten
 
 Drei statt zehn: **Grün** (Vorgabe neuer Benutzer), **Blau** (Rückfall für Unbekanntes) und

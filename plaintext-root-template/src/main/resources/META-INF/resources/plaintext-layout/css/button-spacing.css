@@ -17,8 +17,10 @@
 
 /* Grundregel: kleiner Abstand rundum. Vertikal knapper als horizontal — in einer Zeile stoert
    zuviel Luft, beim Umbruch braucht es sichtbare Trennung. */
-.ui-button {
-    margin: 2px 3px;
+/* Karte 3004: «body» davor, sonst gewinnt theme.css «body .ui-button{margin:0}» (spezifischer) und die Regel
+   wirkte nie - gemessen auf slides: 0 px zwischen «PowerPoint» und «Löschen». 4px je Seite = 8px wie pt-knopfleiste. */
+body .ui-button {
+    margin: 2px 4px;
 }
 
 /*
@@ -33,14 +35,14 @@
  * Buttonset, Inputgroup und Paginator sind mit aufgenommen, weil sie zur selben Familie gehoeren
  * und ein spaeterer Einsatz sonst wieder Handarbeit braeuchte.
  */
-.ui-buttonset .ui-button,
-.ui-splitbutton .ui-button,
-.ui-selectonebutton .ui-button,
-.ui-selectmanybutton .ui-button,
-.ui-inputgroup .ui-button,
-.ui-paginator .ui-button,
-.ui-datepicker .ui-button,
-.ui-chips .ui-button {
+body .ui-buttonset .ui-button,
+body .ui-splitbutton .ui-button,
+body .ui-selectonebutton .ui-button,
+body .ui-selectmanybutton .ui-button,
+body .ui-inputgroup .ui-button,
+body .ui-paginator .ui-button,
+body .ui-datepicker .ui-button,
+body .ui-chips .ui-button {
     margin: 0;
 }
 
@@ -55,4 +57,18 @@
     flex-wrap: wrap;
     gap: .375rem;
     align-items: center;
+}
+
+/*
+ * Karte 3004: Knopfleiste als gemeinsame Klasse der Hülle (Vorbild praesentation.html): Knöpfe, Checkboxen und
+ * Beschriftungen einer Zeile mit 8px Abstand, auch beim Umbruch. Die Knöpfe darin tragen keinen eigenen Rand.
+ */
+.pt-knopfleiste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+body .pt-knopfleiste .ui-button {
+    margin: 0;
 }

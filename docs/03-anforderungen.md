@@ -5,5 +5,6 @@ Neueste oben. Geführt ab 15.12.2026; frühere Anforderungen stehen im [CHANGELO
 
 | Datum | Karte | Anforderung | Analyse / Umsetzung | Stand |
 |-------|-------|-------------|---------------------|-------|
+| 22.12.2026 | 3004 | Daniel (slides-Test 21.12.): Rahmen KI-Verbindungen klebt an den Panels; «PowerPoint»/«Löschen» ohne Abstand; alle Knöpfe der App prüfen, Regel in den Style Guide, möglichst zentral in der Hülle | Gemessen mit Live-CSS slides: Rahmen 1 px, Knöpfe 0 px. Ursache: `theme.css` schlägt `button-spacing.css` (Spezifität), `.card` ohne Innenabstand. Zentral behoben (22 px / 8 px), Regel [ui/UI_GRUNDLAGE.md](ui/UI_GRUNDLAGE.md) | umgesetzt |
 | 18.12.2026 | 2924 | Generisches Tour-Modul: Touren in beliebigen Modulen rein per Konfiguration (Schritte, Zielelemente, Texte), Aussehen wie Shorts, pro Person ausblendbar | Tour lag schon im Template (2714, 2792); neu `TourKonfiguration` liest `META-INF/plaintext-tour/*.properties` der Modul-Jars, Template gibt die Schritte als `meta` aus, `tour.js` löst den Ziel-Selektor auf; Anleitung [ui/TOUREN.md](ui/TOUREN.md) | umgesetzt |
 | 14.12.2026 | 2893 | Sonar-Wochenarbeit KW51: 3 Security-Befunde, 2 Blocker, 10 Critical beheben | S2077: Criteria-API in `AenderungenMcpTools`, `format('%I')` in `MandantLoescher`; S1845, S1192, S3776: Konstanten und aufgeteilte Methoden, Verhalten unverändert | umgesetzt |

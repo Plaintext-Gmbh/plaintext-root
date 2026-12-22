@@ -316,6 +316,12 @@ html[data-theme="dark"] {
     padding-top: 2.25rem;
 }
 
+/* Karte 3004 (Daniel 21.12.2026, slides KI-Verbindung): .card hatte keinen Innenabstand, der Rahmen lag 1 px an den
+   inneren Panels. Zentral für alle Karten der App-Seiten (nicht die Self-Service-Karte «body > .card»). */
+.layout-content .card {
+    padding: var(--pt-abstand-4);
+}
+
 .layout-content .ui-fieldset {
     margin-top: .5rem;
 }
