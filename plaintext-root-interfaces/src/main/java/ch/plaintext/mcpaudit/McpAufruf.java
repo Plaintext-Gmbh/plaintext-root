@@ -23,7 +23,7 @@ import ch.plaintext.modules.ModulApi;
  * @param ergebnis   outcome
  * @param millis     duration
  */
-@ModulApi(art = ModulApi.Art.DTO, seit = "3.174.0")
+@ModulApi(art = ModulApi.Art.DTO, seit = "3.175.0")
 public record McpAufruf(String benutzer, String benutzerId, String mandat, String token, String werkzeug, String gruppe,
                         boolean lesend, Ergebnis ergebnis, long millis) {
 
