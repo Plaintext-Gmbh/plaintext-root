@@ -275,6 +275,12 @@
                 Alle Kacheln sind ausgeblendet. Über „Anpassen“ lassen sie sich wieder einblenden.
             </h:panelGroup>
 
+            <!-- Karte 3029: die Seite steht sofort, die Inhalte der Kacheln kommen gleich danach -->
+            <p:remoteCommand id="nachladen" name="dashboardNachladen" autoRun="true"
+                             action="#{dashboardBean.nachladen()}" process="@this" update="kacheln"
+                             rendered="#{not dashboardBean.inhaltGeladen and dashboardBean.kachelnVorhanden}"/>
+
+            <h:panelGroup id="kacheln" layout="block">
             <div class="dashboard-grid#{dashboardBean.bearbeiten ? ' dashboard-bearbeiten' : ''}"
                  id="dashboard-grid" data-bearbeiten="#{dashboardBean.bearbeiten}">
                 <ui:repeat value="#{dashboardBean.tiles}" var="tile">
@@ -362,6 +368,7 @@
                     </div>
                 </ui:repeat>
             </div>
+            </h:panelGroup>
         </h:form>
 
         <h:outputScript library="plaintext-root" name="js/dashboard.js"/>

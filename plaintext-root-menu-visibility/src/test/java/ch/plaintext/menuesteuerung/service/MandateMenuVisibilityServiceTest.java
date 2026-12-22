@@ -15,6 +15,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.HashSet;
 import java.util.concurrent.atomic.AtomicReference;
@@ -56,6 +59,33 @@ class MandateMenuVisibilityServiceTest {
         testConfig.setMandateName("test-mandate");
         testConfig.setHiddenMenus(new HashSet<>());
         testConfig.setWhitelistMode(false);
+    }
+
+    @Test
+    @DisplayName("Karte 3029: einmal je Anfrage und Mandat gelesen, eine Änderung gilt sofort")
+    void readsConfigOncePerRequest() {
+        testConfig.hideMenu("Geheim");
+        when(repository.findByMandateName("test-mandate")).thenReturn(Optional.of(testConfig));
+        when(repository.findByMandateName("andere")).thenReturn(Optional.empty());
+        when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        try {
+            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+            for (int i = 0; i < 50; i++) {
+                assertFalse(service.isMenuVisibleForMandate("Geheim", "test-mandate"));
+                assertTrue(service.isMenuVisibleForMandate("Geheim", "andere"), "anderer Mandant, gleiche Anfrage");
+            }
+            verify(repository, times(1)).findByMandateName("test-mandate");
+            verify(repository, times(1)).findByMandateName("andere");
+
+            service.saveConfig("test-mandate", Set.of(), false);
+            assertTrue(service.isMenuVisibleForMandate("Geheim", "test-mandate"), "gleiche Anfrage nach dem Speichern");
+
+            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+            testConfig.hideMenu("Geheim");
+            assertFalse(service.isMenuVisibleForMandate("Geheim", "test-mandate"), "neue Anfrage liest neu");
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 
     @Nested

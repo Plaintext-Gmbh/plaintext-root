@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Dashboard schneller** (Karte 3029): die Seite kommt sofort mit Titel und Link je Kachel, die Inhalte folgen per Ajax;
+  Bearbeiten, Speichern und Abbrechen fragen geladene Kacheln nicht erneut ab. Die Menükonfiguration je Mandat wird
+  einmal je Anfrage gelesen statt je Menüpunkt mehrmals (in plaintext-app 356 Abfragen je Dashboard-Aufruf). Kein Bruch.
+
 ## [3.176.0] - 2026-12-22
 
 ### Added

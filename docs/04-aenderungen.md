@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 22.12.2026 | 3029 | Dashboard: Seite kommt mit Titel und Link je Kachel, die Inhalte lädt sie danach per Ajax (`DashboardBean.nachladen`); Bearbeiten, Speichern und Abbrechen verwenden geladene Kacheln wieder. `MandateMenuVisibilityService` liest die Menükonfiguration je Anfrage und Mandat einmal, vorher 356 Abfragen je Dashboard-Aufruf der app |
 | 22.12.2026 | 3002 | `einladen.xhtml`: Karte mit Symbol, drei Schritten und breitem Feld statt Text und kleinem Feld; Farben und Abstände aus den Tokens der Hülle; `EinladenBackingBean` unverändert |
 | 22.12.2026 | 3021 | `I18nService.isI18nEnabled()` liest den Schalter je Anfrage und Mandat einmal (Request-Attribut) statt je Beschriftung; vorher 94 von 105 DB-Abfragen je Seite |
 | 22.12.2026 | 3005 | «Home» und Logo öffnen `home.html` (`HomeSeite`): Startseite des Benutzers, dann der Instanz, sonst Dashboard; Menüpunkt «Dashboard» (`DashboardMenu`), wenn «Home» woanders hinführt; `startseite: home.html` zeigt die bereinigte `startseite.html` der Instanz |
