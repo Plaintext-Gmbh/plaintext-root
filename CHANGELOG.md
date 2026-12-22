@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.176.0] - 2026-12-22
+
 ### Added
 - **Eigene Startseite je Instanz** (Karte 3005, ADR 0012): «Home» und das Logo öffnen die Startseite des Benutzers oder der
   Instanz statt immer das Dashboard; wer dadurch nicht mehr dort landet, hat neu den Menüpunkt «Dashboard». Mit
