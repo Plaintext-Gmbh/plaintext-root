@@ -63,7 +63,8 @@ class PasswordResetServiceTest {
                 tokenRepository, userRepository, setupConfigService,
                 systemMailSenderProvider, passwordEncoder, properties, mailTemplateProvider,
                 new ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf(
-                        rememberMeRepository, sessionRegistryProvider));
+                        rememberMeRepository, sessionRegistryProvider,
+                        mock(org.springframework.context.ApplicationEventPublisher.class)));
 
         when(systemMailSenderProvider.getIfAvailable()).thenReturn(systemMailSender);
         when(setupConfigService.getSystemMailAccountId()).thenReturn(1L);

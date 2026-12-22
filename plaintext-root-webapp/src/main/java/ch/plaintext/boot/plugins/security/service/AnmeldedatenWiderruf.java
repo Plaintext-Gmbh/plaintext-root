@@ -6,13 +6,17 @@ package ch.plaintext.boot.plugins.security.service;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
 import ch.plaintext.sessions.service.HttpSessionRegistry;
+import ch.plaintext.webhooks.PlaintextDomainEvent;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.util.Map;
 
 /**
  * "Credentials changed": ends every existing login of an account except the calling session.
@@ -32,10 +36,29 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @Slf4j
 public class AnmeldedatenWiderruf {
 
+    /**
+     * Type of the {@link PlaintextDomainEvent} published after a password change; {@code entityId} is the user id.
+     * Modules match it as a literal, so it must not change.
+     */
+    public static final String PASSWORT_GEAENDERT = "benutzer.passwort-geaendert";
+
     private final MyRememberMeRepository rememberMeRepository;
 
     /** Optional: the module plaintext-admin-sessions may be missing from a context. */
     private final ObjectProvider<HttpSessionRegistry> sessionRegistryProvider;
+
+    private final ApplicationEventPublisher ereignisse;
+
+    /**
+     * After a password change: {@link #widerrufe(String)}, then {@link #PASSWORT_GEAENDERT} so that modules can end
+     * the connections they manage for this account (Karte 3059). The event carries no tenant because an account can
+     * belong to several; API tokens are not touched.
+     */
+    public void passwortGeaendert(Long userId, String username) {
+        widerrufe(username);
+        ereignisse.publishEvent(
+                new PlaintextDomainEvent(PASSWORT_GEAENDERT, "Benutzer", String.valueOf(userId), null, Map.of()));
+    }
 
     /**
      * Deletes all remember-me tokens of {@code username} and invalidates all of its sessions except

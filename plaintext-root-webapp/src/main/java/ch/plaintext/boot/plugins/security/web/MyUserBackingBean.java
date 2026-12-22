@@ -435,7 +435,7 @@ public class MyUserBackingBean implements Serializable {
         repo.save(selected);
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {
-            anmeldedatenWiderruf.widerrufe(alt.username());
+            anmeldedatenWiderruf.passwortGeaendert(selected.getId(), alt.username());
         }
         // TRACEABILITY (forensics 23.08.2026): log only after the write has succeeded —
         // otherwise the log claims a change that may never have happened.

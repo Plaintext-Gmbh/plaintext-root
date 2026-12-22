@@ -803,7 +803,7 @@ class MyUserBackingBeanTest {
         verify(repo).save(any(MyUserEntity.class));
         verify(auditService, never()).logDestructiveAction(any(), any(), any(), any(), any());
         // Card 1495: no password change -> the account's logins stay.
-        verify(anmeldedatenWiderruf, never()).widerrufe(any());
+        verify(anmeldedatenWiderruf, never()).passwortGeaendert(any(), any());
     }
 
     // ---- Card 1451 (review 1449, S-1): an ADMIN must not take over a root account of their tenant ----
@@ -895,7 +895,7 @@ class MyUserBackingBeanTest {
         verify(auditService).logDestructiveAction(eq("UI"), eq("USER_CREDENTIALS_CHANGE"),
                 eq("MyUserEntity"), eq("1"), anyString());
         // Card 1495 (S-5): the new password ends remember-me tokens and sessions of the account.
-        verify(anmeldedatenWiderruf).widerrufe("test@example.com");
+        verify(anmeldedatenWiderruf).passwortGeaendert(1L, "test@example.com");
     }
 
     @Test

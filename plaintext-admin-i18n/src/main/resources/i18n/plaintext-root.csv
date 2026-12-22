@@ -609,6 +609,27 @@ Neues Passwort;it;Nuova password
 Passwort bestätigen;en;Confirm Password
 Passwort bestätigen;fr;Confirmer le mot de passe
 Passwort bestätigen;it;Conferma la password
+API-Tokens widerrufen?;en;Revoke API tokens?
+API-Tokens widerrufen?;fr;Révoquer les jetons API ?
+API-Tokens widerrufen?;it;Revocare i token API?
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;en;These API tokens stay valid after the password change. Revoke every token you no longer need or do not recognise.
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;fr;Ces jetons API restent valables après le changement de mot de passe. Révoquez ceux dont vous n'avez plus besoin ou que vous ne reconnaissez pas.
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;it;Questi token API restano validi dopo il cambio della password. Revocate quelli che non vi servono più o che non riconoscete.
+Zuletzt benutzt;en;Last used
+Zuletzt benutzt;fr;Dernière utilisation
+Zuletzt benutzt;it;Ultimo utilizzo
+Aktion;en;Action
+Aktion;fr;Action
+Aktion;it;Azione
+Widerrufen;en;Revoke
+Widerrufen;fr;Révoquer
+Widerrufen;it;Revocare
+Wer dieses Token benutzt, verliert sofort den Zugang.;en;Anyone using this token loses access immediately.
+Wer dieses Token benutzt, verliert sofort den Zugang.;fr;Toute personne utilisant ce jeton perd immédiatement l'accès.
+Wer dieses Token benutzt, verliert sofort den Zugang.;it;Chi utilizza questo token perde subito l'accesso.
+Übrige Tokens behalten;en;Keep the remaining tokens
+Übrige Tokens behalten;fr;Conserver les autres jetons
+Übrige Tokens behalten;it;Mantenere gli altri token
 Aktiviert;en;Enabled
 Aktiviert;fr;Activé
 Aktiviert;it;Attivato

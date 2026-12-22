@@ -136,7 +136,7 @@ public class PasswordResetService {
 
         // SECURITY (card 307 K2.3, card 314 item 9): a stolen remember-me cookie or an open session
         // must not outlive the reset — since card 1495 the same place as every other credential change.
-        anmeldedatenWiderruf.widerrufe(token.getUsername());
+        anmeldedatenWiderruf.passwortGeaendert(user.getId(), token.getUsername());
 
         log.info("Password reset completed for {} on mandat={}", Log.mail(token.getUsername()), token.getMandat());
         return ResetResult.success(token.getUsername());

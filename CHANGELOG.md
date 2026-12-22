@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Nach einem Passwortwechsel (selbst, durch einen Admin oder über den Link) veröffentlicht root das Ereignis
+  `benutzer.passwort-geaendert`. «Mein Konto» zeigt danach die aktiven API-Tokens und bietet je Token «Widerrufen» an.
+  Automatisch widerrufen wird keines (Karte 3059).
+
 ## [3.182.0] - 2026-12-23
 
 ### Added
