@@ -13,6 +13,7 @@ SICHERHEIT ereignis=<typ> ip=<client-ip> pfad=<uri> [schlüssel=wert …]
 | `konto_gesperrt` | `AccountLockoutService` erreicht die Schwelle (Vorgabe 5 Fehlversuche in 15 min) | `benutzer=<maskiert>` |
 | `rate_limit` | `RateLimitFilter` weist mit 429 ab | `bucket=login` beim Login |
 | `csrf_abgewiesen` | `JsfAjaxAwareAccessDeniedHandler`, Ajax und ganze Seite | `angemeldet=true` meist alter Tab nach Deploy |
+| `mcp_aufruf` | `plaintext-modul-mcp-audit`, jeder MCP-Aufruf (Karte 2987), Level INFO, Logger `ch.plaintext.mcpaudit` | `werkzeug` `gruppe` `art` `ergebnis` `uid` `benutzer=<maskiert>` `mandat` `token=<Name>` `ms` |
 
 - `ip` ist die Adresse, die `ClientIpResolver` aus der vertrauten Proxy-Kette bestimmt (nicht das frei wählbare
   erste `X-Forwarded-For`-Element). Fehlt sie, die Peer-Adresse; `-` steht für «unbekannt».
