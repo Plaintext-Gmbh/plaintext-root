@@ -23,6 +23,8 @@ exhaustive.
 - Farbwahl in der Seitenleiste und Bestätigungsdialog sind übersetzt (vorher englisch bzw. fest deutsch, Karte 3044).
 
 ### Fixed
+- **`pt:seitenkopf`: Untertitel und «⋯»-Menü fehlten ohne Meldung**, wenn die Daten erst in `preRenderView` oder nach einem
+  Ajax-Klick kamen (Karte 3044).
 - **Seiten am Handy breiter als der Bildschirm** (Karte 3044): `fieldset` durfte nicht schmaler als sein Inhalt werden.
   Wirkt auf alle Seiten mit `layout.css`, auch in den Anwendungen.
 - **Helle Kästen im Dunkelmodus** (Karte 3044): `--surface-*`, `--text-color`, `--primary-color`, `--info-bg`, `--success-bg`, `--warning-bg` waren nirgends definiert, es

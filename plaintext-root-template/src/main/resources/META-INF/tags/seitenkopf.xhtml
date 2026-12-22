@@ -1,7 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:h="jakarta.faces.html"
-                xmlns:c="jakarta.tags.core"
                 xmlns:p="http://primefaces.org/ui">
     <!--
       pt:seitenkopf — card 1548 (UI 2, principle 1): ONE page header.
@@ -28,26 +27,27 @@
       filled a ui:define — an empty menu button would be a control without a function. The
       attribute keeps the decision in one visible place.
 
+      untertitel and mehr are checked with rendered, not c:if: c:if decides while the view is built and
+      misses whatever preRenderView or an Ajax click loads afterwards.
+
       The h1 is the page title for the eye; <title> of the browser tab stays ui:define "title" of
       the template, as before. No emoji in titel (principle 4) — the title is read, not decorated.
     -->
     <div class="pt-seitenkopf">
         <div class="pt-seitenkopf-titel">
             <h1>#{titel}</h1>
-            <c:if test="#{not empty untertitel}">
+            <ui:fragment rendered="#{not empty untertitel}">
                 <p class="pt-seitenkopf-untertitel">#{untertitel}</p>
-            </c:if>
+            </ui:fragment>
         </div>
         <div class="pt-seitenkopf-aktionen">
             <div class="pt-hauptaktion">
                 <ui:insert name="aktion"/>
             </div>
-            <c:if test="#{mehr}">
-                <p:menuButton icon="pi pi-ellipsis-h" title="Weitere Aktionen" ariaLabel="Weitere Aktionen" buttonStyleClass="ui-button-secondary ui-button-outlined"
-                              styleClass="pt-mehr">
-                    <ui:insert name="mehr"/>
-                </p:menuButton>
-            </c:if>
+            <p:menuButton rendered="#{mehr}" icon="pi pi-ellipsis-h" title="Weitere Aktionen" ariaLabel="Weitere Aktionen"
+                          buttonStyleClass="ui-button-secondary ui-button-outlined" styleClass="pt-mehr">
+                <ui:insert name="mehr"/>
+            </p:menuButton>
         </div>
     </div>
 </ui:composition>

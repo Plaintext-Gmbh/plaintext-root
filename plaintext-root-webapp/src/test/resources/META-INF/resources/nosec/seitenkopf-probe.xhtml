@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core"
+      xmlns:p="http://primefaces.org/ui" xmlns:ui="jakarta.faces.facelets" xmlns:pt="http://plaintext.ch/ui">
+<!-- Nur Test: die Werte des Seitenkopfs kommen aus f:viewAction, aus preRenderView und aus einem Ajax-Klick. -->
+<f:metadata>
+    <f:viewAction action="#{requestScope.put('ausAction', 'aus viewAction')}"/>
+    <f:event type="preRenderView" listener="#{requestScope.put('ausEvent', 'aus preRenderView')}"/>
+</f:metadata>
+<h:head/>
+<h:body>
+    <h:form id="fm">
+        <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+        <pt:seitenkopf titel="viewAction" untertitel="#{requestScope.ausAction}" mehr="#{not empty requestScope.ausAction}">
+            <ui:define name="mehr"><p:menuitem value="Eintrag" url="#"/></ui:define>
+        </pt:seitenkopf>
+        <pt:seitenkopf titel="preRenderView" untertitel="#{requestScope.ausEvent}" mehr="#{not empty requestScope.ausEvent}">
+            <ui:define name="mehr"><p:menuitem value="Eintrag" url="#"/></ui:define>
+        </pt:seitenkopf>
+        <pt:seitenkopf titel="Ajax" untertitel="#{requestScope.ausKlick}" mehr="#{not empty requestScope.ausKlick}">
+            <ui:define name="mehr"><p:menuitem value="Eintrag" url="#"/></ui:define>
+        </pt:seitenkopf>
+        <p:commandButton id="laden" value="Laden" process="@this" update="@form"
+                         action="#{requestScope.put('ausKlick', 'aus Ajax')}"/>
+    </h:form>
+</h:body>
+</html>
