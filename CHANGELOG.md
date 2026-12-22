@@ -19,6 +19,8 @@ exhaustive.
   Bearbeiten, Speichern und Abbrechen fragen geladene Kacheln nicht erneut ab. Die Menükonfiguration je Mandat wird
   einmal je Anfrage gelesen statt je Menüpunkt mehrmals (in plaintext-app 356 Abfragen je Dashboard-Aufruf). Kein Bruch.
 
+## [3.177.0] - 2026-12-22
+
 ### Fixed
 - **Menüpunkt «Home» ohne Umleitung** (Karte 3005): «Home» verlinkte in 3.176.0 `home.html`, das ohne eigene Startseite mit
   302 auf das Dashboard leitet; der Rauchtest vor dem Umschalten verlangt je Menülink 200 und stoppte den Rollout. Der
