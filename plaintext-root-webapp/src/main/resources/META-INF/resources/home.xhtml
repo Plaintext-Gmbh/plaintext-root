@@ -1,0 +1,16 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml"
+                template="/includes/template.xhtml">
+
+    <ui:define name="title">#{i18n.t('Home')}</ui:define>
+
+    <ui:define name="content">
+        <f:event type="preRenderView" listener="#{homeSeite.weiterleiten()}"/>
+        <h:outputStylesheet library="plaintext-root" name="css/startseite.css"/>
+        <h:panelGroup layout="block" styleClass="card pt-start">
+            <h:outputText value="#{homeSeite.inhalt}" escape="false"/> <!-- escape-false-ok: Datei der Instanz, HomeSeite bereinigt sie mit jsoup (ADR 0012) -->
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

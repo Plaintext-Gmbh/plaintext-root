@@ -20,6 +20,8 @@
 - SQL: Werte immer als gebundene Parameter. Tabellennamen kommen nur aus dem Datenbankkatalog, PostgreSQL zitiert
   sie mit `format('%I')` (Karte 2893).
 - Modul-Jars lädt der Lader nur aus festen Quellen, mit geprüfter Signatur und sha256.
+- Startseite der Instanz (`startseite.html`, Karte 3005): kommt vom Betrieb, wird trotzdem mit einer jsoup-Positivliste
+  bereinigt (kein Skript, Formular, iframe, `style`). «Home» leitet nur um; der Seitenschutz prüft das Ziel wie sonst.
 - Angriffsspuren: Login-Fehler, Kontosperren, Rate-Limit- und CSRF-Abweisungen schreibt `SicherheitsEreignis` als eine
   Zeile mit echter Client-IP und maskiertem Benutzernamen (Karte 2965, [Format](security/SICHERHEITSEREIGNISSE.md)).
   Werte sind auf einen sicheren Zeichensatz gekürzt (keine Log-Injection); Tokens und Passwörter erscheinen nie.
