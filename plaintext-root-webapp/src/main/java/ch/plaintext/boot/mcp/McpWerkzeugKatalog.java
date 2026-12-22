@@ -4,6 +4,7 @@
 package ch.plaintext.boot.mcp;
 
 import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.mcpaudit.McpAufruf;
 import ch.plaintext.mcpfreigabe.McpFreigabe;
 import ch.plaintext.mcpfreigabe.McpWerkzeugVerzeichnis;
 import ch.plaintext.modules.ModulApiUmsetzung;
@@ -22,6 +23,7 @@ import org.springframework.security.access.expression.method.MethodSecurityExpre
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.util.SimpleMethodInvocation;
 import org.springframework.util.ReflectionUtils;
@@ -39,6 +41,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
 
@@ -68,6 +71,7 @@ import java.util.regex.Pattern;
  *   <li><b>Release per module and role</b> (Karte 2876): if an {@link McpFreigabe} is present (module management),
  *       a tool is listed and callable only if its group is released for the caller's role and tenant. A refused call
  *       is logged. Without it nothing changes (the shell works without the module management).</li>
+ *   <li><b>Audit</b> (Karte 2987): every call, also a refused one, is published as {@link McpAufruf} (metadata only).</li>
  * </ol>
  */
 @Slf4j
@@ -101,6 +105,8 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
     private final Supplier<Collection<MenuItemImpl>> seiten;
     /** Karte 2876: the release of the module management, {@code null} supplied if it is not loaded. */
     private final Supplier<McpFreigabe> freigabe;
+    /** Karte 2987: receives every call after it happened. */
+    private final Consumer<McpAufruf> audit;
     /** Karte 2876: names of all registered tools, also those without {@code @McpTool} (group {@value #OHNE_GRUPPE}). */
     private final Set<String> alleNamen = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Group of tools that are not found as an {@code @McpTool} method (registered by hand). */
@@ -110,15 +116,17 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
 
     public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke,
                               Supplier<Collection<MenuItemImpl>> seiten) {
-        this(werkzeugBeans, ausdruecke, seiten, () -> null);
+        this(werkzeugBeans, ausdruecke, seiten, () -> null, a -> { });
     }
 
     public McpWerkzeugKatalog(Supplier<List<Object>> werkzeugBeans, MethodSecurityExpressionHandler ausdruecke,
-                              Supplier<Collection<MenuItemImpl>> seiten, Supplier<McpFreigabe> freigabe) {
+                              Supplier<Collection<MenuItemImpl>> seiten, Supplier<McpFreigabe> freigabe,
+                              Consumer<McpAufruf> audit) {
         this.werkzeugBeans = werkzeugBeans;
         this.ausdruecke = ausdruecke;
         this.seiten = seiten;
         this.freigabe = freigabe;
+        this.audit = audit;
     }
 
     Map<String, Eintrag> eintraege() {
@@ -155,14 +163,58 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
     public List<SyncToolSpecification> mitHinweisen(List<SyncToolSpecification> specs) {
         specs.forEach(s -> alleNamen.add(s.tool().name()));
         return specs.stream().map(s -> new SyncToolSpecification(mitHinweisen(s.tool()),
-                (exchange, anfrage) -> !seiteErlaubt(s.tool().name()) || !freigegebenProtokolliert(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
-                        .addTextContent("Werkzeug " + s.tool().name() + " ist für dieses Konto nicht freigeschaltet.")
-                        .build()
-                        : !gewaehlt(s.tool().name()) ? McpSchema.CallToolResult.builder().isError(true)
-                        .addTextContent("Werkzeug " + s.tool().name() + " gehört zu keiner gewählten Fähigkeit ("
-                                + PARAMETER + " in der Verbindungs-URL); siehe " + EINSTIEG + ".")
-                        .build()
-                        : ohneDoppeltenText(s.callHandler().apply(exchange, anfrage)))).toList();
+                (exchange, anfrage) -> protokolliert(s.tool().name(),
+                        () -> ohneDoppeltenText(s.callHandler().apply(exchange, anfrage))))).toList();
+    }
+
+    /** Karte 2987: checks and runs one call and publishes its outcome, also when it throws. */
+    private McpSchema.CallToolResult protokolliert(String werkzeug, Supplier<McpSchema.CallToolResult> aufruf) {
+        long start = System.nanoTime();
+        McpAufruf.Ergebnis ergebnis = McpAufruf.Ergebnis.FEHLER;
+        try {
+            McpSchema.CallToolResult abweisung = abweisung(werkzeug);
+            McpSchema.CallToolResult r = abweisung != null ? abweisung : aufruf.get();
+            if (r == null || !Boolean.TRUE.equals(r.isError())) {
+                ergebnis = McpAufruf.Ergebnis.OK;
+            } else if (abweisung != null || !erlaubt(werkzeug)) {
+                // @PreAuthorize refuses inside the call; Spring AI turns that into an ordinary error result.
+                ergebnis = McpAufruf.Ergebnis.ABGEWIESEN;
+            }
+            return r;
+        } finally {
+            melde(werkzeug, ergebnis, (System.nanoTime() - start) / 1_000_000);
+        }
+    }
+
+    /** The refusal of a call the caller may not make, {@code null} if it may run. */
+    private McpSchema.CallToolResult abweisung(String werkzeug) {
+        String grund = null;
+        if (!seiteErlaubt(werkzeug) || !freigegebenProtokolliert(werkzeug)) {
+            grund = " ist für dieses Konto nicht freigeschaltet.";
+        } else if (!gewaehlt(werkzeug)) {
+            grund = " gehört zu keiner gewählten Fähigkeit (" + PARAMETER + " in der Verbindungs-URL); siehe " + EINSTIEG + ".";
+        }
+        return grund == null ? null : McpSchema.CallToolResult.builder().isError(true)
+                .addTextContent("Werkzeug " + werkzeug + grund).build();
+    }
+
+    /** A failing listener must never turn a finished call into an error. */
+    private void melde(String werkzeug, McpAufruf.Ergebnis ergebnis, long millis) {
+        try {
+            Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            Eintrag e = eintraege().get(werkzeug);
+            audit.accept(new McpAufruf(auth == null ? null : auth.getName(), merkmal(auth, "PROPERTY_MYUSERID_"),
+                    merkmal(auth, "PROPERTY_TOKEN_MANDAT_"), merkmal(auth, McpFreigabe.TOKEN_KENNUNG), werkzeug,
+                    gruppeOderOhne(werkzeug), e != null && nurLesen(e.ausdruck()), ergebnis, millis));
+        } catch (RuntimeException ex) {
+            log.warn("MCP-Audit fehlgeschlagen (Karte 2987): Werkzeug {}, {}", werkzeug, ex.getClass().getSimpleName());
+        }
+    }
+
+    private static String merkmal(Authentication auth, String praefix) {
+        return auth == null ? null : auth.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+                .filter(x -> x != null && x.startsWith(praefix)).map(x -> x.substring(praefix.length()))
+                .findFirst().orElse(null);
     }
 
     /**
