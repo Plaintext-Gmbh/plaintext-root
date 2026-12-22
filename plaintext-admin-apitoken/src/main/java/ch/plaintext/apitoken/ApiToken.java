@@ -52,8 +52,8 @@ public class ApiToken extends SuperModel {
 
     /**
      * Permission scope the token was issued with ({@code READ}/{@code WRITE}/{@code ADMIN}), so that
-     * renewing keeps it (Karte 2992). {@code null} = issued without a scope claim (rows from before
-     * Karte 2992, legacy calls); renewing keeps that too.
+     * renewing keeps it (Karte 2992). {@code null} = unknown: rows from before Karte 2992 (their
+     * JWT may carry any scope) and calls without a scope; renewing those issues no claim (READ).
      */
     @Column(name = "scope", length = 20)
     private String scope;

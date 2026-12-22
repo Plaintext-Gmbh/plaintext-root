@@ -20,6 +20,9 @@ exhaustive.
 
 ### Fixed
 
+- **API-Token-Liste: Scope alter Tokens heisst «unbekannt» statt «READ»** (Karte 2992, `plaintext-admin-apitoken`):
+  Zeilen von vor der Spalte `scope` haben NULL, ihr JWT kann aber WRITE oder ADMIN tragen. Die Liste und
+  `list_api_tokens` zeigten dafür READ und stellten die Rechte damit zu klein dar.
 - **API-Token: Erneuern behält Scope und Laufzeit, Scope sichtbar** (Karte 2992, `plaintext-admin-apitoken`): «Token
   erneuern» stellte das neue Token ohne Scope-Claim aus (Filter gibt dann nur READ, 403) und nahm ohne Angabe immer
   90 Tage. Neue Spalte `api_token.scope` (Flyway `V1797874161`, nullable; Bestandszeilen unberührt, ihr Erneuern

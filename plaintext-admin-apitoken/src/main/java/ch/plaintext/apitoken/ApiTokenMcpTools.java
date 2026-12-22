@@ -149,7 +149,7 @@ public class ApiTokenMcpTools {
         for (ApiToken t : tokens) {
             sb.append("- id=").append(t.getId())
                     .append(" name=").append(t.getTokenName())
-                    .append(" scope=").append(t.getScope() == null ? "ohne(READ)" : t.getScope())
+                    .append(" scope=").append(t.getScope() == null ? "unbekannt" : t.getScope())
                     .append(" laeuft_ab=").append(t.getExpiresAt() == null ? "-" : DATUM.format(t.getExpiresAt()))
                     .append(" zuletzt_genutzt=")
                     .append(t.getLastUsedAt() == null ? "nie" : DATUM.format(t.getLastUsedAt()))

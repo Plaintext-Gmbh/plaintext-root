@@ -404,6 +404,22 @@ class ApiTokenScopeDeckelTest {
             assertFalse(b.hasNewlyCreatedToken());
         }
 
+        /** Karte 2992: an old row does not know its scope; the list must not claim READ for it. */
+        @Test
+        void liste_zeigtUnbekanntStattReadFuerAlteZeilen() {
+            ApiTokenService service = mock(ApiTokenService.class);
+            ApiToken alt = new ApiToken();
+            ApiToken neu = new ApiToken();
+            neu.setScope("WRITE");
+            when(service.getAllTokens(5L, "default")).thenReturn(List.of(alt, neu));
+            ApiTokenBackingBean b = bean(service, "ROLE_USER");
+
+            b.onLoad();
+
+            assertEquals(List.of("unbekannt", "WRITE"),
+                    b.getTokens().stream().map(ApiTokenBackingBean.TokenDisplay::getScope).toList());
+        }
+
         /** Positive check: with the ADMIN role the same token is renewed. */
         @Test
         void erneuern_adminTokenMitAdminRolle_wirdErneuert() {
