@@ -12,6 +12,16 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Startseite in der Anwendung auswählen und gestalten** (Karte 3042): neue Seite *Root → Startseite* (nur `ROOT`) mit
+  Auswahl, Inhalt je Sprache (de, en, fr, it) und Vorschau. Gespeichertes geht `application.yml` und `startseite*.html`
+  vor und wirkt sofort, «Zurücksetzen» löscht es. Instanzen ohne Eingabe verhalten sich wie bisher. Kein Flyway.
+
+### Changed
+- `/` und die Anmeldung führen bei einer für den Benutzer gesperrten Startseite aufs Dashboard statt auf «Zugriff verweigert»,
+  gleich wie «Home» (Karte 3042). `PlaintextAuthenticationSuccessHandler` und `Index` verlangen `HomeSeite` im Konstruktor.
+- Eigene Startseite: Bilder mit fremder oder voller Adresse werden entfernt, nur Pfade der Instanz bleiben (Karte 3042).
+
 ## [3.178.0] - 2026-12-22
 
 ### Changed

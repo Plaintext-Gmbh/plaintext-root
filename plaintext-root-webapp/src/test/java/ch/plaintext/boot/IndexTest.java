@@ -10,7 +10,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -53,12 +52,11 @@ class IndexTest {
         lenient().when(request.getServletContext()).thenReturn(servletContext);
     }
 
-    @org.mockito.Spy
-    private ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties =
+    private final ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties =
             new ch.plaintext.boot.plugins.security.PlaintextSecurityProperties();
 
-    @InjectMocks
-    private Index index;
+    private final Index index =
+            new Index(ch.plaintext.boot.web.HomeSeiteFixture.ohneEingabe(securityProperties, servletContext));
 
     @AfterEach
     void tearDown() {

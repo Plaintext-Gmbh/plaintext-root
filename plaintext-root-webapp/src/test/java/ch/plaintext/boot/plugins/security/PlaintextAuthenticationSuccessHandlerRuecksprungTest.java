@@ -27,7 +27,7 @@ class PlaintextAuthenticationSuccessHandlerRuecksprungTest {
 
     @Test
     void ersterGueltigerBeitragGewinntFehlerWerdenUebergangen() {
-        PlaintextAuthenticationSuccessHandler h = new PlaintextAuthenticationSuccessHandler(null, null, null, null, null);
+        PlaintextAuthenticationSuccessHandler h = new PlaintextAuthenticationSuccessHandler(null, null, null, null, null, null);
         LoginRuecksprung kaputt = r -> { throw new IllegalStateException("x"); };
         LoginRuecksprung fremd = r -> "//evil.example";
         LoginRuecksprung gut = r -> "/ki/oauth/weiter";

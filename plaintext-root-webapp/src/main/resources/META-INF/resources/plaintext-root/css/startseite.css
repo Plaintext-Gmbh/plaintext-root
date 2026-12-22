@@ -21,3 +21,11 @@
     text-decoration: none;
 }
 .pt-start a.pt-start-zweit { background: transparent; color: var(--pt-primary-color); }
+
+/* Karte 3042: Maske unter Root, Startseite. */
+.pt-start-setup label { display: block; margin: 1rem 0 0.25rem; }
+.pt-start-setup .ui-selectonemenu { width: 100%; max-width: 32rem; }
+.pt-start-setup .pt-start-text { width: 100%; font-family: monospace; }
+.pt-start-setup .ui-tabs-panel { padding-inline: 0; }
+.pt-start-setup .pt-knopfleiste { margin-top: 1rem; }
+.pt-start-setup .pt-start { margin-top: 1rem; border: 1px solid var(--pt-flaeche-rand); }

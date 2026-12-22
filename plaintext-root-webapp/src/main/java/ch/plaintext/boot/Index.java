@@ -6,8 +6,6 @@ package ch.plaintext.boot;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import java.io.IOException;
@@ -17,16 +15,13 @@ import java.io.IOException;
 @lombok.RequiredArgsConstructor
 public class Index {
 
-    private final ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties;
+    private final ch.plaintext.boot.web.HomeSeite homeSeite;
 
     @GetMapping("/")
     public void getIndex(HttpServletRequest request, HttpServletResponse response) throws IOException {
         // Use the individual start page if it is set validly AND exists - otherwise always
         // index.html. This way no user is locked out of the start page by an empty, invalid or
         // non-existing startpage value (card 1331: "Index.html" looped / -> /Index.html -> /).
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        String redirect = StartpageResolver.resolve(auth == null ? null : auth.getAuthorities(),
-                request.getServletContext(), securityProperties.getStartseite());
-        response.sendRedirect(redirect);
+        response.sendRedirect(homeSeite.ziel());
     }
 }

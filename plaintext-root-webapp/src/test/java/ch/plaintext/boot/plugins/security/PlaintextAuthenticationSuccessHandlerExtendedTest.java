@@ -56,6 +56,10 @@ class PlaintextAuthenticationSuccessHandlerExtendedTest {
     @Mock
     private HttpServletResponse response;
 
+    @org.mockito.Spy
+    private ch.plaintext.boot.web.HomeSeite homeSeite =
+            ch.plaintext.boot.web.HomeSeiteFixture.ohneEingabe(new PlaintextSecurityProperties(), null);
+
     @InjectMocks
     private PlaintextAuthenticationSuccessHandler handler;
 

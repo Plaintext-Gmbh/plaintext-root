@@ -70,6 +70,12 @@ public final class SettingsKeys {
     public static final String APP_OWNHOST = "app.ownhost";
 
     /**
+     * Start page of the instance, saved on the page «Startseite» (Karte 3042); only the global value counts, and only
+     * ROOT may write it.
+     */
+    public static final String STARTSEITE_PREFIX = "startseite.";
+
+    /**
      * Reservierter Mandant-Wert fuer eine Einstellung, die <b>fuer alle Mandanten</b> gilt
      * (Karte 1063, Auftrag Daniel 05.09.2026: „fuer Settings braucht es somit noch einen neuen
      * scope global, gleich wie bei Cron, welcher fuer alle mandate gelten kann").
