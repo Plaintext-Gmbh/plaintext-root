@@ -21,7 +21,7 @@
                          sortOrder="descending"
                          filterDelay="300" reflow="true" styleClass="pt-tabelle">
 
-                <p:column headerText="Nr" width="4%">
+                <p:column headerText="Nr" width="3rem">
                     <h:outputText value="#{ri+1}"/>
                 </p:column>
 
@@ -57,7 +57,7 @@
                     <h:outputText value="#{row.getType()}"/>
                 </p:column>
 
-                <p:column headerText="Aktionen" width="8%">
+                <p:column headerText="Aktionen" width="9rem">
                     <p:commandButton value="Löschen"
                                      action="#{flywayService.deleteHistoryEntry(row.getInstalledRank())}"
                                      update="fm"
