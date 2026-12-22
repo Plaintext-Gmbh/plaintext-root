@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.172.0] - 2026-12-22
+
 ### Added
 - Karte 2965: security events as one machine-readable WARN line on logger `plaintext.sicherheit`
   (`SICHERHEIT ereignis=login_fehlgeschlagen|konto_gesperrt|rate_limit|csrf_abgewiesen ip=… pfad=…`),
