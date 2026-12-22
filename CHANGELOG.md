@@ -22,6 +22,8 @@ exhaustive.
   gleich wie «Home» (Karte 3042). `PlaintextAuthenticationSuccessHandler` und `Index` verlangen `HomeSeite` im Konstruktor.
 - Eigene Startseite: Bilder mit fremder oder voller Adresse werden entfernt, nur Pfade der Instanz bleiben (Karte 3042).
 
+## [3.179.0] - 2026-12-22
+
 ## [3.178.0] - 2026-12-22
 
 ### Changed
