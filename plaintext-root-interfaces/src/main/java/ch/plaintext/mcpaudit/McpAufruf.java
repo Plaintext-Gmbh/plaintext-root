@@ -25,7 +25,7 @@ import ch.plaintext.modules.ModulApi;
  * @param pfad       request path, or {@code null}
  * @param millis     duration
  */
-@ModulApi(art = ModulApi.Art.DTO, seit = "3.173.0")
+@ModulApi(art = ModulApi.Art.DTO, seit = "3.174.0")
 public record McpAufruf(String benutzer, String benutzerId, String mandat, String token, String werkzeug, String gruppe,
                         boolean lesend, Ergebnis ergebnis, String ip, String pfad, long millis) {
 
