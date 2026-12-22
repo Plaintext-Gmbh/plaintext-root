@@ -7,18 +7,48 @@
     <ui:define name="title">Personen einladen</ui:define>
 
     <ui:define name="content">
+        <!-- Karte 3002: Karte mit Ablauf (Entscheid Daniel 22.12.2026, Variante A). -->
+        <style>
+            .einladen-kopf { display: flex; align-items: center; gap: var(--pt-abstand-3); }
+            .einladen-kopf h2, .einladen-kopf p { margin: 0; }
+            .einladen-kopf p, .einladen-schritte p { color: var(--pt-text-leise); }
+            .einladen-symbol, .einladen-nr { display: inline-grid; place-items: center; flex: none; border-radius: 50%; }
+            .einladen-symbol { width: 3rem; height: 3rem; font-size: 1.4rem; color: var(--pt-akzent); background: var(--pt-akzent-leise); }
+            .einladen-nr { width: 1.6rem; height: 1.6rem; margin-right: var(--pt-abstand-2); color: var(--pt-akzent-text); background: var(--pt-akzent); }
+            .einladen-schritte { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--pt-abstand-3); margin: var(--pt-abstand-4) 0; padding: 0; list-style: none; }
+            .einladen-schritte li { padding: var(--pt-abstand-3); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); }
+            .einladen-schritte p { margin: var(--pt-abstand-2) 0 0; }
+            .einladen-feld { display: grid; gap: var(--pt-abstand-1); margin-bottom: var(--pt-abstand-3); }
+            .einladen-feld .ui-inputtext { width: 100%; padding: .75rem .9rem; }
+        </style>
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <h2>Personen einladen</h2>
-            <p class="pt-gedaempft">Die eingeladene Person bekommt eine Mail mit einem Link, wählt ein Passwort und arbeitet danach
-                im selben Konto mit, mit denselben Foliensätzen. Der Link gilt 7 Tage.</p>
-            <p:messages id="meldungen" closable="true"/>
-            <div class="pt-knopfleiste pt-abstand">
-                <p:outputLabel for="email" value="E-Mail-Adresse"/>
-                <p:inputText id="email" value="#{einladenBackingBean.email}" type="email" maxlength="255" required="true"
-                             requiredMessage="Bitte eine E-Mail-Adresse eingeben."/>
-                <p:commandButton id="einladen" value="Einladung senden" icon="pi pi-send"
-                                 action="#{einladenBackingBean.einladen()}" process="@this email" update="@form"/>
+            <div class="card">
+                <div class="einladen-kopf">
+                    <span class="einladen-symbol pi pi-users" aria-hidden="true"></span>
+                    <div>
+                        <h2>Personen einladen</h2>
+                        <p>Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.</p>
+                    </div>
+                </div>
+                <ol class="einladen-schritte">
+                    <li><span class="einladen-nr" aria-hidden="true">1</span><strong>Einladung senden</strong>
+                        <p>Sie geben die E-Mail-Adresse ein.</p></li>
+                    <li><span class="einladen-nr" aria-hidden="true">2</span><strong>Passwort wählen</strong>
+                        <p>Die Person folgt dem Link in der Mail (7 Tage gültig).</p></li>
+                    <li><span class="einladen-nr" aria-hidden="true">3</span><strong>Gemeinsam arbeiten</strong>
+                        <p>Dieselben Foliensätze, im selben Konto.</p></li>
+                </ol>
+                <p:messages id="meldungen" closable="true"/>
+                <div class="einladen-feld">
+                    <p:outputLabel for="email" value="E-Mail-Adresse"/>
+                    <p:inputText id="email" value="#{einladenBackingBean.email}" type="email" maxlength="255" required="true"
+                                 placeholder="name@beispiel.ch" requiredMessage="Bitte eine E-Mail-Adresse eingeben."/>
+                </div>
+                <div class="pt-knopfleiste">
+                    <p:commandButton id="einladen" value="Einladung senden" icon="pi pi-send"
+                                     action="#{einladenBackingBean.einladen()}" process="@this email" update="@form"/>
+                </div>
             </div>
         </h:form>
     </ui:define>

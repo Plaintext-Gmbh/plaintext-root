@@ -37,6 +37,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -151,6 +152,7 @@ class AllPagesSmokePlaywrightIT {
             admin.addRole("ROOT");
             admin.addRole("ADMIN");
             admin.addRole("USER");
+            admin.addRole("einladen"); // Karte 3002: sonst weist der PageAccessGuard einladen.xhtml nur ab
             userRepository.save(admin);
         }
 
@@ -264,6 +266,17 @@ class AllPagesSmokePlaywrightIT {
                 pfad + " laedt Ressourcen, die es nicht gibt: " + fehlendeRessourcen
                         + " — eine CSS- oder JS-Datei, die 404 liefert, bleibt im Browser stumm, "
                         + "die Seite sieht nur falsch aus oder reagiert nicht.");
+    }
+
+    /** Karte 3002: die Seite wird wirklich gezeigt (nicht abgewiesen) und das Pflichtfeld meldet sich in der Karte. */
+    @Test
+    void einladenZeigtKarteUndPflichtmeldung() {
+        page.navigate(url("/einladen.html"));
+        assertEquals(3, page.locator(".card .einladen-schritte li").count(), "Seite nicht gerendert: " + page.url());
+        page.locator("[id='fm:einladen']").click();
+        page.locator(".card .ui-messages-error").waitFor();
+        assertTrue(page.locator(".card .ui-messages-error").innerText().contains("Bitte eine E-Mail-Adresse eingeben."));
+        assertTrue(page.locator("[id='fm:email']").isVisible());
     }
 
     private static String auszug(String html, int stelle) {
