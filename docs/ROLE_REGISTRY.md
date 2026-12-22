@@ -386,6 +386,8 @@ where that is decided — used by the user administration **and** by the role as
 | `root` | no | administrative rights |
 | `PROPERTY_*` | no | takes effect beyond one's own tenant (switching tenants) |
 
+Accounts holding `root` or an operator role are edited and deleted by root only.
+
 **Existing assignments stay untouched:** the rule only governs granting something NEW. An
 assignment that is already persisted remains in place and editable; both callers therefore check
 against the persisted state, not against the form.

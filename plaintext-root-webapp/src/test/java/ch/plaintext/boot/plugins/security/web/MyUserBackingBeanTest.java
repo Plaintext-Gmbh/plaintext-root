@@ -16,6 +16,8 @@ import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -947,6 +949,75 @@ class MyUserBackingBeanTest {
         when(repo.findById(1L)).thenReturn(Optional.of(gespeichertesRootKonto()));
         when(repo.findAll()).thenReturn(new ArrayList<>());
         when(rememberMeRepo.findAll()).thenReturn(new ArrayList<>());
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.delete();
+        }
+
+        verify(repo).delete(testUser);
+    }
+
+    // ---- Card 3051: an account with an operator role is as protected as a root account ----
+
+    private MyUserEntity gespeichertesKonto(String... rollen) {
+        MyUserEntity persisted = new MyUserEntity();
+        persisted.setId(1L);
+        persisted.setUsername("test@example.com");
+        persisted.setRoles(new HashSet<>(Arrays.asList(rollen)));
+        return persisted;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"herdr", "support-betreiber", "ROLE_SHORTSRENDERER"})
+    void save_lehntPasswortAmBetreiberKontoAb_wennAkteurNichtRootIst(String rolle) {
+        testUser.setRoles(new HashSet<>(Arrays.asList("user", rolle, "PROPERTY_MANDAT_TEST_MANDAT")));
+        testUser.setPassword("Uebernahme-2026!");
+        backingBean.setSelected(testUser);
+        when(repo.findById(1L)).thenReturn(Optional.of(
+                gespeichertesKonto("user", rolle, "PROPERTY_MANDAT_TEST_MANDAT")));
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.save();
+        }
+
+        verify(repo, never()).save(any(MyUserEntity.class));
+        verify(facesContext).validationFailed();
+    }
+
+    @Test
+    void delete_lehntBetreiberKontoAb_wennAkteurNichtRootIst() {
+        backingBean.setSelected(testUser);
+        when(repo.findById(1L)).thenReturn(Optional.of(gespeichertesKonto("user", "support-betreiber")));
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.delete();
+        }
+
+        verify(repo, never()).delete(any(MyUserEntity.class));
+    }
+
+    @Test
+    void delete_nullInDenRollenHebtDenSchutzNichtAuf() {
+        backingBean.setSelected(testUser);
+        when(repo.findById(1L)).thenReturn(Optional.of(gespeichertesKonto(null, "user", "support-betreiber")));
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.delete();
+        }
+
+        verify(repo, never()).delete(any(MyUserEntity.class));
+    }
+
+    @Test
+    void delete_erlaubtAdminKontoDesEigenenMandanten_fuerAdmin() {
+        // Negative control: "admin" and the tenant role are privileged to grant, but do not lock the account.
+        backingBean.setSelected(testUser);
+        when(repo.findById(1L)).thenReturn(Optional.of(
+                gespeichertesKonto("user", "admin", "PROPERTY_MANDAT_TEST_MANDAT")));
 
         try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
             facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
