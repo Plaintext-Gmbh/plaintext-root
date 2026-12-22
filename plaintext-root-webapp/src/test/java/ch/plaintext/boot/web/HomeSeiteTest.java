@@ -15,6 +15,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -33,6 +35,8 @@ class HomeSeiteTest {
 
     private final MenuItemImpl shorts = mock(MenuItemImpl.class);
 
+    private final Map<String, String> gespeichert = new HashMap<>();
+
     @SuppressWarnings("unchecked")
     private HomeSeite seite() {
         ObjectProvider<UserPreferencesBackingBean> provider = mock(ObjectProvider.class);
@@ -40,7 +44,8 @@ class HomeSeiteTest {
         ObjectProvider<MenuItemImpl> menue = mock(ObjectProvider.class);
         when(shorts.getCommand()).thenReturn("shorts.htm");
         when(menue.stream()).thenAnswer(i -> Stream.of(shorts));
-        return new HomeSeite(properties, null, provider, menue, konfig.toString());
+        return new HomeSeite(properties, null, provider, menue,
+                HomeSeiteFixture.provider(HomeSeiteFixture.settings(gespeichert)), konfig.toString());
     }
 
     @ParameterizedTest
@@ -91,8 +96,64 @@ class HomeSeiteTest {
     @ParameterizedTest
     @ValueSource(strings = {"<script>boese()</script>", "<img src=\"/x.png\" onerror=\"boese()\">",
             "<a href=\"javascript:boese()\">x</a>", "<iframe src=\"https://boese.example\"></iframe>",
-            "<form action=\"https://boese.example\"></form>", "<p style=\"background:url(boese)\">x</p>"})
+            "<form action=\"https://boese.example\"></form>", "<p style=\"background:url(boese)\">x</p>",
+            "<img src=\"https://boese.example/x.png\">", "<img src=\"//boese.example/x.png\">",
+            "<img src=\"/\\\\boese.example/x.png\">", "<img src=\" //boese.example/x.png\">", "<img src=\"/\t/boese.example/x.png\">",
+            "<object data=\"/boese\"></object>", "<link rel=\"stylesheet\" href=\"/boese.css\">"})
     void aktiverInhaltWirdEntfernt(String html) {
         assertFalse(HomeSeite.bereinigt(html).contains("boese"));
+    }
+
+    // ── Karte 3042: saved on the setup page ──
+
+    @Test
+    void gespeicherteSeiteGehtDerKonfigurationVor_zuruecksetzenGibtSieFrei() {
+        when(shorts.isOn()).thenReturn(true);
+        properties.setStartseite("shorts.html");
+        HomeSeite seite = seite();
+        seite.speichern("index.html", Map.of());
+        assertEquals("index.html", seite.ziel());
+
+        seite.speichern("", Map.of());
+        assertEquals("shorts.html", seite.ziel());
+
+        seite.speichern("home.html", Map.of("de", "<h1>Eigene</h1>", "fr", "<h1>Propre</h1>"));
+        assertEquals("home.html", seite.ziel());
+
+        seite.zuruecksetzen();
+        assertEquals("shorts.html", seite.ziel());
+        assertEquals(Map.of(), gespeichert);
+    }
+
+    @Test
+    void gespeicherterInhaltJeSprache_vorDerDatei() throws IOException {
+        Files.writeString(konfig.resolve("startseite.html"), "Datei");
+        Files.writeString(konfig.resolve("startseite.en.html"), "File");
+        HomeSeite seite = seite();
+        seite.speichern("home.html", Map.of("de", "Neu", "fr", "Nouveau"));
+        when(benutzer.getLanguage()).thenReturn("de", "fr", "en", "it");
+        assertEquals("Neu", seite.getInhalt());
+        assertEquals("Nouveau", seite.getInhalt());
+        assertEquals("File", seite.getInhalt());
+        assertEquals("Neu", seite.getInhalt());
+    }
+
+    @Test
+    void unveraenderterInhaltDerDatei_wirdNichtFestgeschrieben() throws IOException {
+        Files.writeString(konfig.resolve("startseite.html"), "<h1>a</h1>\n<p>b</p>\n");
+        HomeSeite seite = seite();
+        seite.speichern("", Map.of("de", "<h1>a</h1>\r\n<p>b</p>\r\n", "en", ""));
+        assertEquals(Map.of(), gespeichert);
+    }
+
+    @Test
+    void bereinigtBeimSpeichernUndBeimAnzeigen() {
+        HomeSeite seite = seite();
+        seite.speichern("home.html", Map.of("de", "<p>gut</p><script>boese()</script>"));
+        assertEquals("<p>gut</p>", gespeichert.get("startseite.inhalt.de"));
+
+        gespeichert.put("startseite.inhalt.de", "<p>gut</p><script>an der Maske vorbei</script>");
+        when(benutzer.getLanguage()).thenReturn("de");
+        assertEquals("<p>gut</p>", seite.getInhalt());
     }
 }

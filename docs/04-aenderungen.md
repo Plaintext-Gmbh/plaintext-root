@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 22.12.2026 | 3042 | Seite «Startseite» unter Root (`startseite-setup.xhtml`, `StartseiteSetupBean`, nur ROOT): Auswahl und Inhalt je Sprache mit Vorschau, gespeichert unter `startseite.*` in den globalen Settings, Vorrang vor Konfiguration und Dateien, Zurücksetzen. `/` und Login nehmen das Ziel von `HomeSeite`: eine gesperrte Startseite führt auch dort aufs Dashboard. Die Bereinigung entfernt Bilder, die kein Pfad der Instanz sind |
 | 22.12.2026 | 3029 | Modul-Lader: Obergrenze für eine Indexdatei 8 statt 1 MB (`ModulQuelle.MAX_INDEX_BYTES`), Meldung nennt Datei, Grenze und Abhilfe; der Index der app war bei 98 % |
 | 22.12.2026 | 3029 | Dashboard: Seite kommt mit Titel und Link je Kachel, die Inhalte lädt sie danach per Ajax (`DashboardBean.nachladen`); Bearbeiten, Speichern und Abbrechen verwenden geladene Kacheln wieder. `MandateMenuVisibilityService` liest die Menükonfiguration je Anfrage und Mandat einmal, vorher 356 Abfragen je Dashboard-Aufruf der app |
 | 22.12.2026 | 3002 | `einladen.xhtml`: Karte mit Symbol, drei Schritten und breitem Feld statt Text und kleinem Feld; Farben und Abstände aus den Tokens der Hülle; `EinladenBackingBean` unverändert |

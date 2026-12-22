@@ -1,0 +1,66 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns="http://www.w3.org/1999/xhtml"
+                template="/includes/template.xhtml">
+
+    <!-- Karte 3042: Startseite der Instanz auswählen und gestalten (docs/ui/STARTSEITE.md). -->
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{startseiteSetupBean.onLoad()}"/>
+    </f:metadata>
+
+    <ui:define name="title">#{i18n.t('Startseite')}</ui:define>
+
+    <ui:define name="content">
+        <h:outputStylesheet library="plaintext-root" name="css/startseite.css"/>
+        <h:form id="fm">
+            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <div class="card pt-start-setup">
+                <h2>#{i18n.t('Startseite')}</h2>
+                <p>#{i18n.t('Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.')}</p>
+
+                <p:outputLabel for="seite" value="#{i18n.t('«Home» öffnet')}"/>
+                <p:selectOneMenu id="seite" value="#{startseiteSetupBean.seite}" filter="true" filterMatchMode="contains">
+                    <f:selectItem itemValue="" itemLabel="#{i18n.t('Wie konfiguriert')} (#{startseiteSetupBean.konfiguriert})"/>
+                    <f:selectItem itemValue="index.html" itemLabel="#{i18n.t('Dashboard')}"/>
+                    <f:selectItem itemValue="home.html" itemLabel="#{i18n.t('Eigene Seite (Inhalt unten)')}"/>
+                    <f:selectItems value="#{startseiteSetupBean.seiten}" var="s" itemValue="#{s.key}" itemLabel="#{s.value}"/>
+                </p:selectOneMenu>
+
+                <h3>#{i18n.t('Inhalt der eigenen Seite')}</h3>
+                <p>#{i18n.t('HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.')}</p>
+                <p:tabView id="sprachen">
+                    <c:forEach items="#{startseiteSetupBean.sprachen}" var="sprache">
+                        <p:tab title="#{sprache.toUpperCase()}">
+                            <p:outputLabel for="text_#{sprache}" value="#{i18n.t('Inhalt')} (#{sprache})"/>
+                            <p:inputTextarea id="text_#{sprache}" value="#{startseiteSetupBean.texte[sprache]}" rows="14"
+                                             autoResize="false" maxlength="#{startseiteSetupBean.maxLaenge}"
+                                             styleClass="pt-start-text"/>
+                            <div class="pt-knopfleiste">
+                                <p:commandButton id="zeigen_#{sprache}" value="#{i18n.t('Vorschau')}" icon="pi pi-eye"
+                                                 process="@this text_#{sprache}" update="vorschau_#{sprache}"
+                                                 styleClass="ui-button-secondary"/>
+                            </div>
+                            <h:panelGroup id="vorschau_#{sprache}" layout="block" styleClass="card pt-start">
+                                <h:outputText value="#{startseiteSetupBean.vorschau(sprache)}" escape="false"/> <!-- escape-false-ok: HomeSeite bereinigt den Text mit jsoup, gleich wie home.xhtml (ADR 0012) -->
+                            </h:panelGroup>
+                        </p:tab>
+                    </c:forEach>
+                </p:tabView>
+
+                <div class="pt-knopfleiste">
+                    <p:commandButton id="speichern" value="#{i18n.t('Speichern')}" icon="pi pi-save"
+                                     action="#{startseiteSetupBean.speichern()}" process="@form" update="@form"/>
+                    <p:commandButton id="zuruecksetzen" value="#{i18n.t('Zurücksetzen')}" icon="pi pi-undo"
+                                     action="#{startseiteSetupBean.zuruecksetzen()}" process="@this" update="@form"
+                                     styleClass="ui-button-secondary">
+                        <p:confirm header="#{i18n.t('Zurücksetzen')}" icon="pi pi-exclamation-triangle"
+                                   message="#{i18n.t('Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.')}"/>
+                    </p:commandButton>
+                </div>
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

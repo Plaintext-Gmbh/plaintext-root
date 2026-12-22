@@ -71,7 +71,8 @@ class PlaintextAuthenticationSuccessHandlerTest {
         // Default in production is true; tests set it explicitly per case where relevant.
         securityProperties.setRememberMeOnOauth(true);
         handler = new PlaintextAuthenticationSuccessHandler(eventPublisher, totpAuthenticationService,
-                securityContextRepository, securityProperties, rememberMeServices);
+                securityContextRepository, securityProperties,
+                ch.plaintext.boot.web.HomeSeiteFixture.ohneEingabe(securityProperties, null), rememberMeServices);
     }
 
     private static OAuth2AuthenticationToken oauthToken(String... authorities) {

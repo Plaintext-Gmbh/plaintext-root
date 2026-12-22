@@ -193,14 +193,14 @@ public class SettingsMcpTools {
     /**
      * Karte 2390 (Übergabe chef 417): {@code <key>.zugriff.*} steuert den Modul-Zugriff je App
      * und gilt im Mandanten {@code global} — über MCP darf ihn dort nur ROOT schreiben, nicht ein
-     * globaler Admin-Token. Der Restzugang (settings-Seite, Modulverwaltung) prüft ROOT bereits.
+     * globaler Admin-Token; ebenso {@code startseite.*} (Karte 3042). Der Restzugang (settings-Seite, Modulverwaltung) prüft ROOT bereits.
      *
      * @return Fehlertext, wenn der Schlag greift, sonst {@code null}
      */
     private static String zugriffSchutz(Aufrufer a, String key) {
-        if (key != null && key.contains(".zugriff.")
+        if (key != null && (key.contains(".zugriff.") || key.trim().startsWith(SettingsKeys.STARTSEITE_PREFIX))
                 && SettingsKeys.MANDAT_GLOBAL.equals(a.mandat()) && !istRoot()) {
-            return "FEHLER: Schlüssel '*.zugriff.*' im globalen Mandanten erfordern die Rolle ROOT.";
+            return "FEHLER: Schlüssel '*.zugriff.*' und 'startseite.*' im globalen Mandanten erfordern die Rolle ROOT.";
         }
         return null;
     }

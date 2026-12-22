@@ -22,6 +22,8 @@
 - Modul-Jars lädt der Lader nur aus festen Quellen, mit geprüfter Signatur und sha256.
 - Startseite der Instanz (`startseite.html`, Karte 3005): kommt vom Betrieb, wird trotzdem mit einer jsoup-Positivliste
   bereinigt (kein Skript, Formular, iframe, `style`). «Home» leitet nur um; der Seitenschutz prüft das Ziel wie sonst.
+  Dasselbe gilt für den in der Maske gespeicherten Inhalt (Karte 3042), bereinigt beim Speichern und bei jeder Anzeige. Schreiben darf
+  nur `ROOT`: Seite in `ROOT_ONLY_PAGES`, Prüfung in jeder Aktion, über MCP Sperre für `startseite.*` im globalen Mandanten.
 - Angriffsspuren: Login-Fehler, Kontosperren, Rate-Limit- und CSRF-Abweisungen schreibt `SicherheitsEreignis` als eine
   Zeile mit echter Client-IP und maskiertem Benutzernamen (Karte 2965, [Format](security/SICHERHEITSEREIGNISSE.md)).
   Werte sind auf einen sicheren Zeichensatz gekürzt (keine Log-Injection); Tokens und Passwörter erscheinen nie.

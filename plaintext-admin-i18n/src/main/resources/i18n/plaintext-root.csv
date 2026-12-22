@@ -1304,3 +1304,55 @@ Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier sc
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;en;Audit log is append-only: entries can be read here but not created, changed or deleted.
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;fr;Le journal d'audit est append-only : les entrées peuvent être lues ici mais pas créées, modifiées ou supprimées.
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;it;Il log di audit è append-only: le voci qui sono solo leggibili, non creabili, modificabili o cancellabili.
+# Karte 3042: Seite «Startseite» (startseite-setup.xhtml) und ihre Meldungen (StartseiteSetupBean)
+Eigene Seite (Inhalt unten);en;Own page (content below)
+Eigene Seite (Inhalt unten);fr;Page personnalisée (contenu ci-dessous)
+Eigene Seite (Inhalt unten);it;Pagina propria (contenuto sotto)
+Wie konfiguriert;en;As configured
+Wie konfiguriert;fr;Selon la configuration
+Wie konfiguriert;it;Come configurato
+«Home» öffnet;en;“Home” opens
+«Home» öffnet;fr;« Home » ouvre
+«Home» öffnet;it;«Home» apre
+Inhalt der eigenen Seite;en;Content of your own page
+Inhalt der eigenen Seite;fr;Contenu de la page personnalisée
+Inhalt der eigenen Seite;it;Contenuto della pagina propria
+Inhalt;en;Content
+Inhalt;fr;Contenu
+Inhalt;it;Contenuto
+nicht im Menü;en;not in the menu
+nicht im Menü;fr;absente du menu
+nicht im Menü;it;non nel menu
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;en;Applies to everyone without a start page of their own in the user account. Anyone not allowed to open the chosen page lands on the dashboard.
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;fr;S’applique à tous ceux qui n’ont pas de page d’accueil propre dans leur compte. Qui n’a pas accès à la page choisie arrive sur le tableau de bord.
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;it;Vale per tutti coloro che non hanno una pagina iniziale propria nel conto utente. Chi non può aprire la pagina scelta arriva alla dashboard.
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;en;HTML without scripts, forms and external images, these are removed. A language without text shows the German one.
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;fr;HTML sans scripts, formulaires ni images externes, ils sont supprimés. Une langue sans texte affiche le texte allemand.
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;it;HTML senza script, moduli e immagini esterne, che vengono rimossi. Una lingua senza testo mostra quello tedesco.
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;en;Delete the selection and the contents of all languages? The configuration of the instance then applies again.
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;fr;Supprimer la sélection et les contenus de toutes les langues ? La configuration de l’instance s’applique alors de nouveau.
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;it;Eliminare la selezione e i contenuti di tutte le lingue? In seguito vale di nuovo la configurazione dell’istanza.
+Nur ROOT darf die Startseite ändern.;en;Only ROOT may change the start page.
+Nur ROOT darf die Startseite ändern.;fr;Seul ROOT peut modifier la page d’accueil.
+Nur ROOT darf die Startseite ändern.;it;Solo ROOT può modificare la pagina iniziale.
+Diese Seite gibt es in dieser Anwendung nicht.;en;This page does not exist in this application.
+Diese Seite gibt es in dieser Anwendung nicht.;fr;Cette page n’existe pas dans cette application.
+Diese Seite gibt es in dieser Anwendung nicht.;it;Questa pagina non esiste in questa applicazione.
+Der Inhalt ist zu lang.;en;The content is too long.
+Der Inhalt ist zu lang.;fr;Le contenu est trop long.
+Der Inhalt ist zu lang.;it;Il contenuto è troppo lungo.
+Die eigene Seite braucht einen deutschen Inhalt, er gilt für alle Sprachen ohne eigenen Text.;en;Your own page needs German content, it applies to every language without its own text.
+Die eigene Seite braucht einen deutschen Inhalt, er gilt für alle Sprachen ohne eigenen Text.;fr;La page personnalisée a besoin d’un contenu allemand, il vaut pour toutes les langues sans texte propre.
+Die eigene Seite braucht einen deutschen Inhalt, er gilt für alle Sprachen ohne eigenen Text.;it;La pagina propria richiede un contenuto tedesco, che vale per tutte le lingue senza testo proprio.
+Startseite gespeichert, sie gilt sofort.;en;Start page saved, it applies immediately.
+Startseite gespeichert, sie gilt sofort.;fr;Page d’accueil enregistrée, elle s’applique immédiatement.
+Startseite gespeichert, sie gilt sofort.;it;Pagina iniziale salvata, vale subito.
+Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;en;Reset, the configuration of the instance applies again.
+Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;fr;Réinitialisé, la configuration de l’instance s’applique de nouveau.
+Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;it;Ripristinato, vale di nuovo la configurazione dell’istanza.
+Dashboard;en;Dashboard
+Dashboard;fr;Tableau de bord
+Dashboard;it;Dashboard
+Zurücksetzen;en;Reset
+Zurücksetzen;fr;Réinitialiser
+Zurücksetzen;it;Ripristina

@@ -280,6 +280,17 @@ class SettingsMcpToolsTest {
     }
 
     @Test
+    @DisplayName("Globaler Admin-Token darf die Startseite der Instanz weder setzen noch löschen (Karte 3042)")
+    void globalerAdminDarfStartseiteNichtAendern() {
+        alsGlobalerAdmin();
+
+        assertThat(tools.setSetting(" startseite.seite", "home.html", null, null)).contains("erfordern die Rolle ROOT");
+        assertThat(tools.deleteSetting("startseite.inhalt.de")).contains("erfordern die Rolle ROOT");
+        verify(settingsService, never()).setSetting(anyString(), anyString(), anyString(), anyString(), anyString());
+        verify(settingsService, never()).deleteSetting(anyString(), anyString());
+    }
+
+    @Test
     @DisplayName("Globaler Admin-Token darf Modul-Zugriffsschlüssel nicht löschen")
     void globalerAdminDarfZugriffNichtLoeschen() {
         alsGlobalerAdmin();

@@ -77,6 +77,9 @@ class StartseitenSchleifeChainTest {
     private MyUserRepository userRepository;
 
     @Autowired
+    private ch.plaintext.boot.web.HomeSeite homeSeite;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     private RestClient client() {
@@ -225,17 +228,64 @@ class StartseitenSchleifeChainTest {
         }
     }
 
+    @Test
+    @DisplayName("Karte 3042: im Setup gespeichert, wirkt ohne Neustart bei Login, / und Home; weg = Dashboard")
+    void gespeicherteStartseite_wirktSofort() {
+        String name = benutzer("");
+        try {
+            homeSeite.speichern("home.html", java.util.Map.of("de", "<h1>Aus dem Setup</h1><script>boese()</script>"));
+            String session = login(name);
+            assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("home.html"));
+            String seite = get("/home.html", session, MediaType.TEXT_HTML_VALUE).getBody();
+            assertNotNull(seite);
+            assertTrue(seite.contains("<h1>Aus dem Setup</h1>") && !seite.contains("boese"));
+            assertTrue(menueLinks(seite).contains("home.html"));
+
+            // Gespeichert, aber weg (Modul entfernt) oder fuer den Benutzer gesperrt: Dashboard.
+            for (String zu : java.util.List.of("gibtesnicht.html", "setup.html")) {
+                homeSeite.speichern(zu, java.util.Map.of());
+                assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("index.html"), zu);
+                assertEquals("/index.html", pfad(location(get("/home.html", session, MediaType.TEXT_HTML_VALUE))), zu);
+            }
+        } finally {
+            homeSeite.zuruecksetzen();
+        }
+        assertTrue(location(get("/", login(name), MediaType.TEXT_HTML_VALUE)).endsWith("index.html"));
+    }
+
+    @Test
+    @DisplayName("Karte 3042: die Maske oeffnet nur ROOT, USER und ADMIN sehen sie nicht im Menue")
+    void maske_nurFuerRoot() {
+        for (String rolle : java.util.List.of("user", "admin")) {
+            String session = login(benutzer("", rolle));
+            assertNotEquals(200, get("/startseite-setup.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value(), rolle);
+            String dashboard = get("/index.html", session, MediaType.TEXT_HTML_VALUE).getBody();
+            assertNotNull(dashboard);
+            assertTrue(!dashboard.contains("startseite-setup.html"), rolle);
+        }
+        String root = login(benutzer("", "root"));
+        ResponseEntity<String> maske = get("/startseite-setup.html", root, MediaType.TEXT_HTML_VALUE);
+        assertEquals(200, maske.getStatusCode().value());
+        assertNotNull(maske.getBody());
+        assertTrue(maske.getBody().contains("fm:sprachen:text_it"), "Textfeld je Sprache");
+        assertTrue(menueLinks(maske.getBody()).contains("startseite-setup.html"));
+    }
+
     // ---------------------------------------------------------------------------------------
 
     /** Creates (or resets) a user with the given start page and returns the login name. */
     private String benutzer(String startseite) {
-        String name = "startseite-" + startseite.replaceAll("[^A-Za-z]", "").toLowerCase() + "@example.com";
+        return benutzer(startseite, "user");
+    }
+
+    private String benutzer(String startseite, String rolle) {
+        String name = "startseite-" + rolle + startseite.replaceAll("[^A-Za-z]", "").toLowerCase() + "@example.com";
         MyUserEntity user = userRepository.findByUsername(name);
         if (user == null) {
             user = new MyUserEntity();
             user.setUsername(name);
             user.setMandat("default");
-            user.addRole("user");
+            user.addRole(rolle);
         }
         user.setPassword(passwordEncoder.encode(PASSWORT));
         user.setStartpage(startseite);

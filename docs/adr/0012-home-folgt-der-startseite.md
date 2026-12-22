@@ -19,6 +19,10 @@ slides want a product page as their start, and it has to be editable without a r
    the configuration directory of the instance, inside the normal template. Without the file: the dashboard.
 3. The file is HTML and passes a jsoup allowlist: no script, style, form, iframe or event handler. Layout comes from
    the classes `pt-start-*`. It is read on every call, a change needs no restart.
+4. Addition of 22.12.2026 (Karte 3042): ROOT chooses the page and edits the content per language in the application
+   (`startseite-setup.html`). The values lie in the global settings (`startseite.*`) and take precedence over
+   `application.yml` and files; deleting them restores the configuration. The allowlist runs when saving and again on
+   output, because settings have other writers. It now also drops images that are not a path of the instance.
 
 ## Consequences
 
@@ -28,6 +32,8 @@ slides want a product page as their start, and it has to be editable without a r
 * Neutral: the rendered menu entry links to the target directly (`MenuLinkZiel`); every menu link has to answer 200
   without a redirect, the smoke test before a rollout stopped 3.176.0 for that. Only the logo and old links use the
   redirect of `home.html`.
+* Neutral: `/` and the login use the same target as «Home»; a page closed to the user leads to the dashboard there too.
+* Negative: content is limited to 5000 characters per language (column length of `setting`); longer pages stay a file.
 * Neutral: the start page never widens access, the page guard still checks the target.
 
 ## Alternatives considered
@@ -37,6 +43,8 @@ slides want a product page as their start, and it has to be editable without a r
 | A: a JSF page in the module of the application | Every text change needs a module release (Daniel chose B). |
 | C: a presentation in the full-screen player as start page | Only for applications with the presentation module, no entry into the application. |
 | Markdown as well | A second format and a new dependency; HTML covers it, jsoup is already there. |
+| Rich-text editor for the setup page | A new dependency, and it would fight the `pt-start-*` classes; a text field with a preview is enough. |
+| Own table for the content | A migration without a benefit as long as 5000 characters suffice. |
 | Resolved link as the registered link of the menu entry «Home» | The page guard reads menu links as permission: every start page would be open to its user. |
 
 ## References

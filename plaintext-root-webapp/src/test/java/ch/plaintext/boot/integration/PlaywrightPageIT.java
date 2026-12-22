@@ -182,6 +182,7 @@ class PlaywrightPageIT {
             "/mandate.html",
             "/settings.html",
             "/setup.html",
+            "/startseite-setup.html",
             "/sessions.html",
             "/sessioninsights.html",
             "/cron.html",
@@ -217,7 +218,7 @@ class PlaywrightPageIT {
 
         String[] allPages = {
                 "/index.html", "/i18n-translations.html", "/myuser.html", "/useradmin.html", "/mandate.html",
-                "/settings.html", "/setup.html",
+                "/settings.html", "/setup.html", "/startseite-setup.html",
                 "/sessions.html", "/sessioninsights.html",
                 "/cron.html", "/flyway.html",
                 "/rootentities.html", "/adminentities.html",

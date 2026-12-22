@@ -3,12 +3,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
-import ch.plaintext.boot.StartpageResolver;
 import ch.plaintext.boot.deeplink.DeepLinkPendingStore;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
 import ch.plaintext.boot.plugins.security.totp.TotpAuthenticationService;
 import ch.plaintext.boot.plugins.security.totp.TotpPendingAuthentication;
+import ch.plaintext.boot.web.HomeSeite;
 import ch.plaintext.framework.EigeneAdresse;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,6 +47,7 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
     private final TotpAuthenticationService totpAuthenticationService;
     private final SecurityContextRepository securityContextRepository;
     private final PlaintextSecurityProperties securityProperties;
+    private final HomeSeite homeSeite;
     /**
      * Used twice: {@code loginSuccess(...)} issues the remember-me cookie on OAuth/OIDC
      * (see #166 - the filter only does that automatically on the form login); as a {@code LogoutHandler}
@@ -61,11 +62,13 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
             TotpAuthenticationService totpAuthenticationService,
             SecurityContextRepository securityContextRepository,
             PlaintextSecurityProperties securityProperties,
+            HomeSeite homeSeite,
             @Lazy PersistentTokenBasedRememberMeServices rememberMeServices) {
         this.eventPublisher = eventPublisher;
         this.totpAuthenticationService = totpAuthenticationService;
         this.securityContextRepository = securityContextRepository;
         this.securityProperties = securityProperties;
+        this.homeSeite = homeSeite;
         this.rememberMeServices = rememberMeServices;
     }
 
@@ -74,8 +77,7 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         // Secured start page: the individual (valid) startpage or the fallback index.html -
         // nobody is locked out of the start page by an empty/invalid value.
         // Card 1331: and it has to exist - a non-existing start page looped via the 404 redirect.
-        String page = StartpageResolver.resolve(authentication.getAuthorities(), request.getServletContext(),
-                securityProperties.getStartseite());
+        String page = homeSeite.ziel(authentication);
         // Card 306: if this user has to change their password (e.g. the root initial password), they are -
         // independently of the configured start page - redirected to the self-service page with the
         // password form. Applies to the direct path as well as to the TOTP two-step path,
