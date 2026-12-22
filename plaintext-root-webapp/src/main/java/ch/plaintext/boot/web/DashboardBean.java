@@ -20,8 +20,11 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Backing bean of the start page (dashboard). Builds the visible module tiles on every
@@ -65,6 +68,19 @@ public class DashboardBean implements Serializable {
     /** All permitted tiles in the user's order, hidden ones included (flag {@code hidden}). */
     private List<DashboardTileData> alle = new ArrayList<>();
 
+    /**
+     * Karte 3029: tiles that went through their providers in this view, by id. Every provider costs
+     * queries, so saving, cancelling and opening the edit mode reuse them instead of asking again.
+     */
+    private final Map<String, DashboardTileData> angereichert = new HashMap<>();
+
+    /**
+     * Karte 3029: {@code false} until the page has fetched the tile contents ({@link #nachladen()}).
+     * The page itself is delivered with title and link only, a slow tile cannot hold it up.
+     */
+    @Getter
+    private boolean inhaltGeladen;
+
     /** Is the edit mode open? */
     @Getter
     private boolean bearbeiten;
@@ -80,7 +96,14 @@ public class DashboardBean implements Serializable {
 
     @PostConstruct
     public void init() {
-        laden(false);
+        laden(id -> false);
+    }
+
+    /** Fetches the contents of the visible tiles; called by the page right after it is shown. */
+    public void nachladen() {
+        if (!inhaltGeladen) {
+            ladenSichtbare();
+        }
     }
 
     /**
@@ -108,14 +131,14 @@ public class DashboardBean implements Serializable {
     /** Opens the edit mode. */
     public void anpassen() {
         bearbeiten = true;
-        laden(true);
+        ladenAlle();
         anordnung = StartseitenAnordnung.zuFormular(alle);
     }
 
     /** Leaves the edit mode without storing anything. */
     public void abbrechen() {
         bearbeiten = false;
-        laden(false);
+        ladenSichtbare();
     }
 
     /** Stores the arrangement from the hidden field and leaves the edit mode. */
@@ -132,7 +155,7 @@ public class DashboardBean implements Serializable {
             FacesMessages.info("Startseite gespeichert");
         }
         bearbeiten = false;
-        laden(false);
+        ladenSichtbare();
     }
 
     /** Drops the stored arrangement: every permitted tile, default order, half width. */
@@ -141,22 +164,40 @@ public class DashboardBean implements Serializable {
             userPreferences.merkeStartseite(schluessel(), null);
         }
         FacesMessages.info("Standard wiederhergestellt");
-        laden(bearbeiten);
+        ladenAlle();
         anordnung = StartseitenAnordnung.zuFormular(alle);
     }
 
+    /** Outside the edit mode hidden tiles are not rendered and need no contents. */
+    private void ladenSichtbare() {
+        Set<String> ausgeblendet = StartseitenAnordnung.ausgeblendeteIds(gespeichertesLayout());
+        laden(id -> !ausgeblendet.contains(id));
+        inhaltGeladen = true;
+    }
+
+    /** Hidden tiles are shown in the edit mode and need their contents too. */
+    private void ladenAlle() {
+        laden(id -> true);
+        inhaltGeladen = true;
+    }
+
     /**
-     * Builds the tile list anew and applies the stored arrangement.
+     * Builds the tile list anew (and with it the permissions) and applies the stored arrangement.
      *
-     * @param alleAnreichern {@code true} in the edit mode: hidden tiles are shown there and need
-     *                       their status too
+     * @param mitInhalt the tiles that need their contents; those fetched earlier in this view are reused
      */
-    private void laden(boolean alleAnreichern) {
+    private void laden(Predicate<String> mitInhalt) {
         try {
             StartseitenLayout layout = gespeichertesLayout();
-            Set<String> ausgeblendet = alleAnreichern ? Set.of() : StartseitenAnordnung.ausgeblendeteIds(layout);
-            List<DashboardTileData> erlaubte =
-                    dashboardTileModelBuilder.buildTiles(id -> !ausgeblendet.contains(id));
+            List<DashboardTileData> erlaubte = dashboardTileModelBuilder.buildTiles(
+                    id -> mitInhalt.test(id) && !angereichert.containsKey(id));
+            erlaubte.replaceAll(tile -> {
+                if (tile.getId() == null || !mitInhalt.test(tile.getId())) {
+                    return tile;
+                }
+                DashboardTileData bekannt = angereichert.putIfAbsent(tile.getId(), tile);
+                return bekannt == null ? tile : bekannt;
+            });
             alle = StartseitenAnordnung.anwenden(erlaubte, layout);
             log.debug("Dashboard initialisiert mit {} Kacheln", alle.size());
         } catch (Exception e) {

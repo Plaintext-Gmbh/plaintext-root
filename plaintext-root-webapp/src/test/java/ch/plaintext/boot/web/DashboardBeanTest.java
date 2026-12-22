@@ -101,8 +101,7 @@ class DashboardBeanTest {
 
     /** Karte 1351: das gespeicherte Layout des Mandanten ordnet und blendet aus. */
     @Test
-    @SuppressWarnings("unchecked")
-    void init_wendetGespeichertesLayoutAn_undReichertAusgeblendeteNichtAn() {
+    void init_wendetGespeichertesLayoutAn() {
         when(prefs.startseite("plaintext")).thenReturn(new StartseitenLayout(List.of(
                 new StartseitenLayout.Eintrag("c", true, false),
                 new StartseitenLayout.Eintrag("a", false, true))));
@@ -113,11 +112,81 @@ class DashboardBeanTest {
 
         assertEquals(List.of("c", "b"), ids(bean.getTiles()), "a ist ausgeblendet, b neu hinten");
         assertFalse(bean.getTiles().get(0).isHalfWidth());
+    }
 
-        ArgumentCaptor<Predicate<String>> anreichern = ArgumentCaptor.forClass(Predicate.class);
-        verify(builder).buildTiles(anreichern.capture());
-        assertFalse(anreichern.getValue().test("a"), "ausgeblendete Kachel wird nicht angereichert");
-        assertTrue(anreichern.getValue().test("c"));
+    /** Builder wie der echte: merkt sich je Aufruf, welche Kacheln ihre Provider durchlaufen. */
+    private static DashboardTileModelBuilder zaehlenderBuilder(List<String> angereichert, String... ids) {
+        DashboardTileModelBuilder builder = mock(DashboardTileModelBuilder.class);
+        when(builder.buildTiles(any())).thenAnswer(inv -> {
+            Predicate<String> auswahl = inv.getArgument(0);
+            List<DashboardTileData> liste = new ArrayList<>();
+            for (String id : ids) {
+                DashboardTileData t = kachel(id);
+                if (auswahl.test(id)) {
+                    angereichert.add(id);
+                    t.setStatusText("Inhalt " + id);
+                }
+                liste.add(t);
+            }
+            return liste;
+        });
+        return builder;
+    }
+
+    /** Karte 3029: die Seite wartet auf keinen Provider, die Inhalte kommen mit nachladen(). */
+    @Test
+    void init_fragtKeinenProvider_nachladenHoltNurSichtbare() {
+        when(prefs.startseite("plaintext")).thenReturn(new StartseitenLayout(List.of(
+                new StartseitenLayout.Eintrag("a", false, true))));
+        List<String> angereichert = new ArrayList<>();
+        DashboardBean bean = beanWith(zaehlenderBuilder(angereichert, "a", "b"));
+
+        bean.init();
+        assertEquals(List.of(), angereichert);
+        assertEquals(List.of("b"), ids(bean.getTiles()), "Kacheln stehen schon da");
+        assertFalse(bean.isInhaltGeladen());
+
+        bean.nachladen();
+        assertEquals(List.of("b"), angereichert, "ausgeblendete Kachel wird nicht angereichert");
+        assertEquals("Inhalt b", bean.getTiles().get(0).getStatusText());
+        assertTrue(bean.isInhaltGeladen());
+    }
+
+    /** Karte 3029: Bearbeiten, Speichern und Abbrechen fragen jeden Provider höchstens einmal. */
+    @Test
+    void bearbeiten_verwendetGeladeneKachelnWieder() {
+        when(prefs.startseite("plaintext")).thenReturn(new StartseitenLayout(List.of(
+                new StartseitenLayout.Eintrag("a", false, true))));
+        List<String> angereichert = new ArrayList<>();
+        DashboardBean bean = beanWith(zaehlenderBuilder(angereichert, "a", "b"));
+        bean.init();
+        bean.nachladen();
+
+        bean.anpassen();
+        assertEquals(List.of("b", "a"), angereichert, "nur die ausgeblendete Kachel kommt dazu");
+        assertEquals(List.of("Inhalt a", "Inhalt b"),
+                bean.getTiles().stream().map(DashboardTileData::getStatusText).toList());
+
+        bean.speichern();
+        bean.anpassen();
+        bean.abbrechen();
+        assertEquals(2, angereichert.size(), "kein Provider ein zweites Mal gefragt");
+        assertEquals("Inhalt b", bean.getTiles().get(0).getStatusText());
+    }
+
+    /** Karte 3029: ein entzogenes Recht wirkt trotz gemerkter Inhalte sofort. */
+    @Test
+    void entzogeneKachel_verschwindetTrotzGemerktemInhalt() {
+        DashboardTileModelBuilder builder = mock(DashboardTileModelBuilder.class);
+        when(builder.buildTiles(any())).thenAnswer(inv -> new ArrayList<>(List.of(kachel("a"), kachel("b"))));
+        DashboardBean bean = beanWith(builder);
+        bean.init();
+        bean.nachladen();
+
+        when(builder.buildTiles(any())).thenAnswer(inv -> new ArrayList<>(List.of(kachel("b"))));
+        bean.anpassen();
+
+        assertEquals(List.of("b"), ids(bean.getTiles()));
     }
 
     @Test

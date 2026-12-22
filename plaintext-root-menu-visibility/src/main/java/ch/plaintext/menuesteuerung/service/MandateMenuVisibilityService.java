@@ -12,6 +12,8 @@ import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.Collection;
 import java.util.List;
@@ -28,6 +30,8 @@ import java.util.TreeSet;
 @Service
 @Slf4j
 public class MandateMenuVisibilityService implements MenuVisibilityProvider {
+
+    private static final String REQUEST_KEY = MandateMenuVisibilityService.class.getName() + ".config.";
 
     private final MandateMenuConfigRepository repository;
     private final PlaintextSecurity plaintextSecurity;
@@ -105,13 +109,39 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
             return null;
         }
         String normalizedMandate = mandate.toLowerCase();
-        Optional<MandateMenuConfig> config = repository.findByMandateName(normalizedMandate);
+        Optional<MandateMenuConfig> config = configOncePerRequest(normalizedMandate);
         if (config.isEmpty()) {
             log.debug("No configuration for mandate '{}' (normalized: '{}'), showing menu '{}'",
                 mandate, normalizedMandate, menuTitle);
             return null;
         }
         return config.get();
+    }
+
+    /**
+     * Reads the configuration once per request and tenant (Karte 3029): every menu entry asks, several
+     * times per page, which cost 356 queries for one dashboard call of plaintext-app. A change through
+     * this service is visible at once ({@link #forgetConfig}), any other change with the next request.
+     */
+    private Optional<MandateMenuConfig> configOncePerRequest(String normalizedMandate) {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        if (request == null) {
+            return repository.findByMandateName(normalizedMandate);
+        }
+        String key = REQUEST_KEY + normalizedMandate;
+        if (request.getAttribute(key, RequestAttributes.SCOPE_REQUEST) instanceof Optional<?> known) {
+            return known.map(MandateMenuConfig.class::cast);
+        }
+        Optional<MandateMenuConfig> config = repository.findByMandateName(normalizedMandate);
+        request.setAttribute(key, config, RequestAttributes.SCOPE_REQUEST);
+        return config;
+    }
+
+    private static void forgetConfig(String mandate) {
+        RequestAttributes request = RequestContextHolder.getRequestAttributes();
+        if (request != null && mandate != null) {
+            request.removeAttribute(REQUEST_KEY + mandate.toLowerCase(), RequestAttributes.SCOPE_REQUEST);
+        }
     }
 
     /**
@@ -191,6 +221,7 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
 
             MandateMenuConfig newConfig = new MandateMenuConfig();
             newConfig.setMandateName(mandateName);
+            forgetConfig(mandateName);
             return repository.save(newConfig);
         } catch (Exception e) {
             log.error("Error getting or creating config for mandate '{}'", mandateName, e);
@@ -207,6 +238,7 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
      * @return the saved configuration
      */
     public MandateMenuConfig saveConfig(MandateMenuConfig config) {
+        forgetConfig(config.getMandateName());
         return repository.save(config);
     }
 
@@ -233,6 +265,7 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
      * visible.
      */
     private MandateMenuConfig speichere(String mandateName, java.util.Set<String> hiddenMenus, boolean whitelistMode) {
+        forgetConfig(mandateName);
         MandateMenuConfig config = repository.findByMandateName(mandateName)
                 .orElse(new MandateMenuConfig());
 
@@ -268,6 +301,7 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
      * @param config the configuration to delete
      */
     public void deleteConfig(MandateMenuConfig config) {
+        forgetConfig(config.getMandateName());
         repository.delete(config);
     }
 

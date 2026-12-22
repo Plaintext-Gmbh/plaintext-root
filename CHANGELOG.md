@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Modul-Lader: Index bis 8 MB** (Karte 3029), vorher 1 MB; die Meldung nennt neu Datei, Grenze und Abhilfe. Wirkt
+  erst mit einer Hülle ab dieser Version. Kein Bruch.
+- **Dashboard schneller** (Karte 3029): die Seite kommt sofort mit Titel und Link je Kachel, die Inhalte folgen per Ajax;
+  Bearbeiten, Speichern und Abbrechen fragen geladene Kacheln nicht erneut ab. Die Menükonfiguration je Mandat wird
+  einmal je Anfrage gelesen statt je Menüpunkt mehrmals (in plaintext-app 356 Abfragen je Dashboard-Aufruf). Kein Bruch.
+
 ## [3.177.0] - 2026-12-22
 
 ### Fixed
