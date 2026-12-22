@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- **Menüpunkt «Home» ohne Umleitung** (Karte 3005): «Home» verlinkte in 3.176.0 `home.html`, das ohne eigene Startseite mit
+  302 auf das Dashboard leitet; der Rauchtest vor dem Umschalten verlangt je Menülink 200 und stoppte den Rollout. Der
+  Link zeigt jetzt direkt auf das Ziel (ohne Startseite wieder `index.html`), eine gesperrte Startseite führt aufs Dashboard.
+
 ## [3.176.0] - 2026-12-22
 
 ### Added

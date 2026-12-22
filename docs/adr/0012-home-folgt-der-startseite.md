@@ -25,7 +25,9 @@ slides want a product page as their start, and it has to be editable without a r
 * Positive: a start page is a configuration file; root and modules stay unchanged.
 * Positive: instances without `startseite` still open the dashboard with «Home».
 * Negative: instances and users with another start page now reach it with «Home»; the dashboard moves one entry down.
-* Negative: one more redirect (`home.html` to the target).
+* Neutral: the rendered menu entry links to the target directly (`MenuLinkZiel`); every menu link has to answer 200
+  without a redirect, the smoke test before a rollout stopped 3.176.0 for that. Only the logo and old links use the
+  redirect of `home.html`.
 * Neutral: the start page never widens access, the page guard still checks the target.
 
 ## Alternatives considered
@@ -35,7 +37,7 @@ slides want a product page as their start, and it has to be editable without a r
 | A: a JSF page in the module of the application | Every text change needs a module release (Daniel chose B). |
 | C: a presentation in the full-screen player as start page | Only for applications with the presentation module, no entry into the application. |
 | Markdown as well | A second format and a new dependency; HTML covers it, jsoup is already there. |
-| Resolved link directly in the menu entry «Home» | The page guard reads menu links as permission: every start page would be open to its user. |
+| Resolved link as the registered link of the menu entry «Home» | The page guard reads menu links as permission: every start page would be open to its user. |
 
 ## References
 
