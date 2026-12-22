@@ -38,7 +38,9 @@ public final class PrivilegedRoleRules {
 
     /** Roles only root may assign (normalized: lowercase, without the {@code ROLE_} prefix). */
     // "system" (Karte 1863): wirkt ohnehin nie (Anmeldewege filtern sie), ADMIN soll sie auch nicht eintragen koennen
-    private static final Set<String> NUR_ROOT = Set.of("root", "admin", "system");
+    // from herdr on (Karte 3052): operator roles, they act across all tenants
+    private static final Set<String> NUR_ROOT = Set.of("root", "admin", "system",
+            "herdr", "support-betreiber", "shortsrenderer", "modul-ablage-admin", "modul-ablage-publizieren");
 
     /** Prefix of the roles that take effect beyond the own tenant. */
     private static final String QUERZUGRIFF_PREFIX = "property_";
@@ -90,7 +92,8 @@ public final class PrivilegedRoleRules {
         if (roleName == null) {
             return "";
         }
-        String value = roleName.trim().toLowerCase(Locale.ROOT);
+        // the login upper-cases the role, some characters only become plain letters that way
+        String value = roleName.trim().toUpperCase(Locale.ROOT).toLowerCase(Locale.ROOT);
         if (value.startsWith("role_")) {
             value = value.substring("role_".length());
         }

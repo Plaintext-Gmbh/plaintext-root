@@ -64,6 +64,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     private static final String SYSTEM_USER = Systemlauf.SYSTEM_USER;
     /** The one authority that names the session tenant (card 1451). */
     private static final String MANDAT_PREFIX = Systemlauf.MANDAT_PREFIX;
+    private static final String USER_ID_PREFIX = "PROPERTY_MYUSERID_";
 
     private static PlaintextSecurityImpl instance;
 
@@ -462,9 +463,9 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             for(GrantedAuthority role: auth.getAuthorities()){
-                if(role.toString().toLowerCase().contains("myuserid")){
-                    String digits = role.toString().toLowerCase().replaceAll("[^0-9]", "");
-                    return digits.isEmpty() ? -1L : Long.parseLong(digits);
+                String authority = role.getAuthority();
+                if (authority != null && authority.startsWith(USER_ID_PREFIX)) {
+                    return Long.parseLong(authority.substring(USER_ID_PREFIX.length()));
                 }
             }
             return -1L;

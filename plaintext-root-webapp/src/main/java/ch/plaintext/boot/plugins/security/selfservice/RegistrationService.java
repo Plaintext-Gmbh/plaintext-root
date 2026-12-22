@@ -265,7 +265,8 @@ public class RegistrationService {
         String s = email.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "-");
         s = s.length() > 60 ? s.substring(0, 60) : s;
         s = org.apache.commons.lang3.StringUtils.strip(s, "-");
-        return s.isEmpty() ? null : s;
+        // "myuserid" ist als Name einer Authority reserviert
+        return s.isEmpty() || s.contains("myuserid") ? null : s;
     }
 
     private static String zufall(int laenge) {

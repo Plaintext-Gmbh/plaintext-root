@@ -113,7 +113,23 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
         // Build authorities matching local login format
         List<GrantedAuthority> authorities = buildAuthorities(localUser);
 
-        return new DefaultOidcUser(authorities, oidcUser.getIdToken(), oidcUser.getUserInfo(), usernameAttr);
+        return new LokalerOidcUser(authorities, oidcUser, usernameAttr, localUser.getUsername());
+    }
+
+    /** Named after the local account: remember-me, extra tenants and TOTP look the account up by this name. */
+    private static final class LokalerOidcUser extends DefaultOidcUser {
+
+        private final String benutzername;
+
+        LokalerOidcUser(List<GrantedAuthority> authorities, OidcUser anbieter, String usernameAttr, String benutzername) {
+            super(authorities, anbieter.getIdToken(), anbieter.getUserInfo(), usernameAttr);
+            this.benutzername = benutzername;
+        }
+
+        @Override
+        public String getName() {
+            return benutzername;
+        }
     }
 
     /** Step 2: links an existing local account (same username) to the IdP subject, or returns null. */

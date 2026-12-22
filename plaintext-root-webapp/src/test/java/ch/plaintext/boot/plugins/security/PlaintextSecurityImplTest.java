@@ -608,8 +608,8 @@ class PlaintextSecurityImplTest {
     }
 
     @Test
-    void getId_shouldExtractOnlyDigitsFromRole() {
-        // Given: Role with mixed alphanumeric
+    void getId_shouldReturnMinusOne_whenIdIsNotANumber() {
+        // Given: Id with letters, no login writes that
         List<GrantedAuthority> authorities = Arrays.asList(
                 new SimpleGrantedAuthority("PROPERTY_MYUSERID_abc123xyz")
         );
@@ -620,7 +620,7 @@ class PlaintextSecurityImplTest {
         Long id = plaintextSecurity.getId();
 
         // Then
-        assertEquals(123L, id);
+        assertEquals(-1L, id);
     }
 
     @Test
