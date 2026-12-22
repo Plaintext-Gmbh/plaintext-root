@@ -26,6 +26,10 @@ exhaustive.
   Zeilen von vor der Spalte `scope` haben NULL, ihr JWT kann aber WRITE oder ADMIN tragen. Die Liste und
   `list_api_tokens` zeigten dafür READ und stellten die Rechte damit zu klein dar.
 
+### Changed
+
+- «Personen einladen» (`einladen.html`): Karte mit Symbol, drei Schritten und breitem Feld (Karte 3002).
+
 ## [3.174.0] - 2026-12-22
 
 ### Fixed
