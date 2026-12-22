@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.171.0] - 2026-12-22
+
 ### Changed
 - Hülle: Knöpfe halten 8 px Abstand (`button-spacing.css` mit `body`-Präfix; vorher schlug `theme.css` die Regel aus Karte 478, 0 px), neue Klasse `pt-knopfleiste`, `.layout-content .card` mit Innenabstand `--pt-abstand-4`; Regel im Style Guide `docs/ui/UI_GRUNDLAGE.md`. Wirkt in allen Apps beim Bump (Karte 3004).
 
