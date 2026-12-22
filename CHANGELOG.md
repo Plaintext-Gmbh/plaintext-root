@@ -13,9 +13,16 @@ exhaustive.
 ## [Unreleased]
 
 ### Changed
+- **Modul-Lader: Index bis 8 MB** (Karte 3029), vorher 1 MB; die Meldung nennt neu Datei, Grenze und Abhilfe. Wirkt
+  erst mit einer Hülle ab dieser Version. Kein Bruch.
 - **Dashboard schneller** (Karte 3029): die Seite kommt sofort mit Titel und Link je Kachel, die Inhalte folgen per Ajax;
   Bearbeiten, Speichern und Abbrechen fragen geladene Kacheln nicht erneut ab. Die Menükonfiguration je Mandat wird
   einmal je Anfrage gelesen statt je Menüpunkt mehrmals (in plaintext-app 356 Abfragen je Dashboard-Aufruf). Kein Bruch.
+
+### Fixed
+- **Menüpunkt «Home» ohne Umleitung** (Karte 3005): «Home» verlinkte in 3.176.0 `home.html`, das ohne eigene Startseite mit
+  302 auf das Dashboard leitet; der Rauchtest vor dem Umschalten verlangt je Menülink 200 und stoppte den Rollout. Der
+  Link zeigt jetzt direkt auf das Ziel (ohne Startseite wieder `index.html`), eine gesperrte Startseite führt aufs Dashboard.
 
 ## [3.176.0] - 2026-12-22
 

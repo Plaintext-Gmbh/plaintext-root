@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,11 +31,16 @@ class HomeSeiteTest {
     private final PlaintextSecurityProperties properties = new PlaintextSecurityProperties();
     private final UserPreferencesBackingBean benutzer = mock(UserPreferencesBackingBean.class);
 
+    private final MenuItemImpl shorts = mock(MenuItemImpl.class);
+
     @SuppressWarnings("unchecked")
     private HomeSeite seite() {
         ObjectProvider<UserPreferencesBackingBean> provider = mock(ObjectProvider.class);
         when(provider.getObject()).thenReturn(benutzer);
-        return new HomeSeite(properties, null, provider, konfig.toString());
+        ObjectProvider<MenuItemImpl> menue = mock(ObjectProvider.class);
+        when(shorts.getCommand()).thenReturn("shorts.htm");
+        when(menue.stream()).thenAnswer(i -> Stream.of(shorts));
+        return new HomeSeite(properties, null, provider, menue, konfig.toString());
     }
 
     @ParameterizedTest
@@ -50,7 +57,16 @@ class HomeSeiteTest {
     void andereStartseiteDerInstanzGewinnt() throws IOException {
         Files.writeString(konfig.resolve("startseite.html"), "x");
         properties.setStartseite("shorts.html");
+        when(shorts.isOn()).thenReturn(true);
         assertEquals("shorts.html", seite().ziel());
+        assertEquals("shorts.html", seite().anzeigeLink("home.html"));
+        assertEquals("andere.html", seite().anzeigeLink("andere.html"));
+    }
+
+    @Test
+    void gesperrteStartseite_fuehrtZumDashboard() {
+        properties.setStartseite("shorts.html");
+        assertEquals("index.html", seite().anzeigeLink("home.html"));
     }
 
     @Test

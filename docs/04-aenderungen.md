@@ -5,9 +5,11 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 22.12.2026 | 3029 | Modul-Lader: Obergrenze für eine Indexdatei 8 statt 1 MB (`ModulQuelle.MAX_INDEX_BYTES`), Meldung nennt Datei, Grenze und Abhilfe; der Index der app war bei 98 % |
 | 22.12.2026 | 3029 | Dashboard: Seite kommt mit Titel und Link je Kachel, die Inhalte lädt sie danach per Ajax (`DashboardBean.nachladen`); Bearbeiten, Speichern und Abbrechen verwenden geladene Kacheln wieder. `MandateMenuVisibilityService` liest die Menükonfiguration je Anfrage und Mandat einmal, vorher 356 Abfragen je Dashboard-Aufruf der app |
 | 22.12.2026 | 3002 | `einladen.xhtml`: Karte mit Symbol, drei Schritten und breitem Feld statt Text und kleinem Feld; Farben und Abstände aus den Tokens der Hülle; `EinladenBackingBean` unverändert |
 | 22.12.2026 | 3021 | `I18nService.isI18nEnabled()` liest den Schalter je Anfrage und Mandat einmal (Request-Attribut) statt je Beschriftung; vorher 94 von 105 DB-Abfragen je Seite |
+| 22.12.2026 | 3005 | Korrektur zu 3.176.0: der Menüpunkt «Home» verlinkt sein Ziel direkt (`MenuLinkZiel`), ohne Umleitung über `home.html`; der Rauchtest vor dem Umschalten verlangt je Menülink 200 und stoppte die app. Eine für den Benutzer gesperrte Startseite führt aufs Dashboard |
 | 22.12.2026 | 3005 | «Home» und Logo öffnen `home.html` (`HomeSeite`): Startseite des Benutzers, dann der Instanz, sonst Dashboard; Menüpunkt «Dashboard» (`DashboardMenu`), wenn «Home» woanders hinführt; `startseite: home.html` zeigt die bereinigte `startseite.html` der Instanz |
 | 22.12.2026 | 2987 | `McpWerkzeugKatalog` veröffentlicht je MCP-Aufruf das Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (nur Metadaten, auch bei Abweisung und Ausnahme) |
 | 22.12.2026 | 2994 | Selbstbedienungs-Seiten (`SelfServiceController`): Abstand zwischen Beschriftung und Feld (`label > input`), «E-Mail-Adresse» klebte am Feld; dunkle Registrierung nach dunkler Startseite ist Konfiguration (`plaintext.oberflaeche.modus-umschalter`, slides: plaintext-config) |

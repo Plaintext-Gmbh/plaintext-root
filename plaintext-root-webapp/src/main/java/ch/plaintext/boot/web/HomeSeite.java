@@ -4,6 +4,8 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.StartpageResolver;
+import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.boot.menu.MenuLinkZiel;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
 import jakarta.faces.context.FacesContext;
@@ -21,6 +23,7 @@ import org.springframework.stereotype.Component;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 /**
  * {@code home.html}, the target of the menu entry «Home» (Karte 3005, ADR 0012). It leads to the start page
@@ -30,7 +33,7 @@ import java.nio.file.Path;
  */
 @Component("homeSeite")
 @Slf4j
-public class HomeSeite {
+public class HomeSeite implements MenuLinkZiel {
 
     static final String HOME = "home.html";
 
@@ -48,14 +51,16 @@ public class HomeSeite {
     private final PlaintextSecurityProperties securityProperties;
     private final ServletContext servletContext;
     private final ObjectProvider<UserPreferencesBackingBean> benutzer;
+    private final ObjectProvider<MenuItemImpl> menue;
     private final Path verzeichnis;
 
     public HomeSeite(PlaintextSecurityProperties securityProperties, ServletContext servletContext,
-                     ObjectProvider<UserPreferencesBackingBean> benutzer,
+                     ObjectProvider<UserPreferencesBackingBean> benutzer, ObjectProvider<MenuItemImpl> menue,
                      @Value("${plaintext.startseite.verzeichnis:${PLAINTEXT_KONFIG_VERZEICHNIS:/data/config}}") String verzeichnis) {
         this.securityProperties = securityProperties;
         this.servletContext = servletContext;
         this.benutzer = benutzer;
+        this.menue = menue;
         this.verzeichnis = Path.of(verzeichnis);
     }
 
@@ -65,9 +70,28 @@ public class HomeSeite {
         String seite = StartpageResolver.resolve(auth == null ? null : auth.getAuthorities(), servletContext,
                 securityProperties.getStartseite());
         if (!seite.matches("home\\.x?html(\\?.*)?")) {
-            return seite;
+            return gesperrt(seite) ? StartpageResolver.DEFAULT_PAGE : seite;
         }
         return datei(null) == null ? StartpageResolver.DEFAULT_PAGE : HOME;
+    }
+
+    /**
+     * The menu entry «Home» links to its target directly: every menu link has to answer 200 without a redirect,
+     * the smoke test before a rollout checks exactly that.
+     */
+    @Override
+    public String anzeigeLink(String link) {
+        return HOME.equals(link) ? ziel() : link;
+    }
+
+    /** The page has menu entries, but none is open to the user: «Home» must not end at «access denied». */
+    private boolean gesperrt(String seite) {
+        List<MenuItemImpl> eintraege = menue.stream().filter(m -> ohneEndung(seite).equals(ohneEndung(m.getCommand()))).toList();
+        return !eintraege.isEmpty() && eintraege.stream().noneMatch(MenuItemImpl::isOn);
+    }
+
+    private static String ohneEndung(String link) {
+        return link == null ? "" : link.replaceFirst("\\.x?html?(\\?.*)?$", "");
     }
 
     /** Before rendering {@code home.xhtml}: leave unless the page itself is the start page. */
