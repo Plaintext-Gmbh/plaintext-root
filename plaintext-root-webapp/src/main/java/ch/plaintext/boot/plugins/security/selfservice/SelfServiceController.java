@@ -471,6 +471,8 @@ public class SelfServiceController {
                         label { display: block; margin: 1rem 0 0.25rem; font-size: 0.9rem; }
                         input { width: 100%%; padding: 0.6rem 0.75rem; font-size: 1rem;
                                 border: 1px solid #ced4da; border-radius: 6px; }
+                        /* Karte 2994: Beschriftung klebte am Feld (Text und Eingabe im selben label) */
+                        label > input { display: block; margin-top: 0.4rem; }
                         button { width: 100%%; margin-top: 1.25rem; padding: 0.75rem;
                                  background: #4183c4; color: white; border: 0;
                                  border-radius: 6px; font-size: 1rem; cursor: pointer; }

@@ -29,6 +29,7 @@ exhaustive.
   bleibt ohne Claim). Erneuern übernimmt Scope und Laufzeit der alten Zeile und prüft den Scope gegen den
   Rollen-Deckel (Karten 1363/1365): wer ADMIN verloren hat, erhält per Erneuern kein ADMIN-Token zurück. Spalte
   «Zugriff» in `api-token.html`, `scope=` in `list_api_tokens`.
+- Selbstbedienungs-Seiten (`/register`, Bestätigen, Passwort): Abstand zwischen Beschriftung und Feld (`label > input`), «E-Mail-Adresse» klebte am Feld (Karte 2994).
 
 ## [3.172.0] - 2026-12-22
 
