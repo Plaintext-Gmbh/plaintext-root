@@ -47,6 +47,13 @@ class PrivilegedRoleRulesTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"herdr", "ROLE_HERDR", "support-betreiber", "ROLE_SUPPORT-BETREIBER", "shortsrenderer"})
+    @DisplayName("Karte 3052: Betreiberrollen wirken ueber alle Mandanten und sind privilegiert")
+    void betreiberRollenSindPrivilegiert(String rolle) {
+        assertTrue(PrivilegedRoleRules.isPrivileged(rolle));
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"wiki", "ROLE_WIKI", "finanzen", "postkonto", "user", "ROLE_USER",
             "mail", "privatausgaben", "MENU_CRON"})
     @DisplayName("Modul-Rollen sind NICHT privilegiert — sie darf admin vergeben")
