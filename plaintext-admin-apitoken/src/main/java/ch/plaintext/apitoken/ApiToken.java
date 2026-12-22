@@ -50,6 +50,14 @@ public class ApiToken extends SuperModel {
     @Column(name = "jti", length = 64)
     private String jti;
 
+    /**
+     * Permission scope the token was issued with ({@code READ}/{@code WRITE}/{@code ADMIN}), so that
+     * renewing keeps it (Karte 2992). {@code null} = issued without a scope claim (rows from before
+     * Karte 2992, legacy calls); renewing keeps that too.
+     */
+    @Column(name = "scope", length = 20)
+    private String scope;
+
     @Column(nullable = false)
     private Long userId;
 

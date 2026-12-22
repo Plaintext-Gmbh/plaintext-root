@@ -340,45 +340,76 @@ class ApiTokenServiceTest {
                         + "lag in der Maske, dieser Test sichert die Java-Seite dahinter.");
     }
 
-    /**
-     * <b>Known shortcoming, recorded here instead of being overlooked (card 504, side finding):</b>
-     * "Token neu erzeugen" (regenerate token) passes <b>no</b> scope through —
-     * {@code regenerateToken} calls the overload without a scope, and {@link ApiToken} has no scope
-     * field from which the old value could be restored. The new token therefore carries no
-     * {@code scope} claim at all.
-     *
-     * <p>Today that is <b>not</b> dangerous: since card 312 a missing claim counts
-     * fail-closed as {@code READ}, and the fallback switch
-     * {@code plaintext.mcp.bearer-filter.legacy-scope-admin} is not set in any repo (checked
-     * in root, app, guild, schuetu, iot, fwtool). Whoever renews their ADMIN token therefore gets
-     * one that is too weak, not one that is too strong.
-     *
-     * <p><b>This test pins down the actual state, not the target state.</b> Fixing it
-     * needs a {@code scope} column in {@code api_token} — and that table is touched by card 349
-     * ({@code validation: DATABASE}) anyway. Once it is dealt with there, this
-     * expectation should be inverted.
-     */
-    @Test
-    void regenerateTokenVerliertDenScope_bekannterMangel() {
+    /** Old row for the renewal tests: created 30 days ago, valid for 365 days. */
+    private ApiToken alteZeile(String scope) {
         ApiToken alt = new ApiToken();
         alt.setId(42L);
         alt.setUserId(7L);
         alt.setMandat("plaintext");
-        alt.setTokenName("adminToken");
+        alt.setTokenName("schreibToken");
         alt.setDeleted(false);
+        alt.setScope(scope);
+        java.time.LocalDateTime erstellt = java.time.LocalDateTime.now().minusDays(30);
+        alt.setCreatedAt(erstellt);
+        alt.setExpiresAt(erstellt.plusDays(365).plusSeconds(1));
         when(repo.findById(42L)).thenReturn(Optional.of(alt));
         when(repo.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any()))
                 .thenReturn(TOKEN);
+        return alt;
+    }
+
+    /**
+     * Karte 2992, positive check: a WRITE token stays WRITE after renewing, with its lifetime of
+     * 365 days (before: no scope claim = READ only, and the default 90 days). The new row stores
+     * the scope too, so the next renewal keeps it again.
+     */
+    @Test
+    void erneuernBehaeltScopeUndLaufzeit() {
+        alteZeile("WRITE");
+        ArgumentCaptor<String> scope = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<Integer> tage = ArgumentCaptor.forClass(Integer.class);
+        ArgumentCaptor<ApiToken> zeile = ArgumentCaptor.forClass(ApiToken.class);
+
+        service.regenerateToken(42L, 7L, "plaintext", "u@x.ch");
+
+        verify(jwt).generateToken(anyLong(), anyString(), anyString(), anyString(), tage.capture(),
+                scope.capture());
+        assertEquals("WRITE", scope.getValue());
+        assertEquals(365, tage.getValue());
+        verify(repo, times(2)).save(zeile.capture());
+        assertEquals("WRITE", zeile.getAllValues().get(1).getScope(), "neue Zeile speichert den Scope");
+        assertTrue(zeile.getAllValues().get(0).isInvalidated(), "alte Zeile ist widerrufen");
+    }
+
+    /**
+     * Karte 2992, counter-check: a row from before the scope column (scope null) is not upgraded
+     * on renewal — it stays without claim, the filter keeps granting READ only.
+     */
+    @Test
+    void erneuernOhneScopeBleibtOhneScope() {
+        alteZeile(null);
         ArgumentCaptor<String> scope = ArgumentCaptor.forClass(String.class);
 
-        service.regenerateToken(42L, 7L, "plaintext", "u@x.ch", 365);
+        service.regenerateToken(42L, 7L, "plaintext", "u@x.ch");
 
         verify(jwt).generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(),
                 scope.capture());
-        assertEquals(null, scope.getValue(),
-                "Schlaegt dieser Test fehl, wurde der Scope-Erhalt beim Regenerieren nachgeruestet — "
-                        + "dann diese Erwartung auf den erhaltenen Scope umstellen (Karte 504/349).");
+        assertEquals(null, scope.getValue());
+    }
+
+    /** An explicit lifetime still wins over the old one; the scope is kept. */
+    @Test
+    void erneuernMitExpliziterLaufzeit() {
+        alteZeile("ADMIN");
+        service.regenerateToken(42L, 7L, "plaintext", "u@x.ch", 7);
+        verify(jwt).generateToken(anyLong(), anyString(), anyString(), anyString(),
+                org.mockito.ArgumentMatchers.eq(7), org.mockito.ArgumentMatchers.eq("ADMIN"));
+    }
+
+    @Test
+    void laufzeitOhneZeitstempelIstDieVorgabe() {
+        assertEquals(JwtTokenService.DEFAULT_VALIDITY_DAYS, ApiTokenService.laufzeitTage(new ApiToken()));
     }
 
     /**

@@ -182,6 +182,11 @@
                                 <h:outputText value="#{t.useCount}x"/>
                             </p:column>
 
+                            <!-- Karte 2992: scope is kept on renewal; show it so a READ-only token is visible -->
+                            <p:column headerText="Zugriff">
+                                <h:outputText value="#{t.scope}"/>
+                            </p:column>
+
                             <p:column headerText="Erstellt" style="width: 140px;">
                                 <h:outputText value="#{t.createdAt}"/>
                             </p:column>
