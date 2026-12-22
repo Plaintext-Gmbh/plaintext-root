@@ -12,11 +12,6 @@ exhaustive.
 
 ## [Unreleased]
 
-### Fixed
-
-- **i18n-Schalter nur einmal je Anfrage gelesen** (Karte 3021, `plaintext-admin-i18n`): `I18nService.isI18nEnabled()`
-  fragte `setting` für jede Beschriftung und jeden Menüeintrag, bis zu vier Abfragen je Aufruf, 94 von 105 je Seite.
-  Jetzt je Anfrage und Mandat einmal; ein geänderter Schalter gilt ab der nächsten Anfrage. Kein Flyway.
 ### Added
 - **MCP-Audit** (Karte 2987): `McpWerkzeugKatalog` veröffentlicht nach jedem MCP-Aufruf, auch einem abgewiesenen, das
   Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (Benutzer, Token-Name, Mandat, Werkzeug, Gruppe, lesend, Ergebnis
@@ -24,6 +19,9 @@ exhaustive.
   ohne das Modul ändert sich nichts. Verhalten und Texte der Aufrufe bleiben gleich.
 
 ### Fixed
+- **i18n-Schalter nur einmal je Anfrage gelesen** (Karte 3021, `plaintext-admin-i18n`): `I18nService.isI18nEnabled()`
+  fragte `setting` für jede Beschriftung und jeden Menüeintrag, bis zu vier Abfragen je Aufruf, 94 von 105 je Seite.
+  Jetzt je Anfrage und Mandat einmal; ein geänderter Schalter gilt ab der nächsten Anfrage. Kein Flyway.
 - **API-Token-Liste: Scope alter Tokens heisst «unbekannt» statt «READ»** (Karte 2992, `plaintext-admin-apitoken`):
   Zeilen von vor der Spalte `scope` haben NULL, ihr JWT kann aber WRITE oder ADMIN tragen. Die Liste und
   `list_api_tokens` zeigten dafür READ und stellten die Rechte damit zu klein dar.
