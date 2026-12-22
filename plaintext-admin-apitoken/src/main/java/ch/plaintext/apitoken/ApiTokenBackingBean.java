@@ -171,8 +171,8 @@ public class ApiTokenBackingBean implements Serializable {
             display.setExpired(t.isExpired());
             display.setUserEmail(t.getUserEmail());
             display.setUseCount(t.getUseCount());
-            // Karte 2992: null = issued without a scope claim, the filter grants READ only
-            display.setScope(t.getScope() != null ? t.getScope() : "READ (ohne Scope)");
+            // Karte 2992: null = row from before the scope column; its JWT may well carry WRITE/ADMIN
+            display.setScope(t.getScope() != null ? t.getScope() : "unbekannt");
 
             if (t.getExpiresAt() != null) {
                 long daysUntilExpiry = Duration.between(LocalDateTime.now(), t.getExpiresAt()).toDays();
