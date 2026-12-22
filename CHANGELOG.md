@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 2965: security events as one machine-readable WARN line on logger `plaintext.sicherheit`
+  (`SICHERHEIT ereignis=login_fehlgeschlagen|konto_gesperrt|rate_limit|csrf_abgewiesen ip=… pfad=…`),
+  with the spoof-safe client IP. Basis for Wazuh/fail2ban alerts; see `docs/security/SICHERHEITSEREIGNISSE.md`.
+
 ## [3.171.0] - 2026-12-22
 
 ### Changed
