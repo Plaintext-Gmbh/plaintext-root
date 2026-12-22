@@ -73,16 +73,16 @@ class TableSettingsTest {
     @Test
     @DisplayName("Breitenstil kommt aus dem Stand, sonst aus der Vorgabe; die Summe folgt den sichtbaren Spalten")
     void breitenUndSumme() {
-        assertThat(anzeige.widthStyle("name")).isEqualTo("width:208px;");   // 160 x 1.3 (Runde 6)
-        assertThat(anzeige.spaltenSumme()).isEqualTo(351);   // 208 + 143, extra ist aus
+        assertThat(anzeige.widthStyle("name")).isEqualTo("width:180px;");   // 160 x 1.3 - 28 Innenabstand (Karte 3044)
+        assertThat(anzeige.spaltenSumme()).isEqualTo(295);   // 180 + 115, extra ist aus
 
         anzeige.getState().getColumnWidths().put("name", "300px");
         assertThat(anzeige.widthStyle("name")).isEqualTo("width:300px;");
-        assertThat(anzeige.spaltenSumme()).isEqualTo(443);
-        assertThat(anzeige.getTabellenBreite()).isEqualTo("width: 443px;");
+        assertThat(anzeige.spaltenSumme()).isEqualTo(415);
+        assertThat(anzeige.getTabellenBreite()).isEqualTo("width: 415px;");
 
         anzeige.setVisibleColumns(List.of("name", "team", "extra"));
-        assertThat(anzeige.spaltenSumme()).isEqualTo(703);   // 300 + 143 + 260
+        assertThat(anzeige.spaltenSumme()).isEqualTo(647);   // 300 + 115 + 232
     }
 
     @Test

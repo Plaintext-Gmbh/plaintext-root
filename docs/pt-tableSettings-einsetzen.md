@@ -33,7 +33,7 @@ Runde 6 (13.11.): Widget mehrsprachig (de/en/fr/it, Bundle
 `ch.plaintext.boot.table.tablesettings`, Basis = de), Meldungen als Growl (FacesMessages,
 globalGrowl des Templates — kein Meldungs-Panel mehr), Dreifach-Modus-Schalter, Papierkorb
 im Profil, Hoch/Runter-Buttons der Reihenfolge-Liste entfernt (nur Griff), Paginator- und
-Breiten-Layout aufgeraeumt, Vorgabe-Spaltenbreiten x1.3 (gespeicherte Breiten unveraendert).
+Breiten-Layout aufgeraeumt, Vorgabe-Spaltenbreiten x1.3 (gespeicherte Breiten unveraendert); seit Karte 3044 abzueglich 28 px Innenabstand, nie unter der Vorgabe.
 
 Diese Datei erklärt zwei Dinge: wie man den Bedienbereich einer Tabelle einbaut und wie
 das Speichern pro Person funktioniert (und wo die bekannten Fallstricke liegen).

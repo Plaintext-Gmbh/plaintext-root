@@ -1408,9 +1408,14 @@ public class TableSettings implements Serializable {
      *  Eine Stelle, damit widthStyle, Summe und Verteilen konsistent bleiben. */
     private static final double DEFAULT_BREITE_FAKTOR = 1.3;
 
+    /** Karte 3044: das Theme legt 2 x 1rem Innenabstand (14 px Grundschrift) ZUSAETZLICH um die Breite
+     *  (content-box); ohne Abzug ist die Tabelle je Spalte 28 px breiter als die Vorgabe. */
+    private static final int INNENABSTAND_PX = 28;
+
     private int vorgabeBreite(TableColumn column) {
-        return column.getDefaultWidth() > 0
-                ? (int) Math.round(column.getDefaultWidth() * DEFAULT_BREITE_FAKTOR) : 0;
+        int gewuenscht = column.getDefaultWidth();
+        return gewuenscht > 0
+                ? Math.max(gewuenscht, (int) Math.round(gewuenscht * DEFAULT_BREITE_FAKTOR) - INNENABSTAND_PX) : 0;
     }
 
     /** Gespeicherte Pixelbreite einer Spalte, sonst die Vorgabe. */
