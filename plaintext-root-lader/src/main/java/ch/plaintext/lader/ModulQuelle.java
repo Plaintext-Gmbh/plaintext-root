@@ -39,8 +39,8 @@ final class ModulQuelle {
     /** Obergrenze je Jar, damit eine falsche Antwort das PV nicht fuellt. */
     static final long MAX_BYTES = 300L * 1024 * 1024;
 
-    /** Karte 1608: Obergrenze fuer eine Indexdatei. */
-    static final int MAX_INDEX_BYTES = 1024 * 1024;
+    /** Karte 1608: Obergrenze fuer eine Indexdatei; Karte 3029: 8 statt 1 MB, der Index der app war bei 98 %. */
+    static final int MAX_INDEX_BYTES = 8 * 1024 * 1024;
 
     private final URI plaintextBasis;
     private final URI centralBasis;
@@ -147,7 +147,7 @@ final class ModulQuelle {
     String text(URI ziel) throws IOException, InterruptedException {
         if ("file".equals(ziel.getScheme())) {
             if (Files.size(Path.of(ziel)) > MAX_INDEX_BYTES) {
-                throw new IOException(ziel + ": Index groesser als " + MAX_INDEX_BYTES + " Bytes");
+                throw indexZuGross(ziel);
             }
             return Files.readString(Path.of(ziel), java.nio.charset.StandardCharsets.UTF_8);
         }
@@ -159,10 +159,16 @@ final class ModulQuelle {
             }
             byte[] b = rein.readNBytes(MAX_INDEX_BYTES + 1);
             if (b.length > MAX_INDEX_BYTES) {
-                throw new IOException(ziel + ": Index groesser als " + MAX_INDEX_BYTES + " Bytes");
+                throw indexZuGross(ziel);
             }
             return new String(b, java.nio.charset.StandardCharsets.UTF_8);
         }
+    }
+
+    private static IOException indexZuGross(URI ziel) {
+        return new IOException("Der Modul-Index " + ziel + " ist groesser als " + MAX_INDEX_BYTES / (1024 * 1024)
+                + " MB und wird nicht gelesen. Abhilfe: alte Versionen aus dem Index entfernen"
+                + " oder die Grenze MAX_INDEX_BYTES in plaintext-root-lader anheben.");
     }
 
     private static final java.util.regex.Pattern ZEITSTEMPEL = java.util.regex.Pattern.compile("<timestamp>(\\d{8}\\.\\d{6})</timestamp>");
