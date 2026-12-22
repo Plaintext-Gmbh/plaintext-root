@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.178.0] - 2026-12-22
+
 ### Changed
 - **Modul-Lader: Index bis 8 MB** (Karte 3029), vorher 1 MB; die Meldung nennt neu Datei, Grenze und Abhilfe. Wirkt
   erst mit einer Hülle ab dieser Version. Kein Bruch.
