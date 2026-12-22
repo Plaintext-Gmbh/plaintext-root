@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.180.0] - 2026-12-22
+
 ### Added
 - **Startseite in der Anwendung auswählen und gestalten** (Karte 3042): neue Seite *Root → Startseite* (nur `ROOT`) mit
   Auswahl, Inhalt je Sprache (de, en, fr, it) und Vorschau. Gespeichertes geht `application.yml` und `startseite*.html`
