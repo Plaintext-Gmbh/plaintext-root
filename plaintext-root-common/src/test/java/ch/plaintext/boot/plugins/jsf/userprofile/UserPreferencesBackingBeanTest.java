@@ -128,7 +128,7 @@ class UserPreferencesBackingBeanTest {
                 themes.stream().map(UserPreferencesBackingBean.ComponentTheme::getFile).toList());
 
         assertEquals("Grün", themes.get(0).getName());
-        assertEquals("#4CAF50", themes.get(0).getColor());
+        assertEquals("#2E7D32", themes.get(0).getColor());
         assertEquals("Blau", themes.get(1).getName());
         assertEquals("blue", themes.get(1).getFile());
         assertEquals("#2196F3", themes.get(1).getColor());

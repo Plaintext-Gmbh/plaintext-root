@@ -46,9 +46,9 @@
     --pt-text-leise: color-mix(in srgb, var(--pt-text-color-secondary, #6c757d) 75%, var(--pt-text-color, #495057));
 
     /* Akzent — die gewaehlte Farbvariante (ThemeColorProvider, drei Varianten) */
-    --pt-akzent: var(--pt-primary-color, #4CAF50);
+    --pt-akzent: var(--pt-primary-color, #2E7D32);
     --pt-akzent-text: var(--pt-primary-color-text, #ffffff);
-    --pt-akzent-leise: var(--pt-primary-bg-16, rgba(76, 175, 80, .16));
+    --pt-akzent-leise: var(--pt-primary-bg-16, rgba(46, 125, 50, .16));
 
     /* Status — je Text und leise Flaeche; Kontrast Text auf Flaeche >= 4.5:1 */
     --pt-status-ok: #1b5e20;

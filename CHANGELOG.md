@@ -20,6 +20,10 @@ exhaustive.
 ### Changed
 - **Admin-Seiten auf der UI-Grundlage** (Karte 3044): Seitenkopf, eine Meldungsstelle, Tabellen am Handy als Karten. Keine
   Fachlogik, keine Rechte, kein Flyway.
+- **Vorgabegrün dunkler** (Entscheid Daniel, Karte 3044): `#2E7D32` statt `#4CAF50`. Eigene Farben bleiben unverändert. Die Schrift
+  auf Farbflächen wird schwarz, sobald Weiss den Kontrast 4.5:1 nicht erreicht (auch bei Blau, Orange und im Dunkelmodus). Der Knopf
+  auf der Anmeldeseite und beim zweiten Faktor übernimmt die eingestellte Farbe. Knöpfe werden beim Überfahren und Drücken nicht mehr
+  fest blau, sondern dunkeln die eingestellte Farbe ab.
 - Farbwahl in der Seitenleiste und Bestätigungsdialog sind übersetzt (vorher englisch bzw. fest deutsch, Karte 3044).
 
 ### Fixed

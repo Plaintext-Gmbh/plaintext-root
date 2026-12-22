@@ -1,8 +1,8 @@
 /*
  * Copyright (C) plaintext.ch, 2026.
  *
- * Anmeldeseite (login.xhtml): Hell-/Dunkelmodus und Akzentfarbe aus den Cookies, Aufraeumen
- * des ?logout=true-Parameters, der Modus-Umschalter und die OIDC-Weiterleitung.
+ * Anmeldeseite (login.xhtml): Hell-/Dunkelmodus aus dem Cookie, Aufraeumen des
+ * ?logout=true-Parameters, der Modus-Umschalter und die OIDC-Weiterleitung.
  *
  * WARUM ALS EIGENE DATEI (Welle 4, CSP ohne 'unsafe-inline'):
  * Der Code stand als Inline-<script> in der Seite. Solange auch nur ein Inline-Block existiert,
@@ -65,35 +65,11 @@ function cleanUrl() {
     }
 }
 
-// Apply saved color from cookie to login page
-function initColor() {
-    var savedColor = getCookie('plaintext-color');
-    if (savedColor) {
-        // Color palette (matching ThemeColorProvider): drei Varianten seit Karte 1548, die
-        // gestrichenen sieben fallen auf die naechstliegende zurueck (ThemeColorProvider.RUECKFALL).
-        var palettes = {'green': '#4CAF50', 'blue': '#2196F3', 'orange': '#FF9800'};
-        var rueckfall = {
-            'turquoise': 'blue', 'purple': 'blue', 'avocado': 'green', 'lime': 'green',
-            'red': 'orange', 'crimson': 'orange', 'yellow': 'orange'
-        };
-        var hex = palettes[rueckfall[savedColor] || savedColor];
-        if (savedColor === 'custom') {
-            hex = getCookie('plaintext-custom-color');
-        }
-        if (hex) {
-            document.documentElement.style.setProperty('--primary-color', hex);
-            // Derive darker shade for dark mode
-            document.documentElement.style.setProperty('--primary-dark', hex);
-        }
-    }
-}
-
-// Initialize theme and color on page load
+// Initialize theme on page load
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() { initTheme(); initColor(); cleanUrl(); });
+    document.addEventListener('DOMContentLoaded', function() { initTheme(); cleanUrl(); });
 } else {
     initTheme();
-    initColor();
     cleanUrl();
 }
 

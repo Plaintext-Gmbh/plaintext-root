@@ -17,8 +17,8 @@
 
     <style type="text/css">
         :root {
-            --primary-color: #2c84d8;
-            --primary-dark: #1976D2;
+            --primary-color: var(--login-farbe, #2c84d8);
+            --primary-dark: var(--login-farbe, #1976D2);
             --primary-light: #BBDEFB;
             --text-color: #333333;
             --text-secondary: #6c757d;
@@ -31,8 +31,8 @@
 
         /* Dark Mode Variables */
         [data-theme="dark"] {
-            --primary-color: #5eb3f6;
-            --primary-dark: #1E88E5;
+            --primary-color: var(--login-farbe-dunkel, #5eb3f6);
+            --primary-dark: var(--login-farbe-dunkel, #1E88E5);
             --primary-light: #1565C0;
             --text-color: #e0e0e0;
             --text-secondary: #a0a0a0;
@@ -289,6 +289,7 @@
     <ui:repeat value="#{oberflaeche.stylesheetAdressen}" var="css" rendered="#{oberflaeche != null}">
         <link rel="stylesheet" href="#{css}"/>
     </ui:repeat>
+    <h:outputScript library="plaintext-root" name="js/login-farbe.js"/>
     <h:outputScript library="plaintext-root" name="js/login.js"/>
 </h:head>
 
@@ -372,7 +373,7 @@
 
             <button type="submit"
                     class="ui-button ui-button-primary"
-                    style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: #4CAF50; color: white; border: none;">
+                    style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none;">
                 <i class="pi pi-sign-in"></i> #{i18n.t('Anmelden')}
             </button>
 

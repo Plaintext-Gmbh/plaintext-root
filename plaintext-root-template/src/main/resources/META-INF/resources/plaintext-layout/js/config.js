@@ -97,14 +97,19 @@ function applyColorVariables(colorName, mode) {
 }
 
 // ===== Generate palette from hex color in JavaScript =====
+// Weiss, solange der Kontrast nach WCAG 4.5:1 erreicht, sonst Schwarz (wie ThemeColorProvider.schriftAuf).
+function schriftAuf(r, g, b) {
+    var k = [r, g, b].map(function(c) {
+        c = c / 255;
+        return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 1.05 / (0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2] + 0.05) >= 4.5 ? '#ffffff' : '#000000';
+}
+
 function generatePaletteFromHex(hex, mode) {
     var r = parseInt(hex.substring(1, 3), 16);
     var g = parseInt(hex.substring(3, 5), 16);
     var b = parseInt(hex.substring(5, 7), 16);
-
-    // Luminance for text color decision
-    var luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255.0;
-    var primaryText = luminance > 0.5 ? '#212529' : '#ffffff';
 
     if (mode === 'dark') {
         // Lighten by 25% for dark mode primary
@@ -113,7 +118,7 @@ function generatePaletteFromHex(hex, mode) {
         var bd = Math.min(255, b + Math.round((255 - b) * 0.25));
         return {
             primary: 'rgb(' + rd + ',' + gd + ',' + bd + ')',
-            primaryText: primaryText,
+            primaryText: schriftAuf(rd, gd, bd),
             primaryLighter: 'rgb(' + Math.round(r * 0.2) + ',' + Math.round(g * 0.2) + ',' + Math.round(b * 0.2) + ')',
             primaryBg16: 'rgba(' + rd + ',' + gd + ',' + bd + ',.16)',
             primaryBg04: 'rgba(' + rd + ',' + gd + ',' + bd + ',.04)',
@@ -127,7 +132,7 @@ function generatePaletteFromHex(hex, mode) {
         var bl = Math.min(255, Math.round(b * factor + 255 * (1 - factor)));
         return {
             primary: hex,
-            primaryText: primaryText,
+            primaryText: schriftAuf(r, g, b),
             primaryLighter: 'rgb(' + rl + ',' + gl + ',' + bl + ')',
             primaryBg16: 'rgba(' + r + ',' + g + ',' + b + ',.16)',
             primaryBg04: 'rgba(' + r + ',' + g + ',' + b + ',.04)',
@@ -207,7 +212,7 @@ function hideAddColorForm() {
 function confirmAddColor() {
     var picker = document.getElementById('newColorPicker');
     var nameInput = document.getElementById('newColorName');
-    var hex = picker ? picker.value : '#4CAF50';
+    var hex = picker ? picker.value : '#2E7D32';
     var name = nameInput ? nameInput.value.trim() : '';
     if (!name) { nameInput.focus(); return; }
 
