@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Gleichzeitige erste Aufrufe legten die Menü-Konfiguration eines Mandats oder die Einstellungen eines Benutzers doppelt an,
+  danach endete jede Seite mit HTTP 500 (Karte 3054). Zwei contract-Migrationen führen Doppelte zusammen und setzen je einen
+  eindeutigen Index.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

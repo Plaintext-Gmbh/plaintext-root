@@ -5,7 +5,11 @@ package ch.plaintext.menuesteuerung.persistence;
 
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Optional;
 
@@ -25,6 +29,19 @@ public interface MandateMenuConfigRepository extends JpaRepository<MandateMenuCo
      * @return the configuration if found
      */
     Optional<MandateMenuConfig> findByMandateName(String mandateName);
+
+    /**
+     * Creates the empty configuration (nothing hidden) unless the tenant already has one. Safe when several first
+     * calls arrive at once (card 3054): the later ones wait for the unique index and then do nothing.
+     * No conflict target: the demo runs on H2, which does not know one.
+     *
+     * @param mandateName the mandate name
+     */
+    @Transactional
+    @Modifying
+    @Query(value = "INSERT INTO mandate_menu_config (mandate_name, is_whitelist_mode) VALUES (:mandateName, FALSE) "
+            + "ON CONFLICT DO NOTHING", nativeQuery = true)
+    void createIfMissing(@Param("mandateName") String mandateName);
 
     /**
      * Check if configuration exists for a mandate.

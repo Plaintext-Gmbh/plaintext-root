@@ -219,16 +219,20 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
                 return existing.get();
             }
 
-            MandateMenuConfig newConfig = new MandateMenuConfig();
-            newConfig.setMandateName(mandateName);
             forgetConfig(mandateName);
-            return repository.save(newConfig);
+            return create(mandateName);
         } catch (Exception e) {
             log.error("Error getting or creating config for mandate '{}'", mandateName, e);
             MandateMenuConfig emptyConfig = new MandateMenuConfig();
             emptyConfig.setMandateName(mandateName);
             return emptyConfig;
         }
+    }
+
+    /** Creates the configuration, or returns the one a simultaneous call has just created (card 3054). */
+    private MandateMenuConfig create(String mandateName) {
+        repository.createIfMissing(mandateName);
+        return repository.findByMandateName(mandateName).orElseThrow();
     }
 
     /**
@@ -267,9 +271,8 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
     private MandateMenuConfig speichere(String mandateName, java.util.Set<String> hiddenMenus, boolean whitelistMode) {
         forgetConfig(mandateName);
         MandateMenuConfig config = repository.findByMandateName(mandateName)
-                .orElse(new MandateMenuConfig());
+                .orElseGet(() -> create(mandateName));
 
-        config.setMandateName(mandateName);
         config.setWhitelistMode(whitelistMode);
 
         // Clear and repopulate the collection within the transaction
