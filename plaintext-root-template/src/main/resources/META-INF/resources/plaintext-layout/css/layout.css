@@ -386,6 +386,13 @@ html[data-theme="dark"] {
     overflow-x: auto;
 }
 
+/* Viele Spalten: ab Tablettbreite lieber in sich scrollen als Knöpfe abschneiden (am Handy sind es Karten). */
+@media (min-width: 641px) {
+    .pt-tabelle-breit table {
+        min-width: 75rem;
+    }
+}
+
 /* Das geschlossene Einstellungs-Panel liegt rechts neben dem Bild. Unsichtbar statt nur verschoben: sonst ragt es bei
    breitem Inhalt herein, und seine Felder sind mit der Tabulatortaste erreichbar. */
 .layout-config:not(.layout-config-active) {

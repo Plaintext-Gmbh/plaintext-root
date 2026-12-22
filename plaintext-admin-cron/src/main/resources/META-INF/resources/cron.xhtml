@@ -55,7 +55,7 @@
                          id="tbl"
                          reflow="true"
                          var="row"
-                         value="#{cronBackingBean.crons}" styleClass="pt-tabelle">
+                         value="#{cronBackingBean.crons}" styleClass="pt-tabelle pt-tabelle-breit">
 
                 <p:column headerText="Name" priority="1"
                           sortBy="#{row.getDisplayName()}" filterBy="#{row.getDisplayName()}"
@@ -77,7 +77,7 @@
                     <h:outputText value="#{cronBackingBean.getScopeLabel(row)}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Ausführung')}" priority="2" width="12%">
+                <p:column headerText="#{i18n.t('Ausführung')}" priority="2" width="13%">
                     <p:commandButton value="#{row.cronExpression}"
                                      icon="pi pi-calendar"
                                      action="#{cronBackingBean.select(row.getCronName(), row.mandat)}"
@@ -85,7 +85,7 @@
                                      update="@form:bem"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Letzter Lauf')}" priority="3" width="14%">
+                <p:column headerText="#{i18n.t('Letzter Lauf')}" priority="3" width="11%">
                     <h:panelGroup layout="block" styleClass="white-space-nowrap">
                         <p:commandButton icon="pi pi-clock"
                                          ajax="true"

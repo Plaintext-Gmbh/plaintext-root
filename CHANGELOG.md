@@ -14,7 +14,7 @@ exhaustive.
 
 ### Added
 - **Neue Klassen in `layout.css`** (Karte 3044): `pt-karte`, `pt-formular`, `pt-hinweisbox` (`-ok`, `-warnung`, `-fehler`),
-  `pt-zeile-warnung`/`-fehler`, `pt-umbruch`, `pt-code`, `pt-leise`, `pt-klein`, `pt-lesebreite`; Anleitung in
+  `pt-zeile-warnung`/`-fehler`, `pt-umbruch`, `pt-code`, `pt-leise`, `pt-klein`, `pt-lesebreite`, `pt-tabelle-breit`; Anleitung in
   `docs/ui/UI_GRUNDLAGE.md`. Die Module aus derselben Karte brauchen eine Hülle ab dieser Version, sonst fehlt ihnen das Aussehen.
 
 ### Changed

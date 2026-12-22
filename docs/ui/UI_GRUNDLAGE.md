@@ -64,6 +64,7 @@ darf nur sinken.
 | `pt-zeile-warnung`, `pt-zeile-fehler` | Tabellenzeile mit Zustand, über `rowStyleClass` |
 | `pt-text-ok`, `-warnung`, `-fehler` | farbiger Text; für einen Status besser `pt:chip` |
 | `pt-leise`, `pt-klein`, `pt-code`, `pt-umbruch`, `pt-lesebreite` | Nebentext, kleine Schrift, Technisches, Freitext mit Umbrüchen, Textbreite |
+| `pt-tabelle-breit` (neben `pt-tabelle`) | Tabelle mit vielen Spalten: scrollt ab Tablettbreite in sich, statt Knöpfe abzuschneiden |
 
 - **Keine eigene Meldungsstelle:** das Template zeigt jede Meldung im `globalGrowl`. `p:messages` nur im Dialog.
 - **Keine festen Farben:** `--pt-…` nehmen. Die alten Namen (`--surface-*`, `--text-color`, `--primary-color`) sind Aliase
