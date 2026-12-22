@@ -12,6 +12,17 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **MCP-Audit** (Karte 2987): `McpWerkzeugKatalog` veröffentlicht nach jedem MCP-Aufruf, auch einem abgewiesenen, das
+  Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (Benutzer, Token-Name, Mandat, Werkzeug, Gruppe, lesend, Ergebnis
+  ok/Fehler/abgewiesen, Dauer; nie Argumente oder Ergebnisse). Protokolliert wird es von `plaintext-modul-mcp-audit`;
+  ohne das Modul ändert sich nichts. Verhalten und Texte der Aufrufe bleiben gleich.
+
+### Fixed
+- **API-Token-Liste: Scope alter Tokens heisst «unbekannt» statt «READ»** (Karte 2992, `plaintext-admin-apitoken`):
+  Zeilen von vor der Spalte `scope` haben NULL, ihr JWT kann aber WRITE oder ADMIN tragen. Die Liste und
+  `list_api_tokens` zeigten dafür READ und stellten die Rechte damit zu klein dar.
+
 ## [3.174.0] - 2026-12-22
 
 ### Fixed

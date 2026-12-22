@@ -41,7 +41,8 @@ public class McpKatalogKonfiguration {
         return new McpWerkzeugKatalog(() -> {
             ServerMcpAnnotatedBeans b = beans.getIfAvailable();
             return b == null ? List.of() : b.getBeansByAnnotation(McpTool.class);
-        }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values(), freigabe::getIfAvailable);
+        }, ausdruecke, () -> ctx.getBeansOfType(MenuItemImpl.class).values(), freigabe::getIfAvailable,
+                ctx::publishEvent);
     }
 
     /** Karte 2697: {@code list_faehigkeiten}, the entry to the tool groups. */

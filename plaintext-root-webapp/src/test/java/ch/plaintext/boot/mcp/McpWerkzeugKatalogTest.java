@@ -5,6 +5,7 @@ package ch.plaintext.boot.mcp;
 
 import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.web.SpringSecurityProvider;
+import ch.plaintext.mcpaudit.McpAufruf;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -20,6 +21,8 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.tuple;
 
 /** Karte 2583: hints derived from the scope barrier, tools/list filtered by the caller's rights. */
 class McpWerkzeugKatalogTest {
@@ -248,7 +251,7 @@ class McpWerkzeugKatalogTest {
         String eigene = McpWerkzeugKatalog.gruppeVon(MenuItemImpl.quelleVon(Werkzeuge.class));
         java.util.Set<String> frei = new java.util.HashSet<>();
         McpWerkzeugKatalog k = new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()),
-                new DefaultMethodSecurityExpressionHandler(), List::of, () -> frei::contains);
+                new DefaultMethodSecurityExpressionHandler(), List::of, () -> frei::contains, a -> { });
         SyncToolSpecification spec = k.mitHinweisen(List.of(
                 new SyncToolSpecification(tool("list_dinge"), (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build()),
                 new SyncToolSpecification(tool("von_hand"), (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build())))
@@ -273,5 +276,56 @@ class McpWerkzeugKatalogTest {
         SecurityContextHolder.clearContext();
         assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
         assertThat(katalog.freigegeben("list_dinge")).isTrue();
+    }
+
+    /** Karte 2987: every call is published once with its outcome, never with arguments or results. */
+    @Test
+    void jederAufrufWirdMitErgebnisGemeldet() {
+        List<McpAufruf> gemeldet = new java.util.ArrayList<>();
+        java.util.Set<String> frei = new java.util.HashSet<>(List.of(
+                McpWerkzeugKatalog.gruppeVon(MenuItemImpl.quelleVon(Werkzeuge.class))));
+        McpWerkzeugKatalog k = new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()),
+                new DefaultMethodSecurityExpressionHandler(), List::of, () -> frei::contains, gemeldet::add);
+        McpSchema.CallToolResult ok = McpSchema.CallToolResult.builder().addTextContent("geheim").build();
+        McpSchema.CallToolResult fehler = McpSchema.CallToolResult.builder().isError(true).addTextContent("geheim").build();
+        List<SyncToolSpecification> specs = k.mitHinweisen(List.of(
+                new SyncToolSpecification(tool("list_dinge"), (ex, req) -> ok),
+                new SyncToolSpecification(tool("erstelle_ding"), (ex, req) -> fehler),
+                new SyncToolSpecification(tool("delete_ding"), (ex, req) -> fehler),
+                new SyncToolSpecification(tool("send_mail"), (ex, req) -> {
+                    throw new IllegalStateException("geheim");
+                })));
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("k@example.ch", "",
+                "SCOPE_READ", "SCOPE_WRITE", "ROLE_KUNDE", "PROPERTY_MYUSERID_7", "PROPERTY_TOKEN_MANDAT_demo",
+                "PROPERTY_MCP_TOKEN_KI-Verbindung 1"));
+
+        assertThat(specs.get(0).callHandler().apply(null, null)).isSameAs(ok);
+        specs.get(1).callHandler().apply(null, null);
+        specs.get(2).callHandler().apply(null, null);
+        assertThatThrownBy(() -> specs.get(3).callHandler().apply(null, null)).isInstanceOf(IllegalStateException.class);
+        frei.clear();
+        specs.get(0).callHandler().apply(null, null);
+
+        assertThat(gemeldet).extracting(McpAufruf::werkzeug, McpAufruf::lesend, McpAufruf::ergebnis).containsExactly(
+                tuple("list_dinge", true, McpAufruf.Ergebnis.OK),
+                tuple("erstelle_ding", false, McpAufruf.Ergebnis.FEHLER),
+                tuple("delete_ding", false, McpAufruf.Ergebnis.ABGEWIESEN),
+                tuple("send_mail", false, McpAufruf.Ergebnis.FEHLER),
+                tuple("list_dinge", true, McpAufruf.Ergebnis.ABGEWIESEN));
+        assertThat(gemeldet.getFirst()).extracting(McpAufruf::benutzer, McpAufruf::benutzerId, McpAufruf::mandat,
+                McpAufruf::token).containsExactly("k@example.ch", "7", "demo", "KI-Verbindung 1");
+        assertThat(gemeldet.toString()).doesNotContain("geheim");
+    }
+
+    /** Karte 2987: a broken audit listener never breaks the call. */
+    @Test
+    void fehlerImAuditStoertDenAufrufNicht() {
+        McpWerkzeugKatalog k = new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()),
+                new DefaultMethodSecurityExpressionHandler(), List::of, () -> null, a -> {
+                    throw new IllegalStateException("kaputt");
+                });
+        McpSchema.CallToolResult ok = McpSchema.CallToolResult.builder().addTextContent("ok").build();
+        assertThat(k.mitHinweisen(List.of(new SyncToolSpecification(tool("list_dinge"), (ex, req) -> ok))).getFirst()
+                .callHandler().apply(null, null)).isSameAs(ok);
     }
 }
