@@ -4,7 +4,6 @@
 package ch.plaintext.boot.mcp;
 
 import ch.plaintext.boot.menu.MenuItemImpl;
-import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import ch.plaintext.mcpaudit.McpAufruf;
 import ch.plaintext.mcpfreigabe.McpFreigabe;
 import ch.plaintext.mcpfreigabe.McpWerkzeugVerzeichnis;
@@ -13,7 +12,6 @@ import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncListFilter;
 import io.modelcontextprotocol.spec.McpSchema;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.aop.support.AopUtils;
@@ -205,12 +203,9 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             Eintrag e = eintraege().get(werkzeug);
-            HttpServletRequest r = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
-                    ? a.getRequest() : null;
             audit.accept(new McpAufruf(auth == null ? null : auth.getName(), merkmal(auth, "PROPERTY_MYUSERID_"),
                     merkmal(auth, "PROPERTY_TOKEN_MANDAT_"), merkmal(auth, McpFreigabe.TOKEN_KENNUNG), werkzeug,
-                    gruppeOderOhne(werkzeug), e != null && nurLesen(e.ausdruck()), ergebnis,
-                    SicherheitsEreignis.ip(r), r == null ? null : r.getRequestURI(), millis));
+                    gruppeOderOhne(werkzeug), e != null && nurLesen(e.ausdruck()), ergebnis, millis));
         } catch (RuntimeException ex) {
             log.warn("MCP-Audit fehlgeschlagen (Karte 2987): Werkzeug {}, {}", werkzeug, ex.getClass().getSimpleName());
         }

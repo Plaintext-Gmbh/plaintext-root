@@ -6,8 +6,8 @@ package ch.plaintext.mcpaudit;
 import ch.plaintext.modules.ModulApi;
 
 /**
- * Karte 2987: one MCP tool call, published by root as a Spring application event after the call (in
- * {@code McpWerkzeugKatalog}, the one place every call passes). A module may log or count it
+ * Karte 2987: one MCP tool call, published by root as a Spring application event after the call, on
+ * the request thread (in {@code McpWerkzeugKatalog}, the one place every call passes). A module may log or count it
  * ({@code plaintext-modul-mcp-audit}); without a listener nothing happens.
  *
  * <p>Metadata only: neither arguments nor results are part of it, on purpose. Not {@code Art.EREIGNIS}: Flow would
@@ -21,13 +21,11 @@ import ch.plaintext.modules.ModulApi;
  * @param gruppe     tool group as {@code McpWerkzeugVerzeichnis} names it, e.g. {@code modul-kalender}
  * @param lesend     the tool only reads (only {@code SCOPE_READ})
  * @param ergebnis   outcome
- * @param ip         client IP, or {@code null}
- * @param pfad       request path, or {@code null}
  * @param millis     duration
  */
 @ModulApi(art = ModulApi.Art.DTO, seit = "3.174.0")
 public record McpAufruf(String benutzer, String benutzerId, String mandat, String token, String werkzeug, String gruppe,
-                        boolean lesend, Ergebnis ergebnis, String ip, String pfad, long millis) {
+                        boolean lesend, Ergebnis ergebnis, long millis) {
 
     /** Outcome of a call. */
     public enum Ergebnis {

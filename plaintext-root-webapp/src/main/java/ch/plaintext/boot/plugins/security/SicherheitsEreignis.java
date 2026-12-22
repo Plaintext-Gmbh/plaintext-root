@@ -58,8 +58,7 @@ public final class SicherheitsEreignis {
         return sb.toString();
     }
 
-    /** The spoof-safe client IP of the request, {@code null} without a request. */
-    public static String ip(HttpServletRequest request) {
+    private static String ip(HttpServletRequest request) {
         if (request == null) {
             return null;
         }

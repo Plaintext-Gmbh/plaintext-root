@@ -5,7 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
-| 22.12.2026 | 2987 | `McpWerkzeugKatalog` veröffentlicht je MCP-Aufruf das Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (nur Metadaten, auch bei Abweisung und Ausnahme); `SicherheitsEreignis.ip` öffentlich, damit das Ereignis dieselbe spoof-sichere IP trägt |
+| 22.12.2026 | 2987 | `McpWerkzeugKatalog` veröffentlicht je MCP-Aufruf das Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (nur Metadaten, auch bei Abweisung und Ausnahme) |
 | 22.12.2026 | 3004 | Abstände zentral in der Hülle: `button-spacing.css` mit `body`-Präfix (wirkte wegen `theme.css` `body .ui-button{margin:0}` nie, 0 px zwischen Knöpfen), Rand `2px 4px` = 8 px; neue Klasse `pt-knopfleiste`; `.layout-content .card` mit `--pt-abstand-4` Innenabstand (Rahmen lag 1 px an den Panels); Regel im Style Guide `docs/ui/UI_GRUNDLAGE.md` |
 | 21.12.2026 | 2906 | `McpBearerTokenFilter`: 401 bei fehlendem `Authorization`-Kopf, falschem Präfix (nicht genau `Bearer `) oder leerem Token schreibt jetzt eine WARN-Zeile (Methode, Pfad, Kopf da/fehlt, Präfix ok/falsch, Länge; nie der Wert). Vorher der einzige stille Zweig: Health Auto Export bekam 401 ohne Spur |
 | 20.12.2026 | 2965 | `SicherheitsEreignis`: Logger `plaintext.sicherheit`, eine Zeile je Login-Fehler, Kontosperre, Rate-Limit-Abweisung und CSRF-Abweisung mit spoof-sicherer Client-IP (`RateLimitFilter` legt sie als Request-Attribut ab) |
