@@ -344,4 +344,9 @@ class RegistrationServiceTest {
         when(mandateMenuConfigRepository.existsByMandateName(anyString())).thenReturn(true, true, true, true, true, true, true, true, true, false);
         assertTrue(service.rollenFuerNeuesKonto("u@example.com").stream().anyMatch(r -> r.matches("PROPERTY_MANDAT_k[a-z2-9]{10}")));
     }
+
+    @Test
+    void mandantAusEmail_reservierterNameWirdNichtUebernommen() {
+        assertNull(RegistrationService.mandantAusEmail("MyUserId1@example.org"));
+    }
 }

@@ -257,4 +257,17 @@ class PlaintextSecurityImplMandatAndLogoutTest {
 
         assertTrue(security.ifGranted("admin"));
     }
+
+    /** The id comes from its own prefix only; {@code User} sorts the authorities as at a real login. */
+    @Test
+    void getId_readsOnlyItsOwnPrefix() {
+        var user = new org.springframework.security.core.userdetails.User("u@example.org", "x", List.of(
+                new SimpleGrantedAuthority("PROPERTY_MYUSERID_77"),
+                new SimpleGrantedAuthority("PROPERTY_MANDAT_MYUSERID1-EXAMPLE-ORG"),
+                new SimpleGrantedAuthority("ROLE_USER")));
+        when(securityContext.getAuthentication()).thenReturn(
+                new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
+
+        assertEquals(77L, security.getId());
+    }
 }
