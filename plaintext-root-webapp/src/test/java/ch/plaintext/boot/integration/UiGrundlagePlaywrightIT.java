@@ -232,6 +232,29 @@ class UiGrundlagePlaywrightIT {
     }
 
     @Test
+    @DisplayName("Seitenkopf: Untertitel und «⋯» erscheinen auch, wenn die Daten erst nach dem Seitenaufbau kommen")
+    void seitenkopfMitSpaetenDaten() {
+        BrowserContext context = browser.newContext();
+        kontexte.add(context);
+        Page page = context.newPage();
+        page.navigate(url("/nosec/seitenkopf-probe.xhtml"), new Page.NavigateOptions().setTimeout(90_000));
+
+        assertEquals("viewAction|aus viewAction|1, preRenderView|aus preRenderView|1, Ajax||0", koepfe(page));
+
+        page.locator("[id='fm:laden']").click();
+        page.waitForFunction("() => window.PrimeFaces && PrimeFaces.ajax.Queue.isEmpty()");
+        assertTrue(koepfe(page).endsWith("Ajax|aus Ajax|1"), "Nach dem Ajax-Klick fehlt etwas: " + koepfe(page));
+    }
+
+    /** Je Seitenkopf: Titel|Untertitel|Anzahl «⋯»-Menüs. */
+    private static String koepfe(Page page) {
+        return (String) page.evaluate("""
+                () => [...document.querySelectorAll('.pt-seitenkopf')].map(k => [k.querySelector('h1').innerText,
+                  k.querySelector('.pt-seitenkopf-untertitel')?.innerText ?? '',
+                  k.querySelectorAll('button.pt-mehr, .pt-mehr button').length].join('|')).join(', ')""");
+    }
+
+    @Test
     @DisplayName("Desktop dunkel: der zweite Variablensatz greift")
     void desktopDunkel() {
         Page hell = oeffne("light", 1440, 900);
