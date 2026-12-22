@@ -47,9 +47,18 @@ class PrivilegedRoleRulesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"herdr", "ROLE_HERDR", "support-betreiber", "ROLE_SUPPORT-BETREIBER", "shortsrenderer"})
+    @ValueSource(strings = {"herdr", "ROLE_HERDR", "support-betreiber", "ROLE_SUPPORT-BETREIBER", "shortsrenderer",
+            "modul-ablage-admin", "ROLE_MODUL-ABLAGE-PUBLIZIEREN"})
     @DisplayName("Karte 3052: Betreiberrollen wirken ueber alle Mandanten und sind privilegiert")
     void betreiberRollenSindPrivilegiert(String rolle) {
+        assertTrue(PrivilegedRoleRules.isPrivileged(rolle));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"support-betre\u0131ber", "\u017fhortsrenderer", "adm\u0131n", "support-betreiber\u0020",
+            "publi\u017fh-mandat", "modul-ablage-publ\u0131zieren"})
+    @DisplayName("Karte 3052: verglichen wird die Schreibweise, die die Anmeldung daraus macht")
+    void vergleichtWieDieAnmeldung(String rolle) {
         assertTrue(PrivilegedRoleRules.isPrivileged(rolle));
     }
 
