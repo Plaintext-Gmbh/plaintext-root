@@ -9,7 +9,7 @@
 
             <div class="layout-topbar-left">
                 <ui:fragment rendered="#{brandingBean.hasAnyLogo()}">
-                    <a href="#{request.contextPath}/index.html" class="topbar-logo" style="display:flex; align-items:center; margin-right:10px;">
+                    <a href="#{request.contextPath}/home.html" class="topbar-logo" style="display:flex; align-items:center; margin-right:10px;">
                         <img id="branding-logo"
                              src="#{request.contextPath}/api/branding/logo?theme=#{userPreferencesBackingBean.darkMode}"
                              width="#{userPreferencesBackingBean.darkMode == 'dark' ? brandingBean.darkLogoWidth : brandingBean.lightLogoWidth}"

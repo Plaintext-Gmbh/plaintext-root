@@ -61,7 +61,12 @@ class StartseitenSchleifeChainTest {
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         EmbeddedPg.registrieren(registry, "startseitenschleifechaintest");
+        registry.add("plaintext.startseite.verzeichnis", () -> KONFIG.toString());
     }
+
+    /** Karte 3005: configuration directory of the instance with its own start page. */
+    @org.junit.jupiter.api.io.TempDir
+    static java.nio.file.Path KONFIG;
 
     private static final String PASSWORT = "startseite-test-passwort";
 
@@ -160,6 +165,42 @@ class StartseitenSchleifeChainTest {
         assertTrue(html.contains("locales/locale-de.js"), "PrimeFaces muss locale-de.js laden");
         assertTrue(!html.contains("locales/locale-en.js"), "kein locale-en.js auf einer deutschen Seite");
         assertTrue(html.matches("(?s).*<html[^>]*\\slang=\"de\".*"), "html lang muss de sein");
+    }
+
+    @Test
+    @DisplayName("Karte 3005: Home folgt der Startseite, Dashboard erscheint nur, wenn Home woanders hinfuehrt")
+    void home_folgtDerStartseite() {
+        String eigene = login(benutzer("access-denied.html"));
+        assertEquals("/access-denied.html", pfad(location(get("/home.html", eigene, MediaType.TEXT_HTML_VALUE))));
+        String seite = get("/access-denied.html", eigene, MediaType.TEXT_HTML_VALUE).getBody();
+        assertNotNull(seite);
+        assertTrue(seite.contains("home.html"), "Menue: Home zeigt auf home.html");
+        assertTrue(seite.contains(">Dashboard<"), "Dashboard braucht einen eigenen Menuepunkt");
+
+        String ohne = login(benutzer("gibtesnicht.html"));
+        assertEquals("/index.html", pfad(location(get("/home.html", ohne, MediaType.TEXT_HTML_VALUE))));
+        String kacheln = get("/access-denied.html", ohne, MediaType.TEXT_HTML_VALUE).getBody();
+        assertNotNull(kacheln);
+        assertTrue(!kacheln.contains(">Dashboard<"), "Home ist schon das Dashboard: kein zweiter Menuepunkt");
+    }
+
+    @Test
+    @DisplayName("Karte 3005: startseite.html der Instanz, bereinigt; ohne Datei das Dashboard statt einer Schleife")
+    void home_zeigtDieDateiDerInstanz() throws java.io.IOException {
+        String session = login(benutzer("home.html"));
+        java.nio.file.Path datei = KONFIG.resolve("startseite.html");
+        assertEquals("/index.html", pfad(location(get("/home.html", session, MediaType.TEXT_HTML_VALUE))));
+
+        java.nio.file.Files.writeString(datei, "<h1 class=\"x\">Eigene Seite</h1><script>boese()</script>");
+        try {
+            ResponseEntity<String> seite = get("/home.html", session, MediaType.TEXT_HTML_VALUE);
+            assertEquals(200, seite.getStatusCode().value());
+            assertNotNull(seite.getBody());
+            assertTrue(seite.getBody().contains("<h1 class=\"x\">Eigene Seite</h1>"));
+            assertTrue(!seite.getBody().contains("boese"), "script muss entfernt sein");
+        } finally {
+            java.nio.file.Files.delete(datei);
+        }
     }
 
     // ---------------------------------------------------------------------------------------

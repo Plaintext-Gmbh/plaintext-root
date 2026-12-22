@@ -13,6 +13,11 @@ exhaustive.
 ## [Unreleased]
 
 ### Added
+- **Eigene Startseite je Instanz** (Karte 3005, ADR 0012): «Home» und das Logo öffnen die Startseite des Benutzers oder der
+  Instanz statt immer das Dashboard; wer dadurch nicht mehr dort landet, hat neu den Menüpunkt «Dashboard». Mit
+  `plaintext.security.startseite: home.html` zeigt root `startseite.html` (je Sprache `startseite.<sprache>.html`) aus dem
+  Konfig-Verzeichnis der Instanz, bereinigt und ohne Neustart änderbar (`docs/ui/STARTSEITE.md`). Instanzen ohne
+  `startseite` öffnen weiter das Dashboard.
 - **MCP-Audit** (Karte 2987): `McpWerkzeugKatalog` veröffentlicht nach jedem MCP-Aufruf, auch einem abgewiesenen, das
   Spring-Ereignis `ch.plaintext.mcpaudit.McpAufruf` (Benutzer, Token-Name, Mandat, Werkzeug, Gruppe, lesend, Ergebnis
   ok/Fehler/abgewiesen, Dauer; nie Argumente oder Ergebnisse). Protokolliert wird es von `plaintext-modul-mcp-audit`;

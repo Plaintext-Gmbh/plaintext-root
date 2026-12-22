@@ -47,7 +47,7 @@ class MenuClassesTest {
 
         assertNotNull(annotation);
         assertEquals("Home", annotation.title());
-        assertEquals("index.html", annotation.link());
+        assertEquals("home.html", annotation.link());
         assertEquals(10, annotation.order());
         assertEquals("pi pi-home", annotation.icon());
     }

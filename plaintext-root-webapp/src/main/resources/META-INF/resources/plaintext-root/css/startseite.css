@@ -1,0 +1,23 @@
+/* Karte 3005: Bausteine für die Startseite einer Instanz (docs/ui/STARTSEITE.md). */
+.pt-start { line-height: 1.6; }
+.pt-start h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 1rem; }
+.pt-start h2 { margin: 2.5rem 0 1rem; }
+.pt-start figure { margin: 0; }
+.pt-start img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--pt-surface-border); }
+.pt-start-held,
+.pt-start-karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
+.pt-start-held { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: center; }
+.pt-start-karte { padding: 1.25rem; border: 1px solid var(--pt-surface-border); border-radius: 8px; }
+.pt-start-karte h3 { margin: 0 0 0.5rem; }
+.pt-start-karte p { margin: 0; color: var(--pt-text-color-secondary); }
+.pt-start-knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+.pt-start a.pt-start-knopf {
+    padding: 0.6rem 1.1rem;
+    border: 1px solid var(--pt-primary-color);
+    border-radius: 6px;
+    background: var(--pt-primary-color);
+    color: var(--pt-primary-color-text);
+    font-weight: 600;
+    text-decoration: none;
+}
+.pt-start a.pt-start-zweit { background: transparent; color: var(--pt-primary-color); }
