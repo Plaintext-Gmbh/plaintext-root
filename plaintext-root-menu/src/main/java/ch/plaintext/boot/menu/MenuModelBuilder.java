@@ -25,6 +25,9 @@ public class MenuModelBuilder {
     @Autowired(required = false)
     private I18nProvider i18nProvider;
 
+    @Autowired(required = false)
+    private MenuLinkZiel menuLinkZiel;
+
     /**
      * Creates a language supplier that reads the current user's language preference.
      * Uses ApplicationContext to lazily resolve the session-scoped UserPreferencesBackingBean.
@@ -49,6 +52,9 @@ public class MenuModelBuilder {
      */
     private PrimefacesMenuItem createMenuItem(AbstractMenuItem item, Supplier<String> langSupplier) {
         PrimefacesMenuItem menuItem = new PrimefacesMenuItem(item);
+        if (menuLinkZiel != null) {
+            menuItem.setUrl(menuLinkZiel.anzeigeLink(item.getCommand()));
+        }
         if (i18nProvider != null) {
             menuItem.setI18nProvider(i18nProvider);
             menuItem.setLanguageSupplier(langSupplier);

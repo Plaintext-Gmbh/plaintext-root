@@ -174,7 +174,7 @@ class StartseitenSchleifeChainTest {
         assertEquals("/access-denied.html", pfad(location(get("/home.html", eigene, MediaType.TEXT_HTML_VALUE))));
         String seite = get("/access-denied.html", eigene, MediaType.TEXT_HTML_VALUE).getBody();
         assertNotNull(seite);
-        assertTrue(seite.contains("home.html"), "Menue: Home zeigt auf home.html");
+        assertTrue(menueLinks(seite).contains("access-denied.html"), "Menue: Home zeigt direkt auf die Startseite");
         assertTrue(seite.contains(">Dashboard<"), "Dashboard braucht einen eigenen Menuepunkt");
 
         String ohne = login(benutzer("gibtesnicht.html"));
@@ -182,6 +182,28 @@ class StartseitenSchleifeChainTest {
         String kacheln = get("/access-denied.html", ohne, MediaType.TEXT_HTML_VALUE).getBody();
         assertNotNull(kacheln);
         assertTrue(!kacheln.contains(">Dashboard<"), "Home ist schon das Dashboard: kein zweiter Menuepunkt");
+    }
+
+    /** Same rule as the smoke test before a rollout (plaintext-scripts, rauchtest_testkonto): 200, no redirect. */
+    @Test
+    @DisplayName("Karte 3005: jeder Menuelink antwortet 200 ohne Umleitung, auch ohne eigene Startseite")
+    void jederMenuelink_ohneUmleitung() {
+        String session = login(benutzer("gibtesnicht.html"));
+        java.util.Set<String> links = menueLinks(get("/index.html", session, MediaType.TEXT_HTML_VALUE).getBody());
+        assertTrue(links.contains("index.html"), "Home muss direkt auf das Dashboard zeigen — war: " + links);
+        for (String link : links) {
+            assertEquals(200, get("/" + link, session, MediaType.TEXT_HTML_VALUE).getStatusCode().value(), link);
+        }
+    }
+
+    private static java.util.Set<String> menueLinks(String html) {
+        assertNotNull(html);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("href=\"([^\"#?/][^\"#?]*\\.x?html)\"").matcher(html);
+        java.util.Set<String> links = new java.util.TreeSet<>();
+        while (m.find()) {
+            links.add(m.group(1));
+        }
+        return links;
     }
 
     @Test
