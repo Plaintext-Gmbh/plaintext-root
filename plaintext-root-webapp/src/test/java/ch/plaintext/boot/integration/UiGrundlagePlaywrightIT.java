@@ -287,4 +287,26 @@ class UiGrundlagePlaywrightIT {
         }
         assertTrue(jsFehler.isEmpty(), "JS-Fehler: " + jsFehler);
     }
+
+    /**
+     * Karte 3044: die Leiste von {@code pt:tableSettings} lag ueber dem oberen Paginator und fing die Klicks ab.
+     * {@code click()} von Playwright verlangt, dass der Knopf an seiner Stelle wirklich getroffen wird.
+     */
+    @Test
+    @DisplayName("Oberer Paginator unter der Tabellenleiste: Blaettern mit der Maus und das Regler-Symbol gehen")
+    void obererPaginatorBleibtBedienbar() {
+        Page page = oeffne("light", 1440, 900);
+        page.navigate(url("/i18n-translations.html"));
+        Locator oben = page.locator("[id='fm:tbl_paginator_top']");
+        oben.waitFor();
+
+        for (String knopf : List.of(".ui-paginator-page:nth-child(2)", ".ui-paginator-next", ".ui-paginator-first")) {
+            oben.locator(knopf).click(new Locator.ClickOptions().setTimeout(10_000));
+            page.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+        }
+        assertEquals("1", oben.locator(".ui-paginator-page.ui-state-active").innerText().trim());
+
+        page.locator(".pt-ts-oeffner").first().click(new Locator.ClickOptions().setTimeout(10_000));
+        page.locator(".pt-ts-panel").first().waitFor();
+    }
 }

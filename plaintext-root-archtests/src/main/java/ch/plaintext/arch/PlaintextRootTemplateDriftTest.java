@@ -150,7 +150,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/table-settings.js",
                 "4b8201fbb6b35928119094c4788e9989c4b94f8c7389421beb1d79385e3e3223");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",
-                "ce01198038a43c8c607bb08af268c83e13e2c3e42b7a157a60b90e86fe09dccd");
+                "48160571a98591d0fdb371e19b025f0abc19b4c7d7713f0cf0408c1147633bc1");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
                 "1f20ffbad6ac387af342f20d91d5ca9a6fc18398eddfdc5e59145d8229a8ee17");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",

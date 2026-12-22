@@ -436,6 +436,12 @@
     position: relative;
     top: calc(var(--pt-ts-paginator-hoehe, 4.75rem) / 2);
     z-index: 2;
+    /* Die Leiste ist so breit wie die Tabelle und liegt ueber dem Paginator: nur ihr Knopf faengt Klicks (Karte 3044). */
+    pointer-events: none;
+}
+
+.pt-ts-paginator-oben .pt-ts-toolbar > * {
+    pointer-events: auto;
 }
 
 .pt-ts-paginator-oben ~ .ui-datatable {

@@ -42,7 +42,8 @@
 
     /* Text */
     --pt-text: var(--pt-text-color, #495057);
-    --pt-text-leise: var(--pt-text-color-secondary, #6c757d);
+    /* Zur Textfarbe hin gemischt: pur nur 4.3:1 auf dem Seitengrund, noetig sind 4.5. */
+    --pt-text-leise: color-mix(in srgb, var(--pt-text-color-secondary, #6c757d) 75%, var(--pt-text-color, #495057));
 
     /* Akzent — die gewaehlte Farbvariante (ThemeColorProvider, drei Varianten) */
     --pt-akzent: var(--pt-primary-color, #4CAF50);
@@ -90,7 +91,14 @@
     --text-color-secondary: var(--pt-text-leise);
     --primary-color: var(--pt-akzent);
     --primary-color-text: var(--pt-akzent-text);
+    --surface-ground: var(--pt-flaeche-leise);
+    --surface-400: var(--pt-surface-400, #adb5bd);
     --border-radius: var(--pt-radius);
+    /* Deckend gemischt statt --pt-status-*-flaeche: die ist dunkel durchscheinend, angeheftete Zellen brauchen Deckung. */
+    --info-bg: color-mix(in srgb, var(--pt-status-info) 14%, var(--pt-flaeche));
+    --success-bg: color-mix(in srgb, var(--pt-status-ok) 14%, var(--pt-flaeche));
+    --warning-bg: color-mix(in srgb, var(--pt-status-warnung) 14%, var(--pt-flaeche));
+    --info-text: var(--pt-status-info);
 }
 
 /* ===== 1b. Tokens — dunkel (zweiter Variablensatz) =====
@@ -522,9 +530,71 @@ html[data-theme="dark"] {
     }
 }
 
-/* Gelber Knopf im Dunkelmodus: das Theme setzt hellen Text auf Gelb, unlesbar. */
-html[data-theme="dark"] .ui-button.ui-button-warning:not(.ui-button-outlined):not(.ui-button-flat) {
+/* Knoepfe und Tags mit WCAG-AA-Kontrast (Karte 3044). Das Theme nimmt als Schrift die Flaechenfarbe, dunkel ist das
+   dunkel auf dunkel. Gefuellter Hauptknopf und p:tag ohne severity (Themenfarbe) bleiben: Entscheid Daniel offen. */
+html[data-theme="dark"] .ui-button.ui-button-warning:not(.ui-button-outlined):not(.ui-button-flat),
+html[data-theme="dark"] .ui-tag.ui-tag-warning {
     color: #212529;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat) {
+    background: #546e7a;
+    border-color: #546e7a;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+    background: #455a64;
+    border-color: #455a64;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-text-leise);
+}
+
+html[data-theme] .ui-button.ui-button-success:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-ok);
+}
+
+html[data-theme] .ui-button.ui-button-warning:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-warnung);
+}
+
+html[data-theme] .ui-button.ui-button-danger:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-fehler);
+}
+
+html[data-theme] .ui-button.ui-button-info:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-info);
+}
+
+html[data-theme] .ui-button.ui-button-danger:not(.ui-button-outlined):not(.ui-button-flat) {
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-info:not(.ui-button-outlined):not(.ui-button-flat) {
+    background: #0277bd;
+    border-color: #0277bd;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-info:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+    background: #01579b;
+    border-color: #01579b;
+}
+
+html[data-theme] .ui-tag.ui-tag-success {
+    background: #467a1f;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-tag.ui-tag-info {
+    background: #0277bd;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-tag.ui-tag-danger {
+    color: #ffffff;
 }
 
 /* Mandantenwahl in der Kopfzeile: am Handy schmal, sonst schiebt sie Einstellungen, Profil und Abmelden hinaus. */

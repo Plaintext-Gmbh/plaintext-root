@@ -25,10 +25,15 @@ exhaustive.
 ### Fixed
 - **Seiten am Handy breiter als der Bildschirm** (Karte 3044): `fieldset` durfte nicht schmaler als sein Inhalt werden.
   Wirkt auf alle Seiten mit `layout.css`, auch in den Anwendungen.
-- **Helle Kästen im Dunkelmodus** (Karte 3044): `--surface-*`, `--text-color`, `--primary-color` waren nirgends definiert, es
+- **Helle Kästen im Dunkelmodus** (Karte 3044): `--surface-*`, `--text-color`, `--primary-color`, `--info-bg`, `--success-bg`, `--warning-bg` waren nirgends definiert, es
   galt die helle Ersatzfarbe. Sie zeigen jetzt auf die Tokens; Seiten, die sie benutzen, ändern dadurch ihre Farben.
 - **Abmelden und Profil am Handy nicht erreichbar** (Karte 3044): mit Mandantenwahl war die Kopfzeile breiter als der
   Bildschirm. Die Wahl ist dort jetzt schmal, die Knöpfe rücken zusammen.
+- **Blättern oben ging mit der Maus nicht** (Karte 3044): die Leiste von `pt:tableSettings` lag über dem oberen Paginator.
+- **`pt:tableSettings`: Vorgabebreiten ohne Innenabstand** (Karte 3044): Tabellen waren je Spalte 28 px zu breit, Aktionen
+  lagen ausserhalb. Gespeicherte Breiten bleiben unverändert.
+- **Kontrast nach WCAG AA** (Karte 3044): Nebentext, graue, rote und blaue Knöpfe, Umriss-Knöpfe mit Bedeutung und `p:tag`,
+  vor allem dunkel. Der grüne Hauptknopf bleibt, der Entscheid dazu ist offen.
 
 ## [3.180.0] - 2026-12-22
 

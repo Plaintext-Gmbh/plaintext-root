@@ -148,7 +148,7 @@ class TableSettingsInventarTest {
         gerendert.set(false);
         assertThat(anzeige.istInDerTabelle("nr")).isFalse();
         assertThat(anzeige.isVisible("nr")).isTrue();
-        assertThat(anzeige.spaltenSumme()).isEqualTo(mit - Math.round(80 * 1.3f));
+        assertThat(anzeige.spaltenSumme()).isEqualTo(mit - 80);
 
         anzeige.setSpaltenBedingung("nr", null);
         assertThat(anzeige.spaltenSumme()).isEqualTo(mit);
