@@ -12,13 +12,17 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
+import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -100,5 +104,28 @@ class I18nServiceI18nEnabledTest {
     void ohneSettingsService() {
         ReflectionTestUtils.setField(service, "settingsService", null);
         assertTrue(service.isI18nEnabled());
+    }
+
+    @Test
+    @DisplayName("Karte 3021: einmal je Anfrage und Mandant gelesen, die nächste Anfrage liest neu")
+    void einmalJeAnfrage() {
+        when(settings.getBoolean(SettingsKeys.I18N_ENABLED, "guild42")).thenReturn(true, false);
+        when(settings.getBoolean(SettingsKeys.I18N_ENABLED, "andere")).thenReturn(false);
+        try {
+            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+            for (int i = 0; i < 50; i++) {
+                assertTrue(service.isI18nEnabled());
+            }
+            verify(settings, times(1)).getBoolean(SettingsKeys.I18N_ENABLED, "guild42");
+
+            holder.when(PlaintextSecurityHolder::getMandat).thenReturn("andere");
+            assertFalse(service.isI18nEnabled(), "anderer Mandant in derselben Anfrage");
+
+            holder.when(PlaintextSecurityHolder::getMandat).thenReturn("guild42");
+            RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
+            assertFalse(service.isI18nEnabled(), "neue Anfrage sieht den geänderten Schalter");
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
     }
 }
