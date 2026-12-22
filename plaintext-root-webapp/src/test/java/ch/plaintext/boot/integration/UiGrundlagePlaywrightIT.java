@@ -255,6 +255,21 @@ class UiGrundlagePlaywrightIT {
     }
 
     @Test
+    @DisplayName("Tabelle auf Tablettbreite: Spalten nach Inhalt, langer Text verbreitert die Seite nicht, eigene Breite bleibt fest")
+    void tabellenspaltenNachInhalt() {
+        Page page = oeffne("light", 1024, 900);
+        Object ergebnis = page.evaluate("""
+                () => { const t = document.querySelector('.pt-tabelle .ui-datatable-tablewrapper > table');
+                  const zelle = t.querySelector('tbody td'), d = document.documentElement;
+                  zelle.append('Langtextohneleerzeichen'.repeat(20));
+                  const abgeschnitten = [...t.querySelectorAll('td')].filter(c => c.scrollWidth > c.clientWidth + 1).length;
+                  const nachInhalt = [getComputedStyle(t).tableLayout, abgeschnitten, d.scrollWidth - d.clientWidth];
+                  t.style.width = '300px';
+                  return [...nachInhalt, getComputedStyle(t).tableLayout].join('|'); }""");
+        assertEquals("auto|0|0|fixed", ergebnis);
+    }
+
+    @Test
     @DisplayName("Desktop dunkel: der zweite Variablensatz greift")
     void desktopDunkel() {
         Page hell = oeffne("light", 1440, 900);

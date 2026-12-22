@@ -66,6 +66,8 @@ darf nur sinken.
 | `pt-leise`, `pt-klein`, `pt-code`, `pt-umbruch`, `pt-lesebreite` | Nebentext, kleine Schrift, Technisches, Freitext mit Umbrüchen, Textbreite |
 | `pt-tabelle-breit` (neben `pt-tabelle`) | Tabelle mit vielen Spalten: scrollt ab Tablettbreite in sich, statt Knöpfe abzuschneiden |
 
+- **Spaltenbreiten:** `pt-tabelle` richtet sie nach dem Inhalt. Mit `tableStyle="width: …"` (auch durch `pt:tableSettings`)
+  bleiben sie fest. Zwei Tabellen nebeneinander in einem `h:panelGrid` brauchen eine eigene Regel in der Seite.
 - **Keine eigene Meldungsstelle:** das Template zeigt jede Meldung im `globalGrowl`. `p:messages` nur im Dialog.
 - **Keine festen Farben:** `--pt-…` nehmen. Die alten Namen (`--surface-*`, `--text-color`, `--primary-color`) sind Aliase
   für Bestandsseiten, neue Seiten benutzen sie nicht.

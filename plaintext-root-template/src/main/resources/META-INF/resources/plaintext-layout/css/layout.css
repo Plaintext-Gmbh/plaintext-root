@@ -313,6 +313,7 @@ html[data-theme="dark"] {
     }
 
     .pt-tabelle.ui-datatable-reflow .ui-datatable-data > tr > td {
+        overflow-wrap: anywhere;
         float: none !important;
         border: 0 !important;
         padding: var(--pt-abstand-1) 0 !important;
@@ -390,8 +391,31 @@ html[data-theme="dark"] {
     min-width: 0;
 }
 
+/* relative: PrimeFaces legt unsichtbare, absolut gesetzte Texte in die Zellen, die sonst die ganze Seite verbreitern. */
 .layout-content .ui-datatable-tablewrapper {
+    position: relative;
     overflow-x: auto;
+}
+
+/* PrimeFaces verteilt die Spalten gleichmässig (table-layout: fixed) und schneidet Inhalte ab. Ausgenommen sind Tabellen
+   mit eigener Breite (pt:tableSettings, tableStyle): gespeicherte Spaltenbreiten gelten nur mit fixed. Erst ab
+   Tablettbreite, am Handy sind es Karten. */
+@media (min-width: 641px) {
+    .pt-tabelle:not(.ui-datatable-resizable):not(.ui-datatable-scrollable):not(.ui-datatable-sticky) .ui-datatable-tablewrapper > table:not([style*="width"]) {
+        table-layout: auto;
+    }
+
+    /* Langer Text ohne Leerzeichen bricht um, statt die übrigen Spalten hinauszuschieben. */
+    .pt-tabelle .ui-datatable-tablewrapper > table:not([style*="width"]) > tbody > tr > td:not([colspan]) {
+        max-width: 30rem;
+        overflow-wrap: break-word;
+    }
+}
+
+/* Steckt die Tabelle allein in einem h:panelGrid, wüchse dessen Zelle mit und die Seite liefe aus dem Bild. */
+.layout-content table:has(> tbody > tr > td:only-child > .pt-tabelle) {
+    table-layout: fixed;
+    width: 100%;
 }
 
 /* Viele Spalten: ab Tablettbreite lieber in sich scrollen als Knöpfe abschneiden (am Handy sind es Karten). */
@@ -415,7 +439,7 @@ html[data-theme="dark"] {
     border-spacing: 0;
 }
 
-.pt-formular > tbody > tr > td {
+.pt-formular > tbody > tr > td:not([colspan]) {
     padding: var(--pt-abstand-1) var(--pt-abstand-3) var(--pt-abstand-1) 0;
     vertical-align: middle;
 }

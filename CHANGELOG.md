@@ -39,7 +39,10 @@ exhaustive.
 - **`pt:tableSettings`: Vorgabebreiten ohne Innenabstand** (Karte 3044): Tabellen waren je Spalte 28 px zu breit, Aktionen
   lagen ausserhalb. Gespeicherte Breiten bleiben unverändert.
 - **Kontrast nach WCAG AA** (Karte 3044): Nebentext, graue, rote und blaue Knöpfe, Umriss-Knöpfe mit Bedeutung und `p:tag`,
-  vor allem dunkel. Der grüne Hauptknopf bleibt, der Entscheid dazu ist offen.
+  vor allem dunkel.
+- **Abgeschnittene Spalten in `pt-tabelle`** (Karte 3044): Spalten richten sich nach dem Inhalt, zu breite Tabellen scrollen in
+  sich. Tabellen mit eigener oder gespeicherter Breite bleiben fest. Stehen zwei Tabellen in einem `h:panelGrid` nebeneinander,
+  braucht die Seite eine eigene Regel.
 
 ## [3.181.0] - 2026-12-22
 
