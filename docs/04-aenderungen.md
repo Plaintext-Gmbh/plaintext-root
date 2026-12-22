@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 21.12.2026 | 2906 | `McpBearerTokenFilter`: 401 bei fehlendem `Authorization`-Kopf, falschem Präfix (nicht genau `Bearer `) oder leerem Token schreibt jetzt eine WARN-Zeile (Methode, Pfad, Kopf da/fehlt, Präfix ok/falsch, Länge; nie der Wert). Vorher der einzige stille Zweig: Health Auto Export bekam 401 ohne Spur |
 | 21.12.2026 | 2983 | Löschungs-Mails und Verlängern-Seite en/fr/it gegengelesen (`LoeschungTexte`): fr «de un mois de plus» behoben, «sur» statt «chez», it «Suo»/«Le» wie 2720, nicht geschlechtsgebunden; wirkt nur, wo die Instanz `plaintext.loeschung.sprachen.<sprache>` setzt (shorts: plaintext-config) |
 | 21.12.2026 | 2972 | Sonar KW52: S1192/S3776 in `RateLimitFilter`, S3077 in `TourKonfiguration` (`SingletonSupplier`); keine Verhaltensänderung |
 | 21.12.2026 | 2720 | Übersetzungen der Selbstbedienungs-Mails (Bestätigung, Passwort) korrigiert: it durchgehend «Lei» wie de «Sie»/fr «vous» (vorher «tu», «Se non sei stato tu»), fr/en idiomatischer; wirkt bei neuen Instanzen; bestehende über Root → Übersetzungen bzw. `/api/i18n/import` (Seed füllt nur fehlende Schlüssel, UPDATE-Migration verbietet der Lint, Karte 2632). |

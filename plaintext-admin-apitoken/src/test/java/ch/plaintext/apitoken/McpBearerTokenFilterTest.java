@@ -7,12 +7,16 @@
 package ch.plaintext.apitoken;
 
 import ch.plaintext.McpUserRoles;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.security.access.AccessDeniedException;
@@ -149,6 +153,54 @@ class McpBearerTokenFilterTest {
     @Test
     void ungueltigesToken_wird401_undNichtDurchgelassen() throws Exception {
         assertBlocked("Bearer falsch");
+    }
+
+    // ------------------------------------------------------------------ Log line for a bad header (card 2906)
+
+    /** Runs the filter with this header and returns the WARN lines about the header, formatted. */
+    private List<String> kopfWarnungen(String authHeader, JwtTokenService jwt) throws Exception {
+        Logger logger = (Logger) LoggerFactory.getLogger(McpBearerTokenFilter.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            HttpServletRequest request = requestWithAuth(authHeader);
+            when(request.getMethod()).thenReturn("POST");
+            when(request.getRequestURI()).thenReturn("/api/aktivitaeten/import");
+            jwtFilter(jwt, adminRollen()).doFilter(request, responseWithWriter(new StringWriter()), mock(FilterChain.class));
+        } finally {
+            logger.detachAppender(appender);
+        }
+        return appender.list.stream().map(ILoggingEvent::getFormattedMessage)
+                .filter(m -> m.startsWith("Bearer request rejected")).toList();
+    }
+
+    @Test
+    void fehlenderKopf_loggtWarnungMitPfad() throws Exception {
+        List<String> zeilen = kopfWarnungen(null, mock(JwtTokenService.class));
+        assertEquals(List.of("Bearer request rejected: POST /api/aktivitaeten/import — Authorization header missing, "
+                + "prefix 'Bearer ' wrong, length 0 → 401"), zeilen);
+    }
+
+    @Test
+    void falschesPraefix_loggtWarnung_ohneDenWert() throws Exception {
+        List<String> zeilen = kopfWarnungen("bearer geheimesToken123", mock(JwtTokenService.class));
+        assertEquals(1, zeilen.size());
+        assertTrue(zeilen.get(0).contains("header present, prefix 'Bearer ' wrong, length 23"), zeilen.get(0));
+        assertFalse(zeilen.get(0).contains("geheimesToken123"), "der Wert des Kopfs gehört nie ins Log");
+    }
+
+    @Test
+    void leeresTokenNachPraefix_loggtWarnung() throws Exception {
+        List<String> zeilen = kopfWarnungen("Bearer  ", mock(JwtTokenService.class));
+        assertEquals(1, zeilen.size());
+        assertTrue(zeilen.get(0).contains("prefix 'Bearer ' ok, length 8"), zeilen.get(0));
+    }
+
+    @Test
+    void gegenprobe_gueltigerKopf_loggtKeineKopfWarnung() throws Exception {
+        JwtTokenService jwt = jwtValidating("gueltig", 42L, "default", "mcp@plaintext.ch");
+        assertEquals(List.of(), kopfWarnungen("Bearer gueltig", jwt));
     }
 
     // ------------------------------------------------------------------ Valid token
