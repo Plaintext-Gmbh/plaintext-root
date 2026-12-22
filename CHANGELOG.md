@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.181.0] - 2026-12-22
+
 ### Fixed
 - `PlaintextSecurity.getId()` liest die Benutzer-Id nur noch aus dem Präfix `PROPERTY_MYUSERID_` (Karte 3050).
 - Nach einer Anmeldung über OIDC ist der Sitzungsname der Benutzername des lokalen Kontos. Die Adresse vom Anbieter
