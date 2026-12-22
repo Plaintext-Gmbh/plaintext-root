@@ -33,6 +33,9 @@ exhaustive.
 ### Changed
 - Hülle: Knöpfe halten 8 px Abstand (`button-spacing.css` mit `body`-Präfix; vorher schlug `theme.css` die Regel aus Karte 478, 0 px), neue Klasse `pt-knopfleiste`, `.layout-content .card` mit Innenabstand `--pt-abstand-4`; Regel im Style Guide `docs/ui/UI_GRUNDLAGE.md`. Wirkt in allen Apps beim Bump (Karte 3004).
 
+### Fixed
+- Selbstbedienungs-Seiten (`/register`, Bestätigen, Passwort): Abstand zwischen Beschriftung und Feld (`label > input`), «E-Mail-Adresse» klebte am Feld (Karte 2994).
+
 ## [3.169.0] - 2026-12-21
 
 ### Fixed
