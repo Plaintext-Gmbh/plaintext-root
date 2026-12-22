@@ -1,4 +1,5 @@
 <ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -14,25 +15,25 @@
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <p:messages id="messages" showDetail="true" closable="true"/>
-
             <!-- Request from Daniel, 29 August 2026: info button for the guide (no menu entry of its own any more). -->
-            <div style="margin-bottom: 12px; display:flex; justify-content:flex-end;">
+
+        <pt:seitenkopf titel="#{i18n.t('Mandat-spezifische Menükonfiguration')}">
+            <ui:define name="aktion">
                 <p:button id="anleitung" icon="pi pi-info-circle" value="#{i18n.t('Anleitung')}"
                           outcome="menuesteuerung-anleitung"
                           styleClass="ui-button-outlined ui-button-secondary"
                           title="#{i18n.t('Anleitung zur Menüsteuerung öffnen')}"/>
-            </div>
+            </ui:define>
+        </pt:seitenkopf>
 
-        <p:fieldset legend="#{i18n.t('Mandat-spezifische Menükonfiguration')}">
+        <div class="pt-karte">
 
-                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid" style="margin-bottom: 20px;">
-                    <p:outputLabel for="mandateName" value="#{i18n.t('Mandatsname')}:" style="font-weight: bold;"/>
+                <p:panelGrid columns="2" layout="grid" styleClass="ui-fluid mb-4">
+                    <p:outputLabel for="mandateName" value="#{i18n.t('Mandatsname')}:" styleClass="font-bold"/>
                     <p:selectOneMenu id="mandateName"
                                      value="#{mandateMenuBackingBean.selected.mandateName}"
                                      editable="true"
-                                     disabled="#{not empty mandateMenuBackingBean.selected.id}"
-                                     style="width: 100%;">
+                                     disabled="#{not empty mandateMenuBackingBean.selected.id}" styleClass="w-full">
                         <f:selectItem itemLabel="-- Mandat wählen oder neu eingeben --" itemValue="" noSelectionOption="true"/>
                         <f:selectItems value="#{mandateMenuBackingBean.allMandate}"
                                      var="m"
@@ -41,45 +42,41 @@
                     </p:selectOneMenu>
                 </p:panelGrid>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; margin-bottom: 10px;">
-                    <h3 style="margin: 0;">
+                <div class="flex flex-wrap gap-2 justify-content-between align-items-center mt-4 mb-2">
+                    <h3 class="m-0">
                         <h:outputText value="#{i18n.t('Menüpunkte einblenden')} (Whitelist)" rendered="#{mandateMenuBackingBean.selected.whitelistMode}"/>
                         <h:outputText value="#{i18n.t('Menüpunkte ausblenden')} (Blacklist)" rendered="#{!mandateMenuBackingBean.selected.whitelistMode}"/>
                     </h3>
-                    <div style="display: flex; gap: 5px;">
+                    <div class="pt-knopfleiste">
                         <p:commandButton value="#{i18n.t('Alle an')}"
                                          icon="pi pi-check-square"
-                                         styleClass="ui-button-outlined"
+                                         styleClass="ui-button-outlined white-space-nowrap"
                                          action="#{mandateMenuBackingBean.selectAll}"
                                          update="fm"
-                                         process="@this"
-                                         style="white-space: nowrap;"/>
+                                         process="@this"/>
                         <p:commandButton value="#{i18n.t('Alle aus')}"
                                          icon="pi pi-stop"
-                                         styleClass="ui-button-outlined"
+                                         styleClass="ui-button-outlined white-space-nowrap"
                                          action="#{mandateMenuBackingBean.deselectAll}"
                                          update="fm"
-                                         process="@this"
-                                         style="white-space: nowrap;"/>
+                                         process="@this"/>
                         <p:commandButton value="#{i18n.t('Invertieren')}"
                                          icon="pi pi-sort-alt"
-                                         styleClass="ui-button-outlined"
+                                         styleClass="ui-button-outlined white-space-nowrap"
                                          action="#{mandateMenuBackingBean.invertSelection}"
                                          update="fm"
-                                         process="@this"
-                                         style="white-space: nowrap;"/>
+                                         process="@this"/>
                         <p:commandButton value="#{mandateMenuBackingBean.selected.whitelistMode ? 'Zu Blacklist wechseln' : 'Zu Whitelist wechseln'}"
                                          icon="#{mandateMenuBackingBean.selected.whitelistMode ? 'pi pi-ban' : 'pi pi-check-circle'}"
-                                         styleClass="ui-button-secondary"
+                                         styleClass="ui-button-secondary white-space-nowrap"
                                          action="#{mandateMenuBackingBean.toggleMode}"
                                          update="fm"
-                                         process="@this"
-                                         style="white-space: nowrap;"/>
+                                         process="@this"/>
                     </div>
                 </div>
 
-                <h4 style="margin: 6px 0 2px;">Module <span style="font-weight:normal; color:#666;">(empfohlen)</span></h4>
-                <p style="margin: 0 0 8px; font-size: 0.9em; color: #666;">
+                <h4 class="mt-1 mb-1">Module <span class="font-normal pt-leise">(empfohlen)</span></h4>
+                <p class="mt-0 mb-2 pt-klein pt-leise">
                     Ein Modul-Eintrag (<code>modul:&lt;id&gt;</code>) schaltet das ganze Modul mit allen
                     Untermenüs. Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue
                     Einträge die bessere Wahl als der einzelne Titel.
@@ -93,12 +90,12 @@
                                    itemLabel="#{modul}"
                                    itemValue="#{modul}"/>
                 </p:selectManyCheckbox>
-                <h:panelGroup layout="block" style="margin: 4px 0 0; font-size: 0.9em; color: #666;"
-                              rendered="#{empty mandateMenuBackingBean.availableModuleEntries}">
+                <h:panelGroup layout="block"
+                              rendered="#{empty mandateMenuBackingBean.availableModuleEntries}" styleClass="mt-1 mb-0 pt-klein pt-leise">
                     Keine Modul-Keys erkannt.
                 </h:panelGroup>
 
-                <h4 style="margin: 18px 0 2px;">Einzelne Menüpunkte</h4>
+                <h4 class="mt-4 mb-1">Einzelne Menüpunkte</h4>
                 <p:selectManyCheckbox id="hiddenMenus"
                                       value="#{mandateMenuBackingBean.selectedTitleEntries}"
                                       layout="pageDirection"
@@ -110,10 +107,10 @@
                 </p:selectManyCheckbox>
 
                 <h:panelGroup layout="block" rendered="#{not empty mandateMenuBackingBean.deadEntries}">
-                    <h4 style="margin: 18px 0 2px; color: #b26a00;">
+                    <h4 class="mt-4 mb-1 pt-text-warnung">
                         Einträge ohne Entsprechung im Menübaum
                     </h4>
-                    <p style="margin: 0 0 8px; font-size: 0.9em; color: #666;">
+                    <p class="mt-0 mb-2 pt-klein pt-leise">
                         Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul
                         (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und
                         damit erhalten; zum Bereinigen abwählen und speichern.
@@ -129,19 +126,18 @@
                     </p:selectManyCheckbox>
                 </h:panelGroup>
 
-                <p style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                <p class="mt-2 pt-klein pt-leise">
                     Verfügbare Module: #{mandateMenuBackingBean.availableModuleEntries.size()} &#183;
                     Verfügbare Menüpunkte: #{mandateMenuBackingBean.availableMenus.size()} &#183;
                     Tote Einträge: #{mandateMenuBackingBean.deadEntries.size()}
                 </p>
 
-                <div style="margin-top: 20px;">
+                <div class="mt-4">
                     <p:commandButton value="#{i18n.t('Speichern')}"
                                      icon="pi pi-check"
                                      styleClass="ui-button-success"
                                      action="#{mandateMenuBackingBean.save}"
-                                     ajax="false"
-                                     style="margin-right: 10px;"/>
+                                     ajax="false"/>
 
                     <p:commandButton value="#{i18n.t('Löschen')}"
                                      icon="pi pi-trash"
@@ -152,15 +148,11 @@
                         <p:confirm header="Bestätigung" message="Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?" icon="pi pi-exclamation-triangle"/>
                     </p:commandButton>
 
-                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                        <p:commandButton value="Ja" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
-                        <p:commandButton value="Nein" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
-                    </p:confirmDialog>
                 </div>
 
-                <div style="margin-top: 20px; padding: 10px; background-color: #d1ecf1; border-radius: 5px;">
-                    <p style="margin: 0; color: #0c5460; font-size: 0.9em;">
-                        <i class="pi pi-info-circle" style="margin-right: 5px;"></i>
+                <div class="pt-hinweisbox mt-4">
+                    <p class="m-0">
+                        <i class="pi pi-info-circle mr-1"></i>
                         <h:outputText value="Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet."
                                       rendered="#{mandateMenuBackingBean.selected.whitelistMode}"/>
                         <h:outputText value="Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen."
@@ -169,7 +161,7 @@
                     </p>
                 </div>
 
-            </p:fieldset>
+            </div>
         </h:form>
     </ui:define>
 

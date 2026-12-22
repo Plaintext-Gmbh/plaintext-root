@@ -254,7 +254,7 @@ function addColorToGrid(name, hex) {
     del.className = 'color-delete-btn';
     del.style.cssText = 'font-size:0.7rem; color:var(--pt-text-color-secondary); cursor:pointer; padding:2px 4px; opacity:0.5; transition:opacity 0.2s;';
     del.innerHTML = '&#x2715;';
-    del.title = 'Farbe loeschen';
+    del.title = 'Farbe löschen';
     del.setAttribute('data-pt-delete-color', name);
 
     a.appendChild(circle);

@@ -87,22 +87,18 @@
         </style>
 
 
-        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-            <p:commandButton value="#{i18n.t('Ja')}" type="button" styleClass="ui-confirmdialog-yes"/>
-            <p:commandButton value="#{i18n.t('Nein')}" type="button" styleClass="ui-confirmdialog-no"/>
-        </p:confirmDialog>
-
-        <p:fieldset id="fs1" legend="#{i18n.t('Benutzer Liste')}">
-
-            <div class="user-action-buttons">
+        <pt:seitenkopf titel="#{i18n.t('Benutzer Liste')}">
+            <ui:define name="aktion">
                 <p:commandButton value="#{i18n.t('Neuer Benutzer')}"
                                  icon="pi pi-user-plus"
                                  actionListener="#{myUserBackingBean.newUser()}"
                                  oncomplete="PF('dlg').show()"
                                  update="fm"
                                  process="@this"/>
+            </ui:define>
+        </pt:seitenkopf>
 
-            </div>
+        <p:outputPanel id="fs1" styleClass="pt-karte">
 
             <!--
                 Karte 1904: the column setting is the root building block pt:tableSettings (panel
@@ -131,7 +127,7 @@
                          resizableColumns="#{myUserBackingBean.anzeige.groesseAendernAktiv}"
                          resizeMode="expand"
                          tableStyle="#{myUserBackingBean.anzeige.tabellenBreite}"
-                         rowIndexVar="ri">
+                         rowIndexVar="ri" styleClass="pt-tabelle">
 
                 <!--
                     Karte 1346: the sorting belongs to the person like the column selection. sortBy
@@ -259,8 +255,7 @@
 
             <p:dialog styleClass="mobile-safe" header="#{i18n.t('Benutzer Details')}" id="dlg" widgetVar="dlg" modal="true" showEffect="fade" hideEffect="fade" resizable="false" height="700">
 
-                <h:panelGrid columns="2" styleClass="dialog-grid"
-                             columnClasses="label-column, input-column">
+                <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
 
                     <h:outputText value="ID:"/>
                     <h:outputText value="#{myUserBackingBean.selected.id}"/>
@@ -294,8 +289,7 @@
                         <p:selectBooleanCheckbox id="passwordlessChk" value="#{myUserBackingBean.selected.passwordless}">
                             <p:ajax process="@this" update=":fm:pwLabelZelle :fm:pwFeldZelle"/>
                         </p:selectBooleanCheckbox>
-                        <h:outputText value=" #{i18n.t('Login nur über OIDC möglich')}"
-                                      style="font-size: 0.85rem; color: var(--text-color-secondary);"/>
+                        <h:outputText value=" #{i18n.t('Login nur über OIDC möglich')}" styleClass="pt-klein pt-leise"/>
                     </h:panelGroup>
 
                     <!-- Both cells ALWAYS stay in the grid (only their content depends on the checkbox);
@@ -310,10 +304,10 @@
                         <p:password size="45" value="#{myUserBackingBean.selected.password}" required="#{(myUserBackingBean.myUserPw == null or myUserBackingBean.myUserPw == '') and not myUserBackingBean.selected.passwordless}" requiredMessage="#{i18n.t('Passwort ist bei einem neuen Benutzer erforderlich')}"/>
                         <h:outputText value="&#x2705; #{i18n.t('Passwort gesetzt')}"
                                       rendered="#{not empty myUserBackingBean.myUserPw and myUserBackingBean.myUserPw.startsWith('$2a$')}"
-                                      style="display: block; margin-top: 4px; font-size: 0.85rem; color: var(--green-500);"/>
+                                      styleClass="block mt-1 pt-klein pt-text-ok"/>
                         <h:outputText value="&#x1F513; #{i18n.t('Kein Passwort (OIDC-User)')}"
                                       rendered="#{empty myUserBackingBean.myUserPw or not myUserBackingBean.myUserPw.startsWith('$2a$')}"
-                                      style="display: block; margin-top: 4px; font-size: 0.85rem; color: var(--orange-500);"/>
+                                      styleClass="block mt-1 pt-klein pt-text-warnung"/>
                       </h:panelGroup>
                     </h:panelGroup>
 
@@ -324,12 +318,11 @@
                                               label="#{i18n.t('Rollen wählen')}"
                                               multiple="true"
                                               filter="true" filterMatchMode="contains"
-                                              panelStyle="width: 450px; max-width: calc(100vw - 20px);"
-                                              style="width: 450px; max-width: 100%;">
+                                              panelStyle="width: 450px; max-width: calc(100vw - 20px);" styleClass="w-30rem max-w-full">
                             <f:selectItems value="#{myUserBackingBean.selectableRoles}"
                                            var="r" itemLabel="#{r.label}" itemValue="#{r.name}"/>
                         </p:selectCheckboxMenu>
-                        <small style="display: block; margin-top: 5px; color: #6c757d;">
+                        <small class="block mt-1 pt-leise">
                             #{i18n.t('Von den Modulen deklarierte Rollen. Bereits zugewiesene Rollen ohne Deklaration bleiben in der Auswahl erhalten.')}
                         </small>
                     </h:panelGroup>
@@ -337,8 +330,7 @@
                     <h:outputText value="Mandat:"/>
                     <p:selectOneMenu value="#{myUserBackingBean.selected.mandat}"
                                      editable="#{myUserBackingBean.root}"
-                                     disabled="#{!myUserBackingBean.root}"
-                                     style="width: 360px; max-width: 100%;">
+                                     disabled="#{!myUserBackingBean.root}" styleClass="w-30rem max-w-full">
                         <f:selectItem itemLabel="-- Mandat wählen oder neu eingeben --" itemValue="" noSelectionOption="true"/>
                         <f:selectItems value="#{myUserBackingBean.allMandate}"
                                      var="m"
@@ -353,12 +345,11 @@
                                               label="Mandate wählen"
                                               multiple="true"
                                               filter="true" filterMatchMode="contains"
-                                              panelStyle="width: 360px; max-width: calc(100vw - 20px);"
-                                              style="width: 360px; max-width: 100%;">
+                                              panelStyle="width: 360px; max-width: calc(100vw - 20px);" styleClass="w-30rem max-w-full">
                             <f:selectItems value="#{myUserBackingBean.allMandate}"
                                            var="zm" itemLabel="#{zm}" itemValue="#{zm}"/>
                         </p:selectCheckboxMenu>
-                        <small style="display: block; margin-top: 5px; color: #6c757d;">
+                        <small class="block mt-1 pt-leise">
                             Weitere Mandate, zwischen denen dieser Benutzer wechseln darf
                             (zusätzlich zum Heimat-Mandanten oben).
                         </small>
@@ -380,10 +371,9 @@
                     <h:panelGroup>
                         <h:outputText value="&#x1F517; #{i18n.t('Verknüpft mit')} #{myUserBackingBean.selected.oidcSubject}"
                                       rendered="#{not empty myUserBackingBean.selected.oidcSubject}"
-                                      style="font-size: 0.85rem; color: var(--green-500);"/>
+                                      styleClass="pt-klein pt-text-ok"/>
                         <h:outputText value="#{i18n.t('Nicht verknüpft')}"
-                                      rendered="#{empty myUserBackingBean.selected.oidcSubject}"
-                                      style="font-size: 0.85rem; color: var(--text-color-secondary);"/>
+                                      rendered="#{empty myUserBackingBean.selected.oidcSubject}" styleClass="pt-klein pt-leise"/>
                     </h:panelGroup>
 
                     <!--
@@ -407,8 +397,7 @@
                                          actionListener="#{myUserBackingBean.delete()}"
                                          update="fm:tbl"
                                          process="@this"
-                                         oncomplete="PF('dlg').hide()"
-                                         style="margin-left: 5px;">
+                                         oncomplete="PF('dlg').hide()">
                             <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Wollen Sie den Benutzer wirklich löschen?')}" icon="pi pi-exclamation-triangle"/>
                         </p:commandButton>
                       </h:panelGroup>
@@ -426,7 +415,7 @@
             <p:dialog id="rollenEntzugDlg" widgetVar="rollenEntzugDlg" styleClass="mobile-safe"
                       header="#{i18n.t('Rollen-Entzug bestätigen')}"
                       modal="true" resizable="false" closable="false">
-                <h:panelGroup layout="block" style="max-width: 420px; margin-bottom: 15px;">
+                <h:panelGroup layout="block" styleClass="mb-3 pt-lesebreite">
                     <i class="pi pi-exclamation-triangle"
                        style="font-size: 1.4rem; color: var(--orange-500); vertical-align: middle; margin-right: 8px;"/>
                     <h:outputText value="#{myUserBackingBean.rollenEntzugFrage}"/>
@@ -445,12 +434,11 @@
                                      action="#{myUserBackingBean.brichRollenEntzugAb()}"
                                      process="@this"
                                      update="fm:rollenEntzugDlg"
-                                     oncomplete="PF('rollenEntzugDlg').hide()"
-                                     style="margin-left: 5px;"/>
+                                     oncomplete="PF('rollenEntzugDlg').hide()"/>
                 </h:panelGroup>
             </p:dialog>
 
-        </p:fieldset>
+        </p:outputPanel>
         </h:form>
     </ui:define>
 </ui:composition>

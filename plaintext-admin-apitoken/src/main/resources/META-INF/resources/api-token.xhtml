@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:pe="http://primefaces.org/ui/extensions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -16,11 +17,12 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <p:fieldset id="fs1" legend="API Tokens">
+            <pt:seitenkopf titel="API Tokens"/>
 
-                <h:panelGrid columns="1" style="width: 100%; margin-bottom: 20px;">
-                    <h:outputText value="Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden."
-                                  style="font-style: italic; color: #666;"/>
+            <p:outputPanel id="fs1" styleClass="pt-karte">
+
+                <h:panelGrid columns="1" styleClass="w-full mb-4">
+                    <h:outputText value="Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden." styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <!-- One-time token display dialog -->
@@ -33,25 +35,23 @@
                           styleClass="mobile-safe"
                           onHide="PF('newTokenDialog').hide();">
 
-                    <div style="background-color: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin-bottom: 15px;">
-                        <i class="pi pi-exclamation-triangle" style="color: #856404; margin-right: 5px;"/>
-                        <h:outputText value="Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt."
-                                      style="color: #856404; font-weight: bold;"/>
+                    <div class="pt-hinweisbox pt-hinweisbox-warnung">
+                        <i class="pi pi-exclamation-triangle pt-text-warnung mr-1"/>
+                        <h:outputText value="Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt." styleClass="pt-text-warnung font-bold"/>
                     </div>
 
-                    <h:panelGrid columns="1" style="width: 100%;">
-                        <p:outputLabel value="Token-Name:" style="font-weight: bold;"/>
-                        <h:outputText value="#{apiTokenBean.newlyCreatedTokenName}" style="margin-bottom: 10px; display: block;"/>
+                    <h:panelGrid columns="1" styleClass="w-full">
+                        <p:outputLabel value="Token-Name:" styleClass="font-bold"/>
+                        <h:outputText value="#{apiTokenBean.newlyCreatedTokenName}" styleClass="mb-2 block"/>
 
-                        <p:outputLabel value="Ihr neues Token:" style="font-weight: bold;"/>
-                        <div style="display: flex; align-items: center; gap: 5px; margin-bottom: 10px;">
+                        <p:outputLabel value="Ihr neues Token:" styleClass="font-bold"/>
+                        <div class="flex align-items-center gap-1 mb-2">
                             <p:inputTextarea id="newTokenValue"
                                          value="#{apiTokenBean.newlyCreatedToken}"
                                          readonly="true"
-                                         rows="3"
-                                         style="font-family: monospace; font-size: 11px; width: 100%;"/>
+                                         rows="3" styleClass="pt-code pt-klein w-full"/>
                         </div>
-                        <div style="display: flex; gap: 10px;">
+                        <div class="flex gap-2">
                             <p:commandButton value="Token kopieren"
                                              icon="pi pi-copy"
                                              styleClass="ui-button-success"
@@ -68,9 +68,9 @@
 
                         <p:divider/>
 
-                        <p:outputLabel value="Beispiel curl-Befehl:" style="font-weight: bold;"/>
+                        <p:outputLabel value="Beispiel curl-Befehl:" styleClass="font-bold"/>
                         <h:outputText value="#{apiTokenBean.newTokenCurlExample}"
-                                      style="font-family: monospace; font-size: 11px; word-break: break-all; display: block; background: #f8f9fa; padding: 10px;"/>
+                                      styleClass="pt-code pt-klein block"/>
                     </h:panelGrid>
 
                     <f:facet name="footer">
@@ -84,25 +84,22 @@
                 </p:dialog>
 
                 <!-- Create new token -->
-                <p:panel header="Neues Token erstellen" style="margin-bottom: 20px;">
-                    <h:panelGrid columns="2" cellpadding="10" style="width: 100%;">
+                <p:panel header="Neues Token erstellen" styleClass="mb-4">
+                    <h:panelGrid columns="2" styleClass="pt-formular">
                         <p:outputLabel value="Name:" for="tokenName"/>
                         <p:inputText id="tokenName"
                                      value="#{apiTokenBean.newTokenName}"
-                                     placeholder="z.B. Mein API-Client, Backup-Script..."
-                                     style="width: 300px;"/>
+                                     placeholder="z.B. Mein API-Client, Backup-Script..." styleClass="w-20rem max-w-full"/>
 
                         <p:outputLabel value="Gültigkeit:" for="tokenValidity"/>
                         <h:panelGroup>
                             <p:slider id="tokenValiditySlider"
                                       for="tokenValidity"
                                       minValue="#{apiTokenBean.minValidityDays}"
-                                      maxValue="#{apiTokenBean.maxValidityDays}"
-                                      style="width: 200px; display: inline-block;"/>
+                                      maxValue="#{apiTokenBean.maxValidityDays}" styleClass="w-16rem max-w-full inline-block"/>
                             <p:inputText id="tokenValidity"
-                                         value="#{apiTokenBean.newTokenValidityDays}"
-                                         style="width: 50px; margin-left: 10px; text-align: center;"/>
-                            <h:outputText value=" Tage" style="margin-left: 5px;"/>
+                                         value="#{apiTokenBean.newTokenValidityDays}" styleClass="w-7rem max-w-full ml-2 text-center"/>
+                            <h:outputText value=" Tage" styleClass="ml-1"/>
                         </h:panelGroup>
 
                         <!-- Card 312: the scope MUST be chosen when the token is created. Without that
@@ -110,12 +107,10 @@
                              that as full access. Default READ; more only when deliberately chosen. -->
                         <p:outputLabel value="Zugriff:" for="tokenScope"/>
                         <h:panelGroup>
-                            <p:selectOneMenu id="tokenScope" value="#{apiTokenBean.newTokenScope}"
-                                             style="width: 200px;">
+                            <p:selectOneMenu id="tokenScope" value="#{apiTokenBean.newTokenScope}" styleClass="w-16rem max-w-full">
                                 <f:selectItems value="#{apiTokenBean.verfuegbareScopes}"/>
                             </p:selectOneMenu>
-                            <h:outputText value=" READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen"
-                                          style="margin-left: 10px; color: #666; font-size: .85rem;"/>
+                            <h:outputText value=" READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen" styleClass="ml-2 pt-leise pt-klein"/>
                         </h:panelGroup>
 
                         <h:outputText value=""/>
@@ -135,50 +130,50 @@
                 </p:panel>
 
                 <!-- Token list -->
-                <p:panel header="Ihre API-Tokens" style="margin-bottom: 20px;">
+                <p:panel header="Ihre API-Tokens" styleClass="mb-4">
                     <p:outputPanel id="tokenTable">
 
-                        <h:panelGrid columns="1" style="width: 100%;" rendered="#{!apiTokenBean.hasTokens()}">
-                            <h:outputText value="Sie haben noch keine API-Tokens erstellt." style="color: #666; font-style: italic;"/>
+                        <h:panelGrid columns="1" rendered="#{!apiTokenBean.hasTokens()}" styleClass="w-full">
+                            <h:outputText value="Sie haben noch keine API-Tokens erstellt." styleClass="pt-leise font-italic"/>
                         </h:panelGrid>
 
                         <p:dataTable value="#{apiTokenBean.tokens}"
                                      var="t"
                                      rendered="#{apiTokenBean.hasTokens()}"
-                                     styleClass="token-table"
-                                     rowStyleClass="#{t.expired ? 'expired-row' : (t.expiresSoon ? 'warning-row' : '')}">
+                                     styleClass="pt-tabelle token-table"
+                                     rowStyleClass="#{t.expired ? 'pt-zeile-fehler' : (t.expiresSoon ? 'pt-zeile-warnung' : '')}" reflow="true">
 
-                            <p:column headerText="Name" style="width: 200px;">
-                                <h:outputText value="#{t.tokenName}" style="font-weight: bold;"/>
+                            <p:column headerText="Name">
+                                <h:outputText value="#{t.tokenName}" styleClass="font-bold"/>
                             </p:column>
 
-                            <p:column headerText="E-Mail" style="width: 200px;">
+                            <p:column headerText="E-Mail">
                                 <h:outputText value="#{t.userEmail != null ? t.userEmail : '-'}"/>
                             </p:column>
 
-                            <p:column headerText="Gültig bis" style="width: 140px;">
+                            <p:column headerText="Gültig bis">
                                 <h:panelGroup rendered="#{t.expired}">
-                                    <i class="pi pi-exclamation-circle" style="color: #dc3545;"/>
-                                    <h:outputText value=" Abgelaufen" style="color: #dc3545; font-weight: bold;"/>
+                                    <i class="pi pi-exclamation-circle pt-text-fehler"/>
+                                    <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
                                 </h:panelGroup>
                                 <h:panelGroup rendered="#{!t.expired and t.expiresSoon}">
-                                    <i class="pi pi-exclamation-triangle" style="color: #ffc107;"/>
-                                    <h:outputText value=" #{t.expiresAt}" style="color: #856404;"/>
+                                    <i class="pi pi-exclamation-triangle pt-text-warnung"/>
+                                    <h:outputText value=" #{t.expiresAt}" styleClass="pt-text-warnung"/>
                                     <br/>
-                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" style="font-size: 11px; color: #856404;"/>
+                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
                                 </h:panelGroup>
                                 <h:panelGroup rendered="#{!t.expired and !t.expiresSoon}">
                                     <h:outputText value="#{t.expiresAt}"/>
                                     <br/>
-                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" style="font-size: 11px; color: #666;"/>
+                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
                                 </h:panelGroup>
                             </p:column>
 
-                            <p:column headerText="Zuletzt verwendet" style="width: 140px;">
+                            <p:column headerText="Zuletzt verwendet">
                                 <h:outputText value="#{t.lastUsedAt}"/>
                             </p:column>
 
-                            <p:column headerText="Verwendet" style="width: 90px; text-align: center;">
+                            <p:column headerText="Verwendet" styleClass="text-center">
                                 <h:outputText value="#{t.useCount}x"/>
                             </p:column>
 
@@ -187,11 +182,11 @@
                                 <h:outputText value="#{t.scope}"/>
                             </p:column>
 
-                            <p:column headerText="Erstellt" style="width: 140px;">
+                            <p:column headerText="Erstellt">
                                 <h:outputText value="#{t.createdAt}"/>
                             </p:column>
 
-                            <p:column headerText="Aktionen" style="width: 150px;">
+                            <p:column headerText="Aktionen">
                                 <p:commandButton icon="pi pi-refresh"
                                                  styleClass="ui-button-warning ui-button-rounded"
                                                  title="Token erneuern"
@@ -208,8 +203,7 @@
                                                  title="Token invalidieren"
                                                  action="#{apiTokenBean.invalidateToken(t.id)}"
                                                  update=":fm"
-                                                 process="@this"
-                                                 style="margin-left: 5px;">
+                                                 process="@this">
                                     <p:confirm header="Token invalidieren?"
                                                message="Der Token '#{t.tokenName}' wird unwiderruflich invalidiert. Fortfahren?"
                                                icon="pi pi-exclamation-triangle"/>
@@ -222,11 +216,11 @@
                 </p:panel>
 
                 <!-- JWT Info -->
-                <p:panel header="Token-Details" style="margin-bottom: 20px;" toggleable="true" collapsed="true">
-                    <h:panelGrid columns="1" style="width: 100%;">
-                        <div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid #17a2b8;">
-                            <h:outputText value="Technische Details:" style="font-weight: bold; display: block; margin-bottom: 10px;"/>
-                            <ul style="margin: 0; padding-left: 20px;">
+                <p:panel header="Token-Details" toggleable="true" collapsed="true" styleClass="mb-4">
+                    <h:panelGrid columns="1" styleClass="w-full">
+                        <div class="pt-hinweisbox">
+                            <h:outputText value="Technische Details:" styleClass="font-bold block mb-2"/>
+                            <ul class="m-0 pl-4">
                                 <li>Format: JWT (JSON Web Token, RFC 7519)</li>
                                 <li>Signatur: RS256 (RSA mit SHA-256, RFC 7518)</li>
                                 <li>Gültigkeit: 7-365 Tage (konfigurierbar)</li>
@@ -237,22 +231,8 @@
                     </h:panelGrid>
                 </p:panel>
 
-            </p:fieldset>
-
-            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                <p:commandButton value="Ja" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
-                <p:commandButton value="Nein" type="button" styleClass="ui-confirmdialog-no"/>
-            </p:confirmDialog>
+            </p:outputPanel>
 
         </h:form>
-
-        <style>
-            .token-table .expired-row {
-                background-color: #f8d7da !important;
-            }
-            .token-table .warning-row {
-                background-color: #fff3cd !important;
-            }
-        </style>
     </ui:define>
 </ui:composition>

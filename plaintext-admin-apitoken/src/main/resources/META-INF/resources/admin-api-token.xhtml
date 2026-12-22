@@ -16,17 +16,18 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <p:fieldset id="fs1" legend="API Tokens - Mandatsübersicht">
+            <pt:seitenkopf titel="API Tokens – Mandatsübersicht"/>
 
-                <h:panelGrid columns="1" style="width: 100%; margin-bottom: 20px;">
-                    <h:outputText value="Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)."
-                                  style="font-style: italic; color: #666;"/>
+            <p:outputPanel id="fs1" styleClass="pt-karte">
+
+                <h:panelGrid columns="1" styleClass="w-full mb-4">
+                    <h:outputText value="Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)." styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <p:outputPanel id="tokenTable">
 
-                    <h:panelGrid columns="1" style="width: 100%;" rendered="#{!adminApiTokenBean.hasTokens()}">
-                        <h:outputText value="Es gibt keine aktiven API-Tokens in diesem Mandat." style="color: #666; font-style: italic;"/>
+                    <h:panelGrid columns="1" rendered="#{!adminApiTokenBean.hasTokens()}" styleClass="w-full">
+                        <h:outputText value="Es gibt keine aktiven API-Tokens in diesem Mandat." styleClass="pt-leise font-italic"/>
                     </h:panelGrid>
 
                     <!-- Card 984, pilot migration to the pt: taglib.
@@ -39,41 +40,41 @@
                               paginator="false"
                               rendered="#{adminApiTokenBean.hasTokens()}"
                               styleClass="token-table"
-                              rowStyleClass="#{row.expired ? 'expired-row' : (row.expiresSoon ? 'warning-row' : '')}">
+                              rowStyleClass="#{row.expired ? 'pt-zeile-fehler' : (row.expiresSoon ? 'pt-zeile-warnung' : '')}">
 
-                        <p:column headerText="Benutzer" style="width: 180px;">
+                        <p:column headerText="Benutzer">
                             <h:outputText value="#{row.userEmail}"/>
                             <br/>
-                            <h:outputText value="(ID: #{row.userId})" style="font-size: 11px; color: #666;"/>
+                            <h:outputText value="(ID: #{row.userId})" styleClass="pt-klein pt-leise"/>
                         </p:column>
 
-                        <pt:colText header="Token-Name" width="180px" value="#{row.tokenName}" bold="true"/>
+                        <pt:colText header="Token-Name" value="#{row.tokenName}" bold="true"/>
 
-                        <p:column headerText="Gültig bis" style="width: 140px;">
+                        <p:column headerText="Gültig bis">
                             <h:panelGroup rendered="#{row.expired}">
-                                <i class="pi pi-exclamation-circle" style="color: #dc3545;"/>
-                                <h:outputText value=" Abgelaufen" style="color: #dc3545; font-weight: bold;"/>
+                                <i class="pi pi-exclamation-circle pt-text-fehler"/>
+                                <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!row.expired and row.expiresSoon}">
-                                <i class="pi pi-exclamation-triangle" style="color: #ffc107;"/>
-                                <h:outputText value=" #{row.expiresAt}" style="color: #856404;"/>
+                                <i class="pi pi-exclamation-triangle pt-text-warnung"/>
+                                <h:outputText value=" #{row.expiresAt}" styleClass="pt-text-warnung"/>
                                 <br/>
-                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" style="font-size: 11px; color: #856404;"/>
+                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!row.expired and !row.expiresSoon}">
                                 <h:outputText value="#{row.expiresAt}"/>
                                 <br/>
-                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" style="font-size: 11px; color: #666;"/>
+                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
                             </h:panelGroup>
                         </p:column>
 
-                        <pt:colText header="Zuletzt verwendet" width="140px" value="#{row.lastUsedAt}"/>
+                        <pt:colText header="Zuletzt verwendet" value="#{row.lastUsedAt}"/>
 
-                        <pt:colText header="Verwendet" width="90px" style="text-align:center;" value="#{row.useCount}x"/>
+                        <pt:colText header="Verwendet" value="#{row.useCount}x" styleClass="text-center"/>
 
-                        <pt:colText header="Erstellt" width="140px" value="#{row.createdAt}"/>
+                        <pt:colText header="Erstellt" value="#{row.createdAt}"/>
 
-                        <p:column headerText="Aktion" style="width: 100px;">
+                        <p:column headerText="Aktion">
                             <p:commandButton icon="pi pi-ban"
                                              styleClass="ui-button-danger ui-button-rounded"
                                              title="Token invalidieren"
@@ -90,22 +91,8 @@
 
                 </p:outputPanel>
 
-            </p:fieldset>
-
-            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                <p:commandButton value="Ja" type="button" styleClass="ui-confirmdialog-yes ui-button-danger"/>
-                <p:commandButton value="Nein" type="button" styleClass="ui-confirmdialog-no"/>
-            </p:confirmDialog>
+            </p:outputPanel>
 
         </h:form>
-
-        <style>
-            .token-table .expired-row {
-                background-color: #f8d7da !important;
-            }
-            .token-table .warning-row {
-                background-color: #fff3cd !important;
-            }
-        </style>
     </ui:define>
 </ui:composition>

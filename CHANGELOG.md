@@ -12,6 +12,24 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Neue Klassen in `layout.css`** (Karte 3044): `pt-karte`, `pt-formular`, `pt-hinweisbox` (`-ok`, `-warnung`, `-fehler`),
+  `pt-zeile-warnung`/`-fehler`, `pt-umbruch`, `pt-code`, `pt-leise`, `pt-klein`, `pt-lesebreite`; Anleitung in
+  `docs/ui/UI_GRUNDLAGE.md`. Die Module aus derselben Karte brauchen eine Hülle ab dieser Version, sonst fehlt ihnen das Aussehen.
+
+### Changed
+- **Admin-Seiten auf der UI-Grundlage** (Karte 3044): Seitenkopf, eine Meldungsstelle, Tabellen am Handy als Karten. Keine
+  Fachlogik, keine Rechte, kein Flyway.
+- Farbwahl in der Seitenleiste und Bestätigungsdialog sind übersetzt (vorher englisch bzw. fest deutsch, Karte 3044).
+
+### Fixed
+- **Seiten am Handy breiter als der Bildschirm** (Karte 3044): `fieldset` durfte nicht schmaler als sein Inhalt werden.
+  Wirkt auf alle Seiten mit `layout.css`, auch in den Anwendungen.
+- **Helle Kästen im Dunkelmodus** (Karte 3044): `--surface-*`, `--text-color`, `--primary-color` waren nirgends definiert, es
+  galt die helle Ersatzfarbe. Sie zeigen jetzt auf die Tokens; Seiten, die sie benutzen, ändern dadurch ihre Farben.
+- **Abmelden und Profil am Handy nicht erreichbar** (Karte 3044): mit Mandantenwahl war die Kopfzeile breiter als der
+  Bildschirm. Die Wahl ist dort jetzt schmal, die Knöpfe rücken zusammen.
+
 ## [3.180.0] - 2026-12-22
 
 ### Added

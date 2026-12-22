@@ -1,4 +1,5 @@
 <ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -13,10 +14,10 @@
 
     <ui:define name="head">
         <style>
-            .diag-ja { color: #2e7d32; font-weight: bold; }
-            .diag-nein { color: #c62828; font-weight: bold; }
-            .diag-grund { color: #666; font-size: 0.9em; }
-            .diag-kopf { background: var(--surface-50, #f7f8fa); border: 1px solid var(--surface-border, #e2e5e9);
+            .diag-ja { color: var(--pt-status-ok); font-weight: bold; }
+            .diag-nein { color: var(--pt-status-fehler); font-weight: bold; }
+            .diag-grund { color: var(--pt-text-leise); font-size: 0.9em; }
+            .diag-kopf { background: var(--pt-flaeche-leise); border: 1px solid var(--pt-flaeche-rand);
                 border-radius: 8px; padding: 10px 16px; margin-bottom: 12px; }
             .diag-tabelle { overflow-x: auto; }
         </style>
@@ -25,10 +26,10 @@
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <p:messages id="messages" showDetail="true" closable="true"/>
 
+            <pt:seitenkopf titel="#{i18n.t('Menü-Diagnose')}"/>
             <div class="diag-kopf">
-                <p style="margin:0 0 6px 0;">
+                <p class="mt-0 mb-1">
                     <b>#{i18n.t('Sicht von')}:</b> #{menuDiagnoseBackingBean.benutzer}
                     &#183;
                     <b>#{i18n.t('Mandant')}:</b> #{menuDiagnoseBackingBean.mandant}
@@ -36,12 +37,12 @@
                     <b>#{i18n.t('Sichtbar')}:</b>
                     #{menuDiagnoseBackingBean.anzahlSichtbar} / #{menuDiagnoseBackingBean.anzahlGesamt}
                 </p>
-                <h:panelGroup layout="block" style="margin:0; color:#b26a00; font-weight:bold;"
+                <h:panelGroup layout="block" styleClass="pt-text-warnung font-bold"
                               rendered="#{menuDiagnoseBackingBean.impersonating}">
                     <i class="pi pi-user-edit"></i>
                     Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.
                 </h:panelGroup>
-                <p style="margin:6px 0 0 0;" class="diag-grund">
+                <p class="diag-grund mt-1 mb-0">
                     Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle
                     beantworten „wer darf das benutzen" (admin), die Mandanten-Spalte beantwortet
                     „gehört das Modul zu diesem Mandanten" (root). Eine Rolle hebt den Mandantenfilter
@@ -49,7 +50,7 @@
                 </p>
             </div>
 
-            <div style="margin-bottom: 10px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <div class="mb-2 flex gap-2 align-items-center flex-wrap">
                 <p:selectBooleanCheckbox id="nurUnsichtbare"
                                          value="#{menuDiagnoseBackingBean.nurUnsichtbare}"
                                          itemLabel="#{i18n.t('Nur ausgeblendete Menüpunkte')}">
@@ -71,7 +72,7 @@
                              paginator="true"
                              paginatorPosition="both"
                              emptyMessage="#{i18n.t('Keine Menüpunkte gefunden.')}"
-                             rowStyleClass="#{z.sichtbar ? '' : 'ui-state-highlight'}">
+                             rowStyleClass="#{z.sichtbar ? '' : 'ui-state-highlight'}" reflow="true" styleClass="pt-tabelle">
 
                     <p:column headerText="#{i18n.t('Menüpunkt')}" sortBy="#{z.titel}" filterBy="#{z.titel}"
                               filterMatchMode="contains">
@@ -129,12 +130,11 @@
                 </p:dataTable>
             </div>
 
-            <div style="margin-top: 14px;">
+            <div class="mt-3">
                 <p:button value="#{i18n.t('Zur Menüsteuerung')}" icon="pi pi-list"
                           outcome="mandatemenu" styleClass="ui-button-outlined"/>
                 <p:button value="#{i18n.t('Anleitung')}" icon="pi pi-question-circle"
-                          outcome="menuesteuerung-anleitung" styleClass="ui-button-outlined"
-                          style="margin-left:8px;"/>
+                          outcome="menuesteuerung-anleitung" styleClass="ui-button-outlined"/>
             </div>
         </h:form>
     </ui:define>

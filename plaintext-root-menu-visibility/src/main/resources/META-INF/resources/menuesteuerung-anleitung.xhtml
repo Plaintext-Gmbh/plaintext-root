@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
@@ -9,31 +10,33 @@
     <ui:define name="head">
         <style>
             .anl-wrap { max-width: 860px; line-height: 1.6; }
-            .anl-wrap h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--surface-border, #e2e5e9); }
+            .anl-wrap h2 { margin: 26px 0 8px; padding-top: 12px; border-top: 1px solid var(--pt-flaeche-rand); }
             .anl-wrap h2:first-of-type { border-top: 0; padding-top: 0; }
             .anl-wrap h3 { margin: 16px 0 4px; }
             .anl-wrap ol, .anl-wrap ul { padding-left: 22px; }
             .anl-wrap li { margin: 3px 0; }
             .anl-wrap table { border-collapse: collapse; margin: 10px 0; width: 100%; }
-            .anl-wrap th, .anl-wrap td { border: 1px solid var(--surface-border, #e2e5e9); padding: 6px 10px; text-align: left; }
-            .anl-wrap th { background: var(--surface-50, #f7f8fa); }
-            .anl-toc { background: var(--surface-50, #f7f8fa); border: 1px solid var(--surface-border, #e2e5e9);
+            .anl-wrap th, .anl-wrap td { border: 1px solid var(--pt-flaeche-rand); padding: 6px 10px; text-align: left; }
+            .anl-wrap th { background: var(--pt-flaeche-leise); }
+            .anl-toc { background: var(--pt-flaeche-leise); border: 1px solid var(--pt-flaeche-rand);
                 border-radius: 8px; padding: 12px 18px; margin: 8px 0 8px; columns: 2; }
+            @media (max-width: 640px) { .anl-toc { columns: 1; } }
             .anl-toc a { text-decoration: none; }
-            .anl-card { background: var(--surface-50, #f7f8fa); border: 1px solid var(--surface-border, #e2e5e9);
+            .anl-card { background: var(--pt-flaeche-leise); border: 1px solid var(--pt-flaeche-rand);
                 border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
-            .anl-tip { background: #eef7ee; border-left: 4px solid #33a02c; border-radius: 4px; padding: 8px 14px; margin: 10px 0; }
-            .anl-warn { background: #fff4e5; border-left: 4px solid #ff9800; border-radius: 4px; padding: 8px 14px; margin: 10px 0; }
-            .anl-btn { display: inline-block; background: #1f78b4; color: #fff !important; text-decoration: none;
+            .anl-tip { background: var(--pt-status-ok-flaeche); border-left: 4px solid var(--pt-status-ok); border-radius: 4px; padding: 8px 14px; margin: 10px 0; }
+            .anl-warn { background: var(--pt-status-warnung-flaeche); border-left: 4px solid var(--pt-status-warnung); border-radius: 4px; padding: 8px 14px; margin: 10px 0; }
+            .anl-btn { display: inline-block; background: var(--pt-status-info-flaeche); color: var(--pt-status-info) !important; text-decoration: none;
                 border-radius: 4px; padding: 6px 13px; font-weight: bold; margin: 2px 4px 2px 0; font-size: 13px; }
-            .anl-key { display: inline-block; background: #eceff3; border: 1px solid #d4d9e0; border-radius: 4px;
+            .anl-key { display: inline-block; background: var(--pt-flaeche-leise); border: 1px solid var(--pt-flaeche-rand); border-radius: 4px;
                 padding: 0 6px; font-family: monospace; font-size: 12px; }
         </style>
     </ui:define>
 
     <ui:define name="content">
+        <pt:seitenkopf titel="Anleitung Menüsteuerung"/>
         <div class="anl-wrap">
-            <p style="font-size:16px;color:#444">
+            <p class="pt-leise">
                 Diese Anleitung ist für <b>root</b>. Sie erklärt, wie du steuerst, <b>welche Module zu
                 einem Mandanten gehören</b> – und wie du herausfindest, warum ein Menüpunkt fehlt.
                 Die Vergabe von Rollen an Benutzer ist <b>nicht</b> Thema dieser Seite; dafür gibt es

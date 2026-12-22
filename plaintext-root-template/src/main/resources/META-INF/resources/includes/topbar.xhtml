@@ -66,7 +66,7 @@
                             <h:form id="mandatSwitchForm" style="margin:0;">
                                 <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
                                 <p:selectOneMenu value="#{plaintextSecurity.activeMandat}"
-                                                 style="min-width:160px;" title="#{i18n.t('Mandant wechseln')}">
+                                                 styleClass="topbar-mandat" title="#{i18n.t('Mandant wechseln')}">
                                     <f:selectItems value="#{plaintextSecurity.allowedMandate}"
                                                    var="dt" itemLabel="#{i18n.tOrKey(dt)}" itemValue="#{dt}"/>
                                     <p:ajax event="change" process="@this" update="@none"
@@ -92,7 +92,7 @@
                             <a href="#" id="i18n-lang-button" title="#{i18n.t('Sprache wechseln')}"
                                data-pt-dropdown="i18n-lang-dropdown"
                                aria-haspopup="true" aria-expanded="false">
-                                <i class="topbar-icon #{brandingBean.i18nIcon}" style="font-size: 1.5rem; color: var(--primary-color);"/>
+                                <i class="topbar-icon #{brandingBean.i18nIcon}" style="font-size: 1.5rem;"/>
                             </a>
                             <ul id="i18n-lang-dropdown" class="topbar-dropdown" role="menu"
                                 style="display:none; position:absolute; right:0; top:100%; min-width:150px;

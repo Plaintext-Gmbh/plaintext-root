@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:f="http://java.sun.com/jsf/core"
                 xmlns:c="http://java.sun.com/jsp/jstl/core"
                 xmlns:p="http://primefaces.org/ui"
@@ -18,7 +19,7 @@
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
             <div class="card pt-start-setup">
-                <h2>#{i18n.t('Startseite')}</h2>
+                <pt:seitenkopf titel="#{i18n.t('Startseite')}"/>
                 <p>#{i18n.t('Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.')}</p>
 
                 <p:outputLabel for="seite" value="#{i18n.t('«Home» öffnet')}"/>
