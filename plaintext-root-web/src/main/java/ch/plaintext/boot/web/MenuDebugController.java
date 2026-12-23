@@ -30,6 +30,8 @@ import java.util.List;
 @Slf4j
 public class MenuDebugController {
 
+    private static final String DIV_ENDE = "</div>";
+
     @Autowired
     private MenuRegistry menuRegistry;
 
@@ -76,12 +78,12 @@ public class MenuDebugController {
         } else {
             html.append(" <span style='color: green;'>✅ OK</span>");
         }
-        html.append("</div>");
+        html.append(DIV_ENDE);
 
         for (MenuRegistry.MenuItem item : menuItems) {
             beanKarte(html, item);
         }
-        html.append("</div>");
+        html.append(DIV_ENDE);
 
         html.append("</body></html>");
         return html.toString();
@@ -112,7 +114,7 @@ public class MenuDebugController {
                 html.append("<li>").append(className).append("</li>");
             }
             html.append("</ul>");
-            html.append("</div>");
+            html.append(DIV_ENDE);
         }
         return totalScanned;
     }
@@ -120,16 +122,16 @@ public class MenuDebugController {
     /** Eine Karte je registriertem Menue-Eintrag. */
     private static void beanKarte(StringBuilder html, MenuRegistry.MenuItem item) {
         html.append("<div class='bean-card'>");
-        html.append("<div class='bean-title'>").append(item.getFullTitle()).append("</div>");
-        html.append("<div class='bean-detail'><span class='label'>Title:</span> ").append(item.getTitle()).append("</div>");
-        html.append("<div class='bean-detail'><span class='label'>Link:</span> ").append(item.getLink()).append("</div>");
-        html.append("<div class='bean-detail'><span class='label'>Parent:</span> ").append(item.getParent() == null || item.getParent().isEmpty() ? "<em>(root)</em>" : item.getParent()).append("</div>");
-        html.append("<div class='bean-detail'><span class='label'>Order:</span> ").append(item.getOrder()).append("</div>");
-        html.append("<div class='bean-detail'><span class='label'>Icon:</span> ").append(item.getIcon()).append("</div>");
+        html.append("<div class='bean-title'>").append(item.getFullTitle()).append(DIV_ENDE);
+        html.append("<div class='bean-detail'><span class='label'>Title:</span> ").append(item.getTitle()).append(DIV_ENDE);
+        html.append("<div class='bean-detail'><span class='label'>Link:</span> ").append(item.getLink()).append(DIV_ENDE);
+        html.append("<div class='bean-detail'><span class='label'>Parent:</span> ").append(item.getParent() == null || item.getParent().isEmpty() ? "<em>(root)</em>" : item.getParent()).append(DIV_ENDE);
+        html.append("<div class='bean-detail'><span class='label'>Order:</span> ").append(item.getOrder()).append(DIV_ENDE);
+        html.append("<div class='bean-detail'><span class='label'>Icon:</span> ").append(item.getIcon()).append(DIV_ENDE);
         if (item instanceof MenuItemImpl impl) {
             // Karte 2377 ROOT-2: own placement of the module next to the effective one
             if (!impl.getPlatzierungVorgabe().isEmpty()) {
-                html.append("<div class='bean-detail'><span class='label'>Vorgabe:</span> ").append(impl.getPlatzierungVorgabe()).append("</div>");
+                html.append("<div class='bean-detail'><span class='label'>Vorgabe:</span> ").append(impl.getPlatzierungVorgabe()).append(DIV_ENDE);
             }
             if (!impl.isSichtbar()) {
                 html.append("<div class='bean-detail'><span class='label'>Im Menue:</span> nein (sichtbar: false)</div>");
@@ -138,7 +140,7 @@ public class MenuDebugController {
                 html.append("<div class='bean-detail'><span class='label'>Gruppe:</span> aus plaintext.menu.gruppen</div>");
             }
         }
-        html.append("<div class='bean-detail'><span class='label'>Roles:</span> ").append(item.getRoles().isEmpty() ? "<em>(all users)</em>" : String.join(", ", item.getRoles())).append("</div>");
-        html.append("</div>");
+        html.append("<div class='bean-detail'><span class='label'>Roles:</span> ").append(item.getRoles().isEmpty() ? "<em>(all users)</em>" : String.join(", ", item.getRoles())).append(DIV_ENDE);
+        html.append(DIV_ENDE);
     }
 }
