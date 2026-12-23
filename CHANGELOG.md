@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Bibliothek aktualisiert: springdoc ohne die Browser-Oberfläche. Der Menüpunkt «Swagger» und sein Knopf auf der Debug-Seite
+  entfallen, `SPRINGDOC_ENABLED=true` liefert weiterhin `/v3/api-docs` (Karte 3091).
+
 ## [3.183.0] - 2026-12-23
 
 ### Added
