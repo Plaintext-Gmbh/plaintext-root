@@ -1,18 +1,18 @@
 # 1. Scope
 
-**plaintext-root** ist das Framework der plaintext-Anwendungen und wird als Maven-Bibliothek eingebunden
-(`plaintext-root-parent` als Parent-POM).
+**plaintext-root** is the framework of the plaintext applications. They consume it as a Maven library
+(`plaintext-root-parent` as their parent POM).
 
-Was es tut:
+What it does:
 
-- Anmeldung und Sicherheit (Spring Security, OIDC, TOTP, API-Token), Seitenschutz aus dem Menü (Page Access Guard).
-- Mandantentrennung, JPA-Basisklassen, Audit-Log, Flyway.
-- Menü, Startseite, UI-Template und die Admin-Seiten.
-- Laden der Fach-Module vor dem Spring-Start (`plaintext-root-lader`).
-- Architektur-Regeln als Tests für die Anwendungen (`plaintext-root-archtests`).
+- Sign-in and security (Spring Security, OIDC, TOTP, API tokens), page protection derived from the menu (Page Access Guard).
+- Tenant separation, JPA base classes, audit log, Flyway.
+- Menu, start page, UI template and the admin pages.
+- Loading the runtime modules before Spring starts (`plaintext-root-lader`).
+- Architecture rules as tests for the applications (`plaintext-root-archtests`).
 
-Was es nicht tut: Es enthält keine Fachlogik einer Anwendung und rollt selbst keine Anwendung aus. Ein Merge erzeugt
-ein Release, die Anwendungen übernehmen es über ihren eigenen Parent-Bump.
+What it does not do: it contains no business logic of an application and rolls out no application itself. A merge
+produces a release; the applications take it over by raising their own parent version.
 
-Aufbau und Module: [ARCHITECTURE.md](ARCHITECTURE.md), [MODULE_REFERENCE.md](MODULE_REFERENCE.md). Entscheide:
-[adr/](adr/0000-template.md).
+Structure and modules: [ARCHITECTURE.md](ARCHITECTURE.md), [MODULE_REFERENCE.md](MODULE_REFERENCE.md). Decisions:
+[adr/](adr/).

@@ -1,6 +1,7 @@
 # Releases of root and how the consumers follow (auto-bump, pins)
 
-* **Status:** accepted
+* **Status:** accepted; the mechanics have changed since: bump and pin run in the consumers' Woodpecker pipelines, and a green
+  bump PR merges itself (cards 1480, 2667). Current description: [CI pipeline](../CI.md)
 * **Date:** 2026-08-29 (recorded retroactively; cards 322, 776, 942)
 * **Deciders:** Daniel Marthaler
 

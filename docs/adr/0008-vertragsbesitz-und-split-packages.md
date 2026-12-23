@@ -1,6 +1,7 @@
 # Contract ownership in `plaintext-root-interfaces` and how split packages are handled
 
-* **Status:** accepted
+* **Status:** accepted; the move of `IUploadTarget` was reversed with card 1525, because implementations are now loaded at
+  runtime and the contract has to come from the shell. The type is back in `plaintext-root-interfaces`
 * **Date:** 2026-08-30
 * **Deciders:** Daniel Marthaler
 * **Context:** status report of 29.08.2026, §3 (wave 3)

@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+- **Documentation in English and compared with today's code** (Karte 3085). All `.md` files; broken Mermaid diagram in
+  `docs/ARCHITECTURE.md` repaired; `docs/OPTIONAL_MODULES.md` describes the runtime modules; first sign-in on a fresh
+  database and access to `/actuator/prometheus` corrected. No change in behaviour.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

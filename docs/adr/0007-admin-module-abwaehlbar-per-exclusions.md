@@ -1,6 +1,7 @@
 # Opting out of admin modules: Maven `<exclusions>` instead of `optional`, a BOM or `@ConditionalOnProperty`
 
-* **Status:** accepted
+* **Status:** accepted; the list of modules is outdated: thirteen modules left the aggregator with card 2621. The reasons for
+  `<exclusions>` still hold. Current list: [Optional modules](../OPTIONAL_MODULES.md)
 * **Date:** 2026-08-30 (status report of 29.08.2026, §3 "Aggregator ohne Opt-out")
 * **Deciders:** Daniel Marthaler
 

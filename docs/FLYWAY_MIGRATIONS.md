@@ -23,7 +23,7 @@ V{timestamp}__{description}.sql
 ```
 
 - **V**: Prefix (required by Flyway)
-- **{timestamp}**: Unix epoch seconds — `date +%s` (unique, and sorts in the order the migrations were written)
+- **{timestamp}**: Unix time in seconds (sorts in the order the migrations were written)
 - **__**: Double underscore separator (required by Flyway)
 - **{description}**: Snake_case description of the change
 
@@ -36,22 +36,17 @@ V1770481749__add_expires_at_and_enlarge_token.sql
 
 ## Generating a Timestamp
 
-### Recommended: Use the included script
-
 ```bash
-echo $(( $(date +%s) ))
+date +%s
 ```
 
-> **The epoch changed, and the old one now sorts wrong.** The 29 oldest
-> migrations in this repository count from 1 January 2000 (`820503544` …
-> `837712929`); everything written since March 2026 uses plain Unix epoch
-> seconds (`1772925358` … `1788027866`). A number computed the old way *today*
-> is around 841 000 000 — it would sort **below every migration of the last
-> year**, and Flyway would either refuse to run it or run it out of order.
-> Use `date +%s`, nothing else.
+> **The epoch changed, and the old one now sorts wrong.** The oldest migrations count seconds from 1 January 2000 (eleven of
+> them are still here, `820…` to `838…` million); everything written since March 2026 uses Unix time. A number computed the
+> old way today would sort **below every newer migration** and be applied out of order. `PlaintextFlywayVersionSchemaTest`
+> checks the scheme.
 
-
-The script generates a Unix timestamp, checks all existing migrations for conflicts, and confirms the version is safe to use.
+The number must be unique across all modules and applications that share a database. The CI step `flyway-dubletten` reports
+duplicates in this repository.
 
 ## Writing Migrations
 
@@ -117,20 +112,18 @@ CREATE TABLE IF NOT EXISTS my_entity (
 ## Best Practices
 
 1. **Never modify existing migrations** — Create new ones instead
-2. **Use `IF NOT EXISTS`** — Makes migrations idempotent
-3. **One change per migration** — Easier to debug
-4. **Test locally** — `docker compose up` starts PostgreSQL, app runs migrations on startup
-5. **Include rollback comments** — Document how to undo if needed
-6. **Add indexes for foreign keys** — PostgreSQL doesn't auto-index FKs
+2. **Expand, then contract** — During a rollout the old and the new version run against the same database. Add first; remove only in a later release, once nothing uses it any more. CI checks migrations for this
+3. **Use `IF NOT EXISTS`** — Makes migrations idempotent
+4. **One change per migration** — Easier to debug
+5. **Test locally** — `docker compose up` starts PostgreSQL, app runs migrations on startup
+6. **Include rollback comments** — Document how to undo if needed
+7. **Add indexes for foreign keys** — PostgreSQL doesn't auto-index FKs
 
 ## Development Setup
 
 ```bash
-# Start PostgreSQL (Docker Compose starts automatically with the app)
-docker compose up -d
-
-# Or let Spring Boot start it automatically:
-mvn spring-boot:run -pl plaintext-root-webapp
+docker compose up -d                           # PostgreSQL on port 5434
+mvn spring-boot:run -pl plaintext-root-webapp  # applies the migrations at startup
 ```
 
 ## Configuration
@@ -143,6 +136,7 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true     # Creates baseline for existing DBs
     out-of-order: true            # Allows migrations from different modules
+    validate-on-migrate: false    # Applied migrations of removed modules do not block the start
 ```
 
 ## Troubleshooting
@@ -154,6 +148,7 @@ The app automatically repairs failed migrations via `FlywayRepairCallback`.
 ### Reset local database
 
 ```bash
-docker compose down -v   # Removes volumes (data)
-docker compose up -d     # Fresh database
+docker compose down
+mv ~/plaintext-root-db ~/plaintext-root-db.old   # the data lives here, not in a Docker volume
+docker compose up -d                             # fresh database
 ```

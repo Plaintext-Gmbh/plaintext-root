@@ -1,11 +1,11 @@
-# Audit-Log destruktiver Aktionen (append-only)
+# Audit log of destructive actions (append-only)
 
 Generic audit log *who/when/what* for destructive operations (`destructive_action_audit`,
-entity `DestructiveActionAudit`, migration `V1784705858`). Every app of the family
-(root/app/guild/iot/schuetu) holds its **own local copy** of the table and writes through
+entity `DestructiveActionAudit`, migration `V1784705858`). Every application
+holds its **own local copy** of the table and writes through
 `DestructiveActionAuditService.logDestructiveAction` — no cross-service calls.
 
-> **Security default: append-only (Karte 2888, seit 3.159.0).** Entries can be created by
+> **Security default: append-only (card 2888, since 3.159.0).** Entries can be created by
 > the code path only; nobody can alter or remove them — not via UI, not via the generic
 > service, not via SQL from the application. An admin (or a stolen admin token) must not be
 > able to wipe traces of their own changes.
@@ -14,7 +14,7 @@ entity `DestructiveActionAudit`, migration `V1784705858`). Every app of the fami
 
 | Role | Scope |
 | --- | --- |
-| `ADMIN` | entries of the own tenant (`adminentities.html`, mandant-scoped) |
+| `ADMIN` | entries of the own tenant (`adminentities.html`, tenant-scoped) |
 | `ROOT` | all entries (`rootentities.html`) |
 
 Reading stays untouched: the entity deliberately does **not** appear in the
@@ -25,7 +25,7 @@ are locked down.
 
 | Layer | Place | Effect |
 | --- | --- | --- |
-| UI | `includes/entityverwaltung.xhtml` + `AbstractEntityBackingBean` | *Neu/Bearbeiten/Löschen* disabled for the audit entity (Admin and Root); server side the actions reject with a message |
+| UI | `includes/entityverwaltung.xhtml` + `AbstractEntityBackingBean` | «Neu», «Bearbeiten», «Löschen» (new, edit, delete) disabled for the audit entity (Admin and Root); server side the actions reject with a message |
 | Service | `JpaEntityService.save/delete` | throws `IllegalStateException` for `DestructiveActionAudit` — also blocks overwrite via the JSON import |
 | Database | trigger `trg_destructive_action_audit_anhaengend` (migration `V1797272928`) | `BEFORE UPDATE OR DELETE` raises an exception; insert-only even against direct table access |
 
