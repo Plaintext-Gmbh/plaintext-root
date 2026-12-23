@@ -160,11 +160,11 @@
     <ui:repeat value="#{oberflaeche.stylesheetAdressen}" var="css" rendered="#{oberflaeche != null}">
         <link rel="stylesheet" href="#{css}"/>
     </ui:repeat>
-    <!-- Karte 3086: Rangfolge Benutzer vor Instanz vor Vorgabe. Die Stylesheets der Instanz setzen ihre Farbe mit
-         :root:root und !important; html:root:root danach gewinnt. Der Stil des Mandanten (plaintext-modul-stil,
-         html[data-theme]:root:root) bleibt stärker (Karte 2760, Entscheid 2a). -->
+    <!-- Karte 3086: Rangfolge Benutzer vor Mandant vor Instanz vor Vorgabe (Entscheid Daniel 23.12.2026). Der Stil des
+         Mandanten (plaintext-modul-stil) setzt seine Farbe mit html[data-theme]:root:root und !important; der gleich
+         starke Selektor hier gewinnt, weil er danach steht. -->
     <ui:fragment rendered="#{userPreferencesBackingBean.farbeGewaehlt}">
-        <style id="pt-benutzerfarbe">html:root:root { #{themeColorProvider.css(userPreferencesBackingBean.componentTheme, userPreferencesBackingBean.darkMode, userPreferencesBackingBean.customColor)} }</style>
+        <style id="pt-benutzerfarbe">html:root:root:root { #{themeColorProvider.css(userPreferencesBackingBean.componentTheme, userPreferencesBackingBean.darkMode, userPreferencesBackingBean.customColor)} }</style>
     </ui:fragment>
 
 </h:body>

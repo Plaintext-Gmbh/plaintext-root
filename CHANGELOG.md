@@ -20,9 +20,10 @@ exhaustive.
   An Keycloak geht `pt_farbe` mit der letzten Wahl aus dem Browser, sonst mit diesem Wert (Karte 3086).
 
 ### Fixed
-- **Gewählte Farbe bleibt** (Karte 3086): sie geht vor die Farbe der Instanz (`plaintext.oberflaeche.stylesheets`), auf
+- **Gewählte Farbe bleibt** (Karte 3086): sie geht vor die Farbe des Mandanten (plaintext-modul-stil) und der Instanz
+  (`plaintext.oberflaeche.stylesheets`), beide gelten nur noch für alle ohne eigene Wahl. Auf
   slides und shorts sprang sie nach dem Neuladen auf Blau zurück. Beim Anmelden gilt die gespeicherte Farbe, nicht mehr
-  ein altes Cookie. Der Stil des Mandanten (plaintext-modul-stil) bleibt stärker.
+  ein altes Cookie.
 - Login: alle Knöpfe in derselben Farbe mit AA-Kontrast, auch «SSO», «Link senden» und die Selbstbedienungsseiten.
 
 ## [3.183.0] - 2026-12-23

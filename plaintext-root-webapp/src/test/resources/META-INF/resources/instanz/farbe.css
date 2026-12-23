@@ -1,3 +1,4 @@
-/* Karte 3086: setzt die Farbe so stark wie presenter.css aus plaintext-modul-stil (slides). */
-:root:root { --pt-primary-color: #7271ff !important; }
-html[data-theme="light"]:root { --pt-primary-color: #2d2bfe !important; }
+/* Karte 3086: setzt die Farbe so stark wie der Stil des Mandanten aus plaintext-modul-stil (StilWerte.css),
+   damit auch stärker als presenter.css (slides). */
+html[data-theme="dark"]:root:root { --pt-primary-color: #7271ff !important; }
+html[data-theme="light"]:root:root { --pt-primary-color: #2d2bfe !important; }
