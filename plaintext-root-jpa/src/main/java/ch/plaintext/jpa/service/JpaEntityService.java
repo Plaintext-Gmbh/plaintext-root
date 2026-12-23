@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ClassUtils;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -192,31 +193,18 @@ public class JpaEntityService {
     }
 
     private Object convertValue(Object value, Class<?> targetType) {
-        if (value == null) return null;
-        if (targetType.isInstance(value)) return value;
+        if (value == null || targetType.isInstance(value)) return value;
+        if (!(value instanceof String str)) return value;
+        return str.isEmpty() ? null : parse(str, ClassUtils.resolvePrimitiveIfNecessary(targetType));
+    }
 
-        if (value instanceof String) {
-            String str = (String) value;
-            if (str.isEmpty()) return null;
-
-            if (targetType == Long.class || targetType == long.class) {
-                return Long.parseLong(str);
-            }
-            if (targetType == Integer.class || targetType == int.class) {
-                return Integer.parseInt(str);
-            }
-            if (targetType == Float.class || targetType == float.class) {
-                return Float.parseFloat(str);
-            }
-            if (targetType == Double.class || targetType == double.class) {
-                return Double.parseDouble(str);
-            }
-            if (targetType == Boolean.class || targetType == boolean.class) {
-                return Boolean.parseBoolean(str);
-            }
-        }
-
-        return value;
+    private static Object parse(String str, Class<?> targetType) {
+        if (targetType == Long.class) return Long.parseLong(str);
+        if (targetType == Integer.class) return Integer.parseInt(str);
+        if (targetType == Float.class) return Float.parseFloat(str);
+        if (targetType == Double.class) return Double.parseDouble(str);
+        if (targetType == Boolean.class) return Boolean.parseBoolean(str);
+        return str;
     }
 
     @SuppressWarnings("unchecked")

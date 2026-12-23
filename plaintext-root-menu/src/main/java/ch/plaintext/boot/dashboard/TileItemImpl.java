@@ -72,33 +72,37 @@ public class TileItemImpl {
     }
 
     public boolean isOn() {
-        // First check the role-based visibility
-        if (roles != null && !roles.isEmpty() && securityProvider != null) {
-            boolean hasRole = false;
-            for (String role : roles) {
-                String upperRole = role != null ? role.toUpperCase() : role;
-                if (securityProvider.hasRole(upperRole)) {
-                    hasRole = true;
-                    break;
-                }
-            }
-            if (!hasRole) {
-                return false;
-            }
-        }
-
         // Configurable module role: a tile disappears together with its module menu.
-        if (!isModuleRoleVisible()) {
-            return false;
-        }
+        return isRoleVisible() && isModuleRoleVisible() && isModuleSichtbar() && isMandateVisible();
+    }
 
-        // Karte 2390 Teil 2: <key>.zugriff.sichtbar=false hides menu AND tiles (also for ROOT/ADMIN),
-        // the page itself stays reachable by link.
+    private boolean isRoleVisible() {
+        if (roles == null || roles.isEmpty() || securityProvider == null) {
+            return true;
+        }
+        for (String role : roles) {
+            String upperRole = role != null ? role.toUpperCase() : role;
+            if (securityProvider.hasRole(upperRole)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Karte 2390 Teil 2: {@code <key>.zugriff.sichtbar=false} hides menu AND tiles (also for ROOT/ADMIN),
+     * the page itself stays reachable by link.
+     */
+    private boolean isModuleSichtbar() {
         if (moduleRoleService != null && !moduleRoleService.isModuleSichtbarForLink(link, getVisibilityTitle())) {
             log.debug("Modul unsichtbar - Kachel '{}' ausgeblendet", title);
             return false;
         }
+        return true;
+    }
 
+    /** Tenant-specific visibility; without a provider the tile stays visible. */
+    private boolean isMandateVisible() {
         // Load the MenuVisibilityProvider lazily from the BeanFactory if needed
         if (menuVisibilityProvider == null && beanFactory != null) {
             try {

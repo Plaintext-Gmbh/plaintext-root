@@ -5,6 +5,7 @@ vergibt das Release dort.
 
 | Datum | Karte | Änderung |
 |-------|-------|----------|
+| 23.12.2026 | 3060 | Sonar-Rückstand: vier komplexe Methoden zerlegt (S3776): Übersetzungs-Import, Wertumwandlung in der Datenverwaltung, Sichtbarkeit von Menüpunkten und Kacheln; Tests dafür ergänzt. Verhalten unverändert. Keine Migration. |
 | 23.12.2026 | 3060 | Sonar-Rückstand: die drei Debug-Seiten (nur Profil dev) zerlegt (S3776), Texte als Konstanten (S1192), unbenutzte Methode entfernt. Verhalten unverändert. Keine Migration. |
 | 23.12.2026 | 3060 | Sonar-Rückstand: doppelte Texte als Konstanten (S1192) in sieben Klassen. Verhalten unverändert. Keine Migration. |
 | 23.12.2026 | 3050 | Sitzungsliste: «Abmelden» beendet die HTTP-Sitzung und die Remember-me-Tokens des Benutzers (`SessionAuditServiceImpl.forceLogout` über `HttpSessionRegistry` und `AnmeldungsWiderruf`, in der Webapp `AnmeldedatenWiderruf`); die eigene Zeile führt zur Anmeldung. Sitzungs-ID nicht mehr in Seiten und Logs, «Session Insights» wählt über den Zeilenschlüssel. ADMIN sieht und beendet keine Sitzungen von ROOT-Konten. Mandatsvergleich ohne Gross-/Kleinschreibung |
