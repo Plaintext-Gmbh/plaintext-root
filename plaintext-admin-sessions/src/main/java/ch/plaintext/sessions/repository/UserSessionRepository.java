@@ -26,7 +26,8 @@ public interface UserSessionRepository extends JpaRepository<UserSession, Long> 
 
     List<UserSession> findAllByActive(Boolean active);
 
-    List<UserSession> findByMandatAndActive(String mandat, Boolean active);
+    /** Rows carry the tenant as in the role ("DEFAULT"), PlaintextSecurity.getMandat() returns lower case. */
+    List<UserSession> findByMandatIgnoreCaseAndActive(String mandat, Boolean active);
 
     @Modifying
     @Query(value = "INSERT INTO user_session (user_id, username, session_id, mandat, user_agent, login_time, last_activity_time, active, created_date, last_modified_date) " +

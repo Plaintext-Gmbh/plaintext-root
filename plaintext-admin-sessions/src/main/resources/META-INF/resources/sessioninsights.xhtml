@@ -61,13 +61,13 @@
 
                 <p:outputLabel for="userSelect" value="#{i18n.t('Benutzer-Session')}:" styleClass="mr-2 font-bold"/>
                 <p:selectOneMenu id="userSelect"
-                                 value="#{sessionInspectorBackingBean.selectedSessionId}"
+                                 value="#{sessionInspectorBackingBean.selectedId}"
                                  styleClass="w-16rem max-w-full mr-2">
                     <f:selectItem itemLabel="-- #{i18n.t('Bitte wählen')} --" itemValue=""/>
                     <f:selectItems value="#{sessionInspectorBackingBean.activeSessions}"
                                    var="userSession"
                                    itemLabel="#{userSession.displayName}"
-                                   itemValue="#{userSession.sessionId}"/>
+                                   itemValue="#{userSession.id}"/>
                     <p:ajax event="change"
                             listener="#{sessionInspectorBackingBean.onUserChange()}"
                             update="sessionTable totalSizePanel"/>

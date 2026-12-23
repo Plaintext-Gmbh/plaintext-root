@@ -140,33 +140,67 @@ class SessionsBackingBeanTest {
         verifyNoInteractions(sessionService);
     }
 
-    @Test
-    void forceLogoutWithSelectionCallsService() {
-        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
-        when(sessionService.getAllActiveSessions()).thenReturn(List.of());
-        bean.onLoad();
-
+    private UserSession zeile(long id, String sessionId) {
         UserSession session = new UserSession();
-        session.setSessionId("sess-123");
+        session.setId(id);
+        session.setSessionId(sessionId);
+        return session;
+    }
+
+    @Test
+    void forceLogoutWithSelectionCallsService() throws Exception {
+        UserSession session = zeile(1L, "sess-123");
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        when(sessionService.getAllActiveSessions()).thenReturn(List.of(session));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
+        when(externalContext.getSessionId(false)).thenReturn("sess-eigen");
         bean.setSelected(session);
 
         bean.forceLogout();
 
-        verify(sessionService).forceLogout("sess-123");
+        verify(sessionService).forceLogout(session, "sess-eigen");
+        verify(externalContext, never()).redirect(any());
+        assertThat(bean.getSelected()).isNull();
+    }
+
+    @Test
+    void forceLogoutOfOwnSessionLeadsToLogin() throws Exception {
+        UserSession session = zeile(1L, "sess-eigen");
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        when(sessionService.getAllActiveSessions()).thenReturn(List.of(session));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
+        when(externalContext.getSessionId(false)).thenReturn("sess-eigen");
+        bean.setSelected(session);
+
+        bean.forceLogout();
+
+        verify(externalContext).redirect("/login.html");
+    }
+
+    @Test
+    void forceLogoutChecksAgainWhatTheAdminMayEnd() {
+        // selected while the caller was still ROOT; as ADMIN the row is no longer in the list
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(false);
+        when(security.getMandat()).thenReturn("m1");
+        when(sessionService.getActiveSessionsByMandat("m1")).thenReturn(List.of(zeile(2L, "sess-2")));
+        bean.setSelected(zeile(1L, "sess-root"));
+
+        bean.forceLogout();
+
+        verify(sessionService, never()).forceLogout(any(), any());
+        verify(facesContext).addMessage(isNull(), argThat(msg ->
+                msg.getSeverity() == FacesMessage.SEVERITY_WARN));
         assertThat(bean.getSelected()).isNull();
     }
 
     @Test
     void forceLogoutHandlesServiceException() {
+        UserSession session = zeile(1L, "sess-err");
         when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
-        when(sessionService.getAllActiveSessions()).thenReturn(List.of());
-        bean.onLoad();
-
-        UserSession session = new UserSession();
-        session.setSessionId("sess-err");
+        when(sessionService.getAllActiveSessions()).thenReturn(List.of(session));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
         bean.setSelected(session);
-
-        doThrow(new RuntimeException("Force logout error")).when(sessionService).forceLogout("sess-err");
+        doThrow(new RuntimeException("Force logout error")).when(sessionService).forceLogout(any(), any());
 
         bean.forceLogout();
 

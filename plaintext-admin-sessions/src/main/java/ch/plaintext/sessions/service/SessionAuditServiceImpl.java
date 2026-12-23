@@ -3,17 +3,21 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.sessions.service;
 
+import ch.plaintext.McpUserRoles;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.sessions.entity.UserSession;
 import ch.plaintext.sessions.repository.UserSessionRepository;
 import jakarta.inject.Named;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Named("sessionAuditService")
@@ -21,9 +25,18 @@ import java.util.List;
 public class SessionAuditServiceImpl {
 
     private final UserSessionRepository repository;
+    private final HttpSessionRegistry sessionRegistry;
+    /** Both optional: the module also runs in applications without plaintext-root-webapp. */
+    private final ObjectProvider<AnmeldungsWiderruf> anmeldungsWiderruf;
+    private final ObjectProvider<McpUserRoles> userRoles;
 
-    public SessionAuditServiceImpl(UserSessionRepository repository) {
+    public SessionAuditServiceImpl(UserSessionRepository repository, HttpSessionRegistry sessionRegistry,
+                                   ObjectProvider<AnmeldungsWiderruf> anmeldungsWiderruf,
+                                   ObjectProvider<McpUserRoles> userRoles) {
         this.repository = repository;
+        this.sessionRegistry = sessionRegistry;
+        this.anmeldungsWiderruf = anmeldungsWiderruf;
+        this.userRoles = userRoles;
     }
 
     @Transactional
@@ -48,9 +61,9 @@ public class SessionAuditServiceImpl {
             repository.upsertSession(userId, username, sessionId, mandat,
                 userAgent != null ? userAgent : "", LocalDateTime.now());
 
-            log.debug("Session updated/created: userId={}, sessionId={}", userId, sessionId);
+            log.debug("Session updated/created: userId={}", userId);
         } catch (Exception e) {
-            log.error("Error updating/creating session: userId={}, sessionId={}", userId, sessionId, e);
+            log.error("Error updating/creating session: userId={}", userId, e);
         }
     }
 
@@ -82,6 +95,10 @@ public class SessionAuditServiceImpl {
         }
     }
 
+    /**
+     * The sessions an ADMIN of {@code mandat} may see and end: those of the tenant without the ones of
+     * ROOT accounts (Karte 3050). If the roles cannot be determined, the list stays empty.
+     */
     public List<UserSession> getActiveSessionsByMandat(String mandat) {
         if (mandat == null || mandat.trim().isEmpty()) {
             log.warn("getActiveSessionsByMandat called with null or empty mandat");
@@ -89,36 +106,41 @@ public class SessionAuditServiceImpl {
         }
 
         try {
-            return repository.findByMandatAndActive(mandat, true);
+            McpUserRoles roles = userRoles.getIfAvailable();
+            if (roles == null) {
+                log.warn("Rollen nicht verfuegbar, Sitzungsliste fuer mandat={} bleibt leer", mandat);
+                return List.of();
+            }
+            Map<Long, Boolean> rootAccounts = new HashMap<>();
+            return repository.findByMandatIgnoreCaseAndActive(mandat, true).stream()
+                    .filter(s -> !rootAccounts.computeIfAbsent(s.getUserId(), id ->
+                            roles.rolesForUser(id).stream().anyMatch("ROOT"::equalsIgnoreCase)))
+                    .toList();
         } catch (Exception e) {
             log.error("Error getting active sessions for mandat={}", mandat, e);
             return List.of();
         }
     }
 
+    /**
+     * Logs the user of {@code selected} out (Karte 3050): ends the selected HTTP session, the user's
+     * other sessions and the remember-me tokens.
+     *
+     * @param selected     the session chosen in the list
+     * @param ownSessionId session of the caller; it survives unless it is the selected one
+     */
     @Transactional
-    public void forceLogout(String sessionId) {
-        if (sessionId == null || sessionId.trim().isEmpty()) {
-            log.warn("forceLogout called with null or empty sessionId");
-            return;
-        }
-
-        try {
-            List<UserSession> sessions = repository.findBySessionId(sessionId);
-            if (!sessions.isEmpty()) {
-                for (UserSession userSession : sessions) {
-                    userSession.setActive(false);
-                    repository.save(userSession);
-                    log.info("Forced logout for sessionId={}, username={}", sessionId, Log.mail(userSession.getUsername()));
-                }
-                if (sessions.size() > 1) {
-                    log.warn("⚠️ Found and logged out {} duplicate sessions for sessionId={}", sessions.size(), sessionId);
-                }
-            } else {
-                log.warn("Session not found for sessionId={}", sessionId);
+    public void forceLogout(UserSession selected, String ownSessionId) {
+        for (UserSession session : repository.findByUserIdAndActive(selected.getUserId(), true)) {
+            if (session.getSessionId().equals(selected.getSessionId())
+                    || !session.getSessionId().equals(ownSessionId)) {
+                session.setActive(false);
+                repository.save(session);
             }
-        } catch (Exception e) {
-            log.error("Error forcing logout for sessionId={}", sessionId, e);
         }
+        anmeldungsWiderruf.ifAvailable(w -> w.widerrufe(selected.getUsername()));
+        // By id as well: widerrufe() spares the caller's session and matches by the current login name.
+        sessionRegistry.invalidateSession(selected.getSessionId());
+        log.info("Forced logout for username={}", Log.mail(selected.getUsername()));
     }
 }

@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -36,6 +37,8 @@ public class UserSession {
     @Column(name = "username", nullable = false, length = 255)
     private String username;
 
+    /** Works like a password while the session lives: never render or log it (Karte 3050). */
+    @ToString.Exclude
     @Column(name = "session_id", nullable = false, length = 255, unique = true)
     private String sessionId;
 
