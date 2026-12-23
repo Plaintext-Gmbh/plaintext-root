@@ -869,6 +869,44 @@ class CronControllerTest {
     }
 
     @Test
+    void init_zeitversatzNurFuerNeueZeilenAberJederMandantZaehlt() throws Exception {
+        Field cronsField = CronController.class.getDeclaredField("crons");
+        cronsField.setAccessible(true);
+        cronsField.set(cronController, new ArrayList<>(List.of((PlaintextCron) createTestSuperCron("Versatz", false))));
+
+        when(plaintextSecurity.getAllMandate()).thenReturn(Set.of("a", "b", "c", "d"));
+        when(cronConfigStore.save(any(CronConfigEntity.class))).thenAnswer(i -> i.getArgument(0));
+        when(ctx.getBean("VersatzBean", PlaintextCron.class))
+                .thenAnswer(i -> createTestSuperCron("Versatz", false));
+
+        // a und d sind neu, b hat eine Zeile, c eine Altzeile unter dem Proxy-Namen
+        when(cronConfigStore.findByCronNameAndMandat(eq("Versatz"), anyString())).thenReturn(Optional.empty());
+        when(cronConfigStore.findByCronNameAndMandat("Versatz", "b")).thenReturn(Optional.of(zeile("Versatz", "b")));
+        when(cronConfigStore.findLegacyProxyRow(eq("Versatz"), anyString())).thenReturn(Optional.empty());
+        when(cronConfigStore.findLegacyProxyRow("Versatz", "c"))
+                .thenReturn(Optional.of(zeile("Versatz$$SpringCGLIB$$0", "c")));
+
+        cronController.init();
+
+        Map<String, List<CronConfigEntity>> map = cronController.getCronsMap();
+        assertThat(map.get("global")).isEmpty();
+        assertThat(map.get("a").get(0).getCronExpression()).isEqualTo("0 0 * * *");
+        assertThat(map.get("b").get(0).getCronExpression()).isEqualTo("10 6 * * *");
+        assertThat(map.get("c").get(0).getCronExpression()).isEqualTo("10 6 * * *");
+        assertThat(map.get("c").get(0).getCronName()).isEqualTo("Versatz");
+        assertThat(map.get("d").get(0).getCronExpression()).isEqualTo("6 0 * * *");
+        assertThat(map.get("d").get(0).getMandat()).isEqualTo("d");
+    }
+
+    private static CronConfigEntity zeile(String name, String mandat) {
+        CronConfigEntity e = new CronConfigEntity();
+        e.setCronName(name);
+        e.setMandat(mandat);
+        e.setCronExpression("10 6 * * *");
+        return e;
+    }
+
+    @Test
     void init_nonGlobalCronSkipsGlobalMandant() throws Exception {
         SuperCron nonGlobalCron = createTestSuperCron("LocalOnly", false);
 
