@@ -87,7 +87,9 @@ class FilterDispatcherInventarTest {
      * {@code FORWARD} auskommen — mit Begruendung. Leer: nach Karte 1290 gibt es keinen solchen
      * Fall mehr. Ein neuer Eintrag ist eine Entscheidung, kein Versehen.
      */
-    static final Map<String, String> BEWUSST_NUR_REQUEST_HINTER_DEM_REWRITE = Map.of();
+    static final Map<String, String> BEWUSST_NUR_REQUEST_HINTER_DEM_REWRITE = Map.of(
+            "resourceUrlEncodingFilter", "Karte 3062: kommt mit Thymeleaf und betrifft nur dessen Seiten; die laufen "
+                    + "als Controller ohne FORWARD. JSF bildet seine Ressourcenadressen selbst.");
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
