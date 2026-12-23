@@ -24,6 +24,8 @@
 
 /* Karte 3042: Maske unter Root, Startseite. */
 .pt-start-setup label { display: block; margin: 1rem 0 0.25rem; }
+.pt-start-setup .pt-start-schalter label { display: inline; }
+.pt-start-setup .pt-start-schalter { margin-top: 1rem; }
 .pt-start-setup .ui-selectonemenu { width: 100%; max-width: 32rem; }
 .pt-start-setup .pt-start-text { width: 100%; font-family: monospace; }
 .pt-start-setup .ui-tabs-panel { padding-inline: 0; }

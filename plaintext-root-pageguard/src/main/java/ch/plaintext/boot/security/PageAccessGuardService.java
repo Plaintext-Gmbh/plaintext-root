@@ -5,7 +5,9 @@ package ch.plaintext.boot.security;
 
 import ch.plaintext.MenuRegistry;
 import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.boot.menu.MenuMarkierung;
 import ch.plaintext.boot.menu.MenuRegistryImpl;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,7 +45,7 @@ import java.util.Set;
  * @since 1.42.0
  */
 @Slf4j
-public class PageAccessGuardService {
+public class PageAccessGuardService implements MenuSeitenAlias {
 
     private final MenuRegistry menuRegistry;
     private final PageGuardProperties properties;
@@ -299,6 +300,11 @@ public class PageAccessGuardService {
         return kanonisch(kandidat).equals(seite);
     }
 
+    @Override
+    public String menuSeite(String viewId) {
+        return aliasZiel(kanonisch(viewId));
+    }
+
     /** Alias target (framework defaults + configured additions), canonicalized. */
     private String aliasZiel(String seite) {
         for (Map.Entry<String, String> eintrag : properties.getAliases().entrySet()) {
@@ -323,27 +329,7 @@ public class PageAccessGuardService {
      * mapped to the {@code FacesServlet} as well.
      */
     static String kanonisch(String pfad) {
-        if (pfad == null) {
-            return "";
-        }
-        String wert = pfad.trim().toLowerCase(Locale.ROOT);
-        int frage = wert.indexOf('?');
-        if (frage >= 0) {
-            wert = wert.substring(0, frage);
-        }
-        int raute = wert.indexOf('#');
-        if (raute >= 0) {
-            wert = wert.substring(0, raute);
-        }
-        while (wert.startsWith("/")) {
-            wert = wert.substring(1);
-        }
-        for (String endung : new String[]{".xhtml", ".jsf", ".html", ".htm"}) {
-            if (wert.endsWith(endung)) {
-                return wert.substring(0, wert.length() - endung.length());
-            }
-        }
-        return wert;
+        return MenuMarkierung.kanonisch(pfad);
     }
 
     /**

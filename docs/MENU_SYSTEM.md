@@ -226,6 +226,18 @@ plaintext:
   transition release the rule only reports in consumer repos; `-Dplaintext.arch.menu-id=enforce` (root does this in
   Surefire) makes it fail.
 
+## The Entry of the Open Page
+
+`MenuMarkierung` marks one entry per page view (Karte 3087): `aria-current="page"` on the link, `pt-menue-pfad` on the
+submenus above it. A page with an alias in `plaintext.security.page-guard.aliases` counts as the alias target. The order
+of the search:
+
+1. the entry registered for the page; among several with a query (`x.html?typ=a`) the one that fits the request best
+2. an entry that shows this link only now («Home» with the start page)
+3. the most similar name: `mandatemenudetail` → `mandatemenu`, `mannschaft-details` → `mannschaft-liste`
+
+If the wrong entry or none is marked, set an alias. The mark is display only and grants no access.
+
 ## How It Works
 
 1. **MenuRegistryPostProcessor** scans the configured package for classes with `@MenuAnnotation`

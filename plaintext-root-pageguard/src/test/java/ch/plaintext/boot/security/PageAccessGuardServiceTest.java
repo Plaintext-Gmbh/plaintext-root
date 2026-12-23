@@ -361,6 +361,15 @@ class PageAccessGuardServiceTest {
         }
 
         @Test
+        void menuSeiteNenntDenAlias_sonstDieSeiteSelbst() {
+            PageGuardProperties properties = eigenschaften(PageGuardMode.STRICT, true);
+            properties.getAliases().put("rechnungdetail.xhtml", "rechnungen.html");
+            assertEquals("rechnungen", guard(properties).menuSeite("/rechnungdetail.xhtml"));
+            assertEquals("mandatemenu", guard(properties).menuSeite("/mandatemenudetail.xhtml"));
+            assertEquals("kontakte", guard(properties).menuSeite("/kontakte.xhtml"));
+        }
+
+        @Test
         void konfigurierteAliaseWerdenAusgewertet() {
             PageGuardProperties properties = eigenschaften(PageGuardMode.STRICT, true);
             properties.getAliases().put("rechnungdetail.xhtml", "rechnungen.html");

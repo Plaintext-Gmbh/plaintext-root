@@ -20,6 +20,7 @@ import org.jsoup.safety.Safelist;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestAttributes;
@@ -28,6 +29,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -54,6 +56,8 @@ public class HomeSeite implements MenuLinkZiel {
     static final int MAX_LAENGE = 5000;
 
     private static final String KEY_SEITE = SettingsKeys.STARTSEITE_PREFIX + "seite";
+    /** {@code false} = the instance shows no dashboard; not stored while it does (Karte 3087). */
+    private static final String KEY_DASHBOARD = SettingsKeys.STARTSEITE_PREFIX + "dashboard";
     private static final String KEY_INHALT = SettingsKeys.STARTSEITE_PREFIX + "inhalt.";
 
     /** Only for jsoup: relative links need a base to be checked, they are written out unchanged. */
@@ -96,12 +100,27 @@ public class HomeSeite implements MenuLinkZiel {
 
     /** Like {@link #ziel()}, for {@code /} and the login: the same page, so nobody lands on one closed to him. */
     public String ziel(Authentication auth) {
-        String seite = StartpageResolver.resolve(auth == null ? null : auth.getAuthorities(), servletContext,
+        String seite = offeneSeite(auth == null ? null : auth.getAuthorities());
+        // Without the dashboard an own start page «Dashboard» or one closed to the user gives way to that of the instance.
+        return istDashboard(seite) && !isDashboardSichtbar() ? offeneSeite(null) : seite;
+    }
+
+    private String offeneSeite(Collection<? extends GrantedAuthority> rechte) {
+        String seite = StartpageResolver.resolve(rechte, servletContext,
                 gespeichert(KEY_SEITE).orElseGet(securityProperties::getStartseite));
         if (!seite.matches("home\\.x?html(\\?.*)?")) {
             return gesperrt(seite) ? StartpageResolver.DEFAULT_PAGE : seite;
         }
         return inhalt(null).isEmpty() ? StartpageResolver.DEFAULT_PAGE : HOME;
+    }
+
+    /** Karte 3087: ROOT can switch the dashboard of the instance off on the page «Startseite». */
+    public boolean isDashboardSichtbar() {
+        return !gespeichert(KEY_DASHBOARD).filter("false"::equals).isPresent();
+    }
+
+    static boolean istDashboard(String seite) {
+        return ohneEndung(StartpageResolver.DEFAULT_PAGE).equals(ohneEndung(seite));
     }
 
     /**
@@ -127,10 +146,25 @@ public class HomeSeite implements MenuLinkZiel {
     public void weiterleiten() throws IOException {
         String ziel = ziel();
         if (!HOME.equals(ziel)) {
-            FacesContext faces = FacesContext.getCurrentInstance();
-            faces.getExternalContext().redirect(faces.getExternalContext().getRequestContextPath() + "/" + ziel);
-            faces.responseComplete();
+            umleiten(ziel);
         }
+    }
+
+    /**
+     * Before rendering {@code index.xhtml}: leave if the instance shows no dashboard. If no other page is open to the
+     * user it stays, nobody is locked out or sent in a circle.
+     */
+    public void dashboardVerlassen() throws IOException {
+        String ziel = ziel();
+        if (!isDashboardSichtbar() && !istDashboard(ziel)) {
+            umleiten(ziel);
+        }
+    }
+
+    private static void umleiten(String ziel) throws IOException {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        faces.getExternalContext().redirect(faces.getExternalContext().getRequestContextPath() + "/" + ziel);
+        faces.responseComplete();
     }
 
     /** The content of the instance in the language of the user, sanitized; empty without content. */
@@ -160,11 +194,12 @@ public class HomeSeite implements MenuLinkZiel {
     }
 
     /**
-     * Saves page and contents (key = language). An empty value and a content equal to the file are not stored, so a
+     * Saves page, dashboard switch and contents (key = language). An empty value and a content equal to the file are not stored, so a
      * later change of the file still counts.
      */
-    public void speichern(String seite, Map<String, String> inhalte) {
+    public void speichern(String seite, boolean dashboard, Map<String, String> inhalte) {
         setzen(KEY_SEITE, seite == null ? "" : seite.trim(), "Startseite der Instanz (Root, Startseite)");
+        setzen(KEY_DASHBOARD, dashboard ? "" : "false", "Dashboard anzeigen (Root, Startseite)");
         inhalte.forEach((sprache, html) -> {
             String sauber = bereinigt(html);
             boolean wieDatei = dateiInhalt(sprache).map(HomeSeite::bereinigt).filter(sauber::equals).isPresent();
@@ -175,6 +210,7 @@ public class HomeSeite implements MenuLinkZiel {
     /** Deletes everything saved: {@code application.yml} and files apply again. */
     public void zuruecksetzen() {
         setzen(KEY_SEITE, "", null);
+        setzen(KEY_DASHBOARD, "", null);
         SPRACHEN.forEach(sprache -> setzen(KEY_INHALT + sprache, "", null));
     }
 
