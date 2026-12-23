@@ -28,6 +28,7 @@
         if (e.key === 'Escape') { ueberspringen(); }
     }
 
+    kasten.querySelectorAll('[data-farbe]').forEach(function (m) { m.style.backgroundColor = m.dataset.farbe; });
     kasten.addEventListener('change', function (e) {
         applyColorVariables(e.target.value, currentDarkMode);
         uebernehmen.disabled = false;

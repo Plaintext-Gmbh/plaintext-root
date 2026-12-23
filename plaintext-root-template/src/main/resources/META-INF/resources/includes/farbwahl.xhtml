@@ -11,7 +11,7 @@
                 <ui:repeat value="#{userPreferencesBackingBean.componentThemes}" var="f">
                     <label>
                         <input type="radio" name="pt-farbwahl" value="#{f.file}"/>
-                        <span class="pt-farbwahl-muster" style="background:#{f.color}"></span>
+                        <span class="pt-farbwahl-muster" data-farbe="#{f.color}"></span>
                         #{i18n.t(f.name)}
                     </label>
                 </ui:repeat>

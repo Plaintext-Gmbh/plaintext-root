@@ -111,6 +111,9 @@ class FarbwahlPlaywrightIT {
             assertEquals(INSTANZ, farbe(page), "ohne Wahl gilt die Instanz");
             assertEquals(1, page.locator("#pt-farbwahl").count());
 
+            assertEquals("rgb(255, 152, 0)", page.evaluate(
+                    "getComputedStyle(document.querySelector('input[value=orange] + .pt-farbwahl-muster')).backgroundColor"));
+
             // nur Tastatur: Fokus liegt auf der ersten Farbe, zweimal Pfeil = Orange, Tab bis Übernehmen
             page.waitForFunction("document.activeElement && document.activeElement.name === 'pt-farbwahl'");
             page.keyboard().press("ArrowDown");

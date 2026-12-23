@@ -152,7 +152,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",
                 "48160571a98591d0fdb371e19b025f0abc19b4c7d7713f0cf0408c1147633bc1");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
-                "31173942c81776edb9ea2d74fd891afbc7c095b52f0a24e91c0b352ea7b9d592");
+                "6bd6db71a83893493ea5e12e476783e7ee37de21d3c99f711056666b71474335");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
                 "8728d1010eb010e93f805c09d1d2c3f879add4d0398bd4a4bb447d96a0805649");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
@@ -190,7 +190,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/images/favicon.ico",
                 "07836b4eebb662f33d1e889673dd9589b7f7ef77af73d59359c518b805c259b9");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/config.js",
-                "2e98de10ae682dfc9ad186a07603368f8c3901feaaeeafc025a5aad4efc8fe09");
+                "5f0af5fd8f925908ae1ce22041e9eead577c9fdaadd6717ef9209036d499441d");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/global-search.js",
                 "020d5379125f0285ca9220f638f29c5ae92837a87f1dafae11ff30469671e4d3");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/menu.js",
