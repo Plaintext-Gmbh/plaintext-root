@@ -14,7 +14,7 @@ entity `DestructiveActionAudit`, migration `V1784705858`). Every app of the fami
 
 | Role | Scope |
 | --- | --- |
-| `ADMIN` | entries of the own tenant (`adminentities.html`, mandant-scoped) |
+| `ADMIN` | none: `DestructiveActionAuditRepository` has no `findByMandat(String)`, so `adminentities.html` never could load the entries and no longer offers them (Karte 3112) |
 | `ROOT` | all entries (`rootentities.html`) |
 
 Reading stays untouched: the entity deliberately does **not** appear in the

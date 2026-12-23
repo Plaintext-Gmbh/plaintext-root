@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- **Datenverwaltung für Admins** (`adminentities.html`, Karte 3112): Die Auswahl bietet nur noch Typen an, deren Repository
+  `findByMandat(String)` hat. Die übrigen liessen sich nie laden und endeten in einem Fehler. Der Schutz aus Karte 307 bleibt.
+  Wer einen Typ dort pflegen will, ergänzt `findByMandat` im Repository. Für ROOT ändert sich nichts.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

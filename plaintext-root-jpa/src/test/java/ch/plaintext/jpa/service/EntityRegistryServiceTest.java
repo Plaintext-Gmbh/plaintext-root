@@ -54,7 +54,9 @@ class EntityRegistryServiceTest {
         private String title;
     }
 
-    public interface SampleRepository extends JpaRepository<SampleEntity, Long> {}
+    public interface SampleRepository extends JpaRepository<SampleEntity, Long> {
+        List<SampleEntity> findByMandat(String mandat);
+    }
     public interface AnotherRepository extends JpaRepository<AnotherEntity, Long> {}
 
     @BeforeEach
@@ -118,6 +120,23 @@ class EntityRegistryServiceTest {
         List<EntityDescriptor> mandatEntities = service.getMandatAwareEntities();
         assertEquals(1, mandatEntities.size());
         assertEquals("WithMandat", mandatEntities.get(0).getEntityName());
+    }
+
+    /** Karte 3112: such an entity cannot be loaded per tenant, offering it only leads to an error. */
+    @Test
+    void getMandatAwareEntities_skipsEntityWithoutFindByMandat() {
+        EntityDescriptor withMandat = new EntityDescriptor();
+        withMandat.setEntityName("AnotherEntity");
+        withMandat.setHasMandatField(true);
+        withMandat.setEntityClass(AnotherEntity.class);
+        when(applicationContext.getBeansOfType(JpaRepository.class))
+                .thenReturn(Map.of("anotherRepository", mock(AnotherRepository.class)));
+        when(metadataService.analyzeEntity(AnotherEntity.class)).thenReturn(withMandat);
+
+        service.init();
+
+        assertTrue(service.getMandatAwareEntities().isEmpty());
+        assertEquals(1, service.getAllEntities().size());
     }
 
     @Test
