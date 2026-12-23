@@ -26,6 +26,7 @@ import java.util.*;
 public class CronController implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final String GLOBAL = "global";
 
     @Autowired
     private CronConfigStore cronConfigStore;
@@ -102,7 +103,7 @@ public class CronController implements Serializable {
     private Map<String, List<CronConfigEntity>> createCronsMap() {
 
         Set<String> mandanten = new HashSet<>(plaintextSecurity.getAllMandate());
-        mandanten.add("global");
+        mandanten.add(GLOBAL);
 
         // Defensive: also pick up any mandat that already has a cron_config row.
         // PlaintextSecurity.getAllMandate() has been observed to miss mandants on prod
@@ -129,80 +130,72 @@ public class CronController implements Serializable {
 
         for (PlaintextCron cron : crons) {
             // At runtime, cron will be a SuperCron due to BeanPostProcessor
-            if (!(cron instanceof SuperCron)) {
+            if (!(cron instanceof SuperCron superCron)) {
                 log.warn("Skipping bean {} - not a SuperCron instance", cron.getClass().getName());
                 continue;
             }
-            SuperCron superCron = (SuperCron) cron;
 
             log.info("Processing cron: {} (scope: {})", superCron.getName(), cron.getScope());
 
-            CronConfigEntity entity = null;
             if (cron.getScope() == ExecutionScope.APPLICATION) {
-                 Optional<CronConfigEntity> config = cronConfigStore.findByCronNameAndMandat(superCron.getName(),"global");
-                 if(config.isPresent()){
-                     entity = config.get();
-                 } else {
-                     entity = adoptLegacyProxyRow(superCron, "global")
-                             .orElseGet(() -> {
-                                 CronConfigEntity fresh = createCronConfigEntity(superCron);
-                                 fresh.setCronName(superCron.getName());
-                                 fresh.setMandat("global");
-                                 return fresh;
-                             });
-                 }
-                entity = cronConfigStore.save(entity);
-                entity.setCron(superCron);
-                entity.getCron().setState(entity);
-                entity.getCron().setMandant("global");
-                entity.getCron().loadFromEntity(); // Load counter, lastRun, etc. from DB
-                result.get("global").add(entity);
+                CronConfigEntity entity = bestehendeZeile(superCron, GLOBAL)
+                        .orElseGet(() -> neueZeile(superCron, GLOBAL));
+                result.get(GLOBAL).add(speichereUndVerbinde(entity, superCron, GLOBAL));
             } else {
-                int mandantIndex = 0;
-                for (String mandat : orderedMandanten) {
-                    if ("global".equals(mandat)) {
-                        continue;
-                    }
-                    Optional<CronConfigEntity> config = cronConfigStore.findByCronNameAndMandat(superCron.getName(),mandat);
-                    if(config.isPresent()){
-                        entity = config.get();
-                    } else {
-                        Optional<CronConfigEntity> adopted = adoptLegacyProxyRow(superCron, mandat);
-                        if (adopted.isPresent()) {
-                            entity = adopted.get();
-                            // NO applyTimeOffset: the adopted row carries its own
-                            // expression, the offset has long been baked in there (or was set
-                            // by hand). Applying it again would shift the time further with
-                            // every rename.
-                        } else {
-                            entity = createCronConfigEntity(superCron);
-                            entity.setCronName(superCron.getName());
-                            entity.setMandat(mandat);
-                            // Apply time offset for non-global crons to prevent parallel execution
-                            entity.setCronExpression(applyTimeOffset(entity.getCronExpression(), mandantIndex));
-                        }
-                    }
-                    //clone - get a new wrapped instance using bean name (prototype scope)
-                    String beanName = superCron.getBeanName();
-                    if (beanName == null) {
-                        log.error("Bean name is null for cron: {}", superCron.getName());
-                        continue;
-                    }
-
-                    PlaintextCron newCronBean = ctx.getBean(beanName, PlaintextCron.class);
-                    SuperCron newSuperCron = (SuperCron) newCronBean;
-
-                    entity = cronConfigStore.save(entity);
-                    entity.setCron(newSuperCron);
-                    entity.getCron().setState(entity);
-                    entity.getCron().setMandant(mandat);
-                    entity.getCron().loadFromEntity(); // Load counter, lastRun, etc. from DB
-                    result.get(mandat).add(entity);
-                    mandantIndex++;
-                }
+                ergaenzeJeMandant(superCron, orderedMandanten, result);
             }
         }
         return result;
+    }
+
+    private void ergaenzeJeMandant(SuperCron superCron, List<String> orderedMandanten,
+                                   Map<String, List<CronConfigEntity>> result) {
+        int mandantIndex = 0;
+        for (String mandat : orderedMandanten) {
+            if (GLOBAL.equals(mandat)) {
+                continue;
+            }
+            CronConfigEntity entity = bestehendeZeile(superCron, mandat).orElse(null);
+            if (entity == null) {
+                entity = neueZeile(superCron, mandat);
+                // Apply time offset for non-global crons to prevent parallel execution. New rows only:
+                // an adopted row carries its own expression, the offset has long been baked in there
+                // (or was set by hand). Applying it again would shift the time further with every rename.
+                entity.setCronExpression(applyTimeOffset(entity.getCronExpression(), mandantIndex));
+            }
+            //clone - get a new wrapped instance using bean name (prototype scope)
+            String beanName = superCron.getBeanName();
+            if (beanName == null) {
+                log.error("Bean name is null for cron: {}", superCron.getName());
+                continue;
+            }
+
+            SuperCron newSuperCron = (SuperCron) ctx.getBean(beanName, PlaintextCron.class);
+            result.get(mandat).add(speichereUndVerbinde(entity, newSuperCron, mandat));
+            mandantIndex++;
+        }
+    }
+
+    /** The stored row, or the one adopted from an old proxy name. */
+    private Optional<CronConfigEntity> bestehendeZeile(SuperCron superCron, String mandat) {
+        return cronConfigStore.findByCronNameAndMandat(superCron.getName(), mandat)
+                .or(() -> adoptLegacyProxyRow(superCron, mandat));
+    }
+
+    private CronConfigEntity neueZeile(SuperCron superCron, String mandat) {
+        CronConfigEntity entity = createCronConfigEntity(superCron);
+        entity.setCronName(superCron.getName());
+        entity.setMandat(mandat);
+        return entity;
+    }
+
+    private CronConfigEntity speichereUndVerbinde(CronConfigEntity entity, SuperCron cron, String mandat) {
+        CronConfigEntity gespeichert = cronConfigStore.save(entity);
+        gespeichert.setCron(cron);
+        gespeichert.getCron().setState(gespeichert);
+        gespeichert.getCron().setMandant(mandat);
+        gespeichert.getCron().loadFromEntity(); // Load counter, lastRun, etc. from DB
+        return gespeichert;
     }
 
     /**
