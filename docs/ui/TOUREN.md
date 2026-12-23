@@ -1,53 +1,53 @@
-# Geführte Touren
+# Guided tours
 
-Karte 2714 (Tour für alle Module), 2792 (aus je Person), 2924 (rein per Konfiguration).
+Cards 2714 (tour for all modules), 2792 (switched off per person), 2924 (purely by configuration).
 
-Die Tour gehört dem Template: `plaintext-layout/js/tour.js` und `css/tour.css` laufen auf jeder Seite, die
-`/includes/template.xhtml` nutzt. Ein Modul braucht dafür keinen Code, nur eine Konfigurationsdatei im Jar.
+The tour belongs to the template: `plaintext-layout/js/tour.js` and `css/tour.css` run on every page that uses
+`/includes/template.xhtml`. A module needs no code for it, only a configuration file in its jar.
 
-## Tour anlegen (Konfiguration, empfohlen)
+## Creating a tour (configuration, recommended)
 
-Je Seite eine Datei `src/main/resources/META-INF/plaintext-tour/<name>.properties`, UTF-8:
+One file per page, `src/main/resources/META-INF/plaintext-tour/<name>.properties`, UTF-8:
 
 ```properties
-# Seite = View-ID (Pfad der .xhtml im Jar)
+# seite = view id (path of the .xhtml in the jar)
 seite=/shorts.xhtml
-# ohne ziel: Schritt erscheint mittig (Willkommen)
+# without ziel: the step appears in the centre (welcome)
 schritt.0.text=Willkommen bei Plaintext Shorts! ...
-# ziel = CSS-Selektor, das erste passende Element wird hervorgehoben
+# ziel = CSS selector, the first matching element is highlighted
 schritt.1.ziel=#wegKi
 schritt.1.text=Der schnellste Weg: ...
-# JSF-Ids mit Doppelpunkt als Attribut-Selektor, ohne Backslash
+# JSF ids with a colon as an attribute selector, without a backslash
 schritt.2.ziel=[id="fm:ablage"]
 schritt.2.text=...
 ```
 
-- Reihenfolge nach der Nummer `N` in `schritt.N.*`; Lücken sind erlaubt.
-- `text` ist der deutsche Text; das Template übersetzt ihn mit `i18n.t`. Die Übersetzungen gehören wie jeder
-  andere Text ins Sprach-CSV des Moduls (`src/main/resources/i18n/<modul>.csv`).
-- Fehlt das Ziel auf der Seite (z. B. nicht gerendert) oder ist es unsichtbar, erscheint der Schritt mittig.
-- Mehrere Dateien für dieselbe Seite werden zusammengeführt. Eine Datei ohne `seite=` oder ohne einen
-  `schritt.N.text` wird mit einer Warnung im Log übersprungen.
-- Gelesen wird einmal beim ersten Aufruf (`TourKonfiguration`, plaintext-root-common); eine Änderung wirkt mit
-  dem nächsten Release des Moduls.
+- The order follows the number `N` in `schritt.N.*`; gaps are allowed.
+- `text` is the German text; the template translates it with `i18n.t`. Like any other text, the translations belong in
+  the module's language CSV (`src/main/resources/i18n/<module>.csv`).
+- If the target is missing on the page (e.g. not rendered) or invisible, the step appears in the centre.
+- Several files for the same page are merged. A file without `seite=` or without a `schritt.N.text` is skipped with a
+  warning in the log.
+- The files are read once, on the first request (`TourKonfiguration`, `plaintext-root-common`); a change takes effect
+  with the next release of the module.
 
-## Tour im XHTML (älterer Weg, bleibt gültig)
+## A tour in the XHTML (older way, still valid)
 
-Ein Element mit `data-tour="#{i18n.t('…')}"`, optional `data-tour-nr` (Reihenfolge) und `data-tour-mitte`.
-Beide Wege lassen sich auf derselben Seite mischen.
+An element with `data-tour="#{i18n.t('…')}"`, optionally `data-tour-nr` (order) and `data-tour-mitte`.
+Both ways can be mixed on the same page.
 
-## Verhalten
+## Behaviour
 
 ```
-Seite mit Schritten ──► Knopf «Tour» unten links ──► beim Besuch startet die Tour von selbst
-                                                    │
-                       Fertig / × / Escape ─────────┴──► «Touren aus» für die Person (Benutzer-Einstellungen,
-                                                         POST /api/preferences/tour), Knopf weg, auch in
-                                                         anderen Browsern; wieder einschalten unter
-                                                         Mein Profil → «Geführte Touren anzeigen»
+page with steps ──► button «Tour» bottom left ──► the tour starts by itself on the visit
+                                                 │
+                    done / × / Escape ───────────┴──► «tours off» for this person (user preferences,
+                                                      POST /api/preferences/tour), button gone, in other
+                                                      browsers too; switch on again under
+                                                      Mein Profil → «Geführte Touren anzeigen»
 ```
 
-Steht beim ersten Anmelden die Farbauswahl offen (Karte 3086), wartet die Tour, bis sie geschlossen ist.
+If the colour choice of the first sign-in is open (card 3086), the tour waits until it is closed.
 
-Ohne Anmeldung merkt sich der Browser das Ende je Pfad im `localStorage`. Texte gehen nur über `textContent`
-in die Blase, nie als HTML.
+Without a sign-in the browser remembers the end per path in `localStorage`. Texts only reach the bubble through
+`textContent`, never as HTML.

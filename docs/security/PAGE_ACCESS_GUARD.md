@@ -1,7 +1,5 @@
 # Page Access Guard
 
-Status: implemented since root 1.429.0.
-
 The page access guard derives a JSF view's access protection from **menu visibility**: whoever
 may see the menu item that points at a page may open that page. This covers roles
 (`@MenuAnnotation(roles = ...)`) **and** tenant-specific visibility (`MenuVisibilityProvider`,
@@ -30,10 +28,11 @@ module `plaintext-root-menu-visibility`).
 | view **without** menu entry, alias or allowlist | allow **+ WARN** | **deny** |
 | inheritance of parent roles | no | yes |
 
+In both modes a page whose menu entry the user cannot see is denied. The modes differ only for views without any rule.
+
 `plaintext-root-webapp` itself runs in `STRICT` (`application.yml`). The framework default is
-`REPORT`, because every consuming app brings views of its own: without a transitional mode,
-`plaintext-app`, `plaintext-guild` and `plaintext-schuetu` would lock themselves out of their
-detail and edit pages on a framework update. Every app brings its own `application.yml`; the
+`REPORT`, because every consuming app brings views of its own: without a transitional mode, an app
+would lock itself out of its detail and edit pages on a framework update. Every app brings its own `application.yml`; the
 framework's is shadowed on the classpath and therefore only takes effect for the root app.
 
 ## Adding a new page
@@ -61,7 +60,8 @@ framework's is shadowed on the classpath and therefore only takes effect for the
            - wander-druck.xhtml
            - public/**
    ```
-   Framework allowlist: `login-totp`, `myuser`, `useradmin`, prefix `nosec/**`.
+   Framework allowlist: `login-totp`, `myuser`, `useradmin`, `menuesteuerung-anleitung`, prefix `nosec/**`
+   (`useradmin` is locked separately by a fixed rule, see below).
    System pages: `home`, `index`, `access-denied`, `error`, `login`.
 
 ## Roles and parent menus
@@ -107,11 +107,11 @@ action had been carried out).
 and no rollback is possible. The hard `requestMatchers` in `PlaintextSecurityConfig` are
 unaffected by it.
 
-## Open items (follow-up cards)
+## Fixed rules besides the guard
 
-- Enable `@EnableMethodSecurity` and move authorization down into the service / backing bean;
-  menu visibility should then be pure UX.
-- Switch the consumer apps to `mode: STRICT` once all of their views are fully mapped.
-  `MenuLinkInvariantTest` belongs in `plaintext-root-archtests` after that — that module runs as
-  part of the consumer builds and would enforce the invariant there.
-- Delete `demo.xhtml` (an orphaned example page, currently blocked on purpose).
+`PlaintextSecurityConfig` locks the admin and root pages independently of the menu (`ROOT_ONLY_PAGES`, `ADMIN_PAGES`). A new
+page of that kind goes into the list as well, not only into the menu; `SeitenrechteInvariantTest` compares the two.
+Applications check their own views with `PageGuardZuordnungTest` from `plaintext-root-archtests`.
+
+Page protection does not replace checks in the action itself: services and MCP tools use `@PreAuthorize`.
+`@EnableMethodSecurity` must be active for that, which `MethodSecurityEnabledTest` enforces.

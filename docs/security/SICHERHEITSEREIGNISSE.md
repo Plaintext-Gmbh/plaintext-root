@@ -1,25 +1,22 @@
-# Sicherheitsereignisse (Karte 2965)
+# Security events (card 2965)
 
-Eine Logzeile je Ereignis, Logger `plaintext.sicherheit`, Level WARN. Das Format ist der Vertrag mit Wazuh,
-fail2ban und Graylog-Alarmen: Schlüssel nur ergänzen, nie umbenennen.
+One log line per event, logger `plaintext.sicherheit`, level WARN. The format is a contract with whatever evaluates the
+log (SIEM, fail2ban, log alerts): only add keys, never rename them.
 
 ```
-SICHERHEIT ereignis=<typ> ip=<client-ip> pfad=<uri> [schlüssel=wert …]
+SICHERHEIT ereignis=<type> ip=<client-ip> pfad=<uri> [key=value …]
 ```
 
-| ereignis | Quelle | Zusatz |
+| ereignis | Source | Additional keys |
 |----------|--------|--------|
-| `login_fehlgeschlagen` | jedes `AbstractAuthenticationFailureEvent` (Formular, OIDC-Rückkehr, Magic-Link, Remember-Me) | `grund=<Exception>` `benutzer=<maskiert>` |
-| `konto_gesperrt` | `AccountLockoutService` erreicht die Schwelle (Vorgabe 5 Fehlversuche in 15 min) | `benutzer=<maskiert>` |
-| `rate_limit` | `RateLimitFilter` weist mit 429 ab | `bucket=login` beim Login |
-| `csrf_abgewiesen` | `JsfAjaxAwareAccessDeniedHandler`, Ajax und ganze Seite | `angemeldet=true` meist alter Tab nach Deploy |
-| `mcp_aufruf` | `plaintext-modul-mcp-audit`, jeder MCP-Aufruf, auch ein erlaubter (Karte 2987) | `werkzeug` `gruppe` `art` `ergebnis` `uid` `benutzer=<maskiert>` `mandat` `token=<Name>` `ms` |
+| `login_fehlgeschlagen` | every `AbstractAuthenticationFailureEvent` (form, OIDC return, magic link, remember-me) | `grund=<exception>` `benutzer=<masked>` |
+| `konto_gesperrt` | `AccountLockoutService` reaches the threshold (default: 5 failed attempts in 15 min) | `benutzer=<masked>` |
+| `rate_limit` | `RateLimitFilter` rejects with 429 | `bucket=login` at the login |
+| `csrf_abgewiesen` | `JsfAjaxAwareAccessDeniedHandler`, Ajax and full page | `angemeldet=true` is mostly an old tab after a deployment |
+| `mcp_aufruf` | `plaintext-modul-mcp-audit`, every MCP call, allowed ones included (card 2987) | `werkzeug` `gruppe` `art` `ergebnis` `uid` `benutzer=<masked>` `mandat` `token=<name>` `ms` |
 
-- `ip` ist die Adresse, die `ClientIpResolver` aus der vertrauten Proxy-Kette bestimmt (nicht das frei wählbare
-  erste `X-Forwarded-For`-Element). Fehlt sie, die Peer-Adresse; `-` steht für «unbekannt».
-- Werte ausserhalb von `A-Za-z0-9._:/@*+-` werden zu `_`, höchstens 200 Zeichen: eine Zeile kann keine zweite vortäuschen.
-- Benutzernamen mit `Log.mail` maskiert (`d***@example.ch`). Tokens, Passwörter, Session-IDs nie.
-- Falsche Passwörter, die bei Keycloak (login.plaintext.ch) eingegeben werden, erreichen die App nicht; dort greift die
-  Brute-Force-Erkennung des Realms.
-
-Alarm: Wazuh-Regel auf diese Zeilen, Push über das bestehende `build-pushover` (Karte 2961).
+- `ip` is the address that `ClientIpResolver` determines from the trusted proxy chain (not the freely chosen first
+  element of `X-Forwarded-For`). If there is none, the peer address; `-` means «unknown».
+- Characters outside `A-Za-z0-9._:/@*+-` become `_`, at most 200 characters: one line cannot fake a second one.
+- User names are masked with `Log.mail` (`d***@example.ch`). Tokens, passwords and session ids never appear.
+- Wrong passwords entered at an external identity provider never reach the application; they have to be watched there.

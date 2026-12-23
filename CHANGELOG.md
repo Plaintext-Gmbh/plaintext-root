@@ -13,28 +13,32 @@ exhaustive.
 ## [Unreleased]
 
 ### Added
-- **Dashboard je Instanz ausblendbar** (Karte 3087): Schalter «Dashboard anzeigen» unter *Root → Startseite*, Vorgabe an. Aus heisst:
-  kein Menüpunkt, und `index.html` führt zur eingestellten Startseite. Es braucht dafür eine andere Startseite als das Dashboard. Wer
-  sie nicht öffnen darf, sieht weiter das Dashboard. Rechte ändern sich nicht.
-- **Offene Seite im Menü markiert** (Karte 3087): der Eintrag trägt `aria-current="page"` und die Hauptfarbe, sein Obermenü ist nach
-  dem Laden offen, in der schmalen und waagrechten Form hervorgehoben. Detailseiten ohne Eintrag zählen über
-  `plaintext.security.page-guard.aliases`, sonst über den ähnlichsten Namen. Die Anwendungen müssen nichts ändern.
-- **Farbauswahl beim ersten Anmelden** (Karte 3086): einmal je Benutzer, mit Vorschau und überspringbar. Wer schon eine
-  andere Farbe als das Vorgabegrün gespeichert hat, wird nicht gefragt. Eine Tour startet erst danach. Abschalten mit
-  `plaintext.oberflaeche.farbwahl: false`; **Browser-Tests mit frischen Benutzern brauchen das**, die Box fängt Klicks ab.
-- `plaintext.oberflaeche.login-farbe` (`green`, `blue`, `orange`, `plaintext`): Farbe der Instanz auf der Keycloak-Seite.
-  An Keycloak geht `pt_farbe` mit der letzten Wahl aus dem Browser, sonst mit diesem Wert (Karte 3086).
+- **The dashboard can be hidden per instance** (Karte 3087): switch «Dashboard anzeigen» under *Root → Startseite*, on by default.
+  Off means no menu entry, and `index.html` leads to the configured start page. This needs a start page other than the
+  dashboard. Whoever may not open it still sees the dashboard. No change to access rights.
+- **The open page is marked in the menu** (Karte 3087): its entry carries `aria-current="page"` and the main colour, its parent
+  menu is open after loading and highlighted in the slim and horizontal forms. Detail pages without an entry are resolved through
+  `plaintext.security.page-guard.aliases`, otherwise through the most similar name. Applications need no change.
+- **Colour choice at the first sign-in** (Karte 3086): once per user, with a preview, can be skipped. Whoever has already saved a
+  colour other than the default green is not asked. A tour starts only afterwards. Switch it off with
+  `plaintext.oberflaeche.farbwahl: false`; **browser tests with fresh users need that**, the box intercepts clicks.
+- `plaintext.oberflaeche.login-farbe` (`green`, `blue`, `orange`, `plaintext`): colour of the instance on the Keycloak page.
+  Keycloak receives `pt_farbe` with the last choice made in the browser, otherwise with this value (Karte 3086).
+
+### Changed
+- **Documentation in English and compared with today's code** (Karte 3085). All `.md` files; broken Mermaid diagram in
+  `docs/ARCHITECTURE.md` repaired; `docs/OPTIONAL_MODULES.md` describes the runtime modules; first sign-in on a fresh
+  database and access to `/actuator/prometheus` corrected. No change in behaviour.
 
 ### Fixed
-- Gleichzeitige erste Aufrufe legten die Menü-Konfiguration eines Mandats oder die Einstellungen eines Benutzers doppelt an,
-  danach endete jede Seite mit HTTP 500 (Karten 3054, 3097). Zwei Migrationen setzen je einen eindeutigen Index. Sie
-  löschen nichts: Bei Doppelten brechen sie ab. Vor dem Update zählen, siehe `docs/FLYWAY_MIGRATIONS.md`.
-- **Schmale Menüform zeigt ihre Untermenüs** (Karte 3087): die Leiste schnitt das Flyout ab, kein Untereintrag war erreichbar.
-- **Gewählte Farbe bleibt** (Karte 3086): sie geht vor die Farbe des Mandanten (plaintext-modul-stil) und der Instanz
-  (`plaintext.oberflaeche.stylesheets`), beide gelten nur noch für alle ohne eigene Wahl. Auf
-  slides und shorts sprang sie nach dem Neuladen auf Blau zurück. Beim Anmelden gilt die gespeicherte Farbe, nicht mehr
-  ein altes Cookie.
-- Login: alle Knöpfe in derselben Farbe mit AA-Kontrast, auch «SSO», «Link senden» und die Selbstbedienungsseiten.
+- Simultaneous first requests created the menu configuration of a tenant or the preferences of a user twice, after which every
+  page ended with HTTP 500 (Karten 3054, 3097). Two migrations each add a unique index. They delete nothing and abort if
+  duplicates exist. Count before updating, see `docs/FLYWAY_MIGRATIONS.md`.
+- **The slim menu shows its submenus** (Karte 3087): the bar cut off the flyout, no child entry could be reached.
+- **A chosen colour stays** (Karte 3086): it takes precedence over the colour of the tenant (plaintext-modul-stil) and of the
+  instance (`plaintext.oberflaeche.stylesheets`), which now apply only to users without a choice of their own. Where an instance
+  sets its own stylesheet, the colour used to jump back after a reload. At sign-in the saved colour applies, no longer an old cookie.
+- Login: all buttons in the same colour with AA contrast, including «SSO», «Link senden» and the self-service pages.
 
 ## [3.183.0] - 2026-12-23
 

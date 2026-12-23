@@ -1,19 +1,18 @@
-# UI 2 — die Grundlage in root (Karte 1548)
+# UI 2 — the foundation in root (card 1548)
 
-Entscheid Daniel, 15.10.2026: fünf Prinzipien für **neue** Seiten in app, guild, schuetu und iot.
-root liefert die Bausteine; der Pilot (Gear in app) folgt in Karte 1549, öffentliche Seiten ohne
-PrimeFaces in Karte 1550. Die lebende Referenz ist `/styleguide.html` (Admin → Styleguide), die
-Bildschirmfotos (hell/dunkel, 1440/390) liegen in `docs/ui/1548/`.
+Five principles for **new** pages in the applications (decision of 15 October 2026). root supplies the building blocks.
+The living reference is `/styleguide.html` (Admin → Styleguide, from `plaintext-modul-styleguide`); screenshots
+(light/dark, 1440/390) are in `docs/ui/1548/`.
 
-| Prinzip | Baustein | Stand |
-|---|---|---|
-| 1 Ein Seitenkopf | `pt:seitenkopf titel untertitel mehr` mit `ui:define name="aktion"` / `"mehr"` | fertig |
-| 2 Tabellen | `pt:tabelle` (Paginator ab Seite 2, `leerText`/`leerWeg`), `pt:colAmount` mit `tabular-nums`, Zeilenaktionen `styleClass="pt-zeilenaktionen"` | fertig |
-| 3 Eine Sprache, ein Meldungsort | ein `globalGrowl` + ein `p:confirmDialog` im Template, deutsches Locale (beides Karte 1547); Lint gegen eigenes `p:growl` | fertig |
-| 4 Tokens | `plaintext-layout/css/layout.css`: Fläche, Text, Akzent, Status; `--pt-abstand-1..4`; `--pt-radius`; eine Schrift in drei Größen; dunkel als zweiter Variablensatz; `pt:chip` | Tokens fertig; `layout-light/dark.css` bleiben vorerst |
-| 5 Mobil | `pt:tabelle` als Karten (`pt-mobil-aus`), `pt:filter`, `.pt-nur-gross`, Seitenkopf mit einer Aktion | fertig |
+| Principle | Building block |
+|---|---|
+| 1 One page header | `pt:seitenkopf titel untertitel mehr` with `ui:define name="aktion"` / `"mehr"` |
+| 2 Tables | `pt:tabelle` (paginator from page 2 on, `leerText`/`leerWeg`), `pt:colAmount` with `tabular-nums`, row actions `styleClass="pt-zeilenaktionen"` |
+| 3 One language, one place for messages | one `globalGrowl` and one `p:confirmDialog` in the template, German locale (card 1547); a lint forbids a `p:growl` of one's own |
+| 4 Tokens | `plaintext-layout/css/layout.css`: surface, text, accent, status; `--pt-abstand-1..4`; `--pt-radius`; one font in three sizes; dark as a second set of variables; `pt:chip` |
+| 5 Mobile | `pt:tabelle` as cards (`pt-mobil-aus`), `pt:filter`, `.pt-nur-gross`, page header with one action |
 
-## Eine neue Seite
+## A new page
 
 ```xml
 <h:form id="fm">
@@ -37,61 +36,57 @@ Bildschirmfotos (hell/dunkel, 1440/390) liegen in `docs/ui/1548/`.
 </h:form>
 ```
 
-Regeln, die der Lint hält (`PlaintextUiGrundlageLinterTest`): kein `style="…"`, kein eigenes
-`p:growl`, `_csrf` in jedem `h:form`. Der Bestand steht je Datei in `plaintext-ui-bestand.txt` und
-darf nur sinken.
+Rules the lint enforces (`PlaintextUiGrundlageLinterTest`): no `style="…"`, no `p:growl` of one's own, `_csrf` in every
+`h:form`. What existed before is frozen per file in `plaintext-ui-bestand.txt` and may only shrink.
 
-## Knöpfe und Rahmen: Abstand kommt aus der Hülle (Karte 3004)
+## Buttons and frames: spacing comes from the shell (card 3004)
 
-- **Knöpfe kleben nie.** Jeder `.ui-button` hat rundum `2px 4px` Rand aus `button-spacing.css`, also 8 px
-  zwischen zwei Knöpfen einer Zeile und Luft beim Umbruch. Seiten setzen keinen eigenen `margin` an Knöpfen.
-  Ausnahmen sind zusammengesetzte Bedienelemente (Buttonset, Splitbutton, Inputgroup, Paginator, Datepicker, Chips).
-  Sie stehen zentral in derselben Datei.
-- **Knopfleiste:** Knöpfe, Checkbox und Beschriftung in einer Zeile gehören in `<div class="pt-knopfleiste">`
-  (Flex, `gap: 8px`, bricht um; die Knöpfe darin ohne eigenen Rand). Vorbild: `praesentation.html` (Editor-Leiste).
-- **Rahmen halten Abstand:** `.card` auf App-Seiten hat `var(--pt-abstand-4)` (1.5rem) Innenabstand aus `layout.css`,
-  damit Rahmen nie an inneren Panels oder Text kleben.
-- Selektoren der Hülle beginnen mit `body`, sonst gewinnt `theme.css` (`body .ui-button{margin:0}`). Genau das
-  hatte die Regel aus Karte 478 bis 3004 unwirksam gemacht.
+- **Buttons never stick together.** Every `.ui-button` has a margin of `2px 4px` from `button-spacing.css`, i.e. 8 px
+  between two buttons in a row and room when they wrap. Pages set no `margin` of their own on buttons. Exceptions are
+  composite controls (button set, split button, input group, paginator, date picker, chips); they are listed centrally
+  in the same file.
+- **Button bar:** buttons, checkbox and label in one row belong in `<div class="pt-knopfleiste">` (flex, `gap: 8px`,
+  wraps; the buttons inside have no margin of their own).
+- **Frames keep their distance:** `.card` on application pages has a padding of `var(--pt-abstand-4)` (1.5rem) from
+  `layout.css`, so that frames never stick to inner panels or text.
+- Selectors of the shell begin with `body`; otherwise `theme.css` wins (`body .ui-button{margin:0}`).
 
-## Klassen für den Inhalt (Karte 3044)
+## Classes for the content (card 3044)
 
-| Klasse | Wofür |
+| Class | What for |
 |---|---|
-| `pt-karte` | Fläche mit Rahmen unter dem Seitenkopf, ersetzt das äussere `p:fieldset` |
-| `pt-formular` | an `h:panelGrid columns="2"`: Beschriftung links, Feld rechts, am Handy untereinander |
-| `pt-hinweisbox` | ein Satz, der auffallen soll; dazu `-ok`, `-warnung` oder `-fehler` |
-| `pt-zeile-warnung`, `pt-zeile-fehler` | Tabellenzeile mit Zustand, über `rowStyleClass` |
-| `pt-text-ok`, `-warnung`, `-fehler` | farbiger Text; für einen Status besser `pt:chip` |
-| `pt-leise`, `pt-klein`, `pt-code`, `pt-umbruch`, `pt-lesebreite` | Nebentext, kleine Schrift, Technisches, Freitext mit Umbrüchen, Textbreite |
-| `pt-tabelle-breit` (neben `pt-tabelle`) | Tabelle mit vielen Spalten: scrollt ab Tablettbreite in sich, statt Knöpfe abzuschneiden |
+| `pt-karte` | framed surface below the page header, replaces the outer `p:fieldset` |
+| `pt-formular` | on `h:panelGrid columns="2"`: label left, field right, stacked on a phone |
+| `pt-hinweisbox` | one sentence that should stand out; plus `-ok`, `-warnung` or `-fehler` |
+| `pt-zeile-warnung`, `pt-zeile-fehler` | table row with a state, through `rowStyleClass` |
+| `pt-text-ok`, `-warnung`, `-fehler` | coloured text; for a status prefer `pt:chip` |
+| `pt-leise`, `pt-klein`, `pt-code`, `pt-umbruch`, `pt-lesebreite` | secondary text, small print, technical text, free text with line breaks, reading width |
+| `pt-tabelle-breit` (next to `pt-tabelle`) | table with many columns: scrolls inside itself from tablet width down instead of cutting off buttons |
 
-- **Spaltenbreiten:** `pt-tabelle` richtet sie nach dem Inhalt. Mit `tableStyle="width: …"` (auch durch `pt:tableSettings`)
-  bleiben sie fest. Zwei Tabellen nebeneinander in einem `h:panelGrid` brauchen eine eigene Regel in der Seite.
-- **Keine eigene Meldungsstelle:** das Template zeigt jede Meldung im `globalGrowl`. `p:messages` nur im Dialog.
-- **Keine festen Farben:** `--pt-…` nehmen. Die alten Namen (`--surface-*`, `--text-color`, `--primary-color`) sind Aliase
-  für Bestandsseiten, neue Seiten benutzen sie nicht.
+- **Column widths:** `pt-tabelle` sizes them by content. With `tableStyle="width: …"` (also through `pt:tableSettings`)
+  they stay fixed. Two tables side by side in one `h:panelGrid` need a rule of their own in the page.
+- **No message area of your own:** the template shows every message in the `globalGrowl`. `p:messages` only in a dialog.
+- **No fixed colours:** use `--pt-…`. The old names (`--surface-*`, `--text-color`, `--primary-color`) are aliases for
+  existing pages; new pages do not use them.
 
-## Farbvarianten
+## Colour variants
 
-Drei statt zehn: **Grün** (Vorgabe neuer Benutzer), **Blau** (Rückfall für Unbekanntes) und
-**Orange** (die warme Seite). Gestrichene fallen nach Farbton auf die nächstliegende:
-Türkis/Violett → Blau, Avocado/Limette → Grün, Rot/Karmin/Gelb → Orange. Eigene Farben bleiben.
+Three: **green** (default for new users), **blue** (fallback for anything unknown) and **orange**. The former other
+variants fall back to the nearest hue: turquoise/purple → blue, avocado/lime → green, red/crimson/yellow → orange.
+Custom colours stay.
 
-## Für die Anwendungen beim root-Bump
+## For the applications when raising root
 
-- Nichts muss geändert werden; Bestandsseiten sehen gleich aus.
-- Wer will, schaltet den Lint scharf: einmal
-  `mvn test -Dtest=PlaintextUiGrundlageLinterTest -Dsurefire.failIfNoSpecifiedTests=false -Dplaintext.arch.ui-grundlage=bestand-schreiben`
-  im webapp-Modul, `plaintext-ui-bestand.txt` committen, dann `plaintext.arch.ui-grundlage=enforce`
-  in den `systemPropertyVariables` (wie in `plaintext-root-webapp/pom.xml`).
-- Eine eigene Template-Kopie (Oblique) bekommt `layout.css`, `ui-grundlage.js` und die vier neuen
-  Tags erst, wenn sie nachgezogen wird; bis dahin funktionieren nur die neuen Tags dort nicht.
+- Nothing has to change; existing pages look the same.
+- To arm the lint, run once in the webapp module
+  `mvn test -Dtest=PlaintextUiGrundlageLinterTest -Dsurefire.failIfNoSpecifiedTests=false -Dplaintext.arch.ui-grundlage=bestand-schreiben`,
+  commit `plaintext-ui-bestand.txt`, then set `plaintext.arch.ui-grundlage=enforce` in the `systemPropertyVariables`
+  (as in `plaintext-root-webapp/pom.xml`).
+- An application with its own copy of the template gets `layout.css`, `ui-grundlage.js` and the new tags only once that
+  copy is updated; until then just the new tags do not work there.
 
-## Offen (Folgekarten)
+## Open
 
-- `layout-light.css`/`layout-dark.css` auf die Tokens zurückführen und zu einer Datei machen
-  (berührt jede Bestandsseite und die Oblique-Kopie — eigener Schritt mit Sichtprüfung je App).
-- Bestand abbauen: 128 `style="` in 18 root-Dateien (Stand 22.12.2026, Karte 3044; vorher 544). Das meiste steckt in
-  Kopfzeile, Farbwahl, Login und den geteilten Tags.
-- Kontrast Orange: `#FF9800` mit weißer Schrift liegt unter 4.5:1 — Wert für Knöpfe prüfen.
+- Reduce `layout-light.css`/`layout-dark.css` to the tokens and merge them into one file (touches every existing page).
+- Reduce the existing inline styles: 129 `style="` in 19 `.xhtml` files (as of 23 December 2026, card 3085). Most sit in
+  the header, the colour picker, the login and the shared tags.

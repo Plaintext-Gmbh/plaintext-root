@@ -1,16 +1,16 @@
-# 2. Systemkontext
+# 2. System context
 
-![Systemkontext](kontext.drawio.svg)
+![System context](kontext.drawio.svg)
 
-| Nachbar | Richtung | Was |
+| Neighbour | Direction | What |
 |---------|----------|-----|
-| Benutzer, Admin, Root (Browser) | ein | JSF-Seiten der Anwendung, geschützt durch Menürollen und Page Access Guard |
-| MCP-Clients | ein | MCP-Werkzeuge mit API-Token (Scopes, Rollen, MCP-Freigabe) |
-| Anwendungen | bindet ein | Parent-POM und Bibliotheken |
-| Fach-Module (Jars) | Laufzeit | der Lader prüft Signatur und sha256 und lädt sie vor dem Start |
-| PostgreSQL | liest/schreibt | JPA, Migrationen mit Flyway |
-| OIDC-Anbieter | aus | Anmeldung ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)) |
-| Secret-Store | liest | Geheimnisse, nie in den Einstellungen |
-| Maven-/Modul-Registry | aus/ein | Releases hinaus, Modul-Jars herein |
+| User, admin, root (browser) | in | JSF pages of the application, protected by menu roles and the Page Access Guard |
+| MCP clients | in | MCP tools with an API token (scopes, roles, MCP release) |
+| Applications | consume | parent POM and libraries |
+| Runtime modules (jars) | runtime | the loader checks signature and sha256 and loads them before the start |
+| PostgreSQL | read/write | JPA, migrations with Flyway |
+| OIDC provider | out | sign-in ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)) |
+| Secret store | read | secrets, never in the settings |
+| Maven and module registry | out/in | releases out, module jars in |
 
-Das Diagramm trägt sein Modell und lässt sich in draw.io bearbeiten.
+The diagram carries its own model and can be edited in draw.io.

@@ -12,7 +12,7 @@ Thank you for your interest in contributing to Plaintext Root! This document pro
 
 ### Suggesting Features
 
-- Open a [Discussion](https://github.com/Plaintext-Gmbh/plaintext-root/discussions) to propose new features
+- Open an [issue](https://github.com/Plaintext-Gmbh/plaintext-root/issues) to propose new features
 - Describe the use case and why it would be valuable
 
 ### Security Issues
@@ -39,9 +39,9 @@ generated from commit messages. What matters is the content:
 - **Body:** the *why* — the observation, the wrong assumption, the alternative you
   rejected. The code shows the *what*; the message is the only place the *why*
   survives.
-- Release notes are written by hand into [CHANGELOG.md](CHANGELOG.md) per release.
-  The `Release version X.Y.Z` and `Prepare next development iteration` commits are
-  produced by the release tooling — do not write those by hand.
+- Changes a consumer can notice go under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md), in English.
+  The release renames that block and creates the `Prepare next development iteration`
+  commit — do not write either by hand.
 
 ### Branch Protection
 
@@ -51,24 +51,21 @@ generated from commit messages. What matters is the content:
 
 ### What happens to your PR in CI
 
-- The pipeline (`.woodpecker/build.yml`) runs build and tests. For pull
-  requests it runs in `ci-only` mode — it never deploys.
-- GitHub does not hand repository secrets to workflows triggered from a fork.
-  Steps that would need them are skipped; that is expected and not a failure of
-  your change.
-- The Playwright UI check (`.woodpecker/playwright.yml`) is informational
-  and does not block a merge.
+- `.woodpecker/build.yml` builds, runs the unit tests and starts the application once
+  with the module loader. `.woodpecker/playwright.yml` runs the browser tests. Neither
+  publishes anything.
+- What each step does, and what to do when one is red: [CI pipeline](docs/CI.md).
 
 ## Development Setup
 
 ### Prerequisites
 
-- Java 25+ (e.g. via [SDKMAN](https://sdkman.io/): `sdk install java 25-open`)
+- Java 21+; CI uses JDK 25 (e.g. via [SDKMAN](https://sdkman.io/): `sdk install java 25-open`)
 - Maven 3.9+
 - Docker or Podman — only needed to run the application against the local
   PostgreSQL from `compose.yaml`. The build, the unit tests **and** the
   integration tests run without it: the integration tests boot an embedded
-  PostgreSQL (`io.zonky.test:embedded-postgres`, see `plaintext-root-webapp/pom.xml`).
+  PostgreSQL (`io.zonky.test:embedded-postgres`, class `EmbeddedPg` in `plaintext-root-testsupport`).
 
 ### Quick Start
 
@@ -90,7 +87,8 @@ mvn spring-boot:run -pl plaintext-root-webapp
 The app is then available at <http://localhost:8080>. There is no embedded
 fallback database — the compose defaults match `application.yml`, so nothing else
 needs configuring. See the [README](README.md) for the environment variables that
-point the app at another PostgreSQL.
+point the app at another PostgreSQL, and [Getting started](docs/GETTING_STARTED.md#step-5-first-login)
+for the first sign-in.
 
 ### Running Tests
 
@@ -102,9 +100,9 @@ mvn clean verify -DskipITs      # skip the integration tests
 
 ### Playwright UI tests
 
-`SelfServicePlaywrightIT` and `RootPagesPlaywrightIT` in `plaintext-root-webapp`
-drive the real application in a headless Chromium. They run in CI
-(`.woodpecker/playwright.yml`, informational only). To run them locally you
+The `*PlaywrightIT` classes in `plaintext-root-webapp` drive the real application in a
+headless Chromium. CI runs the ones listed in `.woodpecker/playwright.yml`; add a new
+class there. To run them locally you
 need the Chromium build that Playwright downloads into `~/.cache/ms-playwright`
 — once per machine:
 
@@ -112,7 +110,7 @@ need the Chromium build that Playwright downloads into `~/.cache/ms-playwright`
 # 1. Install the internal SNAPSHOT modules so the classpath below resolves
 mvn -B -q -DskipTests install
 
-# 2. Let Playwright fetch its Chromium (same commands as the CI workflow)
+# 2. Let Playwright fetch its Chromium (CI uses an image that already contains it)
 mvn -B -q dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt \
     -pl plaintext-root-webapp -am
 java -cp "$(cat /tmp/cp.txt):plaintext-root-webapp/target/classes" \
@@ -171,13 +169,14 @@ A few conventions that are not obvious from the outside:
 ## Database Migrations
 
 Flyway migrations live in each module's `src/main/resources/db/migration/` and
-are named `V{seconds-since-2000}__description.sql`:
+are named `V{Unix time in seconds}__description.sql`:
 
 ```bash
-echo $(( $(date +%s) - 946684800 ))
+date +%s
 ```
 
-Never modify a migration that has already been released — add a new one.
+Never modify a migration that has already been released — add a new one. Details:
+[Flyway migrations](docs/FLYWAY_MIGRATIONS.md).
 
 ## License
 

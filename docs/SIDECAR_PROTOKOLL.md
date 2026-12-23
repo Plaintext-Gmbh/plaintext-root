@@ -1,29 +1,30 @@
-# Plaintext-Sidecar-Protokoll, Version 1
+# Plaintext sidecar protocol, version 1
 
-Ein **Sidecar** ist ein eigenständiger Container, der einer Plaintext-Anwendung eine Dienstleistung
-anbietet: WhatsApp- oder Signal-Anbindung, Bilderkennung, Bildumrechnung und Ähnliches. Damit eine
-Anwendung einen solchen Dienst findet, seinen Zustand anzeigt und ihn ohne eigenen Code nutzt,
-beantwortet jeder Sidecar zwei kleine HTTP-Anfragen. Mehr verlangt das Protokoll nicht.
+A **sidecar** is a standalone container that offers a service to a Plaintext application: a WhatsApp or Signal
+connection, image recognition, image conversion and the like. So that an application can find such a service, show its
+state and use it without code of its own, every sidecar answers two small HTTP requests. The protocol asks for nothing
+more.
 
-Gegenstück in der Anwendung ist das Root-Modul `plaintext-admin-sidecars`. Es fragt die Dienste ab
-und zeigt sie unter *Root → Sidecars*. Dort lässt sich auch ein Token hinterlegen. Über MCP gibt das
-Modul alles an ein LLM weiter, und andere Module finden über `SidecarRegister` einen Dienst nach
-seiner **Fähigkeit** statt nach seinem Containernamen.
+The counterpart in the application is the module `plaintext-modul-sidecars`. It polls the services and shows them under
+*Root → Sidecars*, where a token can be stored as well. Through MCP the module hands everything on to an LLM, and other
+modules use `SidecarRegister` (`plaintext-root-interfaces`) to find a service by its **capability** instead of its
+container name.
 
-## 1. Beschreibung: `GET /.well-known/plaintext-sidecar`
+The JSON keys and the fixed values are part of the contract and are therefore German (`faehigkeiten`, `eingeschraenkt`, …).
 
-Der Aufruf braucht **keinen Token** und antwortet in höchstens 3 Sekunden mit `200` und
-`Content-Type: application/json`:
+## 1. Description: `GET /.well-known/plaintext-sidecar`
+
+The call needs **no token** and answers within 3 seconds with `200` and `Content-Type: application/json`:
 
 ```json
 {
   "protokoll": "plaintext-sidecar/1",
   "name": "fotos",
-  "titel": "Fotos: Erkennung und Bildumrechnung",
-  "beschreibung": "Bildvektoren, Stichworte und Gesichter (Immich-Modelle) sowie HEIC→JPEG ohne Metadaten.",
+  "titel": "Photos: recognition and image conversion",
+  "beschreibung": "Image vectors, keywords and faces (Immich models) as well as HEIC→JPEG without metadata.",
   "version": "1.4.0",
   "status": "ok",
-  "statusText": "Modelle geladen",
+  "statusText": "Models loaded",
   "auth": { "art": "bearer" },
   "teile": [
     { "name": "modell.clip", "status": "ok", "text": "ViT-B-32__openai" },
@@ -32,8 +33,8 @@ Der Aufruf braucht **keinen Token** und antwortet in höchstens 3 Sekunden mit `
   "faehigkeiten": [
     {
       "id": "bild.vorschau",
-      "titel": "Vorschaubild erzeugen",
-      "beschreibung": "Rechnet ein Bild (JPEG, HEIC, PNG …) in ein JPEG der gewünschten Breite um, mit EXIF-Drehung und ohne Metadaten.",
+      "titel": "Create a preview image",
+      "beschreibung": "Converts an image (JPEG, HEIC, PNG …) into a JPEG of the requested width, with EXIF rotation and without metadata.",
       "methode": "POST",
       "pfad": "/bild/vorschau",
       "eingabe": { "inhalt": "image/*", "parameter": { "type": "object", "properties": { "breite": { "type": "integer", "minimum": 16, "maximum": 4096 } } } },
@@ -43,89 +44,80 @@ Der Aufruf braucht **keinen Token** und antwortet in höchstens 3 Sekunden mit `
       "seiteneffekt": "keiner"
     }
   ],
-  "doku": "https://github.com/Plaintext-Gmbh/plaintext-sidecar-fotos#readme"
+  "doku": "https://example.com/plaintext-sidecar-fotos/readme"
 }
 ```
 
-| Feld | Pflicht | Bedeutung |
+| Field | Required | Meaning |
 |---|---|---|
-| `protokoll` | ja | Immer `plaintext-sidecar/1`. Eine neue Hauptversion bekommt eine neue Zahl. Ein Aufrufer, der die Zahl nicht kennt, zeigt den Dienst als «Protokoll unbekannt» an und nutzt ihn nicht. |
-| `name` | ja | Kurz, stabil, `[a-z0-9-]{1,40}`, z. B. `whatsapp`, `signal`, `fotos`. Er ist der Schlüssel in der Registry, der Token hängt an ihm. |
-| `titel`, `beschreibung` | ja / nein | Für Menschen und für ein LLM, das plant. |
-| `version` | ja | Version des Dienstes (nicht des Protokolls). |
-| `status` | ja | `ok`, `eingeschraenkt` (läuft, aber ein Teil fehlt, z. B. WhatsApp nicht gekoppelt) oder `fehler`. |
-| `statusText` | nein | Ein Satz zum Status. |
-| `auth.art` | ja | `bearer` (alle Fähigkeiten mit `auth: true` brauchen `Authorization: Bearer <token>`) oder `keine`. |
-| `teile` | nein | Unterzustände mit `name`, `status` und `text`. |
-| `faehigkeiten` | ja | Liste, darf leer sein, siehe Abschnitt 3. |
-| `doku` | nein | URL der ausführlichen Beschreibung. |
+| `protokoll` | yes | Always `plaintext-sidecar/1`. A new major version gets a new number. A caller that does not know the number shows the service as «Protokoll unbekannt» and does not use it. |
+| `name` | yes | Short, stable, `[a-z0-9-]{1,40}`, e.g. `whatsapp`, `signal`, `fotos`. It is the key in the registry; the token hangs on it. |
+| `titel`, `beschreibung` | yes / no | For people, and for an LLM that plans. |
+| `version` | yes | Version of the service (not of the protocol). |
+| `status` | yes | `ok`, `eingeschraenkt` (runs, but a part is missing, e.g. WhatsApp not paired) or `fehler`. |
+| `statusText` | no | One sentence on the status. |
+| `auth.art` | yes | `bearer` (all capabilities with `auth: true` need `Authorization: Bearer <token>`) or `keine`. |
+| `teile` | no | Partial states with `name`, `status` and `text`. |
+| `faehigkeiten` | yes | List, may be empty, see section 3. |
+| `doku` | no | URL of the detailed description. |
 
-**Was nie in die Beschreibung gehört:** Tokens, Passwörter, Telefonnummern, Namen, Nachrichteninhalte
-oder interne Pfade. Die Antwort ist ohne Anmeldung lesbar.
+**What never belongs in the description:** tokens, passwords, phone numbers, names, message contents or internal paths.
+The answer can be read without signing in.
 
-## 2. Token prüfen: `GET /.well-known/plaintext-sidecar/auth`
+## 2. Checking the token: `GET /.well-known/plaintext-sidecar/auth`
 
-Der Aufruf kommt mit `Authorization: Bearer <token>` und hat genau zwei Antworten:
+The call comes with `Authorization: Bearer <token>` and has exactly two answers:
 
-- `200` mit `{"gueltig": true}` bei einem gültigen Token,
-- `401` bei einem fehlenden oder falschen Token. Die Antwort darf nicht verraten, ob es einen Token gibt.
+- `200` with `{"gueltig": true}` for a valid token,
+- `401` for a missing or wrong token. The answer must not reveal whether a token exists.
 
-Bei `auth.art = keine` antwortet der Aufruf immer mit `200`. Den Vergleich macht der Dienst in
-konstanter Zeit (z. B. `crypto.timingSafeEqual`, `MessageDigest.isEqual`).
+With `auth.art = keine` the call always answers `200`. The service compares in constant time (e.g.
+`crypto.timingSafeEqual`, `MessageDigest.isEqual`).
 
-## 3. Fähigkeiten
+## 3. Capabilities
 
-Eine Fähigkeit ist ein Endpunkt des Dienstes mit einer **stabilen, gepunkteten `id`**. Andere Module
-und ein LLM planen mit dieser `id`, nicht mit dem Containernamen. Bieten zwei Dienste dieselbe `id`
-an, sind sie austauschbar.
+A capability is an endpoint of the service with a **stable, dotted `id`**. Other modules and an LLM plan with this
+`id`, not with the container name. If two services offer the same `id`, they are interchangeable.
 
-| Feld | Pflicht | Bedeutung |
+| Field | Required | Meaning |
 |---|---|---|
-| `id` | ja | `bereich.tätigkeit[.genauer]`, Kleinbuchstaben, z. B. `bild.vorschau`, `gesicht.erkennen`, `nachricht.senden.whatsapp`, `kontakt.erreichbar.signal`. |
-| `titel`, `beschreibung` | ja | Was die Fähigkeit tut, wofür man sie braucht, was sie nicht tut. |
-| `methode`, `pfad` | ja | HTTP-Methode und Pfad relativ zur Basis-URL, ohne Platzhalter im Pfad. Parameter gehören in Query oder Body. |
-| `eingabe` | nein | JSON-Schema des Bodys bzw. der Query (`parameter`). Bei binären Daten zusätzlich `inhalt` mit dem Medientyp. |
-| `ausgabe` | nein | JSON-Schema der Antwort oder `inhalt` bei binärer Antwort. |
-| `auth` | ja | `true`, wenn der Token nötig ist. |
-| `mcp` | nein, Vorgabe `false` | `true` erlaubt den Aufruf über das allgemeine MCP-Werkzeug `rufe_sidecar_faehigkeit`. Nur setzen, wenn ein LLM die Fähigkeit ohne Rückfrage auslösen darf. Fähigkeiten mit `seiteneffekt: aussen` ruft die Registry über dieses Werkzeug **nie** auf, auch nicht mit `mcp: true`. |
-| `seiteneffekt` | ja | `keiner` (nur lesen oder rechnen), `intern` (ändert Zustand im Dienst) oder `aussen` (wirkt nach aussen, z. B. sendet eine Nachricht). |
+| `id` | yes | `area.activity[.detail]`, lower case, e.g. `bild.vorschau`, `gesicht.erkennen`, `nachricht.senden.whatsapp`, `kontakt.erreichbar.signal`. |
+| `titel`, `beschreibung` | yes | What the capability does, what it is needed for, what it does not do. |
+| `methode`, `pfad` | yes | HTTP method and path relative to the base URL, without placeholders in the path. Parameters belong in the query or the body. |
+| `eingabe` | no | JSON schema of the body or the query (`parameter`). For binary data additionally `inhalt` with the media type. |
+| `ausgabe` | no | JSON schema of the answer, or `inhalt` for a binary answer. |
+| `auth` | yes | `true` if the token is needed. |
+| `mcp` | no, default `false` | `true` allows the call through the general MCP tool `rufe_sidecar_faehigkeit`. Set it only if an LLM may trigger the capability without asking. The registry **never** calls capabilities with `seiteneffekt: aussen` through this tool, not even with `mcp: true`. |
+| `seiteneffekt` | yes | `keiner` (only reads or computes), `intern` (changes state inside the service) or `aussen` (acts on the outside world, e.g. sends a message). |
 
-## 4. Wie eine Anwendung die Sidecars nutzt
+## 4. How an application uses the sidecars
 
-- **Übersicht:** *Root → Sidecars* zeigt jeden Dienst mit Status, Teilen, Fähigkeiten und Zugang
-  (kein Token, Token gültig, Token ungültig). Dort wird der Token hinterlegt, er wird sofort gegen
-  `…/auth` geprüft.
-- **Module:** `SidecarRegister.fuer("bild.vorschau")` liefert Basis-URL und Token eines erreichbaren
-  Dienstes mit dieser Fähigkeit (Status `ok` vor `eingeschraenkt`, nie `fehler`).
-- **MCP:** `list_sidecars`, `get_sidecar` (vollständige Beschreibung als Planungsgrundlage),
-  `find_sidecar_faehigkeit`, `pruefe_sidecar`, `registriere_sidecar`, `set_sidecar_token` (nur
-  schreiben) und `rufe_sidecar_faehigkeit` (nur `mcp: true` und kein `aussen`). Alles nur mit der
-  Rolle ROOT, Ändern und Aufrufen zusätzlich mit `scope=ADMIN`.
+- **Overview:** *Root → Sidecars* shows every service with status, parts, capabilities and access (no token, token
+  valid, token invalid). The token is stored there and checked against `…/auth` at once.
+- **Modules:** `SidecarRegister.fuer("bild.vorschau")` returns base URL and token of a reachable service with this
+  capability (status `ok` before `eingeschraenkt`, never `fehler`).
+- **MCP:** `list_sidecars`, `get_sidecar` (complete description as a basis for planning),
+  `find_sidecar_faehigkeit`, `pruefe_sidecar`, `registriere_sidecar`, `set_sidecar_token` (write only) and
+  `rufe_sidecar_faehigkeit` (only `mcp: true` and not `aussen`). All of it only with the role ROOT; changing and
+  calling additionally need `scope=ADMIN`.
 
-## 5. Betrieb
+## 5. Operation
 
-- Der Dienst lauscht nur im internen Docker-Netz der Anwendung. Einen veröffentlichten Port braucht er
-  nicht, und Container dürfen keinen Docker-Socket bekommen, um sich gegenseitig zu entdecken.
-- Den Token setzt der Betreiber im Dienst (z. B. Umgebungsvariable `SIDECAR_TOKEN`) und hinterlegt
-  denselben Wert unter *Root → Sidecars*. Die Anwendung schickt ihn bei jedem Aufruf einer Fähigkeit
-  mit `auth: true`.
-- Welche Dienste eine Anwendung kennt, steht in `plaintext.sidecars` (`name=url`, kommagetrennt) oder
-  wird unter *Root → Sidecars* von Hand ergänzt. Von Hand gehen nur Hosts aus
-  `plaintext.sidecars.erlaubte-hosts` oder aus der Konfiguration, damit die Übersicht kein Werkzeug
-  wird, um beliebige Adressen im LAN abzufragen.
-- Repos heissen `plaintext-sidecar-<name>`, sind privat und bauen mit Woodpecker in die Registry auf
-  dem NAS.
+- The service listens only on the application's internal container network. It needs no published port, and containers
+  must not be given a Docker socket in order to discover each other.
+- The operator sets the token in the service (e.g. as an environment variable) and stores the same value under
+  *Root → Sidecars*. The application sends it with every call of a capability with `auth: true`.
+- Which services an application knows is configured in `plaintext.sidecars` (`name=url`, comma-separated) or added by
+  hand under *Root → Sidecars*. By hand only hosts from `plaintext.sidecars.erlaubte-hosts` or from the configuration
+  are accepted, so that the overview does not become a tool for querying arbitrary addresses in the network.
+- Repositories are named `plaintext-sidecar-<name>`.
 
-## 6. Prüfliste für einen neuen Sidecar
+## 6. Checklist for a new sidecar
 
-1. `GET /.well-known/plaintext-sidecar` liefert ohne Token `200` mit allen Pflichtfeldern, ohne
-   Geheimnisse und ohne Personendaten.
-2. `GET /.well-known/plaintext-sidecar/auth` liefert mit richtigem Token `200`, mit falschem und
-   ohne Token `401`.
-3. Jede Fähigkeit mit `auth: true` lehnt einen Aufruf ohne Token mit `401` ab.
-4. `status` sagt die Wahrheit: Was nicht geht, meldet `eingeschraenkt` oder `fehler` mit
-   `statusText` und nicht `ok`.
-5. Der Dienst erscheint nach dem Eintrag in `plaintext.sidecars` unter *Root → Sidecars* mit
-   Status, Version, Fähigkeiten und nach dem Hinterlegen des Tokens mit «Token gültig».
-
-Mit dem Beispiel-Repo `plaintext-sidecar-beispiel` lässt sich das in wenigen Minuten nachbauen.
+1. `GET /.well-known/plaintext-sidecar` answers `200` without a token, with all required fields, without secrets and
+   without personal data.
+2. `GET /.well-known/plaintext-sidecar/auth` answers `200` with the right token and `401` with a wrong one or none.
+3. Every capability with `auth: true` rejects a call without a token with `401`.
+4. `status` tells the truth: whatever does not work reports `eingeschraenkt` or `fehler` with a `statusText`, not `ok`.
+5. After the entry in `plaintext.sidecars` the service appears under *Root → Sidecars* with status, version and
+   capabilities, and with «Token gültig» once the token has been stored.

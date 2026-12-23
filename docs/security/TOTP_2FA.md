@@ -16,6 +16,9 @@ lives with the IdP.
 plaintext.security.totp.enabled=true          # PLAINTEXT_SECURITY_TOTP_ENABLED
 ```
 
+Alternatively ROOT switches it on in the application under *Root → Setup*. The feature is active as soon as the property
+**or** the setup of any tenant enables it.
+
 Optional fine-tuning (with defaults):
 
 | Property | Default | Meaning |
@@ -23,6 +26,7 @@ Optional fine-tuning (with defaults):
 | `plaintext.security.totp.enabled` | `false` | master switch for the whole feature |
 | `plaintext.security.totp.issuer` | `Plaintext` | issuer name in the authenticator app (part of the `otpauth://` URI) |
 | `plaintext.security.totp.allowed-time-period-discrepancy` | `1` | tolerance in 30-second windows (±1 against clock drift, the RFC 6238 recommendation) |
+| `plaintext.security.totp-encryption-key` | remember-me key | key material that encrypts the stored secrets, see *Data model* |
 | `plaintext.security.totp.recovery-code-count` | `10` | number of one-time recovery codes generated during setup |
 | `plaintext.security.totp.enforce-for-roles` | `[]` | **placeholder** (not enforced yet), see *Enforcing* below |
 
@@ -89,34 +93,33 @@ POST /login  (username + password + _csrf)
   the success handler sets after a correct password) the endpoint logs nobody in – it redirects
   back to the login.
 - **Applies to every login path.** The gate hangs off the success handler, not off the individual
-  login path – which is why it automatically covers new paths as well. The special path
-  `/token-login` once built the `SecurityContext` itself and logged TOTP users in without a
-  second factor; it has been removed as of card 560. See `docs/security/LOGIN_PATHS.md`.
+  login path – which is why it automatically covers new paths as well. See
+  [Login paths](LOGIN_PATHS.md).
 - **Rate limit.** Failed attempts at the second factor go through the existing
   `AccountLockoutService` (brute-force protection).
 - **CSRF stays active** on the TOTP page (token in the form).
 
-## Enforcing (ROOT/ADMIN) – follow-up PR
+## Enforcing
 
 The property `plaintext.security.totp.enforce-for-roles` exists as a **placeholder** but is
-**not enforced yet**. A follow-up PR can build on it in order to force users of certain roles
-(`ADMIN`, for example) who log in without TOTP configured into the setup flow. That enforcement
-is deliberately not part of this PR (scope + PROD risk).
+**not enforced**: setting up a second factor is up to the user.
 
 ## Data model / migration
 
-`MY_USER_ENTITY` is extended additively (migration `V1784100000__user_add_totp_2fa.sql`,
-PostgreSQL (like every migration in this project — there is no HSQLDB here)):
+Columns of `MY_USER_ENTITY` (migrations `V1784100000__user_add_totp_2fa.sql` and
+`V1788027866__totp_secret_verschluesselt.sql`):
 
 | Column | Type | Meaning |
 | --- | --- | --- |
-| `TOTP_SECRET` | `VARCHAR(64)` | Base32 secret, `NULL` as long as it is not set up |
+| `TOTP_SECRET` | `VARCHAR(255)` | secret, encrypted with AES-256-GCM (prefix `enc1:`), `NULL` as long as it is not set up |
 | `TOTP_ENABLED` | `BOOLEAN DEFAULT FALSE` | only `TRUE` after confirmed setup |
 | `RECOVERY_CODES` | `VARCHAR(2000)` | XStream-serialized set of hashed recovery codes |
 
+**Keep the encryption key.** If it changes, the stored secrets can no longer be read and the users have to set up their second
+factor again. If neither key is configured, secrets are stored unencrypted, with a warning in the log.
+
 ## Library
 
-[`dev.samstevens.totp:totp:1.7.1`](https://github.com/samdjstevens/java-totp) –
-`dev.samstevens.totp` 1.7.1, a plain Java library with no Spring ties: Base32 secret, `otpauth://` URI, QR code (PNG data URI via
+[`dev.samstevens.totp`](https://github.com/samdjstevens/java-totp), a plain Java library with no Spring ties: Base32 secret, `otpauth://` URI, QR code (PNG data URI via
 ZXing) and code verification that tolerates time-window drift. The optional NTP `commons-net`
 time provider is excluded (we use `SystemTimeProvider`).

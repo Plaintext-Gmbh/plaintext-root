@@ -1,184 +1,130 @@
-# `pt:tableSettings` einsetzen — Anleitung für KIs
+# Using `pt:tableSettings`
 
-Stand: Karte 2333 (17.11.2026). Repo: `Plaintext-Gmbh/plaintext-root` (bis 06.12.2026 `plaintext-root-v2`)
-(Tag + CSS + JS in `plaintext-root-template`, Java in `plaintext-root-tablesettings`).
+`pt:tableSettings` is the control panel of a table: visible columns, order, widths, paginator and named profiles, saved
+per person. The tag, its CSS and its JavaScript are in `plaintext-root-template`, the Java side (`TableSettings`,
+package `ch.plaintext.boot.table`) in `plaintext-root-tablesettings`. The jar of that module also packs the tag, CSS and JavaScript, for
+applications without the template.
 
-Karte 2333 (17.11., gilt vor allem Älteren weiter unten): Die Griffe im Tabellenkopf hängen am
-Modus: «Anpassen» keine, «Verschieben» nur Verschiebe-Griffe, «Vergrössern» nur der
-Verbreitern-Griff. Der **feste Stand ist entfernt** (kein «Aktuellen Stand festhalten», kein
-Doppelklick auf den Modus-Knopf); jede Änderung speichert sofort. Das Feld **«Feste Breite»**
-steht nur im Modus «Vergrössern» neben dem Modus-Knopf und lebt nur in der Sitzung: Doppelklick
-auf einen Verbreitern-Griff füllt das leere Feld mit der Breite dieser Spalte (das Panel geht
-dabei am Regler-Symbol auf), mit einem Wert im Feld bekommt die Spalte genau diese Breite
-(Wert < 44 px wird verworfen). Das Panel bleibt beim Anlegen eines Profils offen, die
-Spaltenliste nutzt die ganze Breite und merkt sich ihre gezogene Höhe.
+This page explains how to add the panel to a table, how saving works and where the known pitfalls are.
 
-Karte 2160 (14.11.): Gesamtbreite und Zielspaltenbreite samt Java entfernt
-(`getGesamtBreite`/`getZielSpaltenBreite`/Verteilen/«Breiten zurücksetzen» — alte Stände mit
-diesen Feldern ignoriert die Ablage beim Laden). Neu: **exakte Breite eintragen** — Doppelklick
-auf den Modus-Knopf im Modus «Vergrössern» (Resize) klappt im Ansicht-Reiter ein Feld auf
-(Ziel = zuletzt gezogene Spalte, Vorschlag = ihre Breite; Wert < 44 px wird verworfen). Der
-Wert landet über `persist()` im aktiven Profil. Im Modus «Verschieben»/«Anpassen» stellt der
-Doppelklick weiterhin den festen Stand her (Runde 7).
-
-Runde 7 (13.11.): Reiter «Breiten» entfernt — Breiten zieht man im Modus Resize. Neu im
-Ansicht-Reiter: «Aktuellen Stand festhalten» merkt Breiten und Reihenfolge
-(`TableState.festerStand`, wandert mit ins Profil); ein **Doppelklick auf den Modus-Knopf**
-stellt die Tabelle genau darauf zurück (`anzeige.festerStandHerstellen(tabelle)`). Modus-Knopf
-heisst «Anpassen»/«Adjust», in diesem Modus outline, sonst gefüllt; Reorder und Resize haben
-eigene Symbole, die Spaltenköpfe zeigen im jeweiligen Modus ein Griff-Viereck (Reorder links
-am Titel, Resize rechts). Skript und Stil lädt das Tag jetzt immer, auch ohne `mitBreiten`.
-
-Runde 6 (13.11.): Widget mehrsprachig (de/en/fr/it, Bundle
-`ch.plaintext.boot.table.tablesettings`, Basis = de), Meldungen als Growl (FacesMessages,
-globalGrowl des Templates — kein Meldungs-Panel mehr), Dreifach-Modus-Schalter, Papierkorb
-im Profil, Hoch/Runter-Buttons der Reihenfolge-Liste entfernt (nur Griff), Paginator- und
-Breiten-Layout aufgeraeumt, Vorgabe-Spaltenbreiten x1.3 (gespeicherte Breiten unveraendert); seit Karte 3044 abzueglich 28 px Innenabstand, nie unter der Vorgabe.
-
-Diese Datei erklärt zwei Dinge: wie man den Bedienbereich einer Tabelle einbaut und wie
-das Speichern pro Person funktioniert (und wo die bekannten Fallstricke liegen).
-
-## 1. Minimaler Einsatz
+## 1. Minimal use
 
 ```xhtml
 <h:form id="fm">
-    <pt:tableSettings anzeige="#{meinBackingBean.anzeige}" tabelle=":fm:tbl"
-                      legend="Anzeige einrichten"/>
-    <p:dataTable id="tbl" value="#{meinBackingBean.zeilen}" var="z"
-                 draggableColumns="#{meinBackingBean.anzeige.verschiebenAktiv}"
-                 resizableColumns="#{meinBackingBean.anzeige.groesseAendernAktiv}">
-        <p:ajax event="colReorder" listener="#{meinBackingBean.anzeige.onColReorder(event, ':fm:tbl')}"
+    <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+    <pt:tableSettings anzeige="#{myBackingBean.anzeige}" tabelle=":fm:tbl"/>
+    <p:dataTable id="tbl" value="#{myBackingBean.rows}" var="z"
+                 draggableColumns="#{myBackingBean.anzeige.verschiebenAktiv}"
+                 resizableColumns="#{myBackingBean.anzeige.groesseAendernAktiv}">
+        <p:ajax event="colReorder" listener="#{myBackingBean.anzeige.onColReorder(event, ':fm:tbl')}"
                 update="fm:anz-bereich :fm:tbl"/>
         <p:column headerText="Name">...</p:column>
     </p:dataTable>
 </h:form>
 ```
 
-Pflicht-Attribute: `anzeige` (das `TableSettings`-Objekt der Seite), `tabelle` (Suchausdruck
-für Ajax-Updates, **mit führendem Doppelpunkt**, also `:fm:tbl`). Optional: `settingsId`
-(nur bei zwei Bedienbereichen auf einer Seite), `legend`, `tabelleDomId`.
+Mandatory attributes: `anzeige` (the page's `TableSettings` object) and `tabelle` (search expression for the Ajax
+updates, **with a leading colon**, i.e. `:fm:tbl`). Optional: `settingsId` (prefix of the component ids, default `anz`;
+only needed with two panels on one page), `legend` (title for accessibility) and `tabelleDomId`.
 
-Die drei Verdrahtungszeilen an der Tabelle sind Pflicht — ohne sie bleibt der Modus-Schalter
-im Panel wirkungslos (das Tag kann fremde Komponenten nur anbieten). Seit Runde 6 (13.11.)
-ist der Schalter ein Dreifach-Umschalter: «Spalten anpassen» (beide aus) -> «Verschieben»
-(draggableColumns an) -> «Vergroessern» (resizableColumns an) -> zurueck. Er setzt genau die
-beiden Eigenschaften, die hier gebunden werden. Breiten wirken, wenn die Seite zusätzlich bindet:
-`width="#{anzeige.breite('key')}"` je Spalte und `tableStyle="#{anzeige.tabellenBreite}"`
-(siehe JavaDoc `TableSettings`), Paginierung wie im Tag-Kopfkommentar beschrieben.
+The three wiring lines on the table are mandatory. Without them the mode button in the panel has no effect, because the
+tag can only offer this to a component that is not its own.
 
-## 2. Das TableSettings-Objekt
+The page also has to bind what it wants to use:
+
+| Wanted | Binding |
+|---|---|
+| column width | `width="#{x.anzeige.breite('key')}"` per column, `tableStyle="#{x.anzeige.tabellenBreite}"` on the table |
+| paginator and page size | `paginator`, `paginatorPosition`, `rows`, `rowsPerPageTemplate` from `x.anzeige`, plus `<p:ajax event="page" listener="#{x.anzeige.onPage}"/>` |
+| sorting | `sortBy="#{x.anzeige.sortMeta}"` and `<p:ajax event="sort" listener="#{x.anzeige.onSort}"/>` |
+
+Living example: `useradmin.xhtml` in `plaintext-root-webapp`.
+
+## 2. How it behaves
+
+- **Mode button** at the top of the panel, three states in turn: «Anpassen» (no handles in the table header),
+  «Verschieben» (only the handles for moving), «Vergrössern» (only the handle for widening). The mode belongs to the
+  session and is never saved.
+- **Every change is saved at once.** There is no save button and no separate «fixed state».
+- **«Feste Breite»** appears in the mode «Vergrössern». A double click on the handle of a column fills the empty field with
+  the width of that column; if the field holds a value, the column gets exactly that width. Values below the minimum
+  width are dropped. The field itself is never saved.
+- **Default widths** are rendered 1.3 times as wide as configured, less 28 px of padding and never below the configured
+  value. Saved widths are used unchanged.
+- **Languages:** de, en, fr, it (bundle `ch.plaintext.boot.table.tablesettings`, base de).
+- **On a phone** (below 768 px) saved widths do not apply; visibility and profiles do.
+
+## 3. The `TableSettings` object
 
 ```java
-@Inject /* oder Spring @Autowired */ TableStateStore store;
+private final TableSettings anzeige = new TableSettings("mypage", true, 20); // page key, with widths, rows per page
 
-public TableSettings anzeige() {
-    return new TableSettings("seite", true, 200); // Seitenname, mitBreiten, Vorgabe Zeilen/Seite
+@PostConstruct
+void init() {
+    anzeige.init(store, List.of(                                   // store = the injected TableStateStore
+            new TableColumn("name", "Name", 200, true, true),      // visible by default, mandatory
+            new TableColumn("status", "Status", 120)));
 }
 ```
 
-Der Konstruktor lädt den gespeicherten Stand über `TableStateStore`. root bringt
-`UserPreferenceTableStateStore` mit (JSON je Benutzer und Mandant in `UserPreference`) —
-eigene Apps können das `TableStateStore`-Interface implementieren und injizieren.
+`init` loads the saved state. A state that cannot be read is replaced by a fresh one instead of blocking the page. The
+fifth value of `TableColumn` (`required`) makes a column mandatory: it stays visible even with «Alle aus».
 
-**Ablage austauschen (Karte 2086).** `ch.plaintext.boot.table` liegt nur noch im Artefakt
-`plaintext-root-tablesettings`; root-common hängt davon ab. Der Default-Store kommt per
-AutoConfiguration (`ch.plaintext.boot.tablestore.TableStateStoreAutoConfiguration`) und nur,
-solange die App **keine eigene `TableStateStore`-Bean** hat (`@ConditionalOnMissingBean`). Eine
-eigene Ablage ist also einfach eine Bean dieses Typs, ohne Property, Exclude oder `@Primary`.
-Benutzer und Mandant liefert die Bean `TableStateOwner` (aus `PlaintextSecurity`); ein eigener
-Store injiziert sie, statt selbst die Security zu fragen. `TableState` ist tolerant gegenüber
-unbekannten Feldern (`@JsonIgnoreProperties(ignoreUnknown = true)`).
+**The key is part of the saved state.** Where PrimeFaces only reports the header text, `TableSettings#keyFromHeader`
+resolves it to the key, so two columns must not share a header text.
 
-**Seiten-API aus dem Inventar (Karte 2086):**
+**Replacing the store (card 2086).** root ships `UserPreferenceTableStateStore` (JSON per user and tenant in
+`UserPreference`). It comes by auto-configuration (`TableStateStoreAutoConfiguration`) and only as long as the application
+has **no `TableStateStore` bean of its own**. A store of your own is simply a bean of that type, without a property, an
+exclude or `@Primary`. User and tenant come from the bean `TableStateOwner`; a store injects it instead of asking the
+security layer itself.
 
-| Bedarf | API |
+**API for pages:**
+
+| Need | API |
 |---|---|
-| Paginator-Vorgabe oben/unten/beides/aus | `new TableSettings(seite, mitBreiten, PagingVorgabe.oben(50))`, `PagingVorgabe.aus()` |
-| Spaltenreihenfolge per `displayPriority` | `<p:column displayPriority="#{x.anzeige.displayPriority('key')}">`, Block am Ende: `#{x.anzeige.prioAmEnde}` |
-| Seitenspezifische Werte (Filter, Schalter), auch im Profil | `pageValue(key)`, `pageFlag(key)`, `setPageValue(key, wert)` + `persist()` |
-| Spalte zählt nur, wenn gerendert | `setSpaltenBedingung(key, () -> bean.isSucheGelaufen())` (serialisierbar) |
-| Seite nach Profilwechsel neu aufbauen | `setNachProfilwechsel(() -> bean.zeilenNeu())` (serialisierbar) |
-| Seitenschlüssel/Spalten zur Laufzeit wechseln | `neuAufsetzen(seite, store, spalten)` |
-| Anderer Name in der Spaltenliste, nicht abwählbar, nicht verschiebbar | `TableColumn.listenLabel`, `waehlbar`, `verschiebbar`; `knopfSpalte(...)`, `ausBlock(...)`, `blockPlatzhalter(...)` |
-| Aufgeklappte Zeilen (Baum) | `anzeige.getState().expand(zeile)`, `collapse(zeile)`, `isExpanded(zeile)` (max. 2000) |
+| default paginator top/bottom/both/off | `new TableSettings(page, withWidths, PagingVorgabe.oben(50))`, `unten(…)`, `beides(…)`, `aus()` |
+| column order through `displayPriority` | `<p:column displayPriority="#{x.anzeige.displayPriority('key')}">`, block at the end: `#{x.anzeige.prioAmEnde}` |
+| values of the page (filters, switches), also in the profile | `pageValue(key)`, `pageFlag(key)`, `setPageValue(key, value)` + `persist()` |
+| a column counts only when rendered | `setSpaltenBedingung(key, () -> …)` (serialisable) |
+| rebuild the page after a change of profile | `setNachProfilwechsel(() -> …)` (serialisable) |
+| change page key and columns at runtime | `neuAufsetzen(page, store, columns)` |
+| another name in the column list, not selectable, not movable | `TableColumn.listenLabel`, `waehlbar`, `verschiebbar`; `knopfSpalte(…)`, `ausBlock(…)`, `blockPlatzhalter(…)` |
+| expanded rows (tree) | `anzeige.getState().expand(row)`, `collapse(row)`, `isExpanded(row)` (at most 2000) |
 
-Pflichtspalten (nie ausblendbar, immer sichtbar) deklariert die Seite:
+## 4. How saving works, and why it is complicated
 
-```java
-anzeige.markPflicht("name"); // Spalten-Key, siehe TableColumn#getKey
-```
+The state lives in `TableState` and is saved through `TableSettings#persist()` → `TableStateStore#save`. Three mechanisms
+are worth knowing:
 
-Spalten-Keys entstehen aus dem Kopftext (`TableSettings#keyFromHeader`) — der `headerText`
-einer Spalte ist damit Teil des gespeicherten Zustands. Kopftexte nicht leichtfertig ändern;
-bei Änderungen migriert `gemergt`-Logik unbekannte Keys an den Schluss statt sie zu verlieren.
+1. **Order before rendering.** A `preRenderComponent` event on the panel sorts the `p:column` children of the table into
+   the saved order. PrimeFaces renders static columns in component order; without this step the saved order would be gone
+   after every reload.
+2. **Dragging in the header.** PrimeFaces reports `colReorder` only as from/to indices. The new order is therefore read
+   from the hidden `_columnOrder` field of the request (`TableReihenfolgeRequest`).
+3. **Dragging in the panel's list (`p:orderList`).** PrimeFaces 16 consumes the `reorder` event internally: neither
+   `listener` nor `oncomplete` of the `p:ajax` runs. The browser does send the new order in the hidden `_values` field of
+   the list, and it is read from there when the panel is rendered again. **The panel must therefore be part of the
+   `update` of the reorder request.** The tag takes care of this through `binding="#{anzeige.reihenfolgeZiel}"`.
 
-## 3. Wie das Speichern funktioniert (und warum es so kompliziert ist)
+What does **not** work (tried and measured, card 1853):
 
-Stand lebt in `TableState` (columnOrder, sichtbare Spalten, Breiten, Paginator, Profil).
-Persistiert wird über `TableSettings#persist()` → `TableStateStore#save`, aufgerufen von den
-Listener-Methoden (`onVerschiebenChange`, `onColReorder`, `onSichtbarkeitGeaendert`, …).
+- a `listener` on `<p:ajax event="reorder">`: it never fires;
+- `oncomplete` with a `p:remoteCommand`: inside overlay panel and tabs its script does not reliably reach the page;
+- a `p:toggleSwitch` per row of the `p:orderList`: the list is not an iterating component, so all switches get the same
+  widget id. That is why it is a plain checkbox (`data-spalte`, `data-pt-remote`) with a listener in
+  `js/table-settings.js`.
 
-Drei Mechanismen muss man kennen:
+## 5. Tests that hold the contract
 
-1. **Reihenfolge vor dem Rendern** (`<f:event preRenderComponent>` am Wrap): sortiert die
-   `p:column`-Kinder der Tabelle an den gespeicherten Stand. PrimeFaces rendert statische
-   Spalten in Komponenten-Reihenfolge — ohne diesen Schritt wäre der gespeicherte Stand nach
-   jedem Neuladen wieder weg.
+- `TableSettingsSpaltenauswahlTest` (`plaintext-root-tablesettings`): visibility and mandatory columns.
+- `PlaintextRootTemplateDriftTest` (`plaintext-root-archtests`): sha256 of tag, CSS and JavaScript. **Every change to one
+  of these files requires updating the hash** in the test's map. A copy of the template kept elsewhere has to take over the
+  change separately.
 
-2. **Kopf-Zug (Spalten per Ziehen im Kopf)**: PrimeFaces schickt `colReorder` nur als
-   from/to-Indizes. `TableSettings#reihenfolgeAnwenden` liest beim erneuten Rendern das
-   `_columnOrder`-Feld des Requests und übernimmt es (Fix-Runde 2, Karte 1853).
+## 6. Content security policy and messages
 
-3. **Panel-Griff (`p:orderList` im Spalten-Reiter)**: PF 16 **consumt das `reorder`-Event
-   intern** (`OrderList.queueEvent` legt es in `customEvents`, überschreibt `validate`) —
-   weder `listener` noch `oncomplete`/`onstart` am `<p:ajax>` laufen jemals. Der Browser
-   sendet die neue Ordnung aber mit dem reorder-Request im versteckten `_values`-Feld der
-   Liste. `TableSettings#neueReihenfolgeAusRequestUebernehmen` liest beim erneuten Rendern
-   (derselbe `preRenderComponent`-Weg) alle Request-Parameter, deren Werte ausschließlich
-   bekannte Spalten-Keys sind, und persistiert bei Abweichung. **Der Wrap muss dazu im
-   `update` des reorder-Ajax stehen** — sonst rendert er beim reorder-Request gar nicht
-   und der Feldweg läuft nie (live auf PROD gemessen, 12.11.2026). Das Ziel kommt per
-   `binding="#{anzeige.reihenfolgeZiel}"` in das Update: aus der Liste heraus ist keine
-   relative Id möglich, weil `p:orderList` ein NamingContainer ist, und die Form-Id kennt
-   das Tag nicht. Beweis: `SpaltenReihenfolgeDragPlaywrightIT` in plaintext-guild (Drag →
-   Reload → Reihenfolge steht).
-
-**Für KIs: was NICHT funktioniert** (alle messbar erprobt, Karte 1853 Runde 3):
-- `listener` am `<p:ajax event="reorder">` — feuert nie.
-- `oncomplete` + `p:remoteCommand` — das remoteCommand-Skript kommt im PF-16-Lebenszyklus
-  innerhalb von OverlayPanel/Tabs nicht zuverlässig ins DOM (gemessen: `typeof fn ===
-  "undefined"`); und PF ruft das Behavior-Callback beim OrderList-Sortable nicht auf.
-- `p:toggleSwitch` pro Zeile in `p:orderList` — orderList ist keine Iterationskomponente,
-  alle Schalter bekommen dieselbe Widget-Id. Seit Runde 3/4 ist es eine schlichte Checkbox
-  (`data-spalte`, `data-pt-remote`), Listener in `js/table-settings.js`.
-
-## 4. Tests, die den Vertrag sichern
-
-- `TableSettingsSpaltenauswahlTest` (root-common): Sichtbarkeit/Pflichtspalten.
-- `SpaltenReihenfolgeDragPlaywrightIT` (plaintext-guild-webapp): Drag-Regression, beide
-  Wege (Kopf-Zug + Panel-Griff). Läuft gegen die lokal installierte root-Version:
-  `mvn verify -pl plaintext-guild-webapp
-  -Dit.test=SpaltenReihenfolgeDragPlaywrightIT -Dplaintext-root.version=3.9.0-SNAPSHOT`
-  (die Version, die lokal installiert ist — sonst misst der Test einen fremden Stand).
-- `PlaintextRootTemplateDriftTest` (root-archtests): sha256 über Tag/CSS/JS. **Jede Änderung
-  an einer der drei Dateien erfordert den Hash-Nachzug** (`sha256sum <datei>`, in der Map
-  ersetzen). Die Kopie im `plaintext-oblique-theme`-Repo (Karte 1088) muss Änderungen
-  separat übernehmen, sonst wird dessen Build beim nächsten root-Bump rot.
-
-## 5. CSP
-
-Kein Inline-JS/kein `on…`-Attribut im Tag (Welle 4, `script-src` ohne `'unsafe-inline'`).
-JS-Verdrahtung läuft über `data-pt-*`-Attribute und delegierte Listener in
-`js/table-settings.js`. Beim Erweitern des Tags gilt: neues Verhalten = neues `data-`
-Attribut + Listener in dieser Datei.
-
-## 6. Growl-Feedback (Runde 4)
-
-Gelungene Änderungen meldet das Tag kurz oben rechts: Spaltenbreite geändert (freies Ziehen
-und Setzen-Knopf) sowie Spaltenreihenfolge geändert (Kopf-Zug). `TableSettings#growl` legt
-eine globale FacesMessage ab; zeigt tut sie das eine `globalGrowl` des Templates (Karte 1547,
-aktualisiert sich per `p:autoUpdate` bei jedem Ajax-Response) — das Tag trägt bewusst KEIN
-eigenes `p:growl` (Regel: ein Growl pro Seite, `EinGrowlProSeiteTest`). Seiten verdrahten
-nichts. Der Panel-Griff und die Sichtbarkeit melden bewusst nur die Textzeile: Ihre Requests
-rendern oft, ein Growl pro Render waere Laerm.
-
+- No inline JavaScript and no `on…` attribute in the tag. New behaviour means a new `data-pt-*` attribute plus a delegated
+  listener in `js/table-settings.js`.
+- Successful changes are reported briefly through the template's one `globalGrowl`. The tag deliberately has no `p:growl`
+  of its own (`EinGrowlProSeiteTest`); pages wire nothing.

@@ -1,40 +1,43 @@
 # 5. Security
 
-## Rollen und Rechte
+## Roles and rights
 
-- `USER`, `ADMIN` (eigener Mandant) und `ROOT` (alle); dazu Modulrollen ([ROLE_REGISTRY.md](ROLE_REGISTRY.md)).
-- Seitenzugriff folgt dem Menü, Admin- und Root-Seiten sind zusätzlich fest gesperrt
+- `USER`, `ADMIN` (own tenant) and `ROOT` (all tenants), plus module roles ([ROLE_REGISTRY.md](ROLE_REGISTRY.md)).
+- Page access follows the menu; admin and root pages are additionally locked by fixed rules
   ([security/PAGE_ACCESS_GUARD.md](security/PAGE_ACCESS_GUARD.md)).
-- Sitzungsliste: `ADMIN` sieht und beendet nur Sitzungen des eigenen Mandanten, nie die von `ROOT`-Konten. Die
-  Sitzungs-ID erscheint weder in Seiten noch in Logs (Karte 3050).
-- MCP-Werkzeuge prüfen Scope, Rolle und MCP-Freigabe ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)).
+- Session list: `ADMIN` sees and ends only sessions of the own tenant, never those of `ROOT` accounts. The session id
+  appears neither in pages nor in logs (card 3050).
+- MCP tools check scope, role and MCP release ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)).
 
-## Daten
+## Data
 
-- Konten, Rollen, Sitzungen, Einstellungen und API-Token-Metadaten. Jede Fachtabelle trägt `mandat`.
-- `plaintext-admin-loeschung` löscht Konto und Daten eines Kundenmandanten. Das ist zerstörend und vorher auf
-  Kundenmandanten geprüft.
-- Das Audit-Log ist nur anhängend ([security/AUDIT_LOG.md](security/AUDIT_LOG.md)).
+- Accounts, roles, sessions, settings and API token metadata. Tenant data carries a `mandat` column.
+- `plaintext-admin-loeschung` deletes the account and the data of a customer tenant. This is destructive and is
+  checked beforehand to apply to customer tenants only.
+- The audit log is append-only ([security/AUDIT_LOG.md](security/AUDIT_LOG.md)).
 
-## Vertrauensgrenzen
+## Trust boundaries
 
-- Browser und MCP-Clients sind nicht vertrauenswürdig: CSRF-Schutz, serverseitige Rollenprüfung.
-- SQL: Werte immer als gebundene Parameter. Tabellennamen kommen nur aus dem Datenbankkatalog, PostgreSQL zitiert
-  sie mit `format('%I')` (Karte 2893).
-- Modul-Jars lädt der Lader nur aus festen Quellen, mit geprüfter Signatur und sha256.
-- Startseite der Instanz (`startseite.html`, Karte 3005): kommt vom Betrieb, wird trotzdem mit einer jsoup-Positivliste
-  bereinigt (kein Skript, Formular, iframe, `style`). «Home» leitet nur um; der Seitenschutz prüft das Ziel wie sonst.
-  Dasselbe gilt für den in der Maske gespeicherten Inhalt (Karte 3042), bereinigt beim Speichern und bei jeder Anzeige. Schreiben darf
-  nur `ROOT`: Seite in `ROOT_ONLY_PAGES`, Prüfung in jeder Aktion, über MCP Sperre für `startseite.*` im globalen Mandanten.
-- Angriffsspuren: Login-Fehler, Kontosperren, Rate-Limit- und CSRF-Abweisungen schreibt `SicherheitsEreignis` als eine
-  Zeile mit echter Client-IP und maskiertem Benutzernamen (Karte 2965, [Format](security/SICHERHEITSEREIGNISSE.md)).
-  Werte sind auf einen sicheren Zeichensatz gekürzt (keine Log-Injection); Tokens und Passwörter erscheinen nie.
+- Browsers and MCP clients are not trusted: CSRF protection, role checks on the server.
+- SQL: values always as bound parameters. Table names come only from the database catalogue and are quoted by
+  PostgreSQL with `format('%I')` (card 2893).
+- The loader takes module jars only from the configured sources, with a verified signature and sha256.
+- Start page of the instance (`startseite.html`, card 3005): it comes from the operator and is nevertheless sanitised
+  with a jsoup allowlist (no script, form, iframe, `style`). «Home» only redirects; the page guard checks the target as
+  usual. The same applies to content saved in the form (card 3042), sanitised on saving and on every display. Only
+  `ROOT` may write: page in `ROOT_ONLY_PAGES`, check in every action, and `startseite.*` in the global tenant is
+  blocked for MCP.
+- Traces of attacks: `SicherheitsEreignis` writes failed logins, account lockouts, rate-limit and CSRF rejections as
+  one line with the real client IP and a masked user name (card 2965,
+  [format](security/SICHERHEITSEREIGNISSE.md)). Values are reduced to a safe character set (no log injection); tokens
+  and passwords never appear.
 
-## Geheimnisse
+## Secrets
 
-Im Secret-Store oder in der Umgebung, nie in Einstellungen, Repo oder Log.
+In the secret store or in the environment, never in settings, repository or log.
 
-## Risiken
+## Risks
 
-- Ein Fehler hier trifft alle Anwendungen. Darum übernimmt jede Anwendung ein Release bewusst mit eigenem Bau.
-- Schwachstellen melden: [SECURITY.md](../SECURITY.md).
+- A mistake here affects every application. Each application therefore takes over a release through its own
+  verification build.
+- Reporting vulnerabilities: [SECURITY.md](../SECURITY.md).

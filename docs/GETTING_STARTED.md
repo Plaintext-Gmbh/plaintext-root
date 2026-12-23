@@ -6,7 +6,7 @@ This guide walks you through setting up and running Plaintext Root for the first
 
 | Tool | Version | Installation |
 |------|---------|-------------|
-| Java | 25+ | [SDKMAN](https://sdkman.io/): `sdk install java 25-open` |
+| Java | 21+ (CI: 25) | [SDKMAN](https://sdkman.io/): `sdk install java 25-open` |
 | Maven | 3.9+ | [Download](https://maven.apache.org/download.cgi) |
 | Docker/Podman | Latest | [Docker](https://docs.docker.com/get-docker/) |
 | Git | Latest | [Download](https://git-scm.com/) |
@@ -55,46 +55,34 @@ The application starts at **http://localhost:8080**.
 
 ## Step 5: First Login
 
-On first startup, Flyway automatically creates the database schema. A root user is created by the `PlaintextInitLoader`.
+On the first start Flyway creates the schema. A fresh installation has **no user**: the root user is only created when the setup of
+the tenant `default` allows it, and its random password is shown nowhere, not in the log either. On a local development database:
 
-Check the application logs for the initial credentials. Scripted/kiosk access uses the regular
-form login — the former `/token-login?token=` endpoint was removed in card 560; see
-`docs/security/LOGIN_PATHS.md`.
+1. Allow the root user, then restart the application. It creates `root@root.root`.
+
+```bash
+docker compose exec postgres psql -U plaintext plaintext_root \
+  -c "insert into setup_config (mandat, root_user_enabled) values ('default', true)"
+```
+
+2. Create a BCrypt hash of a password of your own, for example with `htpasswd -nBC 12 "" | tr -d ':\n'` (it asks for the
+   password), and store it:
+
+```bash
+docker compose exec postgres psql -U plaintext plaintext_root \
+  -c "update my_user_entity set password='<hash>' where username='root@root.root'"
+```
+
+The application asks for a new password at the first login. Where mail and the reset link are set up, «Passwort vergessen» does the
+same. The ways to sign in are described in [Login paths](security/LOGIN_PATHS.md).
 
 ## Project Structure
 
-After cloning, the project looks like this:
+- `plaintext-root-*`: the framework. `plaintext-root-webapp` is the runnable shell.
+- `plaintext-admin-*`: admin modules.
+- `.woodpecker/`: CI pipelines. `compose.yaml`: development database on port 5434.
 
-```
-plaintext-root/
-├── plaintext-root-interfaces/       # contracts only — no dependencies
-├── plaintext-root-common/           # security SPI, utilities, SuperModel
-├── plaintext-root-menu/             # annotation-driven menu
-├── plaintext-root-jpa/              # JPA base, auditing, entity registry
-├── plaintext-root-flyway/           # framework migrations
-├── plaintext-root-menu-visibility/  # per-tenant menu configuration
-├── plaintext-root-role-assignment/  # assigning roles to users
-├── plaintext-root-pageguard/        # per-view authorization
-├── plaintext-root-web/              # URL rewrite, MenuBean
-├── plaintext-root-template/         # UI template (no dependencies)
-├── plaintext-root-webapp/           # the application shell — depends on 22 of the above
-├── plaintext-root-archtests/        # shared ArchUnit rules, shipped in src/main
-├── plaintext-admin-settings/        # ┐
-├── plaintext-admin-sessions/        # │
-├── plaintext-admin-cron/            # │
-├── plaintext-admin-i18n/            # │
-├── plaintext-admin-oidc/            # │ twelve admin modules, each removable
-├── plaintext-admin-apitoken/        # │ with a Maven <exclusion> — see
-├── plaintext-admin-secrets/         # │ docs/OPTIONAL_MODULES.md
-├── plaintext-admin-modules/         # │
-├── plaintext-admin-mailtemplate/    # │
-├── plaintext-admin-webhooks/        # │
-├── plaintext-admin-notifications/   # │
-├── plaintext-admin-requirements/    # ┘ (the only one not in the aggregator)
-├── .woodpecker/                     # CI pipelines
-├── compose.yaml                     # dev database, PostgreSQL on 5434
-└── pom.xml                          # parent POM
-```
+What each module is for: [Module reference](MODULE_REFERENCE.md).
 
 ## Configuration
 
@@ -113,18 +101,18 @@ export SPRING_DATASOURCE_PASSWORD=mypassword
 The default theme is the open-source Plaintext template. To customize:
 
 1. **Dark/Light Mode**: Toggle via the gear icon in the top bar
-2. **Menu Layout**: Choose Sidebar, Horizontal, or Slim
-3. **Color Theme**: Select from 8 color options
+2. **Menu Layout**: Horizontal or Sidebar
+3. **Color Theme**: Green, Blue, Orange or a custom color
 
 ## Adding a New Page
 
 1. Create a `.xhtml` file in `src/main/resources/META-INF/resources/`:
 
 ```xml
-<ui:composition template="includes/template.xhtml"
+<ui:composition template="/includes/template.xhtml"
     xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:h="http://java.sun.com/jsf/html">
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:h="jakarta.faces.html">
 
     <ui:define name="content">
         <h:form id="fm">
@@ -138,19 +126,14 @@ The default theme is the open-source Plaintext template. To customize:
 2. Create a menu item:
 
 ```java
-@Component
-public class MyPageMenu extends MenuItemImpl {
-    public MyPageMenu() {
-        setTitle("My Page");
-        setParent("Admin");
-        setCommand("mypage.html");
-        setIcon("pi pi-star");
-        setOrder(200);
-    }
+@MenuAnnotation(title = "My Page", link = "mypage.html", parent = "Admin",
+        icon = "pi pi-star", order = 200, roles = {"ADMIN"})
+public class MyPageMenu {
 }
 ```
 
-3. The page automatically appears in the menu after restart.
+3. After a restart the page appears in the menu. The same entry decides who may open it
+   ([page access guard](security/PAGE_ACCESS_GUARD.md)). For the layout of the page see the [UI foundation](ui/UI_GRUNDLAGE.md).
 
 ## Running Tests
 

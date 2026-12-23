@@ -1,79 +1,58 @@
-# German Terms in Code
+# German terms in the code
 
-This document lists all German terms remaining in the codebase (package names, class names, database tables, etc.) and their English equivalents. These terms are kept for backward compatibility but may be migrated in future versions.
+The framework is documented in English, but many names in the code are German: packages, classes, tables, properties, page
+names and the user interface itself. This is the glossary. The names stay because other repositories depend on them.
 
-## Module Names (Maven artifacts)
+## Domain and access
 
-| Old German Name | New English Name | Status |
-|----------------|-----------------|--------|
-| `plaintext-root-menuesteuerung` | `plaintext-root-menu-visibility` | Renamed |
-| `plaintext-root-rollenzuteilung` | `plaintext-root-role-assignment` | Renamed |
-| `plaintext-admin-anforderungen` | `plaintext-admin-requirements` | Renamed |
+| Term | Meaning | Where |
+|------|---------|-------|
+| `Mandat`, `Mandant` | tenant | `mandat` column of tenant data, `PlaintextSecurity.getMandat()`, role property `PROPERTY_MANDAT_<name>` |
+| `Rolle`, `RollenBedarf`, `RollenArt` | role, roles a module needs, kind of role | `ch.plaintext.rollen` |
+| `Rollenzuteilung` | role assignment | `plaintext-modul-role-assignment`, page `rollenzuteilung` |
+| `Modulrolle`, `ModulRolle` | role required for a whole module | `@modulRolle.darf(…)`, `plaintext.menu.module-roles` |
+| `ohneUmgehung`, `strenge-module-roles` | no bypass for ROOT/ADMIN | role registry |
+| `Freigabe` | release or share | `ch.plaintext.freigabe` (share links), `McpFreigabe` (MCP release) |
+| `Widerruf` | revocation | `AnmeldungsWiderruf`, `AnmeldedatenWiderruf` |
+| `Anmeldung` | sign-in | |
+| `Loeschung`, `Frist`, `Bedenkzeit` | deletion, period, period for reconsideration | `plaintext-admin-loeschung` |
+| `Anforderung` | requirement | `plaintext-modul-requirements` |
 
-## Java Package Names (kept for backward compatibility)
+## Menu and user interface
 
-| German Package | English Meaning | Used In |
-|---------------|----------------|---------|
-| `ch.plaintext.menuesteuerung` | menu-control / menu-visibility | menu-visibility module |
-| `ch.plaintext.rollenzuteilung` | role-assignment | role-assignment module |
-| `ch.plaintext.anforderungen` | requirements | requirements module |
+| Term | Meaning | Where |
+|------|---------|-------|
+| `menuesteuerung` | menu visibility | package `ch.plaintext.menuesteuerung`, page `mandatemenu` |
+| `Platzierung`, `Gruppe`, `sichtbar` | placement, group, visible | `plaintext.menu.platzierung` |
+| `Startseite`, `Kachel` | start page, dashboard tile | `HomeSeite`, `ch.plaintext.boot.startseite` |
+| `Einstellungen`, `Vorgabe` | settings, default | `ModulVorgaben` |
+| `Oberflaeche` | user interface | `plaintext.oberflaeche.*` |
+| `Seitenkopf`, `Knopfleiste`, `Hinweisbox` | page header, button bar, notice box | `pt:` tags, CSS classes `pt-…` |
+| `Tabelle`, `Spalte`, `Breite`, `Reihenfolge` | table, column, width, order | `ch.plaintext.boot.table` |
+| `Ablage`, `Datei`, `Ordner` | file store, file, folder | `ch.plaintext.ablagen`, `DateiSpeicher` |
 
-## Class Names
+## Modules and loader
 
-| German Class | English Meaning | Location |
-|-------------|----------------|----------|
-| `Rollenzuteilung` | RoleAssignment | role-assignment module |
-| `RollenzuteilungService` | RoleAssignmentService | role-assignment module |
-| `RollenzuteilungBackingBean` | RoleAssignmentBackingBean | role-assignment module |
-| `RollenzuteilungRepository` | RoleAssignmentRepository | role-assignment module |
-| `Anforderung` | Requirement | requirements module |
-| `AnforderungService` | RequirementService | requirements module |
-| `MandateMenuBackingBean` | MandateMenuBackingBean | menu-visibility module |
-| `MandateMenuVisibilityService` | MandateMenuVisibilityService | menu-visibility module |
-| `MandateMenuConfig` | MandateMenuConfig | menu-visibility module |
+| Term | Meaning |
+|------|---------|
+| `Lader`, `ModulLader` | loader that fetches the module jars before the start |
+| `Auswahl` (`auswahl.yaml`) | selection of modules for an instance |
+| `Quellen` (`module-quellen.txt`) | sources: trusted keys and registries |
+| `NOTFALL-AUS` | emergency switch: start without modules |
+| `TEILWEISE`, `LETZTER-GUTER-STAND`, `OHNE-MODULE`, `AUSWAHL-FEHLT` | partly, last good state, without modules, selection missing |
+| `Huelle` | the shell, i.e. the application without runtime modules |
+| `braucht`, `kompatibel-ab` | requires, compatible from |
+| `Schnittstelle`, `Umsetzung` | interface, implementation |
+| `Faehigkeit`, `Seiteneffekt` | capability, side effect ([sidecar protocol](SIDECAR_PROTOKOLL.md)) |
 
-## Database Table Names
+## Words in comments and commit messages
 
-| German Table | English Meaning |
-|-------------|----------------|
-| `ROLLENZUTEILUNG` | ROLE_ASSIGNMENT |
-| `WERTELISTE` | VALUE_LIST |
-| `WERTELISTE_ENTRY` | VALUE_LIST_ENTRY |
-| `ANFORDERUNG` | REQUIREMENT |
-
-## UI Labels and XHTML Files
-
-| German File/Label | English Meaning |
-|------------------|----------------|
-| `rollenzuteilung.xhtml` | Role Assignment |
-| `anforderungen.xhtml` | Requirements |
-| `anforderungdetail.xhtml` | Requirement Detail |
-| `anforderungssettings.xhtml` | Requirement Settings |
-| `howtos.xhtml` | How-Tos |
-| `howtodetail.xhtml` | How-To Detail |
-
-## The "Mandat" Term
-
-### Current Usage
-
-The term **"Mandat"** (German for "mandate" or "tenant") is used throughout the codebase as the multi-tenancy identifier. It appears in:
-
-- **Database columns**: `mandat` column in virtually every table (via `SuperModel`)
-- **Java fields**: `private String mandat` in `SuperModel` and many entities
-- **Security**: `PlaintextSecurity.getMandat()`, `getAllMandate()`, `setMandat()`
-- **Configuration**: `MandateMenuConfig`, `MANDATE_MENU_CONFIG` table
-- **UI**: Mandate selector in topbar, mandate filter in admin pages
-- **Spring Security**: Roles contain mandate info (e.g., `PROPERTY_MANDAT_default`)
-
+`Karte NNN` is a card on the maintainers' internal board. `Entscheid` is a decision, `Befund` a finding, `Bestand` what
+already exists, `Nachtrag` an addendum.
 
 ## Why these names stay
 
-Renaming a class here renames it in four other repositories that consume this
-one. The modules were renamed once (2026); the packages, classes and tables were
-not, because the cost falls on the consumers and the benefit is cosmetic. If a
-rename ever happens it belongs in a release of its own, with a deprecation
-window — not folded into a feature.
-
-> Checked against the code on 30 August 2026. The `wertelisten` module and its
-> table were removed before that date; entries for them have been deleted from
-> this glossary rather than kept as history.
+Renaming a class or a property here renames it in every repository that consumes this one, and table names would need
+migrations. The Maven modules were renamed once (for example `plaintext-root-menu-visibility`); packages, classes and tables
+were not, because the cost falls on the consumers and the benefit is cosmetic. If a rename ever happens, it belongs in a
+release of its own with a deprecation window.
