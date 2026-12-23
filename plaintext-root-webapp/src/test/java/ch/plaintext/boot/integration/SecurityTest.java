@@ -790,7 +790,7 @@ class SecurityTest {
     void datenverwaltungDesAdminKenntKeineAnmeldeschalterUndSitzungen() {
         var namen = entityRegistry.getMandatAwareEntities().stream()
                 .map(ch.plaintext.jpa.model.EntityDescriptor::getEntityName).toList();
-        assertTrue(namen.contains("MailTemplate"), "Gegenprobe: " + namen);
+        assertTrue(namen.contains("Setting"), "Gegenprobe: " + namen);
         assertFalse(namen.contains("SetupConfig"), "SetupConfig gilt fuer die ganze Instanz und gehoert ROOT");
         assertFalse(namen.contains("UserSession"));
     }
