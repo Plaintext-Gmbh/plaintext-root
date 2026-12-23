@@ -14,7 +14,7 @@ holds its **own local copy** of the table and writes through
 
 | Role | Scope |
 | --- | --- |
-| `ADMIN` | entries of the own tenant (`adminentities.html`, tenant-scoped) |
+| `ADMIN` | none: `DestructiveActionAuditRepository` has no `findByMandat(String)`, so `adminentities.html` never could load the entries and no longer offers them (Karte 3112) |
 | `ROOT` | all entries (`rootentities.html`) |
 
 Reading stays untouched: the entity deliberately does **not** appear in the

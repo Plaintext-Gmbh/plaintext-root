@@ -41,6 +41,9 @@ exhaustive.
   instance (`plaintext.oberflaeche.stylesheets`), which now apply only to users without a choice of their own. Where an instance
   sets its own stylesheet, the colour used to jump back after a reload. At sign-in the saved colour applies, no longer an old cookie.
 - Login: all buttons in the same colour with AA contrast, including «SSO», «Link senden» and the self-service pages.
+- **Data administration for admins** (`adminentities.html`, Karte 3112): the selection offers only types whose repository has
+  `findByMandat(String)`. The others never could be loaded and ended in an error. The protection from Karte 307 stays. To
+  maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
 
 ## [3.183.0] - 2026-12-23
 
