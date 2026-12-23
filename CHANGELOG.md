@@ -15,6 +15,8 @@ exhaustive.
 ### Removed
 - **`plaintext-root-files`** (Karte 3117), deprecated since Karte 2377. No instance loads it and no repository depends on it.
   Successor: `ch.plaintext:plaintext-modul-files`. Earlier releases of the module stay in the Maven repository.
+- **`DateiSpeicher` and `DateiEintrag`** (package `ch.plaintext.files`) from `plaintext-root-interfaces` (Karte 3117). Only
+  `plaintext-root-files` used them; neither a repository nor a loaded module jar refers to them.
 
 ## [3.184.0] - 2026-12-23
 
