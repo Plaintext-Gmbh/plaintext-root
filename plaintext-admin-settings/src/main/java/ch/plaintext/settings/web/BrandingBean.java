@@ -5,86 +5,96 @@ package ch.plaintext.settings.web;
 
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.settings.service.BrandingService;
-import jakarta.annotation.PostConstruct;
 import lombok.Getter;
+import lombok.experimental.Delegate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Branding of the active tenant. Application-scoped as a cache, the values are kept per tenant (Karte 3118). */
 @Component("brandingBean")
 @Scope("application")
 @ConditionalOnWebApplication
-@Getter
 @Slf4j
 public class BrandingBean {
 
     private final BrandingService brandingService;
     private final PlaintextSecurity security;
-
-    private String footerText;
-    private boolean showVersion = true;
-    private boolean showRootVersion = true;
-    private boolean showBuildTimestamp = true;
-    private boolean hasLightLogo;
-    private boolean hasDarkLogo;
-    private int lightLogoWidth = 180;
-    private int lightLogoHeight = 40;
-    private int darkLogoWidth = 180;
-    private int darkLogoHeight = 40;
-    private String i18nIcon = "pi pi-globe";
-    private String appName;
+    private final Map<String, Werte> jeMandat = new ConcurrentHashMap<>();
 
     public BrandingBean(BrandingService brandingService, PlaintextSecurity security) {
         this.brandingService = brandingService;
         this.security = security;
     }
 
-    @PostConstruct
-    public void init() {
-        refresh();
+    @Getter
+    static class Werte {
+        private String footerText;
+        private boolean showVersion = true;
+        private boolean showRootVersion = true;
+        private boolean showBuildTimestamp = true;
+        private boolean hasLightLogo;
+        private boolean hasDarkLogo;
+        private int lightLogoWidth = 180;
+        private int lightLogoHeight = 40;
+        private int darkLogoWidth = 180;
+        private int darkLogoHeight = 40;
+        private String i18nIcon = "pi pi-globe";
+        private String appName;
     }
 
+    /** Drops the values of the active tenant; the next access reads them again. */
     public void refresh() {
+        jeMandat.remove(String.valueOf(security.getMandat()));
+    }
+
+    @Delegate
+    private Werte werte() {
         try {
             String mandat = security.getMandat();
             if (mandat == null || "NO_AUTH".equals(mandat) || "NO_USER".equals(mandat) || "ERROR".equals(mandat)) {
-                log.debug("Skipping branding refresh - no valid mandat");
-                return;
+                return new Werte();
             }
-
-            footerText = brandingService.getFooterText(mandat);
-            showVersion = brandingService.isShowVersion(mandat);
-            showRootVersion = brandingService.isShowRootVersion(mandat);
-            showBuildTimestamp = brandingService.isShowBuildTimestamp(mandat);
-            hasLightLogo = brandingService.hasLogo(mandat, "light");
-            hasDarkLogo = brandingService.hasLogo(mandat, "dark");
-            lightLogoWidth = brandingService.getLogoWidth(mandat, "light");
-            lightLogoHeight = brandingService.getLogoHeight(mandat, "light");
-            darkLogoWidth = brandingService.getLogoWidth(mandat, "dark");
-            darkLogoHeight = brandingService.getLogoHeight(mandat, "dark");
-            i18nIcon = brandingService.getI18nIcon(mandat);
-            appName = brandingService.getAppName(mandat);
-
-            log.debug("Branding refreshed for mandat={}: hasLightLogo={}, hasDarkLogo={}", mandat, hasLightLogo, hasDarkLogo);
+            return jeMandat.computeIfAbsent(mandat, this::lade);
         } catch (Exception e) {
-            log.warn("Error refreshing branding: {}", e.getMessage());
+            log.debug("Could not load branding settings: {}", e.getMessage());
+            return new Werte();
         }
     }
 
+    private Werte lade(String mandat) {
+        Werte w = new Werte();
+        w.footerText = brandingService.getFooterText(mandat);
+        w.showVersion = brandingService.isShowVersion(mandat);
+        w.showRootVersion = brandingService.isShowRootVersion(mandat);
+        w.showBuildTimestamp = brandingService.isShowBuildTimestamp(mandat);
+        w.hasLightLogo = brandingService.hasLogo(mandat, "light");
+        w.hasDarkLogo = brandingService.hasLogo(mandat, "dark");
+        w.lightLogoWidth = brandingService.getLogoWidth(mandat, "light");
+        w.lightLogoHeight = brandingService.getLogoHeight(mandat, "light");
+        w.darkLogoWidth = brandingService.getLogoWidth(mandat, "dark");
+        w.darkLogoHeight = brandingService.getLogoHeight(mandat, "dark");
+        w.i18nIcon = brandingService.getI18nIcon(mandat);
+        w.appName = brandingService.getAppName(mandat);
+        return w;
+    }
+
     public boolean hasAnyLogo() {
-        return hasLightLogo || hasDarkLogo;
+        Werte w = werte();
+        return w.hasLightLogo || w.hasDarkLogo;
     }
 
     public String getEffectiveFooterText() {
-        return (footerText != null && !footerText.isBlank()) ? footerText : "Copyright \u00A9 Plaintext.ch";
+        String text = werte().footerText;
+        return (text != null && !text.isBlank()) ? text : "Copyright \u00A9 Plaintext.ch";
     }
 
-    /**
-     * Application name from the settings ({@code branding.app.name}); fallback
-     * "Plaintext App". The template's title default.
-     */
     public String getEffectiveAppName() {
-        return (appName != null && !appName.isBlank()) ? appName : "Plaintext App";
+        String name = werte().appName;
+        return (name != null && !name.isBlank()) ? name : "Plaintext App";
     }
 }

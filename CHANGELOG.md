@@ -50,6 +50,7 @@ exhaustive.
   `findByMandat(String)`. The others never could be loaded and ended in an error. The protection from Karte 307 stays. To
   maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
 - Additional tenants could no longer be removed in the user administration (Karte 3050).
+- Footer, logo details and application name apply per tenant (Karte 3118).
 
 ## [3.183.0] - 2026-12-23
 
