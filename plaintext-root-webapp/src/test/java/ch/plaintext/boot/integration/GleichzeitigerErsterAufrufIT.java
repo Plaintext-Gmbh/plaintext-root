@@ -9,19 +9,16 @@ import ch.plaintext.boot.plugins.objstore.SimpleStorableEntityRepository;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import ch.plaintext.testsupport.EmbeddedPg;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.FlywayException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.transaction.support.TransactionTemplate;
 
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +28,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Karte 3054: der erste Aufruf legt die Menü-Konfiguration eines Mandats und die Einstellungen eines Benutzers an.
@@ -64,7 +62,7 @@ class GleichzeitigerErsterAufrufIT {
     private JdbcTemplate jdbc;
 
     @Autowired
-    private TransactionTemplate transaktion;
+    private Flyway flyway;
 
     @Test
     void menuKonfigurationEntstehtNurEinmal() throws Exception {
@@ -114,40 +112,39 @@ class GleichzeitigerErsterAufrufIT {
         assertThat(anzahl("SELECT count(*) FROM mandate_menu_config WHERE mandate_name = 'ohne-transaktion'")).isEqualTo(1);
     }
 
+    /** Die Migrationen löschen nichts: Bei Doppelten brechen sie ab, nach dem Bereinigen läuft der nächste Start durch. */
     @Test
-    void migrationFuehrtDoppelteZusammen() {
-        neuMigrieren("contract_mandate_menu_config_eindeutig", "ux_mandate_menu_config_mandate_name", """
+    void migrationBrichtBeiDoppeltenAbUndLaesstAlleZeilenStehen() {
+        brichtAbUndLaeuftNachBereinigung("1797969156", "mandate_menu_config", "ux_mandate_menu_config_mandate_name", """
                 INSERT INTO mandate_menu_config (id, mandate_name, is_whitelist_mode) VALUES
-                  (900001, 'doppelt', FALSE), (900002, 'doppelt', TRUE), (900003, 'doppelt', TRUE), (900004, 'einzeln', NULL),
-                  (900005, 'leer', FALSE), (900006, 'leer', FALSE);
-                INSERT INTO mandate_hidden_menus (config_id, menu_title) VALUES
-                  (900001, 'Verworfen'), (900002, 'A'), (900002, 'B'), (900003, 'B'), (900004, 'X');
-                INSERT INTO mandate_hidden_menus (config_id, menu_title) VALUES (900003, 'C'), (900002, 'D')""");
-        assertThat(jdbc.queryForList("SELECT id FROM mandate_menu_config WHERE id > 900000 ORDER BY id", Long.class))
-                .containsExactly(900002L, 900004L, 900005L);
-        assertThat(jdbc.queryForList("SELECT config_id || ' ' || menu_title FROM mandate_hidden_menus WHERE config_id > 900000 "
-                + "ORDER BY 1", String.class)).containsExactly("900002 A", "900002 B", "900002 C", "900002 D", "900004 X");
-
-        neuMigrieren("contract_simple_storable_entity_eindeutig", "ux_simple_storable_entity_unique_id", """
-                INSERT INTO simple_storable_entity (id, unique_id, version) VALUES
-                  (900001, 'doppelt', 7), (900002, 'doppelt', NULL), (900003, 'gleich', 0), (900004, 'gleich', 0)""");
-        assertThat(jdbc.queryForList("SELECT id FROM simple_storable_entity WHERE id > 900000 ORDER BY id", Long.class))
-                .containsExactly(900001L, 900004L);
+                  (900001, 'doppelt', FALSE), (900002, 'doppelt', TRUE), (900003, 'einzeln', NULL);
+                INSERT INTO mandate_hidden_menus (config_id, menu_title) VALUES (900001, 'A'), (900002, 'B'), (900003, 'C')""",
+                "DELETE FROM mandate_hidden_menus WHERE config_id = 900001; DELETE FROM mandate_menu_config WHERE id = 900001");
+        brichtAbUndLaeuftNachBereinigung("1797969157", "simple_storable_entity", "ux_simple_storable_entity_unique_id", """
+                INSERT INTO simple_storable_entity (id, unique_id, version, my_object) VALUES
+                  (900001, 'doppelt', 7, 'a'), (900002, 'doppelt', NULL, 'b'), (900003, 'einzeln', 0, 'c')""",
+                "DELETE FROM simple_storable_entity WHERE id = 900001");
     }
 
-    /** Stellt den Stand vor der Migration her (ohne Index, mit Doppelten) und führt ihre SQL-Datei noch einmal aus. */
-    private void neuMigrieren(String migration, String index, String doppelte) {
-        transaktion.executeWithoutResult(t -> {
-            jdbc.execute("DROP INDEX " + index);
-            jdbc.execute(doppelte);
-            try {
-                var datei = new PathMatchingResourcePatternResolver().getResources("classpath*:db/migration/V*__" + migration + ".sql");
-                assertThat(datei).hasSize(1);
-                jdbc.execute(datei[0].getContentAsString(StandardCharsets.UTF_8));
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
+    /** Stellt den Stand vor der Migration her (ohne Index, mit Doppelten) und lässt Flyway sie noch einmal ausführen. */
+    private void brichtAbUndLaeuftNachBereinigung(String version, String tabelle, String index, String doppelte, String bereinigen) {
+        jdbc.execute("DROP INDEX " + index);
+        jdbc.update("DELETE FROM flyway_schema_history WHERE version = ?", version);
+        jdbc.execute(doppelte);
+        List<String> vorher = zeilen(tabelle);
+        List<String> menusVorher = zeilen("mandate_hidden_menus");
+
+        assertThatThrownBy(flyway::migrate).isInstanceOf(FlywayException.class).hasMessageContaining(index);
+        assertThat(zeilen(tabelle)).hasSizeGreaterThanOrEqualTo(3).isEqualTo(vorher);
+        assertThat(zeilen("mandate_hidden_menus")).isEqualTo(menusVorher);
+
+        jdbc.execute(bereinigen);
+        assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(anzahl("SELECT count(*) FROM pg_indexes WHERE indexname = '" + index + "'")).isEqualTo(1);
+    }
+
+    private List<String> zeilen(String tabelle) {
+        return jdbc.queryForList("SELECT t::text FROM " + tabelle + " t ORDER BY 1", String.class);
     }
 
     private Integer anzahl(String sql) {

@@ -149,7 +149,46 @@ spring:
 
 ### Migration fails on startup
 
-The app automatically repairs failed migrations via `FlywayRepairCallback`.
+The app does not start. `FlywayRepairCallback` only removes the failed entry from the history, so the next start runs
+the migration again. Fix the cause, then restart.
+
+### Unique index fails on duplicate rows
+
+`V1797969156` and `V1797969157` (card 3054) add a unique index and delete nothing. If a table still holds duplicates, the
+migration aborts, every row stays and the new version does not start. The old code can create new duplicates at any time,
+so count right before every rollout. Both numbers must be 0:
+
+```sql
+SELECT 'mandate_menu_config' AS tabelle, count(*) - count(DISTINCT mandate_name) AS doppelte FROM mandate_menu_config
+UNION ALL
+SELECT 'simple_storable_entity', count(*) - count(DISTINCT unique_id) FROM simple_storable_entity;
+```
+
+If not, take a dump, then look at the duplicates and decide which row stays:
+
+```sql
+SELECT c.id, c.mandate_name, c.is_whitelist_mode, m.menu_title
+FROM mandate_menu_config c LEFT JOIN mandate_hidden_menus m ON m.config_id = c.id
+WHERE c.mandate_name IN (SELECT mandate_name FROM mandate_menu_config GROUP BY mandate_name HAVING count(*) > 1)
+ORDER BY c.mandate_name, c.id, m.menu_title;
+
+-- my_object holds personal settings: do not paste it into tickets or logs
+SELECT id, unique_id, version, length(my_object) FROM simple_storable_entity
+WHERE unique_id IN (SELECT unique_id FROM simple_storable_entity GROUP BY unique_id HAVING count(*) > 1)
+ORDER BY unique_id, id;
+```
+
+Usually keep the configuration with the most entries and the settings row with the highest `version`. Copy missing menu
+entries to the row that stays, but only from a row with the same `is_whitelist_mode`: with the other mode they mean the
+opposite. Then delete the other rows by id, in one transaction, and start the rollout again:
+
+```sql
+BEGIN;
+DELETE FROM mandate_hidden_menus WHERE config_id = <id>;
+DELETE FROM mandate_menu_config WHERE id = <id>;
+DELETE FROM simple_storable_entity WHERE id = <id>;
+COMMIT;
+```
 
 ### Reset local database
 
