@@ -8,14 +8,12 @@ import ch.plaintext.modules.ModulApi;
 import java.util.List;
 
 /**
- * Where the personal file store of {@code plaintext-root-files} keeps its files (card 1559).
+ * Where a personal file store keeps its files (card 1559).
  *
  * <p>Paths are relative and separated by {@code /}, e.g. {@code files/anna/bericht.pdf}; the module only passes
  * cleaned names (no {@code ..}, no control characters). An implementation must still refuse to leave its root.</p>
  *
- * <p><b>Default:</b> {@code plaintext-root-files} stores in the file system under {@code plaintext.files.verzeichnis}
- * and steps back as soon as the application defines its own bean. An application with another store (e.g. a
- * persistent volume behind a service) implements this interface.</p>
+ * <p>root has no implementation and no user since {@code plaintext-root-files} was removed (card 3117).</p>
  */
 @ModulApi(art = ModulApi.Art.SCHNITTSTELLE, stabilitaet = ModulApi.Stabilitaet.NEU)
 public interface DateiSpeicher {

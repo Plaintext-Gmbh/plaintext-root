@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Removed
+- **`plaintext-root-files`** (Karte 3117), deprecated since Karte 2377. No instance loads it and no repository depends on it.
+  Successor: `ch.plaintext:plaintext-modul-files`. Earlier releases of the module stay in the Maven repository.
+
 ## [3.184.0] - 2026-12-23
 
 ### Added
