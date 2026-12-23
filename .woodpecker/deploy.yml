@@ -129,7 +129,7 @@ steps:
         '<settings>'
         '  <servers>'
         '    <server><id>plaintext</id><username>daniel-marthaler</username><password>'"$MVN_DEPLOY_TOKEN"'</password></server>'
-        '    <server><id>plaintext-nas</id><username>ci</username><password>'"$MAVEN_NAS_TOKEN"'</password></server>'
+        '    <server><id>plaintext-nas</id><username>ci-release</username><password>'"$MAVEN_NAS_TOKEN"'</password></server>'
         '  </servers>'
         '</settings>' > /tmp/ci/settings.xml
       - chmod 600 /tmp/ci/settings.xml
