@@ -5,6 +5,11 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-23 | 3050, 3118 | Access rules and user administration brought up to date: pages answer only under their own address, the data administration leaves out more fields and types, deleting an account also ends its sign-ins and additional tenants, `UserMandateRepository.deleteByUsername` has its own transaction. `BrandingBean` keeps its values per tenant. No migration |
+| 2026-12-23 | 3112 | Data administration for ADMIN offers only types whose repository has `findByMandat(String)` (`EntityRegistryService.getMandatAwareEntities`) |
+| 2026-12-23 | 3091 | springdoc without the browser interface (`springdoc-openapi-starter-webmvc-api`); `SwaggerMenu`, its button on the debug page and the managed version of `swagger-ui` removed |
+| 2026-12-23 | 3074, 3110 | `layout.css`: messages opaque instead of 85 %, week numbers in calendars and the grey split button with a contrast of at least 4.5 |
+| 2026-12-23 | 3059, 3107 | Release: separate user for the upload, separate Maven directory per run (`MAVEN_LOCAL_REPO`) |
 | 2026-12-23 | 3054, 3097 | Simultaneous first requests create the menu configuration of a tenant and the preferences of a user only once (before: two rows, then HTTP 500): unique indexes on `mandate_menu_config.mandate_name` and `simple_storable_entity.unique_id`; the two migrations delete nothing and abort on duplicates (count first, `FLYWAY_MIGRATIONS.md`); rows are created with `ON CONFLICT DO NOTHING`. Way back: `DROP INDEX`. Plus 5 Sonar findings without effect on behaviour |
 | 2026-12-23 | 3060 | Sonar backlog: saving of the appearance, page guard, menu building and impersonation split up (S3776), texts as constants (S1192), empty test methods explained (S1186), check in the slim context without `fail` inside `try` (S5779); tests added for the colour endpoints and the impersonated rights. Behaviour unchanged. No migration |
 | 2026-12-23 | 3060 | Sonar backlog: four complex methods split up (S3776): translation import, value conversion in the data administration, visibility of menu entries and tiles; tests added. Behaviour unchanged. No migration |

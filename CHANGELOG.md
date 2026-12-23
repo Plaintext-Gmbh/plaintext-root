@@ -51,6 +51,8 @@ exhaustive.
   maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
 - Additional tenants could no longer be removed in the user administration (Karte 3050).
 - Footer, logo details and application name apply per tenant (Karte 3118).
+- Messages are opaque instead of showing the page through (Karte 3074); week numbers in calendars and the grey split button reach a
+  contrast of 4.5 (Karte 3110).
 
 ## [3.183.0] - 2026-12-23
 
