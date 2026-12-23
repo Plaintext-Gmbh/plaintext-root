@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.182.0] - 2026-12-23
+
 ### Added
 - **Neue Klassen in `layout.css`** (Karte 3044): `pt-karte`, `pt-formular`, `pt-hinweisbox` (`-ok`, `-warnung`, `-fehler`),
   `pt-zeile-warnung`/`-fehler`, `pt-umbruch`, `pt-code`, `pt-leise`, `pt-klein`, `pt-lesebreite`, `pt-tabelle-breit`; Anleitung in
