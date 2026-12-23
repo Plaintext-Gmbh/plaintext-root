@@ -31,6 +31,11 @@ exhaustive.
   database and access to `/actuator/prometheus` corrected. No change in behaviour.
 - Library updated: springdoc without the browser interface. The menu entry «Swagger» and its button on the debug page are gone,
   `SPRINGDOC_ENABLED=true` still serves `/v3/api-docs` (Karte 3091).
+- **Access rules brought up to date** (Karte 3050): the pages answer only under their own address, the second address `/faces/…` is
+  closed. The data administration leaves out more fields by the ending of their name and no longer lists `SetupConfig` and
+  `UserSession` (`SetupConfig` stays on the ROOT page `/setup`).
+- **Deleting an account** also ends its sessions, remember-me tokens and additional tenants. The role selection shows an ADMIN
+  the roles of the own tenant (Karte 3050).
 
 ### Fixed
 - Simultaneous first requests created the menu configuration of a tenant or the preferences of a user twice, after which every
@@ -44,6 +49,7 @@ exhaustive.
 - **Data administration for admins** (`adminentities.html`, Karte 3112): the selection offers only types whose repository has
   `findByMandat(String)`. The others never could be loaded and ended in an error. The protection from Karte 307 stays. To
   maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
+- Additional tenants could no longer be removed in the user administration (Karte 3050).
 
 ## [3.183.0] - 2026-12-23
 

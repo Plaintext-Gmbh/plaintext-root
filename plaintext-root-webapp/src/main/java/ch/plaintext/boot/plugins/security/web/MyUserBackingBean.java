@@ -367,7 +367,6 @@ public class MyUserBackingBean implements Serializable {
         }
     }
 
-    @Transactional
     /** Whether the start page differs from the persisted one (a new user counts as changed). */
     private boolean startseiteGeaendert() {
         String neu = selected.getStartpage() == null ? "" : selected.getStartpage().trim();
@@ -389,6 +388,7 @@ public class MyUserBackingBean implements Serializable {
         return context.getExternalContext().getContext() instanceof ServletContext sc ? sc : null;
     }
 
+    @Transactional
     public void save() {
         FacesContext context = FacesContext.getCurrentInstance();
         if (!eingabenGueltig(context)) {
@@ -759,6 +759,13 @@ public class MyUserBackingBean implements Serializable {
         Set<String> rollen = selected.getRoles() == null ? new TreeSet<>() : new TreeSet<>(selected.getRoles());
         try {
             repo.delete(selected);
+            // Karte 3050: user_mandate is keyed by login, a later account of the same name would inherit the rows;
+            // open sessions and remember-me tokens would outlive the account.
+            String login = gespeichert.map(MyUserEntity::getUsername).orElse(username);
+            userMandateRepo.deleteByUsername(login);
+            if (anmeldedatenWiderruf != null) {
+                anmeldedatenWiderruf.widerrufe(login);
+            }
             log.warn("AUDIT Benutzerloeschung: '{}' (id={}, Mandat={}, Rollen {}) geloescht durch '{}'.",
                     Log.mail(username), id, mandat, rollen, Log.mail(handelnderBenutzer()));
             if (auditService != null) {
@@ -979,7 +986,9 @@ public class MyUserBackingBean implements Serializable {
         try {
             List<MyUserEntity> allUsers = repo.findAll();
             for (MyUserEntity user : allUsers) {
-                if (user.getRoles() != null) {
+                // Karte 3050: an ADMIN sees the role names of the own tenant only
+                boolean sichtbar = isRoot() || Objects.equals(plaintextSecurity.getMandat(), user.getMandat());
+                if (sichtbar && user.getRoles() != null) {
                     for (String role : user.getRoles()) {
                         // Filter out "mandat" roles (see MyUserDetailsService)
                         if (!istMandatsRolle(role)) {

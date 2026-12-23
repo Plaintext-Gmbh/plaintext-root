@@ -138,7 +138,9 @@ public class EntityRegistryService {
     private static final java.util.Set<String> SECURITY_SENSITIVE_ENTITIES = java.util.Set.of(
             "passwordresettoken", "registrationtoken", "magiclinktoken", "notification",
             "apitoken", "myrememberme", "myuserentity", "impersonationaudit", "usermandate",
-            "secretentry", "totprecoverycode");
+            "secretentry", "totprecoverycode",
+            // Karte 3050: sessions have their own page; SetupConfig switches logins for the whole instance (ROOT page /setup)
+            "usersession", "setupconfig");
 
     public List<EntityDescriptor> getMandatAwareEntities() {
         return entityRegistry.entrySet().stream()

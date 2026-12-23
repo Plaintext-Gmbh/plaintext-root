@@ -334,6 +334,9 @@ public class PlaintextSecurityConfig {
                             // a call from outside always carries REQUEST. This rule therefore does NOT open /error
                             // to external callers (counter-check in the ErrorDispatchChainTest).
                             .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                            // Karte 3050: /faces/* is a second address of every view, and the page patterns below
+                            // do not match it. Nothing links there, so it is closed.
+                            .requestMatchers("/faces/**").denyAll()
                             .requestMatchers(permitAllArray).permitAll()
                             .requestMatchers("/actuator/**").hasRole(ADMIN)
                             // SECURITY (card 304): /api/i18n/** is translation administration and used to lie

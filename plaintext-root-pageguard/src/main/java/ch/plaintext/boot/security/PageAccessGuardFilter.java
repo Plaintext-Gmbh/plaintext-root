@@ -90,7 +90,7 @@ public class PageAccessGuardFilter implements Filter {
             return;
         }
 
-        String pfad = pfadOhneContextPath(httpRequest);
+        String pfad = dekodierterPfad(httpRequest);
         if (!istZuPruefen(pfad)) {
             chain.doFilter(request, response);
             return;
@@ -127,17 +127,10 @@ public class PageAccessGuardFilter implements Filter {
         response.sendError(HttpServletResponse.SC_FORBIDDEN, "Zugriff auf diese Seite ist nicht erlaubt");
     }
 
-    /** Request URI without the context path, always with a leading slash. */
-    private String pfadOhneContextPath(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        if (uri == null) {
-            return "/";
-        }
-        String contextPath = request.getContextPath();
-        if (contextPath != null && !contextPath.isEmpty() && uri.startsWith(contextPath)) {
-            uri = uri.substring(contextPath.length());
-        }
-        return uri.isEmpty() ? "/" : uri;
+    /** Path as the FacesServlet gets it: decoded and normalized by the container, unlike getRequestURI(). */
+    private static String dekodierterPfad(HttpServletRequest request) {
+        String pathInfo = request.getPathInfo();
+        return pathInfo == null ? request.getServletPath() : request.getServletPath() + pathInfo;
     }
 
     /** Only check JSF view paths, no technical paths. */
@@ -175,7 +168,7 @@ public class PageAccessGuardFilter implements Filter {
      */
     static String viewId(String pfad) {
         String bereinigt = pfad;
-        if (bereinigt.regionMatches(true, 0, "/faces/", 0, "/faces/".length())) {
+        while (bereinigt.regionMatches(true, 0, "/faces/", 0, "/faces/".length())) {
             bereinigt = bereinigt.substring("/faces".length());
         }
         for (String endung : VIEW_ENDUNGEN) {

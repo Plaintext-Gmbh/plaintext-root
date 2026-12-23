@@ -750,6 +750,51 @@ class SecurityTest {
         assertAnmeldungVerlangt(session);
     }
 
+    // --- Karte 3050: Rest des Audits --------------------------------------------------------
+
+    @Autowired
+    private ch.plaintext.jpa.service.EntityRegistryService entityRegistry;
+
+    @Test
+    void gesperrteSeiteBleibtInJederSchreibweiseGesperrt() {
+        AngemeldeteSession session = meldeAn(GUARD_USER, GUARD_PASSWORD, "user");
+        for (String pfad : new String[]{"/setup.xhtml", "/setup.xhtm%6c", "/faces/setup.xhtml", "/faces/setup.xhtm%6c",
+                "/faces/faces/setup.xhtml", "/faces/sessions.xhtm%6c", "/demo.xhtm%6c"}) {
+            ResponseEntity<String> antwort = lenientClient().post()
+                    .uri(java.net.URI.create("http://localhost:" + port + pfad))
+                    .header(HttpHeaders.COOKIE, session.cookie())
+                    .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                    .body("_csrf=" + session.csrfToken())
+                    .retrieve().toEntity(String.class);
+            assertEquals(HttpStatus.FORBIDDEN, antwort.getStatusCode(), pfad);
+        }
+    }
+
+    @Autowired
+    private ch.plaintext.boot.plugins.security.persistence.UserMandateRepository userMandateRepository;
+
+    @Test
+    void zusatzmandateLassenSichOhneUmgebendeTransaktionEntziehen() {
+        var zuordnung = new ch.plaintext.boot.plugins.security.model.UserMandate();
+        zuordnung.setUsername("karte3050@example.com");
+        zuordnung.setMandat("anderer");
+        zuordnung.setActive(true);
+        userMandateRepository.save(zuordnung);
+
+        userMandateRepository.deleteByUsername("karte3050@example.com");
+
+        assertTrue(userMandateRepository.findByUsername("karte3050@example.com").isEmpty());
+    }
+
+    @Test
+    void datenverwaltungDesAdminKenntKeineAnmeldeschalterUndSitzungen() {
+        var namen = entityRegistry.getMandatAwareEntities().stream()
+                .map(ch.plaintext.jpa.model.EntityDescriptor::getEntityName).toList();
+        assertTrue(namen.contains("MailTemplate"), "Gegenprobe: " + namen);
+        assertFalse(namen.contains("SetupConfig"), "SetupConfig gilt fuer die ganze Instanz und gehoert ROOT");
+        assertFalse(namen.contains("UserSession"));
+    }
+
     private record LoginSeite(String session, String csrfToken) {
     }
 
