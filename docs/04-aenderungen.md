@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-23 | 3126 | `pt:deleteButton`: default title and single run of the action; `pt:colText`, `pt:colDate`, `pt:colAmount` empty heading without `header`. `PlaintextTaglibVertragTest` rejects names in tag files that EL resolves itself |
 | 2026-12-23 | 3050, 3118 | Access rules and user administration brought up to date: pages answer only under their own address, the data administration leaves out more fields and types, deleting an account also ends its sign-ins and additional tenants, `UserMandateRepository.deleteByUsername` has its own transaction. `BrandingBean` keeps its values per tenant. No migration |
 | 2026-12-23 | 3112 | Data administration for ADMIN offers only types whose repository has `findByMandat(String)` (`EntityRegistryService.getMandatAwareEntities`) |
 | 2026-12-23 | 3091 | springdoc without the browser interface (`springdoc-openapi-starter-webmvc-api`); `SwaggerMenu`, its button on the debug page and the managed version of `swagger-ui` removed |

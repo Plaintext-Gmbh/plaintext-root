@@ -204,13 +204,13 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/primefaces-plaintext/theme.css",
                 "39f7efe0fc2eff1aa9e2799a0567590d9c927be1a02423c7eaf90f1a271f1abc");
         GETEILTE_DATEIEN.put("META-INF/tags/colAmount.xhtml",
-                "a60109c833b9728cabb16c335dcfdde0b0052ba46a4ca390183d667541bf21a6");
+                "366d41687171276e33aa4ae6cb69c2dc1eb9e3a9e861adc81bf7249c1f10e72c");
         GETEILTE_DATEIEN.put("META-INF/tags/colDate.xhtml",
-                "d44083bd3c1c56c6827c52c0edfbd1c7dfe9257ad1da99ddb0f1a16841b65fd3");
+                "554aa2d3757f15449061ddc3802c21d4c7a6c0808114f0528336640591f2e452");
         GETEILTE_DATEIEN.put("META-INF/tags/colText.xhtml",
-                "c93a52fff9ae0a97e71dbf6da8771a256dc966331a8882ad662ef7347943f44e");
+                "9576055667ec8af3b8e2d83ab85534de8bbe4cd063069cc7ccf4447c5e88d699");
         GETEILTE_DATEIEN.put("META-INF/tags/deleteButton.xhtml",
-                "b8d851d953ed15e3327eda2f6e44f119ce6b596c9956e97eea7bad8b1c572fd1");
+                "b46be6be1fde321728cdf19cdcff4c523daff18df1aa6db4b022c9610c67e25a");
         GETEILTE_DATEIEN.put("META-INF/tags/table.xhtml",
                 "883a403bf650993565fa3a4aaa0bffcf1dd8a868552b5b4367d8fbf6ce06cfe5");
     }

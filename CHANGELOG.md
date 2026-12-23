@@ -51,6 +51,9 @@ exhaustive.
   maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
 - Additional tenants could no longer be removed in the user administration (Karte 3050).
 - Footer, logo details and application name apply per tenant (Karte 3118).
+- `pt:deleteButton`: without a `header` of its own the dialog shows «Löschen» again, and the action runs exactly once, without an
+  error message afterwards. Pages with their own `header` stay as they are. `pt:colText`, `pt:colDate` and `pt:colAmount` show an
+  empty heading without `header`. Whoever maintains a copy of the template takes over the four files (Karte 3126).
 - Messages are opaque instead of showing the page through (Karte 3074); week numbers in calendars and the grey split button reach a
   contrast of 4.5 (Karte 3110).
 

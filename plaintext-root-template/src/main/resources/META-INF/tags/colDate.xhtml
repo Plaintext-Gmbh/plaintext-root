@@ -22,7 +22,7 @@
       REQUIRED: header, value
       OPTIONAL: width, pattern, type, withTime, colClass, colRendered
     -->
-    <p:column headerText="#{header}"
+    <p:column headerText="#{header eq facesContext.externalContext.requestHeaderMap ? '' : header}"
               rendered="#{empty colRendered ? true : colRendered}"
               styleClass="#{colClass}"
               style="width:#{empty width ? '140px' : width};">

@@ -27,7 +27,7 @@
          does not belong in this tag: whoever needs it writes the p:column out in full. A tag that
          builds in controls unasked would be worse than four saved lines are good.
     -->
-    <p:column headerText="#{header}"
+    <p:column headerText="#{header eq facesContext.externalContext.requestHeaderMap ? '' : header}"
               rendered="#{empty colRendered ? true : colRendered}"
               styleClass="#{colClass}"
               style="#{empty width ? style : 'width:'.concat(width).concat(';').concat(empty style ? '' : style)}">
