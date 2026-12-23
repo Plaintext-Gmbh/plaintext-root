@@ -56,7 +56,7 @@ mirror_to_plaintext_mvn() {
         return 0
     fi
 
-    m2="${HOME}/.m2/repository/ch/plaintext"
+    m2="${MAVEN_LOCAL_REPO:-$HOME/.m2/repository}/ch/plaintext"
     if [ ! -d "$m2" ]; then
         echo -e "${RED}plaintext-mvn: $m2 fehlt - lief das Release wirklich durch?${NC}"
         return 1

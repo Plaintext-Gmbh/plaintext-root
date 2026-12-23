@@ -143,6 +143,8 @@ steps:
         -Daether.transport.http.retryHandler.count=3
         -Daether.transport.http.retryHandler.interval=5000
         -Dmaven.build.cache.enabled=false"
+      # Karte 3107: eigener Maven-Ordner je Lauf (/tmp/ci/.m2 statt /root/.m2)
+      - export MAVEN_OPTS="$MAVEN_OPTS -Duser.home=/tmp/ci" MAVEN_LOCAL_REPO=/tmp/ci/.m2/repository
 
       # ── 4. Testdatenbank ───────────────────────────────────────────────────────────────
       - >-
