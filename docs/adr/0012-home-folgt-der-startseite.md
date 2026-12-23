@@ -23,6 +23,8 @@ slides want a product page as their start, and it has to be editable without a r
    (`startseite-setup.html`). The values lie in the global settings (`startseite.*`) and take precedence over
    `application.yml` and files; deleting them restores the configuration. The allowlist runs when saving and again on
    output, because settings have other writers. It now also drops images that are not a path of the instance.
+5. Addition of 23.12.2026 (Karte 3087): ROOT can switch the dashboard off (`startseite.dashboard=false`). The menu entry
+   disappears and `index.html` redirects to the start page. It stays the last resort for whoever may not open that page.
 
 ## Consequences
 

@@ -648,3 +648,26 @@ html[data-theme] .ui-tag.ui-tag-danger {
         width: 32px;
     }
 }
+
+/* Karte 3087: der Eintrag der offenen Seite. Das Farbpaar ist auf Kontrast gerechnet und passt damit auch zum
+   dunklen Menü im hellen Modus. Die Vorfahren im Selektor schlagen die Regeln je Ebene aus menu.xhtml. */
+.menu-wrapper .layout-menu a[aria-current="page"][href],
+.menu-wrapper .layout-menu a[aria-current="page"][href]:hover {
+    background-color: var(--pt-primary-color);
+    color: var(--pt-primary-color-text);
+    font-weight: 600;
+}
+
+/* Zugeklappt, schmal und waagrecht zeigt nur das Obermenü, wo man ist. */
+.menu-wrapper .layout-menu li.pt-menue-pfad > a {
+    box-shadow: inset 4px 0 0 var(--pt-primary-color);
+    font-weight: 600;
+}
+
+/* Schmale Form: das Flyout liegt neben der Leiste, sie schnitt es ab und kein Untereintrag war erreichbar. */
+@media (min-width: 992px) {
+    .layout-slim .menu-wrapper,
+    .layout-slim .layout-menu-container {
+        overflow: visible;
+    }
+}

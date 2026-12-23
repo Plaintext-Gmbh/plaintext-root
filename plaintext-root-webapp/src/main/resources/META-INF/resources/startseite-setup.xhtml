@@ -30,6 +30,13 @@
                     <f:selectItems value="#{startseiteSetupBean.seiten}" var="s" itemValue="#{s.key}" itemLabel="#{s.value}"/>
                 </p:selectOneMenu>
 
+                <!-- Karte 3087 -->
+                <div class="pt-start-schalter">
+                    <p:selectBooleanCheckbox id="dashboard" value="#{startseiteSetupBean.dashboard}"
+                                             itemLabel="#{i18n.t('Dashboard anzeigen')}"/>
+                    <p>#{i18n.t('Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.')}</p>
+                </div>
+
                 <h3>#{i18n.t('Inhalt der eigenen Seite')}</h3>
                 <p>#{i18n.t('HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.')}</p>
                 <p:tabView id="sprachen">

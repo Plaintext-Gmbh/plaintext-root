@@ -3,8 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.menu.MenuMarkierung;
 import ch.plaintext.boot.menu.MenuModelBuilder;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.context.FacesContext;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.menu.MenuModel;
@@ -46,13 +49,16 @@ public class MenuBean implements Serializable {
     @Autowired
     private MenuModelBuilder menuModelBuilder;
 
+    @Autowired(required = false)
+    private MenuSeitenAlias menuSeitenAlias;
+
     @Getter
     private MenuModel model;
 
     @PostConstruct
     public void init() {
         log.debug("Initializing MenuBean - building menu model");
-        model = menuModelBuilder.buildMenuModel();
+        model = baue();
         log.debug("MenuModel built with {} top-level elements", model.getElements().size());
     }
 
@@ -61,6 +67,18 @@ public class MenuBean implements Serializable {
      */
     public void rebuildMenu() {
         log.info("Rebuilding menu model");
-        model = menuModelBuilder.buildMenuModel();
+        model = baue();
+    }
+
+    /** Karte 3087: the entry of the open page is marked, a detail page through its alias. */
+    private MenuModel baue() {
+        MenuModel neu = menuModelBuilder.buildMenuModel();
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces != null && faces.getViewRoot() != null) {
+            String viewId = faces.getViewRoot().getViewId();
+            MenuMarkierung.markiere(neu, menuSeitenAlias == null ? viewId : menuSeitenAlias.menuSeite(viewId),
+                    faces.getExternalContext().getRequestParameterMap());
+        }
+        return neu;
     }
 }

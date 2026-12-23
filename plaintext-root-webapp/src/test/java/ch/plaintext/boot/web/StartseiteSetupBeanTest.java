@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -76,6 +78,22 @@ class StartseiteSetupBeanTest {
         bean.getTexte().put("de", "x".repeat(HomeSeite.MAX_LAENGE + 1));
         bean.speichern();
         assertEquals(Map.of(), gespeichert);
+    }
+
+    @Test
+    void ohneDashboard_nurMitAndererStartseite() {
+        bean.setDashboard(false);
+        bean.speichern();
+        bean.setSeite("index.html");
+        bean.speichern();
+        assertEquals(Map.of(), gespeichert, "Dashboard aus und zugleich Startseite");
+
+        bean.setSeite("shorts.html");
+        bean.speichern();
+        assertEquals(Map.of("startseite.seite", "shorts.html", "startseite.dashboard", "false"), gespeichert);
+        assertFalse(bean.isDashboard());
+        bean.zuruecksetzen();
+        assertTrue(bean.isDashboard());
     }
 
     @Test

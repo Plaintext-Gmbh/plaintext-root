@@ -8,13 +8,16 @@ Entscheid: [ADR 0012](../adr/0012-home-folgt-der-startseite.md).
 
 - **«Home» öffnet:** wie konfiguriert, Dashboard, eigene Seite oder eine Seite aus dem Menü. Eine eigene Startseite im
   Benutzerkonto hat weiter Vorrang. Fehlt die Seite später oder darf jemand sie nicht öffnen, erscheint das Dashboard.
+- **Dashboard anzeigen** (Karte 3087): aus heisst kein Menüpunkt, und die Adresse `index.html` führt zur Startseite, auch für
+  Personen mit dem Dashboard als eigener Startseite. Speichern geht nur mit einer anderen Startseite. Darf jemand sie nicht
+  öffnen oder fehlt sie später, erscheint weiter das Dashboard, damit niemand ausgesperrt ist.
 - **Inhalt der eigenen Seite** je Sprache (de, en, fr, it), höchstens 5000 Zeichen, mit Vorschau. Deutsch ist Pflicht und
   gilt für jede Sprache ohne eigenen Text.
 - Gespeichertes geht den Dateien unten vor, je Sprache einzeln. Ein unveränderter Dateitext wird nicht gespeichert, die
   Datei bleibt dann massgebend. Ein geleertes Feld gibt die Datei dieser Sprache wieder frei.
 - **Zurücksetzen** löscht Auswahl und alle Texte, danach gilt wieder die Konfiguration der Instanz.
 
-Gespeichert wird in den globalen Settings (`startseite.seite`, `startseite.inhalt.<sprache>`).
+Gespeichert wird in den globalen Settings (`startseite.seite`, `startseite.dashboard`, `startseite.inhalt.<sprache>`).
 
 ![Maske, hell](3042/hell-1440.png)
 

@@ -16,11 +16,21 @@ public class PrimefacesSubmenu extends DefaultSubMenu {
     private final AbstractMenuItem item;
     private I18nProvider i18nProvider;
     private Supplier<String> languageSupplier;
+    private boolean aktiv;
 
     public PrimefacesSubmenu(AbstractMenuItem item) {
         this.item = item;
         this.setLabel(item.getTitle());
         this.setIcon(item.getIc());
+    }
+
+    /** The entry of the open page lies below (Karte 3087). */
+    public boolean isAktiv() {
+        return aktiv;
+    }
+
+    void setAktiv(boolean aktiv) {
+        this.aktiv = aktiv;
     }
 
     public void setI18nProvider(I18nProvider i18nProvider) {

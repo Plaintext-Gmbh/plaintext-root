@@ -12,6 +12,17 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Dashboard je Instanz ausblendbar** (Karte 3087): Schalter «Dashboard anzeigen» unter *Root → Startseite*, Vorgabe an. Aus heisst:
+  kein Menüpunkt, und `index.html` führt zur eingestellten Startseite. Es braucht dafür eine andere Startseite als das Dashboard. Wer
+  sie nicht öffnen darf, sieht weiter das Dashboard. Rechte ändern sich nicht.
+- **Offene Seite im Menü markiert** (Karte 3087): der Eintrag trägt `aria-current="page"` und die Hauptfarbe, sein Obermenü ist nach
+  dem Laden offen, in der schmalen und waagrechten Form hervorgehoben. Detailseiten ohne Eintrag zählen über
+  `plaintext.security.page-guard.aliases`, sonst über den ähnlichsten Namen. Die Anwendungen müssen nichts ändern.
+
+### Fixed
+- **Schmale Menüform zeigt ihre Untermenüs** (Karte 3087): die Leiste schnitt das Flyout ab, kein Untereintrag war erreichbar.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

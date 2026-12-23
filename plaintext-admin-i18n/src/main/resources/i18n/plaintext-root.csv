@@ -1371,6 +1371,16 @@ Startseite gespeichert, sie gilt sofort.;it;Pagina iniziale salvata, vale subito
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;en;Reset, the configuration of the instance applies again.
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;fr;Réinitialisé, la configuration de l’instance s’applique de nouveau.
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;it;Ripristinato, vale di nuovo la configurazione dell’istanza.
+# Karte 3087: Dashboard je Instanz ausblenden
+Dashboard anzeigen;en;Show dashboard
+Dashboard anzeigen;fr;Afficher le tableau de bord
+Dashboard anzeigen;it;Mostra la dashboard
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;en;Off: no menu entry, and the address of the dashboard leads to the start page. Permissions do not change.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;fr;Désactivé : pas d’entrée de menu, et l’adresse du tableau de bord mène à la page d’accueil. Les droits ne changent pas.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;it;Disattivato: nessuna voce di menu, e l’indirizzo della dashboard porta alla pagina iniziale. I diritti non cambiano.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;en;Without the dashboard another start page is needed. First choose a page above.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;fr;Sans tableau de bord, il faut une autre page d’accueil. Choisissez d’abord une page ci-dessus.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;it;Senza dashboard serve un’altra pagina iniziale. Scegliere prima una pagina qui sopra.
 Dashboard;en;Dashboard
 Dashboard;fr;Tableau de bord
 Dashboard;it;Dashboard
