@@ -29,6 +29,8 @@ exhaustive.
 - **Documentation in English and compared with today's code** (Karte 3085). All `.md` files; broken Mermaid diagram in
   `docs/ARCHITECTURE.md` repaired; `docs/OPTIONAL_MODULES.md` describes the runtime modules; first sign-in on a fresh
   database and access to `/actuator/prometheus` corrected. No change in behaviour.
+- Library updated: springdoc without the browser interface. The menu entry «Swagger» and its button on the debug page are gone,
+  `SPRINGDOC_ENABLED=true` still serves `/v3/api-docs` (Karte 3091).
 
 ### Fixed
 - Simultaneous first requests created the menu configuration of a tenant or the preferences of a user twice, after which every

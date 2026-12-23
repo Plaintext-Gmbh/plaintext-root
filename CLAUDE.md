@@ -160,7 +160,7 @@ Detail: `docs/adr/0006-releases-und-konsumenten-pins.md`.
   behind `ROOT_ONLY_PAGES`/`ADMIN_PAGES` does not guess prefixes — a test user with `"ADMIN"`
   sees the menu but gets a 403.
 - **`@MenuAnnotation` on `@Conditional` classes:** the scanner evaluates the condition
-  (`SwaggerMenu` with `@ConditionalOnProperty`); whoever disables the page must make the menu
+  (`@ConditionalOnProperty`); whoever disables the page must make the menu
   entry conditional too, otherwise 404 → dashboard.
 - **AutoConfiguration instead of component scan:** root modules register themselves through
   `AutoConfiguration.imports`. An application that does not scan `ch.plaintext` still gets the
