@@ -671,3 +671,9 @@ html[data-theme] .ui-tag.ui-tag-danger {
         overflow: visible;
     }
 }
+
+/* Karte 3074: PrimeFaces zeigt Meldungen mit 85 % Deckkraft, der Seitentext schien durch. */
+body .ui-growl .ui-growl-item-container {
+    opacity: 1;
+    filter: none;
+}
