@@ -150,9 +150,9 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/table-settings.js",
                 "4b8201fbb6b35928119094c4788e9989c4b94f8c7389421beb1d79385e3e3223");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",
-                "ce01198038a43c8c607bb08af268c83e13e2c3e42b7a157a60b90e86fe09dccd");
+                "48160571a98591d0fdb371e19b025f0abc19b4c7d7713f0cf0408c1147633bc1");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
-                "6b8b5014e22ff48a43d9e9bf3adc746cca506f4cadc761ceca0e98935206666b");
+                "31173942c81776edb9ea2d74fd891afbc7c095b52f0a24e91c0b352ea7b9d592");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
                 "8728d1010eb010e93f805c09d1d2c3f879add4d0398bd4a4bb447d96a0805649");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
@@ -190,7 +190,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/images/favicon.ico",
                 "07836b4eebb662f33d1e889673dd9589b7f7ef77af73d59359c518b805c259b9");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/config.js",
-                "7cb8a6d7fea237eee2d5ad0f7183a8e3fcb2829d4dd064cdd8962cc14f2192b3");
+                "2e98de10ae682dfc9ad186a07603368f8c3901feaaeeafc025a5aad4efc8fe09");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/global-search.js",
                 "020d5379125f0285ca9220f638f29c5ae92837a87f1dafae11ff30469671e4d3");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/menu.js",
@@ -202,7 +202,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/topbar.js",
                 "2369f7e76dc883e5b42334a86281db088700673e3e5d79e4c0c3fb79cf7865cb");
         GETEILTE_DATEIEN.put("META-INF/resources/primefaces-plaintext/theme.css",
-                "ce3048469b1f03c2c4c487af3c79619c78a3bfb3a00cd06b12fce2a22a68191e");
+                "39f7efe0fc2eff1aa9e2799a0567590d9c927be1a02423c7eaf90f1a271f1abc");
         GETEILTE_DATEIEN.put("META-INF/tags/colAmount.xhtml",
                 "a60109c833b9728cabb16c335dcfdde0b0052ba46a4ca390183d667541bf21a6");
         GETEILTE_DATEIEN.put("META-INF/tags/colDate.xhtml",

@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 template="/includes/template.xhtml">
@@ -13,42 +14,39 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                <p:commandButton value="#{i18n.t('Ja')}" type="button" styleClass="ui-confirmdialog-yes"/>
-                <p:commandButton value="#{i18n.t('Nein')}" type="button" styleClass="ui-confirmdialog-no"/>
-            </p:confirmDialog>
+            <pt:seitenkopf titel="#{i18n.t('Settings')}">
+                <ui:define name="aktion">
+                    <p:commandButton value="#{i18n.t('Neue Einstellung')}" icon="pi pi-plus"
+                                     actionListener="#{settingsBackingBean.newSetting()}"
+                                     oncomplete="PF('dlg').show()"
+                                     update="fm" process="@this"/>
+                </ui:define>
+            </pt:seitenkopf>
 
-            <p:fieldset legend="#{i18n.t('Settings')}">
+            <div class="pt-karte">
 
-                <div style="margin-bottom: 10px;">
+                <div class="mb-2">
                     <!-- Karte 2425: Gruppe = Schlüssel-Präfix gleich moduleId, sonst «root» (Entscheid Daniel (284)). -->
                     <p:selectOneMenu id="gruppe" value="#{settingsBackingBean.gruppe}">
                         <f:selectItem itemLabel="#{i18n.t('Alle Gruppen')}" itemValue="#{null}" noSelectionOption="true"/>
                         <f:selectItems value="#{settingsBackingBean.gruppen}"/>
                         <p:ajax update="tbl" process="@this"/>
                     </p:selectOneMenu>
-                    <p:inputText value="#{settingsBackingBean.searchFilter}" placeholder="#{i18n.t('Suchen...')}"
-                                 style="width: 300px; margin-right: 10px;">
+                    <p:inputText value="#{settingsBackingBean.searchFilter}" placeholder="#{i18n.t('Suchen...')}" styleClass="w-20rem max-w-full mr-2">
                         <p:ajax event="keyup" update="tbl" process="@this"/>
                     </p:inputText>
 
-                    <p:commandButton value="#{i18n.t('Neue Einstellung')}" icon="pi pi-plus"
-                                     actionListener="#{settingsBackingBean.newSetting()}"
-                                     oncomplete="PF('dlg').show()"
-                                     update="fm" process="@this"/>
 
                     <p:commandButton value="#{i18n.t('Bearbeiten')}" icon="pi pi-pencil"
                                      actionListener="#{settingsBackingBean.select()}"
                                      oncomplete="PF('dlg').show()"
                                      update="fm" process="@this"
-                                     disabled="#{settingsBackingBean.selected == null}"
-                                     style="margin-left: 5px;"/>
+                                     disabled="#{settingsBackingBean.selected == null}"/>
 
                     <p:commandButton value="#{i18n.t('Löschen')}" icon="pi pi-trash" styleClass="ui-button-danger"
                                      actionListener="#{settingsBackingBean.delete()}"
                                      update="tbl" process="@this"
-                                     disabled="#{settingsBackingBean.selected == null}"
-                                     style="margin-left: 5px;">
+                                     disabled="#{settingsBackingBean.selected == null}">
                         <p:confirm header="#{i18n.t('Bestätigung')}"
                                    message="#{i18n.t('Einstellung wirklich löschen?')}"
                                    icon="pi pi-exclamation-triangle"/>
@@ -57,7 +55,7 @@
 
                 <p:dataTable id="tbl" var="obj" value="#{settingsBackingBean.filteredSettings}"
                              selectionMode="single" selection="#{settingsBackingBean.selected}"
-                             rowKey="#{obj.key}#{obj.mandat}" emptyMessage="-" paginator="true" rows="20">
+                             rowKey="#{obj.key}#{obj.mandat}" emptyMessage="-" paginator="true" rows="20" reflow="true" styleClass="pt-tabelle">
 
                     <p:ajax event="rowSelect" listener="#{settingsBackingBean.select()}" update="fm"/>
                     <p:ajax event="rowUnselect" listener="#{settingsBackingBean.clearSelection()}" update="fm"/>
@@ -68,7 +66,7 @@
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Wert')}" sortBy="#{obj.value}">
-                        <h:outputText value="#{obj.value}" style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;"/>
+                        <h:outputText value="#{obj.value}" styleClass="pt-code"/>
                     </p:column>
 
                     <p:column headerText="Typ" sortBy="#{obj.valueType}">
@@ -82,11 +80,10 @@
                              Kennzeichnung sieht ein Eintrag, der fuer ALLE gilt, aus wie ein
                              eigener. -->
                         <h:outputText value=" (gilt für alle Mandanten)"
-                                      rendered="#{settingsBackingBean.istGlobal(obj)}"
-                                      style="color:#2e7d32; font-size:0.83em;"/>
+                                      rendered="#{settingsBackingBean.istGlobal(obj)}" styleClass="pt-text-ok pt-klein"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Ebene')}" style="width: 80px;">
+                    <p:column headerText="#{i18n.t('Ebene')}" width="80">
                         <h:outputText value="#{obj.level}"/>
                     </p:column>
 
@@ -97,7 +94,7 @@
                     </p:column>
                 </p:dataTable>
 
-            </p:fieldset>
+            </div>
 
             <!-- Karte 2425 PR C (Entscheid chef (299)): Geheimnis eines Speichers nur schreiben, nie lesen. Es liegt im
                  Secret-Store unter speicher.<name>.<feld>; settings bekommt nur den Verweis <feld>-secret. -->
@@ -120,24 +117,22 @@
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="settingDialog">
 
                 <h:panelGroup id="dialogContent" rendered="#{settingsBackingBean.selected != null}">
-                    <h:panelGrid columns="2" style="width: 100%;" id="settingPanel">
+                    <h:panelGrid columns="2" id="settingPanel" styleClass="pt-formular">
                         <h:outputText value="#{i18n.t('Schlüssel')}:"/>
                         <p:inputText value="#{settingsBackingBean.selected.key}" required="true"
-                                     disabled="#{settingsBackingBean.selected.createdDate != null}"
-                                     style="width: 500px;"/>
+                                     disabled="#{settingsBackingBean.selected.createdDate != null}" styleClass="w-30rem max-w-full"/>
 
                         <h:outputText value="Mandat:"/>
                         <p:selectOneMenu value="#{settingsBackingBean.selected.mandat}"
                                          editable="#{settingsBackingBean.root}"
-                                         disabled="#{!settingsBackingBean.root}"
-                                         style="width: 500px;">
+                                         disabled="#{!settingsBackingBean.root}" styleClass="w-30rem max-w-full">
                             <f:selectItem itemLabel="-- Mandat wählen --" itemValue="" noSelectionOption="true"/>
                             <f:selectItems value="#{settingsBackingBean.allMandate}"
                                          var="m" itemLabel="#{m}" itemValue="#{m}"/>
                         </p:selectOneMenu>
 
                         <h:outputText value="Typ:"/>
-                        <p:selectOneMenu value="#{settingsBackingBean.selected.valueType}" style="width: 500px;">
+                        <p:selectOneMenu value="#{settingsBackingBean.selected.valueType}" styleClass="w-30rem max-w-full">
                             <f:selectItems value="#{settingsBackingBean.valueTypes}"
                                          var="t" itemLabel="#{t}" itemValue="#{t}"/>
                             <p:ajax update="valueInput" process="@this"/>
@@ -147,14 +142,12 @@
                         <h:panelGroup id="valueInput">
                             <!-- STRING or LIST: Textarea -->
                             <p:inputTextarea value="#{settingsBackingBean.selected.value}" rows="4"
-                                           style="width: 500px;"
-                                           rendered="#{settingsBackingBean.selected.valueType == 'STRING' or settingsBackingBean.selected.valueType == 'LIST'}"/>
+                                           rendered="#{settingsBackingBean.selected.valueType == 'STRING' or settingsBackingBean.selected.valueType == 'LIST'}" styleClass="w-30rem max-w-full"/>
 
                             <!-- INTEGER: Number input -->
                             <p:inputText value="#{settingsBackingBean.selected.value}"
-                                       style="width: 500px;"
                                        placeholder="#{i18n.t('Ganze Zahl eingeben')}"
-                                       rendered="#{settingsBackingBean.selected.valueType == 'INTEGER'}">
+                                       rendered="#{settingsBackingBean.selected.valueType == 'INTEGER'}" styleClass="w-30rem max-w-full">
                                 <p:keyFilter regEx="/[0-9\-]/"/>
                             </p:inputText>
 
@@ -163,7 +156,7 @@
                                 <p:selectBooleanCheckbox value="#{settingsBackingBean.booleanValue}">
                                     <p:ajax update="valueInput"/>
                                 </p:selectBooleanCheckbox>
-                                <h:outputText value=" Ja" style="margin-left: 10px;"/>
+                                <h:outputText value=" Ja" styleClass="ml-2"/>
                             </h:panelGroup>
 
                             <!-- DATE: Calendar with time -->
@@ -171,16 +164,14 @@
                                       pattern="dd.MM.yyyy HH:mm"
                                       showTime="true"
                                       timeOnly="false"
-                                      style="width: 500px;"
-                                      rendered="#{settingsBackingBean.selected.valueType == 'DATE'}"/>
+                                      rendered="#{settingsBackingBean.selected.valueType == 'DATE'}" styleClass="w-30rem max-w-full"/>
                         </h:panelGroup>
 
                         <h:outputText value="#{i18n.t('Beschreibung')}:"/>
-                        <p:inputTextarea value="#{settingsBackingBean.selected.description}" rows="3"
-                                         style="width: 500px;"/>
+                        <p:inputTextarea value="#{settingsBackingBean.selected.description}" rows="3" styleClass="w-30rem max-w-full"/>
                     </h:panelGrid>
 
-                    <p:divider style="margin: 10px 0;"/>
+                    <p:divider styleClass="my-2"/>
 
                     <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{settingsBackingBean.save()}"

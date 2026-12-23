@@ -312,8 +312,13 @@ TableState mitReihenfolge = warteAufStand(seite, ANNA, st -> st.getColumnOrder()
             assertEquals(0, frisch.locator("#fm\\:tbl thead th .ui-column-resizer").count());
             frisch.locator(".pt-ts-panel .ui-tabs-nav li").nth(1).click();
             frisch.locator(".pt-ts-reihenfolge .ui-orderlist-list").waitFor();
-            assertEquals(300, Math.round(frisch.locator(".pt-ts-reihenfolge .ui-orderlist-list").boundingBox().height),
-                    "Gespeicherte Hoehe der Spaltenliste wirkt nach neuer Anmeldung nicht");
+            // table-settings.js setzt die Hoehe erst nach dem Einblenden: warten statt sofort messen, sonst unter Last rot.
+            try {
+                frisch.waitForFunction("() => Math.round(document.querySelector('.pt-ts-reihenfolge .ui-orderlist-list')"
+                        + ".getBoundingClientRect().height) === 300", null, new Page.WaitForFunctionOptions().setTimeout(5_000));
+            } catch (com.microsoft.playwright.TimeoutError e) {
+                throw new AssertionError("Gespeicherte Hoehe der Spaltenliste wirkt nach neuer Anmeldung nicht", e);
+            }
         }
     }
 

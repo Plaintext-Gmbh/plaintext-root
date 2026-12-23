@@ -232,6 +232,44 @@ class UiGrundlagePlaywrightIT {
     }
 
     @Test
+    @DisplayName("Seitenkopf: Untertitel und «⋯» erscheinen auch, wenn die Daten erst nach dem Seitenaufbau kommen")
+    void seitenkopfMitSpaetenDaten() {
+        BrowserContext context = browser.newContext();
+        kontexte.add(context);
+        Page page = context.newPage();
+        page.navigate(url("/nosec/seitenkopf-probe.xhtml"), new Page.NavigateOptions().setTimeout(90_000));
+
+        assertEquals("viewAction|aus viewAction|1, preRenderView|aus preRenderView|1, Ajax||0", koepfe(page));
+
+        page.locator("[id='fm:laden']").click();
+        page.waitForFunction("() => window.PrimeFaces && PrimeFaces.ajax.Queue.isEmpty()");
+        assertTrue(koepfe(page).endsWith("Ajax|aus Ajax|1"), "Nach dem Ajax-Klick fehlt etwas: " + koepfe(page));
+    }
+
+    /** Je Seitenkopf: Titel|Untertitel|Anzahl «⋯»-Menüs. */
+    private static String koepfe(Page page) {
+        return (String) page.evaluate("""
+                () => [...document.querySelectorAll('.pt-seitenkopf')].map(k => [k.querySelector('h1').innerText,
+                  k.querySelector('.pt-seitenkopf-untertitel')?.innerText ?? '',
+                  k.querySelectorAll('button.pt-mehr, .pt-mehr button').length].join('|')).join(', ')""");
+    }
+
+    @Test
+    @DisplayName("Tabelle auf Tablettbreite: Spalten nach Inhalt, langer Text verbreitert die Seite nicht, eigene Breite bleibt fest")
+    void tabellenspaltenNachInhalt() {
+        Page page = oeffne("light", 1024, 900);
+        Object ergebnis = page.evaluate("""
+                () => { const t = document.querySelector('.pt-tabelle .ui-datatable-tablewrapper > table');
+                  const zelle = t.querySelector('tbody td'), d = document.documentElement;
+                  zelle.append('Langtextohneleerzeichen'.repeat(20));
+                  const abgeschnitten = [...t.querySelectorAll('td')].filter(c => c.scrollWidth > c.clientWidth + 1).length;
+                  const nachInhalt = [getComputedStyle(t).tableLayout, abgeschnitten, d.scrollWidth - d.clientWidth];
+                  t.style.width = '300px';
+                  return [...nachInhalt, getComputedStyle(t).tableLayout].join('|'); }""");
+        assertEquals("auto|0|0|fixed", ergebnis);
+    }
+
+    @Test
     @DisplayName("Desktop dunkel: der zweite Variablensatz greift")
     void desktopDunkel() {
         Page hell = oeffne("light", 1440, 900);
@@ -286,5 +324,27 @@ class UiGrundlagePlaywrightIT {
             foto(page, ("light".equals(modus) ? "hell" : "dunkel") + "-390");
         }
         assertTrue(jsFehler.isEmpty(), "JS-Fehler: " + jsFehler);
+    }
+
+    /**
+     * Karte 3044: die Leiste von {@code pt:tableSettings} lag ueber dem oberen Paginator und fing die Klicks ab.
+     * {@code click()} von Playwright verlangt, dass der Knopf an seiner Stelle wirklich getroffen wird.
+     */
+    @Test
+    @DisplayName("Oberer Paginator unter der Tabellenleiste: Blaettern mit der Maus und das Regler-Symbol gehen")
+    void obererPaginatorBleibtBedienbar() {
+        Page page = oeffne("light", 1440, 900);
+        page.navigate(url("/i18n-translations.html"));
+        Locator oben = page.locator("[id='fm:tbl_paginator_top']");
+        oben.waitFor();
+
+        for (String knopf : List.of(".ui-paginator-page:nth-child(2)", ".ui-paginator-next", ".ui-paginator-first")) {
+            oben.locator(knopf).click(new Locator.ClickOptions().setTimeout(10_000));
+            page.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+        }
+        assertEquals("1", oben.locator(".ui-paginator-page.ui-state-active").innerText().trim());
+
+        page.locator(".pt-ts-oeffner").first().click(new Locator.ClickOptions().setTimeout(10_000));
+        page.locator(".pt-ts-panel").first().waitFor();
     }
 }

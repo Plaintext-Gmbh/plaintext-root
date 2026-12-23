@@ -1,5 +1,6 @@
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:pe="http://primefaces.org/ui/extensions"
@@ -10,30 +11,30 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
-                <p:commandButton value="#{i18n.t('Ja')}" type="button" styleClass="ui-confirmdialog-yes"/>
-                <p:commandButton value="#{i18n.t('Nein')}" type="button" styleClass="ui-confirmdialog-no"/>
-            </p:confirmDialog>
-
-            <p:fieldset legend="#{i18n.t('OIDC / OpenID Connect Konfiguration')}">
-
-                <div style="margin-bottom: 10px;">
+            <pt:seitenkopf titel="#{i18n.t('OIDC / OpenID Connect Konfiguration')}">
+                <ui:define name="aktion">
                     <p:commandButton value="#{i18n.t('Neue Konfiguration')}" icon="pi pi-plus"
                                      actionListener="#{oidcConfigBackingBean.newConfig()}"
                                      oncomplete="PF('dlg').show()"
                                      update="detailDialog" process="@this"/>
+                </ui:define>
+            </pt:seitenkopf>
+
+            <div class="pt-karte">
+
+                <div class="mb-2">
                 </div>
 
                 <p:dataTable id="tbl" var="cfg" value="#{oidcConfigBackingBean.configs}"
-                             rowKey="#{cfg.id}" emptyMessage="#{i18n.t('Keine OIDC-Konfiguration vorhanden')}">
+                             rowKey="#{cfg.id}" emptyMessage="#{i18n.t('Keine OIDC-Konfiguration vorhanden')}" reflow="true" styleClass="pt-tabelle">
 
                     <p:column headerText="#{i18n.t('Name')}" sortBy="#{cfg.name}">
                         <h:outputText value="#{cfg.name}"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Aktiv')}" style="width: 80px;">
+                    <p:column headerText="#{i18n.t('Aktiv')}" width="80">
                         <h:outputText value="#{cfg.enabled ? 'Ja' : 'Nein'}"
-                                      style="color: #{cfg.enabled ? 'var(--green-500)' : 'var(--red-500)'}; font-weight: bold;"/>
+                                      styleClass="font-bold #{cfg.enabled ? 'pt-text-ok' : 'pt-text-fehler'}"/>
                     </p:column>
 
                     <p:column headerText="Issuer URL">
@@ -50,7 +51,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="" style="width: 60px;">
+                    <p:column headerText="" width="60">
                         <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Bearbeiten')}"
                                          actionListener="#{oidcConfigBackingBean.select(cfg)}"
                                          oncomplete="PF('dlg').show()"
@@ -60,49 +61,49 @@
 
                 </p:dataTable>
 
-            </p:fieldset>
+            </div>
 
             <p:dialog header="#{i18n.t('OIDC Konfiguration')}" widgetVar="dlg" modal="true"
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="detailDialog">
 
                 <h:panelGroup id="dialogContent" rendered="#{oidcConfigBackingBean.selected != null}">
 
-                    <h:panelGrid columns="2" style="width: 100%;" columnClasses="label-col,value-col">
+                    <h:panelGrid columns="2" styleClass="pt-formular">
 
                         <h:outputText value="#{i18n.t('Aktiv')}:"/>
                         <p:toggleSwitch value="#{oidcConfigBackingBean.selected.enabled}"/>
 
                         <h:outputText value="#{i18n.t('Name')}:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.name}" style="width: 100%;"
-                                     required="true" requiredMessage="Name ist erforderlich"/>
+                        <p:inputText value="#{oidcConfigBackingBean.selected.name}"
+                                     required="true" requiredMessage="Name ist erforderlich" styleClass="w-full"/>
 
                         <h:outputText value="Issuer URL:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.issuerUrl}" style="width: 100%;"
+                        <p:inputText value="#{oidcConfigBackingBean.selected.issuerUrl}"
                                      placeholder="https://login.plaintext.ch/auth/realms/plaintext"
-                                     required="true" requiredMessage="Issuer-URL ist erforderlich"/>
+                                     required="true" requiredMessage="Issuer-URL ist erforderlich" styleClass="w-full"/>
 
                         <h:outputText value="Client ID:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.clientId}" style="width: 100%;"
+                        <p:inputText value="#{oidcConfigBackingBean.selected.clientId}"
                                      placeholder="plaintext-app"
-                                     required="true" requiredMessage="Client-ID ist erforderlich"/>
+                                     required="true" requiredMessage="Client-ID ist erforderlich" styleClass="w-full"/>
 
                         <h:outputText value="Client Secret:"/>
-                        <h:panelGroup style="width: 100%;">
-                            <p:password value="#{oidcConfigBackingBean.selected.clientSecret}" style="width: 100%;"
-                                        toggleMask="true" feedback="false"/>
+                        <h:panelGroup styleClass="w-full">
+                            <p:password value="#{oidcConfigBackingBean.selected.clientSecret}"
+                                        toggleMask="true" feedback="false" styleClass="w-full"/>
                             <h:outputText value="Secret gesetzt (Confidential Client)"
                                           rendered="#{not empty oidcConfigBackingBean.selected.clientSecret}"
-                                          style="display: block; margin-top: 4px; font-size: 0.85rem; color: var(--green-500);"/>
+                                          styleClass="block mt-1 pt-klein pt-text-ok"/>
                             <h:outputText value="Kein Secret (Public Client + PKCE)"
                                           rendered="#{empty oidcConfigBackingBean.selected.clientSecret}"
-                                          style="display: block; margin-top: 4px; font-size: 0.85rem; color: var(--orange-500);"/>
+                                          styleClass="block mt-1 pt-klein pt-text-warnung"/>
                         </h:panelGroup>
 
                         <h:outputText value="Scopes:"/>
-                        <p:chips value="#{oidcConfigBackingBean.scopesList}" style="width: 100%;"/>
+                        <p:chips value="#{oidcConfigBackingBean.scopesList}" styleClass="w-full"/>
 
                         <h:outputText value="Username Attribute:"/>
-                        <p:selectOneMenu value="#{oidcConfigBackingBean.selected.usernameAttribute}" style="width: 100%;">
+                        <p:selectOneMenu value="#{oidcConfigBackingBean.selected.usernameAttribute}" styleClass="w-full">
                             <f:selectItem itemLabel="email" itemValue="email"/>
                             <f:selectItem itemLabel="preferred_username" itemValue="preferred_username"/>
                             <f:selectItem itemLabel="sub" itemValue="sub"/>
@@ -110,39 +111,39 @@
 
                     </h:panelGrid>
 
-                    <p:divider style="margin: 10px 0;"/>
+                    <p:divider styleClass="my-2"/>
 
-                    <h:panelGrid columns="2" style="width: 100%;" columnClasses="label-col,value-col">
+                    <h:panelGrid columns="2" styleClass="pt-formular">
 
                         <h:outputText value="Button Label:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.buttonLabel}" style="width: 100%;"/>
+                        <p:inputText value="#{oidcConfigBackingBean.selected.buttonLabel}" styleClass="w-full"/>
 
                         <h:outputText value="Button Icon:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.buttonIcon}" style="width: 100%;"
-                                     placeholder="pi pi-sign-in"/>
+                        <p:inputText value="#{oidcConfigBackingBean.selected.buttonIcon}"
+                                     placeholder="pi pi-sign-in" styleClass="w-full"/>
 
                     </h:panelGrid>
 
-                    <p:divider style="margin: 10px 0;"/>
+                    <p:divider styleClass="my-2"/>
 
-                    <h:panelGrid columns="2" style="width: 100%;" columnClasses="label-col,value-col">
+                    <h:panelGrid columns="2" styleClass="pt-formular">
 
                         <h:outputText value="#{i18n.t('Benutzer automatisch anlegen')}:"/>
                         <p:toggleSwitch value="#{oidcConfigBackingBean.selected.autoCreateUsers}"/>
 
                         <h:outputText value="#{i18n.t('Standard-Rollen')}:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.defaultRoles}" style="width: 100%;"
-                                     placeholder="user"/>
+                        <p:inputText value="#{oidcConfigBackingBean.selected.defaultRoles}"
+                                     placeholder="user" styleClass="w-full"/>
 
                         <h:outputText value="#{i18n.t('Standard-Mandat')}:"/>
-                        <p:inputText value="#{oidcConfigBackingBean.selected.defaultMandat}" style="width: 100%;"
-                                     placeholder="default"/>
+                        <p:inputText value="#{oidcConfigBackingBean.selected.defaultMandat}"
+                                     placeholder="default" styleClass="w-full"/>
 
                     </h:panelGrid>
 
-                    <p:divider style="margin: 10px 0;"/>
+                    <p:divider styleClass="my-2"/>
 
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <div class="flex gap-2 flex-wrap">
                         <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check" styleClass="ui-button-success"
                                          action="#{oidcConfigBackingBean.save()}"
                                          update="fm:tbl"
@@ -170,9 +171,9 @@
                                          rendered="#{oidcConfigBackingBean.selected.id != null}"/>
                     </div>
 
-                    <p:divider style="margin: 10px 0;"/>
+                    <p:divider styleClass="my-2"/>
 
-                    <div style="display: flex; gap: 10px; align-items: center;">
+                    <div class="flex gap-2 align-items-center">
                         <p:fileUpload mode="advanced" auto="true" allowTypes="/(\.|\/)(json)$/"
                                       maxFileSize="100000" maxFiles="1"
                                       label="JSON importieren" uploadLabel="Importieren"

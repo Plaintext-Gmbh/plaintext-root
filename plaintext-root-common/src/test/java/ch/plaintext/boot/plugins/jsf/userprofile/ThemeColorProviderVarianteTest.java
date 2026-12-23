@@ -54,4 +54,17 @@ class ThemeColorProviderVarianteTest {
         assertSame(provider.getPalette("blue"), provider.getPalette("gibtsnicht"),
                 "Unbekanntes faellt wie bisher auf Blau zurueck");
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "green, light, , #2E7D32, #ffffff", "green, dark, , #81C784, #000000",
+            "blue, light, , #2196F3, #000000", "orange, light, , #FF9800, #000000",
+            // Eine eingestellte eigene Farbe bleibt, nur die Schrift richtet sich nach ihr.
+            "custom, light, #4CAF50, #4CAF50, #000000", "custom, light, #FFEB3B, #FFEB3B, #000000",
+            "custom, light, #1A237E, #1A237E, #ffffff"})
+    void schriftPasstZurFarbe(String name, String modus, String eigene, String farbe, String schrift) {
+        ThemeColorProvider p = new ThemeColorProvider();
+        assertEquals(farbe, p.getPrimaryColor(name, modus, eigene));
+        assertEquals(schrift, p.getPrimaryColorText(name, modus, eigene));
+    }
 }

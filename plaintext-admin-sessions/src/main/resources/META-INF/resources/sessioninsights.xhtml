@@ -1,4 +1,5 @@
 <ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://java.sun.com/jsf/core"
@@ -17,7 +18,7 @@
             .action-buttons {
                 margin-bottom: 15px;
                 padding: 10px;
-                background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+                background: var(--pt-flaeche-leise);
                 border-radius: 8px;
                 display: flex;
                 gap: 10px;
@@ -42,13 +43,6 @@
                     width: 100% !important;
                 }
             }
-
-            /* Dark mode support */
-            @media (prefers-color-scheme: dark) {
-                .action-buttons {
-                    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
-                }
-            }
         </style>
 
         <!-- Readable URL in the address bar. The URL arrives as a data attribute, not as EL
@@ -58,15 +52,17 @@
         <h:outputScript library="plaintext-layout" name="js/pushstate.js"/>
 
 
+        <pt:seitenkopf titel="Session Insights"/>
+
         <!-- User Selection and Action Buttons -->
         <div class="action-buttons">
             <h:form id="actionForm">
                 <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
-                <p:outputLabel for="userSelect" value="#{i18n.t('Benutzer-Session')}:" style="margin-right: 10px; font-weight: bold;"/>
+                <p:outputLabel for="userSelect" value="#{i18n.t('Benutzer-Session')}:" styleClass="mr-2 font-bold"/>
                 <p:selectOneMenu id="userSelect"
                                  value="#{sessionInspectorBackingBean.selectedSessionId}"
-                                 style="margin-right: 10px; min-width: 250px;">
+                                 styleClass="w-16rem max-w-full mr-2">
                     <f:selectItem itemLabel="-- #{i18n.t('Bitte wählen')} --" itemValue=""/>
                     <f:selectItems value="#{sessionInspectorBackingBean.activeSessions}"
                                    var="userSession"
@@ -88,11 +84,11 @@
         <!-- Total Size Panel -->
         <div class="total-size-panel">
             <p:panel id="totalSizePanel" header="#{i18n.t('Session Übersicht')}">
-                <h:panelGrid columns="2" cellpadding="10">
-                    <h:outputLabel value="#{i18n.t('Anzahl Objekte')}:" style="font-weight: bold;"/>
+                <h:panelGrid columns="2" styleClass="pt-formular">
+                    <h:outputLabel value="#{i18n.t('Anzahl Objekte')}:" styleClass="font-bold"/>
                     <h:outputText value="#{sessionInspectorBackingBean.sessionAttributes.size()}"/>
 
-                    <h:outputLabel value="#{i18n.t('Gesamtgrösse')}:" style="font-weight: bold;"/>
+                    <h:outputLabel value="#{i18n.t('Gesamtgrösse')}:" styleClass="font-bold"/>
                     <h:outputText value="#{sessionInspectorBackingBean.formattedTotalSize}"/>
                 </h:panelGrid>
             </p:panel>
@@ -111,7 +107,7 @@
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          currentPageReportTemplate="#{i18n.t('Zeige')} {startRecord} #{i18n.t('bis')} {endRecord} #{i18n.t('von')} {totalRecords} #{i18n.t('Objekten')}"
                          emptyMessage="#{i18n.t('Keine Session-Objekte gefunden')}"
-                         styleClass="ui-table-striped"
+                         styleClass="pt-tabelle ui-table-striped"
                          reflow="true">
 
                 <p:column headerText="Name" sortBy="#{attr.name}" filterBy="#{attr.name}" filterMatchMode="contains">

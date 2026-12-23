@@ -10,8 +10,8 @@
 
     <style type="text/css">
         :root {
-            --primary-color: #2c84d8;
-            --primary-dark: #1976D2;
+            --primary-color: var(--login-farbe, #2c84d8);
+            --primary-dark: var(--login-farbe, #1976D2);
             --text-color: #333333;
             --text-secondary: #6c757d;
             --surface-card: #ffffff;
@@ -20,7 +20,7 @@
             --bg-gradient-end: #e8f4fd;
         }
         [data-theme="dark"] {
-            --primary-color: #5eb3f6;
+            --primary-color: var(--login-farbe-dunkel, #5eb3f6);
             --text-color: #e0e0e0;
             --text-secondary: #a0a0a0;
             --surface-card: #2a2b3d;
@@ -61,6 +61,7 @@
         [data-theme="dark"] .error-message { background-color: #5a1a1a; color: #f8d7da; border-color: #721c24; }
         .hint { color: var(--text-secondary); font-size: 0.85rem; margin-top: 1rem; text-align: center; }
     </style>
+    <h:outputScript library="plaintext-root" name="js/login-farbe.js"/>
     <h:outputScript library="plaintext-root" name="js/login-totp.js"/>
 </h:head>
 
@@ -97,7 +98,7 @@
             </div>
 
             <button type="submit"
-                    style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: #4CAF50; color: white; border: none;">
+                    style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none;">
                 <i class="pi pi-check"></i> #{i18n.t('Bestätigen')}
             </button>
         </form>

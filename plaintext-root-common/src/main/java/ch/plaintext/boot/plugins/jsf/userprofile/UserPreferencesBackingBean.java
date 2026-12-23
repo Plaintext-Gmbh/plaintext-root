@@ -99,7 +99,7 @@ public class UserPreferencesBackingBean implements Serializable {
 
         // Karte 1548: drei Varianten (Begruendung und Rueckfall der gestrichenen sieben in
         // ThemeColorProvider.VARIANTEN / RUECKFALL). Reihenfolge = ThemeColorProvider.VARIANTEN.
-        componentThemes.add(new ComponentTheme("Grün", "green", "#4CAF50"));
+        componentThemes.add(new ComponentTheme("Grün", "green", "#2E7D32"));
         componentThemes.add(new ComponentTheme("Blau", "blue", "#2196F3"));
         componentThemes.add(new ComponentTheme("Orange", "orange", "#FF9800"));
     }

@@ -54,6 +54,24 @@ darf nur sinken.
 - Selektoren der Hülle beginnen mit `body`, sonst gewinnt `theme.css` (`body .ui-button{margin:0}`). Genau das
   hatte die Regel aus Karte 478 bis 3004 unwirksam gemacht.
 
+## Klassen für den Inhalt (Karte 3044)
+
+| Klasse | Wofür |
+|---|---|
+| `pt-karte` | Fläche mit Rahmen unter dem Seitenkopf, ersetzt das äussere `p:fieldset` |
+| `pt-formular` | an `h:panelGrid columns="2"`: Beschriftung links, Feld rechts, am Handy untereinander |
+| `pt-hinweisbox` | ein Satz, der auffallen soll; dazu `-ok`, `-warnung` oder `-fehler` |
+| `pt-zeile-warnung`, `pt-zeile-fehler` | Tabellenzeile mit Zustand, über `rowStyleClass` |
+| `pt-text-ok`, `-warnung`, `-fehler` | farbiger Text; für einen Status besser `pt:chip` |
+| `pt-leise`, `pt-klein`, `pt-code`, `pt-umbruch`, `pt-lesebreite` | Nebentext, kleine Schrift, Technisches, Freitext mit Umbrüchen, Textbreite |
+| `pt-tabelle-breit` (neben `pt-tabelle`) | Tabelle mit vielen Spalten: scrollt ab Tablettbreite in sich, statt Knöpfe abzuschneiden |
+
+- **Spaltenbreiten:** `pt-tabelle` richtet sie nach dem Inhalt. Mit `tableStyle="width: …"` (auch durch `pt:tableSettings`)
+  bleiben sie fest. Zwei Tabellen nebeneinander in einem `h:panelGrid` brauchen eine eigene Regel in der Seite.
+- **Keine eigene Meldungsstelle:** das Template zeigt jede Meldung im `globalGrowl`. `p:messages` nur im Dialog.
+- **Keine festen Farben:** `--pt-…` nehmen. Die alten Namen (`--surface-*`, `--text-color`, `--primary-color`) sind Aliase
+  für Bestandsseiten, neue Seiten benutzen sie nicht.
+
 ## Farbvarianten
 
 Drei statt zehn: **Grün** (Vorgabe neuer Benutzer), **Blau** (Rückfall für Unbekanntes) und
@@ -74,5 +92,6 @@ Türkis/Violett → Blau, Avocado/Limette → Grün, Rot/Karmin/Gelb → Orange.
 
 - `layout-light.css`/`layout-dark.css` auf die Tokens zurückführen und zu einer Datei machen
   (berührt jede Bestandsseite und die Oblique-Kopie — eigener Schritt mit Sichtprüfung je App).
-- Bestand abbauen: 786 `style="` in 51 root-Dateien (Stand 21.10.2026).
+- Bestand abbauen: 128 `style="` in 18 root-Dateien (Stand 22.12.2026, Karte 3044; vorher 544). Das meiste steckt in
+  Kopfzeile, Farbwahl, Login und den geteilten Tags.
 - Kontrast Orange: `#FF9800` mit weißer Schrift liegt unter 4.5:1 — Wert für Knöpfe prüfen.

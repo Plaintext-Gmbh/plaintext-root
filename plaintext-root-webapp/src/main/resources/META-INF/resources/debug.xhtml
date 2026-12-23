@@ -1,6 +1,7 @@
 
 <ui:composition xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
@@ -17,26 +18,28 @@
 
     <h:form id="fm">
         <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+
+            <pt:seitenkopf titel="Debug"/>
         <p:panel header="Debug Information">
-            <h:panelGrid columns="2" cellpadding="10">
-                <h:outputText value="Application Name:" style="font-weight: bold"/>
+            <h:panelGrid columns="2" styleClass="pt-formular">
+                <h:outputText value="Application Name:" styleClass="font-bold"/>
                 <h:outputText value="Plaintext Boot"/>
 
-                <h:outputText value="Server Time:" style="font-weight: bold"/>
+                <h:outputText value="Server Time:" styleClass="font-bold"/>
                 <h:outputText value="#{facesContext.externalContext.requestServerName}:#{facesContext.externalContext.requestServerPort}"/>
 
-                <h:outputText value="Context Path:" style="font-weight: bold"/>
+                <h:outputText value="Context Path:" styleClass="font-bold"/>
                 <h:outputText value="#{facesContext.externalContext.requestContextPath}"/>
 
-                <h:outputText value="Project Stage:" style="font-weight: bold"/>
+                <h:outputText value="Project Stage:" styleClass="font-bold"/>
                 <h:outputText value="#{facesContext.application.projectStage}"/>
 
-                <h:outputText value="View ID:" style="font-weight: bold"/>
+                <h:outputText value="View ID:" styleClass="font-bold"/>
                 <h:outputText value="#{facesContext.viewRoot.viewId}"/>
             </h:panelGrid>
         </p:panel>
 
-        <p:panel header="Debug Tools" style="margin-top: 20px;">
+        <p:panel header="Debug Tools" styleClass="mt-4">
             <div class="debug-buttons">
                 <p:button value="Menu Annotation Scanner"
                           href="/debug/menu-scan"

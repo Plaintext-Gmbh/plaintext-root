@@ -1,4 +1,5 @@
 <ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
@@ -36,22 +37,24 @@
 
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <p:messages id="messages" showDetail="true" closable="true"/>
-
-        <p:fieldset legend="#{i18n.t('Mandat-spezifische Menükonfiguration')} - #{i18n.t('Übersicht')}">
-
-                <div style="margin-bottom: 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                    <p:commandButton value="#{i18n.t('Neues Mandat')}"
+        <pt:seitenkopf titel="#{i18n.t('Mandat-spezifische Menükonfiguration')}">
+            <ui:define name="aktion">
+                <p:commandButton value="#{i18n.t('Neues Mandat')}"
                                      icon="pi pi-plus"
                                      styleClass="ui-button-success"
                                      action="#{mandateMenuBackingBean.newMandate}"
                                      ajax="false"/>
+            </ui:define>
+        </pt:seitenkopf>
+
+        <div class="pt-karte">
+
+                <div class="mb-4 flex gap-2 align-items-center flex-wrap">
                     <!-- Request from Daniel, 29 August 2026: the guide no longer has a menu entry of its
                          own; it belongs to this page and is opened here via the info button. -->
                     <p:button id="anleitung" icon="pi pi-info-circle" value="#{i18n.t('Anleitung')}"
                               outcome="menuesteuerung-anleitung"
                               styleClass="ui-button-outlined ui-button-secondary"
-                              style="margin-left:auto;"
                               title="#{i18n.t('Anleitung zur Menüsteuerung öffnen')}"/>
                 </div>
 
@@ -65,7 +68,7 @@
                              rows="10"
                              paginatorTemplate="{FirstPageLink} {PreviousPageLink} {CurrentPageReport} {NextPageLink} {LastPageLink}"
                              emptyMessage="#{i18n.t('Keine Konfigurationen vorhanden.')}"
-                             reflow="true">
+                             reflow="true" styleClass="pt-tabelle">
 
                     <p:ajax event="rowSelect" listener="#{mandateMenuBackingBean.selectMandate}"/>
 
@@ -73,9 +76,9 @@
                         <h:outputText value="#{mandate.mandateName}"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Modus')}" sortBy="#{mandate.whitelistMode}" priority="4" style="width: 120px;">
-                        <h:outputText value="Whitelist" rendered="#{mandate.whitelistMode}" style="color: #28a745; font-weight: bold;"/>
-                        <h:outputText value="Blacklist" rendered="#{!mandate.whitelistMode}" style="color: #dc3545; font-weight: bold;"/>
+                    <p:column headerText="#{i18n.t('Modus')}" sortBy="#{mandate.whitelistMode}" priority="4" width="120">
+                        <h:outputText value="Whitelist" rendered="#{mandate.whitelistMode}" styleClass="pt-text-ok font-bold"/>
+                        <h:outputText value="Blacklist" rendered="#{!mandate.whitelistMode}" styleClass="pt-text-fehler font-bold"/>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Anzahl Menüs')}" sortBy="#{mandate.hiddenMenus.size()}" priority="3">
@@ -86,10 +89,10 @@
                         <ui:repeat value="#{mandate.hiddenMenus}" var="menu" varStatus="status">
                             <span class="hidden-menu-badge">#{menu}</span>
                         </ui:repeat>
-                        <h:outputText value="Keine" rendered="#{empty mandate.hiddenMenus}" style="color: var(--text-color-secondary, #6c757d); font-style: italic;"/>
+                        <h:outputText value="Keine" rendered="#{empty mandate.hiddenMenus}" styleClass="pt-leise font-italic"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Aktionen')}" style="width: 150px; text-align: center;" priority="1">
+                    <p:column headerText="#{i18n.t('Aktionen')}" priority="1" styleClass="text-center" width="150">
                         <p:commandButton value="#{i18n.t('Bearbeiten')}"
                                          icon="pi pi-pencil"
                                          styleClass="ui-button-warning"
@@ -104,7 +107,7 @@
 
                 <div class="info-hint-panel">
                     <p>
-                        <i class="pi pi-info-circle" style="margin-right: 5px;"></i>
+                        <i class="pi pi-info-circle mr-1"></i>
                         Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.
                         Wählen Sie ein Mandat aus und klicken Sie auf "Bearbeiten", um die Konfiguration anzupassen.
                         Im <strong>Blacklist-Modus</strong> werden die ausgewählten Menüs ausgeblendet.
@@ -112,7 +115,7 @@
                     </p>
                 </div>
 
-            </p:fieldset>
+            </div>
         </h:form>
     </ui:define>
 

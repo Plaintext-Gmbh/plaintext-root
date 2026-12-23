@@ -12,6 +12,40 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Neue Klassen in `layout.css`** (Karte 3044): `pt-karte`, `pt-formular`, `pt-hinweisbox` (`-ok`, `-warnung`, `-fehler`),
+  `pt-zeile-warnung`/`-fehler`, `pt-umbruch`, `pt-code`, `pt-leise`, `pt-klein`, `pt-lesebreite`, `pt-tabelle-breit`; Anleitung in
+  `docs/ui/UI_GRUNDLAGE.md`. Die Module aus derselben Karte brauchen eine Hülle ab dieser Version, sonst fehlt ihnen das Aussehen.
+
+### Changed
+- **Admin-Seiten auf der UI-Grundlage** (Karte 3044): Seitenkopf, eine Meldungsstelle, Tabellen am Handy als Karten. Keine
+  Fachlogik, keine Rechte, kein Flyway.
+- **Vorgabegrün dunkler** (Entscheid Daniel, Karte 3044): `#2E7D32` statt `#4CAF50`. Eigene Farben bleiben unverändert. Die Schrift
+  auf Farbflächen wird schwarz, sobald Weiss den Kontrast 4.5:1 nicht erreicht (auch bei Blau, Orange und im Dunkelmodus). Der Knopf
+  auf der Anmeldeseite und beim zweiten Faktor übernimmt die eingestellte Farbe. Knöpfe werden beim Überfahren und Drücken nicht mehr
+  fest blau, sondern dunkeln die eingestellte Farbe ab.
+- **Grüne Knöpfe «Speichern», «Erstellen»** (`ui-button-success`, Entscheid Daniel, Karte 3044): ebenfalls `#2E7D32` mit weisser
+  Schrift (Kontrast 5.13, vorher 3.2). Sie bleiben grün, auch wenn eine andere Farbe eingestellt ist.
+- Farbwahl in der Seitenleiste und Bestätigungsdialog sind übersetzt (vorher englisch bzw. fest deutsch, Karte 3044).
+
+### Fixed
+- **`pt:seitenkopf`: Untertitel und «⋯»-Menü fehlten ohne Meldung**, wenn die Daten erst in `preRenderView` oder nach einem
+  Ajax-Klick kamen (Karte 3044).
+- **Seiten am Handy breiter als der Bildschirm** (Karte 3044): `fieldset` durfte nicht schmaler als sein Inhalt werden.
+  Wirkt auf alle Seiten mit `layout.css`, auch in den Anwendungen.
+- **Helle Kästen im Dunkelmodus** (Karte 3044): `--surface-*`, `--text-color`, `--primary-color`, `--info-bg`, `--success-bg`, `--warning-bg` waren nirgends definiert, es
+  galt die helle Ersatzfarbe. Sie zeigen jetzt auf die Tokens; Seiten, die sie benutzen, ändern dadurch ihre Farben.
+- **Abmelden und Profil am Handy nicht erreichbar** (Karte 3044): mit Mandantenwahl war die Kopfzeile breiter als der
+  Bildschirm. Die Wahl ist dort jetzt schmal, die Knöpfe rücken zusammen.
+- **Blättern oben ging mit der Maus nicht** (Karte 3044): die Leiste von `pt:tableSettings` lag über dem oberen Paginator.
+- **`pt:tableSettings`: Vorgabebreiten ohne Innenabstand** (Karte 3044): Tabellen waren je Spalte 28 px zu breit, Aktionen
+  lagen ausserhalb. Gespeicherte Breiten bleiben unverändert.
+- **Kontrast nach WCAG AA** (Karte 3044): Nebentext, graue, rote und blaue Knöpfe, Umriss-Knöpfe mit Bedeutung und `p:tag`,
+  vor allem dunkel.
+- **Abgeschnittene Spalten in `pt-tabelle`** (Karte 3044): Spalten richten sich nach dem Inhalt, zu breite Tabellen scrollen in
+  sich. Tabellen mit eigener oder gespeicherter Breite bleiben fest. Stehen zwei Tabellen in einem `h:panelGrid` nebeneinander,
+  braucht die Seite eine eigene Regel.
+
 ## [3.181.0] - 2026-12-22
 
 ### Fixed

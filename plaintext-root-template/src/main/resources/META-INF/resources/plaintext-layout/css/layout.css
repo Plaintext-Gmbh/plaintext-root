@@ -42,12 +42,13 @@
 
     /* Text */
     --pt-text: var(--pt-text-color, #495057);
-    --pt-text-leise: var(--pt-text-color-secondary, #6c757d);
+    /* Zur Textfarbe hin gemischt: pur nur 4.3:1 auf dem Seitengrund, noetig sind 4.5. */
+    --pt-text-leise: color-mix(in srgb, var(--pt-text-color-secondary, #6c757d) 75%, var(--pt-text-color, #495057));
 
     /* Akzent — die gewaehlte Farbvariante (ThemeColorProvider, drei Varianten) */
-    --pt-akzent: var(--pt-primary-color, #4CAF50);
+    --pt-akzent: var(--pt-primary-color, #2E7D32);
     --pt-akzent-text: var(--pt-primary-color-text, #ffffff);
-    --pt-akzent-leise: var(--pt-primary-bg-16, rgba(76, 175, 80, .16));
+    --pt-akzent-leise: var(--pt-primary-bg-16, rgba(46, 125, 50, .16));
 
     /* Status — je Text und leise Flaeche; Kontrast Text auf Flaeche >= 4.5:1 */
     --pt-status-ok: #1b5e20;
@@ -75,6 +76,29 @@
     --pt-schrift-klein: 0.857rem;
     --pt-schrift-normal: 1rem;
     --pt-schrift-gross: 1.429rem;
+
+    /* Karte 3044: alte Theme-Namen. Viele Seiten benutzen sie noch, definiert waren sie nirgends;
+       im Dunkelmodus galt darum die helle Ersatzfarbe. Neue Seiten nehmen die --pt-Tokens. */
+    --surface-0: var(--pt-flaeche);
+    --surface-card: var(--pt-flaeche);
+    --surface-50: var(--pt-flaeche-leise);
+    --surface-100: var(--pt-flaeche-leise);
+    --surface-hover: var(--pt-flaeche-leise);
+    --surface-200: var(--pt-flaeche-rand);
+    --surface-300: var(--pt-flaeche-rand);
+    --surface-border: var(--pt-flaeche-rand);
+    --text-color: var(--pt-text);
+    --text-color-secondary: var(--pt-text-leise);
+    --primary-color: var(--pt-akzent);
+    --primary-color-text: var(--pt-akzent-text);
+    --surface-ground: var(--pt-flaeche-leise);
+    --surface-400: var(--pt-surface-400, #adb5bd);
+    --border-radius: var(--pt-radius);
+    /* Deckend gemischt statt --pt-status-*-flaeche: die ist dunkel durchscheinend, angeheftete Zellen brauchen Deckung. */
+    --info-bg: color-mix(in srgb, var(--pt-status-info) 14%, var(--pt-flaeche));
+    --success-bg: color-mix(in srgb, var(--pt-status-ok) 14%, var(--pt-flaeche));
+    --warning-bg: color-mix(in srgb, var(--pt-status-warnung) 14%, var(--pt-flaeche));
+    --info-text: var(--pt-status-info);
 }
 
 /* ===== 1b. Tokens — dunkel (zweiter Variablensatz) =====
@@ -289,6 +313,7 @@ html[data-theme="dark"] {
     }
 
     .pt-tabelle.ui-datatable-reflow .ui-datatable-data > tr > td {
+        overflow-wrap: anywhere;
         float: none !important;
         border: 0 !important;
         padding: var(--pt-abstand-1) 0 !important;
@@ -354,4 +379,272 @@ html[data-theme="dark"] {
 
 .ui-datatable .ui-column-filter {
     margin-top: .4rem;
+}
+
+/* ===== 4. Karte 3044: Bestandsseiten laufen nicht mehr aus dem Bild ===== */
+
+/* Browser geben fieldset min-width: min-content. Eine breite Tabelle darin dehnte dadurch die ganze Seite samt
+   Topbar (api-token am Handy: 949 px zu breit). Mit 0 bleibt die Breite beim Fieldset, die Tabelle rollt innen. */
+.layout-content fieldset,
+.layout-content .ui-fieldset,
+.layout-content .ui-fieldset-content {
+    min-width: 0;
+}
+
+/* relative: PrimeFaces legt unsichtbare, absolut gesetzte Texte in die Zellen, die sonst die ganze Seite verbreitern. */
+.layout-content .ui-datatable-tablewrapper {
+    position: relative;
+    overflow-x: auto;
+}
+
+/* PrimeFaces verteilt die Spalten gleichmässig (table-layout: fixed) und schneidet Inhalte ab. Ausgenommen sind Tabellen
+   mit eigener Breite (pt:tableSettings, tableStyle): gespeicherte Spaltenbreiten gelten nur mit fixed. Erst ab
+   Tablettbreite, am Handy sind es Karten. */
+@media (min-width: 641px) {
+    .pt-tabelle:not(.ui-datatable-resizable):not(.ui-datatable-scrollable):not(.ui-datatable-sticky) .ui-datatable-tablewrapper > table:not([style*="width"]) {
+        table-layout: auto;
+    }
+
+    /* Langer Text ohne Leerzeichen bricht um, statt die übrigen Spalten hinauszuschieben. */
+    .pt-tabelle .ui-datatable-tablewrapper > table:not([style*="width"]) > tbody > tr > td:not([colspan]) {
+        max-width: 30rem;
+        overflow-wrap: break-word;
+    }
+}
+
+/* Steckt die Tabelle allein in einem h:panelGrid, wüchse dessen Zelle mit und die Seite liefe aus dem Bild. */
+.layout-content table:has(> tbody > tr > td:only-child > .pt-tabelle) {
+    table-layout: fixed;
+    width: 100%;
+}
+
+/* Viele Spalten: ab Tablettbreite lieber in sich scrollen als Knöpfe abschneiden (am Handy sind es Karten). */
+@media (min-width: 641px) {
+    .pt-tabelle-breit table {
+        min-width: 75rem;
+    }
+}
+
+/* Das geschlossene Einstellungs-Panel liegt rechts neben dem Bild. Unsichtbar statt nur verschoben: sonst ragt es bei
+   breitem Inhalt herein, und seine Felder sind mit der Tabulatortaste erreichbar. */
+.layout-config:not(.layout-config-active) {
+    visibility: hidden;
+    transition: transform var(--pt-transition-duration), visibility 0s var(--pt-transition-duration);
+}
+
+/* Formular mit Beschriftung links und Feld rechts (h:panelGrid columns="2" styleClass="pt-formular"). */
+.pt-formular {
+    width: 100%;
+    max-width: 48rem;
+    border-spacing: 0;
+}
+
+.pt-formular > tbody > tr > td:not([colspan]) {
+    padding: var(--pt-abstand-1) var(--pt-abstand-3) var(--pt-abstand-1) 0;
+    vertical-align: middle;
+}
+
+.pt-formular > tbody > tr > td:first-child {
+    width: 14rem;
+    font-weight: 600;
+}
+
+.pt-formular .ui-inputfield:not(.ui-inputnumber-input),
+.pt-formular .ui-selectonemenu,
+.pt-formular .ui-password,
+.pt-formular .ui-datepicker {
+    width: 100%;
+}
+
+/* Inhalt einer Seite unter dem Seitenkopf: Fläche mit Rahmen, wie sie vorher das äussere Fieldset gab. */
+.pt-karte {
+    margin-bottom: var(--pt-abstand-3);
+    padding: var(--pt-abstand-3);
+    border: 1px solid var(--pt-flaeche-rand);
+    border-radius: var(--pt-radius);
+    background: var(--pt-flaeche);
+}
+
+/* Hinweiskasten: ein Satz, der auffallen soll. Vorgabe info, sonst -ok, -warnung, -fehler. */
+.pt-hinweisbox {
+    margin: 0 0 var(--pt-abstand-3) 0;
+    padding: var(--pt-abstand-2) var(--pt-abstand-3);
+    border-left: 4px solid currentColor;
+    border-radius: var(--pt-radius);
+    overflow-wrap: anywhere;
+    color: var(--pt-status-info);
+    background: var(--pt-status-info-flaeche);
+}
+
+.pt-hinweisbox-ok {
+    color: var(--pt-status-ok);
+    background: var(--pt-status-ok-flaeche);
+}
+
+.pt-hinweisbox-warnung {
+    color: var(--pt-status-warnung);
+    background: var(--pt-status-warnung-flaeche);
+}
+
+.pt-hinweisbox-fehler {
+    color: var(--pt-status-fehler);
+    background: var(--pt-status-fehler-flaeche);
+}
+
+/* Tabellenzeile mit Zustand (rowStyleClass), auch im Dunkelmodus lesbar. */
+.layout-content .ui-datatable-data > tr.pt-zeile-warnung {
+    background: var(--pt-status-warnung-flaeche);
+}
+
+.layout-content .ui-datatable-data > tr.pt-zeile-fehler {
+    background: var(--pt-status-fehler-flaeche);
+}
+
+/* Leiser Hinweis unter Titeln und Feldern, in hell und dunkel lesbar (statt color:#666/#888 je Seite). */
+.pt-hinweis {
+    font-size: var(--pt-schrift-klein);
+    color: var(--pt-text-leise);
+}
+
+.pt-leise {
+    color: var(--pt-text-leise);
+}
+
+.pt-klein {
+    font-size: var(--pt-schrift-klein);
+}
+
+.pt-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+}
+
+/* Freitext mit eigenen Zeilenumbrüchen, lange Wörter brechen um. */
+.pt-umbruch {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Fliesstext nicht über die ganze Bildschirmbreite. */
+.pt-lesebreite {
+    max-width: 56rem;
+}
+
+.pt-text-ok {
+    color: var(--pt-status-ok);
+}
+
+.pt-text-warnung {
+    color: var(--pt-status-warnung);
+}
+
+.pt-text-fehler {
+    color: var(--pt-status-fehler);
+}
+
+@media (max-width: 640px) {
+    .pt-formular,
+    .pt-formular > tbody,
+    .pt-formular > tbody > tr,
+    .pt-formular > tbody > tr > td,
+    .pt-formular > tbody > tr > td:first-child {
+        display: block;
+        width: 100%;
+        padding-right: 0;
+    }
+}
+
+/* Knoepfe und Tags mit WCAG-AA-Kontrast (Karte 3044). Das Theme nimmt als Schrift die Flaechenfarbe, dunkel ist das
+   dunkel auf dunkel. Gefuellter Hauptknopf und p:tag ohne severity (Themenfarbe) bleiben: Entscheid Daniel offen. */
+html[data-theme="dark"] .ui-button.ui-button-warning:not(.ui-button-outlined):not(.ui-button-flat),
+html[data-theme="dark"] .ui-tag.ui-tag-warning {
+    color: #212529;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat) {
+    background: #546e7a;
+    border-color: #546e7a;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+    background: #455a64;
+    border-color: #455a64;
+}
+
+html[data-theme] .ui-button.ui-button-secondary:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-text-leise);
+}
+
+html[data-theme] .ui-button.ui-button-success:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-ok);
+}
+
+html[data-theme] .ui-button.ui-button-warning:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-warnung);
+}
+
+html[data-theme] .ui-button.ui-button-danger:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-fehler);
+}
+
+html[data-theme] .ui-button.ui-button-info:is(.ui-button-outlined, .ui-button-flat) {
+    color: var(--pt-status-info);
+}
+
+html[data-theme] .ui-button.ui-button-danger:not(.ui-button-outlined):not(.ui-button-flat) {
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-info:not(.ui-button-outlined):not(.ui-button-flat) {
+    background: #0277bd;
+    border-color: #0277bd;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-button.ui-button-info:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+    background: #01579b;
+    border-color: #01579b;
+}
+
+html[data-theme] .ui-tag.ui-tag-success {
+    background: #467a1f;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-tag.ui-tag-info {
+    background: #0277bd;
+    color: #ffffff;
+}
+
+html[data-theme] .ui-tag.ui-tag-danger {
+    color: #ffffff;
+}
+
+/* Mandantenwahl in der Kopfzeile: am Handy schmal, sonst schiebt sie Einstellungen, Profil und Abmelden hinaus. */
+.topbar-mandat.ui-selectonemenu {
+    min-width: 160px;
+}
+
+@media (max-width: 640px) {
+    .topbar-mandat.ui-selectonemenu {
+        min-width: 0;
+        width: 3.75rem;
+    }
+
+    .topbar-mandat .ui-selectonemenu-label {
+        padding-left: .4rem;
+        padding-right: 1.25rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .topbar-mandat .ui-selectonemenu-trigger {
+        width: 1.25rem;
+    }
+
+    /* Nur wenn die Wahl da ist: die übrigen Knöpfe rücken zusammen (32 px, über den 24 px von WCAG 2.5.8). */
+    .layout-topbar-actions:has(.topbar-mandat) > .topbar-item > a {
+        width: 32px;
+    }
 }
