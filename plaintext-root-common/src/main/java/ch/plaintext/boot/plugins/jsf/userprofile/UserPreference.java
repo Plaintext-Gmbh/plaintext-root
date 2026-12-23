@@ -6,6 +6,7 @@ import ch.plaintext.boot.plugins.objstore.SimpleStorable;
 import ch.plaintext.boot.startseite.StartseitenLayout;
 import ch.plaintext.boot.table.TableState;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 
@@ -53,6 +54,17 @@ public class UserPreference implements SimpleStorable<UserPreference>, Serializa
     private boolean menuStatic = true;  // Sidebar is expanded/pinned by default
 
     private String customColor;  // Hex color like "#FF5733" for custom theme, null = use predefined
+
+    /**
+     * Karte 3086: {@code null} = noch nie gefragt, sonst {@link #FARBE_GEWAEHLT} oder {@link #FARBE_UEBERSPRUNGEN}.
+     * Nur eine gewählte Farbe geht vor die Farbe der Instanz; {@code componentTheme} allein sagt das nicht, weil dort
+     * ohne Wahl die Vorgabe {@code green} steht.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String farbwahl;
+
+    public static final String FARBE_GEWAEHLT = "gewaehlt";
+    public static final String FARBE_UEBERSPRUNGEN = "uebersprungen";
 
     private List<NamedColor> customColors = new ArrayList<>();
 

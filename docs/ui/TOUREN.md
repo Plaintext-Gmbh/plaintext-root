@@ -47,5 +47,7 @@ Seite mit Schritten ──► Knopf «Tour» unten links ──► beim Besuch s
                                                          Mein Profil → «Geführte Touren anzeigen»
 ```
 
+Steht beim ersten Anmelden die Farbauswahl offen (Karte 3086), wartet die Tour, bis sie geschlossen ist.
+
 Ohne Anmeldung merkt sich der Browser das Ende je Pfad im `localStorage`. Texte gehen nur über `textContent`
 in die Blase, nie als HTML.

@@ -355,6 +355,7 @@ public class SelfServiceController {
                 + "aria-label=\"{{Hell oder dunkel}}\">&#9680;</button>"
                 + "<script src=\"/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root\"></script>";
         String sprache = sprache();
+        css.append("<script src=\"/jakarta.faces.resource/js/login-farbe.js.xhtml?ln=plaintext-root\"></script>"); // Karte 3086
         return seite(uebersetzt(escape(title), sprache), uebersetzt(body + fuss + umschalter, sprache), css.toString(), modus, sprache);
     }
 
@@ -474,9 +475,9 @@ public class SelfServiceController {
                         /* Karte 2994: Beschriftung klebte am Feld (Text und Eingabe im selben label) */
                         label > input { display: block; margin-top: 0.4rem; }
                         button { width: 100%%; margin-top: 1.25rem; padding: 0.75rem;
-                                 background: #4183c4; color: white; border: 0;
+                                 background: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: 0;
                                  border-radius: 6px; font-size: 1rem; cursor: pointer; }
-                        button:hover { background: #3170b0; }
+                        button:hover { filter: brightness(0.92); }
                         p { margin: 0.75rem 0; line-height: 1.45; }
                         .subtle { color: #6c757d; font-size: 0.9rem; text-align: center; }
                         a { color: #4183c4; text-decoration: none; }

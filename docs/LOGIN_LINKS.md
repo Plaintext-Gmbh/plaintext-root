@@ -18,6 +18,8 @@ Beispiele:
 
 Hinweise:
 
+- Farbe (Karte 3086): kein Link-Parameter. root gibt Keycloak `pt_farbe` mit: letzte Wahl aus dem Cookie
+  `plaintext-color`, sonst `plaintext.oberflaeche.login-farbe`. Nur feste Namen (`LoginLink.farbe`), eigene Farben gehen nicht mit.
 - Der Modus blendet nur aus; welche Wege es gibt, bestimmen weiter `plaintext.login.form`, das Setup
   (Passwortverwaltung, Magic Link) und die OIDC-Konfigurationen. Ein Link kann nichts freischalten.
 - Ungültige Werte fallen still weg (die Parameter kommen aus der URL).

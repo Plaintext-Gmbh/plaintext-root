@@ -1,0 +1,27 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets">
+
+    <!-- Karte 3086: Farbauswahl beim ersten Anmelden, einmal je Benutzer. Bewusst nicht modal: die Vorschau wirkt auf die
+         Seite dahinter. Die Tour (tour.js) wartet, bis sie zu ist. Nicht beim Impersonieren, sonst wählt der Falsche. -->
+    <ui:fragment rendered="#{userPreferencesBackingBean.farbwahlOffen and not plaintextSecurity.impersonating and (oberflaeche == null or oberflaeche.farbwahl)}">
+        <section id="pt-farbwahl" class="pt-farbwahl" role="dialog" aria-labelledby="pt-farbwahl-titel" aria-describedby="pt-farbwahl-hinweis">
+            <h2 id="pt-farbwahl-titel">#{i18n.t('Wählen Sie Ihre Designfarbe')}</h2>
+            <div class="pt-farbwahl-farben" role="radiogroup" aria-labelledby="pt-farbwahl-titel">
+                <ui:repeat value="#{userPreferencesBackingBean.componentThemes}" var="f">
+                    <label>
+                        <input type="radio" name="pt-farbwahl" value="#{f.file}"/>
+                        <span class="pt-farbwahl-muster" data-farbe="#{f.color}"></span>
+                        #{i18n.t(f.name)}
+                    </label>
+                </ui:repeat>
+            </div>
+            <p id="pt-farbwahl-hinweis">#{i18n.t('Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:')} <i class="pi pi-cog" role="img" aria-label="#{i18n.t('Zahnrad')}"></i></p>
+            <div class="pt-farbwahl-fuss">
+                <button type="button" id="pt-farbwahl-ueberspringen" class="pt-tour-aktion pt-tour-zweit">#{i18n.t('Überspringen')}</button>
+                <button type="button" id="pt-farbwahl-uebernehmen" class="pt-tour-aktion" disabled="disabled">#{i18n.t('Übernehmen')}</button>
+            </div>
+        </section>
+        <h:outputScript name="js/farbwahl.js" library="plaintext-layout"/>
+    </ui:fragment>
+</ui:composition>

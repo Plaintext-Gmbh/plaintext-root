@@ -24,6 +24,8 @@
 var cfgWurzel = document.getElementById('layout-config') || {dataset: {}};
 
 var currentComponentTheme = cfgWurzel.dataset.componentTheme || '';
+// Karte 3086: ohne eigene Wahl gilt die Farbe der Instanz (CSS), dann setzt der Wechsel hell/dunkel hier keine Farbe.
+var farbeGewaehlt = cfgWurzel.dataset.farbeGewaehlt === 'true';
 var currentDarkMode = cfgWurzel.dataset.darkMode || '';
 var currentMenuMode = cfgWurzel.dataset.menuMode || '';
 var currentInputStyle = cfgWurzel.dataset.inputStyle || '';
@@ -94,6 +96,12 @@ function applyColorVariables(colorName, mode) {
     root.setProperty('--pt-primary-bg-16', c.primaryBg16, 'important');
     root.setProperty('--pt-primary-bg-04', c.primaryBg04, 'important');
     root.setProperty('--pt-focus-ring-color', c.focusRing, 'important');
+}
+
+// Farbe der Vorschau zurücknehmen: es gilt wieder das CSS der Seite.
+function vorschauFarbeEntfernen() {
+    ['--pt-primary-color', '--pt-primary-color-text', '--pt-primary-lighter', '--pt-primary-bg-16', '--pt-primary-bg-04',
+        '--pt-focus-ring-color'].forEach(function (v) { document.documentElement.style.removeProperty(v); });
 }
 
 // ===== Generate palette from hex color in JavaScript =====
@@ -179,6 +187,7 @@ function updateGridSelection(activeFile, activeHex) {
 function changeThemeColor(themeFile) {
     applyColorVariables(themeFile, currentDarkMode);
     currentComponentTheme = themeFile;
+    farbeGewaehlt = true;
     currentCustomColor = '';
     pendingPreferences['componentTheme'] = themeFile;
     pendingPreferences['customColor'] = '';
@@ -190,6 +199,7 @@ function changeThemeColor(themeFile) {
 function selectCustomNamedColor(hex) {
     applyCustomColorVariables(hex, currentDarkMode);
     currentComponentTheme = 'custom';
+    farbeGewaehlt = true;
     currentCustomColor = hex;
     pendingPreferences['componentTheme'] = 'custom';
     pendingPreferences['customColor'] = hex;
@@ -327,7 +337,7 @@ function changeDarkMode(darkMode) {
     // Update data-theme attribute (triggers CSS variable switch for surfaces)
     document.documentElement.setAttribute('data-theme', darkMode);
     // Update primary color for the new mode
-    applyColorVariables(currentComponentTheme, darkMode);
+    if (farbeGewaehlt) { applyColorVariables(currentComponentTheme, darkMode); }
     // Update layout sections
     Plaintext.Configurator.changeSectionTheme(darkMode, 'layout-menu');
     Plaintext.Configurator.changeSectionTheme(darkMode, 'layout-topbar');
@@ -413,6 +423,14 @@ function saveAllPendingChanges() {
         var csrfInput = document.querySelector('#config-form input[name="_csrf"]');
         if (csrfInput) params.append('_csrf', csrfInput.value);
 
+        // Vor dem Senden leeren: eine Wahl während der Anfrage ging sonst mit deren Antwort verloren (Karte 3086).
+        var gesendet = pendingPreferences;
+        pendingPreferences = {};
+        hasUnsavedChanges = false;
+        var fehler = function () {
+            pendingPreferences = Object.assign({}, gesendet, pendingPreferences);
+            hasUnsavedChanges = true;
+        };
         fetch('/api/preferences/save', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -420,9 +438,8 @@ function saveAllPendingChanges() {
             credentials: 'same-origin',
             keepalive: true
         }).then(function(r) {
-            if (r.ok) { hasUnsavedChanges = false; pendingPreferences = {}; }
-            else { console.error('Save failed with status:', r.status); }
-        }).catch(function(e) { console.error('Save error:', e); });
+            if (!r.ok) { fehler(); console.error('Save failed with status:', r.status); }
+        }).catch(function(e) { fehler(); console.error('Save error:', e); });
     } catch (e) { console.error('Save exception:', e); }
 }
 

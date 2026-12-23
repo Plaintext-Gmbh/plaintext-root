@@ -92,7 +92,10 @@ public class UserPreferencesRestController {
             UserPreference prefs = ladeOderNeu(username);
 
             // Update only provided values
-            wennGesetzt(farbvariante, prefs::setComponentTheme);
+            wennGesetzt(farbvariante, wert -> {
+                prefs.setComponentTheme(wert);
+                prefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+            });
             wennGesetzt(darkMode, prefs::setDarkMode);
             wennGesetzt(menuMode, prefs::setMenuMode);
             wennGesetzt(topbarTheme, prefs::setTopbarTheme);
@@ -308,6 +311,19 @@ public class UserPreferencesRestController {
         if (customColor != null && !customColor.isEmpty() && !customColor.matches("^#[0-9A-Fa-f]{6}$")) {
             throw new IllegalArgumentException("Invalid hex color format for 'customColor': '" + customColor + "'. Expected format: #RRGGBB");
         }
+    }
+
+    /** Karte 3086: «Überspringen» in der Farbauswahl beim ersten Anmelden (farbwahl.js); eine Wahl geht über /save. */
+    @Operation(summary = "Skip the colour choice of the first login",
+               description = "Keeps the colour of the instance and does not ask the current user again.")
+    @PostMapping("/farbwahl-ueberspringen")
+    public ResponseEntity<String> farbwahlUeberspringen() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+        }
+        userPreferencesBackingBean.farbwahlUeberspringen();
+        return ResponseEntity.ok("OK");
     }
 
     private void validateParam(String name, String value, Set<String> allowed) {

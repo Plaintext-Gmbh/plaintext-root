@@ -151,6 +151,7 @@ class UserPreferencesBackingBeanTest {
 
     @Test
     void init_laesstVerbliebeneVarianteUndEigeneFarbeUnberuehrt() {
+        existingPrefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
         existingPrefs.setComponentTheme("custom");
         existingPrefs.setCustomColor("#123456");
         when(storage.findByUniqueId("test@example.com")).thenReturn(existingPrefs);
@@ -159,6 +160,53 @@ class UserPreferencesBackingBeanTest {
 
         assertEquals("custom", bean.getComponentTheme());
         verify(storage, never()).save(any());
+    }
+
+    // ==================== Farbwahl (Karte 3086) ====================
+
+    @Test
+    void neuerBenutzerWirdEinmalGefragtUndUeberspringenLaesstDieInstanzfarbe() {
+        when(storage.findByUniqueId("test@example.com")).thenReturn(null);
+        bean.init();
+        assertTrue(bean.isFarbwahlOffen());
+        assertFalse(bean.isFarbeGewaehlt());
+
+        bean.farbwahlUeberspringen();
+
+        assertFalse(bean.isFarbwahlOffen());
+        assertFalse(bean.isFarbeGewaehlt(), "übersprungen heisst Farbe der Instanz");
+    }
+
+    @Test
+    void wahlGiltUndUeberspringenNimmtSieNichtZurueck() {
+        when(storage.findByUniqueId("test@example.com")).thenReturn(existingPrefs);
+        bean.init();
+        assertTrue(bean.isFarbwahlOffen(), "Vorgabe grün ohne Cookie: nie gewählt");
+
+        bean.updateFromRestApi("green", null, null, null, null, null, null, null);
+        bean.farbwahlUeberspringen();
+
+        assertTrue(bean.isFarbeGewaehlt());
+        assertFalse(bean.isFarbwahlOffen());
+    }
+
+    @Test
+    void bestehenderBenutzerMitEigenerFarbeWirdNichtGefragt() {
+        existingPrefs.setComponentTheme("orange");
+        when(storage.findByUniqueId("test@example.com")).thenReturn(existingPrefs);
+
+        bean.init();
+
+        assertTrue(bean.isFarbeGewaehlt());
+        assertFalse(bean.isFarbwahlOffen());
+        verify(storage).save(existingPrefs);
+    }
+
+    @Test
+    void anonymWirdNichtGefragt() {
+        SecurityContextHolder.clearContext();
+        bean.init();
+        assertFalse(bean.isFarbwahlOffen());
     }
 
     @Test

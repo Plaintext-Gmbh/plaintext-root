@@ -19,12 +19,22 @@ exhaustive.
 - **Offene Seite im Menü markiert** (Karte 3087): der Eintrag trägt `aria-current="page"` und die Hauptfarbe, sein Obermenü ist nach
   dem Laden offen, in der schmalen und waagrechten Form hervorgehoben. Detailseiten ohne Eintrag zählen über
   `plaintext.security.page-guard.aliases`, sonst über den ähnlichsten Namen. Die Anwendungen müssen nichts ändern.
+- **Farbauswahl beim ersten Anmelden** (Karte 3086): einmal je Benutzer, mit Vorschau und überspringbar. Wer schon eine
+  andere Farbe als das Vorgabegrün gespeichert hat, wird nicht gefragt. Eine Tour startet erst danach. Abschalten mit
+  `plaintext.oberflaeche.farbwahl: false`; **Browser-Tests mit frischen Benutzern brauchen das**, die Box fängt Klicks ab.
+- `plaintext.oberflaeche.login-farbe` (`green`, `blue`, `orange`, `plaintext`): Farbe der Instanz auf der Keycloak-Seite.
+  An Keycloak geht `pt_farbe` mit der letzten Wahl aus dem Browser, sonst mit diesem Wert (Karte 3086).
 
 ### Fixed
 - Gleichzeitige erste Aufrufe legten die Menü-Konfiguration eines Mandats oder die Einstellungen eines Benutzers doppelt an,
   danach endete jede Seite mit HTTP 500 (Karten 3054, 3097). Zwei Migrationen setzen je einen eindeutigen Index. Sie
   löschen nichts: Bei Doppelten brechen sie ab. Vor dem Update zählen, siehe `docs/FLYWAY_MIGRATIONS.md`.
 - **Schmale Menüform zeigt ihre Untermenüs** (Karte 3087): die Leiste schnitt das Flyout ab, kein Untereintrag war erreichbar.
+- **Gewählte Farbe bleibt** (Karte 3086): sie geht vor die Farbe des Mandanten (plaintext-modul-stil) und der Instanz
+  (`plaintext.oberflaeche.stylesheets`), beide gelten nur noch für alle ohne eigene Wahl. Auf
+  slides und shorts sprang sie nach dem Neuladen auf Blau zurück. Beim Anmelden gilt die gespeicherte Farbe, nicht mehr
+  ein altes Cookie.
+- Login: alle Knöpfe in derselben Farbe mit AA-Kontrast, auch «SSO», «Link senden» und die Selbstbedienungsseiten.
 
 ## [3.183.0] - 2026-12-23
 

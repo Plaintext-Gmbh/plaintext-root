@@ -58,6 +58,7 @@ public class PlaintextSecurityConfig {
     private final PlaintextAuthenticationSuccessHandler authenticationSuccessHandler;
     private final PlaintextSecurityProperties securityProperties;
     private final JdbcClientRegistrationRepository clientRegistrationRepository;
+    private final String loginFarbe;
     private final PlaintextOidcUserService oidcUserService;
     private final HashedOneTimeTokenService hashedOneTimeTokenService;
     private final MagicLinkGenerationSuccessHandler magicLinkGenerationSuccessHandler;
@@ -199,6 +200,7 @@ public class PlaintextSecurityConfig {
         this.authenticationSuccessHandler = authenticationSuccessHandler;
         this.securityProperties = securityProperties;
         this.clientRegistrationRepository = clientRegistrationRepository;
+        this.loginFarbe = environment == null ? null : environment.getProperty("plaintext.oberflaeche.login-farbe");
         this.oidcUserService = oidcUserService;
         this.hashedOneTimeTokenService = hashedOneTimeTokenService;
         this.magicLinkGenerationSuccessHandler = magicLinkGenerationSuccessHandler;
@@ -411,7 +413,7 @@ public class PlaintextSecurityConfig {
                         .clientRegistrationRepository(clientRegistrationRepository)
                         // Karte 2608: idp/lang/theme eines Login-Links gehen an Keycloak (kc_idp_hint, ui_locales, pt_theme)
                         .authorizationEndpoint(a -> a.authorizationRequestResolver(
-                                new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository)))
+                                new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository, loginFarbe)))
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(oidcUserService)
                         )

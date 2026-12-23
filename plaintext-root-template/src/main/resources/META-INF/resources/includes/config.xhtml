@@ -11,6 +11,7 @@
          touched by no Ajax update. -->
     <div id="layout-config" class="layout-config"
          data-component-theme="#{userPreferencesBackingBean.componentTheme}"
+         data-farbe-gewaehlt="#{userPreferencesBackingBean.farbeGewaehlt}"
          data-dark-mode="#{userPreferencesBackingBean.darkMode}"
          data-menu-mode="#{userPreferencesBackingBean.menuMode}"
          data-input-style="#{userPreferencesBackingBean.inputStyle}"
@@ -49,12 +50,12 @@
             <div id="themeColorGrid" style="display:grid; grid-template-columns: repeat(2, 1fr); gap:6px;">
                 <!-- Predefined colors (filtered by hidden) -->
                 <ui:repeat value="#{userPreferencesBackingBean.visibleComponentThemes}" var="componentTheme">
-                    <a href="#" class="theme-color-item#{userPreferencesBackingBean.componentTheme == componentTheme.file ? ' theme-color-selected' : ''}"
+                    <a href="#" class="theme-color-item#{userPreferencesBackingBean.farbeGewaehlt and userPreferencesBackingBean.componentTheme == componentTheme.file ? ' theme-color-selected' : ''}"
                        data-theme-file="#{componentTheme.file}"
                        data-color-type="predefined"
-                       style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:16px; border:2px solid #{userPreferencesBackingBean.componentTheme == componentTheme.file ? 'var(--pt-primary-color)' : 'var(--pt-surface-border)'}; background:var(--pt-surface-50); text-decoration:none; color:var(--pt-text-color); cursor:pointer; transition:border-color 0.2s; position:relative;">
+                       style="display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:16px; border:2px solid #{userPreferencesBackingBean.farbeGewaehlt and userPreferencesBackingBean.componentTheme == componentTheme.file ? 'var(--pt-primary-color)' : 'var(--pt-surface-border)'}; background:var(--pt-surface-50); text-decoration:none; color:var(--pt-text-color); cursor:pointer; transition:border-color 0.2s; position:relative;">
                         <span style="width:22px; height:22px; min-width:22px; border-radius:50%; background:#{componentTheme.color}; border:1px solid rgba(0,0,0,0.1);"></span>
-                        <span style="font-size:0.85rem; flex:1;">#{componentTheme.name}</span>
+                        <span style="font-size:0.85rem; flex:1;">#{i18n.t(componentTheme.name)}</span>
                         <span class="color-delete-btn" data-pt-delete-color="#{componentTheme.file}"
                               style="font-size:0.7rem; color:var(--pt-text-color-secondary); cursor:pointer; padding:2px 4px; opacity:0.5; transition:opacity 0.2s;"
                               title="#{i18n.t('Farbe ausblenden')}">&#x2715;</span>
