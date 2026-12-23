@@ -55,6 +55,9 @@ import java.util.List;
 @Slf4j
 @SuppressWarnings("java:S6813") // begruendet im Klassenkommentar oben (Karte 1273) — nicht umbauen
 public class SetupBackingBean implements Serializable {
+    private static final String LIGHT = "light";
+    private static final String DARK = "dark";
+    private static final String SPEICHERN_FEHLGESCHLAGEN = "Speichern fehlgeschlagen";
 
     // Feldinjektion, nicht Konstruktorinjektion (Karte 1269). Diese Bohne ist session-scoped und
     // serialisierbar: bei einer Deserialisierung laeuft KEIN Konstruktor. Als `final` gesetzte
@@ -149,14 +152,14 @@ public class SetupBackingBean implements Serializable {
         i18nEnabled = brandingService.isI18nEnabled(mandat);
         i18nIcon = brandingService.getI18nIcon(mandat);
 
-        brandingService.getLogo(mandat, "light").ifPresent(logo -> {
+        brandingService.getLogo(mandat, LIGHT).ifPresent(logo -> {
             hasLightLogo = true;
             lightLogoWidth = logo.getLogoWidth();
             lightLogoHeight = logo.getLogoHeight();
             lightLogoPreview = buildDataUri(logo);
         });
 
-        brandingService.getLogo(mandat, "dark").ifPresent(logo -> {
+        brandingService.getLogo(mandat, DARK).ifPresent(logo -> {
             hasDarkLogo = true;
             darkLogoWidth = logo.getLogoWidth();
             darkLogoHeight = logo.getLogoHeight();
@@ -181,23 +184,23 @@ public class SetupBackingBean implements Serializable {
     // === Logo methods ===
 
     public void handleLightLogoUpload(FileUploadEvent event) {
-        handleLogoUpload(event, "light");
+        handleLogoUpload(event, LIGHT);
     }
 
     public void handleDarkLogoUpload(FileUploadEvent event) {
-        handleLogoUpload(event, "dark");
+        handleLogoUpload(event, DARK);
     }
 
     private void handleLogoUpload(FileUploadEvent event, String theme) {
         UploadedFile file = event.getFile();
         if (file == null || file.getContent() == null || file.getContent().length == 0) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Keine Datei ausgewählt");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Datei ausgewählt");
             return;
         }
 
         try {
-            Integer width = "light".equals(theme) ? lightLogoWidth : darkLogoWidth;
-            Integer height = "light".equals(theme) ? lightLogoHeight : darkLogoHeight;
+            Integer width = LIGHT.equals(theme) ? lightLogoWidth : darkLogoWidth;
+            Integer height = LIGHT.equals(theme) ? lightLogoHeight : darkLogoHeight;
 
             brandingService.saveLogo(
                     security.getMandat(), theme,
@@ -205,54 +208,52 @@ public class SetupBackingBean implements Serializable {
                     width, height
             );
 
-            if ("light".equals(theme)) {
+            if (LIGHT.equals(theme)) {
                 hasLightLogo = true;
-                lightLogoPreview = "data:" + file.getContentType() + ";base64,"
-                        + Base64.getEncoder().encodeToString(file.getContent());
+                lightLogoPreview = datenUrl(file.getContentType(), Base64.getEncoder().encodeToString(file.getContent()));
             } else {
                 hasDarkLogo = true;
-                darkLogoPreview = "data:" + file.getContentType() + ";base64,"
-                        + Base64.getEncoder().encodeToString(file.getContent());
+                darkLogoPreview = datenUrl(file.getContentType(), Base64.getEncoder().encodeToString(file.getContent()));
             }
 
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg",
-                    (theme.equals("light") ? "Light" : "Dark") + "-Logo hochgeladen");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG,
+                    (theme.equals(LIGHT) ? "Light" : "Dark") + "-Logo hochgeladen");
         } catch (IllegalArgumentException e) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", e.getMessage());
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, e.getMessage());
         } catch (Exception e) {
             log.error("Error uploading logo", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Upload fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Upload fehlgeschlagen");
         }
     }
 
     public void deleteLightLogo() {
         try {
-            brandingService.deleteLogo(security.getMandat(), "light");
+            brandingService.deleteLogo(security.getMandat(), LIGHT);
             hasLightLogo = false;
             lightLogoPreview = null;
             lightLogoWidth = 180;
             lightLogoHeight = 40;
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Light-Logo gelöscht");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Light-Logo gelöscht");
         } catch (Exception e) {
             log.error("Error deleting light logo", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Löschen fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Löschen fehlgeschlagen");
         }
     }
 
     public void deleteDarkLogo() {
         try {
-            brandingService.deleteLogo(security.getMandat(), "dark");
+            brandingService.deleteLogo(security.getMandat(), DARK);
             hasDarkLogo = false;
             darkLogoPreview = null;
             darkLogoWidth = 180;
             darkLogoHeight = 40;
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Dark-Logo gelöscht");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Dark-Logo gelöscht");
         } catch (Exception e) {
             log.error("Error deleting dark logo", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Löschen fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Löschen fehlgeschlagen");
         }
     }
 
@@ -260,10 +261,10 @@ public class SetupBackingBean implements Serializable {
         try {
             brandingService.saveI18nSettings(security.getMandat(), i18nEnabled, i18nIcon);
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Spracheinstellungen gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Spracheinstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving i18n settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
 
@@ -272,19 +273,19 @@ public class SetupBackingBean implements Serializable {
             brandingService.saveFooterSettings(security.getMandat(),
                     footerText, showVersion, showRootVersion, showBuildTimestamp);
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Footer-Einstellungen gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Footer-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving footer settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
 
     public void saveLightLogoDimensions() {
-        saveDimensions("light", lightLogoWidth, lightLogoHeight);
+        saveDimensions(LIGHT, lightLogoWidth, lightLogoHeight);
     }
 
     public void saveDarkLogoDimensions() {
-        saveDimensions("dark", darkLogoWidth, darkLogoHeight);
+        saveDimensions(DARK, darkLogoWidth, darkLogoHeight);
     }
 
     private void saveDimensions(String theme, Integer width, Integer height) {
@@ -296,10 +297,10 @@ public class SetupBackingBean implements Serializable {
                 brandingService.updateLogoDimensions(logo);
             });
             refreshBrandingBean();
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Dimensionen gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Dimensionen gespeichert");
         } catch (Exception e) {
             log.error("Error saving logo dimensions", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
 
@@ -323,10 +324,10 @@ public class SetupBackingBean implements Serializable {
             if (rootUserChanged) {
                 applicationContext.publishEvent(new RootUserToggleEvent(this, rootUserEnabled));
             }
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Login-Einstellungen gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving login settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
 
@@ -341,10 +342,10 @@ public class SetupBackingBean implements Serializable {
             SetupConfig config = setupConfigService.getOrCreate(mandat);
             config.setSessionTrackingEnabled(sessionTrackingEnabled);
             setupConfigService.save(config);
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Sitzungs-Einstellungen gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Sitzungs-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving session settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
 
@@ -368,8 +369,7 @@ public class SetupBackingBean implements Serializable {
     // === Helpers ===
 
     private String buildDataUri(BrandingLogo logo) {
-        return "data:" + logo.getContentType() + ";base64,"
-                + logo.getImageData();
+        return datenUrl(logo.getContentType(), logo.getImageData());
     }
 
     private void refreshBrandingBean() {
@@ -384,5 +384,9 @@ public class SetupBackingBean implements Serializable {
 
     private void addMessage(FacesMessage.Severity severity, String summary, String detail) {
         FacesMessages.meldung(severity, summary, detail);
+    }
+
+    private static String datenUrl(String contentType, String base64) {
+        return "data:" + contentType + ";base64," + base64;
     }
 }

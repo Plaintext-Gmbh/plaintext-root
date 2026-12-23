@@ -31,6 +31,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * <h2>Why field injection stays here (java:S6813, card 1273)</h2>
@@ -57,6 +58,19 @@ import java.util.Map;
 @SuppressWarnings("java:S6813") // begruendet im Klassenkommentar oben (Karte 1273) — nicht umbauen
 public class OidcConfigBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
+
+    // Keys of the JSON file, the same for download and upload
+    private static final String JSON_ENABLED = "enabled";
+    private static final String JSON_ISSUER_URL = "issuerUrl";
+    private static final String JSON_CLIENT_ID = "clientId";
+    private static final String JSON_CLIENT_SECRET = "clientSecret";
+    private static final String JSON_SCOPES = "scopes";
+    private static final String JSON_USERNAME_ATTRIBUTE = "usernameAttribute";
+    private static final String JSON_BUTTON_LABEL = "buttonLabel";
+    private static final String JSON_BUTTON_ICON = "buttonIcon";
+    private static final String JSON_AUTO_CREATE_USERS = "autoCreateUsers";
+    private static final String JSON_DEFAULT_ROLES = "defaultRoles";
+    private static final String JSON_DEFAULT_MANDAT = "defaultMandat";
 
     @Autowired
     private transient OidcConfigService oidcConfigService;
@@ -197,17 +211,17 @@ public class OidcConfigBackingBean implements Serializable {
         try {
             Map<String, Object> json = new LinkedHashMap<>();
             json.put("name", selected.getName());
-            json.put("enabled", selected.isEnabled());
-            json.put("issuerUrl", selected.getIssuerUrl());
-            json.put("clientId", selected.getClientId());
-            json.put("clientSecret", selected.getClientSecret());
-            json.put("scopes", selected.getScopes());
-            json.put("usernameAttribute", selected.getUsernameAttribute());
-            json.put("buttonLabel", selected.getButtonLabel());
-            json.put("buttonIcon", selected.getButtonIcon());
-            json.put("autoCreateUsers", selected.isAutoCreateUsers());
-            json.put("defaultRoles", selected.getDefaultRoles());
-            json.put("defaultMandat", selected.getDefaultMandat());
+            json.put(JSON_ENABLED, selected.isEnabled());
+            json.put(JSON_ISSUER_URL, selected.getIssuerUrl());
+            json.put(JSON_CLIENT_ID, selected.getClientId());
+            json.put(JSON_CLIENT_SECRET, selected.getClientSecret());
+            json.put(JSON_SCOPES, selected.getScopes());
+            json.put(JSON_USERNAME_ATTRIBUTE, selected.getUsernameAttribute());
+            json.put(JSON_BUTTON_LABEL, selected.getButtonLabel());
+            json.put(JSON_BUTTON_ICON, selected.getButtonIcon());
+            json.put(JSON_AUTO_CREATE_USERS, selected.isAutoCreateUsers());
+            json.put(JSON_DEFAULT_ROLES, selected.getDefaultRoles());
+            json.put(JSON_DEFAULT_MANDAT, selected.getDefaultMandat());
 
             ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().enable(SerializationFeature.INDENT_OUTPUT).build();
             byte[] content = mapper.writeValueAsBytes(json);
@@ -229,6 +243,13 @@ public class OidcConfigBackingBean implements Serializable {
         }
     }
 
+    /** Hands a value of the JSON file over if the file contains the key, even when it is {@code null}. */
+    private static void uebernimm(Map<String, Object> json, String key, Consumer<Object> setter) {
+        if (json.containsKey(key)) {
+            setter.accept(json.get(key));
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public void uploadJson(FileUploadEvent event) {
         uploadedFile = event.getFile();
@@ -244,18 +265,18 @@ public class OidcConfigBackingBean implements Serializable {
             if (selected == null) {
                 selected = new OidcConfig();
             }
-            if (json.containsKey("name")) selected.setName((String) json.get("name"));
-            if (json.containsKey("enabled")) selected.setEnabled(Boolean.TRUE.equals(json.get("enabled")));
-            if (json.containsKey("issuerUrl")) selected.setIssuerUrl((String) json.get("issuerUrl"));
-            if (json.containsKey("clientId")) selected.setClientId((String) json.get("clientId"));
-            if (json.containsKey("clientSecret")) selected.setClientSecret((String) json.get("clientSecret"));
-            if (json.containsKey("scopes")) selected.setScopes((String) json.get("scopes"));
-            if (json.containsKey("usernameAttribute")) selected.setUsernameAttribute((String) json.get("usernameAttribute"));
-            if (json.containsKey("buttonLabel")) selected.setButtonLabel((String) json.get("buttonLabel"));
-            if (json.containsKey("buttonIcon")) selected.setButtonIcon((String) json.get("buttonIcon"));
-            if (json.containsKey("autoCreateUsers")) selected.setAutoCreateUsers(Boolean.TRUE.equals(json.get("autoCreateUsers")));
-            if (json.containsKey("defaultRoles")) selected.setDefaultRoles((String) json.get("defaultRoles"));
-            if (json.containsKey("defaultMandat")) selected.setDefaultMandat((String) json.get("defaultMandat"));
+            uebernimm(json, "name", v -> selected.setName((String) v));
+            uebernimm(json, JSON_ENABLED, v -> selected.setEnabled(Boolean.TRUE.equals(v)));
+            uebernimm(json, JSON_ISSUER_URL, v -> selected.setIssuerUrl((String) v));
+            uebernimm(json, JSON_CLIENT_ID, v -> selected.setClientId((String) v));
+            uebernimm(json, JSON_CLIENT_SECRET, v -> selected.setClientSecret((String) v));
+            uebernimm(json, JSON_SCOPES, v -> selected.setScopes((String) v));
+            uebernimm(json, JSON_USERNAME_ATTRIBUTE, v -> selected.setUsernameAttribute((String) v));
+            uebernimm(json, JSON_BUTTON_LABEL, v -> selected.setButtonLabel((String) v));
+            uebernimm(json, JSON_BUTTON_ICON, v -> selected.setButtonIcon((String) v));
+            uebernimm(json, JSON_AUTO_CREATE_USERS, v -> selected.setAutoCreateUsers(Boolean.TRUE.equals(v)));
+            uebernimm(json, JSON_DEFAULT_ROLES, v -> selected.setDefaultRoles((String) v));
+            uebernimm(json, JSON_DEFAULT_MANDAT, v -> selected.setDefaultMandat((String) v));
 
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "JSON importiert - bitte prüfen und speichern.");
         } catch (Exception e) {

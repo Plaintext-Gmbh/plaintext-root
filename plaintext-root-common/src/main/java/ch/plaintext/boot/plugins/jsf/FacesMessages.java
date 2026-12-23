@@ -50,6 +50,9 @@ public final class FacesMessages {
     /** Gegenstueck zu {@link #TITEL_FEHLER} fuer die Erfolgsmeldung. */
     public static final String TITEL_ERFOLG = "Erfolg";
 
+    /** Gegenstueck zu {@link #TITEL_FEHLER} fuer die Warnung. */
+    public static final String TITEL_WARNUNG = "Warnung";
+
     public static void warn(String text) {
         add(FacesMessage.SEVERITY_WARN, text, null);
     }

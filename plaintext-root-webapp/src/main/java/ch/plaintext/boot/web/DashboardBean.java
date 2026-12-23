@@ -57,7 +57,7 @@ public class DashboardBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Autowired
-    private DashboardTileModelBuilder dashboardTileModelBuilder;
+    private transient DashboardTileModelBuilder dashboardTileModelBuilder;
 
     @Autowired
     private transient UserPreferencesBackingBean userPreferences;

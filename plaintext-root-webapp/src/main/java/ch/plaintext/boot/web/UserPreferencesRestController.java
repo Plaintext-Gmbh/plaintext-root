@@ -320,7 +320,7 @@ public class UserPreferencesRestController {
     public ResponseEntity<String> farbwahlUeberspringen() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
-            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+            return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
         }
         userPreferencesBackingBean.farbwahlUeberspringen();
         return ResponseEntity.ok("OK");

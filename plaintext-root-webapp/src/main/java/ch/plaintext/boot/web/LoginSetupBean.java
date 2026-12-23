@@ -24,10 +24,10 @@ import java.util.Optional;
 public class LoginSetupBean implements Serializable {
 
     @Autowired
-    private SetupConfigService setupConfigService;
+    private transient SetupConfigService setupConfigService;
 
     @Autowired(required = false)
-    private OidcConfigService oidcConfigService;
+    private transient OidcConfigService oidcConfigService;
 
     /** Card 2042: false hides the built-in username/password form (default true = status quo). */
     @Value("${plaintext.login.form:true}")

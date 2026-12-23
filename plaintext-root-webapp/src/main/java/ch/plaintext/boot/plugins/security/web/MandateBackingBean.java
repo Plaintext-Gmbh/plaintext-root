@@ -60,10 +60,10 @@ public class MandateBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Autowired
-    private PlaintextSecurity plaintextSecurity;
+    private transient PlaintextSecurity plaintextSecurity;
 
     @Autowired
-    private MyUserRepository userRepository;
+    private transient MyUserRepository userRepository;
 
     @Autowired
     private transient MandateMenuConfigRepository mandateMenuConfigRepository;

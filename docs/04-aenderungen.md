@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-24 | 3060 | Sonar backlog: findings of the collective release and the remaining S1192 and S3776 fixed, now in the backing beans too; injected services in session and view beans `transient` as the house rule asks (S1948); `ColorPalette` derives its translucent tones from the main colour; tests added for the CSV import and the tones. Behaviour unchanged. No migration |
 | 2026-12-23 | 3126 | `pt:deleteButton`: default title and single run of the action; `pt:colText`, `pt:colDate`, `pt:colAmount` empty heading without `header`. `PlaintextTaglibVertragTest` rejects names in tag files that EL resolves itself |
 | 2026-12-23 | 3050, 3118 | Access rules and user administration brought up to date: pages answer only under their own address, the data administration leaves out more fields and types, deleting an account also ends its sign-ins and additional tenants, `UserMandateRepository.deleteByUsername` has its own transaction. `BrandingBean` keeps its values per tenant. No migration |
 | 2026-12-23 | 3112 | Data administration for ADMIN offers only types whose repository has `findByMandat(String)` (`EntityRegistryService.getMandatAwareEntities`) |

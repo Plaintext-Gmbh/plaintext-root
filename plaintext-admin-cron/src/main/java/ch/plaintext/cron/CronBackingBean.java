@@ -54,7 +54,7 @@ public class CronBackingBean implements Serializable {
     private CronController cronController;
 
     @Autowired
-    private PlaintextSecurity plaintextSecurity;
+    private transient PlaintextSecurity plaintextSecurity;
 
     @Getter
     private List<CronConfigEntity> crons = new ArrayList<>();

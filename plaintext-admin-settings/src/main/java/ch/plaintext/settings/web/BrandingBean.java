@@ -31,6 +31,9 @@ public class BrandingBean {
         this.security = security;
     }
 
+    private static final String LIGHT = "light";
+    private static final String DARK = "dark";
+
     @Getter
     static class Werte {
         private String footerText;
@@ -72,12 +75,12 @@ public class BrandingBean {
         w.showVersion = brandingService.isShowVersion(mandat);
         w.showRootVersion = brandingService.isShowRootVersion(mandat);
         w.showBuildTimestamp = brandingService.isShowBuildTimestamp(mandat);
-        w.hasLightLogo = brandingService.hasLogo(mandat, "light");
-        w.hasDarkLogo = brandingService.hasLogo(mandat, "dark");
-        w.lightLogoWidth = brandingService.getLogoWidth(mandat, "light");
-        w.lightLogoHeight = brandingService.getLogoHeight(mandat, "light");
-        w.darkLogoWidth = brandingService.getLogoWidth(mandat, "dark");
-        w.darkLogoHeight = brandingService.getLogoHeight(mandat, "dark");
+        w.hasLightLogo = brandingService.hasLogo(mandat, LIGHT);
+        w.hasDarkLogo = brandingService.hasLogo(mandat, DARK);
+        w.lightLogoWidth = brandingService.getLogoWidth(mandat, LIGHT);
+        w.lightLogoHeight = brandingService.getLogoHeight(mandat, LIGHT);
+        w.darkLogoWidth = brandingService.getLogoWidth(mandat, DARK);
+        w.darkLogoHeight = brandingService.getLogoHeight(mandat, DARK);
         w.i18nIcon = brandingService.getI18nIcon(mandat);
         w.appName = brandingService.getAppName(mandat);
         return w;

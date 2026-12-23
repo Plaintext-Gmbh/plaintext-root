@@ -555,29 +555,23 @@ public class UserPreferencesBackingBean implements Serializable {
             prefs().setComponentTheme(ThemeColorProvider.variante(componentTheme));
             prefs().setFarbwahl(UserPreference.FARBE_GEWAEHLT);
         }
-        if (darkMode != null && !darkMode.isEmpty()) {
-            prefs().setDarkMode(darkMode);
-        }
-        if (menuMode != null && !menuMode.isEmpty()) {
-            prefs().setMenuMode(menuMode);
-        }
-        if (topbarTheme != null && !topbarTheme.isEmpty()) {
-            prefs().setTopbarTheme(topbarTheme);
-        }
-        if (menuTheme != null && !menuTheme.isEmpty()) {
-            prefs().setMenuTheme(menuTheme);
-        }
-        if (inputStyle != null && !inputStyle.isEmpty()) {
-            prefs().setInputStyle(inputStyle);
-        }
-        if (menuStatic != null && !menuStatic.isEmpty()) {
-            prefs().setMenuStatic(Boolean.parseBoolean(menuStatic));
-        }
+        wennGesetzt(darkMode, v -> prefs().setDarkMode(v));
+        wennGesetzt(menuMode, v -> prefs().setMenuMode(v));
+        wennGesetzt(topbarTheme, v -> prefs().setTopbarTheme(v));
+        wennGesetzt(menuTheme, v -> prefs().setMenuTheme(v));
+        wennGesetzt(inputStyle, v -> prefs().setInputStyle(v));
+        wennGesetzt(menuStatic, v -> prefs().setMenuStatic(Boolean.parseBoolean(v)));
         if (customColor != null) {
             // Allow empty string to clear custom color
             prefs().setCustomColor(customColor.isEmpty() ? null : customColor);
         }
         log.debug("✅ Session bean updated via REST API");
+    }
+
+    private static void wennGesetzt(String wert, java.util.function.Consumer<String> setter) {
+        if (wert != null && !wert.isEmpty()) {
+            setter.accept(wert);
+        }
     }
 
     // ==================== Farbwahl (Karte 3086) ====================
@@ -834,9 +828,13 @@ public class UserPreferencesBackingBean implements Serializable {
         save();
     }
 
+    private static void wechsleBereich(String theme, String bereich) {
+        PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + theme + "' , '" + bereich + "')");
+    }
+
     public void setMenuTheme(String menuTheme) {
         prefs().setMenuTheme(menuTheme);
-        PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + menuTheme + "' , '" + LAYOUT_MENU + "')");
+        wechsleBereich(menuTheme, LAYOUT_MENU);
         save();
     }
 
@@ -844,9 +842,9 @@ public class UserPreferencesBackingBean implements Serializable {
         prefs().setTopbarTheme(topbarTheme);
         prefs().setLightLogo(!topbarTheme.equals(LIGHT));
 
-        PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + topbarTheme + "' , '" + LAYOUT_TOPBAR + "')");
+        wechsleBereich(topbarTheme, LAYOUT_TOPBAR);
         if (LAYOUT_HORIZONTAL.equals(prefs().getMenuMode())) {
-            PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + topbarTheme + "' , '" + LAYOUT_MENU + "')");
+            wechsleBereich(topbarTheme, LAYOUT_MENU);
         }
         save();
     }
@@ -855,7 +853,7 @@ public class UserPreferencesBackingBean implements Serializable {
         prefs().setMenuMode(menuMode);
         if (LAYOUT_HORIZONTAL.equals(menuMode)) {
             prefs().setMenuTheme(prefs().getTopbarTheme());
-            PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + prefs().getMenuTheme() + "' , '" + LAYOUT_MENU + "')");
+            wechsleBereich(prefs().getMenuTheme(), LAYOUT_MENU);
         }
         PrimeFaces.current().executeScript("Plaintext.Configurator.changeMenuMode('" + menuMode + "')");
         save();
@@ -880,7 +878,7 @@ public class UserPreferencesBackingBean implements Serializable {
     public void onMenuTypeChange() {
         if (LAYOUT_HORIZONTAL.equals(prefs().getMenuMode())) {
             prefs().setMenuTheme(prefs().getTopbarTheme());
-            PrimeFaces.current().executeScript("Plaintext.Configurator.changeSectionTheme('" + prefs().getMenuTheme() + "' , '" + LAYOUT_MENU + "')");
+            wechsleBereich(prefs().getMenuTheme(), LAYOUT_MENU);
         }
         save();
     }

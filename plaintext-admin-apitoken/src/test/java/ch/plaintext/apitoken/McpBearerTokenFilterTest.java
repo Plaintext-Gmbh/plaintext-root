@@ -158,6 +158,7 @@ class McpBearerTokenFilterTest {
     // ------------------------------------------------------------------ Log line for a bad header (card 2906)
 
     /** Runs the filter with this header and returns the WARN lines about the header, formatted. */
+    @SuppressWarnings("java:S1481") // only closed, never read; an unnamed variable needs Java 22
     private List<String> kopfWarnungen(String authHeader, JwtTokenService jwt) throws Exception {
         Logger logger = (Logger) LoggerFactory.getLogger(McpBearerTokenFilter.class);
         ListAppender<ILoggingEvent> appender = new ListAppender<>();
