@@ -12,6 +12,19 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Farbauswahl beim ersten Anmelden** (Karte 3086): einmal je Benutzer, mit Vorschau und überspringbar. Wer schon eine
+  andere Farbe als das Vorgabegrün gespeichert hat, wird nicht gefragt. Eine Tour startet erst danach. Abschalten mit
+  `plaintext.oberflaeche.farbwahl: false`; **Browser-Tests mit frischen Benutzern brauchen das**, die Box fängt Klicks ab.
+- `plaintext.oberflaeche.login-farbe` (`green`, `blue`, `orange`, `plaintext`): Farbe der Instanz auf der Keycloak-Seite.
+  An Keycloak geht `pt_farbe` mit der letzten Wahl aus dem Browser, sonst mit diesem Wert (Karte 3086).
+
+### Fixed
+- **Gewählte Farbe bleibt** (Karte 3086): sie geht vor die Farbe der Instanz (`plaintext.oberflaeche.stylesheets`), auf
+  slides und shorts sprang sie nach dem Neuladen auf Blau zurück. Beim Anmelden gilt die gespeicherte Farbe, nicht mehr
+  ein altes Cookie. Der Stil des Mandanten (plaintext-modul-stil) bleibt stärker.
+- Login: alle Knöpfe in derselben Farbe mit AA-Kontrast, auch «SSO», «Link senden» und die Selbstbedienungsseiten.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

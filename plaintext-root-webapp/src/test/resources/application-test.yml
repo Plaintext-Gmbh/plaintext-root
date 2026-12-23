@@ -29,3 +29,7 @@ logging:
     root: WARN
     org.flywaydb: INFO
     ch.plaintext: INFO
+
+plaintext:
+  oberflaeche:
+    farbwahl: false   # Karte 3086: der Dialog liegt über der Seite; FarbwahlPlaywrightIT schaltet ihn ein

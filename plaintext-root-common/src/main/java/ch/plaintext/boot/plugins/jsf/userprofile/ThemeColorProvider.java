@@ -217,6 +217,16 @@ public class ThemeColorProvider implements Serializable {
         return getPalette(colorName);
     }
 
+    /** Karte 3086: alle Farbvariablen einer Farbe als CSS-Deklarationen ({@code template.xhtml}). */
+    public String css(String colorName, String darkMode, String customHex) {
+        return "--pt-primary-color: " + getPrimaryColor(colorName, darkMode, customHex) + " !important; "
+                + "--pt-primary-color-text: " + getPrimaryColorText(colorName, darkMode, customHex) + " !important; "
+                + "--pt-primary-lighter: " + getPrimaryLighter(colorName, darkMode, customHex) + " !important; "
+                + "--pt-primary-bg-16: " + getPrimaryBg16(colorName, darkMode, customHex) + " !important; "
+                + "--pt-primary-bg-04: " + getPrimaryBg04(colorName, darkMode, customHex) + " !important; "
+                + "--pt-focus-ring-color: " + getFocusRing(colorName, darkMode, customHex) + " !important;";
+    }
+
     /**
      * Get the primary color for a given theme and mode.
      */

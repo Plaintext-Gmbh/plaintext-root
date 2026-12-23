@@ -132,7 +132,13 @@
         document.body.appendChild(k);
         var gesehen = false;
         try { gesehen = !server && localStorage.getItem(schluessel) === '1'; } catch (e) { /* ohne Speicher: zeigen */ }
-        if (!gesehen) { setTimeout(start, 600); }
+        if (gesehen) { return; }
+        // Karte 3086: nie zwei Dialoge zugleich, die Farbauswahl beim ersten Anmelden geht vor.
+        if (document.getElementById('pt-farbwahl')) {
+            document.addEventListener('pt-farbwahl-zu', function () { setTimeout(start, 600); }, {once: true});
+        } else {
+            setTimeout(start, 600);
+        }
     });
     window.addEventListener('resize', function () { if (blase) { platziere(ziel); } });
 })();

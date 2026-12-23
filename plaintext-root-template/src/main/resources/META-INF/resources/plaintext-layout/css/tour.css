@@ -21,4 +21,26 @@
 .pt-tour-aktion:focus-visible { outline: 3px solid var(--pt-focus-ring-color); outline-offset: 2px; }
 .pt-tour-ziel { outline: 3px solid var(--pt-primary-color) !important; outline-offset: 4px; border-radius: 4px; }
 .pt-tour-knopf { position: fixed; left: 12px; bottom: 12px; z-index: 1500; padding: .35rem .8rem; font-size: .85rem; }
-@media print { .pt-tour-blase, .pt-tour-knopf { display: none; } }
+.pt-tour-aktion:disabled { opacity: .5; cursor: default; }
+
+/* Karte 3086: Farbauswahl beim ersten Anmelden (includes/farbwahl.xhtml), unter dem Zahnrad, am Handy unten. */
+.pt-farbwahl {
+    position: fixed; z-index: 1900; top: 5rem; right: 1rem; width: min(24rem, calc(100vw - 16px)); box-sizing: border-box;
+    background: var(--pt-surface-0); color: var(--pt-text-dark);
+    border: 1px solid var(--pt-surface-border); border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25); padding: 1rem;
+}
+.pt-farbwahl h2 { margin: 0 0 .75rem; font-size: 1.15rem; }
+.pt-farbwahl p { margin: .75rem 0; line-height: 1.45; }
+.pt-farbwahl-farben { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pt-farbwahl-farben label {
+    flex: 1 1 6rem; display: flex; align-items: center; gap: .5rem; min-height: 44px; box-sizing: border-box;
+    padding: .4rem .6rem; border: 2px solid var(--pt-surface-border); border-radius: 8px; cursor: pointer;
+}
+.pt-farbwahl-farben label:has(:checked) { border-color: var(--pt-primary-color); }
+.pt-farbwahl-farben label:focus-within { outline: 3px solid var(--pt-focus-ring-color); outline-offset: 2px; }
+.pt-farbwahl-farben input { margin: 0; accent-color: var(--pt-primary-color); }
+.pt-farbwahl-muster { width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .1); flex: none; }
+.pt-farbwahl-fuss { display: flex; justify-content: flex-end; gap: .5rem; }
+@media (max-width: 640px) { .pt-farbwahl { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; } }
+@media print { .pt-farbwahl, .pt-tour-blase, .pt-tour-knopf { display: none; } }

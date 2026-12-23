@@ -26,6 +26,8 @@ import java.util.List;
  *   benutzermenue: [{text: KI-Verbindung, url: /ki-verbindung.html}]
  *   standard-modus: dark
  *   modus-umschalter: true
+ *   login-farbe: plaintext
+ *   farbwahl: false
  * </pre>
  *
  * Pages test {@code oberflaeche == null} first: an application without this bean keeps today's look.
@@ -63,6 +65,18 @@ public class Oberflaeche {
      * every other instance (folien, slides, ...) keeps exactly the look it had.
      */
     private boolean modusUmschalter = false;
+
+    /**
+     * Karte 3086: colour of this instance on the Keycloak login page ({@code green}, {@code blue}, {@code orange},
+     * {@code plaintext}), used while the browser has no colour cookie yet. Empty = Keycloak's own default.
+     */
+    private String loginFarbe = "";
+
+    /**
+     * Karte 3086: ask every user once for their colour after the first login. Browser tests with fresh users switch it
+     * off: the box lies above the page and catches clicks.
+     */
+    private boolean farbwahl = true;
 
     /**
      * Karte 2971: marker of this start, appended to every instance stylesheet. Those links bypass JSF's resource

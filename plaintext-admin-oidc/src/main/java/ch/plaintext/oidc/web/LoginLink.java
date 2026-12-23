@@ -30,6 +30,8 @@ public final class LoginLink {
 
     private static final Set<String> MODI = Set.of(MODUS_OIDC, MODUS_LOKAL, MODUS_BEIDE);
     private static final Set<String> SPRACHEN = Set.of("de", "en", "fr", "it");
+    /** Karte 3086: die Farben, die das Keycloak-Theme «plaintext» kennt (template.ftl); {@code plaintext} = Marke der Instanzen mit plaintext-modul-stil. */
+    private static final Set<String> FARBEN = Set.of("green", "blue", "orange", "plaintext");
     private static final Pattern IDP = Pattern.compile("[a-z0-9][a-z0-9_-]{0,39}");
 
     private LoginLink() {
@@ -56,6 +58,11 @@ public final class LoginLink {
 
     public static String idp(String wert) {
         return wert != null && IDP.matcher(wert).matches() ? wert : null;
+    }
+
+    /** Name einer erlaubten Knopffarbe, sonst null. Nur Namen, nie ein Farbwert: der Wert landet auf der Anmeldeseite in CSS. */
+    public static String farbe(String wert) {
+        return wert != null && FARBEN.contains(wert) ? wert : null;
     }
 
     /** Die an die OIDC-Anmeldung weiterzugebenden Parameter als Query ({@code ?idp=…&theme=…&lang=…}), sonst "". */

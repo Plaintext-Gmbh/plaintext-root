@@ -98,6 +98,7 @@ public class UserPreferencesRestController {
             // Update only provided values
             if (componentTheme != null && !componentTheme.isEmpty()) {
                 prefs.setComponentTheme(componentTheme);
+                prefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
             }
             if (darkMode != null && !darkMode.isEmpty()) {
                 prefs.setDarkMode(darkMode);
@@ -335,6 +336,19 @@ public class UserPreferencesRestController {
             return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
         }
         userPreferencesBackingBean.setTourAus(aus);
+        return ResponseEntity.ok("OK");
+    }
+
+    /** Karte 3086: «Überspringen» in der Farbauswahl beim ersten Anmelden (farbwahl.js); eine Wahl geht über /save. */
+    @Operation(summary = "Skip the colour choice of the first login",
+               description = "Keeps the colour of the instance and does not ask the current user again.")
+    @PostMapping("/farbwahl-ueberspringen")
+    public ResponseEntity<String> farbwahlUeberspringen() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+        }
+        userPreferencesBackingBean.farbwahlUeberspringen();
         return ResponseEntity.ok("OK");
     }
 
