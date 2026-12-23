@@ -361,7 +361,9 @@ class CronControllerTest {
     void createCronConfigEntity_usesCustomDefaultCronExpression() throws Exception {
         SuperCron sc = new SuperCron() {
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
 
             @Override
             public String getName() { return "Custom"; }
@@ -809,7 +811,9 @@ class CronControllerTest {
     void init_nonGlobalCronNullBeanNameSkips() throws Exception {
         SuperCron cronWithNullBeanName = new SuperCron() {
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
 
             @Override
             public boolean isGlobal() { return false; }

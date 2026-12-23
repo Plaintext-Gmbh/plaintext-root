@@ -6,6 +6,7 @@ package ch.plaintext.boot.menu;
 import ch.plaintext.I18nProvider;
 import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.menu.DefaultMenuModel;
+import org.primefaces.model.menu.MenuElement;
 import org.primefaces.model.menu.MenuModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
@@ -144,15 +145,8 @@ public class MenuModelBuilder {
 
             if (parent == null || parent.trim().isEmpty()) {
                 // Root level item
-                if (hasChildren(item.getTitle(), visibleItems)) {
-                    PrimefacesSubmenu submenu = submenuMap.get(item.getTitle());
-                    menuModel.getElements().add(submenu);
-                    log.debug("Added root submenu: {}", item.getTitle());
-                } else {
-                    PrimefacesMenuItem menuItem = createMenuItem(item, langSupplier);
-                    menuModel.getElements().add(menuItem);
-                    log.debug("Added root menu item: {}", item.getTitle());
-                }
+                menuModel.getElements().add(element(item, submenuMap, langSupplier));
+                log.debug("Added root element: {}", item.getTitle());
             } else {
                 // Child item - find parent submenu
                 PrimefacesSubmenu parentSubmenu = submenuMap.get(parent);
@@ -162,16 +156,8 @@ public class MenuModelBuilder {
                     continue;
                 }
 
-                // Check if this item has children
-                if (hasChildren(item.getTitle(), visibleItems)) {
-                    PrimefacesSubmenu submenu = submenuMap.get(item.getTitle());
-                    parentSubmenu.getElements().add(submenu);
-                    log.debug("Added submenu '{}' to parent '{}'", item.getTitle(), parent);
-                } else {
-                    PrimefacesMenuItem menuItem = createMenuItem(item, langSupplier);
-                    parentSubmenu.getElements().add(menuItem);
-                    log.debug("Added menu item '{}' to parent '{}'", item.getTitle(), parent);
-                }
+                parentSubmenu.getElements().add(element(item, submenuMap, langSupplier));
+                log.debug("Added '{}' to parent '{}'", item.getTitle(), parent);
             }
         }
 
@@ -179,6 +165,13 @@ public class MenuModelBuilder {
         // individual steps above, otherwise it hides real INFO messages in the operations log.
         log.debug("Built menu model with {} top-level elements", menuModel.getElements().size());
         return menuModel;
+    }
+
+    /** The submenu registered in the first pass for an item with children, otherwise a plain menu item. */
+    private MenuElement element(MenuItemImpl item, Map<String, PrimefacesSubmenu> submenuMap,
+                                Supplier<String> langSupplier) {
+        PrimefacesSubmenu submenu = submenuMap.get(item.getTitle());
+        return submenu != null ? submenu : createMenuItem(item, langSupplier);
     }
 
     private boolean hasChildren(String title, List<MenuItemImpl> visibleItems) {

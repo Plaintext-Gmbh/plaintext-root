@@ -34,15 +34,17 @@ import java.util.Set;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class UserPreference implements SimpleStorable<UserPreference>, Serializable {
 
+    private static final String HELL = "light";
+
     private String menuMode = "layout-sidebar";
 
-    private String darkMode = "light";
+    private String darkMode = HELL;
 
     private String componentTheme = "green";
 
-    private String topbarTheme = "light";
+    private String topbarTheme = HELL;
 
-    private String menuTheme = "light";
+    private String menuTheme = HELL;
 
     private String inputStyle = "outlined";
 

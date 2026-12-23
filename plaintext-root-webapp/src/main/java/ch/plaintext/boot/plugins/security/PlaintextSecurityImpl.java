@@ -65,6 +65,11 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     /** The one authority that names the session tenant (card 1451). */
     private static final String MANDAT_PREFIX = Systemlauf.MANDAT_PREFIX;
     private static final String USER_ID_PREFIX = "PROPERTY_MYUSERID_";
+    private static final String STARTPAGE_PREFIX = "PROPERTY_STARTPAGE_";
+    private static final String ROLE_PREFIX = "ROLE_";
+    private static final String STANDARD_MANDAT = "default";
+    private static final String STARTSEITE = "/index.html?faces-redirect=true";
+    private static final String NICHT_BEREIT = "PlaintextSecurityImpl instance not initialized";
 
     private static PlaintextSecurityImpl instance;
 
@@ -162,7 +167,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public String getMandat() {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
+            log.warn(NICHT_BEREIT);
             return "NO_INSTANCE";
         }
         try {
@@ -180,7 +185,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
                     return authority.substring(MANDAT_PREFIX.length()).toLowerCase(Locale.ROOT);
                 }
             }
-            return "default";
+            return STANDARD_MANDAT;
         } catch (Exception e) {
             log.error("Error getting mandat", e);
             return "ERROR";
@@ -215,13 +220,13 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             } catch (Exception e) {
                 log.error("Error loading mandanten from database", e);
                 // fall back to default
-                mandanten.add("default");
+                mandanten.add(STANDARD_MANDAT);
             }
 
             // If no tenants were found, add default
             if (mandanten.isEmpty()) {
                 log.warn("No mandanten found in database, using 'default'");
-                mandanten.add("default");
+                mandanten.add(STANDARD_MANDAT);
             }
 
             return mandanten;
@@ -457,7 +462,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public Long getId() {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
+            log.warn(NICHT_BEREIT);
             return -1L;
         }
         try {
@@ -478,7 +483,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public String getUser() {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
+            log.warn(NICHT_BEREIT);
             return SYSTEM_USER;
         }
         try {
@@ -501,7 +506,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public String getMandatForUser(long userId) {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
+            log.warn(NICHT_BEREIT);
             return null;
         }
         try {
@@ -528,7 +533,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public String getUsernameForUser(long userId) {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
+            log.warn(NICHT_BEREIT);
             return null;
         }
         try {
@@ -547,7 +552,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public boolean ifGranted(String role) {
         if (role == null) return false;
-        String normalized = role.startsWith("ROLE_") ? role : "ROLE_" + role;
+        String normalized = role.startsWith(ROLE_PREFIX) ? role : ROLE_PREFIX + role;
         return getAuthentication().getAuthorities().stream()
                 .anyMatch(a -> normalized.equalsIgnoreCase(a.getAuthority()));
     }
@@ -580,27 +585,27 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     @Override
     public String getStartpageOrDefault() {
         if (instance == null) {
-            log.warn("PlaintextSecurityImpl instance not initialized");
-            return "/index.html?faces-redirect=true";
+            log.warn(NICHT_BEREIT);
+            return STARTSEITE;
         }
 
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || auth.getAuthorities() == null) {
-                return "/index.html?faces-redirect=true";
+                return STARTSEITE;
             }
 
             // Get startpage from properties
             String startpage = auth.getAuthorities().stream()
                     .map(GrantedAuthority::getAuthority)
-                    .filter(a -> a.startsWith("PROPERTY_STARTPAGE_"))
-                    .map(a -> a.substring("PROPERTY_STARTPAGE_".length()))
+                    .filter(a -> a.startsWith(STARTPAGE_PREFIX))
+                    .map(a -> a.substring(STARTPAGE_PREFIX.length()))
                     .findFirst()
                     .orElse("N/A");
 
             // Check if startpage is null, empty, or "N/A"
             if (startpage == null || startpage.trim().isEmpty() || "N/A".equalsIgnoreCase(startpage)) {
-                return "/index.html?faces-redirect=true";
+                return STARTSEITE;
             }
 
             // Ensure .xhtml or .html extension
@@ -616,7 +621,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             return startpage + "?faces-redirect=true";
         } catch (Exception e) {
             log.error("Error getting startpage, returning default", e);
-            return "/index.html?faces-redirect=true";
+            return STARTSEITE;
         }
     }
 
@@ -677,41 +682,11 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             session.setAttribute(SESSION_ORIGINAL_USER_ID, currentUserId);
             session.setAttribute(SESSION_ORIGINAL_AUTH, currentAuth);
 
-            // Build new authorities for target user
-            List<GrantedAuthority> newAuthorities = new ArrayList<>();
-
-            // Add user ID as authority
-            newAuthorities.add(new SimpleGrantedAuthority("PROPERTY_MYUSERID_" + targetUser.getId()));
-
-            // Add roles (with same logic as MyUserDetailsService)
-            if (targetUser.getRoles() != null) {
-                for (String role : targetUser.getRoles()) {
-                    if (Systemlauf.istSystemrolle(role)) {
-                        continue; // Karte 1863: die Maschinenrolle vergibt kein Anmeldeweg
-                    }
-                    if (role.toLowerCase().contains("mandat")) {
-                        newAuthorities.add(new SimpleGrantedAuthority(role.toUpperCase()));
-                    } else {
-                        newAuthorities.add(new SimpleGrantedAuthority("ROLE_" + role.toUpperCase()));
-                    }
-                }
-            }
-
-            // Add mandat
-            if (targetUser.getMandat() != null && !targetUser.getMandat().isEmpty()) {
-                newAuthorities.add(new SimpleGrantedAuthority(MANDAT_PREFIX + targetUser.getMandat().toLowerCase()));
-            }
-
-            // Add startpage if available
-            if (targetUser.getStartpage() != null && !targetUser.getStartpage().isEmpty()) {
-                newAuthorities.add(new SimpleGrantedAuthority("PROPERTY_STARTPAGE_" + targetUser.getStartpage()));
-            }
-
             // Create new authentication for target user
             Authentication newAuth = new UsernamePasswordAuthenticationToken(
                     targetUser.getUsername(),
                     currentAuth.getCredentials(),
-                    newAuthorities
+                    rechteVon(targetUser)
             );
 
             // Update security context
@@ -730,6 +705,33 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         } catch (Exception e) {
             log.error("Error starting impersonation for user {}", userId, e);
         }
+    }
+
+    /** The authorities of the impersonated user, with the same logic as MyUserDetailsService. */
+    private static List<GrantedAuthority> rechteVon(MyUserEntity targetUser) {
+        List<GrantedAuthority> rechte = new ArrayList<>();
+        rechte.add(new SimpleGrantedAuthority(USER_ID_PREFIX + targetUser.getId()));
+
+        if (targetUser.getRoles() != null) {
+            for (String role : targetUser.getRoles()) {
+                if (Systemlauf.istSystemrolle(role)) {
+                    continue; // Karte 1863: die Maschinenrolle vergibt kein Anmeldeweg
+                }
+                if (role.toLowerCase().contains("mandat")) {
+                    rechte.add(new SimpleGrantedAuthority(role.toUpperCase()));
+                } else {
+                    rechte.add(new SimpleGrantedAuthority(ROLE_PREFIX + role.toUpperCase()));
+                }
+            }
+        }
+
+        if (targetUser.getMandat() != null && !targetUser.getMandat().isEmpty()) {
+            rechte.add(new SimpleGrantedAuthority(MANDAT_PREFIX + targetUser.getMandat().toLowerCase()));
+        }
+        if (targetUser.getStartpage() != null && !targetUser.getStartpage().isEmpty()) {
+            rechte.add(new SimpleGrantedAuthority(STARTPAGE_PREFIX + targetUser.getStartpage()));
+        }
+        return rechte;
     }
 
     /** Audits the start of an impersonation (a queryable history instead of only a log). Best effort. */

@@ -392,8 +392,6 @@ class JpaEntityServiceTest {
         Date dateField;
         LocalDateTime localDateTimeField;
         LocalDate localDateField;
-
-        public TestPojo() {}
     }
 
     public static class SubPojo extends TestPojo {
