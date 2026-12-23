@@ -168,21 +168,24 @@ public class UserPreferencesBackingBean implements Serializable {
         // Load color theme from cookie if available
         String cookieColor = loadCookieValue("plaintext-color");
 
-        // Load custom color from cookie if available
-        String cookieCustomColor = loadCookieValue("plaintext-custom-color");
-
         if (prefs != null) {
-            log.info("PREFS-INIT user={} componentTheme={} darkMode={} customColor={} cookieColor={} cookieCustomColor={}",
-                    Log.mail(username), prefs.getComponentTheme(), prefs.getDarkMode(), prefs.getCustomColor(), cookieColor, cookieCustomColor);
+            log.info("PREFS-INIT user={} componentTheme={} darkMode={} customColor={} farbwahl={} cookieColor={}",
+                    Log.mail(username), prefs.getComponentTheme(), prefs.getDarkMode(), prefs.getCustomColor(), prefs.getFarbwahl(), cookieColor);
 
             themaAusCookie(cookieTheme);
             // Beide Schritte laufen immer, erst danach wird entschieden (Karte 1410: aufgeteilt,
             // Reihenfolge und Wirkung wie vorher).
-            boolean farbenGeaendert = farbenAusCookies(cookieColor, cookieCustomColor);
+            boolean farbwahlGeaendert = farbwahlNachtragen(cookieColor);
             boolean themenGeaendert = themenAngleichen();
             boolean varianteGeaendert = gestricheneVarianteErsetzen();
-            if (farbenGeaendert || themenGeaendert || varianteGeaendert) {
+            if (farbwahlGeaendert || themenGeaendert || varianteGeaendert) {
                 save(); // Persist the corrected values
+            }
+            // Karte 3086: die Datenbank gilt, nicht das Cookie. Vorher schrieb ein altes Cookie eines zweiten Geräts
+            // (oder eines anderen Benutzers) seine Farbe zurück. Das Cookie zieht nach, für die Anmeldeseite.
+            if (isFarbeGewaehlt()) {
+                saveCookie("plaintext-color", prefs.getComponentTheme());
+                saveCookie("plaintext-custom-color", prefs.getCustomColor() == null ? "" : prefs.getCustomColor());
             }
         } else {
             prefs = new UserPreference();
@@ -229,7 +232,6 @@ public class UserPreferencesBackingBean implements Serializable {
      * Karte 1548: eine gestrichene Farbvariante (z.B. {@code purple}) durch die naechstliegende
      * der drei verbliebenen ersetzen und das zurueckschreiben — sonst stuende der alte Name ewig
      * in der Datenbank und jede Stelle, die ihn liest, muesste den Rueckfall selbst kennen.
-     * Laeuft nach den Cookies, damit auch ein alter Cookie-Wert ersetzt wird.
      */
     private boolean gestricheneVarianteErsetzen() {
         String gespeichert = prefs.getComponentTheme();
@@ -242,22 +244,19 @@ public class UserPreferencesBackingBean implements Serializable {
         return true;
     }
 
-    /** Farbe und eigene Farbe aus den Cookies uebernehmen; {@code true}, wenn sich etwas geaendert hat. */
-    private boolean farbenAusCookies(String cookieColor, String cookieCustomColor) {
-        boolean geaendert = false;
-        // If color cookie differs from DB, update DB to match cookie
-        if (cookieColor != null && !cookieColor.equals(prefs.getComponentTheme())) {
-            log.debug("Cookie color '{}' differs from DB '{}', updating DB to match cookie", cookieColor, prefs.getComponentTheme());
-            prefs.setComponentTheme(cookieColor);
-            geaendert = true;
+    /**
+     * Karte 3086: Konten von vor der Farbwahl einordnen. Eine andere Farbe als die Vorgabe wurde gewählt, ebenso die
+     * Vorgabe, wenn das Cookie dieses Browsers sie bestätigt (es entsteht nur beim Wählen). {@code true}, wenn geändert.
+     */
+    private boolean farbwahlNachtragen(String cookieColor) {
+        String farbe = prefs.getComponentTheme();
+        if (prefs.getFarbwahl() != null || farbe == null
+                || new UserPreference().getComponentTheme().equals(farbe)
+                && !farbe.equals(ThemeColorProvider.variante(cookieColor))) {
+            return false;
         }
-        // If custom color cookie differs from DB, update DB to match cookie
-        if (cookieCustomColor != null && !cookieCustomColor.equals(prefs.getCustomColor())) {
-            log.debug("Cookie custom color '{}' differs from DB '{}', updating DB to match cookie", cookieCustomColor, prefs.getCustomColor());
-            prefs.setCustomColor(cookieCustomColor);
-            geaendert = true;
-        }
-        return geaendert;
+        prefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+        return true;
     }
 
     /**
@@ -554,6 +553,7 @@ public class UserPreferencesBackingBean implements Serializable {
                                    String menuStatic, String customColor) {
         if (componentTheme != null && !componentTheme.isEmpty()) {
             prefs().setComponentTheme(ThemeColorProvider.variante(componentTheme));
+            prefs().setFarbwahl(UserPreference.FARBE_GEWAEHLT);
         }
         if (darkMode != null && !darkMode.isEmpty()) {
             prefs().setDarkMode(darkMode);
@@ -578,6 +578,26 @@ public class UserPreferencesBackingBean implements Serializable {
             prefs().setCustomColor(customColor.isEmpty() ? null : customColor);
         }
         log.debug("✅ Session bean updated via REST API");
+    }
+
+    // ==================== Farbwahl (Karte 3086) ====================
+
+    /** Der Benutzer hat selbst eine Farbe gewählt; nur dann geht sie vor die Farbe der Instanz. */
+    public boolean isFarbeGewaehlt() {
+        return UserPreference.FARBE_GEWAEHLT.equals(prefs().getFarbwahl());
+    }
+
+    /** Auswahl beim ersten Anmelden zeigen: angemeldet und noch nie gefragt. */
+    public boolean isFarbwahlOffen() {
+        return prefs().getFarbwahl() == null && angemeldeterBenutzer() != null;
+    }
+
+    /** «Überspringen»: es bleibt bei der Farbe der Instanz, gefragt wird nicht mehr. */
+    public void farbwahlUeberspringen() {
+        if (isFarbwahlOffen()) {
+            prefs().setFarbwahl(UserPreference.FARBE_UEBERSPRUNGEN);
+            save();
+        }
     }
 
     // ==================== Custom Color ====================
@@ -722,7 +742,7 @@ public class UserPreferencesBackingBean implements Serializable {
         // Update data-theme attribute on HTML element to prevent flash
         PrimeFaces.current().executeScript("document.documentElement.setAttribute('data-theme', '" + darkMode + "')");
         // Save theme to cookie for consistent login experience
-        saveThemeToCookie(darkMode);
+        saveCookie("plaintext-theme", darkMode);
         save();
     }
 
@@ -779,9 +799,9 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     /**
-     * Saves the current theme to a cookie.
+     * Saves a display preference (light/dark, colour) to a cookie for the login page.
      */
-    private void saveThemeToCookie(String theme) {
+    private void saveCookie(String name, String wert) {
         try {
             FacesContext context = FacesContext.getCurrentInstance();
             if (context == null) {
@@ -791,10 +811,10 @@ public class UserPreferencesBackingBean implements Serializable {
             ExternalContext externalContext = context.getExternalContext();
             HttpServletResponse response = (HttpServletResponse) externalContext.getResponse();
 
-            Cookie cookie = new Cookie("plaintext-theme", theme);
+            Cookie cookie = new Cookie(name, wert);
             cookie.setPath("/");
             cookie.setMaxAge(365 * 24 * 60 * 60); // 1 year
-            // NOSONAR (S3330): the cookie carries nothing but the theme choice (e.g. "dark") and
+            // NOSONAR (S3330): the cookie carries nothing but a display choice (e.g. "dark") and
             // MUST be readable by JavaScript, otherwise the page flickers in the wrong theme while
             // loading. It contains no secret and no session identifier; Secure and SameSite=Lax
             // are set (Karte 458).
@@ -802,14 +822,15 @@ public class UserPreferencesBackingBean implements Serializable {
             cookie.setSecure(true);    // HTTPS only; harmless on http://localhost dev
             cookie.setAttribute("SameSite", "Lax");
             response.addCookie(cookie);
-            log.debug("Saved theme to cookie: {}", theme);
+            log.debug("Saved cookie {}: {}", name, wert);
         } catch (Exception e) {
-            log.error("Error saving theme to cookie: " + e.getMessage(), e);
+            log.error("Error saving display preference to cookie: " + e.getMessage(), e);
         }
     }
 
     public void setComponentTheme(String componentTheme) {
         prefs().setComponentTheme(componentTheme);
+        prefs().setFarbwahl(UserPreference.FARBE_GEWAEHLT);
         save();
     }
 

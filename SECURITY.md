@@ -30,8 +30,12 @@ Plaintext Root includes several built-in security features:
 
 - **Spring Security** integration with CSRF protection
 - **Role-based access control** (ROLE_USER, ROLE_ADMIN, ROLE_ROOT)
-- **Multi-tenancy isolation** (mandate-based data separation)
-- **Session tracking** and audit logging
+- **Tenant separation** (a mandate on every tenant record)
+- **Optional second factor** (TOTP), account lockout and rate limiting
+- **Session tracking** and an append-only audit log of destructive actions
 - **API token authentication** for REST endpoints
 - **Secure cookie handling** for theme preferences
-- **Page access guards** for menu-based navigation security
+- **Page access guard**: access to a page follows the menu, enforced on the server
+- **Signed runtime modules**: the loader checks signature and sha256 before the start
+
+More: [Security overview](docs/05-security.md).

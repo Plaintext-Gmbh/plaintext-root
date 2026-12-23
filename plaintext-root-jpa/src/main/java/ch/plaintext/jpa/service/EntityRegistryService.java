@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationContext;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.util.ClassUtils;
 
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
@@ -137,13 +138,22 @@ public class EntityRegistryService {
     private static final java.util.Set<String> SECURITY_SENSITIVE_ENTITIES = java.util.Set.of(
             "passwordresettoken", "registrationtoken", "magiclinktoken", "notification",
             "apitoken", "myrememberme", "myuserentity", "impersonationaudit", "usermandate",
-            "secretentry", "totprecoverycode");
+            "secretentry", "totprecoverycode",
+            // Karte 3050: sessions have their own page; SetupConfig switches logins for the whole instance (ROOT page /setup)
+            "usersession", "setupconfig");
 
     public List<EntityDescriptor> getMandatAwareEntities() {
-        return entityRegistry.values().stream()
-                .filter(EntityDescriptor::isHasMandatField)
-                .filter(d -> !isSecuritySensitive(d))
+        return entityRegistry.entrySet().stream()
+                .filter(e -> e.getValue().isHasMandatField())
+                .filter(e -> !isSecuritySensitive(e.getValue()))
+                .filter(e -> hasFindByMandat(repositoryRegistry.get(e.getKey())))
+                .map(Map.Entry::getValue)
                 .collect(Collectors.toList());
+    }
+
+    /** Without this method JpaEntityService refuses to load (Karte 307), so the entity must not be offered (Karte 3112). */
+    private static boolean hasFindByMandat(Object repository) {
+        return ClassUtils.hasMethod(repository.getClass(), "findByMandat", String.class);
     }
 
     private static boolean isSecuritySensitive(EntityDescriptor d) {

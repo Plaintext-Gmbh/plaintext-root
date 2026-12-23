@@ -43,6 +43,11 @@ public class StartseiteSetupBean implements Serializable {
     @Setter
     private String seite = "";
 
+    /** Karte 3087: show the dashboard at all. */
+    @Getter
+    @Setter
+    private boolean dashboard = true;
+
     /** Content per language, as typed. */
     @Getter
     private final Map<String, String> texte = new HashMap<>();
@@ -61,6 +66,7 @@ public class StartseiteSetupBean implements Serializable {
 
     void laden() {
         seite = homeSeite.gespeicherteSeite();
+        dashboard = homeSeite.isDashboardSichtbar();
         getSprachen().forEach(sprache -> texte.put(sprache, homeSeite.inhaltFuerMaske(sprache)));
     }
 
@@ -117,7 +123,13 @@ public class StartseiteSetupBean implements Serializable {
             FacesMessages.error(i18n.t("Die eigene Seite braucht einen deutschen Inhalt, er gilt für alle Sprachen ohne eigenen Text."));
             return;
         }
-        homeSeite.speichern(seite, texte);
+        String wirksam = seite.isBlank() ? getKonfiguriert() : seite;
+        if (!dashboard && (HomeSeite.istDashboard(StartpageResolver.safe(wirksam))
+                || HomeSeite.HOME.equals(wirksam) && vorschau(HomeSeite.VORGABE).isBlank())) {
+            FacesMessages.error(i18n.t("Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen."));
+            return;
+        }
+        homeSeite.speichern(seite, dashboard, texte);
         laden();
         FacesMessages.info(i18n.t("Startseite gespeichert, sie gilt sofort."));
     }

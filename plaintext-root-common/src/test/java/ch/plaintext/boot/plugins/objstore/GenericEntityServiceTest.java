@@ -43,10 +43,11 @@ class GenericEntityServiceTest {
     void save_shouldCreateNewEntity_whenNotExists() {
         TestPref pref = new TestPref();
         pref.setUniqueId("user1");
-        when(repository.findByUniqueId("user1")).thenReturn(null);
+        when(repository.findByUniqueId("user1")).thenReturn(null, new SimpleStorableEntity());
 
         service.save(pref);
 
+        verify(repository).anlegenFallsNeu("user1");
         ArgumentCaptor<SimpleStorableEntity> captor = ArgumentCaptor.forClass(SimpleStorableEntity.class);
         verify(repository).save(captor.capture());
 

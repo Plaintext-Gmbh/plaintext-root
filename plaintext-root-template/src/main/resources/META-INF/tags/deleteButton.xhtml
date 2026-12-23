@@ -19,17 +19,25 @@
       The optional attributes deliberately carry a btn prefix: otherwise a tag file inherits
       identically named attributes of the surrounding tag (e.g. rendered/styleClass of a pt:table).
       Measured on the rendered HTML, 30 August 2026 — see pt:colText.
+
+      header is a name EL resolves itself: without the attribute it is not empty but a Faces map,
+      hence the comparison. PlaintextTaglibVertragTest enforces it for all tags (Karte 3126).
+
+      action arrives as a value expression, so reading it IS the call. Bound directly as the
+      actionListener it ran, returned null, failed as "not a method" and was tried a second time.
+      As the argument of a harmless lookup it is read exactly once, on the click. Never write the
+      expression itself into a comment: without FACELETS_SKIP_COMMENTS, Facelets evaluates it there.
     -->
     <p:commandButton value="#{value}"
                      icon="#{empty icon ? 'pi pi-trash' : icon}"
                      title="#{empty title ? 'Löschen' : title}"
-                     actionListener="#{action}"
+                     actionListener="#{facesContext.attributes.get(action)}"
                      update="#{update}"
                      process="@this"
                      rendered="#{empty btnRendered ? true : btnRendered}"
                      disabled="#{empty btnDisabled ? false : btnDisabled}"
                      styleClass="ui-button-flat ui-button-danger #{btnClass}">
-        <p:confirm header="#{empty header ? 'Löschen' : header}"
+        <p:confirm header="#{empty header or header eq facesContext.externalContext.requestHeaderMap ? 'Löschen' : header}"
                    message="#{empty message ? 'Wirklich löschen?' : message}"
                    icon="pi pi-exclamation-triangle"/>
     </p:commandButton>

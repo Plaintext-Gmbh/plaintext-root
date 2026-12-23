@@ -8,6 +8,8 @@
     <ui:define name="title">Dashboard</ui:define>
 
     <ui:define name="content">
+        <!-- Karte 3087: ohne Dashboard zur Startseite -->
+        <f:event type="preRenderView" listener="#{homeSeite.dashboardVerlassen()}"/>
         <style>
             /* Karte 1351: two columns; a half tile takes one, a full tile the whole row. */
             .dashboard-grid {

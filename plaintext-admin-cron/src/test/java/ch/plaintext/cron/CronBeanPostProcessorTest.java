@@ -68,6 +68,7 @@ class CronBeanPostProcessorTest {
 
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -90,6 +91,7 @@ class CronBeanPostProcessorTest {
 
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -131,6 +133,7 @@ class CronBeanPostProcessorTest {
 
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -148,6 +151,7 @@ class CronBeanPostProcessorTest {
 
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -160,6 +164,7 @@ class CronBeanPostProcessorTest {
         SuperCron alreadySuperCron = new SuperCron() {
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -188,6 +193,7 @@ class CronBeanPostProcessorTest {
         PlaintextCron cron = new PlaintextCron() {
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 
@@ -200,6 +206,7 @@ class CronBeanPostProcessorTest {
         PlaintextCron cron = new PlaintextCron() {
             @Override
             public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
             }
         };
 

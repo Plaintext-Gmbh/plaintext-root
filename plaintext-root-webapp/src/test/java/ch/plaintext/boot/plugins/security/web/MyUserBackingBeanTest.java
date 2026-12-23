@@ -764,6 +764,37 @@ class MyUserBackingBeanTest {
         assertTrue(detail.getValue().contains("admin@example.com"), detail.getValue());
     }
 
+    /** Karte 3050: mit dem Konto enden seine Anmeldungen und Zusatzmandate, massgebend ist der gespeicherte Name. */
+    @Test
+    void delete_beendetAnmeldungenUndZusatzmandate() {
+        MyUserEntity gespeichert = new MyUserEntity();
+        gespeichert.setUsername("test@example.com");
+        when(repo.findById(1L)).thenReturn(java.util.Optional.of(gespeichert));
+        testUser.setUsername("im-dialog-geaendert@example.com");
+        backingBean.setSelected(testUser);
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.delete();
+        }
+
+        verify(userMandateRepo).deleteByUsername("test@example.com");
+        verify(anmeldedatenWiderruf).widerrufe("test@example.com");
+    }
+
+    @Test
+    void rollenauswahlZeigtDemAdminNurRollenDesEigenenMandanten() {
+        MyUserEntity fremd = new MyUserEntity();
+        fremd.setMandat("fremd");
+        fremd.addRole("rolle-fremd");
+        when(plaintextSecurity.getMandat()).thenReturn("eigen");
+        when(repo.findAll()).thenReturn(List.of(fremd));
+
+        assertFalse(backingBean.getAvailableRoles().contains("rolle-fremd"));
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        assertTrue(backingBean.getAvailableRoles().contains("rolle-fremd"));
+    }
+
     @Test
     void delete_schreibtKeinAudit_wennLoeschenFehlschlaegt() {
         backingBean.setSelected(testUser);

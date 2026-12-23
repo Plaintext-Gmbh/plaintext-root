@@ -1,7 +1,8 @@
 # Login paths — and the two that were removed
 
-The framework knows three login paths: **form login**, **OAuth2/OIDC** and **one-time token**.
-All three run through the same gates (account lockout, session fixation, second factor).
+The framework knows three login paths: **form login**, **OAuth2/OIDC** and **one-time token** (the
+magic link by mail). Which of them the login page offers is configuration, see
+[Login links](../LOGIN_LINKS.md). All three run through the same gates (account lockout, session fixation, second factor).
 
 There used to be two more. Both have been removed, and both are still documented here, because
 their rationale explains why there should not be a third special path.
@@ -16,11 +17,8 @@ machine access produced a browser session there, carrying the **full database ro
 owner. Card 309 secured the path (gates, mandatory scope, emergency stop), card 544 narrowed the
 default scope from `ADMIN` to `SESSION` — but as long as the door exists, it can be opened again.
 
-**The precondition was a measurement, not an assumption:** not a single successful
-`/token-login` in PROD over 30 days. The measurement was taken against the success message of the
-`SessionLoginFinalizer` (`"… Session aufgebaut fuer …"`), not against the absence of error
-messages — and the search itself was verified against a positive case beforehand, otherwise the
-zero would have been worthless.
+**The precondition was a measurement, not an assumption:** no successful use over 30 days, measured
+against the success message and with a positive control of the search itself.
 
 **What was removed along with it:** `TokenLoginController` and its test,
 `plaintext.security.token-login.*` (`TokenLoginProperties`), the `permitAll` entry and the CSRF
@@ -32,9 +30,7 @@ claim; they remain valid and behave like `READ` tokens (the `McpBearerTokenFilte
 the value and grants `SCOPE_READ`). It is merely no longer *offered* — the same treatment as
 `EINTRAGEN` in card 545. The removal therefore needs no migration.
 
-**Scripts now use the form login.** Callers that used to append `PLAINTEXT_KIOSK_TOKEN` to
-`/token-login` need the regular login path; `scripts/lib/plaintext-login.sh` (plaintext-boot) can
-do both and already falls back to the form login when no token is present.
+**Scripts now use the form login.**
 
 ## Removed: `GET /autologin?key=`
 

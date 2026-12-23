@@ -24,6 +24,7 @@ import org.springframework.security.core.userdetails.User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
+import java.util.function.Consumer;
 
 @Slf4j
 @RestController
@@ -35,6 +36,8 @@ public class UserPreferencesRestController {
     private static final Set<String> VALID_MENU_MODES = Set.of("layout-sidebar", "layout-overlay", "layout-slim", "layout-horizontal");
     private static final Set<String> VALID_INPUT_STYLES = Set.of("outlined", "filled");
     private static final int MAX_PARAM_LENGTH = 100;
+    private static final String NICHT_ANGEMELDET = "NOT_AUTHENTICATED";
+    private static final String INTERNER_FEHLER = "ERROR: Internal server error";
 
     @Autowired
     private UserPrefsSimpleStorage storage;
@@ -69,7 +72,7 @@ public class UserPreferencesRestController {
             // Get current user from security context
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || !auth.isAuthenticated()) {
-                return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+                return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
             }
 
             String username = auth.getName();
@@ -83,40 +86,22 @@ public class UserPreferencesRestController {
             validateLength("menuTheme", menuTheme);
             // Karte 1548: eine gestrichene Farbvariante (alter Browser-Stand) landet gleich als
             // ihre naechstliegende in Datenbank und Cookie.
-            componentTheme = ThemeColorProvider.variante(componentTheme);
-            if (customColor != null && !customColor.isEmpty() && !customColor.matches("^#[0-9A-Fa-f]{6}$")) {
-                throw new IllegalArgumentException("Invalid hex color format for 'customColor': '" + customColor + "'. Expected format: #RRGGBB");
-            }
+            String farbvariante = ThemeColorProvider.variante(componentTheme);
+            validateHexColor(customColor);
 
-            // Load or create user prefs
-            UserPreference prefs = storage.findByUniqueId(username);
-            if (prefs == null) {
-                prefs = new UserPreference();
-                prefs.setUniqueId(username);
-            }
+            UserPreference prefs = ladeOderNeu(username);
 
             // Update only provided values
-            if (componentTheme != null && !componentTheme.isEmpty()) {
-                prefs.setComponentTheme(componentTheme);
-            }
-            if (darkMode != null && !darkMode.isEmpty()) {
-                prefs.setDarkMode(darkMode);
-            }
-            if (menuMode != null && !menuMode.isEmpty()) {
-                prefs.setMenuMode(menuMode);
-            }
-            if (topbarTheme != null && !topbarTheme.isEmpty()) {
-                prefs.setTopbarTheme(topbarTheme);
-            }
-            if (menuTheme != null && !menuTheme.isEmpty()) {
-                prefs.setMenuTheme(menuTheme);
-            }
-            if (inputStyle != null && !inputStyle.isEmpty()) {
-                prefs.setInputStyle(inputStyle);
-            }
-            if (menuStatic != null && !menuStatic.isEmpty()) {
-                prefs.setMenuStatic(Boolean.parseBoolean(menuStatic));
-            }
+            wennGesetzt(farbvariante, wert -> {
+                prefs.setComponentTheme(wert);
+                prefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+            });
+            wennGesetzt(darkMode, prefs::setDarkMode);
+            wennGesetzt(menuMode, prefs::setMenuMode);
+            wennGesetzt(topbarTheme, prefs::setTopbarTheme);
+            wennGesetzt(menuTheme, prefs::setMenuTheme);
+            wennGesetzt(inputStyle, prefs::setInputStyle);
+            wennGesetzt(menuStatic, wert -> prefs.setMenuStatic(Boolean.parseBoolean(wert)));
             if (customColor != null) {
                 // Allow empty string to clear custom color
                 prefs.setCustomColor(customColor.isEmpty() ? null : customColor);
@@ -130,36 +115,18 @@ public class UserPreferencesRestController {
                 prefs.getTopbarTheme(), prefs.getMenuTheme(), prefs.getInputStyle());
 
             // CRITICAL: Save theme to cookie for consistent login experience
-            if (darkMode != null && !darkMode.isEmpty()) {
-                saveThemeToCookie(response, "plaintext-theme", darkMode);
-                log.debug("🍪 Saved dark mode to cookie: {}", darkMode);
-            }
+            wennGesetzt(darkMode, wert -> saveThemeToCookie(response, "plaintext-theme", wert));
             // Also save component theme to cookie for persistence across login
-            if (componentTheme != null && !componentTheme.isEmpty()) {
-                saveThemeToCookie(response, "plaintext-color", componentTheme);
-                log.debug("🍪 Saved color theme to cookie: {}", componentTheme);
-            }
-            // Save custom color to cookie for persistence across login
+            wennGesetzt(farbvariante, wert -> saveThemeToCookie(response, "plaintext-color", wert));
+            // Save custom color to cookie for persistence across login (empty clears it)
             if (customColor != null) {
-                if (customColor.isEmpty()) {
-                    // Clear custom color cookie
-                    saveThemeToCookie(response, "plaintext-custom-color", "");
-                } else {
-                    saveThemeToCookie(response, "plaintext-custom-color", customColor);
-                    log.debug("🍪 Saved custom color to cookie: {}", customColor);
-                }
+                saveThemeToCookie(response, "plaintext-custom-color", customColor);
             }
 
             // Also update the session-scoped UserPreferencesBackingBean
             // Otherwise, the session bean will have stale values on next page load
-            try {
-                if (userPreferencesBackingBean != null) {
-                    userPreferencesBackingBean.updateFromRestApi(componentTheme, darkMode, menuMode,
-                            topbarTheme, menuTheme, inputStyle, menuStatic, customColor);
-                }
-            } catch (Exception sessionEx) {
-                log.debug("Session bean update skipped (DB save succeeded): {}", sessionEx.getMessage());
-            }
+            aktualisiereSitzung(bean -> bean.updateFromRestApi(farbvariante, darkMode, menuMode,
+                    topbarTheme, menuTheme, inputStyle, menuStatic, customColor));
 
             return ResponseEntity.ok("OK");
         } catch (IllegalArgumentException e) {
@@ -167,7 +134,7 @@ public class UserPreferencesRestController {
             return ResponseEntity.status(400).body(e.getMessage());
         } catch (Exception e) {
             log.error("Error saving preferences", e);
-            return ResponseEntity.status(500).body("ERROR: Internal server error");
+            return ResponseEntity.status(500).body(INTERNER_FEHLER);
         }
     }
 
@@ -185,7 +152,7 @@ public class UserPreferencesRestController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || !auth.isAuthenticated()) {
-                return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+                return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
             }
 
             String username = auth.getName();
@@ -201,30 +168,18 @@ public class UserPreferencesRestController {
                 return ResponseEntity.badRequest().body("Invalid hex color format. Expected: #RRGGBB");
             }
 
-            UserPreference prefs = storage.findByUniqueId(username);
-            if (prefs == null) {
-                prefs = new UserPreference();
-                prefs.setUniqueId(username);
-            }
+            UserPreference prefs = ladeOderNeu(username);
 
             prefs.getCustomColors().add(new UserPreference.NamedColor(name.trim(), hex));
             storage.save(prefs);
 
-            // Update session bean
-            try {
-                if (userPreferencesBackingBean != null) {
-                    // Trigger reload by re-reading from storage
-                    userPreferencesBackingBean.save();
-                }
-            } catch (Exception e) {
-                log.debug("Session bean update skipped: {}", e.getMessage());
-            }
+            aktualisiereSitzung(UserPreferencesBackingBean::save);
 
             log.debug("Added custom color '{}' ({}) for user {}", name, hex, Log.mail(username));
             return ResponseEntity.ok("OK");
         } catch (Exception e) {
             log.error("Error adding custom color", e);
-            return ResponseEntity.status(500).body("ERROR: Internal server error");
+            return ResponseEntity.status(500).body(INTERNER_FEHLER);
         }
     }
 
@@ -241,7 +196,7 @@ public class UserPreferencesRestController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || !auth.isAuthenticated()) {
-                return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+                return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
             }
 
             String username = auth.getName();
@@ -265,19 +220,13 @@ public class UserPreferencesRestController {
 
             storage.save(prefs);
 
-            try {
-                if (userPreferencesBackingBean != null) {
-                    userPreferencesBackingBean.save();
-                }
-            } catch (Exception e) {
-                log.debug("Session bean update skipped: {}", e.getMessage());
-            }
+            aktualisiereSitzung(UserPreferencesBackingBean::save);
 
             log.debug("Deleted/hidden color '{}' for user {}", colorKey, Log.mail(username));
             return ResponseEntity.ok("OK");
         } catch (Exception e) {
             log.error("Error deleting color", e);
-            return ResponseEntity.status(500).body("ERROR: Internal server error");
+            return ResponseEntity.status(500).body(INTERNER_FEHLER);
         }
     }
 
@@ -293,7 +242,7 @@ public class UserPreferencesRestController {
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             if (auth == null || !auth.isAuthenticated()) {
-                return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+                return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
             }
 
             String username = auth.getName();
@@ -306,19 +255,13 @@ public class UserPreferencesRestController {
             prefs.getHiddenColors().clear();
             storage.save(prefs);
 
-            try {
-                if (userPreferencesBackingBean != null) {
-                    userPreferencesBackingBean.save();
-                }
-            } catch (Exception e) {
-                log.debug("Session bean update skipped: {}", e.getMessage());
-            }
+            aktualisiereSitzung(UserPreferencesBackingBean::save);
 
             log.debug("Restored all hidden colors for user {}", Log.mail(username));
             return ResponseEntity.ok("OK");
         } catch (Exception e) {
             log.error("Error restoring colors", e);
-            return ResponseEntity.status(500).body("ERROR: Internal server error");
+            return ResponseEntity.status(500).body(INTERNER_FEHLER);
         }
     }
 
@@ -332,9 +275,54 @@ public class UserPreferencesRestController {
     public ResponseEntity<String> tour(@RequestParam(defaultValue = "true") boolean aus) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
-            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+            return ResponseEntity.status(401).body(NICHT_ANGEMELDET);
         }
         userPreferencesBackingBean.setTourAus(aus);
+        return ResponseEntity.ok("OK");
+    }
+
+    private UserPreference ladeOderNeu(String username) {
+        UserPreference prefs = storage.findByUniqueId(username);
+        if (prefs == null) {
+            prefs = new UserPreference();
+            prefs.setUniqueId(username);
+        }
+        return prefs;
+    }
+
+    private static void wennGesetzt(String wert, Consumer<String> ziel) {
+        if (wert != null && !wert.isEmpty()) {
+            ziel.accept(wert);
+        }
+    }
+
+    /** Best effort: the preferences are already in the database, a missing session must not fail the call. */
+    private void aktualisiereSitzung(Consumer<UserPreferencesBackingBean> aenderung) {
+        try {
+            if (userPreferencesBackingBean != null) {
+                aenderung.accept(userPreferencesBackingBean);
+            }
+        } catch (Exception e) {
+            log.debug("Session bean update skipped (DB save succeeded): {}", e.getMessage());
+        }
+    }
+
+    private static void validateHexColor(String customColor) {
+        if (customColor != null && !customColor.isEmpty() && !customColor.matches("^#[0-9A-Fa-f]{6}$")) {
+            throw new IllegalArgumentException("Invalid hex color format for 'customColor': '" + customColor + "'. Expected format: #RRGGBB");
+        }
+    }
+
+    /** Karte 3086: «Überspringen» in der Farbauswahl beim ersten Anmelden (farbwahl.js); eine Wahl geht über /save. */
+    @Operation(summary = "Skip the colour choice of the first login",
+               description = "Keeps the colour of the instance and does not ask the current user again.")
+    @PostMapping("/farbwahl-ueberspringen")
+    public ResponseEntity<String> farbwahlUeberspringen() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getName())) {
+            return ResponseEntity.status(401).body("NOT_AUTHENTICATED");
+        }
+        userPreferencesBackingBean.farbwahlUeberspringen();
         return ResponseEntity.ok("OK");
     }
 

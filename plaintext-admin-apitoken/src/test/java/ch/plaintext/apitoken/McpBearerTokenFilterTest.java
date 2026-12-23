@@ -163,13 +163,11 @@ class McpBearerTokenFilterTest {
         ListAppender<ILoggingEvent> appender = new ListAppender<>();
         appender.start();
         logger.addAppender(appender);
-        try {
+        try (AutoCloseable abhaengen = () -> logger.detachAppender(appender)) {
             HttpServletRequest request = requestWithAuth(authHeader);
             when(request.getMethod()).thenReturn("POST");
             when(request.getRequestURI()).thenReturn("/api/aktivitaeten/import");
             jwtFilter(jwt, adminRollen()).doFilter(request, responseWithWriter(new StringWriter()), mock(FilterChain.class));
-        } finally {
-            logger.detachAppender(appender);
         }
         return appender.list.stream().map(ILoggingEvent::getFormattedMessage)
                 .filter(m -> m.startsWith("Bearer request rejected")).toList();

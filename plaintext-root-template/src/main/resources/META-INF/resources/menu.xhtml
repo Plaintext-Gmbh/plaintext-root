@@ -44,7 +44,7 @@
                     <c:if test="#{elem.rendered}">
                         <c:choose>
                             <c:when test="#{elem['class'].name.contains('Submenu')}">
-                                <li role="menuitem">
+                                <li role="menuitem" class="#{elem.aktiv ? 'pt-menue-pfad' : null}">
                                     <a href="#">
                                         <i class="#{elem.icon}"></i>
                                         <span>#{elem.label}</span>
@@ -58,7 +58,7 @@
                                                          .url is NOT touched here - a submenu
                                                          does not have the property (see the header comment). -->
                                                     <c:when test="#{child['class'].name.contains('Submenu')}">
-                                                        <li role="menuitem" class="layout-nested-submenu">
+                                                        <li role="menuitem" class="layout-nested-submenu#{child.aktiv ? ' pt-menue-pfad' : ''}">
                                                             <a href="#">
                                                                 <i class="#{child.icon}"></i>
                                                                 <span>#{child.label}</span>
@@ -68,7 +68,7 @@
                                                                 <c:forEach items="#{child.elements}" var="sub">
                                                                     <c:if test="#{sub.rendered and not sub['class'].name.contains('Submenu')}">
                                                                         <li role="menuitem">
-                                                                            <a href="#{sub.url}">
+                                                                            <a href="#{sub.url}" aria-current="#{sub.aktiv ? 'page' : null}">
                                                                                 <i class="#{sub.icon}"></i>
                                                                                 <span>#{sub.value}</span>
                                                                             </a>
@@ -80,7 +80,7 @@
                                                     </c:when>
                                                     <c:otherwise>
                                                         <li role="menuitem">
-                                                            <a href="#{child.url}">
+                                                            <a href="#{child.url}" aria-current="#{child.aktiv ? 'page' : null}">
                                                                 <i class="#{child.icon}"></i>
                                                                 <span>#{child.value}</span>
                                                             </a>
@@ -94,7 +94,7 @@
                             </c:when>
                             <c:otherwise>
                                 <li role="menuitem">
-                                    <a href="#{elem.url}">
+                                    <a href="#{elem.url}" aria-current="#{elem.aktiv ? 'page' : null}">
                                         <i class="#{elem.icon}"></i>
                                         <span>#{elem.value}</span>
                                     </a>

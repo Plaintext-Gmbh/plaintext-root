@@ -17,8 +17,8 @@
 
     <style type="text/css">
         :root {
-            --primary-color: var(--login-farbe, #2c84d8);
-            --primary-dark: var(--login-farbe, #1976D2);
+            --primary-color: var(--login-farbe, #2E7D32);
+            --primary-dark: var(--login-farbe, #2E7D32);
             --primary-light: #BBDEFB;
             --text-color: #333333;
             --text-secondary: #6c757d;
@@ -31,8 +31,8 @@
 
         /* Dark Mode Variables */
         [data-theme="dark"] {
-            --primary-color: var(--login-farbe-dunkel, #5eb3f6);
-            --primary-dark: var(--login-farbe-dunkel, #1E88E5);
+            --primary-color: var(--login-farbe-dunkel, #81C784);
+            --primary-dark: var(--login-farbe-dunkel, #81C784);
             --primary-light: #1565C0;
             --text-color: #e0e0e0;
             --text-secondary: #a0a0a0;
@@ -430,7 +430,7 @@
                 </div>
                 <button type="submit"
                         class="ui-button"
-                        style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--primary-color); color: white; border: none;">
+                        style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none;">
                     <i class="pi pi-envelope"></i> #{i18n.t('Link senden')}
                 </button>
             </form>
@@ -454,7 +454,8 @@
                 <h2 class="login-weg-titel" id="login-sso-titel"><i class="pi pi-shield"></i> #{i18n.t('Mit plaintext-Konto (SSO)')}</h2>
                 <ui:repeat value="#{oidcConfigService.activeConfigs}" var="oidc">
                     <a href="#{request.contextPath}/oauth2/authorization/#{oidc.registrationId}#{loginSetupBean.oidcWeiter}"
-                       style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; background-color: var(--primary-color); color: white; border: none; text-decoration: none; margin-bottom: 0.5rem;">
+                       class="ui-button"
+                       style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none; text-decoration: none; margin-bottom: 0.5rem;">
                         <i class="#{oidc.buttonIcon != null ? oidc.buttonIcon : 'pi pi-sign-in'}"></i>
                         #{oidc.buttonLabel != null ? oidc.buttonLabel : oidc.name}
                     </a>

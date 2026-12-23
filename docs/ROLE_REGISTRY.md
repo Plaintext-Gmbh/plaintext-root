@@ -7,7 +7,8 @@ title: Role Registry
 
 Modules — in root itself and in apps that build on root — declare their roles as a Spring bean.
 Root collects all declarations (a deduplicated union) and offers them as a choice in the
-**user administration** (`useradmin.xhtml`) and in the role assignment, instead of forcing role
+**user administration** (`useradmin.xhtml`) and in the role assignment
+(`plaintext-modul-role-assignment`), instead of forcing role
 names to be typed in freehand.
 
 The mechanism follows the same pattern as the [menu system](ARCHITECTURE.md#menu-system):
@@ -91,8 +92,7 @@ does not exist for the user:
 
 ## Why configuration and not module code
 
-The same module artifact is bundled by several apps — `plaintext-z-mailbox` runs in
-`app.plaintext.ch` **and** in `app.guild42.ch`. A role in the module code would be the same role
+The same module artifact runs in several apps. A role in the module code would be the same role
 in both apps. The assignment therefore belongs in the configuration of the individual app;
 **nothing is changed in the module**.
 
@@ -116,7 +116,7 @@ The role name is written without the `ROLE_` prefix; case does not matter (`wiki
 
 Primarily the **`moduleId`** — the same value as in `@MenuAnnotation(moduleId = "…")` or
 `ModuleDescriptor#moduleId()`, that is, exactly what the admin panel **"Root | Module"**
-displays.
+displays (the page comes with `plaintext-modul-modules`).
 
 For modules without a `moduleId` the **menu root id** applies as a fallback: the `menuId` of the
 module's topmost menu item, or failing that the identifier derived from its title (lower-cased,
@@ -205,7 +205,7 @@ new PlaintextRole("terminal", "Terminal-Sitzungen im Browser bedienen")
 
 The two-argument constructor stays; existing providers compile unchanged.
 
-`RollenBedarfService` (`plaintext-root-role-assignment`) collects every role the instance knows of as
+`RollenBedarfService` (`plaintext-modul-role-assignment`) collects every role the instance knows of as
 `ch.plaintext.rollen.RollenBedarf`, with `quelle`:
 
 | `quelle` | meaning |
@@ -312,8 +312,7 @@ Both conditions must hold: the menu item lies in the **root branch** (title `Roo
 **Why it exists:** the menu visibility page itself (`Root | Menuesteuerung`) hangs in the root
 branch. If a tenant is in whitelist mode without that title, root locks itself out of the only UI
 that could correct the list — through the menu *and* through a direct URL, because the
-`PageAccessGuard` evaluates the same `isOn()`. Measured on app.plaintext.ch: in **8 out of 10**
-tenants the menu visibility page was unreachable this way.
+`PageAccessGuard` evaluates the same `isOn()`.
 
 **What it is not:** a general bypass. Outside the root branch the tenant filter stays in force for
 root as well, and the other three filters remain untouched everywhere — a disabled module stays
@@ -334,8 +333,8 @@ and `MenuItemImpl` passes them on to the tenant list via
 
 **Why the prefix `modul:` and not the bare `moduleId`** — the changeover has to be lossless. A
 bare `moduleId` would be ambiguous: a module with the id `wiki` usually has its root menu under
-the title `Wiki`, and the existing data additionally holds entries that no longer match any title
-(renames — 19 out of 123 on app.plaintext.ch). A bare key would therefore be a title sometimes
+the title `Wiki`, and existing data may hold entries that no longer match any title after a
+rename. A bare key would therefore be a title sometimes
 and a module other times, depending on the state of the menu tree. With the prefix, the intent
 can be read off the entry itself: **everything without a prefix is and stays a title**, and
 because no menu title starts with `modul:`, no existing entry can change its meaning.
@@ -351,7 +350,7 @@ current menu tree — analogous to the existing message `ModuleRoleService: Modu
 konfiguriert fuer unbekannten Modul-Key`:
 
 ```
-WARN  Menuesteuerung: Mandant 'lauftage2026' (Whitelist-Modus) hat 3 Listen-Eintraege ohne
+WARN  Menuesteuerung: Mandant 'beispiel' (Whitelist-Modus) hat 3 Listen-Eintraege ohne
       Entsprechung im Menuebaum — sie wirken nicht (umbenannter Menuepunkt?): [...]
 ```
 
@@ -362,7 +361,7 @@ it silently **hides** the renamed item.
 
 `Root → Menue-Diagnose` (`menudiagnose.html`, ROOT only) shows every menu item with the four
 filters as separate columns and gives a reason for every *no* ("Rolle WIKI fehlt", "nicht in
-Whitelist von lauftage2026", "Modul 'wiki' ist deaktiviert").
+Whitelist von beispiel", "Modul 'wiki' ist deaktiviert").
 
 The yes/no values come from **the same** methods the menu and the `PageAccessGuard` use
 (`MenuItemImpl.isRoleVisible()`, `isModuleRoleVisible()`, `isModuleVisible()`,
@@ -399,18 +398,15 @@ otherwise it would be the detour by which an admin grants themselves `ROLE_ROOT`
 
 `Root → Mandate → Aus Verwaltung entfernen` deletes **only what the framework owns**: the
 tenant's `mandate_menu_config`, and with it its entry in the selection list. The application's
-business data stays — the framework does not know those tables (in plaintext-app they are spread
-over eight tables). Previously the action only removed the tenant from an `ArrayList` in the
-session and reported success anyway; after a `reload()` it was back.
+business data stays — the framework does not know those tables. Deleting a customer tenant together
+with its data is a different path: `plaintext-admin-loeschung`.
 
 Two traps when searching for tenant data:
 
 1. **Tenant membership exists twice** — as the role property `PROPERTY_MANDAT_<NAME>` on the user
    (home tenant) and in the `user_mandate` table (additional tenants). Anyone checking only the
    first reports "no users affected" even though some are assigned.
-2. **Tenant names are not case-consistent** — in `user_session` it was stored as `BUTSCHER` in
-   uppercase, while the same tenant is written `butscher` in lowercase everywhere else. Always
-   compare case-insensitively (`findByMandatIgnoreCase`, `findByMandateNameIgnoreCase`).
+2. **Tenant names are not case-consistent** across tables. Always compare case-insensitively (`findByMandatIgnoreCase`, `findByMandateNameIgnoreCase`).
 
 ## Guide pages inside the application
 

@@ -12,6 +12,51 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **The dashboard can be hidden per instance** (Karte 3087): switch «Dashboard anzeigen» under *Root → Startseite*, on by default.
+  Off means no menu entry, and `index.html` leads to the configured start page. This needs a start page other than the
+  dashboard. Whoever may not open it still sees the dashboard. No change to access rights.
+- **The open page is marked in the menu** (Karte 3087): its entry carries `aria-current="page"` and the main colour, its parent
+  menu is open after loading and highlighted in the slim and horizontal forms. Detail pages without an entry are resolved through
+  `plaintext.security.page-guard.aliases`, otherwise through the most similar name. Applications need no change.
+- **Colour choice at the first sign-in** (Karte 3086): once per user, with a preview, can be skipped. Whoever has already saved a
+  colour other than the default green is not asked. A tour starts only afterwards. Switch it off with
+  `plaintext.oberflaeche.farbwahl: false`; **browser tests with fresh users need that**, the box intercepts clicks.
+- `plaintext.oberflaeche.login-farbe` (`green`, `blue`, `orange`, `plaintext`): colour of the instance on the Keycloak page.
+  Keycloak receives `pt_farbe` with the last choice made in the browser, otherwise with this value (Karte 3086).
+
+### Changed
+- **Documentation in English and compared with today's code** (Karte 3085). All `.md` files; broken Mermaid diagram in
+  `docs/ARCHITECTURE.md` repaired; `docs/OPTIONAL_MODULES.md` describes the runtime modules; first sign-in on a fresh
+  database and access to `/actuator/prometheus` corrected. No change in behaviour.
+- Library updated: springdoc without the browser interface. The menu entry «Swagger» and its button on the debug page are gone,
+  `SPRINGDOC_ENABLED=true` still serves `/v3/api-docs` (Karte 3091).
+- **Access rules brought up to date** (Karte 3050): the pages answer only under their own address, the second address `/faces/…` is
+  closed. The data administration leaves out more fields by the ending of their name and no longer lists `SetupConfig` and
+  `UserSession` (`SetupConfig` stays on the ROOT page `/setup`).
+- **Deleting an account** also ends its sessions, remember-me tokens and additional tenants. The role selection shows an ADMIN
+  the roles of the own tenant (Karte 3050).
+
+### Fixed
+- Simultaneous first requests created the menu configuration of a tenant or the preferences of a user twice, after which every
+  page ended with HTTP 500 (Karten 3054, 3097). Two migrations each add a unique index. They delete nothing and abort if
+  duplicates exist. Count before updating, see `docs/FLYWAY_MIGRATIONS.md`.
+- **The slim menu shows its submenus** (Karte 3087): the bar cut off the flyout, no child entry could be reached.
+- **A chosen colour stays** (Karte 3086): it takes precedence over the colour of the tenant (plaintext-modul-stil) and of the
+  instance (`plaintext.oberflaeche.stylesheets`), which now apply only to users without a choice of their own. Where an instance
+  sets its own stylesheet, the colour used to jump back after a reload. At sign-in the saved colour applies, no longer an old cookie.
+- Login: all buttons in the same colour with AA contrast, including «SSO», «Link senden» and the self-service pages.
+- **Data administration for admins** (`adminentities.html`, Karte 3112): the selection offers only types whose repository has
+  `findByMandat(String)`. The others never could be loaded and ended in an error. The protection from Karte 307 stays. To
+  maintain a type there, add `findByMandat` to its repository. Nothing changes for ROOT.
+- Additional tenants could no longer be removed in the user administration (Karte 3050).
+- Footer, logo details and application name apply per tenant (Karte 3118).
+- `pt:deleteButton`: without a `header` of its own the dialog shows «Löschen» again, and the action runs exactly once, without an
+  error message afterwards. Pages with their own `header` stay as they are. `pt:colText`, `pt:colDate` and `pt:colAmount` show an
+  empty heading without `header`. Whoever maintains a copy of the template takes over the four files (Karte 3126).
+- Messages are opaque instead of showing the page through (Karte 3074); week numbers in calendars and the grey split button reach a
+  contrast of 4.5 (Karte 3110).
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

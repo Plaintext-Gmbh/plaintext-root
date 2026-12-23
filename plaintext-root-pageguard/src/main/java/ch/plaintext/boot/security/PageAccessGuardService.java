@@ -5,7 +5,9 @@ package ch.plaintext.boot.security;
 
 import ch.plaintext.MenuRegistry;
 import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.boot.menu.MenuMarkierung;
 import ch.plaintext.boot.menu.MenuRegistryImpl;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,7 +45,7 @@ import java.util.Set;
  * @since 1.42.0
  */
 @Slf4j
-public class PageAccessGuardService {
+public class PageAccessGuardService implements MenuSeitenAlias {
 
     private final MenuRegistry menuRegistry;
     private final PageGuardProperties properties;
@@ -159,18 +160,7 @@ public class PageAccessGuardService {
 
         try {
             List<MenuItemImpl> alleMenus = alleMenuEintraege();
-            List<MenuItemImpl> treffer = new ArrayList<>();
-            for (MenuItemImpl item : alleMenus) {
-                String link = item.getCommand();
-                if (link == null || link.isBlank()) {
-                    // Container menus without a link (e.g. link="" in plaintext-fwtool) must never
-                    // count as a match, otherwise an empty canonical path would match.
-                    continue;
-                }
-                if (kanonisch(link).equals(ziel)) {
-                    treffer.add(item);
-                }
-            }
+            List<MenuItemImpl> treffer = alleMenus.stream().filter(item -> zeigtAuf(item, ziel)).toList();
 
             if (treffer.isEmpty()) {
                 return keinMenuTreffer(viewId, ziel);
@@ -193,6 +183,15 @@ public class PageAccessGuardService {
             log.error("SECURITY: Error checking access to view '{}' - denying access: {}", viewId, e.getMessage(), e);
             return false;
         }
+    }
+
+    /**
+     * Container menus without a link (e.g. link="" in plaintext-fwtool) must never count as a match,
+     * otherwise an empty canonical path would match.
+     */
+    private static boolean zeigtAuf(MenuItemImpl item, String ziel) {
+        String link = item.getCommand();
+        return link != null && !link.isBlank() && kanonisch(link).equals(ziel);
     }
 
     /** Behaviour for a view without a menu assignment — depends on the mode. */
@@ -281,20 +280,29 @@ public class PageAccessGuardService {
             }
         }
         for (String eintrag : properties.getAllowlist()) {
-            if (eintrag == null || eintrag.isBlank()) {
-                continue;
-            }
-            String kandidat = eintrag.trim();
-            if (kandidat.endsWith("/**") || kandidat.endsWith("/*")) {
-                String prefix = kanonisch(kandidat.substring(0, kandidat.lastIndexOf('/')));
-                if (!prefix.isEmpty() && seite.startsWith(prefix + "/")) {
-                    return true;
-                }
-            } else if (kanonisch(kandidat).equals(seite)) {
+            if (erlaubt(eintrag, seite)) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** One configured allowlist entry: a page, or everything below a path ({@code /*}, {@code /**}). */
+    private static boolean erlaubt(String eintrag, String seite) {
+        if (eintrag == null || eintrag.isBlank()) {
+            return false;
+        }
+        String kandidat = eintrag.trim();
+        if (kandidat.endsWith("/**") || kandidat.endsWith("/*")) {
+            String prefix = kanonisch(kandidat.substring(0, kandidat.lastIndexOf('/')));
+            return !prefix.isEmpty() && seite.startsWith(prefix + "/");
+        }
+        return kanonisch(kandidat).equals(seite);
+    }
+
+    @Override
+    public String menuSeite(String viewId) {
+        return aliasZiel(kanonisch(viewId));
     }
 
     /** Alias target (framework defaults + configured additions), canonicalized. */
@@ -321,27 +329,7 @@ public class PageAccessGuardService {
      * mapped to the {@code FacesServlet} as well.
      */
     static String kanonisch(String pfad) {
-        if (pfad == null) {
-            return "";
-        }
-        String wert = pfad.trim().toLowerCase(Locale.ROOT);
-        int frage = wert.indexOf('?');
-        if (frage >= 0) {
-            wert = wert.substring(0, frage);
-        }
-        int raute = wert.indexOf('#');
-        if (raute >= 0) {
-            wert = wert.substring(0, raute);
-        }
-        while (wert.startsWith("/")) {
-            wert = wert.substring(1);
-        }
-        for (String endung : new String[]{".xhtml", ".jsf", ".html", ".htm"}) {
-            if (wert.endsWith(endung)) {
-                return wert.substring(0, wert.length() - endung.length());
-            }
-        }
-        return wert;
+        return MenuMarkierung.kanonisch(pfad);
     }
 
     /**

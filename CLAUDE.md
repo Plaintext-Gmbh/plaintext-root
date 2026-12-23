@@ -1,10 +1,6 @@
-> **plaintext-root (Karte 2787, 10.12.2026):** bis 06.12.2026 hiess dieses Repo `plaintext-root-v2`
-> (groupId `ch.plaintext.v2`); das alte v1-Repo heisst `plaintext-root-v1-archiv` (archiviert).
-> Ab 3.144.0 ist die groupId `ch.plaintext`; der Übergangsordner `v2-uebergang/` (Ersatz-Parent und
-> Relocation-POMs für die GROUPID-UMSTELLUNG, Karte 2750) ist mit Karte 2787 abgebaut — kein Reaktor-POM
-> darf `ch.plaintext.v2` mehr tragen, der Schritt `koordinaten` in `.woodpecker/build.yml` und
-> `scripts/release.sh` verweigern das. Release via `scripts/release.sh` (Tags ohne
-> Praefix, z.B. `3.154.0`). Hintergrund der Umbauzeit: `docs/v2/README.md`, `docs/v2/analyse.md`.
+> **Name (Karte 2787):** until 6 December 2026 this repository was called `plaintext-root-v2` (groupId `ch.plaintext.v2`).
+> Since 3.144.0 the groupId is `ch.plaintext`; no reactor POM may carry `ch.plaintext.v2` any more, the step `koordinaten` in
+> `.woodpecker/build.yml` and `scripts/release.sh` refuse it. Tags have no prefix, e.g. `3.154.0`. History: `docs/v2/README.md`.
 
 # plaintext-root — Claude orientation
 
@@ -14,7 +10,7 @@
 TOTP), a menu system with page access protection, JPA base classes, Flyway, admin panels and the
 UI template. It is consumed as a **Maven library**: `plaintext-app`, `plaintext-guild`,
 `plaintext-iot` and `plaintext-schuetu` have `plaintext-root-parent` as their parent POM and pull
-the modules from `https://maven.plaintext.ch/releases` (LAN-only) or from GitHub Packages. The
+the modules from `https://maven.plaintext.ch/releases` or from GitHub Packages. The
 container of plaintext-root itself has been shut down since 12 August 2026 (Karte 776) — the
 repository keeps releasing but deploys nothing (`release-only` in `.woodpecker/deploy.yml`).
 
@@ -25,21 +21,23 @@ Java version in `<java.version>`).
 
 | Group | Modules |
 |---|---|
-| Core | `plaintext-root-interfaces` (contracts, no implementation), `plaintext-root-common`, `plaintext-root-flyway`, `plaintext-root-jpa` (`SuperModel`, tenant, audit, soft delete) |
-| Menu/access | `plaintext-root-menu` (`@MenuAnnotation`, `MenuRegistry`), `plaintext-root-menu-visibility` (per-tenant visibility, menu diagnostics), `plaintext-root-pageguard` (Page Access Guard), `plaintext-root-role-assignment` |
-| Web | `plaintext-root-web` (`UrlRewriteConfig` `.html`→`.xhtml`, `SpringSecurityProvider`, `MenuBean`), `plaintext-root-template` (layout, CSS, JS), `plaintext-root-webapp` (the runnable root app: `PlaintextSecurityConfig`, login, `application.yml`), `plaintext-root-freigabe` (share links without login: `FreigabeQuelle`, `/nosec/freigabe/{token}`, tag `pt:freigabeLinks`, Karte 1476; since Karte 1559 also the default `LinkTokenStore`), `plaintext-root-files` (personal file store with share links `/nosec/files/{token}`, port `DateiSpeicher`, page `files/ablage.html` under the menu `Misc`, role `files`, admin/root see every user's files; not in the webapp aggregate, applications opt in; Karte 1559, 2354; **deprecated** since Karte 2377 ROOT-11, successor `ch.plaintext:plaintext-modul-files`, both together abort the start via `FilesNachfolgerPruefung`), `plaintext-root-lader` (JDK-only `ModulLader` before the Spring start: module jars from `/data/module/module.yaml`, sha256, fixed sources, cache, `NOTFALL-AUS`; Karte 1513) |
-| Quality | `plaintext-root-archtests` (ArchUnit rules as a **main** jar, so that the applications can run them) |
-| Admin | `plaintext-admin-requirements`, `-cron`, `-sessions`, `-settings`, `-i18n`, `-oidc`, `-apitoken`, `-secrets`, `-modules`, `-mailtemplate`, `-webhooks`, `-notifications`, `-claude`, `-loeschung` (Karte 2588) |
+| Core | `plaintext-root-interfaces` (contracts, no implementation), `-common` (`SuperModel`, repositories, audit, file stores, vault), `-jpa` (generic entity pages), `-flyway`, `-katalog` (annotation processor), `-tablesettings` |
+| Menu/access | `plaintext-root-menu` (`@MenuAnnotation`, `MenuRegistry`), `-menu-visibility` (per-tenant visibility, menu diagnostics), `-pageguard` (Page Access Guard) |
+| Web | `plaintext-root-web` (`UrlRewriteConfig` `.html`→`.xhtml`, `SpringSecurityProvider`, `MenuBean`), `-template` (layout, CSS, JS, `pt:` tags), `-webapp` (the runnable shell: `PlaintextSecurityConfig`, login, `application.yml`), `-lader` (JDK-only `ModulLader` before the Spring start), `-files` (**deprecated**, successor `plaintext-modul-files`; both together abort the start) |
+| Quality | `plaintext-root-archtests` (ArchUnit and lint rules as a **main** jar, so that the applications can run them), `plaintext-root-testsupport` (`EmbeddedPg`, `ModulManifestTest`) |
+| Admin | `plaintext-admin-cron`, `-sessions`, `-settings`, `-i18n`, `-oidc`, `-apitoken`, `-mailtemplate`, `-loeschung` |
 
-Per-module detail: `docs/MODULE_REFERENCE.md`. There is **no** `plaintext-admin-value-lists` and
-**no** `plaintext-root-email` any more — whoever finds them in old docs has found a dead module.
+Thirteen former modules (requirements, secrets, sidecars, modules, webhooks, notifications, claude, styleguide, performance,
+search, role-assignment, freigabe, watch) live in repositories of their own, `plaintext-modul-<name>`, since Karte 2621. The
+loader fetches them at startup; here they are test dependencies of the webapp only. Their contracts stay in
+`plaintext-root-interfaces`. See `docs/OPTIONAL_MODULES.md`; per-module detail: `docs/MODULE_REFERENCE.md`.
 
 ## Conventions
 
 - **Flyway in PostgreSQL syntax.** The application runs exclusively on `jdbc:postgresql`; there
   is no H2/HSQLDB. `BIGSERIAL`, `TEXT`, `IF NOT EXISTS` are fine. Older docs that say
   "HSQLDB syntax" are wrong. Numbering: `V{Unix epoch seconds}__description.sql`
-  (`echo $(date +%s)`), see `docs/FLYWAY_MIGRATIONS.md`. The 29 oldest migrations still carry
+  (`echo $(date +%s)`), see `docs/FLYWAY_MIGRATIONS.md`. The 11 oldest migrations still carry
   the earlier scheme (seconds since 2000-01-01, numbers around 820–838 million) — leave them
   alone, and do not compute new numbers that way: such a number is *lower* than every migration
   added since March 2026 and would arrive out of order. Never change a released migration
@@ -48,13 +46,20 @@ Per-module detail: `docs/MODULE_REFERENCE.md`. There is **no** `plaintext-admin-
   — `CsrfFormInvariantTest` enforces this repository-wide.
 - No `@Lob` on strings → `@Column(columnDefinition = "text")`.
 - Domain terms are German (`Mandat`, `Anforderung`, `Rollenzuteilung`), glossary in
-  `docs/GERMAN_TERMS.md`. Comments in new files and docs may be English or German — what matters
-  is that they explain the **why**.
+  `docs/GERMAN_TERMS.md`. Code comments may be English or German — what matters is that they explain
+  the **why**.
 - Commit subject in German, body with the why; no Conventional-Commits tags, no generated
   release notes. `CHANGELOG.md` is maintained by hand, once per release.
 - "Karte NNN" in comments means card NNN on the internal kanban board; there is no URL, and it
   is not a GitHub issue. Keep writing it as `Karte NNN`.
-- Architecture decisions as ADRs in `docs/adr/` (pattern `0003-…`).
+- Architecture decisions as ADRs in `docs/adr/` (pattern `0003-…`). The text of an ADR stays; an outdated one gets a status
+  and a pointer to what replaced it.
+- **Documents are written in English** (Karte 3085): every `.md` under `docs/`, the README files, `CHANGELOG.md` and all new
+  entries in `docs/03-anforderungen.md` and `docs/04-aenderungen.md`. The repository is public: `03-anforderungen.md`
+  summarises a request instead of quoting it, and no document names internal addresses, ports, accounts, instance data or open
+  vulnerabilities.
+- Mermaid labels: never write HTML entities such as `&quot;` or `&lt;` into a diagram; GitHub decodes them before parsing and
+  the diagram fails. `<br/>` is fine.
 
 ## Build and local start
 
@@ -80,14 +85,10 @@ Per-module detail: `docs/MODULE_REFERENCE.md`. There is **no** `plaintext-admin-
 - `mvn clean test` — unit tests + JaCoCo. `mvn clean verify` — additionally the ITs; they boot
   an **embedded PostgreSQL** (`io.zonky.test:embedded-postgres`, Karte 451), **no** Docker and
   no Testcontainers. `-DskipITs` skips them.
-- Playwright ITs (`SelfServicePlaywrightIT`, `RootPagesPlaywrightIT` in `plaintext-root-webapp`):
-  locally they need a Chromium once — commands in `CONTRIBUTING.md` ("Playwright UI tests").
-  In CI that step is unnecessary: `.woodpecker/playwright.yml` runs on
-  `mcr.microsoft.com/playwright/java:v1.60.0-noble`, which already contains Chromium; the image
-  tag must match the Playwright version in `plaintext-root-webapp/pom.xml`. Run them with
-  `mvn -pl plaintext-root-webapp failsafe:integration-test failsafe:verify
-  -Dit.test='SelfServicePlaywrightIT,RootPagesPlaywrightIT'`. The ITs start the application
-  themselves.
+- Playwright ITs (`*PlaywrightIT` in `plaintext-root-webapp`): locally they need a Chromium once — commands in
+  `CONTRIBUTING.md` ("Playwright UI tests"). CI runs exactly those listed under `-Dit.test=` in `.woodpecker/playwright.yml`;
+  add a new class there. The image tag in that file must match the Playwright version in `plaintext-root-webapp/pom.xml`. The
+  ITs start the application themselves.
 - Invariant tests that like to go red: `CsrfFormInvariantTest`, `MenuLinkInvariantTest` (every
   link ends in `.html`, every view has a rule), `SeitenrechteInvariantTest` (menu roles against
   `ROOT_ONLY_PAGES`/`ADMIN_PAGES`), `PlaintextMobileFormLinterTest` (`p:dialog` without a fixed
@@ -109,26 +110,18 @@ proof that anything ran.
 - Runbook for wiring a repository to Woodpecker: `docs/ci/WOODPECKER_SETUP.md`
 
 1. Feature branch → PR → merge into `master`.
-2. The merge triggers `.woodpecker/deploy.yml` with `release-only`: version bump, tag,
-   `mvn clean deploy` to `maven.plaintext.ch/releases` **and** GitHub Packages (dual publish),
-   then `Prepare next development iteration … [skip-ci]`. No container deployment (shut down).
-   `release-only` still touches the NAS, though: the repository carries `.m3-jar-volume`, so the
-   released jar is staged to the NAS over SSH afterwards.
-3. The applications follow: `root-autobump.yaml` in every consumer repository (daily, two
-   windows) reads the `maven-metadata.xml` of the NAS repository, sets the parent version and
-   `<plaintext-root.version>`, builds as a check and opens a PR. **No auto-merge** — merging in
-   the consumer is the deployment and stays a deliberate act.
-4. `publish-root-pin.yaml` reports each consumer's pinned root version to `plaintext-mvn`
-   (branch `pins`), so that housekeeping there never deletes a version still in use.
+2. Every push to `master` releases (`.woodpecker/deploy.yml`, no manual trigger): `scripts/release.sh` pushes the tag, runs
+   `mvn clean deploy` to `maven.plaintext.ch/releases` **and** GitHub Packages, then commits
+   `Prepare next development iteration … [skip ci]`. No container, no SSH. A merge that must not release needs `[skip ci]`.
+3. The applications follow by themselves: `.woodpecker/autobump.yml` in the consumer repositories raises the parent version,
+   builds as a check and merges its own green bump PR.
+4. `.woodpecker/pin.yml` reports each consumer's pinned root version to `plaintext-mvn` (branch `pins`), so that housekeeping
+   there never deletes a version still in use.
 5. `CHANGELOG.md`: `scripts/release.sh` renames the `[Unreleased]` block to the release number
    and date and opens a new empty `[Unreleased]` above it, in the same `[skip ci]` commit as the
    SNAPSHOT bump (Karte 2366). Humans only write entries under `[Unreleased]`, before the merge.
    The sections 3.1.0 to 3.57.0 are not backfilled. The minor number counts releases; it is
    **not** a SemVer promise.
-
-Steps 3 and 4 are the exception to the engine switch: `root-autobump.yaml` and
-`publish-root-pin.yaml` are GitHub Actions workflows and stay in the consumer repositories'
-`.github/workflows/`. Woodpecker took over build, test and release, not those two.
 
 Detail: `docs/adr/0006-releases-und-konsumenten-pins.md`.
 
@@ -167,7 +160,7 @@ Detail: `docs/adr/0006-releases-und-konsumenten-pins.md`.
   behind `ROOT_ONLY_PAGES`/`ADMIN_PAGES` does not guess prefixes — a test user with `"ADMIN"`
   sees the menu but gets a 403.
 - **`@MenuAnnotation` on `@Conditional` classes:** the scanner evaluates the condition
-  (`SwaggerMenu` with `@ConditionalOnProperty`); whoever disables the page must make the menu
+  (`@ConditionalOnProperty`); whoever disables the page must make the menu
   entry conditional too, otherwise 404 → dashboard.
 - **AutoConfiguration instead of component scan:** root modules register themselves through
   `AutoConfiguration.imports`. An application that does not scan `ch.plaintext` still gets the
@@ -179,25 +172,3 @@ Detail: `docs/adr/0006-releases-und-konsumenten-pins.md`.
   decimal comma.
 - Changes to root's `application.yml` take effect **only** in the root application — every
   application brings its own and shadows this one.
-
-## Port table for the family
-
-| Repo | local DB port (compose.yaml) | DB name | DEV / PROD (NAS 192.168.1.224) |
-|---|---|---|---|
-| plaintext-root | **5434** | `plaintext_root` | 1123 / 1124 (shut down since 12 August 2026) |
-| plaintext-app | 5432 (+ pgAdmin 5050) | `plaintext` | 1111 / 1112 |
-| plaintext-iot | 5433 | `plaintext_iot` | 1121 / 1122 |
-| plaintext-schuetu | 5436 | `plaintext_schuetu` | 1130 / 1132 |
-| plaintext-guild | no compose.yaml (`application.yml`: 5432) | `plaintext_guild` | 1151 / 1152 |
-
-- **The old collision is resolved:** root and schuetu both used to sit on **5434**, so the second
-  compose stack refused to start. schuetu moved to **5436** (its own package, merged on schuetu's
-  `master`); root keeps 5434.
-- Sources: `compose.yaml` per repository, `DEV_PORT`/`PROD_PORT` in
-  `plaintext-config/<repo>/build-conf.txt`.
-- **CI test database:** Woodpecker attaches it as a service container on the workflow's own
-  network — reachable as host `postgres` on port 5432, with no host port and no per-project
-  reservation. The host-port table of the old GitHub Actions pipeline (root 5441, iot 5435,
-  app 5436, schuetu 5437, guild 5439) only matters if a repository ever switches back; note that
-  root's number is **5441 and never 5434**, because on the NAS the UGREEN photo application
-  permanently occupies 5434 (Karte 608).

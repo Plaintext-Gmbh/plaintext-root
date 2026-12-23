@@ -237,26 +237,34 @@ public class McpBearerTokenFilter implements Filter {
                 mcpUserRoles, revocationChecker);
     }
 
+    /** The bearer token from the header, or {@code null} (with a log line) when header or prefix is missing. */
+    private static String tokenAusKopf(HttpServletRequest request) {
+        String authHeader = request.getHeader("Authorization");
+        boolean praefixPasst = authHeader != null && authHeader.startsWith(BEARER_PREFIX);
+        if (!praefixPasst || authHeader.substring(BEARER_PREFIX.length()).isBlank()) {
+            // Card 2906: this branch used to be silent, so a client with a misnamed header left no
+            // trace at all. Never the value: only whether the header exists, the prefix and the length.
+            log.warn("Bearer request rejected: {} {} — Authorization header {}, prefix 'Bearer ' {}, length {} → 401",
+                    request.getMethod(), request.getRequestURI(),
+                    authHeader == null ? "missing" : "present", praefixPasst ? "ok" : "wrong",
+                    authHeader == null ? 0 : authHeader.length());
+            return null;
+        }
+        return authHeader.substring(BEARER_PREFIX.length());
+    }
+
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         HttpServletRequest httpRequest = (HttpServletRequest) request;
         HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-        String authHeader = httpRequest.getHeader("Authorization");
-        boolean praefixPasst = authHeader != null && authHeader.startsWith(BEARER_PREFIX);
-        if (!praefixPasst || authHeader.substring(BEARER_PREFIX.length()).isBlank()) {
-            // Card 2906: this branch used to be silent, so a client with a misnamed header left no
-            // trace at all. Never the value: only whether the header exists, the prefix and the length.
-            log.warn("Bearer request rejected: {} {} — Authorization header {}, prefix 'Bearer ' {}, length {} → 401",
-                    httpRequest.getMethod(), httpRequest.getRequestURI(),
-                    authHeader == null ? "missing" : "present", praefixPasst ? "ok" : "wrong",
-                    authHeader == null ? 0 : authHeader.length());
+        String token = tokenAusKopf(httpRequest);
+        if (token == null) {
             unauthorized(httpResponse);
             return;
         }
 
-        String token = authHeader.substring(BEARER_PREFIX.length());
         Optional<ValidatedToken> result = tokenValidator.validate(token);
         if (result.isEmpty()) {
             unauthorized(httpResponse);

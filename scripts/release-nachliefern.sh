@@ -68,9 +68,9 @@
 #
 #  UMGEBUNG
 #  --------
-#    LOKALES_REPO      Standard ~/.m2/repository (Quelle der gebauten Dateien)
+#    LOKALES_REPO      Standard MAVEN_LOCAL_REPO, sonst ~/.m2/repository (Quelle der gebauten Dateien)
 #    REPOSILITE_BASIS  Standard https://maven.plaintext.ch/releases
-#    REPOSILITE_USER   Standard ci            + MAVEN_NAS_TOKEN  (settings.xml-Paar)
+#    REPOSILITE_USER   Standard ci-release    + MAVEN_NAS_TOKEN  (settings.xml-Paar)
 #    GITHUB_BASIS      Standard https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn
 #    GITHUB_USER       Standard daniel-marthaler + MVN_DEPLOY_TOKEN
 #    NACHLIEFERN_ZIELE Standard "reposilite github" — ein Ziel ohne Token wird
@@ -140,9 +140,9 @@ case "$VERSION" in
     ;;
 esac
 
-LOKALES_REPO="${LOKALES_REPO:-$HOME/.m2/repository}"
+LOKALES_REPO="${LOKALES_REPO:-${MAVEN_LOCAL_REPO:-$HOME/.m2/repository}}"
 REPOSILITE_BASIS="${REPOSILITE_BASIS:-https://maven.plaintext.ch/releases}"
-REPOSILITE_USER="${REPOSILITE_USER:-ci}"
+REPOSILITE_USER="${REPOSILITE_USER:-ci-release}"
 GITHUB_BASIS="${GITHUB_BASIS:-https://maven.pkg.github.com/Plaintext-Gmbh/plaintext-mvn}"
 GITHUB_USER="${GITHUB_USER:-daniel-marthaler}"
 NACHLIEFERN_ZIELE="${NACHLIEFERN_ZIELE:-reposilite github}"

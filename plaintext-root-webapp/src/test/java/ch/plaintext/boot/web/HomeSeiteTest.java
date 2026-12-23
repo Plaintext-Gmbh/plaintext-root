@@ -10,8 +10,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.beans.factory.ObjectProvider;
 
+import java.util.List;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,6 +23,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
@@ -111,13 +116,13 @@ class HomeSeiteTest {
         when(shorts.isOn()).thenReturn(true);
         properties.setStartseite("shorts.html");
         HomeSeite seite = seite();
-        seite.speichern("index.html", Map.of());
+        seite.speichern("index.html", true, Map.of());
         assertEquals("index.html", seite.ziel());
 
-        seite.speichern("", Map.of());
+        seite.speichern("", true, Map.of());
         assertEquals("shorts.html", seite.ziel());
 
-        seite.speichern("home.html", Map.of("de", "<h1>Eigene</h1>", "fr", "<h1>Propre</h1>"));
+        seite.speichern("home.html", true, Map.of("de", "<h1>Eigene</h1>", "fr", "<h1>Propre</h1>"));
         assertEquals("home.html", seite.ziel());
 
         seite.zuruecksetzen();
@@ -130,7 +135,7 @@ class HomeSeiteTest {
         Files.writeString(konfig.resolve("startseite.html"), "Datei");
         Files.writeString(konfig.resolve("startseite.en.html"), "File");
         HomeSeite seite = seite();
-        seite.speichern("home.html", Map.of("de", "Neu", "fr", "Nouveau"));
+        seite.speichern("home.html", true, Map.of("de", "Neu", "fr", "Nouveau"));
         when(benutzer.getLanguage()).thenReturn("de", "fr", "en", "it");
         assertEquals("Neu", seite.getInhalt());
         assertEquals("Nouveau", seite.getInhalt());
@@ -142,18 +147,52 @@ class HomeSeiteTest {
     void unveraenderterInhaltDerDatei_wirdNichtFestgeschrieben() throws IOException {
         Files.writeString(konfig.resolve("startseite.html"), "<h1>a</h1>\n<p>b</p>\n");
         HomeSeite seite = seite();
-        seite.speichern("", Map.of("de", "<h1>a</h1>\r\n<p>b</p>\r\n", "en", ""));
+        seite.speichern("", true, Map.of("de", "<h1>a</h1>\r\n<p>b</p>\r\n", "en", ""));
         assertEquals(Map.of(), gespeichert);
     }
 
     @Test
     void bereinigtBeimSpeichernUndBeimAnzeigen() {
         HomeSeite seite = seite();
-        seite.speichern("home.html", Map.of("de", "<p>gut</p><script>boese()</script>"));
+        seite.speichern("home.html", true, Map.of("de", "<p>gut</p><script>boese()</script>"));
         assertEquals("<p>gut</p>", gespeichert.get("startseite.inhalt.de"));
 
         gespeichert.put("startseite.inhalt.de", "<p>gut</p><script>an der Maske vorbei</script>");
         when(benutzer.getLanguage()).thenReturn("de");
         assertEquals("<p>gut</p>", seite.getInhalt());
+    }
+
+    // ── Karte 3087: instance without a dashboard ──
+
+    @Test
+    void ohneDashboard_gehtDieStartseiteDerInstanzVor() {
+        when(shorts.isOn()).thenReturn(true);
+        HomeSeite seite = seite();
+        seite.speichern("shorts.html", true, Map.of());
+        assertTrue(seite.isDashboardSichtbar());
+        assertEquals("index.html", seite.ziel(mitStartseite("index.html")));
+
+        seite.speichern("shorts.html", false, Map.of());
+        assertFalse(seite.isDashboardSichtbar());
+        for (String eigene : List.of("index.html", "index.xhtml", "index.html?a=1")) {
+            assertEquals("shorts.html", seite.ziel(mitStartseite(eigene)), eigene);
+        }
+        assertEquals("andere.html", seite.ziel(mitStartseite("andere.html")));
+
+        seite.zuruecksetzen();
+        assertTrue(seite.isDashboardSichtbar());
+        assertEquals(Map.of(), gespeichert);
+    }
+
+    @Test
+    void ohneDashboard_undStartseiteGesperrt_bleibtDasDashboardAlsLetzterAusweg() {
+        HomeSeite seite = seite();
+        seite.speichern("shorts.html", false, Map.of());
+        assertEquals("index.html", seite.ziel());
+    }
+
+    private static Authentication mitStartseite(String startseite) {
+        return new UsernamePasswordAuthenticationToken("x", "x",
+                List.of(new SimpleGrantedAuthority("PROPERTY_STARTPAGE_" + startseite)));
     }
 }

@@ -174,4 +174,43 @@ class PlaintextTaglibVertragTest {
                 "Attributnamen kollidieren mit pt:table — am gerenderten HTML gemessen, 30.08.2026:\n  "
                         + String.join("\n  ", fehler));
     }
+
+    /** Names that EL resolves itself when a page does not set the attribute (Karte 3126). */
+    private static final Pattern RESERVIERT = Pattern.compile("(?<![.\\w])(header|headerValues|param|paramValues|"
+            + "cookie|initParam|request|session|application|view|"
+            + "flash|resource|component|cc)\\b");
+    private static final Pattern EL = Pattern.compile("#\\{([^}]*)}");
+
+    /** Reserved names used without the guard {@code <name> eq facesContext.externalContext...}. */
+    static List<String> reservierteNamen(String xhtml) {
+        List<String> gefunden = new ArrayList<>();
+        Matcher el = EL.matcher(xhtml.replaceAll("(?s)<!--.*?-->", ""));
+        while (el.find()) {
+            Matcher name = RESERVIERT.matcher(el.group(1).replaceAll("'[^']*'", "''"));
+            while (name.find()) {
+                if (!el.group(1).contains(name.group(1) + " eq facesContext.externalContext.")) {
+                    gefunden.add(el.group());
+                }
+            }
+        }
+        return gefunden;
+    }
+
+    @Test
+    @DisplayName("Tag-Files lesen keine reservierten EL-Namen ungeschuetzt")
+    void keineReserviertenNamen() {
+        assertTrue(reservierteNamen("#{header} #{empty cookie ? 1 : 2}").size() == 2, "Der Waechter findet nichts");
+        assertTrue(reservierteNamen("#{bean.header} #{'header'} header=\"#{x}\"").isEmpty(), "Der Waechter meldet zu viel");
+        List<String> fehler = new ArrayList<>();
+        for (Path deklaration : taglibDeklarationen()) {
+            try (Stream<Path> dateien = Files.walk(deklaration.getParent().resolve("tags"))) {
+                dateien.filter(p -> p.toString().endsWith(".xhtml"))
+                        .forEach(p -> reservierteNamen(lies(p)).forEach(a -> fehler.add(ReactorLayout.relativ(p) + ": " + a)));
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+        assertTrue(fehler.isEmpty(), "Reservierter EL-Name als Attribut, ohne Angabe auf der Seite liefert er ein "
+                + "Faces-Objekt statt nichts:\n  " + String.join("\n  ", fehler));
+    }
 }

@@ -561,13 +561,15 @@ html[data-theme="dark"] .ui-tag.ui-tag-warning {
     color: #212529;
 }
 
-html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat) {
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat),
+html[data-theme] .ui-splitbutton.ui-button-secondary > .ui-button:not(.ui-button-outlined):not(.ui-button-flat) {
     background: #546e7a;
     border-color: #546e7a;
     color: #ffffff;
 }
 
-html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover,
+html[data-theme] .ui-splitbutton.ui-button-secondary > .ui-button:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
     background: #455a64;
     border-color: #455a64;
 }
@@ -647,4 +649,39 @@ html[data-theme] .ui-tag.ui-tag-danger {
     .layout-topbar-actions:has(.topbar-mandat) > .topbar-item > a {
         width: 32px;
     }
+}
+
+/* Karte 3087: der Eintrag der offenen Seite. Das Farbpaar ist auf Kontrast gerechnet und passt damit auch zum
+   dunklen Menü im hellen Modus. Die Vorfahren im Selektor schlagen die Regeln je Ebene aus menu.xhtml. */
+.menu-wrapper .layout-menu a[aria-current="page"][href],
+.menu-wrapper .layout-menu a[aria-current="page"][href]:hover {
+    background-color: var(--pt-primary-color);
+    color: var(--pt-primary-color-text);
+    font-weight: 600;
+}
+
+/* Zugeklappt, schmal und waagrecht zeigt nur das Obermenü, wo man ist. */
+.menu-wrapper .layout-menu li.pt-menue-pfad > a {
+    box-shadow: inset 4px 0 0 var(--pt-primary-color);
+    font-weight: 600;
+}
+
+/* Schmale Form: das Flyout liegt neben der Leiste, sie schnitt es ab und kein Untereintrag war erreichbar. */
+@media (min-width: 992px) {
+    .layout-slim .menu-wrapper,
+    .layout-slim .layout-menu-container {
+        overflow: visible;
+    }
+}
+
+/* Karte 3074: PrimeFaces zeigt Meldungen mit 85 % Deckkraft, der Seitentext schien durch. */
+body .ui-growl .ui-growl-item-container {
+    opacity: 1;
+    filter: none;
+}
+
+/* Karte 3110: FullCalendar faerbt Wochennummern fest grau auf grau. */
+html[data-theme] .fc .fc-daygrid-week-number {
+    background-color: var(--pt-flaeche-leise);
+    color: var(--pt-text-leise);
 }

@@ -3,6 +3,14 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import java.util.Map;
+import org.mockito.MockedStatic;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import jakarta.faces.context.FacesContext;
+import ch.plaintext.boot.menu.PrimefacesMenuItem;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
+import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.menu.MenuModelBuilder;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,8 +32,42 @@ class MenuBeanTest {
     @Mock
     private MenuModelBuilder menuModelBuilder;
 
+    @Mock
+    private MenuSeitenAlias menuSeitenAlias;
+
     @InjectMocks
     private MenuBean menuBean;
+
+    private MockedStatic<FacesContext> faces;
+
+    @BeforeEach
+    void ohneFaces() {
+        faces = mockStatic(FacesContext.class);
+    }
+
+    @AfterEach
+    void aufraeumen() {
+        faces.close();
+    }
+
+    @Test
+    void init_markiertDenEintragDerOffenenSeite_ueberDenAlias() {
+        MenuItemImpl item = new MenuItemImpl();
+        item.setCommand("rechnungen.html");
+        PrimefacesMenuItem eintrag = new PrimefacesMenuItem(item);
+        MenuModel model = new DefaultMenuModel();
+        model.getElements().add(eintrag);
+        when(menuModelBuilder.buildMenuModel()).thenReturn(model);
+        FacesContext context = mock(FacesContext.class, RETURNS_DEEP_STUBS);
+        when(context.getViewRoot().getViewId()).thenReturn("/kundenbeleg.xhtml");
+        when(context.getExternalContext().getRequestParameterMap()).thenReturn(Map.of());
+        faces.when(FacesContext::getCurrentInstance).thenReturn(context);
+        when(menuSeitenAlias.menuSeite("/kundenbeleg.xhtml")).thenReturn("rechnungen");
+
+        menuBean.init();
+
+        assertTrue(eintrag.isAktiv());
+    }
 
     @Test
     void init_shouldBuildMenuModel() {

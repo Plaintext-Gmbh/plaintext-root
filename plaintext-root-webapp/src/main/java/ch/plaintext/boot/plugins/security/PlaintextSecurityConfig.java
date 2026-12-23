@@ -49,6 +49,7 @@ public class PlaintextSecurityConfig {
 
     /** Login page — form login, OIDC login and the Ajax redirects (card 385) point here. */
     private static final String LOGIN_PAGE = "/login.html";
+    private static final String ADMIN = "ADMIN";
 
     private final String rememberMeSigningKey;
 
@@ -57,6 +58,7 @@ public class PlaintextSecurityConfig {
     private final PlaintextAuthenticationSuccessHandler authenticationSuccessHandler;
     private final PlaintextSecurityProperties securityProperties;
     private final JdbcClientRegistrationRepository clientRegistrationRepository;
+    private final String loginFarbe;
     private final PlaintextOidcUserService oidcUserService;
     private final HashedOneTimeTokenService hashedOneTimeTokenService;
     private final MagicLinkGenerationSuccessHandler magicLinkGenerationSuccessHandler;
@@ -82,7 +84,7 @@ public class PlaintextSecurityConfig {
 
     // Framework defaults: reachable without authentication
     private static final List<String> DEFAULT_PERMIT_ALL = List.of(
-            "/login.xhtml", "/login.html", "/jakarta.faces.resource/**",
+            "/login.xhtml", LOGIN_PAGE, "/jakarta.faces.resource/**",
             "/actuator/health",
             "/nosec/**",
             // Card 635: JWK set of this instance (RFC 7517). The path is the one prescribed by RFC 8414 and
@@ -198,6 +200,7 @@ public class PlaintextSecurityConfig {
         this.authenticationSuccessHandler = authenticationSuccessHandler;
         this.securityProperties = securityProperties;
         this.clientRegistrationRepository = clientRegistrationRepository;
+        this.loginFarbe = environment == null ? null : environment.getProperty("plaintext.oberflaeche.login-farbe");
         this.oidcUserService = oidcUserService;
         this.hashedOneTimeTokenService = hashedOneTimeTokenService;
         this.magicLinkGenerationSuccessHandler = magicLinkGenerationSuccessHandler;
@@ -331,8 +334,11 @@ public class PlaintextSecurityConfig {
                             // a call from outside always carries REQUEST. This rule therefore does NOT open /error
                             // to external callers (counter-check in the ErrorDispatchChainTest).
                             .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
+                            // Karte 3050: /faces/* is a second address of every view, and the page patterns below
+                            // do not match it. Nothing links there, so it is closed.
+                            .requestMatchers("/faces/**").denyAll()
                             .requestMatchers(permitAllArray).permitAll()
-                            .requestMatchers("/actuator/**").hasRole("ADMIN")
+                            .requestMatchers("/actuator/**").hasRole(ADMIN)
                             // SECURITY (card 304): /api/i18n/** is translation administration and used to lie
                             // only under anyRequest().authenticated() -- every ROLE_USER was allowed to
                             // overwrite translations for ALL tenants via POST /api/i18n/import
@@ -341,10 +347,10 @@ public class PlaintextSecurityConfig {
                             // the consuming page i18n-translations.xhtml hangs under the ROOT menu
                             // (RootSuperMenu roles={"ROOT"}) and would otherwise lose its export link
                             // if a root user has no admin role.
-                            .requestMatchers("/api/i18n/**").hasAnyRole("ADMIN", "ROOT")
+                            .requestMatchers("/api/i18n/**").hasAnyRole(ADMIN, "ROOT")
                             // Karte 2377 ROOT-6 (ENT-4 = A): the role list names every role of the instance;
                             // session ADMIN/ROOT, token = SCOPE_READ (always) plus the owner's real roles.
-                            .requestMatchers("/api/root/rollen").hasAnyRole("ADMIN", "ROOT")
+                            .requestMatchers("/api/root/rollen").hasAnyRole(ADMIN, "ROOT")
                             .requestMatchers("/api/branding/logo").authenticated()
                             .requestMatchers("/api/preferences/**").authenticated()
                             // SECURITY (card 314, item 5): the four /debug/* endpoints used to lie
@@ -372,7 +378,7 @@ public class PlaintextSecurityConfig {
                             // (checked across plaintext-app/-guild/-schuetu/-iot/-fwtool), so the rules
                             // can lock nothing away there.
                             .requestMatchers(ROOT_ONLY_PAGES).hasRole("ROOT")
-                            .requestMatchers(ADMIN_PAGES).hasAnyRole("ADMIN", "ROOT")
+                            .requestMatchers(ADMIN_PAGES).hasAnyRole(ADMIN, "ROOT")
                             .anyRequest().authenticated();
                 })
                 // SECURITY (card 308, H3): the menu guard used to run only as an
@@ -410,7 +416,7 @@ public class PlaintextSecurityConfig {
                         .clientRegistrationRepository(clientRegistrationRepository)
                         // Karte 2608: idp/lang/theme eines Login-Links gehen an Keycloak (kc_idp_hint, ui_locales, pt_theme)
                         .authorizationEndpoint(a -> a.authorizationRequestResolver(
-                                new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository)))
+                                new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository, loginFarbe)))
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(oidcUserService)
                         )
@@ -458,7 +464,7 @@ public class PlaintextSecurityConfig {
         OidcClientInitiatedLogoutSuccessHandler handler =
                 new OidcClientInitiatedLogoutSuccessHandler(clientRegistrationRepository);
         handler.setPostLogoutRedirectUri("{baseUrl}/login.html");
-        handler.setDefaultTargetUrl("/login.html");
+        handler.setDefaultTargetUrl(LOGIN_PAGE);
         return handler;
     }
 

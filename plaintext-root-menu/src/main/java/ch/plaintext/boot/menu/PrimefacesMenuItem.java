@@ -16,12 +16,27 @@ public class PrimefacesMenuItem extends DefaultMenuItem {
     private final AbstractMenuItem item;
     private I18nProvider i18nProvider;
     private Supplier<String> languageSupplier;
+    private boolean aktiv;
 
     public PrimefacesMenuItem(AbstractMenuItem item) {
         this.item = item;
         this.setValue(item.getTitle());
         this.setUrl(item.getCommand());
         this.setIcon(item.getIc());
+    }
+
+    /** The entry of the open page (Karte 3087). */
+    public boolean isAktiv() {
+        return aktiv;
+    }
+
+    void setAktiv(boolean aktiv) {
+        this.aktiv = aktiv;
+    }
+
+    /** The registered link; {@link #getUrl()} may show another one ({@link MenuLinkZiel}). */
+    String getCommandLink() {
+        return item.getCommand();
     }
 
     public void setI18nProvider(I18nProvider i18nProvider) {

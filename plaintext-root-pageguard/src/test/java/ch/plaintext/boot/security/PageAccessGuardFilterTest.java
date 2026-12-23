@@ -54,7 +54,8 @@ class PageAccessGuardFilterTest {
 
     private MockHttpServletRequest request(String methode, String uri) {
         MockHttpServletRequest request = new MockHttpServletRequest(methode, uri);
-        request.setRequestURI(uri);
+        // wie der Container: servletPath dekodiert, requestURI roh
+        request.setServletPath(java.net.URLDecoder.decode(uri, java.nio.charset.StandardCharsets.UTF_8));
         return request;
     }
 
@@ -138,6 +139,7 @@ class PageAccessGuardFilterTest {
         when(service.hasAccessToView("/mandatemenu.xhtml")).thenReturn(false);
         MockHttpServletRequest request = request("GET", "/app/mandatemenu.html");
         request.setContextPath("/app");
+        request.setServletPath("/mandatemenu.html");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         filter().doFilter(request, response, chain);
@@ -212,5 +214,17 @@ class PageAccessGuardFilterTest {
 
         verify(chain).doFilter(request, response);
         verifyNoInteractions(service);
+    }
+
+    @Test
+    @DisplayName("Karte 3050: geprueft wird der dekodierte Pfad, wie ihn der Container dem FacesServlet gibt")
+    void kodierterPfadWirdWieDerDekodierteGeprueft() throws ServletException, IOException {
+        when(service.hasAccessToView("/kontakte.xhtml")).thenReturn(false);
+        for (String pfad : new String[]{"/kontakte.xhtm%6c", "/kontakt%65.xhtml", "/faces/kontakte.xhtm%6c", "/faces/faces/kontakte.xhtml"}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            filter().doFilter(request("POST", pfad), response, chain);
+            assertEquals(403, response.getStatus(), pfad);
+        }
+        verify(chain, never()).doFilter(any(), any());
     }
 }

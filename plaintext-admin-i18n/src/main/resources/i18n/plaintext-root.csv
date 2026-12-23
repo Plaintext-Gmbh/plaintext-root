@@ -1060,9 +1060,6 @@ Sessions;it;Sessioni
 Setup;en;Setup
 Setup;fr;Configuration
 Setup;it;Configurazione
-Swagger;en;Swagger
-Swagger;fr;Swagger
-Swagger;it;Swagger
 Watch;en;Watch
 Watch;fr;Watch
 Watch;it;Watch
@@ -1371,6 +1368,16 @@ Startseite gespeichert, sie gilt sofort.;it;Pagina iniziale salvata, vale subito
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;en;Reset, the configuration of the instance applies again.
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;fr;Réinitialisé, la configuration de l’instance s’applique de nouveau.
 Zurückgesetzt, es gilt wieder die Konfiguration der Instanz.;it;Ripristinato, vale di nuovo la configurazione dell’istanza.
+# Karte 3087: Dashboard je Instanz ausblenden
+Dashboard anzeigen;en;Show dashboard
+Dashboard anzeigen;fr;Afficher le tableau de bord
+Dashboard anzeigen;it;Mostra la dashboard
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;en;Off: no menu entry, and the address of the dashboard leads to the start page. Permissions do not change.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;fr;Désactivé : pas d’entrée de menu, et l’adresse du tableau de bord mène à la page d’accueil. Les droits ne changent pas.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;it;Disattivato: nessuna voce di menu, e l’indirizzo della dashboard porta alla pagina iniziale. I diritti non cambiano.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;en;Without the dashboard another start page is needed. First choose a page above.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;fr;Sans tableau de bord, il faut une autre page d’accueil. Choisissez d’abord une page ci-dessus.
+Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;it;Senza dashboard serve un’altra pagina iniziale. Scegliere prima una pagina qui sopra.
 Dashboard;en;Dashboard
 Dashboard;fr;Tableau de bord
 Dashboard;it;Dashboard
@@ -1404,3 +1411,27 @@ Oben;it;In alto
 Seitlich;en;Side
 Seitlich;fr;Sur le côté
 Seitlich;it;Laterale
+Wählen Sie Ihre Designfarbe;en;Choose your design colour
+Wählen Sie Ihre Designfarbe;fr;Choisissez votre couleur
+Wählen Sie Ihre Designfarbe;it;Scelga il Suo colore
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;en;You can change the colour at any time in the settings at the top right:
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;fr;Vous pouvez changer la couleur à tout moment dans les réglages en haut à droite :
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;it;Può cambiare il colore in qualsiasi momento nelle impostazioni in alto a destra:
+Zahnrad;en;Gear icon
+Zahnrad;fr;Roue dentée
+Zahnrad;it;Ingranaggio
+Überspringen;en;Skip
+Überspringen;fr;Passer
+Überspringen;it;Salta
+Übernehmen;en;Apply
+Übernehmen;fr;Appliquer
+Übernehmen;it;Applica
+Grün;en;Green
+Grün;fr;Vert
+Grün;it;Verde
+Blau;en;Blue
+Blau;fr;Bleu
+Blau;it;Blu
+Orange;en;Orange
+Orange;fr;Orange
+Orange;it;Arancione

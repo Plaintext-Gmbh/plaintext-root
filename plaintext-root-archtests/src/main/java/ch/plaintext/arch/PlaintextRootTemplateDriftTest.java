@@ -152,7 +152,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",
                 "48160571a98591d0fdb371e19b025f0abc19b4c7d7713f0cf0408c1147633bc1");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
-                "31173942c81776edb9ea2d74fd891afbc7c095b52f0a24e91c0b352ea7b9d592");
+                "6bd6db71a83893493ea5e12e476783e7ee37de21d3c99f711056666b71474335");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
                 "8728d1010eb010e93f805c09d1d2c3f879add4d0398bd4a4bb447d96a0805649");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
@@ -190,11 +190,11 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/images/favicon.ico",
                 "07836b4eebb662f33d1e889673dd9589b7f7ef77af73d59359c518b805c259b9");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/config.js",
-                "2e98de10ae682dfc9ad186a07603368f8c3901feaaeeafc025a5aad4efc8fe09");
+                "5f0af5fd8f925908ae1ce22041e9eead577c9fdaadd6717ef9209036d499441d");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/global-search.js",
                 "020d5379125f0285ca9220f638f29c5ae92837a87f1dafae11ff30469671e4d3");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/menu.js",
-                "d062e2ff0861dd4af1d41302d7c602f44b9b83faf328f68b33e26262314bc8d7");
+                "2726010d8ea0c0abf1adbdc86fbfba826ecb6604f8971b36f2578259dc841145");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/primefaces-fixes.js",
                 "38e3e18c6625d884f97be2f2e42e90a898bd10584d15680e210092df44d0d525");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/pushstate.js",
@@ -204,13 +204,13 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/primefaces-plaintext/theme.css",
                 "39f7efe0fc2eff1aa9e2799a0567590d9c927be1a02423c7eaf90f1a271f1abc");
         GETEILTE_DATEIEN.put("META-INF/tags/colAmount.xhtml",
-                "a60109c833b9728cabb16c335dcfdde0b0052ba46a4ca390183d667541bf21a6");
+                "366d41687171276e33aa4ae6cb69c2dc1eb9e3a9e861adc81bf7249c1f10e72c");
         GETEILTE_DATEIEN.put("META-INF/tags/colDate.xhtml",
-                "d44083bd3c1c56c6827c52c0edfbd1c7dfe9257ad1da99ddb0f1a16841b65fd3");
+                "554aa2d3757f15449061ddc3802c21d4c7a6c0808114f0528336640591f2e452");
         GETEILTE_DATEIEN.put("META-INF/tags/colText.xhtml",
-                "c93a52fff9ae0a97e71dbf6da8771a256dc966331a8882ad662ef7347943f44e");
+                "9576055667ec8af3b8e2d83ab85534de8bbe4cd063069cc7ccf4447c5e88d699");
         GETEILTE_DATEIEN.put("META-INF/tags/deleteButton.xhtml",
-                "b8d851d953ed15e3327eda2f6e44f119ce6b596c9956e97eea7bad8b1c572fd1");
+                "b46be6be1fde321728cdf19cdcff4c523daff18df1aa6db4b022c9610c67e25a");
         GETEILTE_DATEIEN.put("META-INF/tags/table.xhtml",
                 "883a403bf650993565fa3a4aaa0bffcf1dd8a868552b5b4367d8fbf6ce06cfe5");
     }

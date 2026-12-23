@@ -15,10 +15,11 @@ endpoint at `/actuator/prometheus` is enabled by default.
 | `/actuator/prometheus`    | Prometheus exposition format                     | `ROLE_ADMIN`        |
 
 `/actuator/prometheus` is gated behind `ROLE_ADMIN` via
-`PlaintextSecurityConfig`. In setups where Prometheus runs unauthenticated
-inside the same trust boundary, scrape with an admin API token (see
-`plaintext-admin-apitoken`) or expose the endpoint over a separate port
-that is firewalled to the metrics network only.
+`PlaintextSecurityConfig`. Out of the box only a signed-in administrator can read it.
+
+**An API token does not open it.** The bearer filter of `plaintext-admin-apitoken` runs after the security chain, which has already
+redirected the request to the login page. There is no HTTP Basic login either. An application that wants to be scraped adds a
+`SecurityFilterChain` bean of its own for exactly this path, ordered before the main chain, with an authentication of its choice.
 
 ## Default tags
 
@@ -40,7 +41,6 @@ Spring Boot/Micrometer ship a sensible default set:
 - `hikaricp_connections_active|idle|usage_seconds`
 - `tomcat_sessions_active_current_sessions`
 - `logback_events_total` (per level)
-- `flyway_migrations_executed_total`
 
 ## Prometheus scrape config
 
@@ -48,7 +48,7 @@ Spring Boot/Micrometer ship a sensible default set:
 scrape_configs:
   - job_name: plaintext-root
     metrics_path: /actuator/prometheus
-    bearer_token: <api-token-with-ROLE_ADMIN>
+    # plus the authentication your own filter chain expects (see above)
     scheme: https
     static_configs:
       - targets:
@@ -69,9 +69,12 @@ The starter board has four rows:
 
 1. **Service health** — uptime, JVM heap, GC pauses
 2. **HTTP traffic** — request rate, latency p95, error rate
-3. **Database** — Hikari active/idle connections, Flyway migration count
-4. **Login & security** — request counts on `/login` and `/logout`,
-   failed-auth event count
+3. **Database** — Hikari active/idle connections, Flyway migrations
+4. **Login & security** — request counts on `/login` and `/logout`
+
+Two panels stay empty with the default configuration: *latency p95* needs the histogram buckets
+(`management.metrics.distribution.percentiles-histogram.http.server.requests: true`), and the Flyway panel queries
+`flyway_migrations_executed_total`, which the application does not export.
 
 The dashboard is intentionally minimal — operators are expected to extend
 it with deployment-specific panels (pod/container CPU, JVM threads, etc.).
@@ -81,8 +84,8 @@ it with deployment-specific panels (pod/container CPU, JVM threads, etc.).
 ```bash
 mvn spring-boot:run -pl plaintext-root-webapp
 
-# In another shell, with admin credentials:
-curl -u admin:secret http://localhost:8080/actuator/prometheus | head -20
+# Then sign in as an administrator in the browser and open
+# http://localhost:8080/actuator/prometheus
 ```
 
 You should see lines like:

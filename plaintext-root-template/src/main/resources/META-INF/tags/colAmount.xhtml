@@ -19,7 +19,7 @@
       REQUIRED: header, value
       OPTIONAL: width, pattern, currency, colClass, colRendered
     -->
-    <p:column headerText="#{header}"
+    <p:column headerText="#{header eq facesContext.externalContext.requestHeaderMap ? '' : header}"
               rendered="#{empty colRendered ? true : colRendered}"
               styleClass="pt-zahl #{colClass}"
               style="width:#{empty width ? '120px' : width}; text-align:right;">

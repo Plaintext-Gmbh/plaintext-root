@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Service to analyze JPA entities using reflection
@@ -35,12 +36,12 @@ public class EntityMetadataService {
      * SECURITY (Karte 307, MEDIUM): field names that must NEVER appear as a column or be editable in
      * the generic data management — ciphertexts/secrets/hashes (e.g. {@code SecretEntry.wertEncrypted},
      * documented in the code as "NIE im UI anzeigen (one-way)"). Defense in depth on top of the
-     * entity exclusion list in EntityRegistryService. Matched case-insensitively.
+     * entity exclusion list in EntityRegistryService. Matched case-insensitively by suffix (Karte 3050):
+     * modules prefix the names ({@code imapPassword}, {@code publicToken}), an exact list missed those.
      */
-    private static final Set<String> SENSITIVE_FIELDS = new HashSet<>(Arrays.asList(
-            "wertencrypted", "password", "passwordhash", "tokenhash", "token", "secret",
-            "totpsecret", "recoverycodes"
-    ));
+    private static final Pattern SENSITIVE_FIELDS = Pattern.compile(
+            ".*(password|passwort|token|secret|hash|encrypted|chiffre|sessionid|recoverycodes)",
+            Pattern.CASE_INSENSITIVE);
 
     public EntityDescriptor analyzeEntity(Class<?> entityClass) {
         EntityDescriptor descriptor = new EntityDescriptor();
@@ -76,7 +77,7 @@ public class EntityMetadataService {
     private boolean shouldIncludeField(Field field) {
         int modifiers = field.getModifiers();
         // SECURITY (Karte 307, MEDIUM): sensitive fields (ciphertexts/secrets/hashes) never reach the data UI.
-        if (SENSITIVE_FIELDS.contains(field.getName().toLowerCase())) {
+        if (SENSITIVE_FIELDS.matcher(field.getName()).matches()) {
             return false;
         }
         return !Modifier.isStatic(modifiers) &&

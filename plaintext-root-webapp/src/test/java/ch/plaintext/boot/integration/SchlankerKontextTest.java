@@ -15,6 +15,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.ClassUtils;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * Proof that the Spring context of plaintext-root starts <b>without</b> the deselectable admin
@@ -108,14 +108,10 @@ class SchlankerKontextTest {
     @Test
     void modulJarsSindNichtAufDemClasspath() {
         for (String klasse : ABGEWAEHLTE_KLASSEN) {
-            try {
-                Class.forName(klasse);
-                fail("'" + klasse + "' ist auf dem Classpath. Dieser Test beweist nur etwas in der "
-                        + "Surefire-Ausfuehrung 'kontext-ohne-abwaehlbare-module' (pom.xml), die die "
-                        + "Modul-Jars per classpathDependencyExcludes entfernt.");
-            } catch (ClassNotFoundException | NoClassDefFoundError erwartet) {
-                // exactly as it should be
-            }
+            assertFalse(ClassUtils.isPresent(klasse, getClass().getClassLoader()),
+                    "'" + klasse + "' ist auf dem Classpath. Dieser Test beweist nur etwas in der "
+                            + "Surefire-Ausfuehrung 'kontext-ohne-abwaehlbare-module' (pom.xml), die die "
+                            + "Modul-Jars per classpathDependencyExcludes entfernt.");
         }
     }
 

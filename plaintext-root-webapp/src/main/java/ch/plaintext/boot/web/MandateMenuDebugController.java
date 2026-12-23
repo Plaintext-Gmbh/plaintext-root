@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
-import java.util.Optional;
 
 /**
  * SECURITY (card 314, item 5): diagnostic endpoint, registered in the dev profile only.
@@ -43,45 +42,51 @@ public class MandateMenuDebugController {
             sb.append("<p>Found ").append(allConfigs.size()).append(" configurations</p>");
 
             for (MandateMenuConfig config : allConfigs) {
-                sb.append("<h3>Mandate: ").append(config.getMandateName()).append("</h3>");
-                sb.append("<p>Hidden Menus:</p><ul>");
-                if (config.getHiddenMenus() != null && !config.getHiddenMenus().isEmpty()) {
-                    for (String menu : config.getHiddenMenus()) {
-                        sb.append("<li><code>").append(menu).append("</code></li>");
-                    }
-                } else {
-                    sb.append("<li><em>No hidden menus</em></li>");
-                }
-                sb.append("</ul>");
+                appendMandat(sb, config);
             }
 
             // Test specific mandate
             sb.append("<h2>Test 'default' Mandate</h2>");
-            Optional<MandateMenuConfig> defaultConfig = repository.findByMandateName("default");
-            if (defaultConfig.isPresent()) {
-                MandateMenuConfig config = defaultConfig.get();
-                sb.append("<p>Found config for 'default'</p>");
-                sb.append("<p>Hidden menus:</p><ul>");
-                for (String menu : config.getHiddenMenus()) {
-                    sb.append("<li><code>").append(menu).append("</code></li>");
-                }
-                sb.append("</ul>");
-
-                // Test visibility
-                sb.append("<h3>Visibility Tests</h3>");
-                String[] testMenus = {"Kontakt", "Kontakte", "Admin", "Root"};
-                for (String testMenu : testMenus) {
-                    boolean isHidden = config.isMenuHidden(testMenu);
-                    sb.append("<p><code>").append(testMenu).append("</code>: ")
-                       .append(isHidden ? "<span style='color: red;'>HIDDEN</span>" : "<span style='color: green;'>VISIBLE</span>")
-                       .append("</p>");
-                }
-            } else {
-                sb.append("<p style='color: orange;'>No config found for 'default'</p>");
-            }
+            repository.findByMandateName("default").ifPresentOrElse(
+                    config -> appendSichtbarkeit(sb, config),
+                    () -> sb.append("<p style='color: orange;'>No config found for 'default'</p>"));
         }
 
         sb.append("</body></html>");
         return sb.toString();
+    }
+
+    private static void appendMandat(StringBuilder sb, MandateMenuConfig config) {
+        sb.append("<h3>Mandate: ").append(config.getMandateName()).append("</h3>");
+        sb.append("<p>Hidden Menus:</p><ul>");
+        if (config.getHiddenMenus() != null && !config.getHiddenMenus().isEmpty()) {
+            appendMenus(sb, config);
+        } else {
+            sb.append("<li><em>No hidden menus</em></li>");
+        }
+        sb.append("</ul>");
+    }
+
+    private static void appendSichtbarkeit(StringBuilder sb, MandateMenuConfig config) {
+        sb.append("<p>Found config for 'default'</p>");
+        sb.append("<p>Hidden menus:</p><ul>");
+        appendMenus(sb, config);
+        sb.append("</ul>");
+
+        // Test visibility
+        sb.append("<h3>Visibility Tests</h3>");
+        String[] testMenus = {"Kontakt", "Kontakte", "Admin", "Root"};
+        for (String testMenu : testMenus) {
+            boolean isHidden = config.isMenuHidden(testMenu);
+            sb.append("<p><code>").append(testMenu).append("</code>: ")
+               .append(isHidden ? "<span style='color: red;'>HIDDEN</span>" : "<span style='color: green;'>VISIBLE</span>")
+               .append("</p>");
+        }
+    }
+
+    private static void appendMenus(StringBuilder sb, MandateMenuConfig config) {
+        for (String menu : config.getHiddenMenus()) {
+            sb.append("<li><code>").append(menu).append("</code></li>");
+        }
     }
 }

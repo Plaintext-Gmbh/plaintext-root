@@ -6,6 +6,7 @@ package ch.plaintext.boot.plugins.security.persistence;
 import ch.plaintext.boot.plugins.security.model.UserMandate;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -45,5 +46,6 @@ public interface UserMandateRepository extends JpaRepository<UserMandate, Long> 
     List<UserMandate> findByMandatIgnoreCase(String mandat);
 
     /** Removes all assignments of a user (for a complete re-set). */
+    @Transactional
     void deleteByUsername(String username);
 }

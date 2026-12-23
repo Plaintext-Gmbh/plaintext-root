@@ -233,7 +233,7 @@ class StartseitenSchleifeChainTest {
     void gespeicherteStartseite_wirktSofort() {
         String name = benutzer("");
         try {
-            homeSeite.speichern("home.html", java.util.Map.of("de", "<h1>Aus dem Setup</h1><script>boese()</script>"));
+            homeSeite.speichern("home.html", true, java.util.Map.of("de", "<h1>Aus dem Setup</h1><script>boese()</script>"));
             String session = login(name);
             assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("home.html"));
             String seite = get("/home.html", session, MediaType.TEXT_HTML_VALUE).getBody();
@@ -243,7 +243,7 @@ class StartseitenSchleifeChainTest {
 
             // Gespeichert, aber weg (Modul entfernt) oder fuer den Benutzer gesperrt: Dashboard.
             for (String zu : java.util.List.of("gibtesnicht.html", "setup.html")) {
-                homeSeite.speichern(zu, java.util.Map.of());
+                homeSeite.speichern(zu, true, java.util.Map.of());
                 assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("index.html"), zu);
                 assertEquals("/index.html", pfad(location(get("/home.html", session, MediaType.TEXT_HTML_VALUE))), zu);
             }
@@ -251,6 +251,38 @@ class StartseitenSchleifeChainTest {
             homeSeite.zuruecksetzen();
         }
         assertTrue(location(get("/", login(name), MediaType.TEXT_HTML_VALUE)).endsWith("index.html"));
+    }
+
+    @Test
+    @DisplayName("Karte 3087: ohne Dashboard kein Verweis, die Adresse fuehrt zur Startseite, nie in eine Schleife")
+    void ohneDashboard() {
+        String session = login(benutzer(""));
+        String root = login(benutzer("", "root"));
+        try {
+            homeSeite.speichern("home.html", true, java.util.Map.of("de", "<h1>Eigene</h1>"));
+            assertTrue(menueLinks(get("/home.html", session, MediaType.TEXT_HTML_VALUE).getBody()).contains("index.html"), "Vorgabe: sichtbar");
+
+            homeSeite.speichern("home.html", false, java.util.Map.of("de", "<h1>Eigene</h1>"));
+            for (String adresse : java.util.List.of("/index.html", "/index.xhtml", "/index.html?a=1")) {
+                String ziel = pfad(location(get(adresse, session, MediaType.TEXT_HTML_VALUE)));
+                if (ziel.equals("/index.html")) {
+                    ziel = pfad(location(get(ziel, session, MediaType.TEXT_HTML_VALUE)));
+                }
+                assertEquals("/home.html", ziel, adresse);
+            }
+            ResponseEntity<String> seite = get("/home.html", session, MediaType.TEXT_HTML_VALUE);
+            assertEquals(200, seite.getStatusCode().value());
+            assertTrue(!menueLinks(seite.getBody()).contains("index.html"));
+
+            // Startseite nur fuer ROOT: der Benutzer kommt nicht hinein und bleibt auf dem Dashboard, ohne Schleife.
+            homeSeite.speichern("setup.html", false, java.util.Map.of());
+            assertEquals(200, get("/index.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
+            assertNotEquals(200, get("/setup.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
+            assertEquals("/setup.html", pfad(location(get("/index.html", root, MediaType.TEXT_HTML_VALUE))));
+        } finally {
+            homeSeite.zuruecksetzen();
+        }
+        assertEquals(200, get("/index.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
     }
 
     @Test

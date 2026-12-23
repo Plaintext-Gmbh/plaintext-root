@@ -2,7 +2,8 @@
  * Copyright (C) plaintext.ch, 2026.
  *
  * Auf- und Zuklappen des Seitenmenues (menu.xhtml): drei Ebenen, gemessene Uebergangshoehen,
- * Wiederherstellen des zuletzt offenen Zweigs aus dem sessionStorage, Flyout-Verhalten in den
+ * Oeffnen des Zweigs der offenen Seite (li.pt-menue-pfad, Karte 3087), ohne Eintrag der zuletzt
+ * offene aus dem sessionStorage, Flyout-Verhalten in den
  * Modi Slim/Horizontal.
  *
  * WARUM ALS EIGENE DATEI (Welle 4, CSP ohne 'unsafe-inline'):
@@ -100,9 +101,30 @@ function ptInlineHoehenEntfernen() {
     });
 }
 
+// Karte 3087: Der Server markiert den Eintrag der offenen Seite (aria-current) und die Zweige darueber
+// (li.pt-menue-pfad). Nur beim ersten Lauf oeffnen: der zweite, verspaetete Lauf unten wuerde sonst wieder
+// aufklappen, was inzwischen von Hand geschlossen wurde.
+function ptSeiteZeigen() {
+    var menue = $('.layout-menu');
+    var link = menue.find('a[aria-current="page"]')[0];
+    if (!link || menue.data('ptSeiteGezeigt')) return;
+    menue.data('ptSeiteGezeigt', true);
+    if (isSlimOrHorizontal()) return;   // dort waere ein offener Zweig ein Flyout ueber dem Inhalt
+    menue.find('li.pt-menue-pfad').each(function() {
+        $(this).addClass($(this).hasClass('layout-nested-submenu') ? 'active-submenu' : 'active-menuitem');
+        ptOeffnen($(this).children('ul')[0], false);
+    });
+    var rahmen = $('.layout-menu-container')[0];
+    var unten = link.getBoundingClientRect().bottom - rahmen.getBoundingClientRect().bottom;
+    if (unten > 0) {
+        rahmen.scrollTop += unten + rahmen.clientHeight / 2;
+    }
+}
+
 function setupSubmenuHandlers() {
-    var openSubmenuLabel = window.submenuToRestore || sessionStorage.getItem('openSubmenuLabel');
-    var openNestedLabel = sessionStorage.getItem('openNestedSubmenuLabel');
+    var seiteImMenue = $('.layout-menu a[aria-current="page"]').length > 0;
+    var openSubmenuLabel = seiteImMenue ? null : window.submenuToRestore || sessionStorage.getItem('openSubmenuLabel');
+    var openNestedLabel = seiteImMenue ? null : sessionStorage.getItem('openNestedSubmenuLabel');
 
     // Dritte Ebene zuerst verdrahten: der Handler stoppt die
     // Weitergabe, damit der Klick auf ein verschachteltes Submenue
@@ -236,6 +258,8 @@ function setupSubmenuHandlers() {
             });
         }
     });
+
+    ptSeiteZeigen();
 
     // Modus- und Breitenwechsel: im Flyout stoeren die gesetzten
     // Hoehen, zurueck in der Sidebar fehlen sie. Beides hier

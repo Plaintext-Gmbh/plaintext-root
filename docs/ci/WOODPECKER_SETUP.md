@@ -5,24 +5,13 @@ A runbook for wiring a repository of this family to the Woodpecker instance at
 repository, so it states what to *verify* after each step, not just what to
 type — a CI pipeline that reports green without having run is worse than none.
 
-> **Status, 30 August 2026.** Seven repositories run on Woodpecker:
-> plaintext-root, -app, -guild, -iot, -schuetu, -config, -dockercompose.
-> plaintext-scripts is still on GitHub Actions.
-
 ## 1. What you are connecting to
 
-| Piece | Where | Notes |
-|-------|-------|-------|
-| Woodpecker server | `https://ci.plaintext.ch` | container `woodpecker-server` on the NAS |
-| Agent | same host | Docker backend: every step is its own container |
-| Parallelism | `WOODPECKER_MAX_WORKFLOWS=4` | four workflows at once; the NAS has 6 CPUs |
-| Maven cache | Docker volume `woodpecker-m2` → `/root/.m2` | mounted into **every** step by the agent |
-| Stack definition | `plaintext-dockercompose`, path `tri/woodpecker` | change it there, not on the host |
+A Woodpecker server at `https://ci.plaintext.ch` and agents with the Docker backend: every step is a container of its own.
+The Maven cache is mounted into every step by the agent. How many workflows run at once is a setting of the agent.
 
-The stack is the one thing in the gitops repository that Woodpecker must **not**
-deploy itself — it would replace the agent that is running the pipeline. It is
-listed in `PROJEKTE_GESPERRT` in `ci-lib/deploy.sh`; roll it out by hand with
-`./build deploy tri/woodpecker` and write the new hash into `hashes.yaml`.
+The stack itself is defined in a private operations repository and must not be deployed by a Woodpecker pipeline: that would
+replace the agent running it.
 
 ## 2. Files a repository needs
 
@@ -30,7 +19,7 @@ listed in `PROJEKTE_GESPERRT` in `ci-lib/deploy.sh`; roll it out by hand with
 .ci-engine                 one word: github | woodpecker
 .woodpecker/waechter.sh    guard, sourced first by every step
 .woodpecker/build.yml      pull requests: compile + tests
-.woodpecker/deploy.yml     master: release, publish, deploy
+.woodpecker/deploy.yml     push to master: release, publish, deploy
 .woodpecker/<extra>.yml    optional: playwright.yml, sonar.yml, secret-scan.yml
 ```
 
@@ -45,37 +34,25 @@ Two constraints that are easy to get wrong:
 - **Every step sources the guard first**, as its first command:
   `- . .woodpecker/waechter.sh`. The guard reads `.ci-engine`; if it says
   `github`, the step exits 0 without doing anything. That is what makes the
-  switch a commit you can revert, instead of a setting in a database on the NAS.
+  switch a commit you can revert, instead of a setting on the server.
 
 ## 3. Wiring a new repository
 
 1. **Enable the repository** in the Woodpecker UI (`ci.plaintext.ch` → Add
    repository). Nothing in the repo has any effect before this.
-2. **Grant trust if the pipeline mounts volumes.** A step that needs
-   `/var/run/docker.sock` (Testcontainers, docker builds) requires
-   *Settings → Project → Trusted: Volumes*. Without it the pipeline fails at
-   parse time with `Insufficient trust level to use volumes`. Grant volumes
-   only — not network, not security.
-3. **Add the secrets** the pipeline references. Currently in use across this
-   family:
-
-   | Secret | Used for |
-   |--------|----------|
-   | `maven_nas_token` | reading/publishing artifacts on `maven.plaintext.ch` |
-   | `mvn_deploy_token` | publishing to the GitHub package registry |
-   | `ssh_private_key` | deploying to the NAS |
-   | `sonar_token` | SonarQube analysis |
-   | `pushover_app_token`, `pushover_user_key` | failure notifications |
-
+2. **Grant trust only if the pipeline mounts volumes.** Without it such a pipeline fails at parse time with
+   `Insufficient trust level to use volumes`. Trusted volumes are all-or-nothing: the pipeline of a pull request could then
+   mount anything on the agent, the Docker socket included. plaintext-root does without; keep it that way for a public
+   repository.
+3. **Add the secrets** under the exact names the pipeline files reference (`from_secret:`). In a public repository remember
+   that a pull request runs with *its own* version of the pipeline files: give such secrets the smallest scope that works.
 4. **Create the crons** the pipelines filter on. `when: event: cron` matches by
    **name**, not by expression, so a pipeline waiting for `cron: nightly` never
    runs until a cron with exactly that name exists. In use: `nightly` and
    `wochenanalyse`. Crons can only be created in the UI or through the API —
    there is no file for them in the repository.
 5. **Copy the pipeline files** from the closest sibling repository and adapt
-   ports, module names and deploy targets. plaintext-app is the fullest example
-   (build, deploy, verify-dev, verify-prod, analyse, e2e-smoke), plaintext-root
-   the simplest that still releases (build, deploy, playwright, sonar).
+   module names and targets. plaintext-root is the simplest that still releases (build, deploy, playwright, sonar).
 6. **Flip `.ci-engine` to `woodpecker`** and, in the same pull request, delete
    or disable the GitHub workflow it replaces. Leaving both live means two
    engines deploying the same commit.
@@ -94,47 +71,27 @@ write the property name in prose.
 **A pipeline `error` produces no commit status.** `failure` (a step failed) is
 reported to GitHub; `error` (the config could not be parsed) is not. If a
 repository seems to have stopped building, look at the pipeline list in the UI
-or query the database (section 6) — the pull request will look clean.
+— the pull request will look clean.
 
-**The Maven build cache outlives the run.** `woodpecker-m2` is shared across
-repositories and holds `~/.m2/build-cache`. On a cache hit the module is
-"restored" as a jar only: there is no `target/test-classes` (Failsafe then
-reports `No tests matching pattern ... were executed`) and files unpacked during
-`prepare-package` are missing from `target/classes`. Any step that runs against
-`target/` after `mvn install` — Playwright integration tests, for instance —
-needs `-Dmaven.build.cache.enabled=false` on both Maven invocations.
+**The Maven build cache outlives the run.** On a cache hit a module is "restored" as a jar only: there is no
+`target/test-classes` (Failsafe then reports `No tests matching pattern ... were executed`), and files unpacked during
+`prepare-package` are missing from `target/classes`. Any step that runs against `target/` after `mvn install` needs
+`-Dmaven.build.cache.enabled=false` on both Maven invocations.
 
-**The build cache also swallows the test *reports*.** Same mechanism, different
-victim: a restored module has no `target/surefire-reports` either, so anything
-reading them sees nothing. On a pull request that touches no Java file, that is
-*every* module — `coverage-uebersicht` printed an empty table for months without
-anyone noticing, and pipeline 50 (card 1018) showed it plainly. The fix is
-`attachedOutputs` in `.mvn/maven-build-cache-config.xml`, which saves and
-restores those directories with the jar; existing cache entries pick it up only
-at their next real build (`-Dmaven.build.cache.skipCache=true` fills them all in
-one run). See docs/CI.md, "Test reports".
+**The build cache also swallows the test *reports*.** A restored module has no fresh `target/surefire-reports` either.
+plaintext-root switches the cache off in `build.yml` for that reason, see [CI pipeline](../CI.md#test-reports).
 
-**A manual run starts EVERY workflow of the repository, not the one you meant.**
-`when: - event: manual` is present in all four files of plaintext-root, so
-`POST /api/repos/6/pipelines` (or the "Run pipeline" button) also fires
-`deploy.yml` and `sonar.yml`. Paid for on 31 August 2026: a manual run intended
-for `build.yml` also pushed a full SonarQube analysis of a feature branch onto
-the `ch.plaintext:plaintext-root` project — the step passes no `sonar.branch.name`,
-so it overwrites the main analysis until the next weekly run. Nothing was
-released: `deploy.yml` forces `DEPLOY_TARGET=ci-only` for manual events and exits
-before publishing. That guard is the only reason a manual run is safe — do not
-remove it, and expect the Sonar side effect.
+**A manual run starts EVERY workflow of the repository with `event: manual`, not the one you meant.** A restart also inherits
+the variables of the original run. A release or deploy workflow must therefore have no manual trigger (card 1919), and an
+expensive one should demand a variable (`analyse = voll` in `sonar.yml`).
 
 **`[skip-ci]` with a hyphen means nothing to Woodpecker.** It honours the
 GitHub spellings `[skip ci]` and `[ci skip]`. A release commit tagged
 `[skip-ci]` still triggers a run — harmless here, but do not rely on it to
 suppress one.
 
-**Testcontainers needs a Docker socket the step does not have by default.**
-`build.yml` mounts `/var/run/docker.sock` (hence the trusted-volumes flag);
-`deploy.yml` in plaintext-app did not, and the release step failed *after*
-pushing the tag and half the artifacts. Either mount the socket in every step
-that runs such a test, or exclude the test there.
+**Testcontainers needs a Docker socket the step does not have.** Mounting it means trusted volumes for the whole repository.
+Prefer a service container or an embedded PostgreSQL, as plaintext-root does.
 
 **Service containers start at the same time as the steps.** Woodpecker has no
 `--health-cmd` gate, so a step that needs PostgreSQL must wait for it. The
@@ -166,33 +123,11 @@ check that the artifact really landed
 (`curl -s -o /dev/null -w '%{http_code}' https://maven.plaintext.ch/releases/ch/plaintext/<artifact>/<version>/<artifact>-<version>.jar`
 must be `200`) and that the deployed version endpoint reports the new number.
 
-## 6. Reading logs without an API token
+## 6. Reading logs
 
-Woodpecker logs never reach GitHub — the commit status is only a link. The API
-at `ci.plaintext.ch/api/...` answers `401` without a personal token, and the
-vault holds only the agent secret and the OAuth credentials. The logs are in the
-server's SQLite database on the NAS:
-
-```bash
-ssh mad@192.168.1.224 'sudo -n docker run --rm -i -v /volume1/docker/woodpecker/data:/d:ro \
-  alpine:3.20 sh -c "apk add -q sqlite; cp /d/woodpecker.sqlite /tmp/w.db; sqlite3 /tmp/w.db"' <<'SQL'
--- which pipelines exist for a repository (repo_id 4 = plaintext-app)
-select p.number, p.event, p.status, substr(p."commit",1,9), datetime(p.created,'unixepoch')
-  from pipelines p where p.repo_id=4 order by p.number desc limit 5;
--- why did a pipeline error before any step ran?
-select errors from pipelines where repo_id=4 and number=<nr>;
--- the log of one step
-select s.id, s.name, s.state from steps s
-  join pipelines p on s.pipeline_id=p.id where p.repo_id=4 and p.number=<nr>;
-select cast(data as text) from log_entries where step_id=<step-id> order by id;
-SQL
-```
-
-Notes for whoever automates this: `commit` is a reserved word, so quote it as
-`p."commit"`. Pass the SQL on stdin — quoting it through three shell levels is
-how you get `unrecognized token`. A single application build produces on the
-order of 15 000 log lines, so grep for `<<< FAILURE`, `<<< ERROR`, `Caused by`
-and `BUILD` rather than reading it whole.
+Woodpecker logs never reach GitHub; the commit status is only a link. Read them in the UI, or through the API with a personal
+token. A single application build produces on the order of 15 000 log lines, so search for `<<< FAILURE`, `<<< ERROR`,
+`Caused by` and `BUILD` rather than reading it whole.
 
 ## 7. Running a pipeline locally
 
@@ -221,7 +156,7 @@ socket. Those tests can only be verified on the real agent.
 ## 8. Checklist
 
 - [ ] Repository enabled in the Woodpecker UI
-- [ ] Trusted → Volumes granted, if any step mounts one
+- [ ] Trusted → Volumes granted only if a step really needs a mount
 - [ ] Secrets present under the exact names the pipeline references
 - [ ] Crons created with the names the pipelines filter on
 - [ ] `.woodpecker/` contains files only, no subdirectory

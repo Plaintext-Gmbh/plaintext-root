@@ -33,7 +33,8 @@ public class DashboardMenu extends MenuItemImpl {
 
     @Override
     public boolean isSichtbar() {
-        return !StartpageResolver.DEFAULT_PAGE.equals(homeSeite.getObject().ziel())
+        return homeSeite.getObject().isDashboardSichtbar()
+                && !StartpageResolver.DEFAULT_PAGE.equals(homeSeite.getObject().ziel())
                 && alle.stream().noneMatch(m -> m != this && TITEL.equals(m.getTitle()) && m.getParent().isBlank());
     }
 }

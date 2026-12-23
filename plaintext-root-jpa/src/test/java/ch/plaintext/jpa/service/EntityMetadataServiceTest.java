@@ -209,4 +209,28 @@ class EntityMetadataServiceTest {
     void hasMandatField_returnsFalse_whenMandatMissing() {
         assertFalse(service.hasMandatField(NoTableEntity.class));
     }
+
+    /** Field names as the modules use them; the suffix decides, whatever stands in front (Karte 3050). */
+    @Entity
+    @SuppressWarnings("java:S1068") // Felder sind die Eingabe der Reflexionsanalyse
+    static class GeheimeFelder {
+        @Id
+        private Long id;
+        private String imapPassword;
+        private String remotePasswort;
+        private String publicToken;
+        private String passwortHash;
+        private String tokenEncrypted;
+        private String clientSecret;
+        private String handyLinkChiffre;
+        private String sessionId;
+        private String tokenName;
+        private Long oidcAutoRedirectConfigId;
+    }
+
+    @Test
+    void analyzeEntity_blendetGeheimeFelderNachEndungAus() {
+        assertEquals(List.of("id", "tokenName", "oidcAutoRedirectConfigId"),
+                service.analyzeEntity(GeheimeFelder.class).getFields().stream().map(FieldMetadata::getFieldName).toList());
+    }
 }

@@ -355,6 +355,32 @@ class JpaEntityServiceTest {
     }
 
     // Test POJOs
+    /** Karte 3060: Text wird in den Feldtyp umgewandelt, einfache Typen wie ihre Wrapper; Unbekanntes bleibt, wie es ist. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.MethodSource("umwandlungen")
+    void convertValue_jeZieltyp(Object wert, Class<?> ziel, Object erwartet) {
+        assertEquals(erwartet, (Object) org.springframework.test.util.ReflectionTestUtils.invokeMethod(service, "convertValue", wert, ziel));
+    }
+
+    static List<org.junit.jupiter.params.provider.Arguments> umwandlungen() {
+        return List.of(
+                org.junit.jupiter.params.provider.Arguments.of("42", Long.class, 42L),
+                org.junit.jupiter.params.provider.Arguments.of("42", long.class, 42L),
+                org.junit.jupiter.params.provider.Arguments.of("7", Integer.class, 7),
+                org.junit.jupiter.params.provider.Arguments.of("7", int.class, 7),
+                org.junit.jupiter.params.provider.Arguments.of("1.5", Float.class, 1.5f),
+                org.junit.jupiter.params.provider.Arguments.of("1.5", float.class, 1.5f),
+                org.junit.jupiter.params.provider.Arguments.of("3.14", Double.class, 3.14),
+                org.junit.jupiter.params.provider.Arguments.of("3.14", double.class, 3.14),
+                org.junit.jupiter.params.provider.Arguments.of("true", Boolean.class, true),
+                org.junit.jupiter.params.provider.Arguments.of("ja", boolean.class, false),
+                org.junit.jupiter.params.provider.Arguments.of("", Long.class, null),
+                org.junit.jupiter.params.provider.Arguments.of("", String.class, ""),
+                org.junit.jupiter.params.provider.Arguments.of("5", short.class, "5"),
+                org.junit.jupiter.params.provider.Arguments.of("x", LocalDate.class, "x"),
+                org.junit.jupiter.params.provider.Arguments.of(5, Long.class, 5));
+    }
+
     public static class TestPojo {
         String name;
         Long count;
@@ -366,8 +392,6 @@ class JpaEntityServiceTest {
         Date dateField;
         LocalDateTime localDateTimeField;
         LocalDate localDateField;
-
-        public TestPojo() {}
     }
 
     public static class SubPojo extends TestPojo {

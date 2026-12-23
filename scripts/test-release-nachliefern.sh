@@ -202,7 +202,7 @@ pruefe "curl-Attrappe hat Aufrufe protokolliert ($(wc -l < "$T/argv.log"))" '[ "
 pruefe "NAS-Token in 0 Kommandozeilen" '[ "$(grep -cF "geheim" "$T/argv.log")" -eq 0 ]'
 pruefe "kein -u / Authorization in argv" '! grep -qE "(^| )-u |Authorization" "$T/argv.log"'
 b64() { printf '%s' "$1" | base64 -w0; }
-pruefe "Reposilite-PUT trug Basic ci:<Token> (Maskierung korrekt)" 'grep -qF "PUT /repo/ch/plaintext/v2/mod-a/2.0.1/mod-a-2.0.1.jar Basic $(b64 "ci:$TOK_NAS")" "$T/server.log"'
+pruefe "Reposilite-PUT trug Basic ci-release:<Token> (Maskierung korrekt)" 'grep -qF "PUT /repo/ch/plaintext/v2/mod-a/2.0.1/mod-a-2.0.1.jar Basic $(b64 "ci-release:$TOK_NAS")" "$T/server.log"'
 pruefe "GitHub-PUT trug Basic daniel-marthaler:<Token>" 'grep -qF "PUT /gh/ch/plaintext/v2/mod-a/2.0.1/mod-a-2.0.1.jar Basic $(b64 "daniel-marthaler:$TOK_GH")" "$T/server.log"'
 pruefe "GitHub-Probe trug Bearer <Token>" 'grep -qF "GET /gh/ch/plaintext/v2/mod-a/2.0.1/mod-a-2.0.1.jar Bearer $TOK_GH" "$T/server.log"'
 pruefe "keine Zugangsdatei (*.put/*.lese) in /dev/shm uebrig" '[ -z "$(find /dev/shm -newer "$T/port" \( -name "*.put" -o -name "*.lese" \) 2>/dev/null)" ]'
