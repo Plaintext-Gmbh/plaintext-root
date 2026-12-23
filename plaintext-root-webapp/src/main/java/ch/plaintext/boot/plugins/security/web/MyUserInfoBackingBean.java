@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.apitoken.ApiTokenService;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -26,6 +27,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -80,6 +82,8 @@ public class MyUserInfoBackingBean implements Serializable {
     private transient MagicLinkService magicLinkService;
     @Autowired
     private transient AnmeldedatenWiderruf anmeldedatenWiderruf;
+    @Autowired
+    private transient ApiTokenService apiTokenService;
 
     /**
      * SECURITY (card 314, item 7): the central {@link PasswordEncoder} bean instead of a local
@@ -97,6 +101,13 @@ public class MyUserInfoBackingBean implements Serializable {
     private String currentPassword;
     private String newPassword;
     private String confirmPassword;
+
+    /** Karte 3059: active API tokens to review after a password change; empty = nothing to ask. */
+    private List<TokenZeile> tokensZurPruefung = new ArrayList<>();
+
+    /** One API token of the account, in any of its tenants. */
+    public record TokenZeile(Long id, String name, String mandat, LocalDateTime zuletzt, LocalDateTime gueltigBis)
+            implements Serializable { }
 
     // === TOTP / 2FA self-service state ===
     /** Secret held during the setup (not activated yet). */
@@ -325,7 +336,8 @@ public class MyUserInfoBackingBean implements Serializable {
         user.setMustChangePassword(false);
         userRepository.save(user);
         // Card 1495 (S-5): whoever knew the old password must not stay logged in elsewhere.
-        anmeldedatenWiderruf.widerrufe(username);
+        anmeldedatenWiderruf.passwortGeaendert(user.getId(), username);
+        ladeTokensZurPruefung(user.getId());
 
         // Clear fields
         currentPassword = null;
@@ -333,6 +345,29 @@ public class MyUserInfoBackingBean implements Serializable {
         confirmPassword = null;
 
         FacesMessages.feld(PASSWORT_MELDUNGEN, FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Passwort wurde erfolgreich geändert.");
+    }
+
+    private void ladeTokensZurPruefung(Long userId) {
+        // The event above has already ended the connections a module manages, so their tokens no longer show up here.
+        tokensZurPruefung = new ArrayList<>(apiTokenService.getAktiveTokensAllerMandate(userId).stream()
+                .map(t -> new TokenZeile(t.getId(), t.getTokenName(), t.getMandat(), t.getLastUsedAt(), t.getExpiresAt()))
+                .toList());
+    }
+
+    /** Revokes one of the listed tokens; an id that is not in the list does nothing. */
+    public void widerrufeToken(Long tokenId) {
+        MyUserEntity user = currentUserOrNull();
+        if (user == null) {
+            return;
+        }
+        tokensZurPruefung.stream().filter(t -> t.id().equals(tokenId)).findFirst()
+                .ifPresent(t -> apiTokenService.invalidateToken(t.id(), user.getId(), t.mandat()));
+        ladeTokensZurPruefung(user.getId());
+    }
+
+    /** "Keep the remaining tokens": closes the question. */
+    public void behalteTokens() {
+        tokensZurPruefung = new ArrayList<>();
     }
 
     // ===================================================================================

@@ -58,12 +58,6 @@
                         <h:outputText value="#{userSession.mandat}"/>
                     </p:column>
 
-                    <p:column headerText="Session ID" style="max-width: 150px;">
-                        <h:outputText value="#{userSession.sessionId}"
-                                      styleClass="block white-space-nowrap overflow-hidden text-overflow-ellipsis pt-code pt-klein"
-                                      title="#{userSession.sessionId}"/>
-                    </p:column>
-
                     <p:column headerText="#{i18n.t('Aktiv')}" sortBy="#{userSession.active}" width="60">
                         <h:outputText value="#{userSession.active ? '✓' : '✗'}"
                                       style="font-size: 16px; color: #{userSession.active ? 'green' : 'red'}"/>
@@ -105,10 +99,6 @@
 
                         <h:outputText value="Mandat:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.mandat}"/>
-
-                        <h:outputText value="Session ID:" styleClass="font-bold"/>
-                        <h:outputText value="#{sessionsBackingBean.selected.sessionId}"
-                                      styleClass="pt-code pt-klein"/>
 
                         <h:outputText value="#{i18n.t('Aktiv')}:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.active ? '✓ Ja' : '✗ Nein'}"

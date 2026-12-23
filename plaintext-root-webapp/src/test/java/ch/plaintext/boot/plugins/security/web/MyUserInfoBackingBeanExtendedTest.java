@@ -80,6 +80,9 @@ class MyUserInfoBackingBeanExtendedTest {
     @Mock
     private ch.plaintext.boot.plugins.security.totp.TotpAuthenticationService totpAuthenticationService;
 
+    @Mock
+    private ch.plaintext.apitoken.ApiTokenService apiTokenService;
+
     @InjectMocks
     private MyUserInfoBackingBean bean;
 
@@ -231,6 +234,7 @@ class MyUserInfoBackingBeanExtendedTest {
             setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
 
             MyUserEntity user = new MyUserEntity();
+            user.setId(7L);
             user.setPassword(encoder.encode("currentPass"));
             when(userRepository.findByUsername("test@example.com")).thenReturn(user);
 
@@ -242,7 +246,7 @@ class MyUserInfoBackingBeanExtendedTest {
 
             verify(userRepository).save(user);
             // Card 1495 (S-5): whoever knew the old password is logged out everywhere else.
-            verify(anmeldedatenWiderruf).widerrufe("test@example.com");
+            verify(anmeldedatenWiderruf).passwortGeaendert(7L, "test@example.com");
             verify(facesContext).addMessage(eq("passwordMessages"), argThat(msg ->
                     msg.getSeverity() == FacesMessage.SEVERITY_INFO));
             // Fields should be cleared
@@ -388,6 +392,71 @@ class MyUserInfoBackingBeanExtendedTest {
             bean.confirmTotpSetup();
 
             verify(anmeldedatenWiderruf, never()).widerrufe(any());
+        }
+    }
+
+    // ==================== API-Tokens nach dem Passwortwechsel (Karte 3059) ====================
+
+    private static ch.plaintext.apitoken.ApiToken token(long id, String mandat) {
+        ch.plaintext.apitoken.ApiToken t = new ch.plaintext.apitoken.ApiToken();
+        t.setId(id);
+        t.setTokenName("token-" + id);
+        t.setMandat(mandat);
+        return t;
+    }
+
+    private void aenderePasswort() {
+        setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+        MyUserEntity user = new MyUserEntity();
+        user.setId(7L);
+        user.setPassword(encoder.encode("currentPass"));
+        when(userRepository.findByUsername("test@example.com")).thenReturn(user);
+        when(apiTokenService.getAktiveTokensAllerMandate(7L)).thenReturn(List.of(token(11, "a"), token(12, "b")));
+        bean.setCurrentPassword("currentPass");
+        bean.setNewPassword("newPass");
+        bean.setConfirmPassword("newPass");
+        bean.changePassword();
+    }
+
+    @Test
+    void changePassword_zeigtAktiveTokensUndWiderruftKeines() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+
+            aenderePasswort();
+
+            assertEquals(List.of(11L, 12L),
+                    bean.getTokensZurPruefung().stream().map(MyUserInfoBackingBean.TokenZeile::id).toList());
+            verify(apiTokenService, never()).invalidateToken(any(), any(), any());
+        }
+    }
+
+    @Test
+    void widerrufeToken_nurEinesAusDerListeUndInSeinemMandat() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            aenderePasswort();
+
+            bean.widerrufeToken(99L);
+            when(apiTokenService.getAktiveTokensAllerMandate(7L)).thenReturn(List.of(token(11, "a")));
+            bean.widerrufeToken(12L);
+
+            verify(apiTokenService).invalidateToken(12L, 7L, "b");
+            verify(apiTokenService, never()).invalidateToken(eq(99L), any(), any());
+            assertEquals(1, bean.getTokensZurPruefung().size());
+        }
+    }
+
+    @Test
+    void behalteTokens_schliesstDieFrageOhneWiderruf() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            aenderePasswort();
+
+            bean.behalteTokens();
+
+            assertTrue(bean.getTokensZurPruefung().isEmpty());
+            verify(apiTokenService, never()).invalidateToken(any(), any(), any());
         }
     }
 }

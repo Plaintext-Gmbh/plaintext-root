@@ -251,6 +251,14 @@ public class ApiTokenService implements IApiTokenService {
     }
 
     /**
+     * Get all non-deleted, non-expired tokens of a user across all mandats (Karte 3059).
+     */
+    public List<ApiToken> getAktiveTokensAllerMandate(Long userId) {
+        return apiTokenRepository.findByUserIdAndDeletedOrderByCreatedAtDesc(userId, false).stream()
+                .filter(t -> !t.isInvalidated() && !t.isExpired()).toList();
+    }
+
+    /**
      * Get all active (non-deleted) tokens for a mandat (admin view).
      */
     public List<ApiToken> getAllTokensByMandat(String mandat) {

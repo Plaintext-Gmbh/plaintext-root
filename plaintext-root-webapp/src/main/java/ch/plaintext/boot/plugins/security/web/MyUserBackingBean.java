@@ -435,7 +435,7 @@ public class MyUserBackingBean implements Serializable {
         repo.save(selected);
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {
-            anmeldedatenWiderruf.widerrufe(alt.username());
+            anmeldedatenWiderruf.passwortGeaendert(selected.getId(), alt.username());
         }
         // TRACEABILITY (forensics 23.08.2026): log only after the write has succeeded —
         // otherwise the log claims a change that may never have happened.
@@ -508,8 +508,8 @@ public class MyUserBackingBean implements Serializable {
         // SECURITY (card 1451, S-1): a root account is administered by ROOT only. The role allowlist
         // below guards the roles, not the account: an ADMIN could set the password of a root account
         // of their tenant (or untick "Ohne Passwort" on an OIDC root) and then log in as ROOT.
-        if (!isRoot() && istRootKonto(alt.rollen())) {
-            log.warn("SECURITY (Karte 1451, S-1): Nicht-ROOT-Akteur '{}' versuchte, das ROOT-Konto '{}' "
+        if (!isRoot() && istRootOderBetreiberKonto(alt.rollen())) {
+            log.warn("SECURITY (Karte 1451, S-1): Nicht-ROOT-Akteur '{}' versuchte, das ROOT- oder Betreiber-Konto '{}' "
                     + "zu aendern — abgelehnt.", Log.mail(handelnderBenutzer()), Log.mail(alt.username()));
             FacesMessages.error(FacesMessages.TITEL_FEHLER, ROOT_KONTO_NUR_ROOT);
             context.validationFailed();
@@ -736,8 +736,8 @@ public class MyUserBackingBean implements Serializable {
         Long id = selected.getId();
         Optional<MyUserEntity> gespeichert = repo.findById(id);
         Set<String> gespeicherteRollen = gespeichert.map(MyUserEntity::getRoles).orElse(Set.of());
-        if (!isRoot() && istRootKonto(gespeicherteRollen)) {
-            log.warn("SECURITY (Karte 1451, S-1): Nicht-ROOT-Akteur '{}' versuchte, das ROOT-Konto id={} "
+        if (!isRoot() && istRootOderBetreiberKonto(gespeicherteRollen)) {
+            log.warn("SECURITY (Karte 1451, S-1): Nicht-ROOT-Akteur '{}' versuchte, das ROOT- oder Betreiber-Konto id={} "
                     + "zu loeschen — abgelehnt.", Log.mail(handelnderBenutzer()), id);
             FacesMessages.error(FacesMessages.TITEL_FEHLER, ROOT_KONTO_NUR_ROOT);
             selected = null;
@@ -780,8 +780,8 @@ public class MyUserBackingBean implements Serializable {
     }
 
     /** The logged-in (resp. impersonating) user who triggers the change. */
-    /** Message when a non-ROOT tries to change or delete a root account (card 1451, S-1). */
-    private static final String ROOT_KONTO_NUR_ROOT = "Ein ROOT-Konto kann nur ROOT bearbeiten oder loeschen.";
+    /** Message when a non-ROOT tries to change or delete a root or operator account (cards 1451, 3051). */
+    private static final String ROOT_KONTO_NUR_ROOT = "Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder loeschen.";
 
     /** Message when a non-ROOT tries to change or delete an account with a foreign additional tenant (card 1460, N-1). */
     private static final String MEHRMANDANTEN_KONTO_NUR_ROOT =
@@ -798,12 +798,15 @@ public class MyUserBackingBean implements Serializable {
                 .anyMatch(m -> m != null && !m.isBlank() && !m.trim().equalsIgnoreCase(eigener));
     }
 
-    /** Whether the (persisted) roles contain the root role, in any spelling (card 1451, S-1). */
-    private static boolean istRootKonto(Set<String> rollen) {
+    /**
+     * Whether the (persisted) roles contain root (card 1451, S-1) or an operator role (card 3051): both act beyond
+     * the tenant. "admin" and the roles hidden in the dialog belong to ordinary accounts of the tenant.
+     */
+    private static boolean istRootOderBetreiberKonto(Set<String> rollen) {
         return rollen != null && rollen.stream()
-                .filter(Objects::nonNull)
-                .map(r -> r.trim().toLowerCase(Locale.ROOT))
-                .anyMatch(r -> r.equals("root") || r.equals("role_root"));
+                .filter(r -> !istImDialogAusgeblendet(r))
+                .filter(r -> !r.trim().equalsIgnoreCase("admin") && !r.trim().equalsIgnoreCase("role_admin"))
+                .anyMatch(PrivilegedRoleRules::isPrivileged);
     }
 
     /**

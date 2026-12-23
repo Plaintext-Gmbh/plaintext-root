@@ -43,7 +43,7 @@ public class HttpSessionRegistry {
      */
     public void registerSession(String sessionId, HttpSession session) {
         sessionMap.put(sessionId, session);
-        log.debug("Registered session: {}", sessionId);
+        log.debug("Registered session");
     }
 
     /**
@@ -52,7 +52,7 @@ public class HttpSessionRegistry {
      */
     public void unregisterSession(String sessionId) {
         sessionMap.remove(sessionId);
-        log.debug("Unregistered session: {}", sessionId);
+        log.debug("Unregistered session");
     }
 
     /**
@@ -79,6 +79,25 @@ public class HttpSessionRegistry {
      */
     public int getActiveSessionCount() {
         return sessionMap.size();
+    }
+
+    /**
+     * Ends exactly one session (Karte 3050). An unknown or already expired session is not an error.
+     *
+     * @param sessionId the session ID
+     * @return {@code true} if a live session was ended
+     */
+    public boolean invalidateSession(String sessionId) {
+        HttpSession session = sessionId == null ? null : sessionMap.remove(sessionId);
+        if (session == null) {
+            return false;
+        }
+        try {
+            session.invalidate();
+            return true;
+        } catch (IllegalStateException e) {
+            return false; // already expired
+        }
     }
 
     /**
@@ -134,7 +153,7 @@ public class HttpSessionRegistry {
                 sessionMap.remove(entry.getKey());
             } catch (RuntimeException e) {
                 // Session already invalidated/expired -> drop it from the registry and carry on.
-                log.debug("Session {} konnte nicht invalidiert werden: {}", entry.getKey(), e.toString());
+                log.debug("Session konnte nicht invalidiert werden: {}", e.getClass().getSimpleName());
                 sessionMap.remove(entry.getKey());
             }
             // Card 1495: sessions of OTHER users stay registered. The former `finally` removed every
@@ -142,7 +161,7 @@ public class HttpSessionRegistry {
             // (or the ROOT session view) no longer saw anybody's sessions.
         }
         if (invalidated > 0) {
-            log.info("{} aktive Session(s) von '{}' nach Passwortwechsel invalidiert", invalidated, Log.mail(username));
+            log.info("{} aktive Session(s) von '{}' invalidiert", invalidated, Log.mail(username));
         }
         return invalidated;
     }

@@ -8,6 +8,7 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.sessions.entity.UserSession;
 import ch.plaintext.sessions.service.SessionAuditServiceImpl;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
@@ -18,6 +19,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <h2>Why field injection stays here (java:S6813, card 1273)</h2>
@@ -82,15 +84,16 @@ public class SessionsBackingBean implements Serializable {
         loadData();
     }
 
+    private List<UserSession> allowedSessions() {
+        // Root: all. Admin: own mandat without ROOT accounts.
+        return security.ifGranted("ROLE_ROOT")
+                ? sessionService.getAllActiveSessions()
+                : sessionService.getActiveSessionsByMandat(security.getMandat());
+    }
+
     private void loadData() {
         try {
-            if (root) {
-                // Root sees all active sessions
-                sessions = sessionService.getAllActiveSessions();
-            } else {
-                // Admin sees only sessions from their mandat
-                sessions = sessionService.getActiveSessionsByMandat(security.getMandat());
-            }
+            sessions = allowedSessions();
             log.debug("Loaded {} active sessions", sessions != null ? sessions.size() : 0);
         } catch (Exception e) {
             log.error("Error loading sessions", e);
@@ -119,7 +122,22 @@ public class SessionsBackingBean implements Serializable {
         }
 
         try {
-            sessionService.forceLogout(selected.getSessionId());
+            // The list may be old: check again what the caller may end right now.
+            if (allowedSessions().stream().noneMatch(s -> Objects.equals(s.getId(), selected.getId()))) {
+                addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Sitzung ist nicht mehr aktiv");
+                loadData();
+                selected = null;
+                return;
+            }
+            ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
+            String ownSessionId = externalContext.getSessionId(false);
+            boolean own = selected.getSessionId().equals(ownSessionId);
+            sessionService.forceLogout(selected, ownSessionId);
+            if (own) {
+                // This session is gone, nothing can be rendered any more.
+                externalContext.redirect("/login.html");
+                return;
+            }
             addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Benutzer wurde abgemeldet");
             loadData();
             selected = null;

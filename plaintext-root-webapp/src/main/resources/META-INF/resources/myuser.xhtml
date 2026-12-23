@@ -120,6 +120,34 @@
                                          process="@this currentPassword newPassword confirmPassword"
                                          ajax="true"/>
                     </p:panelGrid>
+
+                    <!-- Karte 3059: after a password change, ask about the API tokens that are still active -->
+                    <p:outputPanel id="tokenFrage" rendered="#{not empty myUserInfoBackingBean.tokensZurPruefung}">
+                        <h3>#{i18n.t('API-Tokens widerrufen?')}</h3>
+                        <p>#{i18n.t('Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.')}</p>
+                        <p:dataTable id="tokenListe" var="t" value="#{myUserInfoBackingBean.tokensZurPruefung}" styleClass="pt-tabelle" reflow="true">
+                            <p:column headerText="#{i18n.t('Name')}"><h:outputText value="#{t.name()}"/></p:column>
+                            <p:column headerText="#{i18n.t('Mandant')}"><h:outputText value="#{t.mandat()}"/></p:column>
+                            <p:column headerText="#{i18n.t('Zuletzt benutzt')}">
+                                <h:outputText value="#{t.zuletzt()}"><f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/></h:outputText>
+                            </p:column>
+                            <p:column headerText="#{i18n.t('Gültig bis')}">
+                                <h:outputText value="#{t.gueltigBis()}"><f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/></h:outputText>
+                            </p:column>
+                            <p:column headerText="#{i18n.t('Aktion')}">
+                                <p:commandButton value="#{i18n.t('Widerrufen')}" icon="pi pi-ban" styleClass="ui-button-danger"
+                                                 action="#{myUserInfoBackingBean.widerrufeToken(t.id())}"
+                                                 process="@this" update=":fm:passwordPanel">
+                                    <p:confirm header="#{i18n.t('API-Tokens widerrufen?')}"
+                                               message="#{i18n.t('Wer dieses Token benutzt, verliert sofort den Zugang.')}"
+                                               icon="pi pi-exclamation-triangle"/>
+                                </p:commandButton>
+                            </p:column>
+                        </p:dataTable>
+                        <p:commandButton value="#{i18n.t('Übrige Tokens behalten')}" icon="pi pi-check"
+                                         action="#{myUserInfoBackingBean.behalteTokens}"
+                                         process="@this" update=":fm:passwordPanel"/>
+                    </p:outputPanel>
                 </p:outputPanel>
                 </p:outputPanel>
 

@@ -5,6 +5,8 @@
 - `USER`, `ADMIN` (eigener Mandant) und `ROOT` (alle); dazu Modulrollen ([ROLE_REGISTRY.md](ROLE_REGISTRY.md)).
 - Seitenzugriff folgt dem Menü, Admin- und Root-Seiten sind zusätzlich fest gesperrt
   ([security/PAGE_ACCESS_GUARD.md](security/PAGE_ACCESS_GUARD.md)).
+- Sitzungsliste: `ADMIN` sieht und beendet nur Sitzungen des eigenen Mandanten, nie die von `ROOT`-Konten. Die
+  Sitzungs-ID erscheint weder in Seiten noch in Logs (Karte 3050).
 - MCP-Werkzeuge prüfen Scope, Rolle und MCP-Freigabe ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)).
 
 ## Daten

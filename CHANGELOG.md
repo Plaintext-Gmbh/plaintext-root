@@ -12,6 +12,16 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Nach einem Passwortwechsel (selbst, durch einen Admin oder über den Link) veröffentlicht root das Ereignis
+  `benutzer.passwort-geaendert`. «Mein Konto» zeigt danach die aktiven API-Tokens und bietet je Token «Widerrufen» an.
+  Automatisch widerrufen wird keines (Karte 3059).
+
+### Changed
+- **Sitzungsliste** (Karte 3050): «Abmelden» beendet die Sitzungen und die Remember-me-Tokens des Benutzers. Die Sitzungs-ID
+  wird nicht mehr angezeigt. ADMIN sieht die Sitzungen seines Mandanten ohne die von ROOT-Konten,
+  unabhängig von der Schreibweise des Mandats.
+
 ## [3.182.0] - 2026-12-23
 
 ### Added

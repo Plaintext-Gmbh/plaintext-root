@@ -623,6 +623,133 @@ class SecurityTest {
                 .toEntity(String.class);
     }
 
+    // --- Karte 3050 (S-1): Sitzungsliste und Abmelden ---------------------------------------
+
+    @Autowired
+    private ch.plaintext.sessions.repository.UserSessionRepository userSessionRepository;
+
+    @Autowired
+    private ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository rememberMeRepository;
+
+    private ResponseEntity<String> hole(String cookie, String pfad) {
+        return lenientClient().get().uri(pfad).header(HttpHeaders.COOKIE, cookie).retrieve().toEntity(String.class);
+    }
+
+    private static String id(AngemeldeteSession session) {
+        return session.cookie().substring("JSESSIONID=".length());
+    }
+
+    /** The row is written asynchronously (SessionAuditWriter). */
+    private ch.plaintext.sessions.entity.UserSession zeile(AngemeldeteSession session) throws InterruptedException {
+        for (int i = 0; i < 100; i++) {
+            var zeilen = userSessionRepository.findBySessionId(id(session));
+            if (!zeilen.isEmpty()) {
+                return zeilen.get(0);
+            }
+            Thread.sleep(100);
+        }
+        return fail("Sitzung wurde nicht aufgezeichnet");
+    }
+
+    private void assertAnmeldungVerlangt(AngemeldeteSession session) {
+        ResponseEntity<String> antwort = hole(session.cookie(), AJAX_ZIEL);
+        assertTrue(antwort.getStatusCode().is3xxRedirection(), "Sitzung lebt weiter: " + antwort.getStatusCode());
+        assertTrue(String.valueOf(antwort.getHeaders().getFirst(HttpHeaders.LOCATION)).contains("/login"));
+    }
+
+    /** Clicks a row and then "Abmelden", exactly as the browser does. */
+    private void meldeAbUeberSeite(AngemeldeteSession admin, long zeile) {
+        ResponseEntity<String> seite = hole(admin.cookie(), "/sessions.xhtml");
+        String html = String.valueOf(seite.getBody());
+        Matcher knopf = Pattern.compile("<button[^>]*id=\"([^\"]+)\"[^>]*ui-button-danger").matcher(html);
+        assertTrue(knopf.find(), "Knopf «Abmelden» fehlt");
+        JsfSeite jsf = holeJsfSeite(admin.cookie(), "/sessions.xhtml");
+        String basis = "jakarta.faces.partial.ajax=true&fm=fm&_csrf=" + jsf.csrfToken()
+                + "&jakarta.faces.ViewState=" + java.net.URLEncoder.encode(jsf.viewState(), java.nio.charset.StandardCharsets.UTF_8)
+                + "&fm%3Atbl_selection=" + zeile;
+        ajax(admin, basis + "&jakarta.faces.source=fm%3Atbl&jakarta.faces.partial.execute=fm%3Atbl"
+                + "&jakarta.faces.partial.render=fm&jakarta.faces.behavior.event=rowSelect"
+                + "&jakarta.faces.partial.event=rowSelect&fm%3Atbl_instantSelectedRowKey=" + zeile);
+        String name = java.net.URLEncoder.encode(knopf.group(1), java.nio.charset.StandardCharsets.UTF_8);
+        ajax(admin, basis + "&jakarta.faces.source=" + name + "&jakarta.faces.partial.execute=" + name
+                + "&jakarta.faces.partial.render=fm%3Atbl&" + name + "=" + name);
+    }
+
+    private void ajax(AngemeldeteSession session, String body) {
+        ResponseEntity<String> antwort = lenientClient().post().uri("/sessions.xhtml")
+                .header(HttpHeaders.COOKIE, session.cookie())
+                .header("Faces-Request", "partial/ajax")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body(body).retrieve().toEntity(String.class);
+        assertEquals(HttpStatus.OK, antwort.getStatusCode());
+        assertFalse(String.valueOf(antwort.getBody()).contains("<error>"), String.valueOf(antwort.getBody()));
+    }
+
+    @Test
+    void sitzungslisteZeigtAdminKollegenOhneIdUndOhneRoot() throws Exception {
+        AngemeldeteSession admin = meldeTestUserAn();
+        AngemeldeteSession kollege = meldeAn("sitzung-kollege", "pw-kollege", "user");
+        AngemeldeteSession root = meldeAn("sitzung-root", "pw-root", "root", "admin", "user");
+        zeile(admin);
+        zeile(kollege);
+        zeile(root);
+
+        String alsAdmin = String.valueOf(hole(admin.cookie(), "/sessions.xhtml").getBody());
+        assertTrue(alsAdmin.contains("sitzung-kollege"), "Kollege muss in der Liste stehen");
+        assertFalse(alsAdmin.contains("sitzung-root"), "ADMIN darf keine ROOT-Sitzung sehen");
+        String alsRoot = String.valueOf(hole(root.cookie(), "/sessions.xhtml").getBody());
+        assertTrue(alsRoot.contains("sitzung-root") && alsRoot.contains("sitzung-kollege"));
+        String insights = String.valueOf(hole(root.cookie(), "/sessioninsights.xhtml").getBody());
+        assertTrue(insights.contains("sitzung-kollege"));
+
+        for (AngemeldeteSession s : java.util.List.of(admin, kollege, root)) {
+            for (String seite : java.util.List.of(alsAdmin, alsRoot, insights)) {
+                assertFalse(seite.contains(id(s)), "Sitzungs-ID steht in der Seite");
+            }
+        }
+    }
+
+    @Test
+    void abmeldenInDerSitzungslisteBeendetSitzungUndRememberMe() throws Exception {
+        AngemeldeteSession admin = meldeTestUserAn();
+        AngemeldeteSession kollege = meldeAn("sitzung-abmelden", "pw-abmelden", "user");
+        var token = new ch.plaintext.boot.plugins.security.model.MyRememberMe();
+        token.setSeries("serie-3050");
+        token.setUsername("sitzung-abmelden");
+        token.setToken("t");
+        token.setLastUsed(new java.util.Date());
+        rememberMeRepository.save(token);
+        assertEquals(HttpStatus.OK, hole(kollege.cookie(), AJAX_ZIEL).getStatusCode());
+
+        meldeAbUeberSeite(admin, zeile(kollege).getId());
+
+        assertAnmeldungVerlangt(kollege);
+        assertTrue(rememberMeRepository.findAllByUsername("sitzung-abmelden").isEmpty());
+        assertFalse(zeile(kollege).getActive());
+        assertEquals(HttpStatus.OK, hole(admin.cookie(), AJAX_ZIEL).getStatusCode(), "Der ADMIN bleibt angemeldet");
+    }
+
+    @Test
+    void abmeldenDerEigenenZeileFuehrtZurAnmeldung() throws Exception {
+        AngemeldeteSession admin = meldeAn("sitzung-eigene", "pw-eigene", "admin", "user");
+        meldeAbUeberSeite(admin, zeile(admin).getId());
+        assertAnmeldungVerlangt(admin);
+    }
+
+    @Test
+    void eigenesAbmeldenBeendetDieSitzung() {
+        AngemeldeteSession session = meldeAn("sitzung-logout", "pw-logout", "user");
+        assertEquals(HttpStatus.OK, hole(session.cookie(), AJAX_ZIEL).getStatusCode());
+
+        ResponseEntity<String> logout = lenientClient().post().uri("/logout")
+                .header(HttpHeaders.COOKIE, session.cookie())
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body("_csrf=" + session.csrfToken()).retrieve().toEntity(String.class);
+
+        assertTrue(logout.getStatusCode().is3xxRedirection());
+        assertAnmeldungVerlangt(session);
+    }
+
     private record LoginSeite(String session, String csrfToken) {
     }
 

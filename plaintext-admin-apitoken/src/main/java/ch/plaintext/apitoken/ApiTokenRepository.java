@@ -34,6 +34,11 @@ public interface ApiTokenRepository extends JpaRepository<ApiToken, Long> {
     List<ApiToken> findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(Long userId, String mandat, Boolean deleted);
 
     /**
+     * Find all non-deleted tokens of a user across all mandats (Karte 3059).
+     */
+    List<ApiToken> findByUserIdAndDeletedOrderByCreatedAtDesc(Long userId, Boolean deleted);
+
+    /**
      * Find a specific token by user, mandat, and name (non-deleted).
      */
     Optional<ApiToken> findByUserIdAndMandatAndTokenNameAndDeleted(Long userId, String mandat, String tokenName, Boolean deleted);

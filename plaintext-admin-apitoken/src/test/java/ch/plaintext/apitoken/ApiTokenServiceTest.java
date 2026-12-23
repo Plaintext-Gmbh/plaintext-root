@@ -473,4 +473,20 @@ class ApiTokenServiceTest {
         verify(repo).save(gespeichert.capture());
         assertEquals(null, gespeichert.getValue().getJti());
     }
+
+    /** Karte 3059: after a password change the user reviews the tokens of all tenants, without dead ones. */
+    @Test
+    void aktiveTokensAllerMandate_ohneAbgelaufeneUndUngueltige() {
+        ApiToken aktiv = new ApiToken();
+        aktiv.setExpiresAt(LocalDateTime.now().plusDays(1));
+        ApiToken abgelaufen = new ApiToken();
+        abgelaufen.setExpiresAt(LocalDateTime.now().minusDays(1));
+        ApiToken ungueltig = new ApiToken();
+        ungueltig.setExpiresAt(LocalDateTime.now().plusDays(1));
+        ungueltig.setInvalidated(true);
+        when(repo.findByUserIdAndDeletedOrderByCreatedAtDesc(7L, false))
+                .thenReturn(List.of(aktiv, abgelaufen, ungueltig));
+
+        assertEquals(List.of(aktiv), service.getAktiveTokensAllerMandate(7L));
+    }
 }

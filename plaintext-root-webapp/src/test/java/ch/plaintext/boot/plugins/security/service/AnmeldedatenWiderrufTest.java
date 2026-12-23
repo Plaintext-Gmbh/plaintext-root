@@ -5,9 +5,11 @@ package ch.plaintext.boot.plugins.security.service;
 
 import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
 import ch.plaintext.sessions.service.HttpSessionRegistry;
+import ch.plaintext.webhooks.PlaintextDomainEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -16,9 +18,11 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.Collections;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -35,9 +39,10 @@ class AnmeldedatenWiderrufTest {
 
     private final MyRememberMeRepository rememberMeRepository = mock(MyRememberMeRepository.class);
     private final HttpSessionRegistry registry = new HttpSessionRegistry();
+    private final ApplicationEventPublisher ereignisse = mock(ApplicationEventPublisher.class);
     @SuppressWarnings("unchecked")
     private final ObjectProvider<HttpSessionRegistry> provider = mock(ObjectProvider.class);
-    private final AnmeldedatenWiderruf widerruf = new AnmeldedatenWiderruf(rememberMeRepository, provider);
+    private final AnmeldedatenWiderruf widerruf = new AnmeldedatenWiderruf(rememberMeRepository, provider, ereignisse);
 
     @AfterEach
     void aufraeumen() {
@@ -89,6 +94,22 @@ class AnmeldedatenWiderrufTest {
         widerruf.widerrufe(KONTO);
 
         verify(rememberMeRepository).deleteAllByUsername(KONTO);
+    }
+
+    @Test
+    void passwortGeaendert_beendetAnmeldungenUndMeldetDasEreignis() {
+        widerruf.passwortGeaendert(7L, KONTO);
+
+        verify(rememberMeRepository).deleteAllByUsername(KONTO);
+        verify(ereignisse).publishEvent(
+                new PlaintextDomainEvent("benutzer.passwort-geaendert", "Benutzer", "7", null, Map.of()));
+    }
+
+    @Test
+    void widerrufeAllein_meldetKeinenPasswortwechsel() {
+        widerruf.widerrufe(KONTO);
+
+        verify(ereignisse, never()).publishEvent(any(Object.class));
     }
 
     @Test

@@ -21,6 +21,8 @@ import org.springframework.stereotype.Component;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -46,6 +48,7 @@ import java.util.stream.Collectors;
 )
 public class SessionInspectorBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
+    private static final DateTimeFormatter LOGIN_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
     private final UserSessionRepository userSessionRepository;
     private final HttpSessionRegistry sessionRegistry;
@@ -53,7 +56,8 @@ public class SessionInspectorBackingBean implements Serializable {
     private List<SessionAttribute> sessionAttributes = new ArrayList<>();
     private long totalSize = 0;
     private String formattedTotalSize;
-    private String selectedSessionId;
+    /** Key of the row in {@code user_session}, not the session ID: that never reaches the page (Karte 3050). */
+    private Long selectedId;
     private List<UserSessionInfo> activeSessions = new ArrayList<>();
 
     public SessionInspectorBackingBean(UserSessionRepository userSessionRepository,
@@ -65,14 +69,14 @@ public class SessionInspectorBackingBean implements Serializable {
     // Inner class to represent active user sessions
     @Data
     public static class UserSessionInfo {
-        private String sessionId;
+        private Long id;
         private String username;
         private String displayName;
 
-        public UserSessionInfo(String sessionId, String username) {
-            this.sessionId = sessionId;
+        public UserSessionInfo(Long id, String username, LocalDateTime loginTime) {
+            this.id = id;
             this.username = username;
-            this.displayName = username + " (Session: " + sessionId.substring(0, Math.min(8, sessionId.length())) + "...)";
+            this.displayName = loginTime == null ? username : username + " (" + loginTime.format(LOGIN_TIME) + ")";
         }
     }
 
@@ -86,7 +90,7 @@ public class SessionInspectorBackingBean implements Serializable {
         try {
             List<UserSession> activeSessions = userSessionRepository.findAllByActive(true);
             this.activeSessions = activeSessions.stream()
-                    .map(us -> new UserSessionInfo(us.getSessionId(), us.getUsername()))
+                    .map(us -> new UserSessionInfo(us.getId(), us.getUsername(), us.getLoginTime()))
                     .collect(Collectors.toList());
 
             log.info("Loaded {} active sessions", this.activeSessions.size());
@@ -97,7 +101,9 @@ public class SessionInspectorBackingBean implements Serializable {
                 ExternalContext externalContext = facesContext.getExternalContext();
                 HttpSession session = (HttpSession) externalContext.getSession(false);
                 if (session != null) {
-                    selectedSessionId = session.getId();
+                    selectedId = activeSessions.stream()
+                            .filter(us -> session.getId().equals(us.getSessionId()))
+                            .map(UserSession::getId).findFirst().orElse(null);
                 }
             }
         } catch (Exception e) {
@@ -106,7 +112,7 @@ public class SessionInspectorBackingBean implements Serializable {
     }
 
     public void onUserChange() {
-        log.info("User changed to session: {}", selectedSessionId);
+        log.info("User changed to session row {}", selectedId);
         loadSessionAttributes();
     }
 
@@ -118,7 +124,7 @@ public class SessionInspectorBackingBean implements Serializable {
             HttpSession targetSession = null;
 
             // If no session is selected or session not found in registry, use current session
-            if (selectedSessionId == null || selectedSessionId.isEmpty()) {
+            if (selectedId == null) {
                 // Use current user's session as default
                 FacesContext facesContext = FacesContext.getCurrentInstance();
                 if (facesContext != null) {
@@ -127,12 +133,13 @@ public class SessionInspectorBackingBean implements Serializable {
                 }
             } else {
                 // Try to get the selected session from registry
-                Optional<HttpSession> optSession = sessionRegistry.getSession(selectedSessionId);
+                Optional<HttpSession> optSession = userSessionRepository.findById(selectedId)
+                        .flatMap(us -> sessionRegistry.getSession(us.getSessionId()));
                 if (optSession.isPresent()) {
                     targetSession = optSession.get();
-                    log.info("Viewing session {} from registry", selectedSessionId);
+                    log.info("Viewing session row {} from registry", selectedId);
                 } else {
-                    log.warn("Session {} not found in registry", selectedSessionId);
+                    log.warn("Session row {} not found in registry", selectedId);
                     sessionAttributes.add(new SessionAttribute(
                             "WARNUNG",
                             "Die ausgewählte Session wurde nicht im Registry gefunden. " +

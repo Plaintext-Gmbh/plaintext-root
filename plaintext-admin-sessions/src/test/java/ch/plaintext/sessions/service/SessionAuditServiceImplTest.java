@@ -3,15 +3,17 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.sessions.service;
 
+import ch.plaintext.McpUserRoles;
 import ch.plaintext.sessions.entity.UserSession;
 import ch.plaintext.sessions.repository.UserSessionRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,7 +21,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -35,7 +40,12 @@ class SessionAuditServiceImplTest {
     @Mock
     private EntityManager entityManager;
 
-    @InjectMocks
+    @Mock
+    private AnmeldungsWiderruf widerruf;
+
+    private final HttpSessionRegistry registry = new HttpSessionRegistry();
+    private final Map<Long, Set<String>> rollen = new HashMap<>();
+
     private SessionAuditServiceImpl service;
 
     @Mock
@@ -43,7 +53,31 @@ class SessionAuditServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        // entityManager is injected via @PersistenceContext (field injection)
+        McpUserRoles userRoles = id -> rollen.getOrDefault(id, Set.of());
+        service = new SessionAuditServiceImpl(repository, registry, provider(widerruf), provider(userRoles));
+    }
+
+    private static <T> ObjectProvider<T> provider(T bean) {
+        return new ObjectProvider<>() {
+            @Override
+            public T getObject() {
+                return bean;
+            }
+
+            @Override
+            public T getIfAvailable() {
+                return bean;
+            }
+        };
+    }
+
+    private static UserSession zeile(long userId, String username, String sessionId) {
+        UserSession session = new UserSession();
+        session.setUserId(userId);
+        session.setUsername(username);
+        session.setSessionId(sessionId);
+        session.setActive(true);
+        return session;
     }
 
     @Test
@@ -173,7 +207,7 @@ class SessionAuditServiceImplTest {
     @Test
     void getActiveSessionsByMandatReturnsSessionsForMandat() {
         UserSession s1 = new UserSession();
-        when(repository.findByMandatAndActive("testMandat", true)).thenReturn(List.of(s1));
+        when(repository.findByMandatIgnoreCaseAndActive("testMandat", true)).thenReturn(List.of(s1));
 
         List<UserSession> result = service.getActiveSessionsByMandat("testMandat");
         assertThat(result).hasSize(1);
@@ -192,38 +226,69 @@ class SessionAuditServiceImplTest {
     }
 
     @Test
-    void forceLogoutDeactivatesSession() {
-        UserSession session = new UserSession();
-        session.setActive(true);
-        session.setUsername("admin");
+    void getActiveSessionsByMandatHidesRootAccounts() {
+        rollen.put(1L, Set.of("Root", "admin"));
+        rollen.put(2L, Set.of("admin"));
+        UserSession kollege = zeile(2L, "kollege", "sess-2");
+        when(repository.findByMandatIgnoreCaseAndActive("m", true)).thenReturn(List.of(zeile(1L, "chef", "sess-1"), kollege));
 
-        when(repository.findBySessionId("sess-1")).thenReturn(List.of(session));
-        when(repository.save(any(UserSession.class))).thenAnswer(inv -> inv.getArgument(0));
-
-        service.forceLogout("sess-1");
-
-        assertThat(session.getActive()).isFalse();
-        verify(repository).save(session);
+        assertThat(service.getActiveSessionsByMandat("m")).containsExactly(kollege);
     }
 
     @Test
-    void forceLogoutWithNullSessionIdDoesNothing() {
-        service.forceLogout(null);
-        verifyNoInteractions(repository);
+    void getActiveSessionsByMandatStaysEmptyWithoutRoles() {
+        service = new SessionAuditServiceImpl(repository, registry, provider(widerruf), provider(null));
+
+        assertThat(service.getActiveSessionsByMandat("m")).isEmpty();
     }
 
     @Test
-    void forceLogoutWithEmptySessionIdDoesNothing() {
-        service.forceLogout("  ");
-        verifyNoInteractions(repository);
+    void forceLogoutEndsHttpSessionAndLogins() {
+        MockHttpSession http = new MockHttpSession();
+        registry.registerSession("sess-1", http);
+        UserSession gewaehlt = zeile(1L, "kollege", "sess-1");
+        UserSession zweite = zeile(1L, "kollege", "sess-2");
+        when(repository.findByUserIdAndActive(1L, true)).thenReturn(List.of(gewaehlt, zweite));
+
+        service.forceLogout(gewaehlt, "sess-admin");
+
+        assertThat(http.isInvalid()).isTrue();
+        assertThat(registry.getSession("sess-1")).isEmpty();
+        verify(widerruf).widerrufe("kollege");
+        assertThat(gewaehlt.getActive()).isFalse();
+        assertThat(zweite.getActive()).isFalse();
     }
 
     @Test
-    void forceLogoutWhenSessionNotFoundDoesNotThrow() {
-        when(repository.findBySessionId("nonexistent")).thenReturn(Collections.emptyList());
+    void forceLogoutOfAnotherOwnSessionKeepsTheCallersSession() {
+        MockHttpSession eigene = new MockHttpSession();
+        registry.registerSession("sess-eigen", eigene);
+        UserSession anderes = zeile(1L, "admin", "sess-handy");
+        UserSession hier = zeile(1L, "admin", "sess-eigen");
+        when(repository.findByUserIdAndActive(1L, true)).thenReturn(List.of(anderes, hier));
 
-        service.forceLogout("nonexistent");
+        service.forceLogout(anderes, "sess-eigen");
 
-        verify(repository, never()).save(any());
+        assertThat(eigene.isInvalid()).isFalse();
+        assertThat(hier.getActive()).isTrue();
+        assertThat(anderes.getActive()).isFalse();
+    }
+
+    @Test
+    void forceLogoutOfAnExpiredSessionDoesNotThrow() {
+        MockHttpSession http = new MockHttpSession();
+        http.invalidate();
+        registry.registerSession("sess-1", http);
+        UserSession gewaehlt = zeile(1L, "kollege", "sess-1");
+        when(repository.findByUserIdAndActive(1L, true)).thenReturn(List.of(gewaehlt));
+
+        service.forceLogout(gewaehlt, null);
+
+        assertThat(gewaehlt.getActive()).isFalse();
+    }
+
+    @Test
+    void userSessionToStringOmitsTheSessionId() {
+        assertThat(zeile(1L, "kollege", "sess-geheim").toString()).doesNotContain("sess-geheim");
     }
 }

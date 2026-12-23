@@ -18,6 +18,7 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
@@ -55,6 +56,14 @@ class SessionInspectorBackingBeanTest {
         facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
     }
 
+    private void waehle(String sessionId) {
+        UserSession zeile = new UserSession();
+        zeile.setId(7L);
+        zeile.setSessionId(sessionId);
+        when(userSessionRepository.findById(7L)).thenReturn(Optional.of(zeile));
+        bean.setSelectedId(7L);
+    }
+
     @AfterEach
     void tearDown() {
         facesContextMock.close();
@@ -68,7 +77,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesWithSelectedSessionIdFromRegistry() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("key1", "key2"));
         when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
@@ -84,7 +93,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesWithSessionNotInRegistry() {
-        bean.setSelectedSessionId("nonexistent");
+        waehle("nonexistent");
         when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
 
         bean.loadSessionAttributes();
@@ -96,7 +105,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesWithNullSelectedSessionIdUsesCurrentSession() {
-        bean.setSelectedSessionId(null);
+        bean.setSelectedId(null);
 
         when(facesContext.getExternalContext()).thenReturn(externalContext);
         when(externalContext.getSession(false)).thenReturn(httpSession);
@@ -113,7 +122,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesWithNullSelectedSessionIdAndNoSession() {
-        bean.setSelectedSessionId(null);
+        bean.setSelectedId(null);
 
         when(facesContext.getExternalContext()).thenReturn(externalContext);
         when(externalContext.getSession(false)).thenReturn(null);
@@ -126,21 +135,8 @@ class SessionInspectorBackingBeanTest {
     }
 
     @Test
-    void loadSessionAttributesWithEmptySelectedSessionIdAndNoSession() {
-        bean.setSelectedSessionId("");
-
-        when(facesContext.getExternalContext()).thenReturn(externalContext);
-        when(externalContext.getSession(false)).thenReturn(null);
-
-        bean.loadSessionAttributes();
-
-        assertThat(bean.getSessionAttributes()).hasSize(1);
-        assertThat(bean.getSessionAttributes().get(0).getName()).isEqualTo("FEHLER");
-    }
-
-    @Test
     void loadSessionAttributesSortsLargestFirst() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("small", "large"));
         when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
@@ -157,7 +153,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesHandlesNonSerializableObjects() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         Object nonSerializable = new Object();
         Enumeration<String> attrNames = Collections.enumeration(List.of("obj"));
@@ -173,7 +169,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesHandlesNullAttributeValue() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("nullKey"));
         when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
@@ -188,7 +184,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void onUserChangeCallsLoadSessionAttributes() {
-        bean.setSelectedSessionId("nonexistent");
+        waehle("nonexistent");
         when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
 
         bean.onUserChange();
@@ -199,7 +195,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void refreshCallsLoadSessionAttributes() {
-        bean.setSelectedSessionId("nonexistent");
+        waehle("nonexistent");
         when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
 
         bean.refresh();
@@ -208,28 +204,18 @@ class SessionInspectorBackingBeanTest {
     }
 
     @Test
-    void userSessionInfoConstructorSetsFields() {
-        SessionInspectorBackingBean.UserSessionInfo info =
-                new SessionInspectorBackingBean.UserSessionInfo("abcdefghijklmnop", "admin");
+    void userSessionInfoShowsNameAndLoginTime() {
+        SessionInspectorBackingBean.UserSessionInfo info = new SessionInspectorBackingBean.UserSessionInfo(
+                42L, "admin", LocalDateTime.of(2026, 12, 23, 1, 2, 3));
 
-        assertThat(info.getSessionId()).isEqualTo("abcdefghijklmnop");
+        assertThat(info.getId()).isEqualTo(42L);
         assertThat(info.getUsername()).isEqualTo("admin");
-        assertThat(info.getDisplayName()).isEqualTo("admin (Session: abcdefgh...)");
-    }
-
-    @Test
-    void userSessionInfoConstructorWithShortSessionId() {
-        SessionInspectorBackingBean.UserSessionInfo info =
-                new SessionInspectorBackingBean.UserSessionInfo("abc", "user");
-
-        assertThat(info.getSessionId()).isEqualTo("abc");
-        assertThat(info.getUsername()).isEqualTo("user");
-        assertThat(info.getDisplayName()).isEqualTo("user (Session: abc...)");
+        assertThat(info.getDisplayName()).isEqualTo("admin (23.12.2026 01:02:03)");
     }
 
     @Test
     void loadSessionAttributesFormattedSizeKilobytes() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 200; i++) {
@@ -250,10 +236,12 @@ class SessionInspectorBackingBeanTest {
     @Test
     void loadActiveSessionsMapsRepositoryResults() {
         UserSession us1 = new UserSession();
+        us1.setId(1L);
         us1.setSessionId("sess-aaa");
         us1.setUsername("alice");
 
         UserSession us2 = new UserSession();
+        us2.setId(2L);
         us2.setSessionId("sess-bbb");
         us2.setUsername("bob");
 
@@ -263,7 +251,8 @@ class SessionInspectorBackingBeanTest {
         when(facesContext.getExternalContext()).thenReturn(externalContext);
         when(externalContext.getSession(false)).thenReturn(httpSession);
         when(httpSession.getId()).thenReturn("sess-aaa");
-        // loadSessionAttributes will be called, selectedSessionId will be "sess-aaa"
+        // loadSessionAttributes will be called, the own session (row 1) is preselected
+        when(userSessionRepository.findById(1L)).thenReturn(Optional.of(us1));
         when(sessionRegistry.getSession("sess-aaa")).thenReturn(Optional.of(httpSession));
         Enumeration<String> attrNames = Collections.enumeration(List.of());
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
@@ -273,13 +262,15 @@ class SessionInspectorBackingBeanTest {
         assertThat(bean.getActiveSessions()).hasSize(2);
         assertThat(bean.getActiveSessions().get(0).getUsername()).isEqualTo("alice");
         assertThat(bean.getActiveSessions().get(1).getUsername()).isEqualTo("bob");
+        assertThat(bean.getSelectedId()).isEqualTo(1L);
+        assertThat(bean.getActiveSessions().toString()).doesNotContain("sess-");
     }
 
     @Test
     void loadActiveSessionsHandlesException() {
         when(userSessionRepository.findAllByActive(true)).thenThrow(new RuntimeException("DB error"));
 
-        // loadSessionAttributes with null selectedSessionId will use FacesContext
+        // loadSessionAttributes with null selectedId will use FacesContext
         when(facesContext.getExternalContext()).thenReturn(externalContext);
         when(externalContext.getSession(false)).thenReturn(null);
 
@@ -290,7 +281,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesHandlesExceptionFromGetAttributeNames() {
-        bean.setSelectedSessionId("sess-err");
+        waehle("sess-err");
         when(sessionRegistry.getSession("sess-err")).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenThrow(new RuntimeException("Session invalidated"));
 
@@ -301,7 +292,7 @@ class SessionInspectorBackingBeanTest {
 
     @Test
     void loadSessionAttributesClearsExistingAttributesOnReload() {
-        bean.setSelectedSessionId("sess-123");
+        waehle("sess-123");
 
         Enumeration<String> attrNames1 = Collections.enumeration(List.of("key1"));
         when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
@@ -319,20 +310,6 @@ class SessionInspectorBackingBeanTest {
 
         bean.loadSessionAttributes();
         assertThat(bean.getSessionAttributes()).hasSize(2);
-    }
-
-    @Test
-    void userSessionInfoSettersWork() {
-        SessionInspectorBackingBean.UserSessionInfo info =
-                new SessionInspectorBackingBean.UserSessionInfo("sess-id", "user");
-
-        info.setSessionId("new-sess");
-        info.setUsername("newuser");
-        info.setDisplayName("custom display");
-
-        assertThat(info.getSessionId()).isEqualTo("new-sess");
-        assertThat(info.getUsername()).isEqualTo("newuser");
-        assertThat(info.getDisplayName()).isEqualTo("custom display");
     }
 
     @Test
