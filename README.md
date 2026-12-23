@@ -106,11 +106,10 @@ things are worth knowing:
 | Module | Description |
 |--------|-------------|
 | `plaintext-root-interfaces` | Shared interfaces for security, settings, menu visibility |
-| `plaintext-root-common` | Common utilities, XStream serialization, object storage |
-| `plaintext-root-jpa` | Base JPA entities with audit fields, generic repositories |
+| `plaintext-root-common` | `SuperModel`, repositories, roles, audit log, file stores, XStream serialization |
+| `plaintext-root-jpa` | Generic entity administration pages |
 | `plaintext-root-menu` | Annotation-driven menu system with hierarchical support |
 | `plaintext-root-menu-visibility` | Mandate-based menu visibility control |
-| `plaintext-root-role-assignment` | User role assignment and management |
 | `plaintext-root-flyway` | Database migration management |
 | `plaintext-root-pageguard` | Page Access Guard: per-view authorization derived from menu visibility (`REPORT`/`STRICT`) |
 | `plaintext-root-web` | Reusable web infrastructure: `.html` -> `.xhtml` URL rewrite, `SpringSecurityProvider`, `MenuBean`, debug controllers |
@@ -124,15 +123,11 @@ things are worth knowing:
 | `plaintext-admin-i18n` | Translatable resource bundles and UI |
 | `plaintext-admin-oidc` | OIDC/OAuth2 provider configuration |
 | `plaintext-admin-mailtemplate` | Editable mail templates |
-| `plaintext-admin-modules` | Module registry and activation |
-| `plaintext-admin-notifications` | In-app and push notifications |
-| `plaintext-admin-secrets` | Secret store with pluggable backends |
-| `plaintext-admin-webhooks` | Outgoing webhook configuration |
-| `plaintext-admin-claude` | Claude API access for all modules (`ClaudeClient`) and its monitoring page |
-| `plaintext-admin-styleguide` | UI 2 styleguide page (`/styleguide.html`, Admin → Styleguide), reference for page builders |
-| `plaintext-admin-performance` | Performance log page (`/performance.html`), `TimingAspect` and slow request filter |
-| `plaintext-root-search` | Global search `/api/search` (topbar Cmd+K), `SearchService` and menu provider |
-| `plaintext-admin-requirements` | Requirements management with AI integration |
+| `plaintext-admin-loeschung` | Deletion life cycle of self-registered customer tenants |
+| `plaintext-root-lader` | Loads signed module jars before the Spring start |
+| `plaintext-root-katalog` | Annotation processor: catalogue of the public interfaces |
+| `plaintext-root-files` | Personal file store; deprecated, successor `plaintext-modul-files` |
+| `plaintext-root-testsupport` | Embedded PostgreSQL and manifest check for tests |
 | `plaintext-root-archtests` | Shared ArchUnit architecture/lint tests |
 
 That is 24 modules. The authoritative list is the `<modules>` section of the root `pom.xml`.
