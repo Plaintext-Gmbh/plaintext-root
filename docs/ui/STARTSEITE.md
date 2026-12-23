@@ -23,6 +23,9 @@ Gespeichert wird in den globalen Settings (`startseite.seite`, `startseite.dashb
 
 Weitere Bilder: [dunkel](3042/dunkel-1440.png), [Handy](3042/handy-390.png).
 
+Offene Seite im Menü (Karte 3087): [seitlich vorher/nachher](3087/seitlich.png), [schmal und waagrecht](3087/formen.png),
+[Handy](3087/handy.png).
+
 ## Per Datei
 
 1. In der `application.yml` der Instanz: `plaintext.security.startseite: home.html`.
