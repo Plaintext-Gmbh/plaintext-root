@@ -13,6 +13,7 @@ import org.springframework.security.core.context.SecurityContextImpl;
 
 import java.util.Collections;
 
+import static ch.plaintext.sessions.service.HttpSessionRegistry.hash;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
 
@@ -57,7 +58,7 @@ class HttpSessionRegistryInvalidationTest {
         verify(victim).invalidate();
         verify(other, never()).invalidate();
         // Card 1495: the other user's session stays registered (the old `finally` dropped it).
-        assertEquals(java.util.List.of("s2"), registry.getAllSessionIds());
+        assertEquals(java.util.List.of(hash("s2")), registry.getAllSessionIdHashes());
     }
 
     @Test
@@ -70,7 +71,7 @@ class HttpSessionRegistryInvalidationTest {
         assertEquals(1, registry.invalidateSessionsOfUser("opfer@example.invalid", "eigene"));
         verify(own, never()).invalidate();
         verify(foreign).invalidate();
-        assertEquals(java.util.List.of("eigene"), registry.getAllSessionIds());
+        assertEquals(java.util.List.of(hash("eigene")), registry.getAllSessionIdHashes());
     }
 
     @Test

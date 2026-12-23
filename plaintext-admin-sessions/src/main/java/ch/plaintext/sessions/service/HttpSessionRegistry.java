@@ -10,6 +10,10 @@ import org.springframework.security.core.context.SecurityContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +23,9 @@ import java.util.stream.Collectors;
 /**
  * Registry that maintains references to all active HTTP sessions
  * This allows ROOT users to inspect session contents across all users
+ *
+ * <p>The key is {@link #hash(String)} of the session ID, the same value as in {@code user_session}: a row there finds its
+ * session, but the row alone is no use to anybody who reads the database or a backup (Karte 3050).</p>
  *
  * @author info@plaintext.ch
  * @since 2024
@@ -37,12 +44,30 @@ public class HttpSessionRegistry {
     private final Map<String, HttpSession> sessionMap = new ConcurrentHashMap<>();
 
     /**
+     * The form in which a session ID may be stored (Karte 3050).
+     *
+     * @param sessionId the session ID, or {@code null}
+     * @return SHA-256 as 64 hex characters, {@code null} for {@code null}
+     */
+    public static String hash(String sessionId) {
+        if (sessionId == null) {
+            return null;
+        }
+        try {
+            return HexFormat.of().formatHex(
+                    MessageDigest.getInstance("SHA-256").digest(sessionId.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 nicht verfuegbar", e);
+        }
+    }
+
+    /**
      * Register a session in the registry
      * @param sessionId The session ID
      * @param session The HttpSession object
      */
     public void registerSession(String sessionId, HttpSession session) {
-        sessionMap.put(sessionId, session);
+        sessionMap.put(hash(sessionId), session);
         log.debug("Registered session");
     }
 
@@ -51,24 +76,24 @@ public class HttpSessionRegistry {
      * @param sessionId The session ID
      */
     public void unregisterSession(String sessionId) {
-        sessionMap.remove(sessionId);
+        sessionMap.remove(hash(sessionId));
         log.debug("Unregistered session");
     }
 
     /**
-     * Get a session by its ID
-     * @param sessionId The session ID
+     * Get a session by the hash of its ID
+     * @param sessionIdHash {@link #hash(String)} of the session ID, as stored in {@code user_session}
      * @return Optional containing the session if found
      */
-    public Optional<HttpSession> getSession(String sessionId) {
-        return Optional.ofNullable(sessionMap.get(sessionId));
+    public Optional<HttpSession> getSession(String sessionIdHash) {
+        return Optional.ofNullable(sessionMap.get(sessionIdHash));
     }
 
     /**
      * Get all registered sessions
-     * @return List of all session IDs
+     * @return hashes of all session IDs
      */
-    public List<String> getAllSessionIds() {
+    public List<String> getAllSessionIdHashes() {
         return sessionMap.keySet().stream()
                 .collect(Collectors.toList());
     }
@@ -84,11 +109,11 @@ public class HttpSessionRegistry {
     /**
      * Ends exactly one session (Karte 3050). An unknown or already expired session is not an error.
      *
-     * @param sessionId the session ID
+     * @param sessionIdHash {@link #hash(String)} of the session ID
      * @return {@code true} if a live session was ended
      */
-    public boolean invalidateSession(String sessionId) {
-        HttpSession session = sessionId == null ? null : sessionMap.remove(sessionId);
+    public boolean invalidateSession(String sessionIdHash) {
+        HttpSession session = sessionIdHash == null ? null : sessionMap.remove(sessionIdHash);
         if (session == null) {
             return false;
         }
@@ -133,10 +158,11 @@ public class HttpSessionRegistry {
         if (username == null || username.isBlank()) {
             return 0;
         }
+        String exceptHash = hash(exceptSessionId);
         int invalidated = 0;
         for (Map.Entry<String, HttpSession> entry : sessionMap.entrySet()) {
             HttpSession session = entry.getValue();
-            if (entry.getKey().equals(exceptSessionId)) {
+            if (entry.getKey().equals(exceptHash)) {
                 continue;
             }
             try {

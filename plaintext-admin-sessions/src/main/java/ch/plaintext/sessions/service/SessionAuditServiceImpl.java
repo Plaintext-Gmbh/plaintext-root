@@ -58,7 +58,7 @@ public class SessionAuditServiceImpl {
                     .orElse("unknown");
             }
 
-            repository.upsertSession(userId, username, sessionId, mandat,
+            repository.upsertSession(userId, username, HttpSessionRegistry.hash(sessionId), mandat,
                 userAgent != null ? userAgent : "", LocalDateTime.now());
 
             log.debug("Session updated/created: userId={}", userId);
@@ -131,9 +131,10 @@ public class SessionAuditServiceImpl {
      */
     @Transactional
     public void forceLogout(UserSession selected, String ownSessionId) {
+        String ownHash = HttpSessionRegistry.hash(ownSessionId);
         for (UserSession session : repository.findByUserIdAndActive(selected.getUserId(), true)) {
             if (session.getSessionId().equals(selected.getSessionId())
-                    || !session.getSessionId().equals(ownSessionId)) {
+                    || !session.getSessionId().equals(ownHash)) {
                 session.setActive(false);
                 repository.save(session);
             }

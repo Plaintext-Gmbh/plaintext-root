@@ -37,7 +37,7 @@ public class UserSession {
     @Column(name = "username", nullable = false, length = 255)
     private String username;
 
-    /** Works like a password while the session lives: never render or log it (Karte 3050). */
+    /** Only {@code HttpSessionRegistry.hash} of the ID: the ID itself works like a password while the session lives (Karte 3050). */
     @ToString.Exclude
     @Column(name = "session_id", nullable = false, length = 255, unique = true)
     private String sessionId;

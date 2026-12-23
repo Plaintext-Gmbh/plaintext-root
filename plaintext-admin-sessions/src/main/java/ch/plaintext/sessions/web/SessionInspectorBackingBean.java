@@ -101,8 +101,9 @@ public class SessionInspectorBackingBean implements Serializable {
                 ExternalContext externalContext = facesContext.getExternalContext();
                 HttpSession session = (HttpSession) externalContext.getSession(false);
                 if (session != null) {
+                    String ownHash = HttpSessionRegistry.hash(session.getId());
                     selectedId = activeSessions.stream()
-                            .filter(us -> session.getId().equals(us.getSessionId()))
+                            .filter(us -> ownHash.equals(us.getSessionId()))
                             .map(UserSession::getId).findFirst().orElse(null);
                 }
             }
