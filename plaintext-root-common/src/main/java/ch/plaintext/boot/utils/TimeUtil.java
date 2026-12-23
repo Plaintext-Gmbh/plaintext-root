@@ -56,6 +56,8 @@ import java.util.*;
 @Controller
 public class TimeUtil {
 
+    private static final String DATUM = "dd.MM.yyyy";
+
     public static String getTodayAsString() {
         return getDateAsStringShort(new Date());
     }
@@ -81,7 +83,7 @@ public class TimeUtil {
     }
 
     public static String getDateAsStringShort(Date date) {
-        SimpleDateFormat fmt = new SimpleDateFormat("dd.MM.yyyy");
+        SimpleDateFormat fmt = new SimpleDateFormat(DATUM);
         return fmt.format(date);
     }
 
@@ -133,7 +135,7 @@ public class TimeUtil {
 
     public static Date getDateForJahr(String in) {
         // 1.1.xxxx
-        SimpleDateFormat fmt = new SimpleDateFormat("dd.MM.yyyy");
+        SimpleDateFormat fmt = new SimpleDateFormat(DATUM);
         try {
             return fmt.parse("1.1." + in);
         } catch (ParseException e) {
@@ -145,7 +147,7 @@ public class TimeUtil {
 
     public static Date getAsDateShort(String in) {
         // 11.02.2017
-        SimpleDateFormat fmt = new SimpleDateFormat("dd.MM.yyyy");
+        SimpleDateFormat fmt = new SimpleDateFormat(DATUM);
         try {
             return fmt.parse(in);
         } catch (ParseException e) {

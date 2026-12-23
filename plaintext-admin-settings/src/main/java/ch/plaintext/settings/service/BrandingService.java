@@ -25,6 +25,7 @@ public class BrandingService {
     private static final String KEY_SHOW_ROOT_VERSION = "branding.footer.showRootVersion";
     private static final String KEY_SHOW_BUILD_TIMESTAMP = "branding.footer.showBuildTimestamp";
     private static final String KEY_I18N_ICON = "branding.i18n.icon";
+    private static final String TYP_BOOLEAN = "BOOLEAN";
 
     /**
      * SECURITY (card 314, item 14): {@code image/svg+xml} is NO longer allowed.
@@ -144,9 +145,9 @@ public class BrandingService {
                                    boolean showVersion, boolean showRootVersion,
                                    boolean showBuildTimestamp) {
         settingsService.setSetting(KEY_FOOTER_TEXT, mandat, footerText, "STRING", "Custom footer text");
-        settingsService.setSetting(KEY_SHOW_VERSION, mandat, String.valueOf(showVersion), "BOOLEAN", "Show app version in footer");
-        settingsService.setSetting(KEY_SHOW_ROOT_VERSION, mandat, String.valueOf(showRootVersion), "BOOLEAN", "Show root version in footer");
-        settingsService.setSetting(KEY_SHOW_BUILD_TIMESTAMP, mandat, String.valueOf(showBuildTimestamp), "BOOLEAN", "Show build timestamp in footer");
+        settingsService.setSetting(KEY_SHOW_VERSION, mandat, String.valueOf(showVersion), TYP_BOOLEAN, "Show app version in footer");
+        settingsService.setSetting(KEY_SHOW_ROOT_VERSION, mandat, String.valueOf(showRootVersion), TYP_BOOLEAN, "Show root version in footer");
+        settingsService.setSetting(KEY_SHOW_BUILD_TIMESTAMP, mandat, String.valueOf(showBuildTimestamp), TYP_BOOLEAN, "Show build timestamp in footer");
         log.info("Saved branding footer settings: mandat={}", mandat);
     }
 
@@ -166,7 +167,7 @@ public class BrandingService {
 
     @Transactional
     public void saveI18nSettings(String mandat, boolean enabled, String icon) {
-        settingsService.setSetting(SettingsKeys.I18N_ENABLED, mandat, String.valueOf(enabled), "BOOLEAN", "Enable language switcher in topbar");
+        settingsService.setSetting(SettingsKeys.I18N_ENABLED, mandat, String.valueOf(enabled), TYP_BOOLEAN, "Enable language switcher in topbar");
         settingsService.setSetting(KEY_I18N_ICON, mandat, icon, "STRING", "Icon class for language switcher");
         log.info("Saved i18n settings: mandat={}, enabled={}, icon={}", mandat, enabled, icon);
     }
