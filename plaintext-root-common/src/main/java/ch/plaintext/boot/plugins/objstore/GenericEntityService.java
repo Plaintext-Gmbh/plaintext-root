@@ -44,7 +44,8 @@ public class GenericEntityService<T extends SimpleStorable> {
             log.debug("Saving object with uniqueId: {}", object.getUniqueId());
             SimpleStorableEntity storable = repository.findByUniqueId(object.getUniqueId());
             if(storable == null){
-                storable = new SimpleStorableEntity();
+                repository.anlegenFallsNeu(object.getUniqueId());
+                storable = repository.findByUniqueId(object.getUniqueId());
             }
             storable.setMyObject(object);
             repository.save(storable);

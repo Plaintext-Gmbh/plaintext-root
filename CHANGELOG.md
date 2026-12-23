@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Gleichzeitige erste Aufrufe legten die Menü-Konfiguration eines Mandats oder die Einstellungen eines Benutzers doppelt an,
+  danach endete jede Seite mit HTTP 500 (Karten 3054, 3097). Zwei Migrationen setzen je einen eindeutigen Index. Sie
+  löschen nichts: Bei Doppelten brechen sie ab. Vor dem Update zählen, siehe `docs/FLYWAY_MIGRATIONS.md`.
+
 ## [3.183.0] - 2026-12-23
 
 ### Added

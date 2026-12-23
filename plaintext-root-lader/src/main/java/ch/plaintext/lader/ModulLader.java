@@ -58,6 +58,8 @@ public final class ModulLader {
     static final String PROPERTIES_LAUNCHER = "org.springframework.boot.loader.launch.PropertiesLauncher";
     /** Karte 1743 (Sonar java:S1192): Log-Bestandteil vor der Modulnamensliste, an vier Stellen gleich. */
     private static final String BEREIT_LOG = " Module bereit: ";
+    /** Diese Zeile liest {@code lader-trocken}, darum nicht umformulieren. */
+    private static final String NICHT_ANWENDBAR_LOG = "AUSWAHL NICHT ANWENDBAR: ";
     private static final String UNLESBAR_LOG = " unlesbar (";
 
     /**
@@ -371,18 +373,18 @@ public final class ModulLader {
             throw ex;
         } catch (ModulAuswahl.VersionFehlt ex) {
             if (!abbrechen(ex, q, ausgerollt)) {
-                log("AUSWAHL NICHT ANWENDBAR: " + ex.getMessage() + " - starte mit dem letzten guten Stand");
+                log(NICHT_ANWENDBAR_LOG + ex.getMessage() + " - starte mit dem letzten guten Stand");
                 return letzterGuterStandOderRueckfall(q, cache, stand, ex.getMessage(), ausgerollt);
             }
             // Karte 2981: kein Rueckfall (jeder aeltere Stand scheitert an Flyway, Neustartschleife). Abbruch vor Spring;
             // der naechste Neustart startet von selbst, sobald die Registry die Version hat. Logzeile liest lader-trocken.
-            log("AUSWAHL NICHT ANWENDBAR: " + ex.getMessage() + " - kein Rueckfall, Start abgebrochen (Karte 2981)");
+            log(NICHT_ANWENDBAR_LOG + ex.getMessage() + " - kein Rueckfall, Start abgebrochen (Karte 2981)");
             ModulAuswahl.statusSchreiben(verzeichnis, "AUSWAHL-FEHLT", ex.getMessage()
                     + "; kein Rueckfall (aeltere Staende scheitern an Flyway), Start abgebrochen", List.of());
             throw new StartAbbruch("Auswahl nennt eine Version, die in keiner Registry steht: " + ex.getMessage());
         } catch (Exception ex) {
             String grund = meldung(ex);
-            log("AUSWAHL NICHT ANWENDBAR: " + grund + " - starte mit dem letzten guten Stand");
+            log(NICHT_ANWENDBAR_LOG + grund + " - starte mit dem letzten guten Stand");
             return letzterGuterStandOderRueckfall(q, cache, stand, grund, ausgerollt);
         }
     }

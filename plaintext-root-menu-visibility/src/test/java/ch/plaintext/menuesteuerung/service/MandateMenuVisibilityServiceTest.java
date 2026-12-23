@@ -352,16 +352,15 @@ class MandateMenuVisibilityServiceTest {
         @Test
         @DisplayName("Should create and save new config when not found")
         void shouldCreateAndSaveNewConfig() {
-            when(repository.findByMandateName("new-mandate")).thenReturn(Optional.empty());
             MandateMenuConfig newConfig = new MandateMenuConfig();
             newConfig.setMandateName("new-mandate");
-            when(repository.save(any(MandateMenuConfig.class))).thenReturn(newConfig);
+            when(repository.findByMandateName("new-mandate")).thenReturn(Optional.empty(), Optional.of(newConfig));
 
             MandateMenuConfig result = service.getOrCreateConfig("new-mandate");
 
             assertNotNull(result);
             assertEquals("new-mandate", result.getMandateName());
-            verify(repository).save(any(MandateMenuConfig.class));
+            verify(repository).createIfMissing("new-mandate");
         }
 
         @Test
@@ -423,13 +422,14 @@ class MandateMenuVisibilityServiceTest {
         @Test
         @DisplayName("Should create new config when mandate does not exist")
         void shouldCreateNewConfigWhenMandateDoesNotExist() {
-            when(repository.findByMandateName("new-mandate")).thenReturn(Optional.empty());
             MandateMenuConfig newConfig = new MandateMenuConfig();
-            when(repository.save(any(MandateMenuConfig.class))).thenReturn(newConfig);
+            when(repository.findByMandateName("new-mandate")).thenReturn(Optional.empty(), Optional.of(newConfig));
 
             service.saveConfig("new-mandate", Set.of("Menu1"), false);
 
-            verify(repository).save(any(MandateMenuConfig.class));
+            verify(repository).createIfMissing("new-mandate");
+            verify(repository).save(newConfig);
+            assertEquals(Set.of("Menu1"), newConfig.getHiddenMenus());
         }
 
         @Test

@@ -289,6 +289,18 @@ steps:
           mvn clean install -B -DskipITs -DexcludedGroups=quality-gate;
         fi
 
+      # Karte 3054: die Demo fuehrt roots Migrationen auf H2 aus. Ihr Waechter laeuft hier gegen den eben gebauten
+      # Stand, sonst faellt PostgreSQL-Syntax, die H2 nicht kennt, erst beim Rollout der Demo auf. Braucht eine
+      # Migration eine neue Umschreibregel: zuerst in plaintext-demo mergen, dann diesen SHA nachziehen.
+      - >-
+        git init -q /tmp/demo &&
+        git -C /tmp/demo fetch -q --depth 1 https://github.com/Plaintext-Gmbh/plaintext-demo.git 3f8c9ed2a8fad9876a8ee3be0f44e50e27c8414b &&
+        git -C /tmp/demo checkout -q FETCH_HEAD
+      - >-
+        mvn -B -f /tmp/demo/pom.xml -pl plaintext-demo-daten -am test
+        -Dplaintext-root.version="$(mvn -q -N help:evaluate -Dexpression=project.version -DforceStdout)"
+        -Dtest=H2MigrationRewriterTest -Dsurefire.failIfNoSpecifiedTests=false
+
   # ── plaintext-root-v2: Lader-Probe (Karte 1563 e) — Huelle + released Modul-Jar ueber
   # loader.path gegen die leere postgres-probe. Belege im Log: health UP, Module bereit,
   # Registered tools mit/ohne Modul; Negativproben C (application.yml) und D (Huellen-Klasse).

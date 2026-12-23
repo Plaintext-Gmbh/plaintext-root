@@ -45,7 +45,9 @@ public final class SicherheitsEreignis {
      * @param detail alternating key and value, e.g. {@code "grund", "BadCredentialsException"}
      */
     public static void melde(HttpServletRequest request, String ereignis, String... detail) {
-        LOG.warn(zeile(request, ereignis, detail));
+        if (LOG.isWarnEnabled()) {
+            LOG.warn(zeile(request, ereignis, detail));
+        }
     }
 
     static String zeile(HttpServletRequest request, String ereignis, String... detail) {

@@ -87,7 +87,7 @@ class ApiTokenEinmalAnzeigeTest {
     }
 
     @Test
-    void neuesTokenErscheintEinmalUndNachNeuladenNichtMehr() throws Exception {
+    void neuesTokenErscheintEinmalUndNachNeuladenNichtMehr() {
         neuerRequest(true);
         bean.setNewTokenName("ci");
         bean.createToken();
