@@ -227,4 +227,16 @@ class PageAccessGuardFilterTest {
         }
         verify(chain, never()).doFilter(any(), any());
     }
+
+    @Test
+    @DisplayName("Karte 3062: verschluesselt geschriebene Endung wird wie die lesbare geprueft")
+    void verschluesselteEndungWirdGeprueft() throws ServletException, IOException {
+        when(service.hasAccessToView("/vertraege-neu.xhtml")).thenReturn(false);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        filter().doFilter(request("POST", "/vertraege-neu.%68tml"), response, chain);
+
+        verify(chain, never()).doFilter(any(), any());
+        assertEquals(403, response.getStatus());
+    }
 }

@@ -1,0 +1,24 @@
+<!--/* Karte 3062 (Versuch): Bausteine für Seiten ohne JSF, Gegenstücke zu pt:seitenkopf und pt:tabelle. */-->
+<header th:fragment="kopf(titel, untertitel, aktion)" class="pt-seitenkopf">
+    <div class="pt-seitenkopf-titel">
+        <h1 th:text="${titel}"></h1>
+        <p class="pt-seitenkopf-untertitel" th:text="${untertitel}"></p>
+    </div>
+    <div class="pt-seitenkopf-aktionen"><th:block th:replace="${aktion}"/></div>
+</header>
+
+<div th:fragment="leer(text, weg)" class="pt-leer">
+    <i class="pt-leer-icon pi pi-inbox" aria-hidden="true"></i>
+    <p class="pt-leer-text" th:text="${text}"></p>
+    <p class="pt-leer-weg" th:text="${weg}"></p>
+</div>
+
+<!--/* blatt: ch.plaintext.boot.web.Blatt; adresse: Pfad der Seite mit Parametern seite und zeilen */-->
+<nav th:fragment="blaettern(blatt, adresse)" th:if="${blatt.total > 20}" class="pt-reihe pt-blaettern" aria-label="Blättern">
+    <a th:if="${blatt.nr > 1}" class="pt-knopf pt-knopf-leise" aria-label="Vorige Seite" th:href="@{${adresse}(seite=${blatt.nr - 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-left"></i></a>
+    <span th:text="|Seite ${blatt.nr} von ${blatt.letztes}, ${blatt.total} Einträge|"></span>
+    <a th:if="${blatt.nr < blatt.letztes}" class="pt-knopf pt-knopf-leise" aria-label="Nächste Seite" th:href="@{${adresse}(seite=${blatt.nr + 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-right"></i></a>
+    <form method="get" th:action="@{${adresse}}" hx-trigger="change">
+        <select name="zeilen" aria-label="Zeilen pro Seite"><option th:each="n : ${ {20, 50, 100} }" th:text="${n}" th:selected="${n == blatt.groesse}"></option></select>
+    </form>
+</nav>

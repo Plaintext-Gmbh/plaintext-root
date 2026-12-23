@@ -1,0 +1,74 @@
+/* Karte 3062 (Versuch): Knöpfe, Felder, Tabelle, Dialog und Meldungen für Seiten ohne PrimeFaces.
+   Nur Tokens aus layout.css, damit hell und dunkel aus einem Satz kommen. */
+html { --pt-text-color-secondary: var(--pt-text-secondary); }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+.pt-knopf {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--pt-abstand-2);
+    min-height: 2.5rem; padding: 0 var(--pt-abstand-3);
+    border: 1px solid var(--pt-akzent); border-radius: var(--pt-radius);
+    background: var(--pt-akzent); color: var(--pt-akzent-text); font: inherit; cursor: pointer;
+}
+html[data-theme="dark"] .pt-knopf { color: var(--pt-flaeche); }
+html[data-theme="dark"] .pt-knopf-leise { color: var(--pt-text); }
+html[data-theme="dark"] .pt-knopf-gefahr { color: var(--pt-status-fehler); }
+.pt-knopf-leise { border-color: transparent; background: transparent; color: var(--pt-text); }
+.pt-knopf-gefahr { border-color: transparent; background: transparent; color: var(--pt-status-fehler); }
+.pt-knopf:hover { filter: brightness(.95); }
+.pt-knopf-leise:hover, .pt-knopf-gefahr:hover { background: var(--pt-akzent-leise); filter: none; }
+
+#inhalt :is(input, select, textarea) {
+    min-width: 0; min-height: 2.5rem; padding: var(--pt-abstand-2);
+    border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius);
+    background: var(--pt-flaeche); color: var(--pt-text); font: inherit;
+}
+:is(.pt-knopf, #inhalt input, #inhalt select, #inhalt textarea):focus-visible { outline: 2px solid var(--pt-akzent); outline-offset: 1px; }
+
+.pt-karte { margin-top: var(--pt-abstand-4); padding: var(--pt-abstand-3); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); }
+.pt-karte h2 { margin: 0 0 var(--pt-abstand-3); font-size: var(--pt-schrift-normal); }
+.pt-hinweis { margin: var(--pt-abstand-2) 0 0; color: var(--pt-text-leise); }
+
+table.pt-tabelle { width: 100%; border-collapse: collapse; background: var(--pt-flaeche); }
+table.pt-tabelle :is(th, td) { padding: var(--pt-abstand-2) var(--pt-abstand-3); border-bottom: 1px solid var(--pt-flaeche-rand); text-align: left; overflow-wrap: break-word; }
+table.pt-tabelle th { background: var(--pt-flaeche-leise); }
+table.pt-tabelle .pt-zahl, table.pt-tabelle .pt-zeilenaktionen { text-align: right; }
+table.pt-tabelle form { display: inline; }
+.pt-blaettern { justify-content: center; margin-top: var(--pt-abstand-3); }
+
+.pt-dialog { width: min(42rem, 96vw); max-height: 92vh; padding: var(--pt-abstand-4); border: 0; border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text); }
+#pt-rueckfrage { width: min(26rem, 96vw); }
+.pt-dialog::backdrop { background: rgba(0, 0, 0, .5); }
+.pt-dialog h2 { margin: 0 0 var(--pt-abstand-3); font-size: var(--pt-schrift-gross); }
+.pt-dialog .pt-reihe { justify-content: flex-end; margin-top: var(--pt-abstand-3); }
+.pt-formular { display: grid; grid-template-columns: minmax(10rem, 1fr) 2fr; align-items: center; gap: var(--pt-abstand-2) var(--pt-abstand-3); }
+.pt-feldfehler { margin: 0 0 var(--pt-abstand-3); color: var(--pt-status-fehler); }
+
+.pt-meldung {
+    position: fixed; inset: calc(var(--pt-topbar-height) + var(--pt-abstand-3)) var(--pt-abstand-3) auto auto; z-index: 1200;
+    max-width: min(26rem, 92vw); margin: 0; padding: var(--pt-abstand-3); border: 0; border-radius: var(--pt-radius);
+    background: var(--pt-flaeche) linear-gradient(var(--pt-status-ok-flaeche) 0 0); color: var(--pt-status-ok);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+}
+.pt-meldung-fehler { background-image: linear-gradient(var(--pt-status-fehler-flaeche) 0 0); color: var(--pt-status-fehler); }
+.pt-meldung span { display: block; }
+#inhalt .pt-meldung { animation: pt-weg .4s 6s forwards; }
+@keyframes pt-weg { to { opacity: 0; visibility: hidden; } }
+#pt-laden { display: none; position: fixed; right: var(--pt-abstand-3); bottom: var(--pt-abstand-3); }
+#pt-laden.htmx-request { display: block; }
+
+/* Dritte Menüebene, wie in menu.xhtml. */
+.layout-nested-submenu > ul { max-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
+.layout-nested-submenu.active-submenu > ul { max-height: none; }
+.layout-nested-submenu > ul > li > a { display: flex; gap: .75rem; padding: .625rem 1.25rem .625rem 4.5rem; color: var(--pt-text-color); font-size: .9rem; }
+
+@media (max-width: 640px) {
+    .pt-formular { grid-template-columns: 1fr; }
+    table.pt-tabelle thead { display: none; }
+    table.pt-tabelle :is(tbody, tr, td) { display: block; }
+    table.pt-tabelle { background: transparent; }
+    table.pt-tabelle tr { margin-bottom: var(--pt-abstand-2); padding: var(--pt-abstand-2) var(--pt-abstand-3); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); }
+    table.pt-tabelle td { padding: var(--pt-abstand-1) 0; border: 0; text-align: left !important; }
+    table.pt-tabelle td[data-titel]::before { content: attr(data-titel) ": "; color: var(--pt-text-leise); }
+    table.pt-tabelle td.pt-mobil-aus { display: none; }
+}
