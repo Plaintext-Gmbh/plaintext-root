@@ -28,76 +28,69 @@
 ```mermaid
 graph TD
     subgraph app["Your application"]
-        APP[your-app-webapp]
+        APP["your-app-webapp"]
+    end
+
+    subgraph runtime["Runtime modules, own repositories"]
+        MODS["plaintext-modul-*<br/>signed jars, chosen per instance"]
     end
 
     subgraph shell["Application shell"]
-        WEBAPP[plaintext-root-webapp<br/>Spring Security, login, REST]
-        TEMPLATE[plaintext-root-template<br/>UI template, CSS, JS]
+        WEBAPP["plaintext-root-webapp<br/>Spring Security, login, REST"]
+        TEMPLATE["plaintext-root-template<br/>UI template, tags, CSS, JS"]
+        LADER["plaintext-root-lader<br/>checks and loads runtime modules"]
+    end
+
+    subgraph admin["Admin modules (8)"]
+        ADMIN["settings, sessions, cron, i18n,<br/>oidc, apitoken, mailtemplate, loeschung"]
     end
 
     subgraph infra["Infrastructure"]
-        WEB[plaintext-root-web<br/>URL rewrite, MenuBean]
-        PAGEGUARD[plaintext-root-pageguard<br/>per-view authorization]
-        VISIBILITY[plaintext-root-menu-visibility<br/>per-tenant menu config]
-        ROLES[plaintext-root-role-assignment]
-        JPA[plaintext-root-jpa<br/>SuperModel, auditing]
-        FLYWAY[plaintext-root-flyway<br/>framework migrations]
-    end
-
-    subgraph admin["Admin modules — 12, each optional via &lt;exclusions&gt;"]
-        ADMIN[settings · sessions · cron · i18n · oidc<br/>apitoken · secrets · modules · mailtemplate<br/>webhooks · notifications · claude · requirements]
+        DATA["plaintext-root-jpa, -flyway, -menu-visibility<br/>entities, migrations, per-tenant menu"]
+        WEB["plaintext-root-web, -pageguard<br/>URL rewrite, MenuBean, page authorization"]
     end
 
     subgraph core["Core"]
-        MENU[plaintext-root-menu<br/>annotation-driven menu]
-        COMMON[plaintext-root-common<br/>security SPI, utilities]
-        IFACE[plaintext-root-interfaces<br/>contracts only, no dependencies]
+        COMMON["plaintext-root-common<br/>base classes, utilities"]
+        MENU["plaintext-root-menu<br/>annotation-driven menu"]
+        TABLE["plaintext-root-tablesettings<br/>table settings tag"]
+        IFACE["plaintext-root-interfaces<br/>contracts only"]
     end
 
-    ARCH[plaintext-root-archtests<br/>shared ArchUnit rules]
-
     APP --> WEBAPP
-    APP -.->|test scope| ARCH
+    LADER -.->|"loads at start"| MODS
 
     WEBAPP --> TEMPLATE
-    WEBAPP --> WEB
-    WEBAPP --> PAGEGUARD
-    WEBAPP --> VISIBILITY
-    WEBAPP --> ROLES
-    WEBAPP --> JPA
-    WEBAPP --> FLYWAY
+    WEBAPP --> LADER
     WEBAPP --> ADMIN
-    WEBAPP --> COMMON
-    WEBAPP --> IFACE
+    WEBAPP --> DATA
+    WEBAPP --> WEB
 
-    WEB --> MENU
-    PAGEGUARD --> MENU
-    VISIBILITY --> MENU
-    ROLES --> MENU
-    JPA --> MENU
-    FLYWAY --> MENU
-    ADMIN --> MENU
     ADMIN --> COMMON
-    ADMIN --> IFACE
+    ADMIN --> MENU
+    DATA --> COMMON
+    DATA --> MENU
+    WEB --> MENU
 
-    MENU --> IFACE
+    COMMON --> TABLE
     COMMON --> IFACE
-    ARCH --> COMMON
+    MENU --> IFACE
 ```
 
-Every arrow is a direct Maven dependency, read off the `pom.xml` files. Three
-things are worth knowing:
+Solid arrows are Maven dependencies, read off the `pom.xml` files. To keep the
+picture readable, the direct dependencies on `plaintext-root-interfaces` and the
+webapp's own dependencies on the core are left out; so are the modules for
+annotation processing (`plaintext-root-katalog`), tests
+(`plaintext-root-archtests`, `plaintext-root-testsupport`) and the deprecated
+`plaintext-root-files`. Three things are worth knowing:
 
-- **`plaintext-root-interfaces` has no dependencies at all.** It holds the
-  contracts (`PlaintextCron`, `SearchProvider`, `DeepLinkTarget`, …) so that a
-  module can implement one without pulling in the framework.
-- **`plaintext-root-webapp` does not depend on `plaintext-root-menu` directly** —
-  it gets it through every module above it. The same is true for
-  `plaintext-admin-requirements`: it is a module of this repository, but the
-  webapp does not include it, so an application that wants it declares it
-  itself.
-- **`plaintext-root-template` has no dependencies either.** Swapping the UI shell
+- **`plaintext-root-interfaces` contains contracts only** (`PlaintextCron`,
+  `SearchProvider`, `DeepLinkTarget`, …), so that a module can implement one
+  without pulling in the framework.
+- **Runtime modules are not part of this build.** `plaintext-root-lader` checks
+  their signature and loads them before Spring starts; see
+  [Runtime modules](docs/ARCHITECTURE.md#runtime-modules).
+- **`plaintext-root-template` has no Maven dependencies.** Swapping the UI shell
   is a matter of replacing one jar.
 
 ## Module Overview
