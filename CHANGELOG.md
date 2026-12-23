@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.184.0] - 2026-12-23
+
 ### Added
 - **The dashboard can be hidden per instance** (Karte 3087): switch «Dashboard anzeigen» under *Root → Startseite*, on by default.
   Off means no menu entry, and `index.html` leads to the configured start page. This needs a start page other than the
