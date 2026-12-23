@@ -561,13 +561,15 @@ html[data-theme="dark"] .ui-tag.ui-tag-warning {
     color: #212529;
 }
 
-html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat) {
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat),
+html[data-theme] .ui-splitbutton.ui-button-secondary > .ui-button:not(.ui-button-outlined):not(.ui-button-flat) {
     background: #546e7a;
     border-color: #546e7a;
     color: #ffffff;
 }
 
-html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
+html[data-theme] .ui-button.ui-button-secondary:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover,
+html[data-theme] .ui-splitbutton.ui-button-secondary > .ui-button:not(.ui-button-outlined):not(.ui-button-flat):enabled:hover {
     background: #455a64;
     border-color: #455a64;
 }
@@ -676,4 +678,10 @@ html[data-theme] .ui-tag.ui-tag-danger {
 body .ui-growl .ui-growl-item-container {
     opacity: 1;
     filter: none;
+}
+
+/* Karte 3110: FullCalendar faerbt Wochennummern fest grau auf grau. */
+html[data-theme] .fc .fc-daygrid-week-number {
+    background-color: var(--pt-flaeche-leise);
+    color: var(--pt-text-leise);
 }
