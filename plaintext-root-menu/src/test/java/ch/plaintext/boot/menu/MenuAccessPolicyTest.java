@@ -109,6 +109,25 @@ class MenuAccessPolicyTest {
             assertTrue(m.isOn());
         }
 
+        /** Karte 3060: leere Einträge zählen nicht, ein passender in der Liste genügt. */
+        @Test
+        void zeigtBeiPassenderRolleUndUebergehtLeereEintraege() {
+            when(securityProvider.hasRole("verein")).thenReturn(true);
+            when(securityProvider.hasRole(" ")).thenReturn(true);
+            when(securityProvider.hasRole(null)).thenReturn(true);
+            when(securityProvider.hasAnyRoleStartingWith("")).thenReturn(true);
+            when(securityProvider.hasAnyRoleStartingWith(null)).thenReturn(true);
+            MenuItemImpl m = item("Teams", "Meine", MenuAccessPolicy.STRICT);
+            m.setRoles(java.util.Arrays.asList(null, " ", "fremd"));
+            m.setRoleStartsWith(java.util.Arrays.asList(null, ""));
+            assertFalse(m.isOn());
+            m.setRoles(java.util.Arrays.asList(null, "fremd", "verein"));
+            assertTrue(m.isOn());
+            m.setRoles(null);
+            m.setRoleStartsWith(null);
+            assertFalse(m.isOn());
+        }
+
         @Test
         void zeigtOhneSecurityProviderAlles() {
             MenuItemImpl m = item("Entitäten", "Repos", MenuAccessPolicy.STRICT);
