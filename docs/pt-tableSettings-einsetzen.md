@@ -2,7 +2,8 @@
 
 `pt:tableSettings` is the control panel of a table: visible columns, order, widths, paginator and named profiles, saved
 per person. The tag, its CSS and its JavaScript are in `plaintext-root-template`, the Java side (`TableSettings`,
-package `ch.plaintext.boot.table`) in `plaintext-root-tablesettings`.
+package `ch.plaintext.boot.table`) in `plaintext-root-tablesettings`. The jar of that module also packs the tag, CSS and JavaScript, for
+applications without the template.
 
 This page explains how to add the panel to a table, how saving works and where the known pitfalls are.
 
