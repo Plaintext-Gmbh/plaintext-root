@@ -20,7 +20,9 @@ class PlaintextCronTest {
     void getDisplayName_defaultIsSimpleClassName() {
         PlaintextCron cron = new PlaintextCron() {
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
         };
 
         // Anonymous class returns a non-null name derived from class
@@ -42,7 +44,9 @@ class PlaintextCronTest {
             }
 
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
         };
 
         assertTrue(cron.isGlobal());
@@ -57,7 +61,9 @@ class PlaintextCronTest {
             }
 
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
         };
 
         assertEquals("*/5 * * * *", cron.getDefaultCronExpression());
@@ -78,7 +84,9 @@ class PlaintextCronTest {
             }
 
             @Override
-            public void run(String mandant) {}
+            public void run(String mandant) {
+                // leer: geprüft werden nur die Angaben zum Cron
+            }
         };
 
         assertEquals(ExecutionScope.APPLICATION, cron.getScope());

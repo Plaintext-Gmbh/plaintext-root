@@ -115,7 +115,7 @@ public final class Systemlauf {
             return false;
         }
         String r = rolle.trim().toUpperCase(Locale.ROOT);
-        return r.equals("SYSTEM") || r.equals(ROLE_SYSTEM);
+        return ROLE_SYSTEM.equals(r) || ROLE_SYSTEM.equals("ROLE_" + r);
     }
 
     /** Frischer Kontext: Principal (Benutzer oder {@value #SYSTEM_USER}), {@value #ROLE_SYSTEM}, Mandat. */

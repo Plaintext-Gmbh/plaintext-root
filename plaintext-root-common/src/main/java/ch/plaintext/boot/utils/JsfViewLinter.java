@@ -75,6 +75,8 @@ public final class JsfViewLinter {
     /** Opt-out marker as an inline comment on the same line as the reported tag. */
     public static final String EXEMPT_COMMENT = "jsf-view-ok";
 
+    private static final String AUSNAHME_HINWEIS = " --> in derselben Zeile begruendet ausnehmen.";
+
     /** XML comment (also multi-line) — blanked out so that examples in comments do not count. */
     private static final Pattern COMMENT = Pattern.compile("<!--.*?-->", Pattern.DOTALL);
 
@@ -191,7 +193,7 @@ public final class JsfViewLinter {
                             + "Insert, viewParam/viewAction/preRenderView sind dort unwirksam bzw. unzuverlaessig. "
                             + "Fix: Block direkt unter das oeffnende <ui:composition ...> verschieben, vor das erste "
                             + "<ui:define> (Vorlage menudiagnose.xhtml), oder mit <!-- " + EXEMPT_COMMENT
-                            + " --> in derselben Zeile begruendet ausnehmen."));
+                            + AUSNAHME_HINWEIS));
         }
 
         if (formTiefeVor(content, pos) > 0) {
@@ -199,7 +201,7 @@ public final class JsfViewLinter {
                     "<f:metadata> steht innerhalb eines <h:form>: der Listener laeuft bei jedem Ajax-Postback "
                             + "des Formulars mit und laedt Daten neu, die gerade bearbeitet werden. Fix: Block "
                             + "direkt unter <ui:composition ...> verschieben, oder mit <!-- " + EXEMPT_COMMENT
-                            + " --> in derselben Zeile begruendet ausnehmen."));
+                            + AUSNAHME_HINWEIS));
         }
     }
 
@@ -215,7 +217,7 @@ public final class JsfViewLinter {
                     "onchange=\"submit()\" an einer p:-Komponente: PrimeFaces 15 loest darueber keinen Request "
                             + "aus, die Auswahl bleibt wirkungslos (belegt in rootentities.xhtml). Fix: "
                             + "<p:ajax listener=\"#{bean.xyz}\" update=\"...\"/> verwenden, oder mit <!-- "
-                            + EXEMPT_COMMENT + " --> in derselben Zeile begruendet ausnehmen."));
+                            + EXEMPT_COMMENT + AUSNAHME_HINWEIS));
         }
     }
 
@@ -303,7 +305,7 @@ public final class JsfViewLinter {
                             + "(z. B. j_idt42), die kein Ajax-Suchausdruck und kein CSS-Selektor verlaesslich "
                             + "referenzieren kann. Fix: id setzen (id=\"fm\", wenn die Seite genau ein Formular "
                             + "hat; sonst je Formular ein sprechender, mit 'fm' beginnender Name), oder mit <!-- "
-                            + EXEMPT_COMMENT + " --> in derselben Zeile begruendet ausnehmen."));
+                            + EXEMPT_COMMENT + AUSNAHME_HINWEIS));
         }
     }
 

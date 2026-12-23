@@ -41,6 +41,9 @@ public class SettingsStoreBacked implements StoreBacked {
     /** Logical name of the collection — a wiki backend uses it as the child page title. */
     public static final String STORE_ID = "Settings";
 
+    private static final String SPALTE_MANDAT = "mandat";
+    private static final String TYP_STRING = "STRING";
+
     private final SettingRepository settingRepository;
 
     public SettingsStoreBacked(SettingRepository settingRepository) {
@@ -77,7 +80,7 @@ public class SettingsStoreBacked implements StoreBacked {
             if (key.isEmpty()) {
                 continue;
             }
-            String mandat = row.getOrDefault("mandat", "default").trim();
+            String mandat = row.getOrDefault(SPALTE_MANDAT, "default").trim();
             if (settingRepository.findByKeyAndMandat(key, mandat).isPresent()) {
                 skipped++;
                 continue;
@@ -102,9 +105,9 @@ public class SettingsStoreBacked implements StoreBacked {
     static Map<String, String> entityToRow(Setting setting) {
         Map<String, String> row = new LinkedHashMap<>();
         row.put("key", setting.getKey());
-        row.put("mandat", setting.getMandat());
+        row.put(SPALTE_MANDAT, setting.getMandat());
         row.put("value", Objects.toString(setting.getValue(), ""));
-        row.put("valueType", Objects.toString(setting.getValueType(), "STRING"));
+        row.put("valueType", Objects.toString(setting.getValueType(), TYP_STRING));
         row.put("description", Objects.toString(setting.getDescription(), ""));
         return row;
     }
@@ -112,10 +115,10 @@ public class SettingsStoreBacked implements StoreBacked {
     static Setting rowToEntity(Map<String, String> row) {
         Setting setting = new Setting();
         setting.setKey(row.getOrDefault("key", "").trim());
-        setting.setMandat(row.getOrDefault("mandat", "default").trim());
+        setting.setMandat(row.getOrDefault(SPALTE_MANDAT, "default").trim());
         setting.setValue(row.getOrDefault("value", ""));
-        String valueType = row.getOrDefault("valueType", "STRING");
-        setting.setValueType(valueType.isBlank() ? "STRING" : valueType);
+        String valueType = row.getOrDefault("valueType", TYP_STRING);
+        setting.setValueType(valueType.isBlank() ? TYP_STRING : valueType);
         setting.setDescription(row.getOrDefault("description", ""));
         return setting;
     }

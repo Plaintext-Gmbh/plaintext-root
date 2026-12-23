@@ -129,6 +129,23 @@ class TileItemImplTest {
             verify(beanFactory).getBean(MenuVisibilityProvider.class);
         }
 
+        /** Karte 3060: ein unsichtbar gestelltes Modul blendet die Kachel aus, bevor das Mandat gefragt wird. */
+        @Test
+        void unsichtbaresModulBlendetDieKachelAus() {
+            ch.plaintext.boot.menu.ModuleRoleService module = mock(ch.plaintext.boot.menu.ModuleRoleService.class);
+            tile.setTitle("Lauftage");
+            tile.setLink("lauftage.html");
+            tile.setModuleRoleService(module);
+            tile.setMenuVisibilityProvider(menuVisibilityProvider);
+            when(module.isAllowedForLink("lauftage.html", "Lauftage", null)).thenReturn(true);
+            when(module.isModuleSichtbarForLink("lauftage.html", "Lauftage")).thenReturn(false, true);
+            when(menuVisibilityProvider.isMenuVisible("Lauftage")).thenReturn(true);
+
+            assertFalse(tile.isOn());
+            verifyNoInteractions(menuVisibilityProvider);
+            assertTrue(tile.isOn());
+        }
+
         @Test
         void shouldReturnTrueWhenBeanFactoryThrows() {
             tile.setTitle("NoProvider");

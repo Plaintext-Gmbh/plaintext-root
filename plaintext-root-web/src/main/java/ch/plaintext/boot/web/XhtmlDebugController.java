@@ -16,11 +16,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * SECURITY (Card 314, item 5): diagnostic endpoint, registered only in the dev profile.
@@ -33,13 +30,69 @@ import java.util.stream.Stream;
 @Slf4j
 public class XhtmlDebugController {
 
+    private static final String DIV_ENDE = "</div>";
+    private static final String SPAN_ENDE = "</span>";
+    private static final String ABSCHNITT = "<div class='location-section'>";
+    private static final String JAR = "JAR";
+    private static final String UNBEKANNT = "unknown";
+
+    /** Reihenfolge zählt: plaintext-webapp-menu enthält plaintext-webapp. */
+    private static final List<String> MODULE = List.of(
+            "plaintext-zeiterfassung", "plaintext-webapp-menu", "plaintext-webapp", "plaintext-legacy");
+
+    private static final List<String> MUSTER = List.of(
+            "classpath*:META-INF/resources/**/*.xhtml",
+            "classpath*:META-INF/resources/**/*.html",
+            "classpath*:META-INF/resources/**/*.jsf",
+            "classpath*:resources/**/*.xhtml",
+            "classpath*:**/WEB-INF/**/*.xhtml",
+            "classpath*:templates/**/*.xhtml"
+    );
+
     @Autowired
     private ResourcePatternResolver resourcePatternResolver;
 
     @GetMapping("/debug/xhtml-resources")
     @ResponseBody
     public String debugXhtmlResources() {
+        Map<String, List<ResourceInfo>> resourcesByLocation = sammeln();
+
         StringBuilder html = new StringBuilder();
+        appendKopf(html);
+        appendErklaerung(html);
+        appendZusammenfassung(html, resourcesByLocation);
+        resourcesByLocation.forEach((locationType, resources) -> appendOrt(html, locationType, resources));
+        appendMuster(html);
+        html.append("</body></html>");
+        return html.toString();
+    }
+
+    private Map<String, List<ResourceInfo>> sammeln() {
+        Map<String, List<ResourceInfo>> resourcesByLocation = new TreeMap<>();
+        log.info("Scanning resources from Classpath");
+        for (String pattern : MUSTER) {
+            try {
+                log.info("Scanning pattern: {}", pattern);
+                for (Resource resource : resourcePatternResolver.getResources(pattern)) {
+                    einordnen(resource, resourcesByLocation);
+                }
+            } catch (IOException e) {
+                log.warn("Error scanning pattern {}: {}", pattern, e.getMessage());
+            }
+        }
+        return resourcesByLocation;
+    }
+
+    private void einordnen(Resource resource, Map<String, List<ResourceInfo>> resourcesByLocation) {
+        try {
+            ResourceInfo info = analyzeResource(resource);
+            resourcesByLocation.computeIfAbsent(info.locationType, k -> new ArrayList<>()).add(info);
+        } catch (Exception e) {
+            log.warn("Error analyzing resource: {}", resource, e);
+        }
+    }
+
+    private static void appendKopf(StringBuilder html) {
         html.append("<!DOCTYPE html><html><head>");
         html.append("<title>XHTML Resources Debug</title>");
         html.append("<style>");
@@ -73,16 +126,18 @@ public class XhtmlDebugController {
         html.append("</head><body>");
 
         html.append("<h1>📄 XHTML Resources Debug Information</h1>");
+    }
 
+    private static void appendErklaerung(StringBuilder html) {
         // JSF Hot-Reload Status
-        html.append("<div class='location-section'>");
+        html.append(ABSCHNITT);
         html.append("<h2>⚙️ JSF Hot-Reload Configuration</h2>");
         html.append("<div style='background: white; padding: 15px; border-radius: 6px; border-left: 4px solid #4CAF50;'>");
         html.append("<strong>ViewHandler:</strong> DevelopmentViewHandler (registered in faces-config.xml)<br>");
         html.append("<strong>ResourceHandler:</strong> DevelopmentResourceHandler (registered in faces-config.xml)<br>");
         html.append("<span style='color: #666;'>Hot-reload enabled for XHTML files in development mode</span>");
-        html.append("</div>");
-        html.append("</div>");
+        html.append(DIV_ENDE);
+        html.append(DIV_ENDE);
 
         // Loading strategies explanation
         html.append("<div class='info-box'>");
@@ -95,45 +150,12 @@ public class XhtmlDebugController {
         html.append("General classpath resources location.</div>");
         html.append("<div class='strategy'><strong>4. Local filesystem</strong><br>");
         html.append("Development mode: Direct file access for hot-reload.</div>");
-        html.append("</div>");
+        html.append(DIV_ENDE);
+    }
 
-        // Search patterns
-        String[] patterns = {
-            "classpath*:META-INF/resources/**/*.xhtml",
-            "classpath*:META-INF/resources/**/*.html",
-            "classpath*:META-INF/resources/**/*.jsf",
-            "classpath*:resources/**/*.xhtml",
-            "classpath*:**/WEB-INF/**/*.xhtml",
-            "classpath*:templates/**/*.xhtml"
-        };
+    private static void appendZusammenfassung(StringBuilder html, Map<String, List<ResourceInfo>> resourcesByLocation) {
+        int totalResources = resourcesByLocation.values().stream().mapToInt(List::size).sum();
 
-        Map<String, List<ResourceInfo>> resourcesByLocation = new TreeMap<>();
-        int totalResources = 0;
-
-        log.info("Scanning resources from Classpath");
-        // Standard classpath scanning
-        for (String pattern : patterns) {
-            try {
-                log.info("Scanning pattern: {}", pattern);
-                Resource[] resources = resourcePatternResolver.getResources(pattern);
-
-                for (Resource resource : resources) {
-                    try {
-                        ResourceInfo info = analyzeResource(resource);
-                        resourcesByLocation
-                            .computeIfAbsent(info.locationType, k -> new ArrayList<>())
-                            .add(info);
-                        totalResources++;
-                    } catch (Exception e) {
-                        log.warn("Error analyzing resource: {}", resource, e);
-                    }
-                }
-            } catch (IOException e) {
-                log.warn("Error scanning pattern {}: {}", pattern, e.getMessage());
-            }
-        }
-
-        // Summary
         html.append("<div class='summary'>");
         html.append("<h2 style='margin-top: 0; border: none;'>📊 Summary</h2>");
         html.append("<div class='summary-grid'>");
@@ -141,113 +163,110 @@ public class XhtmlDebugController {
         // Total resources
         html.append("<div class='summary-item'>");
         html.append("<div class='summary-label'>Total Resources</div>");
-        html.append("<div class='summary-value'>").append(totalResources).append("</div>");
-        html.append("</div>");
+        html.append("<div class='summary-value'>").append(totalResources).append(DIV_ENDE);
+        html.append(DIV_ENDE);
 
         // By location type
         for (String locationType : resourcesByLocation.keySet()) {
             int count = resourcesByLocation.get(locationType).size();
             html.append("<div class='summary-item'>");
-            html.append("<div class='summary-label'>").append(locationType).append("</div>");
-            html.append("<div class='summary-value'>").append(count).append("</div>");
-            html.append("</div>");
+            html.append("<div class='summary-label'>").append(locationType).append(DIV_ENDE);
+            html.append("<div class='summary-value'>").append(count).append(DIV_ENDE);
+            html.append(DIV_ENDE);
         }
 
         html.append("</div></div>");
+    }
 
-        // Group by location type
-        for (Map.Entry<String, List<ResourceInfo>> entry : resourcesByLocation.entrySet()) {
-            String locationType = entry.getKey();
-            List<ResourceInfo> resources = entry.getValue();
+    private void appendOrt(StringBuilder html, String locationType, List<ResourceInfo> resources) {
+        // Sort by path
+        resources.sort(Comparator.comparing(r -> r.relativePath));
 
-            // Sort by path
-            resources.sort(Comparator.comparing(r -> r.relativePath));
-
-            html.append("<div class='location-section'>");
-            html.append("<h2>");
-            if (locationType.contains("JAR")) {
-                html.append("📦 ");
-            } else if (locationType.contains("File")) {
-                html.append("📁 ");
-            } else {
-                html.append("📄 ");
-            }
-            html.append(locationType);
-            html.append("<span class='count'>").append(resources.size()).append("</span>");
-            html.append("</h2>");
-
-            // Group by module/JAR
-            Map<String, List<ResourceInfo>> byModule = resources.stream()
-                .collect(Collectors.groupingBy(r -> r.module));
-
-            for (Map.Entry<String, List<ResourceInfo>> moduleEntry : byModule.entrySet()) {
-                String module = moduleEntry.getKey();
-                List<ResourceInfo> moduleResources = moduleEntry.getValue();
-
-                html.append("<h3>");
-                if (locationType.contains("JAR")) {
-                    html.append("<span class='jar-badge'>").append(module).append("</span>");
-                } else {
-                    html.append("<span class='module-badge'>").append(module).append("</span>");
-                }
-                html.append("<span class='count-small'>").append(moduleResources.size()).append("</span>");
-                html.append("</h3>");
-
-                html.append("<table class='resource-table'>");
-                html.append("<thead><tr>");
-                html.append("<th style='width: 40%;'>File</th>");
-                html.append("<th style='width: 15%;'>Size</th>");
-                if (locationType.contains("JAR")) {
-                    html.append("<th style='width: 45%;'>Source JAR</th>");
-                } else {
-                    html.append("<th style='width: 45%;'>Module Path</th>");
-                }
-                html.append("</tr></thead>");
-                html.append("<tbody>");
-
-                for (ResourceInfo info : moduleResources) {
-                    html.append("<tr>");
-
-                    // File name
-                    html.append("<td><div class='file-path'>").append(htmlEscape(info.relativePath)).append("</div></td>");
-
-                    // Size
-                    html.append("<td>");
-                    if (info.fileSize > 0) {
-                        html.append("<span class='file-size'>").append(formatBytes(info.fileSize)).append("</span>");
-                    } else {
-                        html.append("<span style='color: #999;'>-</span>");
-                    }
-                    html.append("</td>");
-
-                    // Source
-                    html.append("<td>");
-                    if (!info.sourceJar.isEmpty()) {
-                        html.append("<code style='font-size: 0.8em;'>").append(htmlEscape(info.sourceJar)).append("</code>");
-                    } else {
-                        html.append("<code style='font-size: 0.8em;'>").append(htmlEscape(module)).append("</code>");
-                    }
-                    html.append("</td>");
-
-                    html.append("</tr>");
-                }
-                html.append("</tbody></table>");
-            }
-            html.append("</div>");
+        html.append(ABSCHNITT);
+        html.append("<h2>");
+        if (locationType.contains(JAR)) {
+            html.append("📦 ");
+        } else if (locationType.contains("File")) {
+            html.append("📁 ");
+        } else {
+            html.append("📄 ");
         }
+        html.append(locationType);
+        html.append("<span class='count'>").append(resources.size()).append(SPAN_ENDE);
+        html.append("</h2>");
 
-        // Search patterns used
-        html.append("<div class='location-section'>");
-        html.append("<h2>🔍 Search Patterns Used<span class='count'>").append(patterns.length).append("</span></h2>");
+        // Group by module/JAR
+        Map<String, List<ResourceInfo>> byModule = resources.stream()
+            .collect(Collectors.groupingBy(r -> r.module));
+
+        byModule.forEach((module, moduleResources) -> appendModul(html, locationType, module, moduleResources));
+        html.append(DIV_ENDE);
+    }
+
+    private void appendModul(StringBuilder html, String locationType, String module, List<ResourceInfo> moduleResources) {
+        html.append("<h3>");
+        if (locationType.contains(JAR)) {
+            html.append("<span class='jar-badge'>").append(module).append(SPAN_ENDE);
+        } else {
+            html.append("<span class='module-badge'>").append(module).append(SPAN_ENDE);
+        }
+        html.append("<span class='count-small'>").append(moduleResources.size()).append(SPAN_ENDE);
+        html.append("</h3>");
+
+        html.append("<table class='resource-table'>");
+        html.append("<thead><tr>");
+        html.append("<th style='width: 40%;'>File</th>");
+        html.append("<th style='width: 15%;'>Size</th>");
+        if (locationType.contains(JAR)) {
+            html.append("<th style='width: 45%;'>Source JAR</th>");
+        } else {
+            html.append("<th style='width: 45%;'>Module Path</th>");
+        }
+        html.append("</tr></thead>");
+        html.append("<tbody>");
+
+        for (ResourceInfo info : moduleResources) {
+            appendZeile(html, module, info);
+        }
+        html.append("</tbody></table>");
+    }
+
+    private void appendZeile(StringBuilder html, String module, ResourceInfo info) {
+        html.append("<tr>");
+
+        // File name
+        html.append("<td><div class='file-path'>").append(htmlEscape(info.relativePath)).append("</div></td>");
+
+        // Size
+        html.append("<td>");
+        if (info.fileSize > 0) {
+            html.append("<span class='file-size'>").append(formatBytes(info.fileSize)).append(SPAN_ENDE);
+        } else {
+            html.append("<span style='color: #999;'>-</span>");
+        }
+        html.append("</td>");
+
+        // Source
+        html.append("<td>");
+        if (!info.sourceJar.isEmpty()) {
+            html.append("<code style='font-size: 0.8em;'>").append(htmlEscape(info.sourceJar)).append("</code>");
+        } else {
+            html.append("<code style='font-size: 0.8em;'>").append(htmlEscape(module)).append("</code>");
+        }
+        html.append("</td>");
+
+        html.append("</tr>");
+    }
+
+    private void appendMuster(StringBuilder html) {
+        html.append(ABSCHNITT);
+        html.append("<h2>🔍 Search Patterns Used<span class='count'>").append(MUSTER.size()).append("</span></h2>");
         html.append("<ul class='pattern-list'>");
-        for (String pattern : patterns) {
+        for (String pattern : MUSTER) {
             html.append("<li>").append(htmlEscape(pattern)).append("</li>");
         }
         html.append("</ul>");
-        html.append("</div>");
-
-        html.append("</body></html>");
-        return html.toString();
+        html.append(DIV_ENDE);
     }
 
     private ResourceInfo analyzeResource(Resource resource) throws IOException {
@@ -258,80 +277,14 @@ public class XhtmlDebugController {
 
         info.fullPath = uriString;
 
-        // Determine location type and extract info
         if (uriString.contains("jar!")) {
-            info.locationType = "JAR Resource";
-
-            // Extract JAR name
-            String[] parts = uriString.split("!");
-            if (parts.length > 0) {
-                String jarPart = parts[0];
-                int lastSlash = jarPart.lastIndexOf('/');
-                if (lastSlash > 0) {
-                    info.sourceJar = jarPart.substring(lastSlash + 1);
-                }
-
-                // Extract module name from JAR
-                if (info.sourceJar.contains("plaintext-zeiterfassung")) {
-                    info.module = "plaintext-zeiterfassung";
-                } else if (info.sourceJar.contains("plaintext-webapp-menu")) {
-                    info.module = "plaintext-webapp-menu";
-                } else if (info.sourceJar.contains("plaintext-webapp")) {
-                    info.module = "plaintext-webapp";
-                } else if (info.sourceJar.contains("plaintext-legacy")) {
-                    info.module = "plaintext-legacy";
-                } else if (info.sourceJar.contains("primefaces")) {
-                    info.module = "primefaces";
-                } else {
-                    info.module = "other";
-                }
-            }
-
-            // Extract relative path from JAR
-            if (parts.length > 1) {
-                info.relativePath = parts[1];
-                if (info.relativePath.startsWith("/")) {
-                    info.relativePath = info.relativePath.substring(1);
-                }
-            }
+            jarEinordnen(info, uriString);
         } else if (uriString.startsWith("file:")) {
-            info.locationType = "File System";
-
-            try {
-                File file = resource.getFile();
-                info.fileSize = file.length();
-
-                // Extract relative path and module
-                String absolutePath = file.getAbsolutePath();
-
-                if (absolutePath.contains("/plaintext-zeiterfassung/")) {
-                    info.module = "plaintext-zeiterfassung";
-                    int idx = absolutePath.indexOf("/plaintext-zeiterfassung/");
-                    info.relativePath = absolutePath.substring(idx + "/plaintext-zeiterfassung/".length());
-                } else if (absolutePath.contains("/plaintext-webapp-menu/")) {
-                    info.module = "plaintext-webapp-menu";
-                    int idx = absolutePath.indexOf("/plaintext-webapp-menu/");
-                    info.relativePath = absolutePath.substring(idx + "/plaintext-webapp-menu/".length());
-                } else if (absolutePath.contains("/plaintext-webapp/")) {
-                    info.module = "plaintext-webapp";
-                    int idx = absolutePath.indexOf("/plaintext-webapp/");
-                    info.relativePath = absolutePath.substring(idx + "/plaintext-webapp/".length());
-                } else if (absolutePath.contains("/plaintext-legacy/")) {
-                    info.module = "plaintext-legacy";
-                    int idx = absolutePath.indexOf("/plaintext-legacy/");
-                    info.relativePath = absolutePath.substring(idx + "/plaintext-legacy/".length());
-                } else {
-                    info.module = "unknown";
-                    info.relativePath = file.getName();
-                }
-            } catch (Exception e) {
-                info.relativePath = resource.getFilename();
-                info.module = "unknown";
-            }
+            dateiEinordnen(info, resource);
         } else {
             info.locationType = "Other (" + uri.getScheme() + ")";
             info.relativePath = resource.getFilename();
-            info.module = "unknown";
+            info.module = UNBEKANNT;
         }
 
         // Fallback for filename
@@ -340,6 +293,45 @@ public class XhtmlDebugController {
         }
 
         return info;
+    }
+
+    private static void jarEinordnen(ResourceInfo info, String uriString) {
+        info.locationType = "JAR Resource";
+        String[] parts = uriString.split("!");
+
+        String jarPart = parts[0];
+        int lastSlash = jarPart.lastIndexOf('/');
+        if (lastSlash > 0) {
+            info.sourceJar = jarPart.substring(lastSlash + 1);
+        }
+        info.module = MODULE.stream().filter(info.sourceJar::contains).findFirst()
+                .orElse(info.sourceJar.contains("primefaces") ? "primefaces" : "other");
+
+        if (parts.length > 1) {
+            info.relativePath = parts[1].startsWith("/") ? parts[1].substring(1) : parts[1];
+        }
+    }
+
+    private static void dateiEinordnen(ResourceInfo info, Resource resource) {
+        info.locationType = "File System";
+        info.module = UNBEKANNT;
+        try {
+            File file = resource.getFile();
+            info.fileSize = file.length();
+            info.relativePath = file.getName();
+
+            String absolutePath = file.getAbsolutePath();
+            for (String module : MODULE) {
+                int idx = absolutePath.indexOf("/" + module + "/");
+                if (idx >= 0) {
+                    info.module = module;
+                    info.relativePath = absolutePath.substring(idx + module.length() + 2);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            info.relativePath = resource.getFilename();
+        }
     }
 
     private String formatBytes(long bytes) {
@@ -351,56 +343,6 @@ public class XhtmlDebugController {
         // debug output, not localized text - and the difference only shows up on a machine with
         // a different language setting. Compare the same case in SessionAttribute (1.480.0).
         return String.format(Locale.ROOT, "%.1f %sB", bytes / Math.pow(1024, exp), pre);
-    }
-
-    /**
-     * Scans a directory recursively for XHTML/HTML/JSF files
-     */
-    private void scanDirectoryForResources(Path baseDir, Path currentDir, Map<String, List<ResourceInfo>> resourcesByLocation) throws IOException {
-        if (!Files.exists(currentDir) || !Files.isDirectory(currentDir)) {
-            return;
-        }
-
-        try (Stream<Path> paths = Files.walk(currentDir)) {
-            paths.filter(Files::isRegularFile)
-                .filter(p -> {
-                    String name = p.getFileName().toString().toLowerCase();
-                    return name.endsWith(".xhtml") || name.endsWith(".html") || name.endsWith(".jsf");
-                })
-                .forEach(filePath -> {
-                    try {
-                        ResourceInfo info = new ResourceInfo();
-                        info.locationType = "File System (Source)";
-                        info.fileSize = Files.size(filePath);
-                        info.fullPath = filePath.toString();
-
-                        // Extract relative path from base dir
-                        Path relativePath = baseDir.relativize(filePath);
-                        info.relativePath = relativePath.toString();
-
-                        // Determine module from path
-                        String pathStr = filePath.toString();
-                        if (pathStr.contains("/plaintext-zeiterfassung/")) {
-                            info.module = "plaintext-zeiterfassung";
-                        } else if (pathStr.contains("/plaintext-webapp-menu/")) {
-                            info.module = "plaintext-webapp-menu";
-                        } else if (pathStr.contains("/plaintext-webapp/")) {
-                            info.module = "plaintext-webapp";
-                        } else if (pathStr.contains("/plaintext-legacy/")) {
-                            info.module = "plaintext-legacy";
-                        } else {
-                            info.module = "unknown";
-                        }
-
-                        resourcesByLocation
-                            .computeIfAbsent(info.locationType, k -> new ArrayList<>())
-                            .add(info);
-
-                    } catch (IOException e) {
-                        log.warn("Error reading file {}: {}", filePath, e.getMessage());
-                    }
-                });
-        }
     }
 
     private String htmlEscape(String text) {

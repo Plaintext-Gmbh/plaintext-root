@@ -15,6 +15,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 @Slf4j
 public class SpringSecurityProvider implements SecurityProvider {
 
+    private static final String ROLE_PREFIX = "ROLE_";
+
     @Override
     public boolean hasRole(String role) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -25,8 +27,8 @@ public class SpringSecurityProvider implements SecurityProvider {
         }
 
         // Check for the role with and without ROLE_ prefix
-        String roleWithPrefix = role.startsWith("ROLE_") ? role : "ROLE_" + role;
-        String roleWithoutPrefix = role.startsWith("ROLE_") ? role.substring(5) : role;
+        String roleWithPrefix = role.startsWith(ROLE_PREFIX) ? role : ROLE_PREFIX + role;
+        String roleWithoutPrefix = role.startsWith(ROLE_PREFIX) ? role.substring(ROLE_PREFIX.length()) : role;
 
         boolean hasRole = authentication.getAuthorities().stream()
             .map(GrantedAuthority::getAuthority)

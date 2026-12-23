@@ -933,6 +933,28 @@ class PlaintextSecurityImplTest {
     }
 
     @Test
+    void startImpersonation_grantsExactlyTheRightsOfTheTarget() {
+        requestWithSession();
+        authWith("root@x.ch", "ROLE_ROOT", "PROPERTY_MYUSERID_1");
+        MyUserEntity target = mock(MyUserEntity.class);
+        when(target.getId()).thenReturn(2L);
+        when(target.getUsername()).thenReturn("target@x.ch");
+        when(target.getRoles()).thenReturn(new HashSet<>(List.of("user", "Property_Mandat_b", "SYSTEM")));
+        when(target.getMandat()).thenReturn("Firma_A");
+        when(target.getStartpage()).thenReturn("wiki.html");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(target));
+
+        plaintextSecurity.startImpersonation(2L);
+
+        ArgumentCaptor<Authentication> captor = ArgumentCaptor.forClass(Authentication.class);
+        verify(securityContext).setAuthentication(captor.capture());
+        List<String> rechte = captor.getValue().getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+        assertEquals(5, rechte.size());
+        assertEquals(Set.of("PROPERTY_MYUSERID_2", "ROLE_USER", "PROPERTY_MANDAT_B", "PROPERTY_MANDAT_firma_a",
+                "PROPERTY_STARTPAGE_wiki.html"), Set.copyOf(rechte));
+    }
+
+    @Test
     void stopImpersonation_closesOpenAuditEntry() {
         MockHttpServletRequest request = requestWithSession();
         request.getSession().setAttribute("impersonation.originalUserId", 1L);

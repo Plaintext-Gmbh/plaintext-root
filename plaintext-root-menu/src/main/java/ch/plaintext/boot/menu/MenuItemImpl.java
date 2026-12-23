@@ -13,6 +13,7 @@ import org.springframework.beans.factory.BeanFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /**
  * Implementation of a menu item.
@@ -311,24 +312,14 @@ public class MenuItemImpl extends AbstractMenuItem implements MenuRegistry.MenuI
         if (securityProvider.hasRole(ROLE_ADMIN) && !isUnderRootMenu()) {
             return true;
         }
-        if (securityProvider.hasRole(getAutoRole())) {
-            return true;
-        }
-        if (roles != null) {
-            for (String role : roles) {
-                if (role != null && !role.isBlank() && securityProvider.hasRole(role)) {
-                    return true;
-                }
-            }
-        }
-        if (roleStartsWith != null) {
-            for (String prefix : roleStartsWith) {
-                if (prefix != null && !prefix.isBlank() && securityProvider.hasAnyRoleStartingWith(prefix)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return securityProvider.hasRole(getAutoRole())
+                || trifftZu(roles, securityProvider::hasRole)
+                || trifftZu(roleStartsWith, securityProvider::hasAnyRoleStartingWith);
+    }
+
+    /** Leere Einträge zählen nicht; ohne Liste trifft nichts zu. */
+    private static boolean trifftZu(List<String> eintraege, Predicate<String> regel) {
+        return eintraege != null && eintraege.stream().anyMatch(e -> e != null && !e.isBlank() && regel.test(e));
     }
 
     /**

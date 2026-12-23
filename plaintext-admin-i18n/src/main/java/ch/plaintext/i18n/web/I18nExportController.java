@@ -195,28 +195,11 @@ public class I18nExportController {
                     continue;
                 }
 
-                String[] parts = line.split(CSV_SEPARATOR, 3);
-                if (parts.length < 3) {
-                    errors.add("Line " + lineNumber + ": expected 3 columns, got " + parts.length);
-                    skipped++;
-                    continue;
-                }
-
-                String defaultLabel = unescapeCsv(parts[0].trim());
-                String languageCode = unescapeCsv(parts[1].trim());
-                String translatedText = unescapeCsv(parts[2].trim());
-
-                if (defaultLabel.isEmpty() || languageCode.isEmpty()) {
-                    errors.add("Line " + lineNumber + ": defaultLabel and languageCode must not be empty");
-                    skipped++;
-                    continue;
-                }
-
-                try {
-                    i18nService.saveTranslation(defaultLabel, languageCode, translatedText);
+                String fehler = importiereZeile(line);
+                if (fehler == null) {
                     imported++;
-                } catch (Exception e) {
-                    errors.add("Line " + lineNumber + ": " + e.getMessage());
+                } else {
+                    errors.add("Line " + lineNumber + ": " + fehler);
                     skipped++;
                 }
             }
@@ -229,6 +212,28 @@ public class I18nExportController {
 
         log.info("CSV import completed: {} imported, {} skipped, {} errors", imported, skipped, errors.size());
         return ResponseEntity.ok(new ImportResult(imported, skipped, errors));
+    }
+
+    /** Speichert eine Datenzeile; liefert die Fehlermeldung oder {@code null}, wenn sie gespeichert ist. */
+    private String importiereZeile(String line) {
+        String[] parts = line.split(CSV_SEPARATOR, 3);
+        if (parts.length < 3) {
+            return "expected 3 columns, got " + parts.length;
+        }
+
+        String defaultLabel = unescapeCsv(parts[0].trim());
+        String languageCode = unescapeCsv(parts[1].trim());
+        String translatedText = unescapeCsv(parts[2].trim());
+        if (defaultLabel.isEmpty() || languageCode.isEmpty()) {
+            return "defaultLabel and languageCode must not be empty";
+        }
+
+        try {
+            i18nService.saveTranslation(defaultLabel, languageCode, translatedText);
+            return null;
+        } catch (Exception e) {
+            return String.valueOf(e.getMessage());
+        }
     }
 
     /**

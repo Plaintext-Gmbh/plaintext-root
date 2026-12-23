@@ -6,6 +6,7 @@ package ch.plaintext.boot.plugins.security.model;
 import ch.plaintext.boot.plugins.security.helpers.MyUserSetConverter;
 import ch.plaintext.boot.plugins.security.helpers.RecoveryCodesConverter;
 import ch.plaintext.boot.plugins.security.helpers.TotpSecretConverter;
+import ch.plaintext.security.Systemlauf;
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -108,8 +109,8 @@ public class MyUserEntity {
             return null;
         }
         for (String role : roles) {
-            if (role != null && role.toUpperCase().startsWith("PROPERTY_MANDAT_")) {
-                return role.substring("PROPERTY_MANDAT_".length()).toLowerCase();
+            if (role != null && role.toUpperCase().startsWith(Systemlauf.MANDAT_PREFIX)) {
+                return role.substring(Systemlauf.MANDAT_PREFIX.length()).toLowerCase();
             }
         }
         return null;
@@ -120,11 +121,11 @@ public class MyUserEntity {
             roles = new HashSet<>();
         }
         // Remove any existing mandat role
-        roles.removeIf(role -> role != null && role.toUpperCase().startsWith("PROPERTY_MANDAT_"));
+        roles.removeIf(role -> role != null && role.toUpperCase().startsWith(Systemlauf.MANDAT_PREFIX));
 
         // Add new mandat role if mandat is not null or empty
         if (mandat != null && !mandat.trim().isEmpty()) {
-            roles.add("PROPERTY_MANDAT_" + mandat.toUpperCase());
+            roles.add(Systemlauf.MANDAT_PREFIX + mandat.toUpperCase());
         }
     }
 
