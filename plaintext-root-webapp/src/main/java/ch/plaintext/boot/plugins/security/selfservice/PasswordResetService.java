@@ -90,7 +90,10 @@ public class PasswordResetService {
         tokenRepository.save(token);
 
         String link = buildLink(publicBaseUrl, "/password-reset/confirm", rawToken);
-        sendResetEmail(mandat, normalised, link);
+        // Karte 3083: in the background, otherwise the time the mail server takes tells that the account exists.
+        // The language comes from the request, so it is read here.
+        String sprache = SelfServiceController.sprache();
+        Thread.startVirtualThread(() -> sendResetEmail(mandat, normalised, link, sprache));
         return ResetOutcome.ACCEPTED;
     }
 
@@ -142,7 +145,7 @@ public class PasswordResetService {
         return ResetResult.success(token.getUsername());
     }
 
-    private void sendResetEmail(String mandat, String to, String link) {
+    private void sendResetEmail(String mandat, String to, String link, String sprache) {
         SystemMailSender sender = systemMailSenderProvider.getIfAvailable();
         if (sender == null) {
             log.warn("Password-reset e-mail not sent (no SystemMailSender / Mailbox unavailable), mandat={}", mandat);
@@ -153,7 +156,6 @@ public class PasswordResetService {
             log.warn("Password-reset e-mail not sent: no GLOBAL system mail account configured (mandat={})", mandat);
             return;
         }
-        String sprache = SelfServiceController.sprache();
         String defaultBetreff = "Passwort zurücksetzen";
         String defaultBody = """
                 Hallo,

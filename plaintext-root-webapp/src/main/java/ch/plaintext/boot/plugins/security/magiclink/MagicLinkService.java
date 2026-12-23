@@ -98,6 +98,19 @@ public class MagicLinkService {
      * the request named (Karte 1501, S-6).
      */
     public boolean sendForExistingToken(MyUserEntity user, String rawToken, HttpServletRequest request) {
+        return sende(user, rawToken, request.getContextPath());
+    }
+
+    /**
+     * Karte 3083: like {@link #sendForExistingToken}, but the response does not wait for the mail server; the duration
+     * would tell that the account exists. The request is not available in the background, hence the context path.
+     */
+    public void sendInBackground(MyUserEntity user, String rawToken, HttpServletRequest request) {
+        String contextPath = request.getContextPath();
+        Thread.startVirtualThread(() -> sende(user, rawToken, contextPath));
+    }
+
+    private boolean sende(MyUserEntity user, String rawToken, String contextPath) {
         String base = basisUrl();
         if (base.isBlank()) {
             log.warn("MagicLink: Mail nicht gesendet, keine eigene Adresse konfiguriert "
@@ -105,7 +118,7 @@ public class MagicLinkService {
                     + "Aus dem Request wird sie bewusst NICHT abgeleitet (Karte 1501).");
             return false;
         }
-        return sendMagicLinkEmail(user, base + request.getContextPath() + "/login/ott?token=" + rawToken);
+        return sendMagicLinkEmail(user, base + contextPath + "/login/ott?token=" + rawToken);
     }
 
     /**

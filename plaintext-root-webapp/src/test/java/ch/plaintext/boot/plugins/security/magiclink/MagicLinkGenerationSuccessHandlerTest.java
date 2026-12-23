@@ -64,7 +64,7 @@ class MagicLinkGenerationSuccessHandlerTest {
 
         handler.handle(request, response, token);
 
-        verify(magicLinkService).sendForExistingToken(user, "abc123", request);
+        verify(magicLinkService).sendInBackground(user, "abc123", request);
         verify(response).sendRedirect("/login.xhtml?magic_link_sent=true");
     }
 
@@ -78,7 +78,7 @@ class MagicLinkGenerationSuccessHandlerTest {
         handler.handle(request, response, token);
 
         // No delegation - no enumeration
-        verify(magicLinkService, never()).sendForExistingToken(any(), any(), any());
+        verify(magicLinkService, never()).sendInBackground(any(), any(), any());
         // Always the same redirect
         verify(response).sendRedirect("/login.xhtml?magic_link_sent=true");
     }
@@ -96,7 +96,7 @@ class MagicLinkGenerationSuccessHandlerTest {
 
         handler.handle(request, response, token);
 
-        verify(magicLinkService, never()).sendForExistingToken(any(), any(), any());
+        verify(magicLinkService, never()).sendInBackground(any(), any(), any());
         verify(response).sendRedirect("/login.xhtml?magic_link_sent=true");
     }
 }

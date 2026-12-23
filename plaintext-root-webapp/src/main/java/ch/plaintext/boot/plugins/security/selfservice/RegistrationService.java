@@ -66,9 +66,10 @@ public class RegistrationService {
     /**
      * Initiate registration for {@code email} on {@code mandat}.
      *
-     * <p>Returns silently if the mandant has self-registration disabled or if
-     * a {@link MyUserEntity} with this username already exists, so the caller
-     * cannot probe for existing accounts. The verification e-mail is sent via
+     * <p>Returns silently if the mandant has self-registration disabled. If a
+     * {@link MyUserEntity} with this username already exists, its owner gets a mail with
+     * the way to sign in instead: same outcome and same work, so the caller cannot probe
+     * for existing accounts (Karte 3083). The verification e-mail is sent via
      * the configured GLOBAL system mail account (Mailbox); delivery is out-of-band.
      */
     @Transactional
@@ -81,8 +82,8 @@ public class RegistrationService {
         }
         String normalised = email.trim().toLowerCase();
         if (userRepository.findByUsername(normalised) != null) {
-            log.info("Self-registration rejected: user already exists (mandat={})", mandat);
-            return RegistrationOutcome.ACCEPTED;
+            log.info("Self-registration for an existing account: owner is notified (mandat={})", mandat);
+            return versandErgebnis(sendHatKontoMail(mandat, normalised, publicBaseUrl));
         }
 
         // SECURITY (card 307, K2.3): the clear-text token only in the link, in the DB only the SHA-256 hash.
@@ -98,10 +99,12 @@ public class RegistrationService {
 
         String link = buildLink(publicBaseUrl, "/register/verify", rawToken);
         // Karte 2554: a failed send is reported, otherwise the customer waits for a mail that never comes.
-        // Only reachable for addresses WITHOUT an account (existing users return above), so it does not reveal accounts.
-        return sendVerificationEmail(mandat, normalised, link)
-                ? RegistrationOutcome.ACCEPTED
-                : RegistrationOutcome.VERSAND_FEHLER;
+        // Karte 3083: existing accounts go through the same mail path above, so it does not reveal accounts.
+        return versandErgebnis(sendVerificationEmail(mandat, normalised, link));
+    }
+
+    private static RegistrationOutcome versandErgebnis(boolean gesendet) {
+        return gesendet ? RegistrationOutcome.ACCEPTED : RegistrationOutcome.VERSAND_FEHLER;
     }
 
     /**
@@ -308,6 +311,29 @@ public class RegistrationService {
         return sende(mandat, to, mail);
     }
 
+    /**
+     * Karte 3083: registration with an address that already has an account. Links to the sign-in pages only, no
+     * one-time token: nobody asked to be signed in, and OIDC accounts sign in there as well.
+     */
+    private boolean sendHatKontoMail(String mandat, String to, String publicBaseUrl) {
+        String sprache = SelfServiceController.sprache();
+        String defaultBetreff = "Sie haben bereits ein Konto";
+        String defaultBody = """
+                Hallo,
+
+                jemand wollte mit dieser E-Mail-Adresse ein Konto anlegen. Es gibt bereits eines.
+
+                Anmelden: {anmelden}
+                Passwort vergessen: {passwort}
+
+                Falls Sie das nicht waren, ignorieren Sie diese Nachricht. Ihr Konto bleibt unverändert.
+                """;
+        RenderedMail mail = mailTemplateProvider.render(mandat, "auth.registration-konto", MailSprache.uebersetze(i18n, defaultBetreff, sprache),
+                MailSprache.uebersetze(i18n, defaultBody, sprache),
+                Map.of("anmelden", adresse(publicBaseUrl, "/login.html"), "passwort", adresse(publicBaseUrl, "/password-reset")));
+        return sende(mandat, to, mail);
+    }
+
     /** Ein Auth-Mail ueber das GLOBAL-System-Konto senden; {@code false} bei jedem Fehler (geloggt, ohne Adresse). */
     private boolean sende(String mandat, String to, RenderedMail mail) {
         SystemMailSender sender = systemMailSenderProvider.getIfAvailable();
@@ -329,13 +355,17 @@ public class RegistrationService {
     }
 
     private String buildLink(String requestBaseUrl, String path, String token) {
+        return adresse(requestBaseUrl, path) + "?token=" + token;
+    }
+
+    private String adresse(String requestBaseUrl, String path) {
         String base = properties.getPublicBaseUrl().isBlank()
                 ? requestBaseUrl
                 : properties.getPublicBaseUrl();
         if (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
-        return base + path + "?token=" + token;
+        return base + path;
     }
 
     private static String generateToken() {
