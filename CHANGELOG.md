@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.183.0] - 2026-12-23
+
 ### Added
 - Nach einem Passwortwechsel (selbst, durch einen Admin oder über den Link) veröffentlicht root das Ereignis
   `benutzer.passwort-geaendert`. «Mein Konto» zeigt danach die aktiven API-Tokens und bietet je Token «Widerrufen» an.
