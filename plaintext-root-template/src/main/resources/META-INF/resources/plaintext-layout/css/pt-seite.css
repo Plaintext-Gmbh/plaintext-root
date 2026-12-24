@@ -1,4 +1,4 @@
-/* Karte 3062 (Versuch): Knöpfe, Felder, Tabelle, Dialog und Meldungen für Seiten ohne PrimeFaces.
+/* Karte 3159: Knöpfe, Felder, Tabelle, Dialog, Meldungen und Kopfzeile für Seiten ohne PrimeFaces (templates/huelle).
    Nur Tokens aus layout.css, damit hell und dunkel aus einem Satz kommen. */
 html { --pt-text-color-secondary: var(--pt-text-secondary); }
 html[data-theme="light"] { color-scheme: light; }
@@ -25,9 +25,7 @@ html[data-theme="dark"] .pt-knopf-gefahr { color: var(--pt-status-fehler); }
 }
 :is(.pt-knopf, #inhalt input, #inhalt select, #inhalt textarea):focus-visible { outline: 2px solid var(--pt-akzent); outline-offset: 1px; }
 
-.pt-karte { margin-top: var(--pt-abstand-4); padding: var(--pt-abstand-3); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); }
 .pt-karte h2 { margin: 0 0 var(--pt-abstand-3); font-size: var(--pt-schrift-normal); }
-.pt-hinweis { margin: var(--pt-abstand-2) 0 0; color: var(--pt-text-leise); }
 
 table.pt-tabelle { width: 100%; border-collapse: collapse; background: var(--pt-flaeche); }
 table.pt-tabelle :is(th, td) { padding: var(--pt-abstand-2) var(--pt-abstand-3); border-bottom: 1px solid var(--pt-flaeche-rand); text-align: left; overflow-wrap: break-word; }
@@ -39,10 +37,23 @@ table.pt-tabelle form { display: inline; }
 .pt-dialog { width: min(42rem, 96vw); max-height: 92vh; padding: var(--pt-abstand-4); border: 0; border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text); }
 #pt-rueckfrage { width: min(26rem, 96vw); }
 .pt-dialog::backdrop { background: rgba(0, 0, 0, .5); }
-.pt-dialog h2 { margin: 0 0 var(--pt-abstand-3); font-size: var(--pt-schrift-gross); }
+.pt-dialog-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--pt-abstand-3); margin-bottom: var(--pt-abstand-3); }
+.pt-dialog h2 { margin: 0; font-size: var(--pt-schrift-gross); }
 .pt-dialog .pt-reihe { justify-content: flex-end; margin-top: var(--pt-abstand-3); }
 .pt-formular { display: grid; grid-template-columns: minmax(10rem, 1fr) 2fr; align-items: center; gap: var(--pt-abstand-2) var(--pt-abstand-3); }
-.pt-feldfehler { margin: 0 0 var(--pt-abstand-3); color: var(--pt-status-fehler); }
+.pt-formular > .pt-feldfehler { grid-column: 2; }
+.pt-feldfehler { margin: 0; color: var(--pt-status-fehler); }
+
+.pt-datum { position: relative; display: flex; gap: var(--pt-abstand-1); }
+.pt-datum input[type="text"] { flex: 1; }
+#inhalt .pt-datum input[type="date"] { position: absolute; right: 0; bottom: 0; width: 1px; min-height: 0; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+
+/* Auswahl mit Suchfeld: pt-seite.js setzt sie vor ein select mit data-pt-suche. */
+.pt-auswahl { position: relative; display: flex; }
+.pt-auswahl input { flex: 1; }
+.pt-auswahl ul { position: absolute; inset: 100% 0 auto 0; z-index: 10; max-height: 15rem; margin: 0; padding: var(--pt-abstand-1) 0; overflow-y: auto; list-style: none; border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); box-shadow: 0 4px 16px rgba(0, 0, 0, .2); }
+.pt-auswahl li { min-height: 2.25rem; padding: var(--pt-abstand-2) var(--pt-abstand-3); cursor: pointer; }
+.pt-auswahl li:is(:hover, [aria-selected="true"]) { background: var(--pt-akzent-leise); }
 
 .pt-meldung {
     position: fixed; inset: calc(var(--pt-topbar-height) + var(--pt-abstand-3)) var(--pt-abstand-3) auto auto; z-index: 1200;
@@ -57,13 +68,37 @@ table.pt-tabelle form { display: inline; }
 #pt-laden { display: none; position: fixed; right: var(--pt-abstand-3); bottom: var(--pt-abstand-3); }
 #pt-laden.htmx-request { display: block; }
 
-/* Dritte Menüebene, wie in menu.xhtml. */
-.layout-nested-submenu > ul { max-height: 0; margin: 0; padding: 0; overflow: hidden; list-style: none; }
-.layout-nested-submenu.active-submenu > ul { max-height: none; }
-.layout-nested-submenu > ul > li > a { display: flex; gap: .75rem; padding: .625rem 1.25rem .625rem 4.5rem; color: var(--pt-text-color); font-size: .9rem; }
+/* Kopfzeile: was includes/topbar.xhtml und config.xhtml als style am Element tragen. */
+.pt-logo { object-fit: contain; }
+.layout-topbar .topbar-logo { display: flex; align-items: center; margin-right: 10px; }
+.layout-topbar .topbar-icon { font-size: 1.5rem; }
+.pt-kopf-menue { position: relative; }
+.pt-kopf-menue .topbar-dropdown { position: absolute; top: 100%; right: 0; z-index: 1000; min-width: 180px; margin: 0; padding: .5rem 0; border-radius: 6px; box-shadow: 0 2px 12px rgba(0, 0, 0, .1); list-style: none; }
+.pt-kopf-menue .topbar-dropdown-item { box-sizing: border-box; width: 100%; height: auto; }
+button.topbar-dropdown-item, .pt-kopf-knopf { border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pt-mandat { max-width: 12rem; min-height: 2.25rem; padding: 0 var(--pt-abstand-2); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text); font: inherit; }
+.pt-kopf-menue .pt-glocke-liste { width: 20rem; max-height: 420px; overflow-y: auto; }
+.pt-glocke-liste .pt-hinweis { padding: var(--pt-abstand-2) var(--pt-abstand-3); }
+.pt-glocke-eintrag { display: flex; align-items: flex-start; padding: var(--pt-abstand-2) var(--pt-abstand-3); }
+.pt-glocke-eintrag a { flex: 1; display: block; width: auto; height: auto; color: var(--pt-text-leise); text-decoration: none; }
+.pt-glocke-eintrag small { display: block; }
+.pt-ungelesen a { color: var(--pt-text); font-weight: 600; }
+
+.layout-config-form fieldset { min-width: 0; margin: 0 0 var(--pt-abstand-3); padding: 0 0 var(--pt-abstand-3); border: 0; border-bottom: 1px solid var(--pt-flaeche-rand); }
+.layout-config-form legend { margin-bottom: var(--pt-abstand-2); font-weight: 600; }
+.layout-config-form fieldset > label { display: block; padding: var(--pt-abstand-1) 0; }
+#themeColorGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+#themeColorGrid > a { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 10px; border: 2px solid var(--pt-flaeche-rand); border-radius: 16px; background: var(--pt-flaeche-leise); color: var(--pt-text); font-size: .85rem; text-decoration: none; }
+#themeColorGrid > a > span:nth-child(2) { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+#themeColorGrid > .theme-color-selected { border-color: var(--pt-akzent); }
+.pt-farbe { flex: none; width: 22px; height: 22px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 50%; }
+.color-delete-btn { opacity: .5; }
+#newColorName { width: 7rem; }
 
 @media (max-width: 640px) {
     .pt-formular { grid-template-columns: 1fr; }
+    .pt-formular > .pt-feldfehler { grid-column: 1; }
+    .pt-mandat { max-width: 6rem; }
     table.pt-tabelle thead { display: none; }
     table.pt-tabelle :is(tbody, tr, td) { display: block; }
     table.pt-tabelle { background: transparent; }

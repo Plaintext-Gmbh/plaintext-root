@@ -3,7 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
-/** Karte 3062 (Versuch): Meldung nach einer Aktion, als Flash-Attribut {@code meldung} an die nächste Seite. */
+/** Karte 3159: Meldung nach einer Aktion, als Flash-Attribut {@code meldung} an die nächste Seite. */
 public record Meldung(boolean fehler, String titel, String text) {
 
     public static Meldung info(String titel) {

@@ -1,45 +1,35 @@
 <!DOCTYPE html>
-<!--/* Karte 3062 (Versuch): Hülle für Seiten ohne JSF. Verwendung:
-       <html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite('Titel', ~{::main/content()})}">
+<!--/* Karte 3159: Hülle für Seiten ohne JSF, Gegenstück zu includes/template.xhtml. Anleitung: docs/ui/THYMELEAF_PAGES.md.
+       <html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${@i18n.t(…)}, ~{::inhalt})}">
      hx-boost lädt Links und Formulare in #inhalt per Ajax; der Server liefert immer die ganze Seite. */-->
-<html lang="de" xmlns:th="http://www.thymeleaf.org" th:fragment="seite(titel, inhalt)"
-      th:with="p=${@userPreferencesBackingBean}, f=${@themeColorProvider}, t=${p.componentTheme}, d=${p.darkMode}, c=${p.customColor}, css='/jakarta.faces.resource/css/', ln=${'.xhtml?ln=plaintext-layout&stand=' + @versionBean.version}"
-      th:attr="data-theme=${d}"
-      th:style="|--pt-primary-color:${f.getPrimaryColor(t,d,c)};--pt-primary-color-text:${f.getPrimaryColorText(t,c)};--pt-primary-bg-16:${f.getPrimaryBg16(t,d,c)};--pt-focus-ring-color:${f.getFocusRing(t,d,c)}|">
+<html th:lang="${p.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="seite(titel, inhalt)"
+      th:with="p=${@userPreferencesBackingBean}, f=${@themeColorProvider}, t=${p.componentTheme}, c=${p.customColor}, css='/jakarta.faces.resource/css/', ln=${'.xhtml?ln=plaintext-layout&stand=' + @versionBean.version}"
+      th:attr="data-theme=${p.darkMode}">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="htmx-config" content='{"historyCacheSize":0,"defaultSettleDelay":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false,"allowEval":false}'/>
+    <meta name="pt-tour" th:content="${p.tourAus} ? 'aus' : 'an'"/>
+    <meta name="pt-tour-schritt" th:each="s : ${@tourKonfiguration.schritte(@seitenHuelle.pfad())}"
+          th:attr="data-tour=${@i18n.t(s.text)},data-tour-nr=${s.nr},data-tour-ziel=${s.ziel}"/>
     <title th:text="${titel}">Titel</title>
     <link rel="icon" th:href="@{'/jakarta.faces.resource/images/favicon.ico' + ${ln}}"/>
-    <link rel="stylesheet" th:each="n : ${ {p.layout, 'layout', 'pt-seite'} }" th:href="@{${css + n + '.css' + ln}}"/>
+    <style th:text="|:root { ${f.css(t, 'light', c)} } html[data-theme=dark] { ${f.css(t, 'dark', c)} }|"></style>
+    <link rel="stylesheet" th:each="n : ${ {p.layout, 'layout', 'topbar', 'menu', 'tour', 'pt-seite'} }" th:href="@{${css + n + '.css' + ln}}"/>
     <link rel="stylesheet" th:each="s : ${@oberflaeche.stylesheetAdressen}" th:href="${s}"/>
+    <!--/* Karte 3086: die gewählte Farbe gewinnt gegen den Stil der Instanz, wie in template.xhtml. */-->
+    <style th:if="${p.farbeGewaehlt}" id="pt-benutzerfarbe" th:text="|html:root:root:root { ${f.css(t, p.darkMode, c)} }|"></style>
     <!--/* shortcut: Symbolschrift und jQuery (für menu.js) kommen aus dem PrimeFaces-Jar; primeicons.css der Hülle ist
           zu alt (kein pi-file-edit). Beides ersetzen, bevor PrimeFaces wegfällt. */-->
     <link rel="stylesheet" th:href="@{/jakarta.faces.resource/primeicons/primeicons.css.xhtml?ln=primefaces}"/>
     <script defer th:src="@{/jakarta.faces.resource/jquery/jquery.js.xhtml?ln=primefaces}"></script>
-    <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'htmx.min', 'pt-seite'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
+    <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'global-search', 'config', 'farbwahl', 'tour', 'htmx.min', 'pt-seite'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
 </head>
-<body>
+<body th:class="${p.inputStyleClass}" th:attr="data-pt-fehler=${@i18n.t('Nicht ausgeführt. Bitte die Seite neu laden.')},data-pt-offline=${@i18n.t('Keine Verbindung zum Server.')},data-pt-keine-treffer=${@i18n.t('Keine Treffer')}">
 <div class="layout-wrapper" th:classappend="|layout-topbar-${p.topbarTheme} layout-menu-${p.menuTheme} ${p.menuMode} ${p.menuStaticClass}|">
-    <header class="layout-topbar">
-        <nav class="layout-topbar-wrapper">
-            <div class="layout-topbar-left">
-                <a th:if="${@brandingBean.hasAnyLogo()}" th:href="@{/home.html}"><img th:src="@{/api/branding/logo(theme=${d})}" height="40" alt="Startseite"/></a>
-                <a href="#" class="menu-button" aria-label="Menü"><i class="pi pi-bars"></i></a>
-            </div>
-            <div class="menu-wrapper">
-                <div class="layout-menu-container">
-                    <ul class="layout-menu" th:with="menue=${@seitenHuelle.menue()}"><li th:replace="~{:: punkt(${menue}, 1)}"></li></ul>
-                </div>
-            </div>
-            <ul class="layout-topbar-right layout-topbar-actions">
-                <li><a th:href="@{/myuser.html}" title="Mein Profil" aria-label="Mein Profil"><i class="topbar-icon pi pi-user"></i></a></li>
-                <li><a href="#" title="Abmelden" aria-label="Abmelden" data-pt-logout-form="logoutForm"><i class="topbar-icon pi pi-sign-out"></i></a></li>
-            </ul>
-            <form id="logoutForm" method="post" th:action="@{/logout}" hidden></form>
-        </nav>
-    </header>
+    <header th:replace="~{huelle/kopfzeile :: kopfzeile(${p}, ~{:: menue})}"></header>
+    <div th:replace="~{huelle/kopfzeile :: einstellungen(${p}, ${f})}"></div>
+    <section th:replace="~{huelle/kopfzeile :: farbwahl(${p})}"></section>
     <div class="layout-main">
         <main id="inhalt" class="layout-content" hx-boost="true" hx-target="#inhalt" hx-select="#inhalt"
               hx-swap="outerHTML show:none" hx-sync="this:drop" hx-indicator="#pt-laden">
@@ -49,25 +39,33 @@
             </div>
             <th:block th:replace="${inhalt}"/>
         </main>
-        <footer class="layout-footer">
-            <small><span th:text="${@brandingBean.effectiveFooterText}"></span>
-                <span th:if="${@brandingBean.showVersion}" th:text="|· Version ${@versionBean.version}|"></span>
-                <a th:each="l : ${@oberflaeche.links}" th:href="${l.url}" th:text="${l.text}"></a></small>
+        <footer class="layout-footer" th:with="b=${@brandingBean}">
+            <small><span th:text="${b.effectiveFooterText}"></span>
+                <span th:if="${b.showVersion}" th:text="'| Version ' + ${@versionBean.version}"></span>
+                <span th:if="${b.showRootVersion}" th:text="'| Root ' + ${@versionBean.rootVersion}"></span>
+                <span th:if="${b.showBuildTimestamp}" th:text="'| ' + ${@versionBean.buildTimestamp}"></span>
+                <th:block th:each="l : ${@oberflaeche.links}">| <a class="pt-fusslink" th:href="${l.url}" th:text="${@i18n.t(l.text)}"></a></th:block></small>
         </footer>
     </div>
     <div class="layout-mask"></div>
 </div>
 <dialog id="pt-rueckfrage" class="pt-dialog" aria-labelledby="pt-frage">
     <p id="pt-frage"></p>
-    <form method="dialog" class="pt-reihe"><button class="pt-knopf" value="ja">Ja</button><button class="pt-knopf pt-knopf-leise" value="nein" autofocus>Nein</button></form>
+    <form method="dialog" class="pt-reihe"><button class="pt-knopf" value="ja" th:text="${@i18n.t('Ja')}">Ja</button><button class="pt-knopf pt-knopf-leise" value="nein" autofocus th:text="${@i18n.t('Nein')}">Nein</button></form>
 </dialog>
 <div id="pt-fehler" class="pt-meldung pt-meldung-fehler" role="alert" popover="manual"></div>
 <i id="pt-laden" class="pi pi-spin pi-spinner" aria-hidden="true"></i>
 </body>
 </html>
 
+<div th:fragment="menue" class="menu-wrapper">
+    <nav class="layout-menu-container">
+        <ul class="layout-menu" th:with="menue=${@seitenHuelle.menue()}"><li th:replace="~{:: punkt(${menue}, 1)}"></li></ul>
+    </nav>
+</div>
+
 <!--/* Menüpunkte, rekursiv: ebene 1 = Leiste */-->
-<li th:fragment="punkt(punkte, ebene)" th:each="m : ${punkte}" th:classappend="${m.kinder != null and ebene > 1} ? 'layout-nested-submenu'">
-    <a th:href="${m.url}"><i th:class="${m.icon}"></i><span th:text="${m.titel}"></span><i th:if="${m.kinder}" class="pi pi-chevron-down layout-submenu-toggler"></i></a>
+<li th:fragment="punkt(punkte, ebene)" th:each="m : ${punkte}" th:classappend="${(m.kinder != null and ebene > 1 ? 'layout-nested-submenu ' : '') + (m.kinder != null and m.aktiv ? 'pt-menue-pfad' : '')}">
+    <a th:href="${m.url}" th:attr="aria-current=${m.kinder == null and m.aktiv ? 'page' : null}"><i th:class="${m.icon}"></i><span th:text="${m.titel}"></span><i th:if="${m.kinder}" class="pi pi-chevron-down layout-submenu-toggler"></i></a>
     <ul th:if="${m.kinder}"><li th:replace="~{:: punkt(${m.kinder}, ${ebene + 1})}"></li></ul>
 </li>

@@ -435,6 +435,7 @@ Everything in this repository, grouped by what you are trying to do.
 | [Optional modules](docs/OPTIONAL_MODULES.md) | Runtime modules chosen per instance, and what can be excluded with Maven |
 | [UI foundation](docs/ui/UI_GRUNDLAGE.md) | Page header, tables, colours and spacing for new pages |
 | [Table settings](docs/pt-tableSettings-einsetzen.md) | Columns, widths and profiles per user with `pt:tableSettings` |
+| [Pages with Thymeleaf and htmx](docs/ui/THYMELEAF_PAGES.md) | How a page of a new module comes about, without JSF |
 | [Guided tours](docs/ui/TOUREN.md) | A tour for a page, by configuration |
 | [Sidecar protocol](docs/SIDECAR_PROTOKOLL.md) | Connecting a standalone service |
 | [German terms](docs/GERMAN_TERMS.md) | Glossary for the German names that remain in packages, classes and tables |

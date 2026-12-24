@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -56,6 +58,25 @@ public class UrlRewriteConfig {
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 30);
         registration.setName("htmlRewriteFilter");
         return registration;
+    }
+
+    /**
+     * Karte 3159: takes {@code *.html} and {@code *.htm} away from the FacesServlet, whatever the application.yml of the
+     * instance maps. JSF pages arrive there as {@code .xhtml} through the filter above; what is still {@code .html}
+     * afterwards belongs to a controller, and an extension mapping would win against the DispatcherServlet.
+     */
+    @Bean
+    static BeanPostProcessor facesServletOhneHtml() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String name) {
+                if (bean instanceof ServletRegistrationBean<?> r && "facesServletRegistrationBean".equals(name)) {
+                    r.setUrlMappings(r.getUrlMappings().stream()
+                            .filter(m -> !"*.html".equals(m) && !"*.htm".equals(m)).toList());
+                }
+                return bean;
+            }
+        };
     }
 
     /** Karte 3062: fest zugeordnete .html-Adressen der Controller; sie sind keine JSF-Seiten. */

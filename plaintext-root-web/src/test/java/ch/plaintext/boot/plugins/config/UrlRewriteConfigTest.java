@@ -6,6 +6,7 @@ package ch.plaintext.boot.plugins.config;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.Servlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.support.StaticApplicationContext;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -88,6 +90,18 @@ class UrlRewriteConfigTest {
 
         verify(chain).doFilter(request, response);
         verify(request, never()).getRequestDispatcher(anyString());
+    }
+
+    @Test
+    void facesServletBekommtKeineHtmlAdressenMehr() {
+        var faces = new ServletRegistrationBean<>(mock(Servlet.class), "*.jsf", "*.xhtml", "*.html", "*.htm", "/faces/*");
+        var anderes = new ServletRegistrationBean<>(mock(Servlet.class), "*.html");
+
+        UrlRewriteConfig.facesServletOhneHtml().postProcessAfterInitialization(faces, "facesServletRegistrationBean");
+        UrlRewriteConfig.facesServletOhneHtml().postProcessAfterInitialization(anderes, "anderesServlet");
+
+        assertEquals(Set.of("*.jsf", "*.xhtml", "/faces/*"), Set.copyOf(faces.getUrlMappings()));
+        assertEquals(Set.of("*.html"), Set.copyOf(anderes.getUrlMappings()));
     }
 
     @Test

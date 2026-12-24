@@ -14,6 +14,8 @@ The living reference is `/styleguide.html` (Admin → Styleguide, from `plaintex
 
 ## A new page
 
+New modules use Thymeleaf and htmx: [THYMELEAF_PAGES.md](THYMELEAF_PAGES.md). What follows applies to JSF pages.
+
 ```xml
 <h:form id="fm">
     <input type="hidden" name="_csrf" value="#{_csrf.token}"/>

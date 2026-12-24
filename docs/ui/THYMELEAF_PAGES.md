@@ -1,0 +1,84 @@
+# Pages with Thymeleaf and htmx (Karte 3159)
+
+New modules build their pages with Thymeleaf and htmx, existing pages stay on JSF and PrimeFaces. Both live side by side in
+one application, share menu, header, colours and rights, and look the same. This page tells how a new page comes about.
+The complete example is the test page of root: `plaintext-root-webapp/src/test/java/beispiel/BeispielSeite.java` with
+`src/test/resources/templates/beispiel/beispiel.html`.
+
+## A new page in five steps
+
+**1. Controller.** One address per page, ending in `.html`; every action goes through this address (`params = "aktion=…"`).
+
+```java
+@Controller
+@RequestMapping("/vertraege.html")
+@RequiredArgsConstructor
+@MenuAnnotation(title = "Verträge", link = "vertraege.html", icon = "pi pi-file", moduleId = "vertraege",
+        menuId = "vertraege", roles = {"USER"})
+public class VertragSeite {
+
+    @InitBinder("vertrag")
+    void felder(WebDataBinder binder) {
+        Formular.binde(binder, "bezeichnung", "kontaktId", "beginn");   // never id, tenant or computed values
+    }
+
+    @ModelAttribute("vertrag")                                          // the only way from an id to an object
+    Vertrag vertrag(@RequestParam(required = false) Long id) {
+        return id == null ? new Vertrag()
+                : service.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+    }
+
+    @GetMapping
+    String liste(@RequestParam(defaultValue = "1") int seite, @RequestParam(defaultValue = "20") int zeilen, Model model) { … }
+
+    @PostMapping(params = "aktion=speichern")
+    String speichern(@ModelAttribute("vertrag") Vertrag vertrag, BindingResult fehler, RedirectAttributes ziel, …) { … }
+}
+```
+
+`service.findById` must know the tenant of the caller. Another tenant's id answers 404, as if it did not exist.
+After writing: `redirect:` to the page with the flash attribute `meldung` (`Meldung.info(…)`, `Meldung.fehler(…)`).
+
+**2. Template** under `src/main/resources/templates/<module>/`. `huelle/seite` brings menu, header, settings and footer.
+
+```html
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${@i18n.t('Verträge')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt"> … </th:block>
+</html>
+```
+
+**3. Building blocks** from `huelle/bausteine`, styles from `pt-seite.css` and the tokens of [UI_GRUNDLAGE.md](UI_GRUNDLAGE.md):
+
+| Block | Use |
+|---|---|
+| `kopf(titel, untertitel, aktion)` | page header with one main action |
+| `leer(text, weg)`, `blaettern(blatt, adresse)` | empty list, pages of a list (`Blatt.von(list, seite, zeilen)`) |
+| `dialog(titel, zurueck, inhalt)` | dialog with ✕ at the top right; `zurueck` is the address without the dialog |
+| `datum(feld)` | date as TT.MM.JJJJ on every device, with the calendar of the browser; needs `Formular.binde` |
+| `fehler(feld)` | error below a field |
+| `<select data-pt-suche>` | selection with a search field; all entries come with the page, meant for up to a few thousand |
+| `th:hx-confirm="${@i18n.t('…')}"` on a form | question before an action |
+| `class="pt-tabelle"`, `th:data-titel`, `pt-mobil-aus` | table that turns into cards on a phone |
+
+**4. Texts** in German through `${@i18n.t('…')}`; en, fr and it in `src/main/resources/i18n/<module>.csv`.
+`PlaintextI18nSeedTest` reads `.html` templates as well and turns red when the English line is missing.
+
+**5. Tests**: without the role, without the CSRF token, with the id of another tenant, and the page in the browser.
+`ThymeleafSeitePlaywrightIT` shows all four.
+
+## What root takes care of
+
+- **Links and forms** inside the page run through htmx (`hx-boost`); the server always answers with the whole page and the
+  browser exchanges `#inhalt`. A link to another page loads it completely. No fragments and no JavaScript in the module.
+- **CSRF**: `th:action` on a form adds the token. Never write a changing `@GetMapping`.
+- **Page protection**: the guard checks addresses with page extensions only and takes the roles from the menu entry.
+  Therefore the rule `PlaintextControllerSeiteTest` demands `.html` and a menu entry with `moduleId` for every controller
+  method that returns a view, and the frame refuses to render under another address. Exceptions with a reason:
+  `controller-seite <class>.<method>  # why` in `plaintext-arch-allowlist.txt`.
+- **`*.html` and JSF**: `UrlRewriteConfig` forwards `.html` to `.xhtml` unless a controller serves the address, and takes
+  `*.html` away from the FacesServlet. An entry `"*.html"` under `joinfaces.faces-servlet.url-mappings` in the
+  `application.yml` of an instance has no effect any more and can be removed at leisure.
+- **Tour**: [TOUREN.md](TOUREN.md) applies, with `seite=/vertraege.html`.
+- **htmx** is served from the template module, version in `NOTICE`; no CDN, no `eval` (`allowEval: false`).
+
+Whoever changes `includes/topbar.xhtml`, `config.xhtml` or `farbwahl.xhtml` changes `templates/huelle/kopfzeile.html` as well.

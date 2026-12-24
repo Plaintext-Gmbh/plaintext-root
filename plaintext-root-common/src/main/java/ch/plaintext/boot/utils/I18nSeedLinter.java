@@ -181,8 +181,8 @@ public final class I18nSeedLinter {
     }
 
     /**
-     * Scans all {@code *.xhtml} below {@code resourcesRoot} recursively for {@code i18n.t('…')}.
-     * Facelets only: {@code i18n.t} is an EL call and exists in Java at most as a
+     * Scans all {@code *.xhtml} and {@code *.html} (Thymeleaf, Karte 3159) below {@code resourcesRoot} for {@code i18n.t('…')}.
+     * Templates only: {@code i18n.t} is an EL call and exists in Java at most as a
      * Javadoc example. Lines with {@code i18n-seed-ok} are skipped.
      *
      * @param resourcesRoot root (e.g. {@code src/main/resources}); if it is missing, an empty list is returned
@@ -194,7 +194,7 @@ public final class I18nSeedLinter {
             return refs;
         }
         try (Stream<Path> files = Files.walk(resourcesRoot)) {
-            files.filter(p -> p.toString().endsWith(".xhtml"))
+            files.filter(p -> p.toString().endsWith(".xhtml") || p.toString().endsWith(".html"))
                  .sorted()
                  .forEach(f -> scanFile(f, refs));
         } catch (IOException e) {

@@ -5,6 +5,7 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.menu.MenuAutoConfiguration;
 import ch.plaintext.boot.menu.MenuModelBuilder;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
 import ch.plaintext.boot.menu.SecurityProvider;
 import ch.plaintext.boot.plugins.config.UrlRewriteConfig;
 import ch.plaintext.boot.web.resource.RessourcenStandInitialisierer;
@@ -15,6 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.beans.factory.BeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -85,10 +87,11 @@ public class WebAutoConfiguration {
         return new RessourcenStandInitialisierer(version);
     }
 
-    /** Karte 3062 (Versuch): Menü für die Hülle der Seiten ohne JSF, {@code templates/huelle/seite.html}. */
+    /** Karte 3159: data for the frame of pages without JSF, {@code templates/huelle/seite.html}. */
     @Bean
     @ConditionalOnMissingBean
-    public SeitenHuelle seitenHuelle(ObjectProvider<MenuModelBuilder> menue) {
-        return new SeitenHuelle(menue);
+    public SeitenHuelle seitenHuelle(ObjectProvider<MenuModelBuilder> menue, ObjectProvider<MenuSeitenAlias> alias,
+                                     BeanFactory beans) {
+        return new SeitenHuelle(menue, alias, beans);
     }
 }
