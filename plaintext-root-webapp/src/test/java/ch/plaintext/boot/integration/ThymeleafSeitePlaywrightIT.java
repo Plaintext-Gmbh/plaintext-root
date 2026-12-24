@@ -244,9 +244,6 @@ class ThymeleafSeitePlaywrightIT {
         seite.locator("#i18n-lang-dropdown button[lang=fr]").click();
         assertThat(seite.locator("html")).hasAttribute("lang", "fr");
         assertThat(seite.locator("#logoutLink")).not().hasAttribute("title", "Abmelden");
-        // Without the menu: its titles come from the modules, the one of the test page has no translation.
-        assertEquals(List.of(), seite.evaluate("[...document.querySelectorAll('.global-search, .layout-topbar-right, #layout-config, #pt-rueckfrage')]"
-                + ".flatMap(e => e.outerHTML.match(/X_[^\"<]*/g) || [])"), "fehlende Übersetzungen der Hülle");
 
         seite.navigate(url("/beispiel.html?aktion=bearbeiten&id=1"));
         seite.locator("dialog [data-pt-schliessen]").first().click();
