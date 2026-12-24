@@ -7,7 +7,6 @@ import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.I18nProvider;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
-import ch.plaintext.boot.utils.I18nSeedLinter;
 import ch.plaintext.i18n.entity.I18nTranslation;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
 import ch.plaintext.settings.ISettingsService;
@@ -16,16 +15,11 @@ import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -40,7 +34,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @Slf4j
 @ModulApiUmsetzung(beschreibung = "Translates UI texts from the translation table, cached in memory; missing entries fall back to the German default text.",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.INTERN,
-        hinweise = {"Seed files only fill in missing keys at startup", "Whether texts are translated is a per-tenant setting"},
+        hinweise = {"Texts from the seed files follow the files at startup, texts maintained by hand stay", "Whether texts are translated is a per-tenant setting"},
         beispiele = {"translate(\"Speichern\", \"en\") -> Save"})
 public class I18nService implements I18nProvider {
 
@@ -50,12 +44,15 @@ public class I18nService implements I18nProvider {
     private ISettingsService settingsService;
 
     /**
-     * Cache: key = "defaultLabel::languageCode", value = translated text.
+     * Cache: key = "defaultLabel::languageCode", value = what the user sees.
      */
     private final Map<String, String> cache = new ConcurrentHashMap<>();
 
-    public I18nService(I18nTranslationRepository repository) {
+    private final I18nSeedImporter seedImporter;
+
+    public I18nService(I18nTranslationRepository repository, I18nSeedImporter seedImporter) {
         this.repository = repository;
+        this.seedImporter = seedImporter;
     }
 
     @PostConstruct
@@ -68,7 +65,7 @@ public class I18nService implements I18nProvider {
         cache.clear();
         List<I18nTranslation> all = repository.findAll();
         for (I18nTranslation t : all) {
-            cache.put(cacheKey(t.getDefaultLabel(), t.getLanguageCode()), t.getTranslatedText());
+            cache.put(cacheKey(t.getDefaultLabel(), t.getLanguageCode()), shown(t.getDefaultLabel(), t.getTranslatedText()));
         }
         log.info("I18n cache loaded with {} translations", all.size());
     }
@@ -76,95 +73,19 @@ public class I18nService implements I18nProvider {
     /** Search pattern of the seed importer — {@code PlaintextI18nSeedTest} (plaintext-root-archtests) checks the same files. */
     public static final String SEED_PATTERN = "classpath*:i18n/*.csv";
 
-    /**
-     * Pre-population from the seed files ({@value #SEED_PATTERN}) — at startup, before the cache is
-     * loaded. Format and parsing rules: {@link I18nSeedLinter}.
-     *
-     * <p><b>Idempotent and never destructive.</b> A row is only written when no entry exists yet
-     * for (label, language) or the existing one is an automatically generated
-     * {@code X_} placeholder ({@link #isPlaceholder}). A text that someone maintained under
-     * Root → Uebersetzungen or through {@code /api/i18n/import} survives every
-     * deployment — the seed file is a pre-population for missing keys, not a source
-     * of truth. To reset a maintained text, delete the entry or set
-     * it to an {@code X_} placeholder; the next startup refills it from the seed.
-     *
-     * <p>Status report 29.08.2026, wave 2: until then the importer ran empty on every startup,
-     * because no seed file existed anywhere in the project family; since then {@code i18n/plaintext-root.csv}
-     * lives in this module, and every consumer can add its own files under {@code src/main/resources/i18n/}.
-     * The importer shares the row parsing with the test — previously it sat here as a
-     * private copy.
-     */
-    @Transactional
+    /** Brings the seed files into the table, at startup before the cache is loaded ({@link I18nSeedImporter}). */
     public void importSeedTranslations() {
         try {
-            PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
-            Resource[] resources = resolver.getResources(SEED_PATTERN);
-
-            if (resources.length == 0) {
-                log.debug("No i18n seed CSV files found on classpath");
-                return;
+            try {
+                seedImporter.importAll();
+            } catch (DataIntegrityViolationException e) {
+                // During a switch the other slot wrote the same key at the same moment; now its row is visible.
+                log.info("I18n seed import repeated after a simultaneous write");
+                seedImporter.importAll();
             }
-
-            int totalImported = 0;
-            int totalSkipped = 0;
-
-            for (Resource resource : resources) {
-                if (!resource.isReadable()) {
-                    continue;
-                }
-
-                String filename = resource.getFilename();
-                log.info("Importing i18n seed file: {}", filename);
-
-                I18nSeedLinter.Seed seed;
-                try (BufferedReader reader = new BufferedReader(
-                        new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8))) {
-                    seed = I18nSeedLinter.parse(reader);
-                }
-                seed.problems().forEach(p -> log.warn("Seed CSV {}: {}", filename, p));
-
-                int imported = 0;
-                int skipped = seed.problems().size();
-                for (I18nSeedLinter.SeedRow row : seed.rows()) {
-                    if (importSeedRow(row)) {
-                        imported++;
-                    } else {
-                        skipped++;
-                    }
-                }
-
-                log.info("Seed CSV {}: {} imported, {} skipped", filename, imported, skipped);
-                totalImported += imported;
-                totalSkipped += skipped;
-            }
-
-            if (totalImported > 0) {
-                log.info("I18n seed import completed: {} imported, {} skipped from {} files",
-                        totalImported, totalSkipped, resources.length);
-            }
-
         } catch (Exception e) {
             log.warn("Error importing i18n seed translations: {}", e.getMessage());
         }
-    }
-
-    /**
-     * Writes a seed row when there is nothing for (label, language) or only an {@code X_}
-     * placeholder.
-     *
-     * @return true = created/replaced, false = a maintained entry exists and was left untouched
-     */
-    private boolean importSeedRow(I18nSeedLinter.SeedRow row) {
-        Optional<I18nTranslation> existing = repository.findByDefaultLabelAndLanguageCode(row.defaultLabel(), row.languageCode());
-        if (existing.isPresent() && !isPlaceholder(existing.get().getTranslatedText())) {
-            return false;
-        }
-        I18nTranslation translation = existing.orElse(new I18nTranslation());
-        translation.setDefaultLabel(row.defaultLabel());
-        translation.setLanguageCode(row.languageCode());
-        translation.setTranslatedText(row.translatedText());
-        repository.save(translation);
-        return true;
     }
 
     /** Prefix used for auto-generated placeholder translations. */
@@ -191,12 +112,12 @@ public class I18nService implements I18nProvider {
         // Fallback: lookup in DB
         Optional<I18nTranslation> found = repository.findByDefaultLabelAndLanguageCode(defaultLabel, targetLanguage);
         if (found.isPresent()) {
-            String translated = found.get().getTranslatedText();
+            String translated = shown(defaultLabel, found.get().getTranslatedText());
             cache.put(key, translated);
             return translated;
         }
 
-        // No translation found: auto-create a placeholder with "X_" prefix
+        // No translation found: show German and note the gap for the administration ("X_" prefix)
         String placeholder = UNTRANSLATED_PREFIX + defaultLabel;
         try {
             autoCreatePlaceholder(defaultLabel, targetLanguage, placeholder);
@@ -205,8 +126,13 @@ public class I18nService implements I18nProvider {
                     defaultLabel, targetLanguage, e.getMessage());
         }
 
-        cache.put(key, placeholder);
-        return placeholder;
+        cache.put(key, defaultLabel);
+        return defaultLabel;
+    }
+
+    /** What the user sees: German instead of a placeholder, which only the administration shows. */
+    private String shown(String defaultLabel, String translatedText) {
+        return isPlaceholder(translatedText) ? defaultLabel : translatedText;
     }
 
     /**
@@ -311,7 +237,7 @@ public class I18nService implements I18nProvider {
         translation.setTranslatedText(translatedText);
 
         I18nTranslation saved = repository.save(translation);
-        cache.put(cacheKey(defaultLabel, languageCode), translatedText);
+        cache.put(cacheKey(defaultLabel, languageCode), shown(defaultLabel, translatedText));
         log.info("Saved i18n translation: label='{}', lang='{}', text='{}'", defaultLabel, languageCode, translatedText);
         return saved;
     }

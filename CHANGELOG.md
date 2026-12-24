@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Translations from module files follow the file** (Karte 3155). A corrected line in `i18n/<module>.csv` now reaches existing
+  instances with the next start; texts maintained by hand stay. New nullable column `i18n_translation.seed_text`. The mail
+  texts corrected by Karte 2720 arrive with it. The start compares the whole table at once instead of asking per line.
+- **A missing translation shows the German text** instead of `X_…` (Karte 3155). The placeholder remains visible under
+  Root → Übersetzungen and in the export «Nur X_». `I18nProvider.translate` no longer returns `X_…`; checks for it can go.
+- **Two files that contradict each other** are named in the log (Karte 3155). `plaintext-root.csv` wins, then the file name decides.
+
 ## [3.186.0] - 2026-12-24
 
 ### Added

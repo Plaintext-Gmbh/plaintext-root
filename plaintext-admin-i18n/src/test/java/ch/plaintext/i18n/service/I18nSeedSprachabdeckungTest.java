@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * checks the other axis — that every {@code i18n.t('…')} of a facelet has a seed row at all, namely
  * in the lead language {@code en}. Whether the same key is also present in French and Italian
  * it does not see. And that is exactly what nobody else notices: {@code I18nService.translate()}
- * silently creates an {@code X_} placeholder for a missing language, and the user who switches
- * to FR in the topbar sees {@code X_Speichern} instead of {@code Enregistrer}.
+ * silently notes an {@code X_} placeholder for a missing language, and the user who switches
+ * to FR in the topbar sees the German {@code Speichern} instead of {@code Enregistrer}.
  *
  * <p><b>Why de is not part of it:</b> the key IS the German text, and
  * {@code translate()} returns the default text unchanged for {@code de} — a
@@ -60,7 +60,7 @@ class I18nSeedSprachabdeckungTest {
     @Test
     @DisplayName("Zielsprachen sind en, fr, it — abgeleitet aus getAvailableLanguages() ohne de")
     void zielsprachenKommenAusDemDienstNichtAusEinemLiteral() {
-        List<String> verfuegbar = new I18nService(null).getAvailableLanguages();
+        List<String> verfuegbar = new I18nService(null, null).getAvailableLanguages();
 
         assertEquals(List.of("de", "en", "fr", "it"), verfuegbar,
                 "Sprachliste geaendert — diese Seed und der Sprachwechsel in der Topbar muessen zusammenpassen");
@@ -141,7 +141,7 @@ class I18nSeedSprachabdeckungTest {
     }
 
     private static List<String> zielsprachen() {
-        return new I18nService(null).getAvailableLanguages().stream()
+        return new I18nService(null, null).getAvailableLanguages().stream()
                 .filter(l -> !"de".equalsIgnoreCase(l))
                 .toList();
     }

@@ -35,7 +35,7 @@ class MailSpracheTest {
                         + "(gültig für {stunden} Stunden):", "Confirm (valid for {stunden} hours):");
         when(i18n.isI18nEnabled()).thenReturn(true);
         when(i18n.translate(anyString(), org.mockito.ArgumentMatchers.eq("en")))
-                .thenAnswer(a -> en.getOrDefault(a.<String>getArgument(0), "X_" + a.getArgument(0)));
+                .thenAnswer(a -> en.getOrDefault(a.<String>getArgument(0), a.getArgument(0)));
         assertThat(MailSprache.uebersetze(i18n, BODY, "en"))
                 .isEqualTo("Hello,\n\nConfirm (valid for {stunden} hours):\n\n{link}\n");
     }

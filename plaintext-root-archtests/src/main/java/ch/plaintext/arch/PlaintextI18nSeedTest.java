@@ -168,7 +168,7 @@ class PlaintextI18nSeedTest {
             StringBuilder msg = new StringBuilder("""
                     \n
                     === I18N-SEED UNVOLLSTAENDIG: i18n.t('…') ohne Seed-Zeile (Leitsprache %s) ===
-                    (ohne Zeile legt I18nService.translate() zur Laufzeit still einen X_-Platzhalter an)
+                    (ohne Zeile bleibt der Text zur Laufzeit deutsch, die Verwaltung zeigt einen X_-Platzhalter)
                     """.formatted(LEITSPRACHE));
             violations.forEach(v -> msg.append("  ! ").append(v).append("\n"));
             msg.append("\nSeeds gelesen: Reactor ").append(reactorSeeds.keySet().stream().map(ReactorLayout::relativ).toList())

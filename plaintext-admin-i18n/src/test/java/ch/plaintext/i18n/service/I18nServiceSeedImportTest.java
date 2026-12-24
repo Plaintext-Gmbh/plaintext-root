@@ -3,52 +3,53 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.i18n.service;
 
+import ch.plaintext.boot.utils.I18nSeedLinter;
 import ch.plaintext.i18n.entity.I18nTranslation;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyIterable;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
  * Status report 29.08.2026, wave 2: the seed importer is the only place where a deployment touches
  * the translation table. These tests prove the promise made in the Javadoc of
- * {@link I18nService#importSeedTranslations()}: missing rows are created, {@code X_} placeholders are
- * replaced, a maintained text is NEVER overwritten. The real seed of this module is read
+ * {@link I18nSeedImporter}: missing rows are created, {@code X_} placeholders are
+ * replaced, corrections in a file arrive, a text maintained by hand is NEVER overwritten. The real seed of this module is read
  * ({@code i18n/plaintext-root.csv} on the test classpath).
  */
-@DisplayName("I18nService.importSeedTranslations: Vorbelegung nur fuer fehlende Schluessel")
+@DisplayName("I18nService.importSeedTranslations: die Datei fuehrt, Handpflege bleibt")
 class I18nServiceSeedImportTest {
 
     private I18nTranslationRepository repository;
     private I18nService service;
     private final Map<String, I18nTranslation> db = new HashMap<>();
+    private final List<I18nTranslation> geschrieben = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
         repository = mock(I18nTranslationRepository.class);
-        when(repository.findByDefaultLabelAndLanguageCode(anyString(), anyString()))
-                .thenAnswer(a -> Optional.ofNullable(db.get(a.getArgument(0) + "::" + a.getArgument(1))));
-        when(repository.save(any(I18nTranslation.class))).thenAnswer(a -> {
-            I18nTranslation t = a.getArgument(0);
-            db.put(t.getDefaultLabel() + "::" + t.getLanguageCode(), t);
-            return t;
+        when(repository.findAll()).thenAnswer(a -> List.copyOf(db.values()));
+        when(repository.saveAll(anyIterable())).thenAnswer(a -> {
+            geschrieben.clear();
+            a.<Iterable<I18nTranslation>>getArgument(0).forEach(t -> {
+                geschrieben.add(t);
+                db.put(t.getDefaultLabel() + "::" + t.getLanguageCode(), t);
+            });
+            return List.copyOf(geschrieben);
         });
-        service = new I18nService(repository);
+        service = new I18nService(repository, new I18nSeedImporter(repository));
     }
 
     @Test
@@ -69,19 +70,12 @@ class I18nServiceSeedImportTest {
     @Test
     @DisplayName("Gepflegter Text bleibt: 'Store' wird nicht durch die Seed 'Save' ersetzt")
     void gepflegterTextWirdNichtUeberschrieben() {
-        I18nTranslation gepflegt = new I18nTranslation(7L, "Speichern", "en", "Store");
+        I18nTranslation gepflegt = new I18nTranslation(7L, "Speichern", "en", "Store", null);
         db.put("Speichern::en", gepflegt);
 
         service.importSeedTranslations();
 
         assertEquals("Store", db.get("Speichern::en").getTranslatedText());
-        ArgumentCaptor<I18nTranslation> saved = ArgumentCaptor.forClass(I18nTranslation.class);
-        verify(repository, org.mockito.Mockito.atLeastOnce()).save(saved.capture());
-        // Only the maintained (label, language) pair is off limits — the fr/it rows of the same
-        // label are still missing and do get created.
-        assertFalse(saved.getAllValues().stream()
-                        .anyMatch(t -> "Speichern".equals(t.getDefaultLabel()) && "en".equals(t.getLanguageCode())),
-                "save() fuer den gepflegten Eintrag aufgerufen");
         assertEquals("Enregistrer", db.get("Speichern::fr").getTranslatedText(),
                 "fehlende Sprache desselben Labels wird trotzdem vorbelegt");
     }
@@ -89,7 +83,7 @@ class I18nServiceSeedImportTest {
     @Test
     @DisplayName("X_-Platzhalter wird durch die Seed ersetzt — auf demselben Datensatz (Id bleibt)")
     void platzhalterWirdErsetzt() {
-        db.put("Speichern::en", new I18nTranslation(7L, "Speichern", "en", "X_Speichern"));
+        db.put("Speichern::en", new I18nTranslation(7L, "Speichern", "en", "X_Speichern", null));
 
         service.importSeedTranslations();
 
@@ -102,12 +96,68 @@ class I18nServiceSeedImportTest {
     @DisplayName("Zweiter Lauf aendert nichts mehr (idempotent)")
     void zweiterLaufIstIdempotent() {
         service.importSeedTranslations();
-        int nachErstemLauf = db.size();
-        List<String> texte = db.values().stream().map(I18nTranslation::getTranslatedText).sorted().toList();
+        service.importSeedTranslations();
+
+        assertTrue(geschrieben.isEmpty(), "geschrieben: " + geschrieben);
+    }
+
+    @Test
+    @DisplayName("Korrektur in der Datei kommt an, solange niemand den Text von Hand geaendert hat")
+    void korrekturAusDerDateiKommtAn() {
+        db.put("Speichern::en", new I18nTranslation(7L, "Speichern", "en", "Sav", "Sav"));
+        db.put("Speichern::fr", new I18nTranslation(8L, "Speichern", "fr", "Sauver", "Enregistre"));
 
         service.importSeedTranslations();
 
-        assertEquals(nachErstemLauf, db.size());
-        assertEquals(texte, db.values().stream().map(I18nTranslation::getTranslatedText).sorted().toList());
+        assertEquals("Save", db.get("Speichern::en").getTranslatedText());
+        assertEquals("Sauver", db.get("Speichern::fr").getTranslatedText(), "von Hand geaendert");
+    }
+
+    @Test
+    @DisplayName("Bestand ohne Herkunft: gleich dem Dateitext = aus der Datei, sonst dauerhaft von Hand")
+    void bestandOhneHerkunft() {
+        db.put("Speichern::en", new I18nTranslation(7L, "Speichern", "en", "Save", null));
+        db.put("Speichern::fr", new I18nTranslation(8L, "Speichern", "fr", "Sauver", null));
+
+        service.importSeedTranslations();
+
+        assertEquals("Save", db.get("Speichern::en").getSeedText());
+        assertEquals("Sauver", db.get("Speichern::fr").getTranslatedText());
+        assertEquals("Enregistrer", db.get("Speichern::fr").getSeedText(), "gemerkt, was die Datei sagte: also von Hand");
+    }
+
+    @Test
+    @DisplayName("Widerspruch zweier Dateien: plaintext-root gewinnt, der Text der anderen gilt als aus der Datei")
+    void widerspruchZweierDateien() {
+        // seed-test.csv sagt zu «Schliessen» etwas anderes als plaintext-root.csv
+        db.put("Schliessen::en", new I18nTranslation(7L, "Schliessen", "en", "Shut", null));
+
+        service.importSeedTranslations();
+
+        assertEquals("Close", db.get("Schliessen::en").getTranslatedText());
+    }
+
+    @Test
+    @DisplayName("Fruehere Dateitexte (Karte 2720): ohne Herkunft kommt die Korrektur an, neben Handpflege nicht")
+    void fruehereDateitexteWerdenKorrigiert() throws Exception {
+        List<I18nSeedLinter.SeedRow> frueher;
+        try (var reader = new java.io.BufferedReader(new java.io.InputStreamReader(
+                getClass().getResourceAsStream("/i18n/former/plaintext-root.csv"), java.nio.charset.StandardCharsets.UTF_8))) {
+            frueher = I18nSeedLinter.parse(reader).rows();
+        }
+        assertEquals(11, frueher.size());
+        frueher.forEach(r -> db.put(r.defaultLabel() + "::" + r.languageCode(),
+                new I18nTranslation(1L, r.defaultLabel(), r.languageCode(), r.translatedText(), null)));
+        db.put("Speichern::en", new I18nTranslation(7L, "Speichern", "en", "Store", null));
+
+        service.importSeedTranslations();
+
+        for (I18nSeedLinter.SeedRow r : frueher) {
+            I18nTranslation t = db.get(r.defaultLabel() + "::" + r.languageCode());
+            assertNotEquals(r.translatedText(), t.getTranslatedText(), "Korrektur fehlt: " + r);
+            assertEquals(t.getSeedText(), t.getTranslatedText());
+        }
+        assertEquals("Confermi il Suo indirizzo e-mail", db.get("Bitte bestätigen Sie Ihre E-Mail-Adresse::it").getTranslatedText());
+        assertEquals("Store", db.get("Speichern::en").getTranslatedText());
     }
 }

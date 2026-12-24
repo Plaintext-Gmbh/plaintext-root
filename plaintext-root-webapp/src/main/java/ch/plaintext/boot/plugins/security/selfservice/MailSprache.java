@@ -27,7 +27,7 @@ final class MailSprache {
                 .map(absatz -> {
                     String de = absatz.replaceAll("\\s+", " ").strip();
                     String t = i18n.translate(de, sprache);
-                    return t == null || t.isBlank() || t.startsWith("X_") ? absatz.strip() : t;
+                    return t == null || t.isBlank() ? absatz.strip() : t;
                 })
                 .collect(Collectors.joining("\n\n", "", "\n"));
     }

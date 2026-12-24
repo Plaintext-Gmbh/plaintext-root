@@ -113,19 +113,9 @@ public class I18nEL {
         return i18nProvider.translate(defaultGerman, targetLanguage);
     }
 
-    /**
-     * Wie {@link #t(String)}, aber ohne X_-Platzhalter-Anlage: Ist fuer die Sprache keine
-     * Uebersetzung hinterlegt, wird der Original-Text angezeigt (Karte 2295). Das ist der
-     * richtige Weg fuer Stellen, deren Grundtext selbst ein fachlicher Schluessel ist —
-     * z.B. Mandatsnamen: uebersetzbar per Modul-CSV oder der Admin-UI, aber ohne Eintrag
-     * bleibt der Roh-Name stehen statt eines X_-Praefix.
-     */
+    /** Same as {@link #t(String)} since Karte 3155, which itself shows the original text when there is no translation. */
     public String tOrKey(String label) {
-        String uebersetzt = t(label);
-        if (uebersetzt != null && uebersetzt.startsWith("X_") && uebersetzt.substring(2).equals(label)) {
-            return label;
-        }
-        return uebersetzt;
+        return t(label);
     }
 
     /**

@@ -178,6 +178,26 @@ without this module no cron runs.
 Translations with an admin page (`I18nService`, `I18nEL`, `I18nExportController`). The language switch in the topbar is
 enabled per tenant via `branding.i18n.enabled` (falls back to the older global `i18n.enabled`).
 
+**A module brings its translations along** in `src/main/resources/i18n/<module>.csv` (UTF-8, one line per language):
+
+```
+defaultLabel;languageCode;translatedText
+Notiz speichern;en;Save note
+Notiz speichern;fr;Enregistrer la note
+Notiz speichern;it;Salva nota
+```
+
+- The key is the German text, exactly as in `#{i18n.t('Notiz speichern')}` or in the menu title. German needs no line. Label and
+  text have at most 500 characters, a label contains no semicolon.
+- At every start `I18nSeedImporter` creates missing texts and takes over corrected ones. A text changed under Root → Übersetzungen
+  stays; set it to `X_` to get the file text back at the next start.
+- Without a translation the German text appears; the gap is listed under Root → Übersetzungen as `X_…`.
+- The file holds every label the module uses, also those root already translates (`PlaintextI18nSeedTest`), then with the same wording.
+- All modules share one vocabulary. If two files translate the same label differently, the log names both; `plaintext-root.csv`
+  wins, then the file name in alphabetical order. A label with a meaning of its own needs a German text of its own
+  («Neu beginnen» instead of «Neu»).
+- Menu titles and dashboard tiles go the same way. Messages from Java (`FacesMessages`) are not translated.
+
 ### plaintext-admin-oidc
 
 OIDC client registrations in the database instead of in `application.yml` (`OidcConfig`, `OidcConfigService`), ROOT only, and
