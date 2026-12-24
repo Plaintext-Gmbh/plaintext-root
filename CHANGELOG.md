@@ -12,6 +12,9 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Pages without JSF show the title of a message (`Meldung`, e.g. `Gespeichert`) in the language of the user (Karte 3159).
+
 ## [3.189.0] - 2026-12-24
 
 ### Added

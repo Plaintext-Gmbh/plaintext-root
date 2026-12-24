@@ -145,6 +145,8 @@ class ThymeleafSeitePlaywrightIT {
         assertFalse(seite.content().contains("Fremder"));
         assertEquals("Fremder", beispiel.daten.get(2L).getName());
 
+        assertEquals(200, http.post(url("/beispiel.html"), formular("aktion", "speichern", "id", "1", "name", "", "_csrf", token)).status());
+        assertEquals("Erster", beispiel.daten.get(1L).getName(), "abgelehnte Eingabe bleibt draussen");
         assertEquals(200, http.post(url("/beispiel.html"), formular("aktion", "speichern", "id", "1", "name", "Neu", "mandat", "beta", "_csrf", token)).status());
         assertEquals("Neu", beispiel.daten.get(1L).getName());
         assertEquals("default", beispiel.daten.get(1L).getMandat(), "mandat steht nicht in der Feldliste");
@@ -246,7 +248,8 @@ class ThymeleafSeitePlaywrightIT {
         assertThat(seite.locator("#logoutLink")).not().hasAttribute("title", "Abmelden");
 
         seite.navigate(url("/beispiel.html?aktion=bearbeiten&id=1"));
-        seite.locator("dialog [data-pt-schliessen]").first().click();
+        seite.locator("dialog button[value=speichern]").click();
+        assertThat(seite.locator(".pt-meldung strong").first()).hasText("Enregistré");
         seite.locator("select[name=mandat]").selectOption("beta");
         assertThat(seite.locator("tbody tr td").first()).hasText("Fremder");
         assertFalse(seite.url().contains("id="), seite.url());
