@@ -132,8 +132,8 @@ steps:
         -Dsonar.projectVersion="$VERSION"
         -Dsonar.host.url="$SONAR_HOST_URL"
         -Dsonar.token="$SONAR_TOKEN"
-        -Dsonar.java.source=25
-        -Dsonar.java.target=25
+        -Dsonar.java.source=21
+        -Dsonar.java.target=21
         -Dsonar.scm.provider=git;
         echo "Dashboard: $SONAR_HOST_URL/dashboard?id=$PROJECT_KEY"
 

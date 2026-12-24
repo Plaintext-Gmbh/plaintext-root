@@ -91,14 +91,14 @@ public class I18nSeedImporter {
                     changed.add(t);
                 }
                 continue;
-            } else if (seed.text().equals(t.getTranslatedText()) && seed.text().equals(t.getSeedText())) {
-                continue;
             } else if (!seed.text().equals(t.getTranslatedText())) {
                 updated++;
             }
-            t.setTranslatedText(seed.text());
-            t.setSeedText(seed.text());
-            changed.add(t);
+            if (!seed.text().equals(t.getTranslatedText()) || !seed.text().equals(t.getSeedText())) {
+                t.setTranslatedText(seed.text());
+                t.setSeedText(seed.text());
+                changed.add(t);
+            }
         }
         repository.saveAll(changed);
         log.info("I18n seed import: {} texts from files, {} created, {} updated, {} maintained by hand and left alone",

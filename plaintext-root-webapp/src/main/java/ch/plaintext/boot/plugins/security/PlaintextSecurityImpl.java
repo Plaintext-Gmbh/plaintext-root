@@ -154,6 +154,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     }
 
     @PostConstruct
+    @SuppressWarnings("java:S2696") // bridge from Spring to static callers, set once at start
     private void init() {
         PlaintextSecurityImpl.instance = this;
     }

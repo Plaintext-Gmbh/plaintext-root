@@ -303,7 +303,7 @@ class MyUserInfoBackingBeanExtendedTest {
             bean.changePassword();
 
             verify(userRepository, never()).save(any());
-            verify(facesContext, org.mockito.Mockito.times(2)).addMessage(eq("passwordMessages"), argThat(msg ->
+            verify(facesContext, times(2)).addMessage(eq("passwordMessages"), argThat(msg ->
                     msg.getSeverity() == FacesMessage.SEVERITY_ERROR));
         }
     }

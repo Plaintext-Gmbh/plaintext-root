@@ -59,8 +59,8 @@ import java.util.List;
 public class RootEntityBackingBean extends AbstractEntityBackingBean {
     private static final long serialVersionUID = 1L;
 
-    private UploadedFile uploadedFile;
-    private StreamedContent exportFile;
+    private transient UploadedFile uploadedFile;
+    private transient StreamedContent exportFile;
     private ObjectMapper objectMapper;
 
     @PostConstruct

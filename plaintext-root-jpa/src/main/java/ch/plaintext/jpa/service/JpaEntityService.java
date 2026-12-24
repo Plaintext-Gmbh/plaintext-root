@@ -38,13 +38,13 @@ public class JpaEntityService {
     private final EntityRegistryService registryService;
     private final PlaintextSecurity security;
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "java:S1452"}) // the entity type is only known at runtime
     public List<?> findAll(String entityName) {
         JpaRepository repository = getRepository(entityName);
         return repository.findAll();
     }
 
-    @SuppressWarnings("unchecked")
+    @SuppressWarnings({"unchecked", "java:S1452"}) // the entity type is only known at runtime
     public List<?> findByMandat(String entityName, String mandat) {
         Object repository = registryService.getRepository(entityName);
 

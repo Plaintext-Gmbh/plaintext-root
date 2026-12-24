@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -25,7 +26,7 @@ class PlaintextPrimeUnitTest {
 
     @Test
     void pagesFollowTheRules() {
-        PlaintextPrimeUnit.pruefe();
+        assertDoesNotThrow(PlaintextPrimeUnit::pruefe);
     }
 
     /** The example everybody copies from docs/ui/UI_GRUNDLAGE.md; only its texts are not in our translations. */
