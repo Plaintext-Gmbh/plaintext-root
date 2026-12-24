@@ -6,6 +6,7 @@ package ch.plaintext.i18n.service;
 import ch.plaintext.boot.utils.I18nSeedLinter;
 import ch.plaintext.i18n.entity.I18nTranslation;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
+import ch.plaintext.i18n.seeds.I18nSeedsRead;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Brings the translations of the seed files ({@value I18nService#SEED_PATTERN}) into the table (Karte 3155): the rows
@@ -54,13 +57,23 @@ public class I18nSeedImporter {
     private static final int MAX_TEXT = 500;
     private static final int MAX_LANGUAGE = 10;
 
+    /** Jar of a seed file in its URL, without the version; the file sits in the jar root, exploded classes match nothing. */
+    private static final Pattern JAR = Pattern.compile("([^/!]+?)(?:-\\d[^/!]*)?\\.jar!/i18n/[^/]+$");
+
     private final I18nTranslationRepository repository;
+
+    /** What the last import read; {@code null} before it and when a file was not readable (Karte 3190). */
+    private volatile I18nSeedsRead lastRead;
 
     private record Key(String label, String language) {
     }
 
-    /** Text and file that win for a key, plus every text any file has for it. */
-    private record SeedText(String text, String file, Set<String> allTexts) {
+    /** Text and file that win for a key, plus every text any file has for it and who says what, the winner first. */
+    private record SeedText(String text, String file, Set<String> allTexts, List<I18nSeedsRead.Source> sources) {
+    }
+
+    I18nSeedsRead lastRead() {
+        return lastRead;
     }
 
     @Transactional
@@ -111,15 +124,17 @@ public class I18nSeedImporter {
                 || (t.getSeedText() == null ? seed.allTexts().contains(text) : text.equals(t.getSeedText()));
     }
 
-    private static Map<Key, SeedText> readSeeds() throws IOException {
+    private Map<Key, SeedText> readSeeds() throws IOException {
         Resource[] files = new PathMatchingResourcePatternResolver().getResources(I18nService.SEED_PATTERN);
         // Fixed order: otherwise the winner of a contradiction, and with it the text, could change with every start.
         Arrays.sort(files, Comparator.comparing((Resource r) -> !ROOT_SEED.equals(r.getFilename()))
                 .thenComparing(Resource::getFilename).thenComparing(Resource::getDescription));
         Map<Key, SeedText> seeds = new LinkedHashMap<>();
+        boolean complete = true;
         for (Resource file : files) {
-            readSeed(file, seeds);
+            complete &= readSeed(file, seeds);
         }
+        lastRead = complete ? new I18nSeedsRead(contradictions(seeds)) : null;
         for (I18nSeedLinter.SeedRow row : parse(new ClassPathResource(FORMER_SEED)).rows()) {
             SeedText current = seeds.get(new Key(row.defaultLabel(), row.languageCode()));
             if (current != null) {
@@ -129,14 +144,30 @@ public class I18nSeedImporter {
         return seeds;
     }
 
-    private static void readSeed(Resource file, Map<Key, SeedText> seeds) {
+    private static List<I18nSeedsRead.Contradiction> contradictions(Map<Key, SeedText> seeds) {
+        return seeds.entrySet().stream()
+                .filter(e -> e.getValue().sources().stream().map(I18nSeedsRead.Source::text).distinct().count() > 1)
+                .map(e -> new I18nSeedsRead.Contradiction(e.getKey().label(), e.getKey().language(),
+                        List.copyOf(e.getValue().sources())))
+                .toList();
+    }
+
+    static String module(String url) {
+        Matcher m = JAR.matcher(url);
+        return m.find() ? m.group(1) : "";
+    }
+
+    /** @return whether the file was readable */
+    private static boolean readSeed(Resource file, Map<Key, SeedText> seeds) {
         String name = file.getFilename();
+        String module;
         I18nSeedLinter.Seed seed;
         try {
+            module = module(file.getURL().toString());
             seed = parse(file);
         } catch (IOException e) {
             log.warn("Seed CSV {} not readable: {}", name, e.getMessage());
-            return;
+            return false;
         }
         seed.problems().forEach(p -> log.warn("Seed CSV {}: {}", name, p));
         for (I18nSeedLinter.SeedRow row : seed.rows()) {
@@ -146,12 +177,14 @@ public class I18nSeedImporter {
                 continue;
             }
             SeedText winner = seeds.computeIfAbsent(new Key(row.defaultLabel(), row.languageCode()),
-                    k -> new SeedText(text, name, new HashSet<>()));
+                    k -> new SeedText(text, name, new HashSet<>(), new ArrayList<>()));
+            winner.sources().add(new I18nSeedsRead.Source(module, name, text));
             if (winner.allTexts().add(text) && !winner.text().equals(text)) {
                 log.warn("I18n contradiction for '{}' ({}): {} says '{}', {} says '{}'; the first one applies",
                         row.defaultLabel(), row.languageCode(), winner.file(), winner.text(), name, text);
             }
         }
+        return true;
     }
 
     private static I18nSeedLinter.Seed parse(Resource file) throws IOException {

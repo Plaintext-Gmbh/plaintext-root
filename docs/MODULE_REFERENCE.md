@@ -196,6 +196,8 @@ Notiz speichern;it;Salva nota
 - All modules share one vocabulary. If two files translate the same label differently, the log names both; `plaintext-root.csv`
   wins, then the file name in alphabetical order. A label with a meaning of its own needs a German text of its own
   («Neu beginnen» instead of «Neu»).
+- After the start `I18nSeedReporter` puts the contradictions on the bus (`I18nSeedsRead`: text, language, module, file and
+  translation, the winner first), also an empty list; nothing if a file was not readable. A module can listen for it.
 - Menu titles and dashboard tiles go the same way. Messages from Java (`FacesMessages`) are not translated.
 
 ### plaintext-admin-oidc

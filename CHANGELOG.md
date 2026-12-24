@@ -13,6 +13,8 @@ exhaustive.
 ## [Unreleased]
 
 ### Added
+- After the start root publishes contradictions between the translation files of the modules on the bus (`I18nSeedsRead`,
+  Karte 3190), for a module that turns them into a task.
 - Sign-in by e-mail code (Karte 3156): the browser remembers the proven address and fills it in, «Andere E-Mail verwenden» forgets it.
   `plaintext.email-anmeldung.anbieter` shows «Weiter mit Google» and «Weiter mit Microsoft»; empty by default. Guide: `docs/LOGIN_LINKS.md`.
 
