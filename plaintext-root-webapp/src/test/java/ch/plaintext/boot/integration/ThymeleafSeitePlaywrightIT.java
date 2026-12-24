@@ -226,6 +226,7 @@ class ThymeleafSeitePlaywrightIT {
         assertEquals(true, seite.locator("#logoutLink").evaluate("e => e.getBoundingClientRect().right <= innerWidth"), "Abmelden im Bild");
         seite.click("#notif-bell-button");
         assertThat(seite.locator(".pt-ungelesen")).containsText("Probetitel");
+        assertEquals(true, seite.locator("#notif-dropdown").evaluate("e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }"), "Liste im Bild");
         bild(seite, "glocke", "light", breite);
         seite.locator(".pt-ungelesen button").click();
         assertThat(seite.locator("#pt-glocke .topbar-badge")).hasCount(0);

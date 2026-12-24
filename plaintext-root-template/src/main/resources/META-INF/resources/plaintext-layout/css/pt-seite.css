@@ -101,6 +101,7 @@ button.topbar-dropdown-item, .pt-kopf-knopf { border: 0; background: transparent
     /* Schmal wie .topbar-mandat in layout.css, sonst rutschen Profil und Abmelden aus dem Bild. */
     .pt-mandat { width: 3.25rem; padding: 0 2px; }
     .layout-topbar-actions:has(.pt-mandat) { gap: 0; }
+    .pt-kopf-menue .pt-glocke-liste { position: fixed; inset: var(--pt-topbar-height) var(--pt-abstand-2) auto; width: auto; }
     .layout-topbar-actions:has(.pt-mandat) > .topbar-item > a { width: 32px; }
     table.pt-tabelle thead { display: none; }
     table.pt-tabelle :is(tbody, tr, td) { display: block; }
