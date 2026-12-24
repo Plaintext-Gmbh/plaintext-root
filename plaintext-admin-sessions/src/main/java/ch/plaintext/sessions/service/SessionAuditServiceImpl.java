@@ -23,6 +23,7 @@ import java.util.Map;
 @Named("sessionAuditService")
 @Slf4j
 public class SessionAuditServiceImpl {
+    private static final String UNBEKANNT = "unknown";
 
     private final UserSessionRepository repository;
     private final HttpSessionRegistry sessionRegistry;
@@ -47,15 +48,15 @@ public class SessionAuditServiceImpl {
         }
 
         try {
-            String username = authentication != null ? authentication.getName() : "unknown";
-            String mandat = "unknown";
+            String username = authentication != null ? authentication.getName() : UNBEKANNT;
+            String mandat = UNBEKANNT;
             if (authentication != null && authentication.getAuthorities() != null) {
                 mandat = authentication.getAuthorities().stream()
                     .map(auth -> auth.getAuthority())
                     .filter(auth -> auth.startsWith("PROPERTY_MANDAT_"))
                     .map(auth -> auth.substring("PROPERTY_MANDAT_".length()))
                     .findFirst()
-                    .orElse("unknown");
+                    .orElse(UNBEKANNT);
             }
 
             repository.upsertSession(userId, username, HttpSessionRegistry.hash(sessionId), mandat,

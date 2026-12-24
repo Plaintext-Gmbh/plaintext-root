@@ -40,6 +40,20 @@ class ThemeColorProviderVarianteTest {
         }
     }
 
+    /** Karte 3060: the translucent tones belong to the main colour, light and dark. */
+    @ParameterizedTest(name = "{0}")
+    @CsvSource({
+            "blue, '33,150,243', '105,183,255'", "green, '46,125,50', '129,199,132'", "orange, '255,152,0', '255,183,77'",
+            "#0a7BFF, '10,123,255', '71,156,255'"})
+    void durchscheinendeToeneFolgenDerHauptfarbe(String farbe, String hell, String dunkel) {
+        ThemeColorProvider.ColorPalette p = farbe.startsWith("#")
+                ? provider.generatePaletteFromHex(farbe) : provider.getPalette(farbe);
+        assertEquals(List.of("rgba(" + hell + ",.16)", "rgba(" + hell + ",.04)", "rgba(" + hell + ",.5)"),
+                List.of(p.getPrimaryBg16(), p.getPrimaryBg04(), p.getFocusRing()));
+        assertEquals(List.of("rgba(" + dunkel + ",.16)", "rgba(" + dunkel + ",.04)", "rgba(" + dunkel + ",.5)"),
+                List.of(p.getPrimaryBg16Dark(), p.getPrimaryBg04Dark(), p.getFocusRingDark()));
+    }
+
     @Test
     void jedeGestricheneHatEinZielUnterDenDreien() {
         ThemeColorProvider.RUECKFALL.forEach((alt, neu) ->

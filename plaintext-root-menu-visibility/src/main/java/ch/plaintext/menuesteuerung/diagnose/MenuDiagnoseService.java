@@ -13,6 +13,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 /**
  * Evaluates the four visibility filters <b>individually</b> for every registered menu item and
@@ -95,12 +96,6 @@ public class MenuDiagnoseService {
                 platzVorgabe(item));
     }
 
-    /**
-     * Which roles the menu item requires — the question the first filter asks.
-     *
-     * @param item the menu item
-     * @return plain text, e.g. {@code "Rolle ADMIN oder ROOT fehlt"}
-     */
     /** Karte 2377 ROOT-2: the module's own placement next to the effective one; empty if unchanged. */
     private static String platzVorgabe(MenuItemImpl item) {
         String text = item.getPlatzierungVorgabe() == null || item.getPlatzierungVorgabe().isEmpty()
@@ -117,29 +112,27 @@ public class MenuDiagnoseService {
         return text;
     }
 
+    /**
+     * Which roles the menu item requires — the question the first filter asks.
+     *
+     * @param item the menu item
+     * @return plain text, e.g. {@code "Rolle ADMIN oder ROOT fehlt"}
+     */
     private static String rolleGrund(MenuItemImpl item) {
         List<String> verlangt = new ArrayList<>();
-        if (item.getRoles() != null) {
-            for (String rolle : item.getRoles()) {
-                if (rolle != null && !rolle.isBlank()) {
-                    verlangt.add(rolle.toUpperCase(Locale.ROOT));
-                }
-            }
-        }
+        ohneLeere(item.getRoles()).map(rolle -> rolle.toUpperCase(Locale.ROOT)).forEach(verlangt::add);
         if (item.getAccessPolicy() == MenuAccessPolicy.STRICT) {
             verlangt.add(item.getAutoRole());
-            if (item.getRoleStartsWith() != null) {
-                for (String prefix : item.getRoleStartsWith()) {
-                    if (prefix != null && !prefix.isBlank()) {
-                        verlangt.add(prefix + "*");
-                    }
-                }
-            }
+            ohneLeere(item.getRoleStartsWith()).map(prefix -> prefix + "*").forEach(verlangt::add);
         }
         if (verlangt.isEmpty()) {
             return "Rollenpruefung verweigert (keine passende Rolle)";
         }
         return "Rolle " + String.join(" oder ", verlangt) + " fehlt";
+    }
+
+    private static Stream<String> ohneLeere(List<String> werte) {
+        return werte == null ? Stream.empty() : werte.stream().filter(w -> w != null && !w.isBlank());
     }
 
     /**

@@ -26,8 +26,12 @@ public class MenuModelBuilder {
     @Autowired(required = false)
     private I18nProvider i18nProvider;
 
-    @Autowired(required = false)
     private MenuLinkZiel menuLinkZiel;
+
+    @Autowired(required = false)
+    void setMenuLinkZiel(MenuLinkZiel menuLinkZiel) {
+        this.menuLinkZiel = menuLinkZiel;
+    }
 
     /**
      * Creates a language supplier that reads the current user's language preference.

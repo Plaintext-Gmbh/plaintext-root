@@ -117,6 +117,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     }
 
     /** Named after the local account: remember-me, extra tenants and TOTP look the account up by this name. */
+    @SuppressWarnings("java:S2160") // equals of the parent compares getName(), which is the local name here
     private static final class LokalerOidcUser extends DefaultOidcUser {
 
         private final String benutzername;

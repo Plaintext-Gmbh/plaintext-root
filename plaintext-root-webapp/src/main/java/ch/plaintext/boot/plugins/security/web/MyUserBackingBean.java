@@ -786,7 +786,6 @@ public class MyUserBackingBean implements Serializable {
         init();
     }
 
-    /** The logged-in (resp. impersonating) user who triggers the change. */
     /** Message when a non-ROOT tries to change or delete a root or operator account (cards 1451, 3051). */
     private static final String ROOT_KONTO_NUR_ROOT = "Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder loeschen.";
 
@@ -849,6 +848,7 @@ public class MyUserBackingBean implements Serializable {
                         + AUDIT_DURCH + akteur));
     }
 
+    /** The logged-in (resp. impersonating) user who triggers the change. */
     private String handelnderBenutzer() {
         if (plaintextSecurity == null) {
             return "unbekannt";
@@ -989,16 +989,9 @@ public class MyUserBackingBean implements Serializable {
                 // Karte 3050: an ADMIN sees the role names of the own tenant only
                 boolean sichtbar = isRoot() || Objects.equals(plaintextSecurity.getMandat(), user.getMandat());
                 if (sichtbar && user.getRoles() != null) {
-                    for (String role : user.getRoles()) {
-                        // Filter out "mandat" roles (see MyUserDetailsService)
-                        if (!istMandatsRolle(role)) {
-                            // Remove the ROLE_ prefix if present and convert to lowercase
-                            String normalizedRole = role.toUpperCase().startsWith("ROLE_")
-                                ? role.substring(5).toLowerCase()
-                                : role.toLowerCase();
-                            roles.add(normalizedRole);
-                        }
-                    }
+                    // Filter out "mandat" roles (see MyUserDetailsService)
+                    user.getRoles().stream().filter(role -> !istMandatsRolle(role))
+                            .map(MyUserBackingBean::ohneRolePraefix).forEach(roles::add);
                 }
             }
         } catch (Exception e) {
@@ -1006,6 +999,11 @@ public class MyUserBackingBean implements Serializable {
         }
 
         return roles;
+    }
+
+    /** Removes the ROLE_ prefix if present and converts to lowercase. */
+    private static String ohneRolePraefix(String role) {
+        return role.toUpperCase().startsWith("ROLE_") ? role.substring(5).toLowerCase() : role.toLowerCase();
     }
 
     /**

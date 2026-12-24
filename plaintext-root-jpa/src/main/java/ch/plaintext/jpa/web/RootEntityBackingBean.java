@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.jpa.web;
 
+import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.menu.MenuAnnotation;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
@@ -108,7 +109,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
     public void exportEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
-            addErrorMessage("Fehler", "Bitte wählen Sie zuerst einen Entitätstyp aus.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");
             return;
         }
 
@@ -119,7 +120,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             List<?> entitiesToExport = entityService.findAll(selectedEntityType.getEntityName());
 
             if (entitiesToExport.isEmpty()) {
-                addErrorMessage("Fehler", "Keine Daten zum Exportieren vorhanden.");
+                addErrorMessage(FacesMessages.TITEL_FEHLER, "Keine Daten zum Exportieren vorhanden.");
                 return;
             }
 
@@ -154,12 +155,12 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
     public void importEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
-            addErrorMessage("Fehler", "Bitte wählen Sie zuerst einen Entitätstyp aus.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");
             return;
         }
 
         if (uploadedFile == null) {
-            addErrorMessage("Fehler", "Bitte wählen Sie eine JSON-Datei aus.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie eine JSON-Datei aus.");
             return;
         }
 
@@ -180,7 +181,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             );
 
             if (importedEntities.isEmpty()) {
-                addErrorMessage("Fehler", "Die importierte Datei enthält keine Daten.");
+                addErrorMessage(FacesMessages.TITEL_FEHLER, "Die importierte Datei enthält keine Daten.");
                 return;
             }
 

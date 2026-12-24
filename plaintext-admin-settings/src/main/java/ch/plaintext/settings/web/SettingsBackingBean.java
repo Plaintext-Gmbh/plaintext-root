@@ -116,7 +116,7 @@ public class SettingsBackingBean implements Serializable {
             }
         } catch (Exception e) {
             log.error("Error loading settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Daten konnten nicht geladen werden");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Daten konnten nicht geladen werden");
         }
     }
 
@@ -171,45 +171,45 @@ public class SettingsBackingBean implements Serializable {
 
     public void save() {
         if (selected == null) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Keine Einstellung ausgewählt");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Einstellung ausgewählt");
             return;
         }
 
         if (selected.getKey() == null || selected.getKey().trim().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Schlüssel ist erforderlich");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Schlüssel ist erforderlich");
             return;
         }
 
         if (selected.getMandat() == null || selected.getMandat().trim().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Mandat ist erforderlich");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Mandat ist erforderlich");
             return;
         }
 
         try {
             service.setSetting(selected.getKey(), selected.getMandat(), selected.getValue(),
                              selected.getValueType(), selected.getDescription());
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Einstellung gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Einstellung gespeichert");
             loadData();
         } catch (Exception e) {
             log.error("Error saving setting", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Speichern fehlgeschlagen");
         }
     }
 
     public void delete() {
         if (selected == null) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Keine Einstellung ausgewählt");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Einstellung ausgewählt");
             return;
         }
 
         try {
             service.deleteSetting(selected.getKey(), selected.getMandat());
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Einstellung gelöscht");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Einstellung gelöscht");
             selected = null;
             loadData();
         } catch (Exception e) {
             log.error("Error deleting setting", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Löschen fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Löschen fehlgeschlagen");
         }
     }
 
@@ -283,21 +283,21 @@ public class SettingsBackingBean implements Serializable {
         String wert = speicherGeheimnis;
         speicherGeheimnis = null;
         if (!security.ifGranted("ROLE_ROOT")) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Nur ROOT");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Nur ROOT");
             return;
         }
         String n = speicherName == null ? "" : speicherName.strip();
         String f = speicherFeld == null ? "" : speicherFeld.strip();
         if (!NAME.matcher(n).matches() || !NAME.matcher(f).matches()) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speicher und Feld: nur a-z, 0-9 und '-'");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Speicher und Feld: nur a-z, 0-9 und '-'");
             return;
         }
         if (wert == null || wert.isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Kein Wert angegeben");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Kein Wert angegeben");
             return;
         }
         if (secretSchreiber == null) {
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Kein Secret-Store in dieser Anwendung");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Kein Secret-Store in dieser Anwendung");
             return;
         }
         String secret = "speicher." + n + "." + f;
@@ -310,7 +310,7 @@ public class SettingsBackingBean implements Serializable {
             loadData();
         } catch (RuntimeException e) {
             log.warn("Settings: Geheimnis {} nicht gesetzt: {}", secret, e.getClass().getSimpleName());
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Geheimnis nicht gespeichert");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Geheimnis nicht gespeichert");
         }
     }
 

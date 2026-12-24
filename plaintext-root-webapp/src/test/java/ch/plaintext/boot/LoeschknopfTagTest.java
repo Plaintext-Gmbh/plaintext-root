@@ -64,6 +64,7 @@ class LoeschknopfTagTest {
         final AtomicInteger aufrufe = new AtomicInteger();
 
         public void loeschen(long id) {
+            assertEquals(7, id);
             aufrufe.incrementAndGet();
         }
 

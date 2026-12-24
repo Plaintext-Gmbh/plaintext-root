@@ -133,7 +133,7 @@ public class I18nBackingBean implements Serializable {
             }
         } catch (Exception e) {
             log.error("Error loading translations", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Daten konnten nicht geladen werden");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Daten konnten nicht geladen werden");
             translations = new ArrayList<>();
         }
     }
@@ -163,64 +163,64 @@ public class I18nBackingBean implements Serializable {
 
     public void saveNew() {
         if (newDefaultLabel == null || newDefaultLabel.trim().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Default Label ist erforderlich");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Default Label ist erforderlich");
             return;
         }
         if (newLanguageCode == null || newLanguageCode.trim().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Sprache ist erforderlich");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Sprache ist erforderlich");
             return;
         }
         if (newTranslatedText == null || newTranslatedText.trim().isEmpty()) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Übersetzung ist erforderlich");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Übersetzung ist erforderlich");
             return;
         }
 
         try {
             i18nService.saveTranslation(newDefaultLabel.trim(), newLanguageCode.trim(), newTranslatedText.trim());
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Übersetzung gespeichert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Übersetzung gespeichert");
             loadData();
         } catch (Exception e) {
             log.error("Error saving translation", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Speichern fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Speichern fehlgeschlagen");
         }
     }
 
     public void saveSelected() {
         if (selected == null) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Keine Übersetzung ausgewählt");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Übersetzung ausgewählt");
             return;
         }
 
         try {
             i18nService.saveTranslation(selected.getDefaultLabel(), selected.getLanguageCode(), selected.getTranslatedText());
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Übersetzung aktualisiert");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Übersetzung aktualisiert");
             loadData();
         } catch (Exception e) {
             log.error("Error updating translation", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Aktualisierung fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Aktualisierung fehlgeschlagen");
         }
     }
 
     public void delete() {
         if (selected == null) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Keine Übersetzung ausgewählt");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Übersetzung ausgewählt");
             return;
         }
 
         try {
             i18nService.deleteTranslation(selected.getId());
-            addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Übersetzung gelöscht");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Übersetzung gelöscht");
             selected = null;
             loadData();
         } catch (Exception e) {
             log.error("Error deleting translation", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "Löschen fehlgeschlagen");
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Löschen fehlgeschlagen");
         }
     }
 
     public void clearCache() {
         i18nService.clearCache();
-        addMessage(FacesMessage.SEVERITY_INFO, "Erfolg", "Cache geleert und neu geladen");
+        addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Cache geleert und neu geladen");
     }
 
     public List<String> getAvailableLanguages() {
@@ -234,6 +234,24 @@ public class I18nBackingBean implements Serializable {
         return new ArrayList<>();
     }
 
+    /** Saves one line of the CSV file; {@code false} if a key is missing or saving fails. */
+    private boolean importiereZeile(String[] parts, int lineNumber) {
+        // Remove surrounding quotes if present
+        String defaultLabel = unquoteCsv(parts[0].trim());
+        String languageCode = unquoteCsv(parts[1].trim());
+        String translatedText = unquoteCsv(parts[2].trim());
+        if (defaultLabel.isEmpty() || languageCode.isEmpty()) {
+            return false;
+        }
+        try {
+            i18nService.saveTranslation(defaultLabel, languageCode, translatedText);
+            return true;
+        } catch (Exception e) {
+            log.error("CSV import error at line {}: {}", lineNumber, e.getMessage());
+            return false;
+        }
+    }
+
     /**
      * Handles CSV file upload from the PrimeFaces fileUpload component.
      * CSV format: defaultLabel;languageCode;translatedText (semicolon-separated)
@@ -241,7 +259,7 @@ public class I18nBackingBean implements Serializable {
     public void handleCsvImport(FileUploadEvent event) {
         UploadedFile file = event.getFile();
         if (file == null || file.getSize() == 0) {
-            addMessage(FacesMessage.SEVERITY_WARN, "Warnung", "Datei ist leer");
+            addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Datei ist leer");
             return;
         }
 
@@ -272,25 +290,9 @@ public class I18nBackingBean implements Serializable {
                     continue;
                 }
 
-                String defaultLabel = parts[0].trim();
-                String languageCode = parts[1].trim();
-                String translatedText = parts[2].trim();
-
-                // Remove surrounding quotes if present
-                defaultLabel = unquoteCsv(defaultLabel);
-                languageCode = unquoteCsv(languageCode);
-                translatedText = unquoteCsv(translatedText);
-
-                if (defaultLabel.isEmpty() || languageCode.isEmpty()) {
-                    skipped++;
-                    continue;
-                }
-
-                try {
-                    i18nService.saveTranslation(defaultLabel, languageCode, translatedText);
+                if (importiereZeile(parts, lineNumber)) {
                     imported++;
-                } catch (Exception e) {
-                    log.error("CSV import error at line {}: {}", lineNumber, e.getMessage());
+                } else {
                     skipped++;
                 }
             }
@@ -301,7 +303,7 @@ public class I18nBackingBean implements Serializable {
 
         } catch (Exception e) {
             log.error("Error importing CSV file", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, "Fehler", "CSV Import fehlgeschlagen: " + e.getMessage());
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "CSV Import fehlgeschlagen: " + e.getMessage());
         }
     }
 

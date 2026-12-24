@@ -135,6 +135,7 @@ public class ApiTokenBackingBean implements Serializable {
     @Value("${plaintext.apitoken.endpoint:/api}")
     private String apiEndpointPath;
 
+    private static final String NICHT_EINGELOGGT = "Nicht eingeloggt - bitte zuerst anmelden.";
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     /**
@@ -194,7 +195,7 @@ public class ApiTokenBackingBean implements Serializable {
     public void createToken() {
         Long userId = PlaintextSecurityHolder.getId();
         if (userId == null) {
-            addError("Nicht eingeloggt - bitte zuerst anmelden.");
+            addError(NICHT_EINGELOGGT);
             return;
         }
         String mandat = PlaintextSecurityHolder.getMandat();
@@ -267,7 +268,7 @@ public class ApiTokenBackingBean implements Serializable {
     public void regenerateToken(Long tokenId) {
         Long userId = PlaintextSecurityHolder.getId();
         if (userId == null) {
-            addError("Nicht eingeloggt - bitte zuerst anmelden.");
+            addError(NICHT_EINGELOGGT);
             return;
         }
         String mandat = PlaintextSecurityHolder.getMandat();
@@ -299,7 +300,7 @@ public class ApiTokenBackingBean implements Serializable {
     public void invalidateToken(Long tokenId) {
         Long userId = PlaintextSecurityHolder.getId();
         if (userId == null) {
-            addError("Nicht eingeloggt - bitte zuerst anmelden.");
+            addError(NICHT_EINGELOGGT);
             return;
         }
         String mandat = PlaintextSecurityHolder.getMandat();

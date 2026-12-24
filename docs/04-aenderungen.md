@@ -5,6 +5,8 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-24 | 3060 | Sonar backlog: findings of the collective release and the remaining S1192 and S3776 fixed, now in the backing beans too; injected services in session and view beans `transient` as the house rule asks (S1948); `ColorPalette` derives its translucent tones from the main colour; tests added for the CSV import and the tones. Behaviour unchanged. No migration |
+| 2026-12-23 | 3117 | Module `plaintext-root-files` removed, with `DateiSpeicher` and `DateiEintrag` from `plaintext-root-interfaces`; successor is `plaintext-modul-files`. No instance and no repository used them |
 | 2026-12-23 | 3083 | `RegistrationService`: mail `auth.registration-konto` to the owner of an existing account; `PasswordResetService` and `MagicLinkService.sendInBackground` send on a virtual thread |
 | 2026-12-23 | 3050 | Session ids only as SHA-256: `HttpSessionRegistry.hash` is applied before writing `user_session` and `impersonation_audit`, the registry uses the same value as its key. No migration here: the lint and the rule expand/contract want the `UPDATE` of old rows one release later, because the old slot still writes plain ids during the switch |
 | 2026-12-23 | 3126 | `pt:deleteButton`: default title and single run of the action; `pt:colText`, `pt:colDate`, `pt:colAmount` empty heading without `header`. `PlaintextTaglibVertragTest` rejects names in tag files that EL resolves itself |

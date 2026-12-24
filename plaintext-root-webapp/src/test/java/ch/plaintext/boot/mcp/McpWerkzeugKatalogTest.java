@@ -302,7 +302,8 @@ class McpWerkzeugKatalogTest {
         assertThat(specs.get(0).callHandler().apply(null, null)).isSameAs(ok);
         specs.get(1).callHandler().apply(null, null);
         specs.get(2).callHandler().apply(null, null);
-        assertThatThrownBy(() -> specs.get(3).callHandler().apply(null, null)).isInstanceOf(IllegalStateException.class);
+        var senden = specs.get(3).callHandler();
+        assertThatThrownBy(() -> senden.apply(null, null)).isInstanceOf(IllegalStateException.class);
         frei.clear();
         specs.get(0).callHandler().apply(null, null);
 

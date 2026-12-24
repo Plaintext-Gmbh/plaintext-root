@@ -48,22 +48,25 @@ public class ThemeColorProvider implements Serializable {
         private final String primaryBg04Dark;
         private final String focusRingDark;
 
-        public ColorPalette(String primary,
-                            String primaryLighter, String primaryBg16, String primaryBg04, String focusRing,
-                            String primaryDark, String primaryLighterDark,
-                            String primaryBg16Dark, String primaryBg04Dark, String focusRingDark) {
+        public ColorPalette(String primary, String primaryLighter, String primaryDark, String primaryLighterDark) {
             this.primary = primary;
             this.primaryText = schriftAuf(primary);
             this.primaryLighter = primaryLighter;
-            this.primaryBg16 = primaryBg16;
-            this.primaryBg04 = primaryBg04;
-            this.focusRing = focusRing;
+            this.primaryBg16 = rgba(primary, ".16");
+            this.primaryBg04 = rgba(primary, ".04");
+            this.focusRing = rgba(primary, ".5");
             this.primaryDark = primaryDark;
             this.primaryTextDark = schriftAuf(primaryDark);
             this.primaryLighterDark = primaryLighterDark;
-            this.primaryBg16Dark = primaryBg16Dark;
-            this.primaryBg04Dark = primaryBg04Dark;
-            this.focusRingDark = focusRingDark;
+            this.primaryBg16Dark = rgba(primaryDark, ".16");
+            this.primaryBg04Dark = rgba(primaryDark, ".04");
+            this.focusRingDark = rgba(primaryDark, ".5");
+        }
+
+        /** {@code #RRGGBB} with an opacity, e.g. {@code rgba(33,150,243,.16)}. */
+        private static String rgba(String hex, String deckkraft) {
+            return "rgba(" + Integer.parseInt(hex.substring(1, 3), 16) + "," + Integer.parseInt(hex.substring(3, 5), 16)
+                    + "," + Integer.parseInt(hex.substring(5, 7), 16) + "," + deckkraft + ")";
         }
     }
 
@@ -114,21 +117,9 @@ public class ThemeColorProvider implements Serializable {
     }
 
     private static final Map<String, ColorPalette> PALETTES = Map.ofEntries(
-            Map.entry(BLAU, new ColorPalette(
-                    "#2196F3", "#e3f2fd",
-                    "rgba(33,150,243,.16)", "rgba(33,150,243,.04)", "rgba(33,150,243,.5)",
-                    "#69B7FF", "#1e3a5f",
-                    "rgba(105,183,255,.16)", "rgba(105,183,255,.04)", "rgba(105,183,255,.5)")),
-            Map.entry(GRUEN, new ColorPalette(
-                    "#2E7D32", "#e8f5e9",
-                    "rgba(46,125,50,.16)", "rgba(46,125,50,.04)", "rgba(46,125,50,.5)",
-                    "#81C784", "#1b3d1c",
-                    "rgba(129,199,132,.16)", "rgba(129,199,132,.04)", "rgba(129,199,132,.5)")),
-            Map.entry(ORANGE, new ColorPalette(
-                    "#FF9800", "#fff3e0",
-                    "rgba(255,152,0,.16)", "rgba(255,152,0,.04)", "rgba(255,152,0,.5)",
-                    "#FFB74D", "#3e2700",
-                    "rgba(255,183,77,.16)", "rgba(255,183,77,.04)", "rgba(255,183,77,.5)"))
+            Map.entry(BLAU, new ColorPalette("#2196F3", "#e3f2fd", "#69B7FF", "#1e3a5f")),
+            Map.entry(GRUEN, new ColorPalette("#2E7D32", "#e8f5e9", "#81C784", "#1b3d1c")),
+            Map.entry(ORANGE, new ColorPalette("#FF9800", "#fff3e0", "#FFB74D", "#3e2700"))
     );
 
     public ColorPalette getPalette(String colorName) {
@@ -164,18 +155,7 @@ public class ThemeColorProvider implements Serializable {
         String primaryLighterDark = String.format("#%02x%02x%02x",
                 (int) (r * 0.2), (int) (g * 0.2), (int) (b * 0.2));
 
-        return new ColorPalette(
-                hex,
-                primaryLighter,
-                String.format("rgba(%d,%d,%d,.16)", r, g, b),
-                String.format("rgba(%d,%d,%d,.04)", r, g, b),
-                String.format("rgba(%d,%d,%d,.5)", r, g, b),
-                primaryDark,
-                primaryLighterDark,
-                String.format("rgba(%d,%d,%d,.16)", rDark, gDark, bDark),
-                String.format("rgba(%d,%d,%d,.04)", rDark, gDark, bDark),
-                String.format("rgba(%d,%d,%d,.5)", rDark, gDark, bDark)
-        );
+        return new ColorPalette(hex, primaryLighter, primaryDark, primaryLighterDark);
     }
 
     /**

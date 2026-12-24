@@ -19,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -199,7 +200,7 @@ class PlaintextTaglibVertragTest {
     @Test
     @DisplayName("Tag-Files lesen keine reservierten EL-Namen ungeschuetzt")
     void keineReserviertenNamen() {
-        assertTrue(reservierteNamen("#{header} #{empty cookie ? 1 : 2}").size() == 2, "Der Waechter findet nichts");
+        assertEquals(2, reservierteNamen("#{header} #{empty cookie ? 1 : 2}").size(), "Der Waechter findet nichts");
         assertTrue(reservierteNamen("#{bean.header} #{'header'} header=\"#{x}\"").isEmpty(), "Der Waechter meldet zu viel");
         List<String> fehler = new ArrayList<>();
         for (Path deklaration : taglibDeklarationen()) {
