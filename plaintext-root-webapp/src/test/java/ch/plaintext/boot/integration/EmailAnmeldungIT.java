@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
+import ch.plaintext.oidc.entity.OidcConfig;
+import ch.plaintext.oidc.repository.OidcConfigRepository;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -48,7 +50,8 @@ import static org.mockito.Mockito.when;
 
 /** Karte 3156: sign-in by e-mail code through the real filter chain, mails caught. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "spring.docker.compose.enabled=false", "plaintext.login.art=email-code", "plaintext.baseurl=http://eigene.example",
+        "spring.docker.compose.enabled=false", "plaintext.login.art=email-code",
+        "plaintext.email-anmeldung.anbieter=google,microsoft", "plaintext.baseurl=http://eigene.example",
         "plaintext.rate-limit.login.max-requests=1000", "plaintext.selfservice.default-mandat=default",
         "PLAINTEXT_COOKIE_SECURE=false"}) // the Java client sends no secure cookie over http
 @ActiveProfiles("test")
@@ -83,6 +86,8 @@ class EmailAnmeldungIT {
     MyUserRepository users;
     @Autowired
     EmailAnmeldungService service;
+    @Autowired
+    OidcConfigRepository oidc;
     @Autowired
     PasswordEncoder passwordEncoder;
     @Autowired
@@ -335,6 +340,56 @@ class EmailAnmeldungIT {
         b.get("/anmelden/passwort?fehler=1");
         assertThat(ziel(b.post("/login", Map.of("username", "studio", "password", "ein-altes-passwort")))).isEqualTo("/myuser.html?wahl=7");
         assertThat(b.angemeldet()).isTrue();
+    }
+
+    @Test
+    void bekanntesGeraet_adresseIstAusgefuellt_undLaesstSichVergessen() throws Exception {
+        Browser b = new Browser();
+        Mail mail = b.anfordern("wieder@example.com");
+        String gesetzt = b.post("/anmelden/code", Map.of("code", mail.code())).headers().allValues("Set-Cookie").stream()
+                .filter(c -> c.startsWith("plaintext-anmeldung-email=")).findFirst().orElseThrow();
+        assertThat(gesetzt).contains("Path=/anmelden;", "HttpOnly", "Secure", "SameSite=Lax").doesNotContain("wieder@");
+
+        String cookie = gesetzt.substring(0, gesetzt.indexOf(';'));
+        HttpResponse<String> seite = mitCookie(cookie);
+        assertThat(seite.body()).contains("value=\"wieder@example.com\"", "Andere E-Mail verwenden");
+        assertThat(mitCookie("plaintext-anmeldung-email=kein~base64").body()).contains("value=\"\"").doesNotContain("Andere E-Mail");
+        String html = java.util.Base64.getUrlEncoder().encodeToString("\"><script>x</script>".getBytes(StandardCharsets.UTF_8));
+        assertThat(mitCookie("plaintext-anmeldung-email=" + html).body()).doesNotContain("<script>x");
+
+        Browser neu = new Browser();
+        neu.anfordern("vertippt@example.com");
+        assertThat(neu.get("/anmelden").body()).contains("value=\"vertippt@example.com\"");
+        HttpResponse<String> weg = neu.post("/anmelden/andere", Map.of());
+        assertThat(ziel(weg)).isEqualTo("/anmelden");
+        assertThat(weg.headers().allValues("Set-Cookie")).anyMatch(c -> c.startsWith("plaintext-anmeldung-email=;") && c.contains("Max-Age=0"));
+        assertThat(neu.get("/anmelden").body()).contains("value=\"\"");
+    }
+
+    /** The Java client sends no secure cookie over http, therefore by hand. */
+    private HttpResponse<String> mitCookie(String cookie) throws Exception {
+        return HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/anmelden"))
+                .header("Accept-Language", "de").header("Cookie", cookie).GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    @Test
+    void anbieterErscheinenErstMitAktiverKonfiguration_undEinFehlerFuehrtZurueck() {
+        Browser b = new Browser();
+        assertThat(b.get("/anmelden").body()).doesNotContain("Weiter mit");
+        OidcConfig c = new OidcConfig();
+        c.setName("coiffeur");
+        c.setIssuerUrl("http://localhost:1/realms/x");
+        c.setClientId("x");
+        c.setEnabled(true);
+        c = oidc.save(c);
+        try {
+            assertThat(b.get("/anmelden").body()).contains("Weiter mit Google", "Weiter mit Microsoft",
+                    "href=\"/oauth2/authorization/coiffeur?idp=google&amp;lang=de\"");
+        } finally {
+            oidc.delete(c);
+        }
+        assertThat(ziel(b.get("/login.html?error=oidc"))).isEqualTo("/anmelden?anbieter=fehler");
+        assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("role=\"alert\"", "hat nicht geklappt");
     }
 
     @Test

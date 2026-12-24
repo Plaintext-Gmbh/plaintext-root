@@ -38,12 +38,23 @@ Notes:
 | `max-mails`, `fenster` | `5`, `15m` | mails per address within the window |
 | `max-mails-pro-tag` | `20` | mails per address in 24 hours |
 | `mail-farbe` | `#2E7D32` | colour of the button in the mail |
+| `adresse-merken` | `180d` | how long the browser remembers the proven address |
+| `anbieter` | empty | providers shown as «Weiter mit …», as aliases in Keycloak: `google,microsoft` |
 
 What has to be in place in the setup of the tenant, otherwise no mail leaves although the page looks the same (it must not tell):
 
 - a system mail account; without one the page says so to everybody;
 - magic link on: existing accounts receive the mail;
 - self-registration on: new addresses receive it too and get an account after the proof.
+
+After a sign-in by code or link the browser keeps the address in the cookie `plaintext-anmeldung-email` (HttpOnly, Secure, SameSite=Lax,
+path `/anmelden`) and the field is filled in next time. It contains the address only and signs nobody in. «Andere E-Mail verwenden»
+deletes it.
+
+The provider buttons need an active OIDC configuration (Root > OIDC). An account is created or linked only if the provider reports the
+address as verified (`email_verified=true`); otherwise the visitor returns to `/anmelden` with a message and can use the code.
+If an account with the address exists already, it is linked only after a code or link of ours was used in the same browser within 20
+minutes. An account keeps one provider: changing to the other one asks for a code again.
 
 The mail text is the template `auth.anmelde-code`. Colours of the pages: CSS variables `--anmeldung-akzent`,
 `--anmeldung-akzent-text` and `--anmeldung-link` in a stylesheet of the instance, otherwise the login colour. A module that implements

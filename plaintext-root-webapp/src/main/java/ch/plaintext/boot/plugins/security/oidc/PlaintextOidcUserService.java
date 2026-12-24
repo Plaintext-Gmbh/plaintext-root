@@ -31,10 +31,17 @@ import java.util.*;
 @RequiredArgsConstructor
 public class PlaintextOidcUserService implements OAuth2UserService<OidcUserRequest, OidcUser> {
 
+    /** Error code of a sign-in whose provider does not vouch for the address. */
+    public static final String EMAIL_NICHT_BESTAETIGT = "email_not_verified";
+
     private final MyUserRepository userRepository;
     private final OidcConfigService oidcConfigService;
     private final ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties;
     private final OidcUserService delegate = new OidcUserService();
+
+    /** Karte 3156: with the sign-in by e-mail code an existing account is linked only after such a code ({@link KontoBestaetigen}). */
+    @org.springframework.beans.factory.annotation.Value("#{'${plaintext.login.art:}' == 'email-code'}")
+    private boolean verknuepfenNurMitCode;
 
     /**
      * Karte 2566: damit eine Neuanlage per OIDC wie die Registrierung einen eigenen Mandanten bekommt. Erst beim Login
@@ -70,7 +77,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
                         + "an einen IdP-Subject gebunden.",
                 claim, Log.mail(username), usernameAttr);
         throw new OAuth2AuthenticationException(
-                new OAuth2Error("email_not_verified"),
+                new OAuth2Error(EMAIL_NICHT_BESTAETIGT),
                 "Die E-Mail-Adresse ist beim Identity-Provider nicht als verifiziert markiert. "
                         + "Das bestehende Konto wird deshalb nicht verknuepft.");
     }
@@ -144,10 +151,12 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
             // unverified addresses, somebody could register there with the address of an
             // existing user and afterwards take over that user's account.
             // On the first linking we therefore require email_verified=true.
-            // Deliberately ONLY at this point: already linked accounts (findByOidcSubject)
-            // and auto-create are not affected; an IdP without the claim is not
+            // Already linked accounts (findByOidcSubject) are not affected; an IdP without the claim is not
             // accepted silently, but rejected with a clear message.
             requireVerifiedEmail(oidcUser, username, usernameAttr);
+            if (verknuepfenNurMitCode) {
+                throw new KontoBestaetigen(username, oidcSubject);
+            }
             // Link existing user with OIDC subject
             localUser.setOidcSubject(oidcSubject);
             userRepository.save(localUser);
@@ -155,6 +164,16 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
                     Log.mail(username), localUser.getId(), oidcSubject);
         }
         return localUser;
+    }
+
+    /** Links the account of a visitor who has just proven the mailbox in the browser the provider sign-in came from. */
+    @Transactional
+    public void verknuepfeBestaetigt(KontoBestaetigen offen) {
+        MyUserEntity konto = userRepository.findByUsername(offen.getBenutzername());
+        konto.setOidcSubject(offen.getOidcSubject());
+        userRepository.save(konto);
+        log.info("Linked existing user '{}' (id={}) with OIDC subject {} after e-mail code",
+                Log.mail(offen.getBenutzername()), konto.getId(), offen.getOidcSubject());
     }
 
     /** Step 3: creates the account if the configuration allows it, otherwise rejects the login. */
@@ -167,6 +186,9 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
                     "Benutzer '" + username + "' ist nicht registriert");
         }
 
+        // Karte 3156: a new account needs the proven address too. Otherwise somebody occupies the address of a stranger, who
+        // later signs in by e-mail code and shares the account with them.
+        requireVerifiedEmail(oidcUser, username, usernameAttr);
         MyUserEntity neu = userRepository.neuesKonto(username);
         if (neu == null) {
             // Karte 3184: a second first login was faster. The same provider account goes on with it, any other
@@ -177,11 +199,6 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
         ch.plaintext.boot.plugins.security.selfservice.RegistrationService reg =
                 registrationService == null ? null : registrationService.getIfAvailable();
         java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto(username);
-        if (!eigene.isEmpty()) {
-            // Karte 2566: ein Konto mit eigenem Mandanten entsteht nur mit verifizierter Adresse,
-            // sonst koennte jemand eine fremde Adresse belegen (die echte Person kaeme nicht mehr hinein).
-            requireVerifiedEmail(oidcUser, username, usernameAttr);
-        }
         MyUserEntity localUser = eigene.isEmpty() ? createNewUser(neu, oidcSubject, config)
                 : createNewUser(neu, oidcSubject, eigene);
         log.info("Auto-created new user '{}' (id={}) from OIDC login", Log.mail(username), localUser.getId());

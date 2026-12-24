@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
+import ch.plaintext.oidc.entity.OidcConfig;
+import ch.plaintext.oidc.repository.OidcConfigRepository;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -51,7 +53,7 @@ import static org.mockito.Mockito.when;
 /** Karte 3156: the sign-in by e-mail as a customer on a phone uses it. Rules and limits: {@link EmailAnmeldungIT}. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.docker.compose.enabled=false", "plaintext.login.art=email-code", "plaintext.baseurl=http://eigene.example",
-        "plaintext.rate-limit.login.max-requests=1000", "plaintext.oberflaeche.farbwahl=false",
+        "plaintext.rate-limit.login.max-requests=1000", "plaintext.oberflaeche.farbwahl=false", "plaintext.email-anmeldung.anbieter=google,microsoft",
         "plaintext.oberflaeche.links[0].text=Datenschutz", "plaintext.oberflaeche.links[0].url=/datenschutz.html"})
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -68,6 +70,8 @@ class EmailAnmeldungPlaywrightIT {
     SetupConfigService setup;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    OidcConfigRepository oidc;
     @MockitoBean
     SystemMailSender sender;
     @MockitoBean
@@ -162,6 +166,49 @@ class EmailAnmeldungPlaywrightIT {
         // no password anybody knows: the profile sets one without asking for the old one
         assertThat(p.locator("[id$='newPassword']").first()).isVisible();
         assertThat(p.locator("[id$='currentPassword']")).hasCount(0);
+    }
+
+    @Test
+    void bekanntesHandy_adresseAusgefuellt_undAnbieterZurWahl() throws Exception {
+        OidcConfig c = new OidcConfig();
+        c.setName("coiffeur");
+        c.setIssuerUrl("http://localhost:1/realms/x");
+        c.setClientId("x");
+        c.setEnabled(true);
+        c = oidc.save(c);
+        try {
+            Page p = handy("de-CH", ColorScheme.LIGHT);
+            p.navigate(url("/anmelden"));
+            assertThat(p.locator("#email")).hasValue("");
+            assertThat(p.getByText("Andere E-Mail verwenden")).hasCount(0);
+            p.locator("#email").fill("wieder@example.com");
+            p.keyboard().press("Enter");
+            p.locator("#code").fill(mail("([0-9]{3} [0-9]{3})</p>"));
+            p.waitForURL("**/myuser.html?wahl=7");
+            assertEquals(false, p.evaluate("document.cookie.includes('plaintext-anmeldung-email')"));
+            p.context().clearCookies(new BrowserContext.ClearCookiesOptions().setName("JSESSIONID"));
+
+            p.navigate(url("/anmelden"));
+            titel(p, "Ihre E-Mail");
+            assertThat(p.locator("#email")).hasValue("wieder@example.com");
+            assertThat(p.getByText("Weiter mit Google")).isVisible();
+            assertThat(p.getByText("Weiter mit Microsoft")).isVisible();
+            p.screenshot(new Page.ScreenshotOptions().setFullPage(true).setPath(Path.of("target/bilder/bekannt-hell.png")));
+            p.setViewportSize(320, 640);
+            titel(p, "Ihre E-Mail");
+            p.setViewportSize(1200, 800);
+            p.locator("#pt-modus").click();
+            p.screenshot(new Page.ScreenshotOptions().setFullPage(true).setPath(Path.of("target/bilder/bekannt-dunkel.png")));
+
+            p.getByText("Andere E-Mail verwenden").click();
+            assertThat(p.locator("#email")).hasValue("");
+            p.reload();
+            assertThat(p.locator("#email")).hasValue("");
+            p.navigate(url("/login.html?error=oidc"));
+            assertThat(p.getByRole(AriaRole.ALERT)).containsText("hat nicht geklappt");
+        } finally {
+            oidc.delete(c);
+        }
     }
 
     @Test
