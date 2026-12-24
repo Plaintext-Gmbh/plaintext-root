@@ -99,6 +99,7 @@ public class UserProfileAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
+    @SuppressWarnings("java:S1452") // one bean for every type, injected with the type of the consumer
     public GenericEntityService<?> genericEntityService() {
         return new GenericEntityService<>();
     }

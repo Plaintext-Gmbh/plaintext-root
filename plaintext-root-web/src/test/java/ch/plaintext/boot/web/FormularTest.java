@@ -61,6 +61,7 @@ class FormularTest {
     @Test
     void leeresDatumIstErlaubtLeereFeldlisteNicht() {
         assertTrue(!binde(Map.of("beginn", "")).hasErrors());
-        assertThrows(IllegalArgumentException.class, () -> Formular.binde(new WebDataBinder(daten)));
+        WebDataBinder binder = new WebDataBinder(daten);
+        assertThrows(IllegalArgumentException.class, () -> Formular.binde(binder));
     }
 }

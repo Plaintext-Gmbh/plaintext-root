@@ -15,6 +15,7 @@ public class PlaintextSecurityHolder {
     private static PlaintextSecurity delegate;
 
     @Autowired
+    @SuppressWarnings("java:S2696") // bridge from Spring to static callers, set once at start
     public void setDelegate(PlaintextSecurity security) {
         PlaintextSecurityHolder.delegate = security;
     }

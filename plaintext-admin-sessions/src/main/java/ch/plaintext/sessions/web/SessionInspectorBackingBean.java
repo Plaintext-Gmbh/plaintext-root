@@ -20,7 +20,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectOutputStream;
-import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -46,8 +45,7 @@ import java.util.stream.Collectors;
     icon = "pi pi-chart-bar",
     roles = {"ROOT"}
 )
-public class SessionInspectorBackingBean implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class SessionInspectorBackingBean {
     private static final DateTimeFormatter LOGIN_TIME = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss");
 
     private final UserSessionRepository userSessionRepository;

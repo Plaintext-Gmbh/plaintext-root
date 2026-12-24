@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
+import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -76,15 +77,19 @@ public class I18nService implements I18nProvider {
     /** Brings the seed files into the table, at startup before the cache is loaded ({@link I18nSeedImporter}). */
     public void importSeedTranslations() {
         try {
-            try {
-                seedImporter.importAll();
-            } catch (DataIntegrityViolationException e) {
-                // During a switch the other slot wrote the same key at the same moment; now its row is visible.
-                log.info("I18n seed import repeated after a simultaneous write");
-                seedImporter.importAll();
-            }
+            importSeedsWithRetry();
         } catch (Exception e) {
             log.warn("Error importing i18n seed translations: {}", e.getMessage());
+        }
+    }
+
+    private void importSeedsWithRetry() throws IOException {
+        try {
+            seedImporter.importAll();
+        } catch (DataIntegrityViolationException e) {
+            // During a switch the other slot wrote the same key at the same moment; now its row is visible.
+            log.info("I18n seed import repeated after a simultaneous write");
+            seedImporter.importAll();
         }
     }
 

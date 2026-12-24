@@ -5,7 +5,6 @@ package ch.plaintext.sessions.model;
 
 import lombok.Data;
 
-import java.io.Serializable;
 import java.util.Locale;
 
 /**
@@ -15,8 +14,7 @@ import java.util.Locale;
  * @since 2024
  */
 @Data
-public class SessionAttribute implements Serializable {
-    private static final long serialVersionUID = 1L;
+public class SessionAttribute {
 
     private String name;
     private String type;

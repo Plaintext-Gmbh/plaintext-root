@@ -28,6 +28,7 @@ public interface ITokenValidationOutcome {
      *
      * @return the error response entity with appropriate HTTP status and body
      */
+    @SuppressWarnings("java:S1452") // published contract: the body type differs per error, consumers only return it
     ResponseEntity<?> getErrorResponse();
 
     /**

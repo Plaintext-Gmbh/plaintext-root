@@ -109,6 +109,7 @@ public class SettingsServiceImpl implements ISettingsService {
     }
 
     @Override
+    @SuppressWarnings("java:S2447") // null = not set, as getString and getInt; callers fall back to their default
     public Boolean getBoolean(String key, String mandat) {
         String value = getString(key, mandat);
         if (value == null) {

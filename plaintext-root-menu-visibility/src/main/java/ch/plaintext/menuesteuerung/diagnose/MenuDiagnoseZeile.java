@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.menuesteuerung.diagnose;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
@@ -38,7 +39,7 @@ public record MenuDiagnoseZeile(
         boolean mandantOk,
         String mandantGrund,
         boolean sichtbar,
-        String platzVorgabe) {
+        String platzVorgabe) implements Serializable {
 
     // Order from Daniel, 29.08.2026: the two derived values are deliberately NOT named getXxx().
     // This class is a record, and the RecordELResolver (Jakarta EL 6) resolves #{z.modulKeysText}
