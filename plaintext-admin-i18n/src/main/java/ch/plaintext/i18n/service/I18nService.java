@@ -6,6 +6,8 @@ package ch.plaintext.i18n.service;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.I18nProvider;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.i18n.entity.I18nTranslation;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
@@ -47,6 +49,9 @@ public class I18nService implements I18nProvider {
 
     @Autowired(required = false)
     private ISettingsService settingsService;
+
+    @Autowired(required = false)
+    private UserPrefsSimpleStorage userPreferences;
 
     /**
      * Cache: key = "defaultLabel::languageCode", value = what the user sees.
@@ -137,6 +142,17 @@ public class I18nService implements I18nProvider {
 
         cache.put(key, defaultLabel);
         return defaultLabel;
+    }
+
+    @Override
+    public String languageOf(String username) {
+        try {
+            UserPreference p = userPreferences == null || username == null ? null : userPreferences.findByUniqueId(username);
+            return p == null || p.getLanguage() == null || p.getLanguage().isBlank() ? "de" : p.getLanguage();
+        } catch (RuntimeException e) {
+            log.warn("Language of a user not readable: {}", e.toString());
+            return "de";
+        }
     }
 
     @Override

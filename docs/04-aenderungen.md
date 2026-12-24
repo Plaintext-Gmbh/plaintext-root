@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3197 | `I18nProvider.languageOf(username)`: language of a person who is not signed in, for notifications. `VerbindungsQuelle.rollen()`: roles the publisher needs, checked on every read |
 | 2026-12-25 | 3189 | `FacesMessages.grund(e)`: own sentences stay visible, technical texts only go to the log; `FacesMessages.uebersetzteMeldung` for converters; the reason after a colon is translated too |
 | 2026-12-24 | 3060, 3152 | New Sonar findings fixed, behaviour unchanged; file list with reflow. |
 | 2026-12-24 | 3207 | Mandate selection in user and data administration unified: both use `PlaintextSecurity.getAllowedMandate()`, sorted, and always contain the current value of the opened record. No migration. |
