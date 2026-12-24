@@ -50,6 +50,8 @@ import java.util.stream.Stream;
 public class EmailAnmeldungService {
 
     static final String VORLAGE = "auth.anmelde-code";
+    /** Stands for the name of the provider until it is known whether subject (plain text) or body (HTML) shows it. */
+    private static final String ANBIETER = "{anbieter}";
     private static final Duration TAG = Duration.ofDays(1);
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -131,11 +133,19 @@ public class EmailAnmeldungService {
 
     @Transactional(readOnly = true)
     public Optional<EmailAnmeldung> vorgang(String vorgang) {
+        return sucheVorgang(vorgang);
+    }
+
+    private Optional<EmailAnmeldung> sucheVorgang(String vorgang) {
         return vorgang == null ? Optional.empty() : repository.findByVorgangHash(hash(vorgang));
     }
 
     @Transactional(readOnly = true)
     public Optional<EmailAnmeldung> link(String token) {
+        return sucheLink(token);
+    }
+
+    private Optional<EmailAnmeldung> sucheLink(String token) {
         return token == null ? Optional.empty() : repository.findByLinkHash(hash(token));
     }
 
@@ -152,7 +162,7 @@ public class EmailAnmeldungService {
 
     @Transactional
     public Geprueft mitCode(String vorgang, String code) {
-        EmailAnmeldung a = vorgang(vorgang).orElse(null);
+        EmailAnmeldung a = sucheVorgang(vorgang).orElse(null);
         if (a == null) {
             return Geprueft.nur(Pruefung.ABGELAUFEN);
         }
@@ -175,11 +185,11 @@ public class EmailAnmeldungService {
     /** Only from the button of the page the link opens: mail programs and scanners fetch links on their own. */
     @Transactional
     public Geprueft mitLink(String token) {
-        EmailAnmeldung a = link(token).orElse(null);
+        EmailAnmeldung a = sucheLink(token).orElse(null);
         if (a == null || !darfAnmelden(userRepository.findByUsername(a.getEmail()))) {
             return Geprueft.nur(Pruefung.ABGELAUFEN);
         }
-        return stand(a) != Pruefung.OK ? Geprueft.nur(stand(a)) : einloesen(a);
+        return stand(a) == Pruefung.OK ? einloesen(a) : Geprueft.nur(stand(a));
     }
 
     private Geprueft einloesen(EmailAnmeldung a) {
@@ -204,13 +214,13 @@ public class EmailAnmeldungService {
                 .filter(s -> s != null && !s.isBlank()).map(EmailAnmeldungService::text).toList());
         // Entscheid Daniel (Karte 3156): the code is not in the subject, a locked phone shows subjects
         RenderedMail roh = mailTemplateProvider.render(selfServiceProperties.getDefaultMandat(), VORLAGE,
-                uebersetzer.apply("{{Ihre Anmeldung bei}}") + " {anbieter}", uebersetzer.apply(MAIL),
-                Map.of("anbieter", "{anbieter}", "code", code.substring(0, 3) + " " + code.substring(3), "link", text(link),
+                uebersetzer.apply("{{Ihre Anmeldung bei}}") + " " + ANBIETER, uebersetzer.apply(MAIL),
+                Map.of("anbieter", ANBIETER, "code", code.substring(0, 3) + " " + code.substring(3), "link", text(link),
                         "minuten", String.valueOf(properties.getGueltig().toMinutes()), "auswahl", auswahl,
                         "absender", absender, "farbe", farbe()));
         // The name is plain text in the subject and HTML in the body
-        return new RenderedMail(roh.betreff().replace("{anbieter}", anbieter.name().replaceAll("[\\r\\n]+", " ")),
-                roh.body().replace("{anbieter}", text(anbieter.name())));
+        return new RenderedMail(roh.betreff().replace(ANBIETER, anbieter.name().replaceAll("[\\r\\n]+", " ")),
+                roh.body().replace(ANBIETER, text(anbieter.name())));
     }
 
     private String farbe() {

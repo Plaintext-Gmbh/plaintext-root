@@ -32,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -93,7 +94,7 @@ class I18nServiceTest {
             assertEquals("Save", service.translate("Speichern", "en"));
             assertEquals("Save", service.translate("Speichern", "en"));
 
-            verify(repository, org.mockito.Mockito.times(1)).findByDefaultLabelAndLanguageCode("Speichern", "en");
+            verify(repository, times(1)).findByDefaultLabelAndLanguageCode("Speichern", "en");
         }
 
         @Test
@@ -154,7 +155,7 @@ class I18nServiceTest {
         assertEquals("Save", bestehend.getTranslatedText());
         // The cache takes effect: the DB is no longer queried for the lookup.
         assertEquals("Save", service.translate("Speichern", "en"));
-        verify(repository, org.mockito.Mockito.times(1)).findByDefaultLabelAndLanguageCode("Speichern", "en");
+        verify(repository, times(1)).findByDefaultLabelAndLanguageCode("Speichern", "en");
     }
 
     @Test
@@ -270,7 +271,7 @@ class I18nServiceTest {
 
             service.importSeedTranslations();
 
-            verify(repository, org.mockito.Mockito.times(2)).saveAll(any());
+            verify(repository, times(2)).saveAll(any());
         }
 
         @SuppressWarnings("unchecked")
