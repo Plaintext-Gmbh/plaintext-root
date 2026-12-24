@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.198.0] - 2026-12-24
+
 ### Added
 - Messages from Java (`FacesMessages`, `Meldung`) appear in the language of the user, with values as `%1`, `%2` in the seed file
   (Karte 3189). Without a translation they stay German. New: `I18nProvider.translateMessage` (default method),
