@@ -64,10 +64,12 @@ import java.util.stream.Collectors;
  * becomes visible, only to whoever proved the mailbox.</p>
  */
 @Controller
-@RequestMapping("/anmelden")
+@RequestMapping(EmailAnmeldungController.PFAD)
 @ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
 @Slf4j
 public class EmailAnmeldungController {
+
+    static final String PFAD = "/anmelden";
 
     /** Session: secret of the running sign-in, never sent to the browser. */
     static final String VORGANG = "plaintext.email-anmeldung.vorgang";
@@ -120,14 +122,12 @@ public class EmailAnmeldungController {
 
     @GetMapping
     public ResponseEntity<String> adresse(HttpServletRequest request) {
-        String hinweis = request.getParameter("abgemeldet") == null ? "" : meldung("{{Sie sind abgemeldet.}}");
         KontoBestaetigen konto = request.getParameter("anbieter") == null ? null : zuBestaetigen(request);
+        String hinweis = "";
         if (request.getParameter("anbieter") != null) {
-            hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + (konto != null
-                    ? "{{Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}"
-                    : nichtBestaetigt(request)
-                    ? "{{Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.}}"
-                    : "{{Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.}}") + "</p>";
+            hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + anbieterFehler(konto, request) + "</p>";
+        } else if (request.getParameter("abgemeldet") != null) {
+            hinweis = meldung("{{Sie sind abgemeldet.}}");
         }
         String wert = konto != null ? konto.getBenutzername() : service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElseGet(() -> gemerkt(request));
         return seite(request, HttpStatus.OK, adressFormular(request, hinweis, wert, null));
@@ -140,7 +140,7 @@ public class EmailAnmeldungController {
         if (request.getSession(false) != null) {
             request.getSession(false).removeAttribute(VORGANG);
         }
-        return weiter("/anmelden", request);
+        return weiter(PFAD, request);
     }
 
     @PostMapping
@@ -212,6 +212,16 @@ public class EmailAnmeldungController {
         return "<div class=\"oder\"><span>{{oder}}</span></div><div class=\"knoepfe\">" + knoepfe + "</div>";
     }
 
+    private static String anbieterFehler(KontoBestaetigen konto, HttpServletRequest request) {
+        if (konto != null) {
+            return "{{Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}";
+        }
+        if (nichtBestaetigt(request)) {
+            return "{{Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.}}";
+        }
+        return "{{Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.}}";
+    }
+
     /** Whether the sign-in with the provider failed because it does not vouch for the address (PlaintextOidcUserService). */
     private static boolean nichtBestaetigt(HttpServletRequest request) {
         return request.getSession(false) != null
@@ -246,7 +256,7 @@ public class EmailAnmeldungController {
 
     private static String adressCookie(String email, Duration dauer) {
         return ResponseCookie.from(ADRESSE, Base64.getUrlEncoder().withoutPadding().encodeToString(email.getBytes(StandardCharsets.UTF_8)))
-                .path("/anmelden").maxAge(dauer).httpOnly(true).secure(true).sameSite("Lax").build().toString();
+                .path(PFAD).maxAge(dauer).httpOnly(true).secure(true).sameSite("Lax").build().toString();
     }
 
     // ---------- Step 2: the code ----------
@@ -255,7 +265,7 @@ public class EmailAnmeldungController {
     public ResponseEntity<String> code(HttpServletRequest request) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter("/anmelden", request);
+            return weiter(PFAD, request);
         }
         if (service.stand(a) != Pruefung.OK) {
             return zustand(service.stand(a), a, request);
@@ -270,7 +280,7 @@ public class EmailAnmeldungController {
                                               HttpServletRequest request, HttpServletResponse response) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter("/anmelden", request);
+            return weiter(PFAD, request);
         }
         Geprueft g = service.mitCode(vorgang(request), code);
         if (g.pruefung() == Pruefung.OK) {
@@ -288,7 +298,7 @@ public class EmailAnmeldungController {
         // The address comes from the stored sign-in, never from the form: otherwise it could be shown to a stranger
         return (token == null ? service.vorgang(vorgang(request)) : service.link(token))
                 .map(a -> starten(a.getEmail(), vorhaben() != null ? vorhaben() : gespeichert(a), true, request))
-                .orElseGet(() -> weiter("/anmelden", request));
+                .orElseGet(() -> weiter(PFAD, request));
     }
 
     private String codeFormular(HttpServletRequest request, String hinweis, EmailAnmeldung a, String fehler) {
@@ -400,10 +410,12 @@ public class EmailAnmeldungController {
             case BENUTZT -> "{{Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.}}";
             default -> "{{Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.}}";
         };
-        String neu = a == null ? "<a class=\"haupt\" href=\"/anmelden\">{{Neuen Code anfordern}}</a>"
-                : "<form method=\"post\" action=\"/anmelden/nochmals\">" + csrf(request)
-                + (token == null ? "" : "<input type=\"hidden\" name=\"token\" value=\"" + text(token) + "\">")
-                + "<button class=\"haupt\">{{Neuen Code senden}}</button></form>";
+        String neu = "<a class=\"haupt\" href=\"/anmelden\">{{Neuen Code anfordern}}</a>";
+        if (a != null) {
+            String mitgabe = token == null ? "" : "<input type=\"hidden\" name=\"token\" value=\"" + text(token) + "\">";
+            neu = "<form method=\"post\" action=\"/anmelden/nochmals\">" + csrf(request) + mitgabe
+                    + "<button class=\"haupt\">{{Neuen Code senden}}</button></form>";
+        }
         return seite(request, HttpStatus.GONE, a == null ? vorhaben() : gespeichert(a), """
                 <h1>%s</h1><p class="text">%s</p>%s
                 <div class="neben"><a class="link" href="/anmelden">{{Andere Adresse verwenden}}</a></div>
@@ -426,8 +438,11 @@ public class EmailAnmeldungController {
     }
 
     private static Vorhaben gespeichert(EmailAnmeldung a) {
-        return a.getTitel() == null ? null
-                : new Vorhaben(a.getTitel(), a.getZeilen() == null ? List.of() : Arrays.asList(a.getZeilen().split("\n")), a.getZiel());
+        if (a.getTitel() == null) {
+            return null;
+        }
+        List<String> zeilen = a.getZeilen() == null ? List.of() : Arrays.asList(a.getZeilen().split("\n"));
+        return new Vorhaben(a.getTitel(), zeilen, a.getZiel());
     }
 
     private static String schritt(String text, Vorhaben v) {
