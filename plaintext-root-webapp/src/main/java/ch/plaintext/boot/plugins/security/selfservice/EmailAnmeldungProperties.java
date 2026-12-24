@@ -8,6 +8,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.List;
 
 /** Karte 3156: sign-in by e-mail code. Switched on with {@code plaintext.login.art=email-code}. */
 @Component
@@ -34,4 +35,13 @@ public class EmailAnmeldungProperties {
 
     /** Colour of the button in the mail (mail programs know no CSS variables). */
     private String mailFarbe = "#2E7D32";
+
+    /**
+     * Providers shown as «Weiter mit …», as aliases of the identity providers in Keycloak ({@code google,microsoft}). Each one is
+     * switched on by naming it; needs an active OIDC configuration. Empty = none.
+     */
+    private List<String> anbieter = List.of();
+
+    /** How long the browser remembers the address (only the address, only for the pages under {@code /anmelden}). */
+    private Duration adresseMerken = Duration.ofDays(180);
 }

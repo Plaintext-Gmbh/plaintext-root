@@ -26,7 +26,12 @@ public class JpaCronConfigStore implements CronConfigStore {
 
     @Override
     public CronConfigEntity save(CronConfigEntity entity) {
-        return repository.save(entity);
+        if (entity.getId() != null) {
+            return repository.save(entity);
+        }
+        // Karte 3186: startet ein zweiter Slot gleichzeitig, gilt die Zeile des schnelleren
+        repository.anlegenFallsNeu(entity);
+        return repository.findByCronNameAndMandat(entity.getCronName(), entity.getMandat()).orElseThrow();
     }
 
     @Override

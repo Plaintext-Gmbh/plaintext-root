@@ -5,10 +5,16 @@ package ch.plaintext.i18n.service;
 
 import ch.plaintext.boot.utils.I18nSeedLinter;
 import ch.plaintext.i18n.entity.I18nTranslation;
+import ch.plaintext.bus.ExecutionScope;
+import ch.plaintext.bus.PlaintextEventBus;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
+import ch.plaintext.i18n.seeds.I18nSeedsRead;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.ArgumentCaptor;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyIterable;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
@@ -34,6 +43,7 @@ class I18nServiceSeedImportTest {
 
     private I18nTranslationRepository repository;
     private I18nService service;
+    private I18nSeedImporter importer;
     private final Map<String, I18nTranslation> db = new HashMap<>();
     private final List<I18nTranslation> geschrieben = new ArrayList<>();
 
@@ -49,7 +59,8 @@ class I18nServiceSeedImportTest {
             });
             return List.copyOf(geschrieben);
         });
-        service = new I18nService(repository, new I18nSeedImporter(repository));
+        importer = new I18nSeedImporter(repository);
+        service = new I18nService(repository, importer);
     }
 
     @Test
@@ -135,6 +146,36 @@ class I18nServiceSeedImportTest {
         service.importSeedTranslations();
 
         assertEquals("Close", db.get("Schliessen::en").getTranslatedText());
+    }
+
+    @Test
+    @DisplayName("Karte 3190: der Widerspruch geht mit Text, Sprache und beiden Dateien auf den Bus, der Gewinner zuerst")
+    void widerspruchWirdGemeldet() {
+        PlaintextEventBus bus = mock(PlaintextEventBus.class);
+        I18nSeedReporter reporter = new I18nSeedReporter(importer, bus);
+        reporter.report();
+        verifyNoInteractions(bus); // noch nichts gelesen: keine Meldung, sonst gaelte alles als aufgeloest
+
+        service.importSeedTranslations();
+        reporter.report();
+
+        ArgumentCaptor<I18nSeedsRead> gemeldet = ArgumentCaptor.forClass(I18nSeedsRead.class);
+        verify(bus).publish(gemeldet.capture(), eq(ExecutionScope.APPLICATION));
+        // «Speichern» steht mit demselben Text in beiden Dateien und fehlt hier darum
+        assertEquals(List.of(new I18nSeedsRead.Contradiction("Schliessen", "en", List.of(
+                        new I18nSeedsRead.Source("", "plaintext-root.csv", "Close"),
+                        new I18nSeedsRead.Source("", "seed-test.csv", "Shut")))),
+                gemeldet.getValue().contradictions());
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "jar:file:/cache/plaintext-z-board-1.42.0.jar!/i18n/board.csv, plaintext-z-board",
+            "jar:file:/cache/plaintext-z-board-1.42.0-SNAPSHOT.jar!/i18n/board.csv, plaintext-z-board",
+            "jar:nested:/app/huelle.jar/!BOOT-INF/lib/plaintext-admin-i18n-3.192.0.jar!/i18n/plaintext-root.csv, plaintext-admin-i18n",
+            "file:/repo/target/classes/i18n/board.csv, ''"})
+    void modulAusDerAdresse(String url, String modul) {
+        assertEquals(modul, I18nSeedImporter.module(url));
     }
 
     @Test

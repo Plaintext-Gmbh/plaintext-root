@@ -1603,6 +1603,21 @@ Heute senden wir keine weiteren Codes;it;Oggi non inviamo altri codici
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;en;Many codes have already been sent to this address in the last 24 hours. Try again tomorrow or log in with your password.
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;fr;De nombreux codes ont déjà été envoyés à cette adresse ces dernières 24 heures. Réessayez demain ou connectez-vous avec votre mot de passe.
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;it;Nelle ultime 24 ore sono già stati inviati molti codici a questo indirizzo. Riprovi domani oppure acceda con la Sua password.
+Andere E-Mail verwenden;en;Use a different e-mail
+Andere E-Mail verwenden;fr;Utiliser une autre adresse e-mail
+Andere E-Mail verwenden;it;Usare un'altra e-mail
+Weiter mit;en;Continue with
+Weiter mit;fr;Continuer avec
+Weiter mit;it;Continua con
+Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.;en;The provider has not confirmed your address. Enter your e-mail here and we will send you a code.
+Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.;fr;Le fournisseur n'a pas confirmé votre adresse. Saisissez ici votre e-mail et nous vous enverrons un code.
+Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.;it;Il fornitore non ha confermato il Suo indirizzo. Inserisca qui la Sua e-mail e Le invieremo un codice.
+Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.;en;Signing in with the provider did not work. Try again or enter your e-mail here.
+Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.;fr;La connexion auprès du fournisseur n'a pas fonctionné. Réessayez ou saisissez ici votre e-mail.
+Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.;it;L'accesso tramite il fornitore non è riuscito. Riprovi oppure inserisca qui la Sua e-mail.
+Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.;en;There is already an account with this e-mail. Confirm it once with a code; after that you sign in directly through the provider.
+Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.;fr;Un compte existe déjà avec cet e-mail. Confirmez-le une fois avec un code, ensuite vous vous connecterez directement via le fournisseur.
+Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.;it;Esiste già un account con questa e-mail. Lo confermi una volta con un codice, poi accederà direttamente tramite il fornitore.
 
 # Karte 3189: Meldungen aus Java (FacesMessages). %1, %2 stehen für Werte.
 «%1» gelöscht.;en;«%1» deleted.

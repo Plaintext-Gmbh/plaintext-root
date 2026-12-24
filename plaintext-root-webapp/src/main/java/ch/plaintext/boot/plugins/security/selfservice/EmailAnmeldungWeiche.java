@@ -22,7 +22,7 @@ import java.io.IOException;
 /**
  * Karte 3156: leads to and away from the sign-in by e-mail code. {@code /login.html} stays the one address everything in
  * the framework points to (entry point, logout, failed login); here it turns into the new pages. {@code ?modus=} and
- * {@code ?idp=} (Karte 2608) and a failed SSO sign-in keep the old page.
+ * {@code ?idp=} (Karte 2608) keep the old page.
  */
 @Configuration
 @ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
@@ -49,8 +49,11 @@ public class EmailAnmeldungWeiche {
 
     static String ziel(HttpServletRequest request) {
         String fehler = request.getParameter("error");
-        if (request.getParameter("modus") != null || request.getParameter("idp") != null || "oidc".equals(fehler)) {
+        if (request.getParameter("modus") != null || request.getParameter("idp") != null) {
             return null;
+        }
+        if ("oidc".equals(fehler)) {
+            return "/anmelden?anbieter=fehler";
         }
         String sprache = request.getParameter("lang");
         String lang = sprache != null && sprache.matches("de|en|fr|it") ? "lang=" + sprache : "";
