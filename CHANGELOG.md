@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.187.0] - 2026-12-24
+
 ### Changed
 - **Translations from module files follow the file** (Karte 3155). A corrected line in `i18n/<module>.csv` now reaches existing
   instances with the next start; texts maintained by hand stay. New nullable column `i18n_translation.seed_text`. The mail
