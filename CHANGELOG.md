@@ -12,6 +12,19 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Pages with Thymeleaf and htmx** (Karte 3159) next to JSF, guide `docs/ui/THYMELEAF_PAGES.md`: frame `templates/huelle/seite.html` with
+  menu, header, settings and tour, building blocks (`dialog`, `datum`, `blaettern`, selection with search), `Formular`, `Blatt` and
+  `Meldung` in `plaintext-root-web`. htmx 2.0.11 is included.
+- Rule `PlaintextControllerSeiteTest`: a controller page needs an address ending in `.html` and a menu entry with `moduleId`. Older
+  controllers that only redirect are not affected. Exceptions: `controller-seite` in `plaintext-arch-allowlist.txt`.
+
+### Changed
+- `*.html` never reaches the FacesServlet any more, whatever the `application.yml` of the instance maps; JSF pages are forwarded to
+  `.xhtml` as before and win against a controller of the same name. Applications need no change (Karte 3159).
+- `DashboardController` is gone (Karte 3159): its redirect from `/dashboard.html` to `/index.html` never took effect.
+- `PlaintextI18nSeedTest` also reads `.html` templates (`i18n.text('…')`) (Karte 3159).
+
 ## [3.187.0] - 2026-12-24
 
 ### Changed
@@ -28,16 +41,6 @@ exhaustive.
 - **All pages are checked against the shared rules at build time** (Karte 3151): `PlaintextPrimeUnitTest` with
   `ch.plaintext:plaintext-primeunit`. What existed before is frozen in `primeunit-frozen.txt`. Test scope only, nothing
   changes for applications.
-- **Pages with Thymeleaf and htmx** (Karte 3159) next to JSF, guide `docs/ui/THYMELEAF_PAGES.md`: frame `templates/huelle/seite.html` with
-  menu, header, settings and tour, building blocks (`dialog`, `datum`, `blaettern`, selection with search), `Formular`, `Blatt` and
-  `Meldung` in `plaintext-root-web`. htmx 2.0.11 is included.
-- Rule `PlaintextControllerSeiteTest`: a controller page needs an address ending in `.html` and a menu entry with `moduleId`. Older
-  controllers that only redirect are not affected. Exceptions: `controller-seite` in `plaintext-arch-allowlist.txt`.
-
-### Changed
-- `*.html` never reaches the FacesServlet any more, whatever the `application.yml` of the instance maps; JSF pages are forwarded to
-  `.xhtml` as before. Applications need no change (Karte 3159).
-- `PlaintextI18nSeedTest` also reads `.html` templates (`i18n.text('…')`) (Karte 3159).
 
 ## [3.185.0] - 2026-12-24
 
