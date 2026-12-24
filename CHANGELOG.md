@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.189.0] - 2026-12-24
+
 ### Added
 - **Sign-in by e-mail code, per instance** (Karte 3156): with `plaintext.login.art=email-code` a visitor enters only the address and
   proves it with a six-digit code or the button of the mail; an account is created on the way if the tenant allows
