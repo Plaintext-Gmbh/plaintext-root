@@ -49,7 +49,7 @@
 2 fester-text plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml
 14 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml
 12 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml
-15 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
+17 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
 1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml
 1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml
 6 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml
