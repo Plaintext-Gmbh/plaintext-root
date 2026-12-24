@@ -3,6 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.freigabe;
 
+import ch.plaintext.bus.ExecutionScope;
+
+import java.util.Optional;
+
 /**
  * Sichtbarkeits-Scope für das modulübergreifende Freigeben („Exportieren") einer Verbindung/Ressource an
  * andere z-Module – ein wiederverwendbares Muster: Eine Ressource (z. B. ein Mailkonto) kann gar nicht, nur
@@ -29,6 +33,20 @@ public enum FreigabeScope {
      * ({@link #erlaubt}) an z-Module gegeben; die Nutzung erfolgt ausschliesslich systemseitig.
      */
     GLOBAL;
+
+    /**
+     * Stufe, mit der ein Ereignis zu einer so freigegebenen Ressource auf den Bus gehört (Karte 3197): nie weiter als
+     * die Freigabe selbst. {@code GLOBAL} heisst ein Ereignis je abonnierendem Mandat, denn Abonnenten arbeiten je Mandat.
+     *
+     * @return leer bei {@code KEINE}: nicht freigegeben, also nichts melden
+     */
+    public Optional<ExecutionScope> zustellung() {
+        return switch (this) {
+            case KEINE -> Optional.empty();
+            case PERSOENLICH -> Optional.of(ExecutionScope.PERSOENLICH);
+            case MANDAT, GLOBAL -> Optional.of(ExecutionScope.MANDAT);
+        };
+    }
 
     /**
      * Darf {@code aktuellerUser} (im {@code aktuellerMandat}) eine so freigegebene Ressource konsumieren, die

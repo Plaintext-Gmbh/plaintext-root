@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-24 | 3197 | Contract for connections between modules (`ch.plaintext.verbindung`, [CONNECTIONS.md](CONNECTIONS.md)), `FreigabeScope.zustellung()`. The bus delivers an event only to subscribers of the same level; tenant subscribers no longer receive personal events |
 | 2026-12-24 | 3208 | `SchweizerZahlenKonverter` also covers input fields: 1'250.00, 1250.50 and 1.250,00 are read correctly, ambiguous or unreadable input gives a message |
 | 2026-12-24 | 3205 | `SchweizerZahlenKonverter` (root-web) replaces the converter `jakarta.faces.Number` through `faces-config.xml`; German pages display 1'250.00, components with an input keep the old format |
 | 2026-12-24 | 3205 | `layout.css`, `button-spacing.css`: the rules for the date field address `.p-datepicker`; field and button in one line in `pt-formular`, no spacing between them elsewhere |

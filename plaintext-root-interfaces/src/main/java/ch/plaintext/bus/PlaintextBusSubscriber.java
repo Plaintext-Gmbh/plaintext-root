@@ -18,13 +18,13 @@ import ch.plaintext.modules.ModulApi;
 @ModulApi(art = ModulApi.Art.ERWEITERUNG, stabilitaet = ModulApi.Stabilitaet.STABIL)
 public interface PlaintextBusSubscriber<T> {
 
-    /** The event type this subscriber listens for (exact class, no subtype detection). */
+    /** The event type this subscriber listens for (subtypes included). */
     Class<T> eventType();
 
     /**
-     * Delivery scope of this subscriber — determines which {@link PlaintextBusEvent#scope()}
-     * values are delivered (see {@link PlaintextEventBus} for the exact matrix). Defaults to
-     * {@link ExecutionScope#MANDAT} (the most common case: business modules react per tenant).
+     * Delivery scope of this subscriber: only events published with exactly this {@link PlaintextBusEvent#scope()} are
+     * delivered. A tenant subscriber never sees personal events (card 3197); whoever needs both registers two beans.
+     * Defaults to {@link ExecutionScope#MANDAT} (the most common case: business modules react per tenant).
      */
     default ExecutionScope scope() {
         return ExecutionScope.MANDAT;

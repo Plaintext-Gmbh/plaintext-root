@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Contract for connections between modules by publish and subscribe: package `ch.plaintext.verbindung`, concept and guide
+  in `docs/CONNECTIONS.md` (Karte 3197). Nothing uses it yet.
+
+### Changed
+- `PlaintextBusDispatcher` delivers an event only to subscribers of the same level. Subscribers with `MANDAT` no longer
+  receive `PERSOENLICH` events; no module of ours publishes any (Karte 3197).
+
 ## [3.199.0] - 2026-12-24
 
 ### Changed

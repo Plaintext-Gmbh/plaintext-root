@@ -44,6 +44,11 @@
 
 In the secret store or in the environment, never in settings, repository or log.
 
+## Connections between modules
+
+- The event bus delivers only to subscribers of the level an event was published with; personal events never reach
+  tenant subscribers. Access rules for connections: [CONNECTIONS.md](CONNECTIONS.md).
+
 ## Risks
 
 - A mistake here affects every application. Each application therefore takes over a release through its own

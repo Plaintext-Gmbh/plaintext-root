@@ -54,16 +54,11 @@ public class PlaintextBusDispatcher {
     }
 
     /**
-     * Delivery rule (= cron semantics): MANDAT subscribers receive MANDAT AND PERSOENLICH events
-     * (the context comes from the event); APPLICATION subscribers only APPLICATION events;
-     * PERSOENLICH subscribers only PERSOENLICH events. No cross-scope delivery beyond that.
+     * Delivery rule: exactly the level the event was published with. A personal event therefore never reaches a tenant
+     * subscriber (card 3197; before that it did, and Flow listens to every event of the tenant).
      */
     private boolean passtScope(ExecutionScope subscriberScope, ExecutionScope eventScope) {
-        return switch (subscriberScope) {
-            case APPLICATION -> eventScope == ExecutionScope.APPLICATION;
-            case MANDAT -> eventScope == ExecutionScope.MANDAT || eventScope == ExecutionScope.PERSOENLICH;
-            case PERSOENLICH -> eventScope == ExecutionScope.PERSOENLICH;
-        };
+        return subscriberScope == eventScope;
     }
 
     @SuppressWarnings("unchecked")
