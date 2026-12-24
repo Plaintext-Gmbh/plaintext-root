@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.201.0] - 2026-12-24
+
 ### Changed
 - All pages are translated into English, French and Italian (Karte 3154). New texts need `i18n.t('…')` and a line per language in
   `i18n/<module>.csv`. Values and markup inside a sentence are written as `%1`, `%2`.
