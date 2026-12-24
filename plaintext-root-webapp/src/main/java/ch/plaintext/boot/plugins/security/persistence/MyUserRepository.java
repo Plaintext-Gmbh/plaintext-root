@@ -22,6 +22,8 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
      *
      * @return das neue Konto zum Ausfüllen und Speichern, oder {@code null}, wenn es den Namen schon gibt
      */
+    // S6809: Der Aufruf läuft über den Proxy des Repositorys, @Transactional gilt also.
+    @SuppressWarnings("java:S6809")
     default MyUserEntity neuesKonto(String username) {
         if (anlegenFallsNeu(username) == 0) {
             return null;

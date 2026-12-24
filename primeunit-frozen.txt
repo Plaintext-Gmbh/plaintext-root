@@ -116,7 +116,6 @@
 0 sri-crossorigin *
 0 sri-hash *
 0 tabelle-mobil *
-1 tabelle-mobil plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:dataTable
 1 tabelle-mobil plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | p:dataTable
 0 tag-erbt-attribut *
 0 tag-reservierter-name *

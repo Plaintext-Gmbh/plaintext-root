@@ -20,6 +20,9 @@ exhaustive.
   `i18n/<module>.csv`. Values and markup inside a sentence are written as `%1`, `%2`.
 - Buttons follow the word list of Karte 3151: «Herunterladen» instead of «Export», «Aktualisieren» instead of «Neu laden».
 
+### Fixed
+- File list of the storage page is readable on phones (Karte 3152).
+
 ## [3.200.0] - 2026-12-24
 
 ### Added
