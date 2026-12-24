@@ -1,55 +1,57 @@
 # Optional modules
 
-There are two ways for an application to carry less, or more, than the default:
+How to write one: [Create a new module](NEW_MODULE.md). Two ways to carry more or less than the default:
 
-1. **Runtime modules** live in repositories of their own and are chosen per instance. An application that does not list
-   one does not have it. This is the normal way.
-2. **Maven `<exclusions>`** remove a module that is still part of the aggregator `plaintext-root-webapp`. Only one module
-   can be removed that way today: `plaintext-admin-loeschung`.
-
-Why exclusions, and not `optional`, a BOM or a property, is explained in
-[ADR 0007](adr/0007-admin-module-abwaehlbar-per-exclusions.md).
+1. **Runtime modules** are chosen per instance and loaded at start. This is the normal way.
+2. **A Maven `<exclusion>`** removes a module that is part of the shell. Today that works for `plaintext-admin-loeschung` only.
 
 ## Runtime modules
 
-Thirteen modules that used to be built in this repository moved out with card 2621. They are published as
-`ch.plaintext:plaintext-modul-<name>` and are loaded at startup by `plaintext-root-lader`
-(see [Architecture, Runtime modules](ARCHITECTURE.md)). Their contracts stay in
-`plaintext-root-interfaces`, so other modules keep compiling whether or not the implementation is loaded.
+They live in repositories of their own and are published as `ch.plaintext:plaintext-modul-<name>`. Their contracts stay in
+`plaintext-root-interfaces`, so other modules compile whether or not the implementation is loaded.
 
-| Module | What is missing without it |
+| `plaintext-modul-…` | What is missing without it |
 |---|---|
-| `plaintext-modul-claude` | page *Root → Claude API*; no implementation of `ClaudeClient` |
-| `plaintext-modul-freigabe` | share links (`/nosec/freigabe/{token}`), the tag `pt:freigabeLinks` renders nothing; no `LinkTokenStore`, which modules with share links of their own require |
-| `plaintext-modul-modules` | the module page with its switches, and the MCP release per module and role ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)). Module roles from the configuration keep working |
-| `plaintext-modul-notifications` | the bell in the topbar and `notifications.html` |
-| `plaintext-modul-performance` | the performance page, method timing and the log of slow requests |
-| `plaintext-modul-requirements` | requirements and how-tos |
-| `plaintext-modul-role-assignment` | page *Rollenzuteilung*, `/api/root/rollen` and the MCP tool `list_roles` |
-| `plaintext-modul-search` | `/api/search`; the search in the topbar finds nothing |
-| `plaintext-modul-secrets` | the secret store and its page |
-| `plaintext-modul-sidecars` | page *Root → Sidecars*, the sidecar tools and the storage locations kept there |
-| `plaintext-modul-styleguide` | page *Admin → Styleguide* |
-| `plaintext-modul-watch` | the watch and phone pages |
-| `plaintext-modul-webhooks` | outgoing webhooks |
+| `claude` | page *Root → Claude API*; no implementation of `ClaudeClient` |
+| `freigabe` | share links (`/nosec/freigabe/{token}`); `pt:freigabeLinks` renders nothing; no `LinkTokenStore`, which modules with share links of their own require |
+| `modules` | the module page with its switches, and the MCP release per module and role ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)). Module roles from the configuration keep working |
+| `notifications` | the bell in the topbar and `notifications.html` |
+| `performance` | the performance page, method timing and the log of slow requests |
+| `requirements` | requirements and how-tos |
+| `role-assignment` | page *Rollenzuteilung*, `/api/root/rollen` and the MCP tool `list_roles` |
+| `search` | `/api/search`; the search in the topbar finds nothing |
+| `secrets` | the secret store and its page |
+| `sidecars` | page *Root → Sidecars*, the sidecar tools and the storage locations kept there |
+| `styleguide` | page *Admin → Styleguide* |
+| `watch` | the watch and phone pages |
+| `webhooks` | outgoing webhooks |
 
-In this repository the thirteen are dependencies of `plaintext-root-webapp` with scope `test` only: the tests of the shell
-run with them, the published application does not contain them.
+In this repository they are test dependencies of `plaintext-root-webapp`; the published shell does not contain them.
 
-## Modules of the aggregator
+## The loader
+
+`plaintext-root-lader` runs before Spring. It reads `auswahl.yaml` (modules with a version or `latest`), looks them up in the
+registries of `module-quellen.txt`, checks signature and sha256 and starts the shell with exactly these jars.
+
+- **Result** in `status.txt`: `OK`, `TEILWEISE`, `LETZTER-GUTER-STAND`, `RUECKFALL-MODULE-YAML`, `OHNE-MODULE` or
+  `AUSWAHL-FEHLT`.
+- **`AUSWAHL-FEHLT`:** every registry answered, but none has the version. The loader stops before Spring and Flyway, because an
+  older state would fail at migrations that have already run. If a registry does not answer, the loader falls back instead.
+- **Emergency:** the file `NOTFALL-AUS` in the module directory, or `PLAINTEXT_MODULE=aus`, starts the shell without modules.
+- **Rejected** is a jar with its own `application*.yml`, `.properties` or `bootstrap*`, or with classes that exist twice.
+
+## Modules of the shell
 
 | Module | Can be excluded | Reason |
 |---|---|---|
-| `plaintext-admin-loeschung` | **yes** | Nothing in the core refers to it. |
-| `plaintext-admin-cron` | **no, deliberately** | The context does start without it, but `CronBeanPostProcessor` and `SuperCron` live here. Without them every `PlaintextCron` bean stays an ordinary bean and **never runs again**, with no error and no log line. |
-| `plaintext-admin-i18n` | **no** | `#{i18n.t('…')}` appears in practically every page of the core. Without the module no page renders. |
-| `plaintext-admin-settings` | **no** | `LoginSetupBean` uses the setup configuration, and `#{brandingBean}` appears in `footer.xhtml` and `topbar.xhtml`. |
-| `plaintext-admin-oidc` | **no** | The OIDC sign-in of the core binds `OidcConfig`/`OidcConfigService` directly. |
-| `plaintext-admin-apitoken` | **no** | `JwksController` (core) uses `JwtTokenService`. |
-| `plaintext-admin-sessions` | **no** | The core uses `HttpSessionRegistry` when it ends sessions. |
-| `plaintext-admin-mailtemplate` | **no** | `RegistrationService`, `PasswordResetService` and `MagicLinkService` need `IMailTemplateProvider`, with no fallback. |
-
-## Excluding a module
+| `plaintext-admin-loeschung` | **yes** | Nothing in the core refers to it |
+| `plaintext-admin-cron` | **no, deliberately** | The context starts without it, but every `PlaintextCron` bean then **never runs again**, with no error and no log line |
+| `plaintext-admin-i18n` | **no** | Practically every page uses `#{i18n.t('…')}` |
+| `plaintext-admin-settings` | **no** | The login, `footer.xhtml` and `topbar.xhtml` use it |
+| `plaintext-admin-oidc` | **no** | The OIDC sign-in binds `OidcConfigService` directly |
+| `plaintext-admin-apitoken` | **no** | `JwksController` uses `JwtTokenService` |
+| `plaintext-admin-sessions` | **no** | The core uses `HttpSessionRegistry` to end sessions |
+| `plaintext-admin-mailtemplate` | **no** | Registration, password reset and magic link need `IMailTemplateProvider` |
 
 ```xml
 <dependency>
@@ -64,28 +66,15 @@ run with them, the published application does not contain them.
 </dependency>
 ```
 
-Then check two more things. They apply in the same way when a runtime module is taken out of the selection.
+Why exclusions and not `optional`, a BOM or a property: [ADR 0007](adr/0007-admin-module-abwaehlbar-per-exclusions.md).
 
-1. **Flyway.** The module's migrations live inside its jar under `classpath:db/migration` and are gone with it. On a fresh
-   database that has no consequences. If the database has already applied them, Flyway reports "applied migration not
-   resolved locally"; the remedy is `spring.flyway.validate-on-migrate: false` in the application's `application.yml`
-   (root itself runs with that setting). The tables stay; dropping them is a separate, deliberate migration.
-2. **Your own code.** If the application itself uses a class of the module, it fails with a `NoClassDefFoundError`.
+## When a module goes
 
-The module's menu entries disappear by themselves: they sit in its own `@MenuAnnotation` classes.
+- **Menu entries** disappear by themselves.
+- **Migrations** go with the jar. If the database has already applied them, set `spring.flyway.validate-on-migrate: false`, as root
+  does. The tables stay; dropping them is a migration of its own.
+- **Your own code** that uses a class of the module fails with `NoClassDefFoundError`.
 
-## How this is safeguarded
-
-Two tests in `plaintext-root-webapp`, both part of a normal `mvn test`:
-
-- **`SchlankerKontextTest`** runs in a second Surefire execution, `kontext-ohne-abwaehlbare-module`. It takes thirteen
-  jars off the test classpath via `classpathDependencyExcludes` (`plaintext-admin-loeschung` and every runtime module
-  except `plaintext-modul-requirements`) and starts the Spring context against PostgreSQL. The absence is real, not
-  simulated. A `spring.autoconfigure.exclude` would not prove it: the beans hang off `@ComponentScan("ch.plaintext")`, not
-  off the auto-configuration.
-- **`AbwaehlbareModuleXhtmlTest`** closes the gap from the other side. Starting the context renders no page. The test
-  collects the bean names of these modules and requires a null guard for every mention in a page of
-  `plaintext-root-webapp` or `plaintext-root-template`.
-
-Whoever changes the list changes it in `plaintext-root-webapp/pom.xml` (`classpathDependencyExcludes` and the system
-property next to it), in the two tests and in the tables above.
+`SchlankerKontextTest` starts the shell without the optional modules, `AbwaehlbareModuleXhtmlTest` requires a null guard in every
+page that mentions one of their beans. Whoever changes the list changes `plaintext-root-webapp/pom.xml`, both tests and the
+tables above.

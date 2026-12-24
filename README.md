@@ -2,476 +2,108 @@
 
 [![Build Status](https://ci.plaintext.ch/api/badges/18/status.svg)](https://ci.plaintext.ch/repos/18)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
-[![Java](https://img.shields.io/badge/Java-21%2B-blue.svg)](https://openjdk.org/)
-[![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.x-green.svg)](https://spring.io/projects/spring-boot)
-[![PrimeFaces](https://img.shields.io/badge/PrimeFaces-16-orange.svg)](https://www.primefaces.org/)
-[![Coverage](https://img.shields.io/badge/Coverage-JaCoCo-green.svg)](#code-coverage)
 
-**Plaintext Root** is an open-source application framework for rapidly building multi-tenant web applications with Jakarta Faces (JSF), PrimeFaces, and Spring Boot. It provides a complete foundation including security, navigation, admin panels, user management, and a pluggable template system — so you can focus on your business logic.
-
-## Key Features
-
-- **Multi-Tenancy** — Built-in mandate system for data isolation between tenants
-- **Security** — Spring Security with role-based access control (User/Admin/Root), CSRF protection, session tracking
-- **Two-Factor Auth (TOTP)** — Optional, opt-in authenticator-app 2FA for local password users with recovery codes ([docs](docs/security/TOTP_2FA.md); default **off** via `plaintext.security.totp.enabled`)
-- **Page Access Guard** — Per-view authorization derived from menu visibility (roles + mandate), enforced in a servlet filter before the FacesServlet, with an allowlist/alias mechanism and a build-time invariant test ([docs](docs/security/PAGE_ACCESS_GUARD.md); `plaintext.security.page-guard.mode`)
-- **Menu System** — Annotation-driven menu builder with role-based visibility and badge support
-- **Admin Panels** — Pre-built admin modules for settings, sessions, cron jobs, mail texts, API tokens and more
-- **Runtime Modules** — Further modules are loaded as signed jars before the start and chosen per instance, without a new build ([docs](docs/OPTIONAL_MODULES.md))
-- **Template System** — Swappable UI templates (open-source Plaintext template included)
-- **Email** — Contracts and editable templates for system mail; the mail connection itself comes from the application
-- **API Tokens** — Token-based REST API authentication
-- **Cron Jobs** — Annotation-driven scheduled task system with monitoring UI
-- **User Preferences** — Persistent theme, layout, and UI preferences per user
-
-## Architecture
+Plaintext Root is an open-source framework for multi-tenant web applications on Spring Boot, Jakarta Faces and PrimeFaces.
+It brings the part that is the same every time: sign-in, roles, tenants, menu, admin pages and the page template. Your
+application adds its own modules and starts with its own domain instead of a login form.
 
 ```mermaid
-graph TD
-    subgraph app["Your application"]
-        APP["your-app-webapp"]
-    end
-
-    subgraph runtime["Runtime modules, own repositories"]
-        MODS["plaintext-modul-*<br/>signed jars, chosen per instance"]
-    end
-
-    subgraph shell["Application shell"]
-        WEBAPP["plaintext-root-webapp<br/>Spring Security, login, REST"]
-        TEMPLATE["plaintext-root-template<br/>UI template, tags, CSS, JS"]
-        LADER["plaintext-root-lader<br/>checks and loads runtime modules"]
-    end
-
-    subgraph admin["Admin modules (8)"]
-        ADMIN["settings, sessions, cron, i18n,<br/>oidc, apitoken, mailtemplate, loeschung"]
-    end
-
-    subgraph infra["Infrastructure"]
-        DATA["plaintext-root-jpa, -flyway, -menu-visibility<br/>entities, migrations, per-tenant menu"]
-        WEB["plaintext-root-web, -pageguard<br/>URL rewrite, MenuBean, page authorization"]
-    end
-
-    subgraph core["Core"]
-        COMMON["plaintext-root-common<br/>base classes, utilities"]
-        MENU["plaintext-root-menu<br/>annotation-driven menu"]
-        TABLE["plaintext-root-tablesettings<br/>table settings tag"]
-        IFACE["plaintext-root-interfaces<br/>contracts only"]
-    end
-
-    APP --> WEBAPP
-    LADER -.->|"loads at start"| MODS
-
-    WEBAPP --> TEMPLATE
-    WEBAPP --> LADER
-    WEBAPP --> ADMIN
-    WEBAPP --> DATA
-    WEBAPP --> WEB
-
-    ADMIN --> COMMON
-    ADMIN --> MENU
-    DATA --> COMMON
-    DATA --> MENU
-    WEB --> MENU
-
-    COMMON --> TABLE
-    COMMON --> IFACE
-    MENU --> IFACE
+graph LR
+    ROOT["Plaintext Root<br/>sign-in, roles, tenants,<br/>menu, admin pages, template"] --> APP["Your application"]
+    MOD["Modules<br/>compiled in, or signed jars<br/>loaded at start"] --> APP
+    APP --> DB[("PostgreSQL")]
 ```
 
-Solid arrows are Maven dependencies, read off the `pom.xml` files. To keep the
-picture readable, the direct dependencies on `plaintext-root-interfaces` and the
-webapp's own dependencies on the core are left out; so are the modules for
-annotation processing (`plaintext-root-katalog`) and tests
-(`plaintext-root-archtests`, `plaintext-root-testsupport`). Three things are worth knowing:
+## Start it in five minutes
 
-- **`plaintext-root-interfaces` contains contracts only** (`PlaintextCron`,
-  `SearchProvider`, `DeepLinkTarget`, …), so that a module can implement one
-  without pulling in the framework.
-- **Runtime modules are not part of this build.** `plaintext-root-lader` checks
-  their signature and loads them before Spring starts; see
-  [Runtime modules](docs/ARCHITECTURE.md#runtime-modules).
-- **`plaintext-root-template` has no Maven dependencies.** Swapping the UI shell
-  is a matter of replacing one jar.
-
-## Module Overview
-
-| Module | Description |
-|--------|-------------|
-| `plaintext-root-interfaces` | Shared interfaces for security, settings, menu visibility |
-| `plaintext-root-common` | `SuperModel`, repositories, roles, audit log, file stores, XStream serialization |
-| `plaintext-root-jpa` | Generic entity administration pages |
-| `plaintext-root-menu` | Annotation-driven menu system with hierarchical support |
-| `plaintext-root-menu-visibility` | Mandate-based menu visibility control |
-| `plaintext-root-flyway` | Database migration management |
-| `plaintext-root-pageguard` | Page Access Guard: per-view authorization derived from menu visibility (`REPORT`/`STRICT`) |
-| `plaintext-root-web` | Reusable web infrastructure: `.html` -> `.xhtml` URL rewrite, `SpringSecurityProvider`, `MenuBean`, debug controllers |
-| `plaintext-root-webapp` | Main web application with security, login, and controllers |
-| `plaintext-root-template` | UI Template |
-| `plaintext-root-tablesettings` | `pt:tableSettings` standalone (tag, JS, CSS, `ch.plaintext.boot.table`, all deps `provided`) for apps without `plaintext-root-template`, e.g. own theme / PrimeFaces 15. Do not combine with the template. |
-| `plaintext-admin-settings` | Application settings management UI |
-| `plaintext-admin-sessions` | Active session monitoring and insights |
-| `plaintext-admin-cron` | Cron job monitoring and management UI |
-| `plaintext-admin-apitoken` | API-token management for REST endpoints |
-| `plaintext-admin-i18n` | Translatable resource bundles and UI |
-| `plaintext-admin-oidc` | OIDC/OAuth2 provider configuration |
-| `plaintext-admin-mailtemplate` | Editable mail templates |
-| `plaintext-admin-loeschung` | Deletion life cycle of self-registered customer tenants |
-| `plaintext-root-lader` | Loads signed module jars before the Spring start |
-| `plaintext-root-katalog` | Annotation processor: catalogue of the public interfaces |
-| `plaintext-root-testsupport` | Embedded PostgreSQL and manifest check for tests |
-| `plaintext-root-archtests` | Shared ArchUnit architecture/lint tests |
-
-That is 23 modules. The authoritative list is the `<modules>` section of the root `pom.xml`.
-
-## Tech Stack
-
-| Technology | Version | Purpose |
-|-----------|---------|---------|
-| Java | 21+ | Language level (`<java.version>`); CI builds with JDK 25 |
-| Spring Boot | 4.x | Application framework |
-| Jakarta Faces | 4.1 | UI component framework |
-| PrimeFaces | 16.x | JSF component library |
-| JoinFaces | 6.x | Spring Boot + JSF integration |
-| PostgreSQL | 18+ | Database |
-| Flyway | — | Database migrations |
-| Lombok | latest | Boilerplate reduction |
-
-> Exact versions live in the parent `pom.xml`; the table above lists major
-> lines so this README does not need to be touched on every dependency bump.
-
-## Quick Start
-
-### Prerequisites
-
-- **Java 21+**; CI uses JDK 25 (e.g., via [SDKMAN](https://sdkman.io/): `sdk install java 25-open`)
-- **Maven 3.9+**
-- **Docker** or **Podman** — runs the local PostgreSQL from `compose.yaml`. There is no
-  embedded fallback database: the application needs a PostgreSQL to start.
-
-### 1. Clone and Build
+You need Java 21 or newer (CI uses 25), Maven 3.9 or newer and Docker or Podman.
 
 ```bash
 git clone https://github.com/Plaintext-Gmbh/plaintext-root.git
 cd plaintext-root
-
-# Build all modules (the build itself needs no database)
-mvn clean install -DskipTests
+mvn clean install -DskipTests                  # needs no database
+docker compose up -d                           # PostgreSQL on port 5434
+mvn spring-boot:run -pl plaintext-root-webapp  # http://localhost:8080
 ```
 
-### 2. Start PostgreSQL
+`compose.yaml` and `application.yml` use the same defaults, so nothing else has to be configured. For another PostgreSQL set
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`.
 
-```bash
-docker compose up -d
-```
+### First sign-in
 
-`compose.yaml` starts PostgreSQL on **port 5434** with database `plaintext_root`, user
-`plaintext`, password `plaintext` (data lives in `~/plaintext-root-db`). These are exactly the
-defaults in `plaintext-root-webapp/src/main/resources/application.yml`, so no profile and no
-extra configuration is needed.
+A fresh installation has **no user**. The root user is only created when the setup of the tenant `default` allows it, and its
+random password is shown nowhere. On a local development database:
 
-### 3. Run the Application
+1. Allow the root user, then restart the application. It creates `root@root.root`.
 
-```bash
-mvn spring-boot:run -pl plaintext-root-webapp
-```
+   ```bash
+   docker compose exec postgres psql -U plaintext plaintext_root \
+     -c "insert into setup_config (mandat, root_user_enabled) values ('default', true)"
+   ```
 
-The application starts at **http://localhost:8080**. A fresh installation has no user yet;
-[Getting started](docs/GETTING_STARTED.md#step-5-first-login) explains how to create the root user and set its password.
+2. Create a BCrypt hash of a password of your own, for example with `htpasswd -nBC 12 "" | tr -d ':\n'` (package `apache2-utils`), and store it. The
+   application asks for a new password at the first sign-in.
 
-Maintainers can use `./build 0` instead, which brings the compose stack up and runs
-`spring-boot:run` in one go (see [Maintainer-only tooling](#maintainer-only-tooling)).
-
-### 4. Use a Different PostgreSQL
-
-The datasource is assembled from environment variables with the compose defaults
-as fallback:
-
-```bash
-DB_HOST=myhost DB_PORT=5432 DB_NAME=mydb DB_USER=me DB_PASSWORD=secret \
-  mvn spring-boot:run -pl plaintext-root-webapp
-```
-
-The Docker-Compose integration of Spring Boot (`spring.docker.compose.enabled`) is
-**off** by default; set `DOCKER_COMPOSE_ENABLED=true` if you want the app to start
-`../compose.yaml` itself.
-
-### 5. Tests
-
-```bash
-mvn clean test                  # unit tests + JaCoCo coverage
-mvn clean verify                # + integration tests (embedded PostgreSQL, no Docker needed)
-mvn clean verify -DskipITs      # skip the integration tests
-```
-
-The Playwright UI tests need a Chromium that Playwright itself downloads once — the
-exact commands are in [CONTRIBUTING.md](CONTRIBUTING.md#playwright-ui-tests).
-
-## Multi-Tenancy
-
-Plaintext Root has built-in multi-tenancy support through the **mandate** system:
-
-- Each user is assigned to a mandate (tenant)
-- Data is separated per mandate by a `mandat` column. The repository base does not filter by itself: queries use the finders that take the mandate
-- Menu visibility can be controlled per mandate
-- Root users can switch between mandates at runtime
-- Entities extend `SuperModel`, which carries the `mandat` column and the audit fields
-
-## Menu System
-
-A menu entry is an annotated class ([docs](docs/MENU_SYSTEM.md)):
-
-```java
-@MenuAnnotation(
-    title = "My Feature",
-    parent = "Admin",           // parent menu item
-    link = "myfeature.html",    // target page
-    icon = "pi pi-star",        // PrimeIcons icon
-    order = 100,
-    roles = {"ADMIN"}           // required roles
-)
-public class MyMenu {
-}
-```
-
-Menus are automatically discovered, sorted, and rendered with role-based visibility.
-
-## Global Search (Cmd+K)
-
-A topbar search field (`⌘K` / `Ctrl+K`) queries every module through the `SearchProvider` interface and
-aggregates the results grouped by module. It mirrors the menu/dashboard registry pattern exactly: **root
-defines the interface, each module registers a `@Component`, root collects all beans automatically and
-queries them.** Each hit carries its own deep-link, so a click lands directly on the module's detail page —
-root never needs to know about the target pages.
-
-### How a module docks in
-
-A module contributes hits by providing a single `@Component` that implements `SearchProvider`
-(`ch.plaintext.boot.search.SearchProvider`, in `plaintext-root-interfaces`). No root change needed. The search
-itself is a runtime module, `plaintext-modul-search`.
-
-```java
-@Component
-@RequiredArgsConstructor
-public class KorrespondenzSearchProvider implements SearchProvider {
-    private final KorrespondenzRepository repo;
-    private final PlaintextSecurity security;
-
-    public String providerId()  { return "korrespondenz"; }
-    public String moduleTitle() { return "Korrespondenz"; } // must match the module's menu title
-
-    public List<SearchHit> search(String q, int limit) {
-        return repo.searchByMandat(security.getMandat(), q, limit).stream()
-            .map(k -> new SearchHitDTO(
-                k.getTitel(),                        // title
-                k.getDatum().toString(),             // subtitle
-                "korrespondenz.html?id=" + k.getId(),// deep-link (like a MenuAnnotation.link)
-                "pi pi-envelope",                    // icon
-                k.relevance(q)))                     // score (ranking within the group)
-            .collect(Collectors.toList());
-    }
-}
-```
-
-Key points:
-
-- **`getLink()` is the deep-link.** It is exactly a `MenuAnnotation.link` (relative to the context path,
-  e.g. `korrespondenz.html?id=42`). The frontend navigates to `contextPath + "/" + link`.
-- **Visibility is coupled to the menu.** `SearchService` only queries a provider when its `moduleTitle()`
-  matches a *visible* menu title (`MenuRegistry.getAllMenuItems()` → `isOn()`), so hits never leak from
-  modules the user/tenant cannot see. Each provider additionally scopes its own hits to the active tenant
-  via `PlaintextSecurity.getMandat()`.
-- **Cross-cutting root providers** (e.g. menu/page search, user search) are not tied to a single menu;
-  they return `isMenuScoped() == false` and enforce visibility/roles themselves.
-- **Robust & timeboxed.** A failing provider is caught and yields an empty list; queries under 2 chars are
-  ignored and query length is capped. Results are grouped by module and capped per module.
-
-### REST endpoint
-
-`GET /api/search?q=...` (authenticated; runs behind the normal app auth — no security-config change)
-returns JSON:
-
-```json
-{ "groups": [ { "module": "Korrespondenz",
-                "hits": [ { "title": "...", "subtitle": "...", "link": "...", "icon": "..." } ] } ] }
-```
-
-The topbar frontend debounces (~200 ms), supports ↑/↓/Enter/Esc, and navigates to the hit's deep-link on
-click. Two providers exist out of the box: **page/navigation search** (jump to any visible menu page, part of the
-search module) and **user search** (ROOT/ADMIN only → `useradmin.xhtml`). Other modules add their own.
-
-## Template System
-
-The UI template is a separate Maven module that can be swapped:
-
-```xml
-<!-- Open-source template (default) -->
-<dependency>
-    <groupId>ch.plaintext</groupId>
-    <artifactId>plaintext-root-template</artifactId>
-</dependency>
-```
-
-The template provides: layout CSS (light/dark), navigation JavaScript, XHTML templates (topbar, sidebar, config panel, footer), and theme color overrides.
-
-### Features
-
-- **Light/Dark mode** with persistent preference
-- **Two menu layouts**: Horizontal, Sidebar
-- **Color themes**: Green, Blue, Orange, plus custom colors
-- **Input styles**: Outlined or Filled
-- **Responsive** design with mobile sidebar
-
-## Database Migrations
-
-Flyway migrations are written in **PostgreSQL syntax** (the only database the framework runs on) and are located in each module's `src/main/resources/db/migration/` directory. Migration file names follow the pattern:
-
-```
-V{timestamp}__description.sql
-```
-
-The timestamp is the Unix time in seconds:
-
-```bash
-date +%s
-```
-
-See [docs/FLYWAY_MIGRATIONS.md](docs/FLYWAY_MIGRATIONS.md) for the conventions.
-
-## Security Roles
-
-| Role | Description |
-|------|-------------|
-| `ROLE_USER` | Standard user access |
-| `ROLE_ADMIN` | User management, admin panels |
-| `ROLE_ROOT` | Full access, mandate switching |
-
-Modules declare further roles, see the [role registry](docs/ROLE_REGISTRY.md).
-
-## Project Structure
-
-```
-plaintext-root/
-├── plaintext-root-*/       # framework modules and the runnable shell (plaintext-root-webapp)
-├── plaintext-admin-*/      # admin modules
-├── docs/                   # documentation
-├── quality/                # quality-gate configuration
-├── scripts/                # release and analysis scripts
-├── .woodpecker/            # CI pipelines
-├── compose.yaml            # PostgreSQL for development
-├── LICENSE                 # MPL 2.0
-└── NOTICE                  # third-party components
-```
-
-What each module contains: [module reference](docs/MODULE_REFERENCE.md).
-
-### Maintainer-only tooling
-
-The executable `build` and `start` scripts in the repository root are the
-maintainers' release/deploy TUI. They pull in shared shell libraries from
-[`plaintext-scripts`](https://github.com/Plaintext-Gmbh/plaintext-scripts) and
-assume a specific deployment environment. **They are not needed to build or run
-the project** — use the plain Maven commands from the Quick Start instead.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute.
-
-## Code Coverage
-
-Coverage reports are generated with [JaCoCo](https://www.jacoco.org/) during `mvn test`. Reports are available in each module's `target/site/jacoco/` directory.
-
-```bash
-# Run tests with coverage
-mvn clean test
-
-# Open report (example for webapp module)
-open plaintext-root-webapp/target/site/jacoco/index.html
-```
-
-CI prints a summary per module and fails when a module falls below the minimum, see [CI pipeline](docs/CI.md).
-
-## License
-
-This project is licensed under the [Mozilla Public License 2.0](LICENSE).
-
-The Java source files carry the MPL 2.0 header (a handful of recent test files do
-not yet — the license applies to them all the same). Third-party files that are
-checked into this repository (PrimeFlex, PrimeIcons, marked.js — all MIT; DOMPurify —
-Apache-2.0 or MPL-2.0) and
-the notable licenses among the Maven dependencies are listed in
-[NOTICE](NOTICE).
-
-## Security
-
-Please report security issues as described in [SECURITY.md](SECURITY.md) —
-not via public issues.
-
----
+   ```bash
+   docker compose exec postgres psql -U plaintext plaintext_root \
+     -c "update my_user_entity set password='<hash>' where username='root@root.root'"
+   ```
 
 ## Documentation
 
-Everything in this repository, grouped by what you are trying to do.
-
-### Evaluating the framework
+**Understand it**
 
 | Page | What it answers |
 |------|-----------------|
-| [Architecture](docs/ARCHITECTURE.md) | Modules and their real dependencies, multi-tenancy, request flow, data model, template system |
-| [Module reference](docs/MODULE_REFERENCE.md) | What each of the 23 modules contains and which classes matter |
-| [Architecture decisions](docs/adr/) | Why it is built this way — JSF over Spring MVC, discriminator-column tenancy, Maven multi-module over Spring Modulith, and more |
-| [Scope](docs/01-scope.md), [context](docs/02-kontext.md), [security](docs/05-security.md) | The short arc42 view: what root does, its neighbours, trust boundaries |
-| [Requirements log](docs/03-anforderungen.md), [change log per PR](docs/04-aenderungen.md) | What was asked for and what was changed, since December 2026 |
-| [Changelog](CHANGELOG.md) | What changed per release |
+| [Architecture](docs/ARCHITECTURE.md) | How it fits together, in diagrams |
+| [Module reference](docs/MODULE_REFERENCE.md) | What each module is for |
+| [Architecture decisions](docs/adr/README.md) | Why it is built this way |
+| [Scope](docs/01-scope.md), [context](docs/02-kontext.md), [security](docs/05-security.md) | The short arc42 view |
+| [German terms](docs/GERMAN_TERMS.md) | Glossary of the German names in the code |
 
-### Building an application on Plaintext Root
-
-| Page | What it answers |
-|------|-----------------|
-| [Getting started](docs/GETTING_STARTED.md) | Clone, build, run, and the first page |
-| [Menu system](docs/MENU_SYSTEM.md) | Declaring navigation with `@MenuAnnotation` — including why links end in `.html` |
-| [Page access guard](docs/security/PAGE_ACCESS_GUARD.md) | Per-view authorization derived from the menu; `REPORT` vs `STRICT` |
-| [Role registry](docs/ROLE_REGISTRY.md) | How a module declares its roles and who may assign them |
-| [Deep links](docs/DEEPLINKS.md) | Opening one record straight from an e-mail, without weakening the login |
-| [Optional modules](docs/OPTIONAL_MODULES.md) | Runtime modules chosen per instance, and what can be excluded with Maven |
-| [UI foundation](docs/ui/UI_GRUNDLAGE.md) | Page header, tables, colours and spacing for new pages |
-| [Table settings](docs/pt-tableSettings-einsetzen.md) | Columns, widths and profiles per user with `pt:tableSettings` |
-| [Pages with Thymeleaf and htmx](docs/ui/THYMELEAF_PAGES.md) | How a page of a new module comes about, without JSF |
-| [Guided tours](docs/ui/TOUREN.md) | A tour for a page, by configuration |
-| [Sidecar protocol](docs/SIDECAR_PROTOKOLL.md) | Connecting a standalone service |
-| [German terms](docs/GERMAN_TERMS.md) | Glossary for the German names that remain in packages, classes and tables |
-
-### Contributing to the framework
+**Build on it**
 
 | Page | What it answers |
 |------|-----------------|
-| [Contributing guide](CONTRIBUTING.md) | Build, test, code style, pull request process |
-| [CI pipeline](docs/CI.md) | What runs on a pull request and on `master`, and why this repository is release-only |
-| [Setting up Woodpecker](docs/ci/WOODPECKER_SETUP.md) | Runbook for wiring a repository to Woodpecker, with the known pitfalls |
-| [Flyway migrations](docs/FLYWAY_MIGRATIONS.md) | Naming, PostgreSQL-only rules, and the embedded test database |
+| [New module](docs/NEW_MODULE.md) | From an empty folder to a page in the running shell |
+| [Menu and pages](docs/MENU_SYSTEM.md) | Add a page and its menu entry |
+| [Roles](docs/ROLE_REGISTRY.md) | Declare roles, grant them, find out why a page is missing |
+| [Page access guard](docs/security/PAGE_ACCESS_GUARD.md) | Who may open which page |
+| [UI foundation](docs/ui/UI_GRUNDLAGE.md) | Page header, tables, colours and spacing |
+| [Pages with Thymeleaf and htmx](docs/ui/THYMELEAF_PAGES.md) | Pages of new modules, without JSF |
+| [Translations](docs/TRANSLATIONS.md) | German as the key, the CSV for the other languages |
+| [Table settings](docs/pt-tableSettings-einsetzen.md) | Columns, widths and profiles per user |
+| [Search](docs/SEARCH.md), [deep links](docs/DEEPLINKS.md), [tours](docs/ui/TOUREN.md) | Hits for the global search, links to one record, guided tours |
+| [Flyway migrations](docs/FLYWAY_MIGRATIONS.md) | Name and write a migration |
+| [Connections between modules](docs/CONNECTIONS.md) | Link modules by publish and subscribe; says what is built and what is planned |
+| [Optional modules](docs/OPTIONAL_MODULES.md) | Which modules an instance can choose or leave out |
+| [Sidecar protocol](docs/SIDECAR_PROTOKOLL.md) | Connect a standalone service |
 
-### Running it
+**Run it**
 
 | Page | What it answers |
 |------|-----------------|
-| [Prometheus and Grafana](docs/operator/PROMETHEUS.md) | Metrics endpoint and a starter dashboard |
-| [Start page of an instance](docs/ui/STARTSEITE.md) | What «Home» opens, and how to design a page of your own |
-| [Login links](docs/LOGIN_LINKS.md) | Parameters of the login page |
-| [Security events](docs/security/SICHERHEITSEREIGNISSE.md) | Log format for monitoring |
-| [Two-factor authentication](docs/security/TOTP_2FA.md) | TOTP: opt-in, off by default |
-| [Login paths](docs/security/LOGIN_PATHS.md) | The supported ways in — and the two that were removed, with the reasoning |
-| [Audit log](docs/security/AUDIT_LOG.md) | Destructive-action audit: who/when/what, append-only for admins and root since 3.159.0 |
-| [Security policy](SECURITY.md) | Reporting a vulnerability |
+| [Sign-in](docs/security/LOGIN_PATHS.md), [two-factor](docs/security/TOTP_2FA.md) | Ways to sign in, login links, second factor |
+| [Logs](docs/security/LOGS.md) | Security events for monitoring, audit log |
+| [Start page](docs/ui/STARTSEITE.md) | What «Home» opens |
+| [Prometheus and Grafana](docs/operator/PROMETHEUS.md) | Metrics and a starter dashboard |
 
-### Known gaps
+**Work on it**
 
-Honest list of what a newcomer will look for and not find yet:
+| Page | What it answers |
+|------|-----------------|
+| [Contributing](CONTRIBUTING.md) | Tests, code style, pull requests |
+| [CI pipeline](docs/CI.md) | What runs on a pull request and at a release |
+| [Changelog](CHANGELOG.md), [requirements](docs/03-anforderungen.md), [changes per PR](docs/04-aenderungen.md) | What changed and why |
 
-- **"My first application on top of the framework"** — the parent POM, the one
-  dependency, the minimal `application.yml`. Today this is spread across
-  [Getting started](docs/GETTING_STARTED.md) and
-  [ADR 0006](docs/adr/0006-releases-und-konsumenten-pins.md).
-- **A configuration reference.** Every `plaintext.*` property in one table.
-  They are currently documented where the feature is documented, and a few only
-  in the changelog.
-- **An upgrade guide.** The minor version is not SemVer; what a consumer has to
-  check when bumping is not written down anywhere.
+**Not written yet:** a guide for the first application on top of the framework, a table of all `plaintext.*` properties and an upgrade guide.
+The minor version is not SemVer; whether a release breaks something is stated in the changelog.
+
+Report security issues as described in [SECURITY.md](SECURITY.md), not in public issues.
+
+## License
+
+This project is licensed under the [Mozilla Public License 2.0](LICENSE). It applies to every source file, also to the few without a header.
+
+Third-party files checked into this repository keep their own licenses. [NOTICE](NOTICE) lists them, together with the notable licenses
+among the Maven dependencies.

@@ -26,7 +26,7 @@ Optional fine-tuning (with defaults):
 | `plaintext.security.totp.enabled` | `false` | master switch for the whole feature |
 | `plaintext.security.totp.issuer` | `Plaintext` | issuer name in the authenticator app (part of the `otpauth://` URI) |
 | `plaintext.security.totp.allowed-time-period-discrepancy` | `1` | tolerance in 30-second windows (±1 against clock drift, the RFC 6238 recommendation) |
-| `plaintext.security.totp-encryption-key` | remember-me key | key material that encrypts the stored secrets, see *Data model* |
+| `plaintext.security.totp-encryption-key` | remember-me key | key material that encrypts the stored secrets, see below |
 | `plaintext.security.totp.recovery-code-count` | `10` | number of one-time recovery codes generated during setup |
 | `plaintext.security.totp.enforce-for-roles` | `[]` | **placeholder** (not enforced yet), see *Enforcing* below |
 
@@ -104,22 +104,8 @@ POST /login  (username + password + _csrf)
 The property `plaintext.security.totp.enforce-for-roles` exists as a **placeholder** but is
 **not enforced**: setting up a second factor is up to the user.
 
-## Data model / migration
+## Stored secrets
 
-Columns of `MY_USER_ENTITY` (migrations `V1784100000__user_add_totp_2fa.sql` and
-`V1788027866__totp_secret_verschluesselt.sql`):
-
-| Column | Type | Meaning |
-| --- | --- | --- |
-| `TOTP_SECRET` | `VARCHAR(255)` | secret, encrypted with AES-256-GCM (prefix `enc1:`), `NULL` as long as it is not set up |
-| `TOTP_ENABLED` | `BOOLEAN DEFAULT FALSE` | only `TRUE` after confirmed setup |
-| `RECOVERY_CODES` | `VARCHAR(2000)` | XStream-serialized set of hashed recovery codes |
-
-**Keep the encryption key.** If it changes, the stored secrets can no longer be read and the users have to set up their second
-factor again. If neither key is configured, secrets are stored unencrypted, with a warning in the log.
-
-## Library
-
-[`dev.samstevens.totp`](https://github.com/samdjstevens/java-totp), a plain Java library with no Spring ties: Base32 secret, `otpauth://` URI, QR code (PNG data URI via
-ZXing) and code verification that tolerates time-window drift. The optional NTP `commons-net`
-time provider is excluded (we use `SystemTimeProvider`).
+The TOTP secret is encrypted with AES-256-GCM. **Keep the encryption key:** if it changes, the stored secrets can no longer be read and the
+users have to set up their second factor again. If neither `plaintext.security.totp-encryption-key` nor the remember-me key is configured, secrets are
+stored unencrypted, with a warning in the log.

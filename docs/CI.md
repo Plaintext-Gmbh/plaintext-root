@@ -1,26 +1,23 @@
 # CI pipeline
 
-What runs when you open a pull request, what runs on `master`, and what is different in this repository than in the
-applications built on it. The pipeline files are the source; this page explains the reasons.
+What runs on a pull request, what runs on `master`, and why. The files in `.woodpecker/` are the source. The engine is Woodpecker
+(`https://ci.plaintext.ch`).
 
-> **Engine: Woodpecker** (`https://ci.plaintext.ch`). The file `.ci-engine` in the repository root holds one word and
-> decides who is in charge. To wire up another repository, see [Setting up Woodpecker](ci/WOODPECKER_SETUP.md).
+```mermaid
+graph LR
+    PR["pull request"] --> B["build.yml<br/>build, unit tests, rules,<br/>loader probe"]
+    B --> P["playwright.yml<br/>browser tests"]
+    P --> M["merge to master"]
+    M --> D["deploy.yml<br/>tag, artifacts, next snapshot"]
+    W["weekly cron"] --> S["sonar.yml<br/>quality, CVE scan"]
+```
 
 ## The switch
 
-```
-.ci-engine        →  woodpecker
-```
-
-Every Woodpecker step sources `.woodpecker/waechter.sh` as its first command. The guard reads that file: on `github` it
-exits 0 immediately, so the pipeline reports success without having done anything. Two consequences:
-
-- Switching engines is a **commit**: you can see it in the log and revert it.
-- A green pipeline alone is not proof that anything ran. When you care, look for the guard's line in the step log:
-  `CI-Motor: woodpecker — dieser Step ist zustaendig und laeuft.`
-
-A typo in `.ci-engine` fails the step on purpose. Neither engine releasing is the safe outcome; both releasing the same
-commit is not.
+`.ci-engine` holds one word: `woodpecker`. Every step first sources `.woodpecker/waechter.sh`, which reads it; on `github` the step ends
+successfully without doing anything. **A green pipeline alone is therefore no proof that something ran.** Look for the line
+`CI-Motor: woodpecker — dieser Step ist zustaendig und laeuft.` in the log. A typo in the file fails the step on purpose: no
+engine releasing is safe, two engines releasing the same commit is not.
 
 Two GitHub Actions workflows remain, and neither builds or releases: `repo-lint.yaml` (Flyway version numbers across the
 repositories of the family, on pull requests and daily) and `renovate.yml` (dependency updates, weekly).
@@ -93,16 +90,10 @@ Markers in the subject of a merge commit:
 
 ### Half a release
 
-A single hanging upload once left both repositories with about half of the modules (card 1563). Since then:
-
-- The release step sets a request timeout of 5 minutes and explicit retries for the Maven resolver (`MAVEN_ARGS` in
-  `deploy.yml`). Retries cover connection failures only, never a read timeout.
-- `scripts/release-nachliefern.sh` probes each file, never touches an existing one, builds the modules the reactor did not
-  reach and verifies both repositories. A 409 on a file the probe did not see is an error.
-- `scripts/release-vollstaendig.sh` counts the files of a release in the repositories. It fails closed: whatever cannot be
-  judged gives exit 3, never 0.
-
-Self-tests with mock servers: `scripts/test-release-nachliefern.sh`, `scripts/test-release-vollstaendig.sh`.
+A hanging upload can leave half of the modules in the repositories. `scripts/release-nachliefern.sh` uploads what is missing and never touches
+an existing file. `scripts/release-vollstaendig.sh` counts the files of a release; what cannot be judged gives exit 3, never 0. A 409 on
+a file the check did not see is an error. Retries cover connection failures only, never a read timeout. Both have
+self-tests: `scripts/test-release-*.sh`.
 
 ### How the applications follow
 
@@ -119,35 +110,19 @@ nothing.
 
 ## Test reports
 
-Woodpecker has no artifact store and no report tab. The step `testbericht` therefore builds an **Allure** report from the
-JUnit XML, without an adapter in the test code, and hands it to a separate report service. The URL is printed at the end of
-the step log; reading it needs a login.
-
-- **Trend.** Each run fetches the history of the previous report first, so the report shows how the numbers moved.
-- **Clean-up** happens in the report service.
-- **A missing upload is not silent.** Without the token the step says so and goes green; a failing upload turns it red,
-  because an old report would otherwise look like the current run.
-
-`build.yml` runs Maven with `-Dmaven.build.cache.enabled=false` (card 1864): with the cache, unchanged modules would show an
-old result as the current one. `build.yml` and `playwright.yml` do not share a workspace, so the report covers the unit
-tests.
+The step `testbericht` builds an Allure report from the unit tests and uploads it. The URL is at the end of the step log; reading it needs a
+login. Without the upload token the step says so and stays green; a failing upload turns it red, because an old report would look like the
+current run. The Maven build cache is switched off in `build.yml`, because unchanged modules
+would otherwise show an old result as the current one.
 
 ## The weekly full analysis
 
-`.woodpecker/sonar.yml` runs on the cron `wochenanalyse`:
+`.woodpecker/sonar.yml` runs on the cron `wochenanalyse`: SonarQube, OWASP dependency check, SpotBugs, quality gate. The result is committed as
+`quality/quality-gate.properties` with `[skip ci]`.
 
-```
-SonarQube  →  OWASP dependency check (CVE)  →  SpotBugs  →  quality gate
-```
-
-The last step commits `quality/quality-gate.properties` back with `[skip ci]`. If a step fails, the maintainers are notified.
-
-- **The CVE scan needs a persistent NVD data set.** Without one it downloads everything, runs into the timeout and writes no
-  report. The step therefore aborts early if it has neither a data set nor an API key.
-- **A manual run has to say it means it.** `.woodpecker/analyse-freigabe.sh` demands the variable `analyse = voll`; otherwise
-  every step ends successfully having done nothing. The "Run pipeline" button starts *every* file with `event: manual`.
-- **Crons have to be switched on.** A cron created through the API may be disabled although a next run is displayed. Read the
-  `enabled` field back after creating one.
+- **The CVE scan needs a persistent NVD data set** or an API key; without both it aborts early.
+- **Crons have to be switched on.** A cron created through the API may be disabled although a next run is displayed. Read `enabled` back.
+- **A manual run needs the variable `analyse = voll`**, because «Run pipeline» starts every file.
 
 ## When something is red
 

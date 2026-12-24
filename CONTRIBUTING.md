@@ -1,96 +1,23 @@
 # Contributing to Plaintext Root
 
-Thank you for your interest in contributing to Plaintext Root! This document provides guidelines for contributing to this project.
+- **Bugs and ideas:** open an [issue](https://github.com/Plaintext-Gmbh/plaintext-root/issues), for a bug with the steps, what you expected and
+  what happened.
+- **Security problems:** no public issue, see [SECURITY.md](SECURITY.md).
+- **Code:** fork, branch from `master`, `mvn clean install`, pull request against `master`. What CI does with it:
+  [CI pipeline](docs/CI.md).
 
-## How to Contribute
+Build and start: [README](README.md#start-it-in-five-minutes). The tests need no database and no Docker, they start an embedded PostgreSQL.
 
-### Reporting Bugs
+## Commit messages
 
-- Use [GitHub Issues](https://github.com/Plaintext-Gmbh/plaintext-root/issues) to report bugs
-- Include steps to reproduce, expected behavior, and actual behavior
-- Add screenshots if applicable
+Nothing is generated from them, the content matters:
 
-### Suggesting Features
+- **Subject:** one line, what changed. The maintainers write German; English is fine.
+- **Body:** the *why*: the observation, the wrong assumption, the alternative you rejected.
+- What a consumer can notice also goes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md), in English. The release
+  renames that block and writes its own commit; do not do either by hand.
 
-- Open an [issue](https://github.com/Plaintext-Gmbh/plaintext-root/issues) to propose new features
-- Describe the use case and why it would be valuable
-
-### Security Issues
-
-Please do **not** open a public issue for a security problem. Follow the
-reporting process in [SECURITY.md](SECURITY.md).
-
-### Pull Requests
-
-1. Fork the repository
-2. Create a feature branch from `master`: `git checkout -b feature/my-feature`
-3. Make your changes
-4. Ensure the project builds and the tests pass: `mvn clean install`
-5. Commit with a descriptive message — see [Commit messages](#commit-messages) below
-6. Push to your fork and open a Pull Request against `master`
-
-### Commit messages
-
-There is no Conventional-Commits tooling in this repository and nothing is
-generated from commit messages. What matters is the content:
-
-- **Subject line:** one line, what changed. The maintainers write it in German;
-  English is fine for external contributions.
-- **Body:** the *why* — the observation, the wrong assumption, the alternative you
-  rejected. The code shows the *what*; the message is the only place the *why*
-  survives.
-- Changes a consumer can notice go under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md), in English.
-  The release renames that block and creates the `Prepare next development iteration`
-  commit — do not write either by hand.
-
-### Branch Protection
-
-- Direct pushes to `master` are restricted to maintainers
-- All contributions must go through Pull Requests
-- Contributors can create branches and open PRs freely
-
-### What happens to your PR in CI
-
-- `.woodpecker/build.yml` builds, runs the unit tests and starts the application once
-  with the module loader. `.woodpecker/playwright.yml` runs the browser tests. Neither
-  publishes anything.
-- What each step does, and what to do when one is red: [CI pipeline](docs/CI.md).
-
-## Development Setup
-
-### Prerequisites
-
-- Java 21+; CI uses JDK 25 (e.g. via [SDKMAN](https://sdkman.io/): `sdk install java 25-open`)
-- Maven 3.9+
-- Docker or Podman — only needed to run the application against the local
-  PostgreSQL from `compose.yaml`. The build, the unit tests **and** the
-  integration tests run without it: the integration tests boot an embedded
-  PostgreSQL (`io.zonky.test:embedded-postgres`, class `EmbeddedPg` in `plaintext-root-testsupport`).
-
-### Quick Start
-
-```bash
-# Clone the repository
-git clone https://github.com/Plaintext-Gmbh/plaintext-root.git
-cd plaintext-root
-
-# Build the project (no database needed)
-mvn clean install -DskipTests
-
-# Start the local PostgreSQL (port 5434, db/user/password: plaintext_root/plaintext/plaintext)
-docker compose up -d
-
-# Run the application
-mvn spring-boot:run -pl plaintext-root-webapp
-```
-
-The app is then available at <http://localhost:8080>. There is no embedded
-fallback database — the compose defaults match `application.yml`, so nothing else
-needs configuring. See the [README](README.md) for the environment variables that
-point the app at another PostgreSQL, and [Getting started](docs/GETTING_STARTED.md#step-5-first-login)
-for the first sign-in.
-
-### Running Tests
+## Tests
 
 ```bash
 mvn clean test                  # unit tests + JaCoCo coverage
@@ -124,59 +51,25 @@ mvn -pl plaintext-root-webapp failsafe:integration-test failsafe:verify \
 No separately started application is needed — the IT classes start Spring Boot
 against the embedded PostgreSQL themselves.
 
-## Reading the Code
+## Reading the code
 
-A few conventions that are not obvious from the outside:
+- **«Karte NNN»** or «card NNN» names a card on the internal board of the maintainers. You never need access to it; refer to GitHub issues
+  (`#123`) yourself.
+- Domain terms in the code are German (`Mandat`, `Rollenzuteilung`): [glossary](docs/GERMAN_TERMS.md).
 
-- Comments referring to **"Karte NNN"** name a card on the maintainers' internal
-  Kanban board. That board has no public URL and is not linked to GitHub issues;
-  the number is a breadcrumb for the maintainers, the sentence next to it is what
-  matters. You never need access to the board to understand the code. External
-  contributions should reference GitHub issues (`#123`) instead.
-- Domain terms in class and column names are German (`Mandat`, `Anforderung`,
-  `Rollenzuteilung`, …). [docs/GERMAN_TERMS.md](docs/GERMAN_TERMS.md) is the glossary.
-- Architecture decisions are recorded in [docs/adr/](docs/adr/).
+## Code style
 
-## Code Style
-
-- Follow existing code conventions
-- Use meaningful variable and method names
-- Keep the existing German UI wording where you touch it; code, comments in new
-  files and documentation are English (see [docs/GERMAN_TERMS.md](docs/GERMAN_TERMS.md))
-- Architecture rules are enforced by ArchUnit tests in `plaintext-root-archtests`
-  — if one of those fails, it is telling you about a convention, not a flake
-- Add the MPL 2.0 license header to new Java files. Almost every Java file in the
-  repository carries it (a handful of recent test files do not); the license
-  itself applies through [LICENSE](LICENSE) and the `<licenses>` block of the
-  parent `pom.xml` regardless, so a missing header is a nit, not a blocker:
+- Follow the code around you. Code, comments in new files and documentation are English, the wording of the UI is German.
+- A failing ArchUnit test from `plaintext-root-archtests` points at a convention, it is no flake.
+- Every JSF form carries the CSRF token (`CsrfFormInvariantTest`), see [menu and pages](docs/MENU_SYSTEM.md#a-jsf-page).
+- Migrations: [Flyway migrations](docs/FLYWAY_MIGRATIONS.md).
+- New Java files start with the license header. The license applies through [LICENSE](LICENSE) also where the header is missing:
 
 ```java
 /* This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 ```
-
-- New JSF forms must carry the CSRF token, which a repository-wide invariant
-  test enforces:
-
-```xhtml
-<h:form id="fm">
-    <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-    ...
-</h:form>
-```
-
-## Database Migrations
-
-Flyway migrations live in each module's `src/main/resources/db/migration/` and
-are named `V{Unix time in seconds}__description.sql`:
-
-```bash
-date +%s
-```
-
-Never modify a migration that has already been released — add a new one. Details:
-[Flyway migrations](docs/FLYWAY_MIGRATIONS.md).
 
 ## License
 
