@@ -152,7 +152,7 @@ services:
 
 steps:
   browser-smoke:
-    image: mcr.microsoft.com/playwright/java:v1.64.0-noble
+    image: mcr.microsoft.com/playwright/java:v1.66.1-noble
     environment:
       # Karte 1542: eigenes lokales Repository je Lauf. install schreibt NUR nach
       # /woodpecker/m2-pipeline (Workspace dieses Laufs); das geteilte /root/.m2 ist nur
@@ -245,10 +245,10 @@ steps:
       - >-
         mvn -B -pl plaintext-root-webapp -Dmaven.build.cache.enabled=false
         failsafe:integration-test failsafe:verify
-        -Dit.test=SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT
+        -Dit.test=SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT,MusterBilderPlaywrightIT
 
   berichte-bei-fehlschlag:
-    image: mcr.microsoft.com/playwright/java:v1.64.0-noble
+    image: mcr.microsoft.com/playwright/java:v1.66.1-noble
     # Substitute for `actions/upload-artifact` with `if: failure()`. Woodpecker has
     # no artifact storage — the reports therefore go into the step log instead of
     # a download. That is the honest substitute, not an equivalent feature

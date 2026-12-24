@@ -399,6 +399,14 @@
             <version>${plaintext-primeunit.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- The sample pages themselves, compared as pictures by MusterBilderPlaywrightIT (Karte 3153). -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-primeunit</artifactId>
+            <version>${plaintext-primeunit.version}</version>
+            <classifier>muster</classifier>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Karte 2621, Option 1: die Huellen-Tests (u.a. FreigabeLinkKetteTest, KryptoHaertungVertragTest,
              MenuClassesTest, RootPagesPlaywrightIT, PlaywrightPageIT, GlobaleSucheMenuPlaywrightIT,

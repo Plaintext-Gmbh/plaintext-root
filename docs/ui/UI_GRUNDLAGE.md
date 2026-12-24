@@ -58,6 +58,20 @@ holds the guide with one sample page each for a list, a dialog and a form.
 - One page without Maven, after the first test run:
   `java -cp "$(cat plaintext-root-webapp/target/primeunit-klassenpfad.txt)" ch.plaintext.primeunit.PlaintextPrimeUnit <page>`
 
+## Pictures of the sample pages (card 3153)
+
+`MusterBilderPlaywrightIT` compares the three sample pages of `plaintext-primeunit` (list, dialog, form) and the style guide
+with the accepted pictures in `plaintext-root-webapp/src/test/resources/bilder`: light and dark, 1440 and 390 px wide. Only the
+content is compared; menu, top bar and footer are left out because every new page or version changes them.
+
+- **Red:** the message names page, number of differing pixels and their area. The picture and the difference in red are in
+  `plaintext-root-webapp/target/bildvergleich` after a local run.
+- **Run it locally:** `mvn install -DskipTests`, then `./bildvergleich.sh`. It needs Docker, because the pictures hold only with
+  the fonts of the Playwright image. A plain Maven run on the host skips the test. After a change to the template build the
+  webapp too: it carries a copy of the CSS.
+- **The change is intended:** `./bildvergleich.sh abnehmen`, look at the pictures in the pull request, commit them with the
+  change. A new version of Playwright, of `plaintext-primeunit` or of the style guide can need the same.
+
 ## Buttons and frames: spacing comes from the shell (card 3004)
 
 - **Buttons never stick together.** Every `.ui-button` has a margin of `2px 4px` from `button-spacing.css`, i.e. 8 px

@@ -28,7 +28,8 @@ body .ui-button {
  * Ein Margin dazwischen sieht dort nach Fehler aus.
  *
  * Erhoben am Bestand (grep ueber *.xhtml in plaintext-root und plaintext-app):
- *   p:datePicker      16 Dateien  -> Monats-/Jahresnavigation im Kalenderkopf
+ *   p:datePicker      16 Dateien  -> Monats-/Jahresnavigation im Kalenderkopf (.ui-datepicker) und der
+ *                                    Kalenderknopf am Feld (.p-datepicker, Karte 3205)
  *   p:selectOneButton  2 Dateien  -> Segmentierte Auswahl
  *   p:splitButton      1 Datei    -> Hauptaktion + Aufklapp-Pfeil
  *   p:chips            2 Dateien  -> Loesch-Kreuze in den Chips
@@ -42,6 +43,7 @@ body .ui-selectmanybutton .ui-button,
 body .ui-inputgroup .ui-button,
 body .ui-paginator .ui-button,
 body .ui-datepicker .ui-button,
+body .p-datepicker .ui-button,
 body .ui-chips .ui-button {
     margin: 0;
 }

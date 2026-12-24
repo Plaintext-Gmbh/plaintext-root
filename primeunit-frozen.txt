@@ -1,60 +1,213 @@
-# Frozen violations, written by PrimeUnit: <count> <rule> <file>. "0 <rule> *" marks a rule as frozen.
+# Frozen violations, written by PrimeUnit: <count> <rule> <file> | <component> <attribute>. "0 <rule> *" marks a rule as frozen.
 # Numbers only go down. A rule is frozen once, on purpose: -Dprimeunit.freeze=<rule> (or: all), never in CI.
 0 ajax-ziel-container *
 0 ajax-ziel-in-tabelle *
 0 bild-alt *
-1 bild-alt plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
+1 bild-alt plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | h:graphicImage
 0 dialog-breite *
-1 dialog-breite plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml
+1 dialog-breite plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | p:dialog width
 0 dialog-mobile-safe *
 0 dialog-process *
-1 dialog-process plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml
+1 dialog-process plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:commandButton
 0 echte-umlaute *
-1 echte-umlaute plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml
+1 echte-umlaute plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
 0 ein-growl *
 0 el-anfuehrungszeichen *
 0 el-geschlossen *
 0 el-im-kommentar *
-1 el-im-kommentar plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml
-1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/resources/menu.xhtml
-1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml
-1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml
-1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml
-1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml
+1 el-im-kommentar plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | -
+1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/resources/menu.xhtml | -
+1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml | -
+1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml | -
+1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | -
+1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | -
 0 fester-text *
-17 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml
-45 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml
-18 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml
-37 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml
-25 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml
-22 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml
-21 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml
-26 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml
-5 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml
-6 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml
-7 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/settings.xhtml
-15 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml
-14 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml
-1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/adminentities.xhtml
-12 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml
-1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/rootentities.xhtml
-8 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenu.xhtml
-17 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml
-7 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menudiagnose.xhtml
-227 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml
-2 fester-text plaintext-root-template/src/main/resources/META-INF/resources/includes/footer.xhtml
-1 fester-text plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml
-19 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml
-17 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml
-2 fester-text plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml
-14 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml
-12 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml
-17 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
-1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml
-1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml
-6 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml
-2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml
-11 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml
+5 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | h:outputText value
+3 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | p:column headerText
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | p:commandButton title
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | p:confirm header
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | p:confirm message
+4 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | pt:colText header
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/admin-api-token.xhtml | ui:define #text
+9 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | h:outputText value
+5 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | li #text
+8 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:column headerText
+2 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:commandButton title
+4 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:commandButton value
+2 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:confirm header
+2 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:confirm message
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:dialog header
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:inputText placeholder
+6 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:outputLabel value
+3 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | p:panel header
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | ui:define #text
+5 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | h:outputText value
+8 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | p:column headerText
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | p:commandButton title
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | p:confirm header
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | p:confirm message
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/root-api-token.xhtml | ui:define #text
+24 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | h:outputText value
+8 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | p:column headerText
+1 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | p:commandButton title
+3 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | p:commandButton value
+1 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | p:dialog header
+2 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | f:selectItem itemLabel
+6 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | h:outputText value
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p #text
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:autoComplete placeholder
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:column headerText
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:commandButton title
+3 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:commandButton value
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:confirm header
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:confirm message
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:dataTable emptyMessage
+3 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:dialog header
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:fileUpload label
+1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:inputTextarea placeholder
+2 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p:linkButton value
+1 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | h:outputLabel value
+2 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | h:panelGroup #text
+1 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | p #text
+10 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | p:column headerText
+5 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | p:commandButton value
+1 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | p:dataTable emptyMessage
+1 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-loeschung/src/main/resources/META-INF/resources/loeschung.xhtml | ui:define #text
+3 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p #text
+4 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:column headerText
+2 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:commandButton title
+2 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:commandButton value
+1 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:confirm header
+1 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:confirm message
+1 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:dataTable emptyMessage
+2 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:fieldset legend
+3 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | p:outputLabel value
+1 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-mailtemplate/src/main/resources/META-INF/resources/mailtemplates.xhtml | ui:define #text
+6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel
+9 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | h:outputText value
+2 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:column headerText
+1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:commandButton value
+1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:fileUpload label
+4 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
+3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText requiredMessage
+3 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | p:column headerText
+1 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | ui:define #text
+3 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | h:outputText value
+3 fester-text plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:column headerText
+1 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/settings.xhtml | f:selectItem itemLabel
+3 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/settings.xhtml | h:outputText value
+2 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/settings.xhtml | p:column headerText
+1 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/settings.xhtml | p:inputText placeholder
+5 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | f:selectItem itemLabel
+3 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | h:outputText value
+2 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | img alt
+2 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | p:confirm message
+2 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | p:fileUpload label
+1 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | p:inputText placeholder
+9 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | p:column headerText
+1 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | p:commandButton value
+1 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | p:confirm header
+1 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | p:confirm message
+1 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-root-flyway/src/main/resources/META-INF/resources/flyway.xhtml | ui:define #text
+1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/adminentities.xhtml | ui:define #text
+2 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | f:selectItem itemLabel
+7 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | p:commandButton value
+1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | p:confirm header
+1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | p:confirm message
+1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | p:fileUpload label
+1 fester-text plaintext-root-jpa/src/main/resources/META-INF/resources/rootentities.xhtml | ui:define #text
+3 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenu.xhtml | h:outputText value
+3 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenu.xhtml | p #text
+2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenu.xhtml | strong #text
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | f:selectItem itemLabel
+3 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | h4 #text
+4 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | h:outputText value
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | h:panelGroup #text
+5 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | p #text
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | p:confirm header
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | p:confirm message
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/mandatemenudetail.xhtml | span #text
+5 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menudiagnose.xhtml | h:outputText value
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menudiagnose.xhtml | h:panelGroup #text
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menudiagnose.xhtml | p #text
+11 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | a #text
+62 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | b #text
+17 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | div #text
+9 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | h2 #text
+4 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | h3 #text
+9 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | i #text
+20 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | li #text
+50 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | p #text
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | pt:seitenkopf titel
+9 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
+23 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
+11 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | th #text
+1 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | ui:define #text
+2 fester-text plaintext-root-template/src/main/resources/META-INF/resources/includes/footer.xhtml | ui:fragment #text
+1 fester-text plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | p:commandLink #text
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | f:selectItem itemLabel
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | h:outputLabel value
+3 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | h:outputText value
+2 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:column headerText
+4 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton title
+4 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton value
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:dataTable emptyMessage
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:fileUpload label
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:inputText placeholder
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:selectBooleanCheckbox itemLabel
+2 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | f:selectItem itemLabel
+7 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:column headerText
+2 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:commandButton title
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:commandButton value
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:confirm header
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:confirm message
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:dataTable emptyMessage
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:inputText placeholder
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:outputLabel value
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml | p:menuButton ariaLabel
+1 fester-text plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml | p:menuButton title
+6 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | h:outputText value
+5 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | p:button value
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | p:panel header
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | h2 #text
+4 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | p #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | p:commandButton value
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | p:inputText requiredMessage
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | p:outputLabel value
+3 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | strong #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/einladen.xhtml | ui:define #text
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | button aria-label
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | button title
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | h2 #text
+3 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | h:panelGroup #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | i title
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | label #text
+3 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | p:commandButton value
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | p:confirm header
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | p:confirm message
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | ui:define #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | title #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | title #text
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p #text
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:column headerText
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:panel header
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | pt:seitenkopf titel
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | ui:define #text
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | h:outputText value
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | f:selectItem itemLabel
+3 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | h:outputText value
+3 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:column headerText
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:commandButton title
+2 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:selectCheckboxMenu label
+1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | small #text
 0 formular-csrf *
 0 formular-id *
 0 formular-id-eindeutig *
@@ -62,33 +215,76 @@
 0 kein-inline-script *
 0 kein-resources-pfad *
 0 kein-style *
-2 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml
-4 kein-style plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml
-21 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml
-1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/footer.xhtml
-1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/template.xhtml
-34 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml
-1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colAmount.xhtml
-1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colDate.xhtml
-2 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml
-16 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml
-4 kein-style plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml
-7 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml
-5 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml
-2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
-5 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml
-18 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml
-2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml
+1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | h:outputText style
+1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:column style
+2 kein-style plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | div style
+2 kein-style plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | img style
+6 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | a style
+4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | div style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | h5 style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | input style
+8 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | span style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/footer.xhtml | p style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/template.xhtml | p:ajaxStatus style
+4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | a style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | div style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | form style
+4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | h:form style
+8 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | i style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | img style
+6 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | li style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | p:commandLink style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | span style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | ul style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colAmount.xhtml | p:column style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colDate.xhtml | p:column style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml | h:outputText style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml | p:column style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | h:outputText style
+5 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | h:panelGroup style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | i style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:column style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:inputText style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:selectOneMenu style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | h:panelGroup style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:inputNumber style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/freigabeLinks.xhtml | p:inputText style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | h:outputText style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | h:panelGroup style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | p:commandButton style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | p:inputText style
+1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | p:selectOneMenu style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml | div style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml | h1 style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml | i style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml | p style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml | ul style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | i style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | span style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | a style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | button style
+2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | div style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
+3 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | a style
+2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | button style
+7 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | div style
+2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | hr style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | input style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | label style
+2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | span style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | h:graphicImage style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | p:inputText style
+1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style
 0 keine-media-query *
-1 keine-media-query plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml
-1 keine-media-query plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml
-1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml
-1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml
+1 keine-media-query plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | style
+1 keine-media-query plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | style
+1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | style
+1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | style
+1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
+1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | style
+1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | style
+1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | style
 0 knopf-nur-symbol *
 0 nosec-static *
 0 onchange-submit *
@@ -96,7 +292,8 @@
 0 sri-crossorigin *
 0 sri-hash *
 0 tabelle-mobil *
-1 tabelle-mobil plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml
+1 tabelle-mobil plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:dataTable
+1 tabelle-mobil plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | p:dataTable
 0 tag-erbt-attribut *
 0 tag-reservierter-name *
 0 taglib-attribut *
@@ -109,9 +306,9 @@
 0 uebersetzung-it *
 0 wohlgeformt *
 0 wortliste *
-1 wortliste plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml
-3 wortliste plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml
-1 wortliste plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml
-1 wortliste plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml
-1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml
-1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/startseite-setup.xhtml
+1 wortliste plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:commandButton
+3 wortliste plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | p:commandButton
+1 wortliste plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | p:commandButton
+1 wortliste plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton
+1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:commandButton
+1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/startseite-setup.xhtml | p:commandButton
