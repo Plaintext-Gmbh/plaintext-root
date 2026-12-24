@@ -144,7 +144,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
 
         } catch (Exception e) {
             log.error("Error exporting entities", e);
-            addErrorMessage("Fehler beim Export", e.getMessage());
+            addErrorMessage("Fehler beim Export", FacesMessages.grund(e));
         }
     }
 
@@ -206,7 +206,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
 
         } catch (Exception e) {
             log.error("Error importing entities", e);
-            addErrorMessage("Fehler beim Import", "Import fehlgeschlagen: " + e.getMessage());
+            addErrorMessage("Fehler beim Import", "Import fehlgeschlagen: " + FacesMessages.grund(e));
             // Transaction will rollback automatically due to @Transactional
         }
     }

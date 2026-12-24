@@ -338,7 +338,7 @@ public class I18nBackingBean implements Serializable {
 
         } catch (Exception e) {
             log.error("Error importing CSV file", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "CSV Import fehlgeschlagen: " + e.getMessage());
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "CSV Import fehlgeschlagen: " + FacesMessages.grund(e));
         }
     }
 

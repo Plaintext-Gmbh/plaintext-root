@@ -27,4 +27,9 @@ Notiz speichern;it;Salva nota
 placeholders: `"Mandat '" + name + "' erstellt."` needs the line `Mandat '%1' erstellt.;en;Tenant '%1' created.` The entry with
 the longest fixed text wins. An unknown message stays German and is not listed as a gap, because it may contain names.
 
+**Reason of an exception:** use `FacesMessages.grund(e)`, never `e.getMessage()`. A sentence our own code wrote stays visible,
+anything else becomes «Unerwarteter Fehler. …» and the details go to the log. The sentence needs its own line in the seed file;
+after a colon (`"Fehler beim Speichern: " + grund(e)`) it is translated as well. `FacesMessages.uebersetzteMeldung` builds a
+message for a `ConverterException`.
+
 The language switch in the topbar is enabled per tenant with `branding.i18n.enabled`.

@@ -383,7 +383,7 @@ public class MandateMenuBackingBean implements Serializable {
             FacesContext.getCurrentInstance().getExternalContext().redirect("mandatemenu.xhtml");
         } catch (Exception e) {
             log.error("Error saving mandate menu configuration", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Speichern: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Speichern: " + FacesMessages.grund(e));
         }
     }
 
@@ -407,7 +407,7 @@ public class MandateMenuBackingBean implements Serializable {
             FacesContext.getCurrentInstance().getExternalContext().redirect("mandatemenu.xhtml");
         } catch (Exception e) {
             log.error("Error deleting mandate menu configuration", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Löschen: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Löschen: " + FacesMessages.grund(e));
         }
     }
 
@@ -503,7 +503,7 @@ public class MandateMenuBackingBean implements Serializable {
 
         } catch (Exception e) {
             log.error("Error toggling mode", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Umschalten des Modus: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Umschalten des Modus: " + FacesMessages.grund(e));
         }
     }
 }

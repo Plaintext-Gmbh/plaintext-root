@@ -2196,3 +2196,93 @@ CSV wählen;it;Scegli CSV
 Eintrag nicht gefunden, die Liste hat sich geändert. Bitte neu laden.;en;Entry not found, the list has changed. Please reload.
 Eintrag nicht gefunden, die Liste hat sich geändert. Bitte neu laden.;fr;Entrée introuvable, la liste a changé. Veuillez recharger.
 Eintrag nicht gefunden, die Liste hat sich geändert. Bitte neu laden.;it;Voce non trovata, l'elenco è cambiato. Ricaricare.
+Unerwarteter Fehler. Versuchen Sie es nochmals oder wenden Sie sich an die Administration.;en;Unexpected error. Try again or contact the administration.
+Unerwarteter Fehler. Versuchen Sie es nochmals oder wenden Sie sich an die Administration.;fr;Erreur inattendue. Réessayez ou adressez-vous à l'administration.
+Unerwarteter Fehler. Versuchen Sie es nochmals oder wenden Sie sich an die Administration.;it;Errore imprevisto. Riprovi o si rivolga all'amministrazione.
+Maximale Anzahl Tokens erreicht (%1);en;Maximum number of tokens reached (%1)
+Maximale Anzahl Tokens erreicht (%1);fr;Nombre maximal de jetons atteint (%1)
+Maximale Anzahl Tokens erreicht (%1);it;Numero massimo di token raggiunto (%1)
+Ein Token mit diesem Namen existiert bereits: %1;en;A token with this name already exists: %1
+Ein Token mit diesem Namen existiert bereits: %1;fr;Un jeton portant ce nom existe déjà: %1
+Ein Token mit diesem Namen existiert bereits: %1;it;Esiste già un token con questo nome: %1
+Token nicht gefunden;en;Token not found
+Token nicht gefunden;fr;Jeton introuvable
+Token nicht gefunden;it;Token non trovato
+Ungültiges Bildformat: %1. Erlaubt: PNG, WEBP, JPEG;en;Invalid image format: %1. Allowed: PNG, WEBP, JPEG
+Ungültiges Bildformat: %1. Erlaubt: PNG, WEBP, JPEG;fr;Format d'image non valable: %1. Autorisés: PNG, WEBP, JPEG
+Ungültiges Bildformat: %1. Erlaubt: PNG, WEBP, JPEG;it;Formato immagine non valido: %1. Consentiti: PNG, WEBP, JPEG
+Datei zu gross (max. 2 MB);en;File too large (max. 2 MB)
+Datei zu gross (max. 2 MB);fr;Fichier trop volumineux (max. 2 Mo)
+Datei zu gross (max. 2 MB);it;File troppo grande (max. 2 MB)
+Dateiinhalt passt nicht zum Bildformat %1. Erlaubt: PNG, WEBP, JPEG;en;The file content does not match the image format %1. Allowed: PNG, WEBP, JPEG
+Dateiinhalt passt nicht zum Bildformat %1. Erlaubt: PNG, WEBP, JPEG;fr;Le contenu du fichier ne correspond pas au format d'image %1. Autorisés: PNG, WEBP, JPEG
+Dateiinhalt passt nicht zum Bildformat %1. Erlaubt: PNG, WEBP, JPEG;it;Il contenuto del file non corrisponde al formato immagine %1. Consentiti: PNG, WEBP, JPEG
+Keine Ablage gewählt.;en;No storage selected.
+Keine Ablage gewählt.;fr;Aucun stockage sélectionné.
+Keine Ablage gewählt.;it;Nessun archivio selezionato.
+Kein Schreibrecht auf die Ablage «%1».;en;No write permission for storage «%1».
+Kein Schreibrecht auf die Ablage «%1».;fr;Pas de droit d'écriture sur le stockage «%1».
+Kein Schreibrecht auf die Ablage «%1».;it;Nessun diritto di scrittura sull'archivio «%1».
+Kein Leserecht auf die Ablage «%1».;en;No read permission for storage «%1».
+Kein Leserecht auf die Ablage «%1».;fr;Pas de droit de lecture sur le stockage «%1».
+Kein Leserecht auf die Ablage «%1».;it;Nessun diritto di lettura sull'archivio «%1».
+Speicher-Ablagen gibt es in dieser Anwendung nicht.;en;This application has no storages.
+Speicher-Ablagen gibt es in dieser Anwendung nicht.;fr;Cette application n'a pas de stockage.
+Speicher-Ablagen gibt es in dieser Anwendung nicht.;it;Questa applicazione non ha archivi.
+Die Ablage «%1» ist nicht (mehr) eingerichtet.;en;Storage «%1» is not set up (any more).
+Die Ablage «%1» ist nicht (mehr) eingerichtet.;fr;Le stockage «%1» n'est pas (ou plus) configuré.
+Die Ablage «%1» ist nicht (mehr) eingerichtet.;it;L'archivio «%1» non è (più) configurato.
+Das Ziel fehlt.;en;The target is missing.
+Das Ziel fehlt.;fr;La destination manque.
+Das Ziel fehlt.;it;Manca la destinazione.
+«%1» lässt sich nicht in sich selbst verschieben.;en;«%1» cannot be moved into itself.
+«%1» lässt sich nicht in sich selbst verschieben.;fr;«%1» ne peut pas être déplacé dans lui-même.
+«%1» lässt sich nicht in sich selbst verschieben.;it;«%1» non può essere spostato in sé stesso.
+«%1» gibt es in diesem Ordner nicht.;en;«%1» does not exist in this folder.
+«%1» gibt es in diesem Ordner nicht.;fr;«%1» n'existe pas dans ce dossier.
+«%1» gibt es in diesem Ordner nicht.;it;«%1» non esiste in questa cartella.
+Dateityp von «%1» ist hier nicht erlaubt (erlaubt: %2).;en;The file type of «%1» is not allowed here (allowed: %2).
+Dateityp von «%1» ist hier nicht erlaubt (erlaubt: %2).;fr;Le type de fichier de «%1» n'est pas autorisé ici (autorisés: %2).
+Dateityp von «%1» ist hier nicht erlaubt (erlaubt: %2).;it;Il tipo di file di «%1» non è consentito qui (consentiti: %2).
+Die Datei ist grösser als %1 Bytes.;en;The file is larger than %1 bytes.
+Die Datei ist grösser als %1 Bytes.;fr;Le fichier dépasse %1 octets.
+Die Datei ist grösser als %1 Bytes.;it;Il file supera %1 byte.
+Ungültiger Name «%1»: ein einzelner Datei- oder Ordnername, ohne / \ . .. und Steuerzeichen.;en;Invalid name «%1»: a single file or folder name, without / \ . .. and control characters.
+Ungültiger Name «%1»: ein einzelner Datei- oder Ordnername, ohne / \ . .. und Steuerzeichen.;fr;Nom non valable «%1»: un seul nom de fichier ou de dossier, sans / \ . .. ni caractères de contrôle.
+Ungültiger Name «%1»: ein einzelner Datei- oder Ordnername, ohne / \ . .. und Steuerzeichen.;it;Nome non valido «%1»: un solo nome di file o cartella, senza / \ . .. e caratteri di controllo.
+Lokale Ablagen sind aus: plaintext.ablagen.lokal.basis ist nicht gesetzt.;en;Local storages are off: plaintext.ablagen.lokal.basis is not set.
+Lokale Ablagen sind aus: plaintext.ablagen.lokal.basis ist nicht gesetzt.;fr;Les stockages locaux sont désactivés: plaintext.ablagen.lokal.basis n'est pas défini.
+Lokale Ablagen sind aus: plaintext.ablagen.lokal.basis ist nicht gesetzt.;it;Gli archivi locali sono disattivati: plaintext.ablagen.lokal.basis non è impostato.
+Bitte einen Unterordner angeben.;en;Please enter a subfolder.
+Bitte einen Unterordner angeben.;fr;Veuillez indiquer un sous-dossier.
+Bitte einen Unterordner angeben.;it;Indichi una sottocartella.
+Ungültiger Pfad.;en;Invalid path.
+Ungültiger Pfad.;fr;Chemin non valable.
+Ungültiger Pfad.;it;Percorso non valido.
+Probe nicht lesbar.;en;The test file is not readable.
+Probe nicht lesbar.;fr;Le fichier de test n'est pas lisible.
+Probe nicht lesbar.;it;Il file di prova non è leggibile.
+An diesem Pfad liegt ein Ordner.;en;There is a folder at this path.
+An diesem Pfad liegt ein Ordner.;fr;Un dossier se trouve à cet emplacement.
+An diesem Pfad liegt ein Ordner.;it;In questo percorso c'è una cartella.
+An diesem Pfad liegt eine Datei.;en;There is a file at this path.
+An diesem Pfad liegt eine Datei.;fr;Un fichier se trouve à cet emplacement.
+An diesem Pfad liegt eine Datei.;it;In questo percorso c'è un file.
+Datei nicht gefunden.;en;File not found.
+Datei nicht gefunden.;fr;Fichier introuvable.
+Datei nicht gefunden.;it;File non trovato.
+Datei grösser als 50 MB.;en;File larger than 50 MB.
+Datei grösser als 50 MB.;fr;Fichier de plus de 50 Mo.
+Datei grösser als 50 MB.;it;File più grande di 50 MB.
+Ein Ordner lässt sich nicht in sich selbst verschieben.;en;A folder cannot be moved into itself.
+Ein Ordner lässt sich nicht in sich selbst verschieben.;fr;Un dossier ne peut pas être déplacé dans lui-même.
+Ein Ordner lässt sich nicht in sich selbst verschieben.;it;Una cartella non può essere spostata in sé stessa.
+Quelle nicht gefunden.;en;Source not found.
+Quelle nicht gefunden.;fr;Source introuvable.
+Quelle nicht gefunden.;it;Origine non trovata.
+Ziel existiert bereits.;en;The target already exists.
+Ziel existiert bereits.;fr;La destination existe déjà.
+Ziel existiert bereits.;it;La destinazione esiste già.
+Ordner nicht gefunden.;en;Folder not found.
+Ordner nicht gefunden.;fr;Dossier introuvable.
+Ordner nicht gefunden.;it;Cartella non trovata.

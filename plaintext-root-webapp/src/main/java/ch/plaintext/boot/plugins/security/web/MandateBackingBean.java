@@ -174,7 +174,7 @@ public class MandateBackingBean implements Serializable {
 
         } catch (Exception e) {
             log.error("Error creating mandat", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Erstellen des Mandats: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Erstellen des Mandats: " + FacesMessages.grund(e));
         }
     }
 
@@ -193,7 +193,7 @@ public class MandateBackingBean implements Serializable {
             log.debug("Updated mandat for user {} to {}", Log.mail(user.getUsername()), user.getMandat());
         } catch (Exception e) {
             log.error("Error saving user mandat", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Speichern: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Speichern: " + FacesMessages.grund(e));
         }
     }
 
@@ -241,7 +241,7 @@ public class MandateBackingBean implements Serializable {
             entferneMenuekonfiguration(entfernt);
         } catch (Exception e) {
             log.error("Menuekonfiguration des Mandats '{}' konnte nicht entfernt werden", entfernt, e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Entfernen: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Entfernen: " + FacesMessages.grund(e));
             return;
         }
 

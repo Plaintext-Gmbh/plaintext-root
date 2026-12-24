@@ -196,7 +196,7 @@ public class AblageAuswahl implements Serializable {
             vergiss();
             laden();
         } catch (IllegalArgumentException e) {
-            FacesMessages.error(e.getMessage());
+            FacesMessages.error(FacesMessages.grund(e));
         }
     }
 
@@ -225,7 +225,7 @@ public class AblageAuswahl implements Serializable {
                     .sorted(Comparator.comparing((Eintrag e) -> !e.ordner()).thenComparing(e -> e.name().toLowerCase(Locale.ROOT)))
                     .toList();
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error("Ordner nicht lesbar", e.getMessage());
+            FacesMessages.error("Ordner nicht lesbar", FacesMessages.grund(e));
         }
     }
 
@@ -265,7 +265,7 @@ public class AblageAuswahl implements Serializable {
             inhalt = lies(name);
             gewaehlt = name;
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error("Öffnen nicht möglich", e.getMessage());
+            FacesMessages.error("Öffnen nicht möglich", FacesMessages.grund(e));
         }
     }
 
@@ -281,7 +281,7 @@ public class AblageAuswahl implements Serializable {
                     .stream(() -> new ByteArrayInputStream(b))
                     .build();
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error("Herunterladen nicht möglich", e.getMessage());
+            FacesMessages.error("Herunterladen nicht möglich", FacesMessages.grund(e));
         }
     }
 
@@ -293,7 +293,7 @@ public class AblageAuswahl implements Serializable {
             speichere(f.getFileName(), f.getContent());
             FacesMessages.info("«" + f.getFileName() + "» gespeichert.");
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error("Hochladen nicht möglich", e.getMessage());
+            FacesMessages.error("Hochladen nicht möglich", FacesMessages.grund(e));
         }
     }
 
@@ -371,7 +371,7 @@ public class AblageAuswahl implements Serializable {
             FacesMessages.info("Ordner «" + neuerOrdner.strip() + "» angelegt.");
             neuerOrdner = null;
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error("Ordner anlegen nicht möglich", e.getMessage());
+            FacesMessages.error("Ordner anlegen nicht möglich", FacesMessages.grund(e));
         }
     }
 
@@ -415,7 +415,7 @@ public class AblageAuswahl implements Serializable {
             FacesMessages.error("Der Ordner «" + markiert + "» ist nicht leer",
                     "Zum Löschen samt Inhalt «Mit gesamtem Inhalt löschen» ankreuzen.");
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error(VERSCHIEBEN.equals(aktion) ? "Verschieben nicht möglich" : "Löschen nicht möglich", e.getMessage());
+            FacesMessages.error(VERSCHIEBEN.equals(aktion) ? "Verschieben nicht möglich" : "Löschen nicht möglich", FacesMessages.grund(e));
         }
     }
 

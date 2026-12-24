@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.admin.loeschung;
 
+import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import org.springframework.context.annotation.Scope;
@@ -140,7 +141,7 @@ public class LoeschungBackingBean {
             r.run();
             meldung = ok;
         } catch (RuntimeException e) {
-            meldung = "Fehler: " + e.getMessage();
+            meldung = "Fehler: " + FacesMessages.grund(e);
         }
     }
 

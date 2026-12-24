@@ -160,7 +160,7 @@ public class I18nService implements I18nProvider {
             String label = key.substring(0, key.length() - suffix.length());
             int length = PLACEHOLDER.matcher(label).replaceAll("").length();
             if (length > bestLength && length >= 3) {
-                String filled = fill(label, entry.getValue(), message);
+                String filled = fill(label, entry.getValue(), message, targetLanguage);
                 if (filled != null) {
                     best = filled;
                     bestLength = length;
@@ -173,7 +173,7 @@ public class I18nService implements I18nProvider {
     private static final Pattern PLACEHOLDER = Pattern.compile("%[1-9]");
 
     /** Puts the values of {@code message} into {@code translated}, or {@code null} if {@code label} does not fit. */
-    private static String fill(String label, String translated, String message) {
+    private String fill(String label, String translated, String message, String targetLanguage) {
         String[] parts = PLACEHOLDER.split(label, -1);
         List<String> numbers = PLACEHOLDER.matcher(label).results().map(MatchResult::group).toList();
         if (numbers.isEmpty()) {
@@ -187,7 +187,10 @@ public class I18nService implements I18nProvider {
             if (to < from || !message.startsWith(parts[i], to)) {
                 return null;
             }
-            values.put(numbers.get(i - 1), message.substring(from, to));
+            String value = message.substring(from, to);
+            // "Saving failed: <sentence of our own exception>". Only a sentence after a colon: a single word may be user data.
+            boolean reason = parts[i - 1].endsWith(": ") && value.indexOf(' ') > 0;
+            values.put(numbers.get(i - 1), reason ? translateMessage(value, targetLanguage) : value);
             from = to + parts[i].length();
         }
         return PLACEHOLDER.matcher(translated)
