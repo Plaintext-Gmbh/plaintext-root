@@ -16,6 +16,7 @@ import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
+import ch.plaintext.sessions.service.HttpSessionRegistry;
 import jakarta.annotation.PostConstruct;
 import jakarta.inject.Named;
 import jakarta.servlet.http.HttpSession;
@@ -744,7 +745,7 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             audit.setTargetUserId(targetUserId);
             audit.setTargetUsername(targetUsername);
             audit.setStartedAt(LocalDateTime.now());
-            audit.setSessionId(sessionId);
+            audit.setSessionId(HttpSessionRegistry.hash(sessionId));
             impersonationAuditRepository.save(audit);
         } catch (Exception e) {
             log.error("Konnte Impersonation-Audit-Eintrag (Start) nicht speichern", e);

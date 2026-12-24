@@ -13,6 +13,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
+import static ch.plaintext.sessions.service.HttpSessionRegistry.hash;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @ExtendWith(MockitoExtension.class)
@@ -36,7 +37,7 @@ class HttpSessionRegistryTest {
         registry.registerSession("sess-1", session1);
 
         assertThat(registry.getActiveSessionCount()).isEqualTo(1);
-        assertThat(registry.getSession("sess-1")).isPresent();
+        assertThat(registry.getSession(hash("sess-1"))).isPresent();
     }
 
     @Test
@@ -45,12 +46,12 @@ class HttpSessionRegistryTest {
         registry.unregisterSession("sess-1");
 
         assertThat(registry.getActiveSessionCount()).isZero();
-        assertThat(registry.getSession("sess-1")).isEmpty();
+        assertThat(registry.getSession(hash("sess-1"))).isEmpty();
     }
 
     @Test
     void getSessionReturnsEmptyForUnknownId() {
-        Optional<HttpSession> result = registry.getSession("nonexistent");
+        Optional<HttpSession> result = registry.getSession(hash("nonexistent"));
         assertThat(result).isEmpty();
     }
 
@@ -59,17 +60,17 @@ class HttpSessionRegistryTest {
         registry.registerSession("sess-1", session1);
         registry.registerSession("sess-2", session2);
 
-        assertThat(registry.getSession("sess-1")).contains(session1);
-        assertThat(registry.getSession("sess-2")).contains(session2);
+        assertThat(registry.getSession(hash("sess-1"))).contains(session1);
+        assertThat(registry.getSession(hash("sess-2"))).contains(session2);
     }
 
     @Test
-    void getAllSessionIdsReturnsAllRegisteredIds() {
+    void getAllSessionIdHashesReturnsAllRegisteredSessions() {
         registry.registerSession("sess-1", session1);
         registry.registerSession("sess-2", session2);
 
-        List<String> ids = registry.getAllSessionIds();
-        assertThat(ids).containsExactlyInAnyOrder("sess-1", "sess-2");
+        List<String> ids = registry.getAllSessionIdHashes();
+        assertThat(ids).containsExactlyInAnyOrder(hash("sess-1"), hash("sess-2"));
     }
 
     @Test
@@ -92,12 +93,21 @@ class HttpSessionRegistryTest {
         registry.registerSession("sess-1", session2);
 
         assertThat(registry.getActiveSessionCount()).isEqualTo(1);
-        assertThat(registry.getSession("sess-1")).contains(session2);
+        assertThat(registry.getSession(hash("sess-1"))).contains(session2);
     }
 
     @Test
     void unregisterNonExistentSessionDoesNotThrow() {
         registry.unregisterSession("nonexistent");
         assertThat(registry.getActiveSessionCount()).isZero();
+    }
+
+    @Test
+    void hashIsSha256InHexAndTheSessionIdItselfFindsNothing() {
+        assertThat(hash("abc")).isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assertThat(hash(null)).isNull();
+
+        registry.registerSession("sess-1", session1);
+        assertThat(registry.getSession("sess-1")).isEmpty();
     }
 }

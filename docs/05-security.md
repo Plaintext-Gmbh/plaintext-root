@@ -6,7 +6,7 @@
 - Page access follows the menu; admin and root pages are additionally locked by fixed rules
   ([security/PAGE_ACCESS_GUARD.md](security/PAGE_ACCESS_GUARD.md)).
 - Session list: `ADMIN` sees and ends only sessions of the own tenant, never those of `ROOT` accounts. The session id
-  appears neither in pages nor in logs (card 3050).
+  appears neither in pages nor in logs, the database holds only its SHA-256 (card 3050).
 - MCP tools check scope, role and MCP release ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)).
 
 ## Data

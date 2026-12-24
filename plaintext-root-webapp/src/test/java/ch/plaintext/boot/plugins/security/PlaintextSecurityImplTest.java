@@ -904,7 +904,7 @@ class PlaintextSecurityImplTest {
 
     @Test
     void startImpersonation_asRoot_switchesAuthAndRecordsAudit() {
-        requestWithSession();
+        MockHttpServletRequest request = requestWithSession();
         authWith("root@x.ch", "ROLE_ROOT", "PROPERTY_MYUSERID_1");
 
         MyUserEntity target = new MyUserEntity();
@@ -930,6 +930,8 @@ class PlaintextSecurityImplTest {
         assertEquals("target@x.ch", saved.getTargetUsername());
         assertNotNull(saved.getStartedAt());
         assertNull(saved.getEndedAt());
+        assertEquals(ch.plaintext.sessions.service.HttpSessionRegistry.hash(request.getSession().getId()),
+                saved.getSessionId(), "only the hash, never the session ID (Karte 3050)");
     }
 
     @Test

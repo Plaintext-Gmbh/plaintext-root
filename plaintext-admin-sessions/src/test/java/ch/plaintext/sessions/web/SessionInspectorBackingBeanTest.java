@@ -24,6 +24,7 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Optional;
 
+import static ch.plaintext.sessions.service.HttpSessionRegistry.hash;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
@@ -59,7 +60,7 @@ class SessionInspectorBackingBeanTest {
     private void waehle(String sessionId) {
         UserSession zeile = new UserSession();
         zeile.setId(7L);
-        zeile.setSessionId(sessionId);
+        zeile.setSessionId(hash(sessionId));
         when(userSessionRepository.findById(7L)).thenReturn(Optional.of(zeile));
         bean.setSelectedId(7L);
     }
@@ -80,7 +81,7 @@ class SessionInspectorBackingBeanTest {
         waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("key1", "key2"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
         when(httpSession.getAttribute("key1")).thenReturn("value1");
         when(httpSession.getAttribute("key2")).thenReturn(42);
@@ -94,7 +95,7 @@ class SessionInspectorBackingBeanTest {
     @Test
     void loadSessionAttributesWithSessionNotInRegistry() {
         waehle("nonexistent");
-        when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
+        when(sessionRegistry.getSession(hash("nonexistent"))).thenReturn(Optional.empty());
 
         bean.loadSessionAttributes();
 
@@ -139,7 +140,7 @@ class SessionInspectorBackingBeanTest {
         waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("small", "large"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
         when(httpSession.getAttribute("small")).thenReturn("a");
         when(httpSession.getAttribute("large")).thenReturn("a very long string value that should be larger in serialized form");
@@ -157,7 +158,7 @@ class SessionInspectorBackingBeanTest {
 
         Object nonSerializable = new Object();
         Enumeration<String> attrNames = Collections.enumeration(List.of("obj"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
         when(httpSession.getAttribute("obj")).thenReturn(nonSerializable);
 
@@ -172,7 +173,7 @@ class SessionInspectorBackingBeanTest {
         waehle("sess-123");
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("nullKey"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
         when(httpSession.getAttribute("nullKey")).thenReturn(null);
 
@@ -185,7 +186,7 @@ class SessionInspectorBackingBeanTest {
     @Test
     void onUserChangeCallsLoadSessionAttributes() {
         waehle("nonexistent");
-        when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
+        when(sessionRegistry.getSession(hash("nonexistent"))).thenReturn(Optional.empty());
 
         bean.onUserChange();
 
@@ -196,7 +197,7 @@ class SessionInspectorBackingBeanTest {
     @Test
     void refreshCallsLoadSessionAttributes() {
         waehle("nonexistent");
-        when(sessionRegistry.getSession("nonexistent")).thenReturn(Optional.empty());
+        when(sessionRegistry.getSession(hash("nonexistent"))).thenReturn(Optional.empty());
 
         bean.refresh();
 
@@ -224,7 +225,7 @@ class SessionInspectorBackingBeanTest {
         String largeValue = sb.toString();
 
         Enumeration<String> attrNames = Collections.enumeration(List.of("large"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
         when(httpSession.getAttribute("large")).thenReturn(largeValue);
 
@@ -237,12 +238,12 @@ class SessionInspectorBackingBeanTest {
     void loadActiveSessionsMapsRepositoryResults() {
         UserSession us1 = new UserSession();
         us1.setId(1L);
-        us1.setSessionId("sess-aaa");
+        us1.setSessionId(hash("sess-aaa"));
         us1.setUsername("alice");
 
         UserSession us2 = new UserSession();
         us2.setId(2L);
-        us2.setSessionId("sess-bbb");
+        us2.setSessionId(hash("sess-bbb"));
         us2.setUsername("bob");
 
         when(userSessionRepository.findAllByActive(true)).thenReturn(List.of(us1, us2));
@@ -253,7 +254,7 @@ class SessionInspectorBackingBeanTest {
         when(httpSession.getId()).thenReturn("sess-aaa");
         // loadSessionAttributes will be called, the own session (row 1) is preselected
         when(userSessionRepository.findById(1L)).thenReturn(Optional.of(us1));
-        when(sessionRegistry.getSession("sess-aaa")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-aaa"))).thenReturn(Optional.of(httpSession));
         Enumeration<String> attrNames = Collections.enumeration(List.of());
         when(httpSession.getAttributeNames()).thenReturn(attrNames);
 
@@ -282,7 +283,7 @@ class SessionInspectorBackingBeanTest {
     @Test
     void loadSessionAttributesHandlesExceptionFromGetAttributeNames() {
         waehle("sess-err");
-        when(sessionRegistry.getSession("sess-err")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-err"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenThrow(new RuntimeException("Session invalidated"));
 
         bean.loadSessionAttributes();
@@ -295,7 +296,7 @@ class SessionInspectorBackingBeanTest {
         waehle("sess-123");
 
         Enumeration<String> attrNames1 = Collections.enumeration(List.of("key1"));
-        when(sessionRegistry.getSession("sess-123")).thenReturn(Optional.of(httpSession));
+        when(sessionRegistry.getSession(hash("sess-123"))).thenReturn(Optional.of(httpSession));
         when(httpSession.getAttributeNames()).thenReturn(attrNames1);
         when(httpSession.getAttribute("key1")).thenReturn("val1");
 

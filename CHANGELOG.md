@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- **Session ids are stored as SHA-256 only** (Karte 3050): `user_session` and `impersonation_audit` receive the hash, and
+  `HttpSessionRegistry` finds a session by it (`getSession`, `invalidateSession` and `getAllSessionIdHashes`, formerly
+  `getAllSessionIds`, work with `HttpSessionRegistry.hash(id)`). Rows written before stay as they are until the contract migration of
+  the following release; their sessions have ended with the restart.
+
 ## [3.184.0] - 2026-12-23
 
 ### Added

@@ -642,7 +642,8 @@ class SecurityTest {
     /** The row is written asynchronously (SessionAuditWriter). */
     private ch.plaintext.sessions.entity.UserSession zeile(AngemeldeteSession session) throws InterruptedException {
         for (int i = 0; i < 100; i++) {
-            var zeilen = userSessionRepository.findBySessionId(id(session));
+            var zeilen = userSessionRepository.findBySessionId(
+                    ch.plaintext.sessions.service.HttpSessionRegistry.hash(id(session)));
             if (!zeilen.isEmpty()) {
                 return zeilen.get(0);
             }
@@ -707,6 +708,13 @@ class SecurityTest {
                 assertFalse(seite.contains(id(s)), "Sitzungs-ID steht in der Seite");
             }
         }
+    }
+
+    @Test
+    void sitzungsIdStehtNurAlsPruefwertInDerDatenbank() throws Exception {
+        AngemeldeteSession session = meldeTestUserAn();
+        assertTrue(zeile(session).getSessionId().matches("[0-9a-f]{64}"));
+        assertTrue(userSessionRepository.findBySessionId(id(session)).isEmpty(), "Sitzungs-ID steht im Klartext da");
     }
 
     @Test

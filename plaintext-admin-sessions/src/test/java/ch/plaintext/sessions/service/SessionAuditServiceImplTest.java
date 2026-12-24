@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static ch.plaintext.sessions.service.HttpSessionRegistry.hash;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -75,7 +76,7 @@ class SessionAuditServiceImplTest {
         UserSession session = new UserSession();
         session.setUserId(userId);
         session.setUsername(username);
-        session.setSessionId(sessionId);
+        session.setSessionId(hash(sessionId));
         session.setActive(true);
         return session;
     }
@@ -102,7 +103,7 @@ class SessionAuditServiceImplTest {
 
         service.updateOrCreate(42L, "sess-1", authentication, "ua");
 
-        verify(repository).upsertSession(eq(42L), eq("testuser"), eq("sess-1"),
+        verify(repository).upsertSession(eq(42L), eq("testuser"), eq(hash("sess-1")),
                 eq("testMandat"), eq("ua"), any(LocalDateTime.class));
     }
 
@@ -117,7 +118,7 @@ class SessionAuditServiceImplTest {
 
         service.updateOrCreate(42L, "sess-new", authentication, "TestAgent/1.0");
 
-        verify(repository).upsertSession(eq(42L), eq("testuser"), eq("sess-new"),
+        verify(repository).upsertSession(eq(42L), eq("testuser"), eq(hash("sess-new")),
                 eq("testMandat"), eq("TestAgent/1.0"), any(LocalDateTime.class));
         verify(repository, never()).save(any(UserSession.class));
         verify(repository, never()).delete(any(UserSession.class));
@@ -134,7 +135,7 @@ class SessionAuditServiceImplTest {
 
         service.updateOrCreate(42L, "sess-new", authentication, "ua");
 
-        verify(repository).upsertSession(eq(42L), eq("testuser"), eq("sess-new"),
+        verify(repository).upsertSession(eq(42L), eq("testuser"), eq(hash("sess-new")),
                 eq("unknown"), eq("ua"), any(LocalDateTime.class));
     }
 
@@ -142,7 +143,7 @@ class SessionAuditServiceImplTest {
     void updateOrCreateSetsUnknownUsernameWhenAuthenticationIsNull() {
         service.updateOrCreate(42L, "sess-new", null, "ua");
 
-        verify(repository).upsertSession(eq(42L), eq("unknown"), eq("sess-new"),
+        verify(repository).upsertSession(eq(42L), eq("unknown"), eq(hash("sess-new")),
                 eq("unknown"), eq("ua"), any(LocalDateTime.class));
     }
 
@@ -156,7 +157,7 @@ class SessionAuditServiceImplTest {
 
         service.updateOrCreate(42L, "sess-1", authentication, null);
 
-        verify(repository).upsertSession(eq(42L), eq("testuser"), eq("sess-1"),
+        verify(repository).upsertSession(eq(42L), eq("testuser"), eq(hash("sess-1")),
                 eq("testMandat"), eq(""), any(LocalDateTime.class));
     }
 
@@ -253,7 +254,7 @@ class SessionAuditServiceImplTest {
         service.forceLogout(gewaehlt, "sess-admin");
 
         assertThat(http.isInvalid()).isTrue();
-        assertThat(registry.getSession("sess-1")).isEmpty();
+        assertThat(registry.getSession(hash("sess-1"))).isEmpty();
         verify(widerruf).widerrufe("kollege");
         assertThat(gewaehlt.getActive()).isFalse();
         assertThat(zweite.getActive()).isFalse();

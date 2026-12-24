@@ -6,6 +6,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 | Date | Card | Change |
 |-------|-------|----------|
 | 2026-12-23 | 3083 | `RegistrationService`: mail `auth.registration-konto` to the owner of an existing account; `PasswordResetService` and `MagicLinkService.sendInBackground` send on a virtual thread |
+| 2026-12-23 | 3050 | Session ids only as SHA-256: `HttpSessionRegistry.hash` is applied before writing `user_session` and `impersonation_audit`, the registry uses the same value as its key. No migration here: the lint and the rule expand/contract want the `UPDATE` of old rows one release later, because the old slot still writes plain ids during the switch |
 | 2026-12-23 | 3126 | `pt:deleteButton`: default title and single run of the action; `pt:colText`, `pt:colDate`, `pt:colAmount` empty heading without `header`. `PlaintextTaglibVertragTest` rejects names in tag files that EL resolves itself |
 | 2026-12-23 | 3050, 3118 | Access rules and user administration brought up to date: pages answer only under their own address, the data administration leaves out more fields and types, deleting an account also ends its sign-ins and additional tenants, `UserMandateRepository.deleteByUsername` has its own transaction. `BrandingBean` keeps its values per tenant. No migration |
 | 2026-12-23 | 3112 | Data administration for ADMIN offers only types whose repository has `findByMandat(String)` (`EntityRegistryService.getMandatAwareEntities`) |

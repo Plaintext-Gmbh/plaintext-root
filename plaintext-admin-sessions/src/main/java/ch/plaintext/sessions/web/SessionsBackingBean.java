@@ -6,6 +6,7 @@ package ch.plaintext.sessions.web;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.sessions.entity.UserSession;
+import ch.plaintext.sessions.service.HttpSessionRegistry;
 import ch.plaintext.sessions.service.SessionAuditServiceImpl;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
@@ -131,7 +132,7 @@ public class SessionsBackingBean implements Serializable {
             }
             ExternalContext externalContext = FacesContext.getCurrentInstance().getExternalContext();
             String ownSessionId = externalContext.getSessionId(false);
-            boolean own = selected.getSessionId().equals(ownSessionId);
+            boolean own = selected.getSessionId().equals(HttpSessionRegistry.hash(ownSessionId));
             sessionService.forceLogout(selected, ownSessionId);
             if (own) {
                 // This session is gone, nothing can be rendered any more.
