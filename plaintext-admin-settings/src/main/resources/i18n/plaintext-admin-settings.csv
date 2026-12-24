@@ -1,0 +1,259 @@
+defaultLabel;languageCode;translatedText
+Settings;en;Settings
+Settings;fr;Paramètres
+Settings;it;Impostazioni
+Neue Einstellung;en;New Setting
+Neue Einstellung;fr;Nouveau paramètre
+Neue Einstellung;it;Nuova impostazione
+Alle Gruppen;en;All groups
+Alle Gruppen;fr;Tous les groupes
+Alle Gruppen;it;Tutti i gruppi
+Suchen...;en;Search...
+Suchen...;fr;Rechercher...
+Suchen...;it;Cerca...
+Bearbeiten;en;Edit
+Bearbeiten;fr;Modifier
+Bearbeiten;it;Modifica
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Einstellung wirklich löschen?;en;Really delete this setting?
+Einstellung wirklich löschen?;fr;Supprimer vraiment ce paramètre?
+Einstellung wirklich löschen?;it;Eliminare davvero questa impostazione?
+Schlüssel;en;Key
+Schlüssel;fr;Clé
+Schlüssel;it;Chiave
+Vorgabe des Moduls;en;Module default
+Vorgabe des Moduls;fr;Valeur par défaut du module
+Vorgabe des Moduls;it;Predefinito del modulo
+Wert;en;Value
+Wert;fr;Valeur
+Wert;it;Valore
+Typ;en;Type
+Typ;fr;Type
+Typ;it;Tipo
+Mandat;en;Tenant
+Mandat;fr;Mandant
+Mandat;it;Mandante
+gilt für alle Mandanten;en;applies to all tenants
+gilt für alle Mandanten;fr;s'applique à tous les mandants
+gilt für alle Mandanten;it;vale per tutti i mandanti
+Ebene;en;Level
+Ebene;fr;Niveau
+Ebene;it;Livello
+Letzte Änderung;en;Last Modified
+Letzte Änderung;fr;Dernière modification
+Letzte Änderung;it;Ultima modifica
+Geheimnis eines Speichers setzen (nur schreiben);en;Set a store secret (write only)
+Geheimnis eines Speichers setzen (nur schreiben);fr;Définir le secret d'un stockage (écriture seule)
+Geheimnis eines Speichers setzen (nur schreiben);it;Imposta il segreto di un archivio (solo scrittura)
+Speicher;en;Store
+Speicher;fr;Stockage
+Speicher;it;Archivio
+files;en;files
+files;fr;fichiers
+files;it;file
+Feld;en;Field
+Feld;fr;Champ
+Feld;it;Campo
+Geheimnis setzen;en;Set secret
+Geheimnis setzen;fr;Définir le secret
+Geheimnis setzen;it;Imposta segreto
+Einstellung Details;en;Setting Details
+Einstellung Details;fr;Détails du paramètre
+Einstellung Details;it;Dettagli dell'impostazione
+Mandat wählen;en;Select tenant
+Mandat wählen;fr;Choisir le mandant
+Mandat wählen;it;Selezioni il mandante
+Ganze Zahl eingeben;en;Enter an integer
+Ganze Zahl eingeben;fr;Saisir un nombre entier
+Ganze Zahl eingeben;it;Inserisca un numero intero
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Beschreibung;en;Description
+Beschreibung;fr;Description
+Beschreibung;it;Descrizione
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Setup;en;Setup
+Setup;fr;Configuration
+Setup;it;Configurazione
+Login;en;Login
+Login;fr;Connexion
+Login;it;Accesso
+Root-Benutzer aktivieren;en;Enable root user
+Root-Benutzer aktivieren;fr;Activer l'utilisateur root
+Root-Benutzer aktivieren;it;Attiva l'utente root
+Passwort-Verwaltung aktivieren;en;Enable password management
+Passwort-Verwaltung aktivieren;fr;Activer la gestion des mots de passe
+Passwort-Verwaltung aktivieren;it;Attiva la gestione delle password
+Zwei-Faktor (TOTP) aktivieren;en;Enable two-factor (TOTP)
+Zwei-Faktor (TOTP) aktivieren;fr;Activer l'authentification à deux facteurs (TOTP)
+Zwei-Faktor (TOTP) aktivieren;it;Attiva l'autenticazione a due fattori (TOTP)
+Automatischer OIDC-Redirect;en;Automatic OIDC redirect
+Automatischer OIDC-Redirect;fr;Redirection OIDC automatique
+Automatischer OIDC-Redirect;it;Reindirizzamento OIDC automatico
+OIDC-Provider;en;OIDC Provider
+OIDC-Provider;fr;Fournisseur OIDC
+OIDC-Provider;it;Provider OIDC
+Auswählen;en;Select
+Auswählen;fr;Sélectionner
+Auswählen;it;Seleziona
+Selbst-Registrierung erlauben;en;Allow self-registration
+Selbst-Registrierung erlauben;fr;Autoriser l'auto-inscription
+Selbst-Registrierung erlauben;it;Consenti l'autoregistrazione
+Passwort-Reset per Link;en;Password reset via link
+Passwort-Reset per Link;fr;Réinitialisation du mot de passe par lien
+Passwort-Reset per Link;it;Reimpostazione della password tramite link
+Login-Link (Magic-Link);en;Login link (magic link)
+Login-Link (Magic-Link);fr;Lien de connexion (Magic-Link)
+Login-Link (Magic-Link);it;Link di accesso (Magic-Link)
+System-Mailkonto (Auth-Mails);en;System mail account (auth e-mails)
+System-Mailkonto (Auth-Mails);fr;Compte e-mail système (e-mails d'authentification)
+System-Mailkonto (Auth-Mails);it;Account e-mail di sistema (e-mail di autenticazione)
+Root-Benutzer: Wenn deaktiviert, wird der Benutzer root@root.root sofort gelöscht. Beim Aktivieren wird er neu erstellt (Passwort: root).;en;Root user: if disabled, the user root@root.root is deleted immediately. When enabled, it is recreated (password: root).
+Root-Benutzer: Wenn deaktiviert, wird der Benutzer root@root.root sofort gelöscht. Beim Aktivieren wird er neu erstellt (Passwort: root).;fr;Utilisateur root: s'il est désactivé, l'utilisateur root@root.root est supprimé immédiatement. À l'activation, il est recréé (mot de passe: root).
+Root-Benutzer: Wenn deaktiviert, wird der Benutzer root@root.root sofort gelöscht. Beim Aktivieren wird er neu erstellt (Passwort: root).;it;Utente root: se disattivato, l'utente root@root.root viene eliminato immediatamente. All'attivazione viene ricreato (password: root).
+Auto-Login Link: Wenn deaktiviert, funktionieren bestehende Login-Links nicht mehr und die Option verschwindet aus den Benutzereinstellungen.;en;Auto-login link: if disabled, existing login links no longer work and the option disappears from the user settings.
+Auto-Login Link: Wenn deaktiviert, funktionieren bestehende Login-Links nicht mehr und die Option verschwindet aus den Benutzereinstellungen.;fr;Lien de connexion automatique: s'il est désactivé, les liens de connexion existants ne fonctionnent plus et l'option disparaît des paramètres utilisateur.
+Auto-Login Link: Wenn deaktiviert, funktionieren bestehende Login-Links nicht mehr und die Option verschwindet aus den Benutzereinstellungen.;it;Link di accesso automatico: se disattivato, i link di accesso esistenti non funzionano più e l'opzione scompare dalle impostazioni utente.
+OIDC-Redirect: Wenn aktiviert, werden Benutzer beim Login automatisch zum ausgewählten OIDC-Provider weitergeleitet.;en;OIDC redirect: if enabled, users are automatically redirected to the selected OIDC provider at login.
+OIDC-Redirect: Wenn aktiviert, werden Benutzer beim Login automatisch zum ausgewählten OIDC-Provider weitergeleitet.;fr;Redirection OIDC: si elle est activée, les utilisateurs sont automatiquement redirigés vers le fournisseur OIDC sélectionné lors de la connexion.
+OIDC-Redirect: Wenn aktiviert, werden Benutzer beim Login automatisch zum ausgewählten OIDC-Provider weitergeleitet.;it;Reindirizzamento OIDC: se attivato, all'accesso gli utenti vengono reindirizzati automaticamente al provider OIDC selezionato.
+Zwei-Faktor (TOTP): Betrifft NUR lokale Passwort-Benutzer. OIDC-only-Benutzer (passwordless) sind nie betroffen. Nach dem Aktivieren richtet jeder Benutzer den zweiten Faktor selbst im Profil („Mein Konto“) ein.;en;Two-factor (TOTP): affects ONLY local password users. OIDC-only users (passwordless) are never affected. After enabling, each user sets up the second factor in their own profile („My Account“).
+Zwei-Faktor (TOTP): Betrifft NUR lokale Passwort-Benutzer. OIDC-only-Benutzer (passwordless) sind nie betroffen. Nach dem Aktivieren richtet jeder Benutzer den zweiten Faktor selbst im Profil („Mein Konto“) ein.;fr;Authentification à deux facteurs (TOTP): ne concerne QUE les utilisateurs avec mot de passe local. Les utilisateurs OIDC uniquement (sans mot de passe) ne sont jamais concernés. Après l'activation, chaque utilisateur configure lui-même le deuxième facteur dans son profil («Mon compte»).
+Zwei-Faktor (TOTP): Betrifft NUR lokale Passwort-Benutzer. OIDC-only-Benutzer (passwordless) sind nie betroffen. Nach dem Aktivieren richtet jeder Benutzer den zweiten Faktor selbst im Profil („Mein Konto“) ein.;it;Autenticazione a due fattori (TOTP): riguarda SOLO gli utenti con password locale. Gli utenti solo OIDC (senza password) non sono mai interessati. Dopo l'attivazione ogni utente configura autonomamente il secondo fattore nel proprio profilo («Il mio account»).
+Selbst-Registrierung: Erlaubt Anonymen das Anlegen eines Kontos via E-Mail-Verifikation auf /register.;en;Self-registration: allows anonymous visitors to create an account via e-mail verification on /register.
+Selbst-Registrierung: Erlaubt Anonymen das Anlegen eines Kontos via E-Mail-Verifikation auf /register.;fr;Auto-inscription: permet aux visiteurs anonymes de créer un compte par vérification d'e-mail sur /register.
+Selbst-Registrierung: Erlaubt Anonymen das Anlegen eines Kontos via E-Mail-Verifikation auf /register.;it;Autoregistrazione: consente agli utenti anonimi di creare un account tramite verifica dell'e-mail su /register.
+Passwort-Reset per Link: Erlaubt Benutzern, ihr Passwort über einen einmaligen E-Mail-Link auf /password-reset zurückzusetzen.;en;Password reset via link: allows users to reset their password via a one-time e-mail link on /password-reset.
+Passwort-Reset per Link: Erlaubt Benutzern, ihr Passwort über einen einmaligen E-Mail-Link auf /password-reset zurückzusetzen.;fr;Réinitialisation du mot de passe par lien: permet aux utilisateurs de réinitialiser leur mot de passe via un lien e-mail à usage unique sur /password-reset.
+Passwort-Reset per Link: Erlaubt Benutzern, ihr Passwort über einen einmaligen E-Mail-Link auf /password-reset zurückzusetzen.;it;Reimpostazione della password tramite link: consente agli utenti di reimpostare la propria password tramite un link e-mail monouso su /password-reset.
+System-Mailkonto: Über dieses GLOBAL-Konto (Sichtbarkeit „Global – System“ in der Mailbox) werden Auth-Mails (Passwort-Reset, Login-Link, Registrierung) versendet. Ohne Konto werden keine Auth-Mails verschickt.;en;System mail account: auth e-mails (password reset, login link, registration) are sent via this GLOBAL account (visibility „Global – System“ in the mailbox). Without an account, no auth e-mails are sent.
+System-Mailkonto: Über dieses GLOBAL-Konto (Sichtbarkeit „Global – System“ in der Mailbox) werden Auth-Mails (Passwort-Reset, Login-Link, Registrierung) versendet. Ohne Konto werden keine Auth-Mails verschickt.;fr;Compte e-mail système: les e-mails d'authentification (réinitialisation du mot de passe, lien de connexion, inscription) sont envoyés via ce compte GLOBAL (visibilité «Global – Système» dans la boîte aux lettres). Sans compte, aucun e-mail d'authentification n'est envoyé.
+System-Mailkonto: Über dieses GLOBAL-Konto (Sichtbarkeit „Global – System“ in der Mailbox) werden Auth-Mails (Passwort-Reset, Login-Link, Registrierung) versendet. Ohne Konto werden keine Auth-Mails verschickt.;it;Account e-mail di sistema: le e-mail di autenticazione (reimpostazione della password, link di accesso, registrazione) vengono inviate tramite questo account GLOBAL (visibilità «Global – Sistema» nella casella di posta). Senza account non viene inviata alcuna e-mail di autenticazione.
+Achtung: Es ist kein GLOBAL-Systemmailkonto vorhanden. Lege in der Mailbox ein Konto mit Sichtbarkeit „Global – System“ an, damit hier eine Auswahl möglich ist und Auth-Mails versendet werden können.;en;Attention: there is no GLOBAL system mail account. Create an account with visibility „Global – System“ in the mailbox so that a selection is possible here and auth e-mails can be sent.
+Achtung: Es ist kein GLOBAL-Systemmailkonto vorhanden. Lege in der Mailbox ein Konto mit Sichtbarkeit „Global – System“ an, damit hier eine Auswahl möglich ist und Auth-Mails versendet werden können.;fr;Attention: aucun compte e-mail système GLOBAL n'est disponible. Créez dans la boîte aux lettres un compte avec la visibilité «Global – Système», afin qu'une sélection soit possible ici et que les e-mails d'authentification puissent être envoyés.
+Achtung: Es ist kein GLOBAL-Systemmailkonto vorhanden. Lege in der Mailbox ein Konto mit Sichtbarkeit „Global – System“ an, damit hier eine Auswahl möglich ist und Auth-Mails versendet werden können.;it;Attenzione: non è disponibile alcun account e-mail di sistema GLOBAL. Crei nella casella di posta un account con visibilità «Global – Sistema», affinché qui sia possibile una selezione e le e-mail di autenticazione possano essere inviate.
+Sitzungen;en;Sessions
+Sitzungen;fr;Sessions
+Sitzungen;it;Sessioni
+Sitzungs-Informationen aufzeichnen;en;Record session information
+Sitzungs-Informationen aufzeichnen;fr;Enregistrer les informations de session
+Sitzungs-Informationen aufzeichnen;it;Registra le informazioni di sessione
+Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.;en;Recorded per session: user, tenant, session ID, browser identification (user agent), login time and last activity — no contents and no click paths.
+Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.;fr;Sont enregistrés par session: utilisateur, mandant, id de session, identification du navigateur (user agent), heure de connexion et dernière activité — aucun contenu et aucun parcours de clics.
+Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.;it;Per ogni sessione vengono registrati: utente, mandante, id di sessione, identificazione del browser (user agent), ora di accesso e ultima attività — nessun contenuto e nessun percorso di clic.
+Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.;en;If disabled, the session overview (Root → Sessions) stays empty because no new entries are created. Sessions already recorded are kept and not deleted. Ending a running session still works. The change takes effect immediately, without restart.
+Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.;fr;S'il est désactivé, l'aperçu des sessions (Root → Sessions) reste vide, car plus aucune nouvelle entrée n'est créée. Les sessions déjà enregistrées sont conservées et ne sont pas supprimées. La fermeture d'une session en cours continue de fonctionner. Le changement prend effet immédiatement, sans redémarrage.
+Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.;it;Se disattivato, la panoramica delle sessioni (Root → Sessioni) resta vuota, perché non vengono più create nuove voci. Le sessioni già registrate vengono conservate e non eliminate. La chiusura di una sessione in corso continua a funzionare. La modifica ha effetto immediato, senza riavvio.
+Logo (Light Mode);en;Logo (light mode)
+Logo (Light Mode);fr;Logo (mode clair)
+Logo (Light Mode);it;Logo (modalità chiara)
+Breite;en;Width
+Breite;fr;Largeur
+Breite;it;Larghezza
+Höhe;en;Height
+Höhe;fr;Hauteur
+Höhe;it;Altezza
+Light-Logo hochladen;en;Upload light logo
+Light-Logo hochladen;fr;Téléverser le logo clair
+Light-Logo hochladen;it;Carica logo chiaro
+Upload;en;Upload
+Upload;fr;Téléverser
+Upload;it;Carica
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+Dimensionen speichern;en;Save dimensions
+Dimensionen speichern;fr;Enregistrer les dimensions
+Dimensionen speichern;it;Salva le dimensioni
+Logo entfernen;en;Remove logo
+Logo entfernen;fr;Supprimer le logo
+Logo entfernen;it;Rimuovi il logo
+Light-Logo wirklich löschen?;en;Really delete the light logo?
+Light-Logo wirklich löschen?;fr;Supprimer vraiment le logo clair?
+Light-Logo wirklich löschen?;it;Eliminare davvero il logo chiaro?
+Vorschau;en;Preview
+Vorschau;fr;Aperçu
+Vorschau;it;Anteprima
+Light Logo Preview;en;Light logo preview
+Light Logo Preview;fr;Aperçu du logo clair
+Light Logo Preview;it;Anteprima del logo chiaro
+Kein Light-Logo hochgeladen;en;No light logo uploaded
+Kein Light-Logo hochgeladen;fr;Aucun logo clair téléversé
+Kein Light-Logo hochgeladen;it;Nessun logo chiaro caricato
+Logo (Dark Mode);en;Logo (dark mode)
+Logo (Dark Mode);fr;Logo (mode sombre)
+Logo (Dark Mode);it;Logo (modalità scura)
+Dark-Logo hochladen;en;Upload dark logo
+Dark-Logo hochladen;fr;Téléverser le logo foncé
+Dark-Logo hochladen;it;Carica logo scuro
+Dark-Logo wirklich löschen?;en;Really delete the dark logo?
+Dark-Logo wirklich löschen?;fr;Supprimer vraiment le logo foncé?
+Dark-Logo wirklich löschen?;it;Eliminare davvero il logo scuro?
+Dark Logo Preview;en;Dark logo preview
+Dark Logo Preview;fr;Aperçu du logo foncé
+Dark Logo Preview;it;Anteprima del logo scuro
+Kein Dark-Logo hochgeladen;en;No dark logo uploaded
+Kein Dark-Logo hochgeladen;fr;Aucun logo sombre téléversé
+Kein Dark-Logo hochgeladen;it;Nessun logo scuro caricato
+Sprachwechsel (Topbar);en;Language switch (top bar)
+Sprachwechsel (Topbar);fr;Changement de langue (barre supérieure)
+Sprachwechsel (Topbar);it;Cambio lingua (barra superiore)
+Sprachwechsel anzeigen;en;Show language switch
+Sprachwechsel anzeigen;fr;Afficher le changement de langue
+Sprachwechsel anzeigen;it;Mostra il cambio lingua
+Icon;en;Icon
+Icon;fr;Icône
+Icon;it;Icona
+Globe (pi-globe);en;Globe (pi-globe)
+Globe (pi-globe);fr;Globe (pi-globe)
+Globe (pi-globe);it;Globo (pi-globe)
+Language (pi-language);en;Language (pi-language)
+Language (pi-language);fr;Langue (pi-language)
+Language (pi-language);it;Lingua (pi-language)
+Flag (pi-flag);en;Flag (pi-flag)
+Flag (pi-flag);fr;Drapeau (pi-flag)
+Flag (pi-flag);it;Bandiera (pi-flag)
+Comments (pi-comments);en;Comments (pi-comments)
+Comments (pi-comments);fr;Commentaires (pi-comments)
+Comments (pi-comments);it;Commenti (pi-comments)
+Bookmark (pi-bookmark);en;Bookmark (pi-bookmark)
+Bookmark (pi-bookmark);fr;Signet (pi-bookmark)
+Bookmark (pi-bookmark);it;Segnalibro (pi-bookmark)
+Sprache wechseln;en;Switch language
+Sprache wechseln;fr;Changer de langue
+Sprache wechseln;it;Cambia lingua
+Footer;en;Footer
+Footer;fr;Pied de page
+Footer;it;Piè di pagina
+Footer-Text;en;Footer text
+Footer-Text;fr;Texte du pied de page
+Footer-Text;it;Testo del piè di pagina
+z.B. Copyright © Meine Firma;en;e.g. Copyright © My Company
+z.B. Copyright © Meine Firma;fr;p. ex. Copyright © Mon entreprise
+z.B. Copyright © Meine Firma;it;ad es. Copyright © La mia azienda
+Version anzeigen;en;Show version
+Version anzeigen;fr;Afficher la version
+Version anzeigen;it;Mostra la versione
+Root-Version anzeigen;en;Show root version
+Root-Version anzeigen;fr;Afficher la version root
+Root-Version anzeigen;it;Mostra la versione root
+Build-Zeitpunkt anzeigen;en;Show build time
+Build-Zeitpunkt anzeigen;fr;Afficher la date de compilation
+Build-Zeitpunkt anzeigen;it;Mostra la data di compilazione
+Footer speichern;en;Save footer
+Footer speichern;fr;Enregistrer le pied de page
+Footer speichern;it;Salva il piè di pagina
+Version %1;en;Version %1
+Version %1;fr;Version %1
+Version %1;it;Versione %1
+Root %1;en;Root %1
+Root %1;fr;Root %1
+Root %1;it;Root %1

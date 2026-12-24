@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-24 | 3154 | German, French, English and Italian on every page (decision Daniel, 2026-12-24) | The German text is the key, the same text is translated the same way in all modules | implemented |
 | 2026-12-24 | 3197 | One general way to connect elements of different modules (project, board, calendar, token expiry), publish and subscribe, in levels from person to all tenants, on one page | Generalise the live reading of `ExternalCalendarProvider` with `FreigabeScope` and the bus; see [CONNECTIONS.md](CONNECTIONS.md) | step 1 of 9 implemented (contract, levels, bus) |
 | 2026-12-24 | 3208 | Amounts can also be typed in Swiss notation | Fields with `f:convertNumber` read both notations; «1.250» alone is refused because it can mean two numbers. `p:inputNumber` follows separately | implemented |
 | 2026-12-24 | 3205 | Amounts are displayed in Swiss notation | Displays only, one place in root; input fields, exports, PDF, QR bills and MCP answers unchanged | implemented |

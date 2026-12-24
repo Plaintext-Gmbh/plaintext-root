@@ -1,0 +1,79 @@
+defaultLabel;languageCode;translatedText
+%1 (Admin);en;%1 (Admin)
+%1 (Admin);fr;%1 (Admin)
+%1 (Admin);it;%1 (Admin)
+Datenverwaltung;en;Data Management
+Datenverwaltung;fr;Gestion des données
+Datenverwaltung;it;Gestione dei dati
+Entitätstyp auswählen;en;Select entity type
+Entitätstyp auswählen;fr;Sélectionner le type d'entité
+Entitätstyp auswählen;it;Seleziona il tipo di entità
+Bitte wählen;en;Please select
+Bitte wählen;fr;Veuillez choisir
+Bitte wählen;it;Selezionare
+Keine Entität ausgewählt;en;No entity selected
+Keine Entität ausgewählt;fr;Aucune entité sélectionnée
+Keine Entität ausgewählt;it;Nessuna entità selezionata
+Neu;en;New
+Neu;fr;Nouveau
+Neu;it;Nuovo
+Bearbeiten;en;Edit
+Bearbeiten;fr;Modifier
+Bearbeiten;it;Modifica
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Möchten Sie diesen Eintrag wirklich löschen?;en;Do you really want to delete this entry?
+Möchten Sie diesen Eintrag wirklich löschen?;fr;Voulez-vous vraiment supprimer cette entrée?
+Möchten Sie diesen Eintrag wirklich löschen?;it;Vuole davvero eliminare questa voce?
+Aktualisieren;en;Refresh
+Aktualisieren;fr;Actualiser
+Aktualisieren;it;Aggiorna
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;en;Audit log is append-only: entries can be read here but not created, changed or deleted.
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;fr;Le journal d'audit est append-only : les entrées peuvent être lues ici mais pas créées, modifiées ou supprimées.
+Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;it;Il log di audit è append-only: le voci qui sono solo leggibili, non creabili, modificabili o cancellabili.
+Herunterladen;en;Download
+Herunterladen;fr;Télécharger
+Herunterladen;it;Scarica
+Import;en;Import
+Import;fr;Importation
+Import;it;Importazione
+Keine Daten gefunden;en;No data found
+Keine Daten gefunden;fr;Aucune donnée trouvée
+Keine Daten gefunden;it;Nessun dato trovato
+Daten importieren;en;Import data
+Daten importieren;fr;Importer des données
+Daten importieren;it;Importa i dati
+JSON-Datei auswählen;en;Select JSON file
+JSON-Datei auswählen;fr;Choisir un fichier JSON
+JSON-Datei auswählen;it;Selezioni il file JSON
+Warnung;en;Warning
+Warnung;fr;Avertissement
+Warnung;it;Avviso
+Beim Import werden bestehende Daten überschrieben, wenn dieselbe ID vorhanden ist.;en;On import, existing data is overwritten if the same ID exists.
+Beim Import werden bestehende Daten überschrieben, wenn dieselbe ID vorhanden ist.;fr;Lors de l'import, les données existantes sont écrasées si le même ID est présent.
+Beim Import werden bestehende Daten überschrieben, wenn dieselbe ID vorhanden ist.;it;All'importazione i dati esistenti vengono sovrascritti se è presente lo stesso ID.
+Importieren;en;Import
+Importieren;fr;Importer
+Importieren;it;Importa
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+%1 Details;en;%1 details
+%1 Details;fr;Détails de %1
+%1 Details;it;Dettagli di %1
+Details;en;Details
+Details;fr;Détails
+Details;it;Dettagli
+Kein Mandat;en;No tenant
+Kein Mandat;fr;Aucun mandant
+Kein Mandat;it;Nessun mandante
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+%1 (Root);en;%1 (Root)
+%1 (Root);fr;%1 (Root)
+%1 (Root);it;%1 (Root)

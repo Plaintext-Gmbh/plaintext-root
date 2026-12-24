@@ -5,7 +5,7 @@
         xmlns:h="http://java.sun.com/jsf/html"
         xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
 
-    <ui:define name="title">Dashboard</ui:define>
+    <ui:define name="title">#{i18n.t('Dashboard')}</ui:define>
 
     <ui:define name="content">
         <!-- Karte 3087: ohne Dashboard zur Startseite -->
@@ -230,7 +230,7 @@
 
             <div class="dashboard-kopf">
                 <h2 class="mb-1">
-                    <i class="pi pi-th-large mr-2"></i>Dashboard
+                    <i class="pi pi-th-large mr-2"></i>#{i18n.t('Dashboard')}
                 </h2>
 
                 <h:panelGroup layout="block" styleClass="dashboard-werkzeug"
@@ -241,27 +241,26 @@
                 </h:panelGroup>
 
                 <h:panelGroup layout="block" styleClass="dashboard-werkzeug" rendered="#{dashboardBean.bearbeiten}">
-                    <p:commandButton id="speichern" value="Speichern" icon="pi pi-check"
+                    <p:commandButton id="speichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      styleClass="ui-button-success"
                                      action="#{dashboardBean.speichern()}" process="@form"
                                      update="@form :globalMessagesForm:globalGrowl"/>
-                    <p:commandButton id="abbrechen" value="Abbrechen" icon="pi pi-times"
+                    <p:commandButton id="abbrechen" value="#{i18n.t('Abbrechen')}" icon="pi pi-times"
                                      styleClass="ui-button-secondary"
                                      action="#{dashboardBean.abbrechen()}" process="@this" update="@form"/>
-                    <p:commandButton id="standard" value="Standard wiederherstellen" icon="pi pi-replay"
+                    <p:commandButton id="standard" value="#{i18n.t('Standard wiederherstellen')}" icon="pi pi-replay"
                                      styleClass="ui-button-outlined"
                                      action="#{dashboardBean.standardWiederherstellen()}" process="@this"
                                      update="@form :globalMessagesForm:globalGrowl">
-                        <p:confirm header="Standard wiederherstellen?"
-                                   message="Alle Kacheln werden wieder eingeblendet, in der Standardreihenfolge und halb breit."
+                        <p:confirm header="#{i18n.t('Standard wiederherstellen?')}"
+                                   message="#{i18n.t('Alle Kacheln werden wieder eingeblendet, in der Standardreihenfolge und halb breit.')}"
                                    icon="pi pi-exclamation-triangle"/>
                     </p:commandButton>
                 </h:panelGroup>
             </div>
 
             <h:panelGroup layout="block" styleClass="dashboard-hinweis" rendered="#{dashboardBean.bearbeiten}">
-                Kacheln am Griff ziehen oder mit den Pfeilen verschieben. Ausgeblendete Kacheln erscheinen
-                blass und nur hier. Erst „Speichern“ übernimmt die Änderungen.
+                #{i18n.t('Kacheln am Griff ziehen oder mit den Pfeilen verschieben. Ausgeblendete Kacheln erscheinen blass und nur hier. Erst «Speichern» übernimmt die Änderungen.')}
             </h:panelGroup>
 
             <h:inputHidden id="anordnung" value="#{dashboardBean.anordnung}"/>
@@ -269,12 +268,12 @@
             <h:panelGroup layout="block" styleClass="dashboard-empty"
                           rendered="#{not dashboardBean.kachelnVorhanden}">
                 <i class="pi pi-inbox" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
-                Keine Module verfügbar.
+                #{i18n.t('Keine Module verfügbar.')}
             </h:panelGroup>
 
             <h:panelGroup layout="block" styleClass="dashboard-empty"
                           rendered="#{dashboardBean.kachelnVorhanden and empty dashboardBean.tiles}">
-                Alle Kacheln sind ausgeblendet. Über „Anpassen“ lassen sie sich wieder einblenden.
+                #{i18n.t('Alle Kacheln sind ausgeblendet. Über «Anpassen» lassen sie sich wieder einblenden.')}
             </h:panelGroup>
 
             <!-- Karte 3029: die Seite steht sofort, die Inhalte der Kacheln kommen gleich danach -->
@@ -293,13 +292,13 @@
                          draggable="#{dashboardBean.bearbeiten ? 'true' : 'false'}">
 
                         <h:panelGroup layout="block" styleClass="dashboard-edit" rendered="#{dashboardBean.bearbeiten}">
-                            <i class="pi pi-bars dashboard-griff" title="Ziehen zum Verschieben"></i>
+                            <i class="pi pi-bars dashboard-griff" title="#{i18n.t('Ziehen zum Verschieben')}"></i>
                             <button type="button" class="dashboard-pfeil" data-aktion="hoch"
-                                    title="Nach vorne" aria-label="Nach vorne">
+                                    title="#{i18n.t('Nach vorne')}" aria-label="#{i18n.t('Nach vorne')}">
                                 <i class="pi pi-arrow-up"></i>
                             </button>
                             <button type="button" class="dashboard-pfeil" data-aktion="runter"
-                                    title="Nach hinten" aria-label="Nach hinten">
+                                    title="#{i18n.t('Nach hinten')}" aria-label="#{i18n.t('Nach hinten')}">
                                 <i class="pi pi-arrow-down"></i>
                             </button>
                             <label>
@@ -309,7 +308,7 @@
                                 <ui:fragment rendered="#{tile.hidden}">
                                     <input type="checkbox" class="dashboard-schalter-sichtbar"/>
                                 </ui:fragment>
-                                Sichtbar
+                                #{i18n.t('Sichtbar')}
                             </label>
                             <label>
                                 <ui:fragment rendered="#{tile.halfWidth}">
@@ -318,7 +317,7 @@
                                 <ui:fragment rendered="#{not tile.halfWidth}">
                                     <input type="checkbox" class="dashboard-schalter-halb"/>
                                 </ui:fragment>
-                                Halbe Breite
+                                #{i18n.t('Halbe Breite')}
                             </label>
                         </h:panelGroup>
 
@@ -358,7 +357,7 @@
 
                                 <h:panelGroup rendered="#{tile.dropdown != null and not empty tile.dropdown.options}">
                                     <select class="dashboard-dropdown">
-                                        <option value="">#{empty tile.dropdown.label ? 'Auswählen…' : tile.dropdown.label}</option>
+                                        <option value="">#{empty tile.dropdown.label ? i18n.t('Auswählen…') : tile.dropdown.label}</option>
                                         <ui:repeat value="#{tile.dropdown.options}" var="opt">
                                             <option value="#{empty opt.safeLink ? '' : opt.safeLink}">#{opt.label}</option>
                                         </ui:repeat>

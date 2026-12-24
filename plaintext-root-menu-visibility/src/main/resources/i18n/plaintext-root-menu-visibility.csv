@@ -1,0 +1,583 @@
+defaultLabel;languageCode;translatedText
+Menüsteuerung;en;Menu Control
+Menüsteuerung;fr;Gestion des menus
+Menüsteuerung;it;Gestione dei menu
+Übersicht;en;Overview
+Übersicht;fr;Aperçu
+Übersicht;it;Panoramica
+Mandat-spezifische Menükonfiguration;en;Tenant-specific menu configuration
+Mandat-spezifische Menükonfiguration;fr;Configuration des menus propre au mandant
+Mandat-spezifische Menükonfiguration;it;Configurazione dei menu specifica per mandante
+Neues Mandat;en;New Tenant
+Neues Mandat;fr;Nouveau mandant
+Neues Mandat;it;Nuovo mandante
+Anleitung;en;Guide
+Anleitung;fr;Guide
+Anleitung;it;Guida
+Anleitung zur Menüsteuerung öffnen;en;Open the menu control guide
+Anleitung zur Menüsteuerung öffnen;fr;Ouvrir le guide de la gestion des menus
+Anleitung zur Menüsteuerung öffnen;it;Apri la guida alla gestione dei menu
+Keine Konfigurationen vorhanden.;en;No configurations available.
+Keine Konfigurationen vorhanden.;fr;Aucune configuration disponible.
+Keine Konfigurationen vorhanden.;it;Nessuna configurazione disponibile.
+Mandatsname;en;Tenant Name
+Mandatsname;fr;Nom du mandant
+Mandatsname;it;Nome del mandante
+Modus;en;Mode
+Modus;fr;Mode
+Modus;it;Modalità
+Whitelist;en;Whitelist
+Whitelist;fr;Liste blanche
+Whitelist;it;Whitelist
+Blacklist;en;Blacklist
+Blacklist;fr;Liste noire
+Blacklist;it;Blacklist
+Anzahl Menüs;en;Number of Menus
+Anzahl Menüs;fr;Nombre de menus
+Anzahl Menüs;it;Numero di menu
+Konfigurierte Menüs;en;Configured Menus
+Konfigurierte Menüs;fr;Menus configurés
+Konfigurierte Menüs;it;Menu configurati
+Keine;en;None
+Keine;fr;Aucune
+Keine;it;Nessuna
+Aktionen;en;Actions
+Aktionen;fr;Actions
+Aktionen;it;Azioni
+Bearbeiten;en;Edit
+Bearbeiten;fr;Modifier
+Bearbeiten;it;Modifica
+Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.;en;Here you can configure for each tenant which menu items are to be shown or hidden.
+Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.;fr;Ici, vous pouvez configurer pour chaque mandant quelles entrées de menu sont visibles ou masquées.
+Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.;it;Qui è possibile configurare per ogni mandante quali voci di menu sono visibili o nascoste.
+Wählen Sie ein Mandat aus und klicken Sie auf «Bearbeiten», um die Konfiguration anzupassen.;en;Select a tenant and click «Edit» to adjust the configuration.
+Wählen Sie ein Mandat aus und klicken Sie auf «Bearbeiten», um die Konfiguration anzupassen.;fr;Sélectionnez un mandant et cliquez sur «Modifier» pour adapter la configuration.
+Wählen Sie ein Mandat aus und klicken Sie auf «Bearbeiten», um die Konfiguration anzupassen.;it;Selezionare un mandante e fare clic su «Modifica» per adattare la configurazione.
+Im %1Blacklist-Modus%2 werden die ausgewählten Menüs ausgeblendet.;en;In %1blacklist mode%2 the selected menus are hidden.
+Im %1Blacklist-Modus%2 werden die ausgewählten Menüs ausgeblendet.;fr;En %1mode liste noire%2, les menus sélectionnés sont masqués.
+Im %1Blacklist-Modus%2 werden die ausgewählten Menüs ausgeblendet.;it;In %1modalità blacklist%2 i menu selezionati vengono nascosti.
+Im %1Whitelist-Modus%2 werden nur die ausgewählten Menüs angezeigt.;en;In %1whitelist mode%2 only the selected menus are displayed.
+Im %1Whitelist-Modus%2 werden nur die ausgewählten Menüs angezeigt.;fr;En %1mode liste blanche%2, seuls les menus sélectionnés sont affichés.
+Im %1Whitelist-Modus%2 werden nur die ausgewählten Menüs angezeigt.;it;In %1modalità whitelist%2 vengono visualizzati solo i menu selezionati.
+Mandat anpassen;en;Edit Tenant
+Mandat anpassen;fr;Modifier le mandant
+Mandat anpassen;it;Modifica il mandante
+Mandat wählen oder neu eingeben;en;Select or enter a tenant
+Mandat wählen oder neu eingeben;fr;Choisir ou saisir un mandant
+Mandat wählen oder neu eingeben;it;Selezionare o inserire un mandante
+%1 (Whitelist);en;%1 (Whitelist)
+%1 (Whitelist);fr;%1 (liste blanche)
+%1 (Whitelist);it;%1 (Whitelist)
+Menüpunkte einblenden;en;Show menu items
+Menüpunkte einblenden;fr;Afficher des entrées de menu
+Menüpunkte einblenden;it;Mostra voci di menu
+%1 (Blacklist);en;%1 (Blacklist)
+%1 (Blacklist);fr;%1 (liste noire)
+%1 (Blacklist);it;%1 (Blacklist)
+Menüpunkte ausblenden;en;Hide menu items
+Menüpunkte ausblenden;fr;Masquer des entrées de menu
+Menüpunkte ausblenden;it;Nascondi voci di menu
+Alle an;en;All on
+Alle an;fr;Tout activer
+Alle an;it;Attiva tutto
+Alle aus;en;All off
+Alle aus;fr;Tout désactiver
+Alle aus;it;Disattiva tutto
+Invertieren;en;Invert
+Invertieren;fr;Inverser
+Invertieren;it;Inverti
+Zu Blacklist wechseln;en;Switch to blacklist
+Zu Blacklist wechseln;fr;Passer à la liste noire
+Zu Blacklist wechseln;it;Passa a blacklist
+Zu Whitelist wechseln;en;Switch to whitelist
+Zu Whitelist wechseln;fr;Passer à la liste blanche
+Zu Whitelist wechseln;it;Passa a whitelist
+Module %1(empfohlen);en;Modules %1(recommended)
+Module %1(empfohlen);fr;Modules %1(recommandé)
+Module %1(empfohlen);it;Moduli %1(consigliato)
+Ein Modul-Eintrag (%1) schaltet das ganze Modul mit allen Untermenüs.;en;A module entry (%1) switches the whole module with all submenus.
+Ein Modul-Eintrag (%1) schaltet das ganze Modul mit allen Untermenüs.;fr;Une entrée de module (%1) active ou désactive le module entier avec tous ses sous-menus.
+Ein Modul-Eintrag (%1) schaltet das ganze Modul mit allen Untermenüs.;it;Una voce di modulo (%1) attiva o disattiva l'intero modulo con tutti i sottomenu.
+Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue Einträge die bessere Wahl als der einzelne Titel.;en;It survives renaming of menu items — that is why it is the better choice than the individual title for new entries.
+Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue Einträge die bessere Wahl als der einzelne Titel.;fr;Elle résiste au renommage des entrées de menu — c'est pourquoi elle est préférable au titre individuel pour les nouvelles entrées.
+Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue Einträge die bessere Wahl als der einzelne Titel.;it;Resiste alla ridenominazione delle voci di menu — per questo, per le nuove voci, è la scelta migliore rispetto al singolo titolo.
+Keine Modul-Keys erkannt.;en;No module keys detected.
+Keine Modul-Keys erkannt.;fr;Aucune clé de module détectée.
+Keine Modul-Keys erkannt.;it;Nessuna chiave di modulo rilevata.
+Einzelne Menüpunkte;en;Individual menu items
+Einzelne Menüpunkte;fr;Éléments de menu individuels
+Einzelne Menüpunkte;it;Singole voci di menu
+Einträge ohne Entsprechung im Menübaum;en;Entries without a match in the menu tree
+Einträge ohne Entsprechung im Menübaum;fr;Entrées sans correspondance dans l'arborescence des menus
+Einträge ohne Entsprechung im Menübaum;it;Voci senza corrispondenza nell'albero dei menu
+Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und damit erhalten;en;These saved entries do not match any current menu item or module (typically after a rename) — they have no effect. They remain selected and are therefore kept
+Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und damit erhalten;fr;Ces entrées enregistrées ne correspondent à aucun élément de menu ni module actuel (typiquement après un renommage) — elles sont sans effet. Elles restent sélectionnées et sont donc conservées
+Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und damit erhalten;it;Queste voci salvate non corrispondono a nessuna voce di menu né modulo attuali (tipicamente dopo una ridenominazione) — non hanno effetto. Restano selezionate e quindi vengono conservate
+zum Bereinigen abwählen und speichern.;en;to clean up, deselect them and save.
+zum Bereinigen abwählen und speichern.;fr;pour faire le ménage, désélectionnez-les et enregistrez.
+zum Bereinigen abwählen und speichern.;it;per fare pulizia, deselezionarle e salvare.
+Verfügbare Module;en;Available modules
+Verfügbare Module;fr;Modules disponibles
+Verfügbare Module;it;Moduli disponibili
+Verfügbare Menüpunkte;en;Available menu items
+Verfügbare Menüpunkte;fr;Éléments de menu disponibles
+Verfügbare Menüpunkte;it;Voci di menu disponibili
+Tote Einträge;en;Dead entries
+Tote Einträge;fr;Entrées mortes
+Tote Einträge;it;Voci morte
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?;en;Are you sure you want to delete this configuration?
+Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?;fr;Voulez-vous vraiment supprimer cette configuration?
+Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?;it;È sicuro di voler eliminare questa configurazione?
+%1 Die Änderungen werden sofort wirksam, sobald Sie speichern.;en;%1 The changes take effect immediately as soon as you save.
+%1 Die Änderungen werden sofort wirksam, sobald Sie speichern.;fr;%1 Les modifications prennent effet immédiatement dès que vous enregistrez.
+%1 Die Änderungen werden sofort wirksam, sobald Sie speichern.;it;%1 Le modifiche hanno effetto immediato non appena si salva.
+Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet.;en;Whitelist mode: select the menu items that are to be VISIBLE for this tenant. All others are hidden.
+Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet.;fr;Mode liste blanche: sélectionnez les éléments de menu qui doivent être VISIBLES pour ce mandant. Tous les autres sont masqués.
+Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet.;it;Modalità whitelist: selezioni le voci di menu che devono essere VISIBILI per questo mandante. Tutte le altre vengono nascoste.
+Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen.;en;Blacklist mode: select the menu items that are to be HIDDEN for this tenant.
+Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen.;fr;Mode liste noire: sélectionnez les éléments de menu qui doivent être MASQUÉS pour ce mandant.
+Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen.;it;Modalità blacklist: selezioni le voci di menu che devono essere NASCOSTE per questo mandante.
+Menü-Diagnose;en;Menu Diagnostics
+Menü-Diagnose;fr;Diagnostic des menus
+Menü-Diagnose;it;Diagnostica dei menu
+Sicht von;en;View as
+Sicht von;fr;Vue de
+Sicht von;it;Vista di
+Mandant;en;Tenant
+Mandant;fr;Mandant
+Mandant;it;Mandante
+Sichtbar;en;Visible
+Sichtbar;fr;Visible
+Sichtbar;it;Visibile
+Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.;en;Impersonation active — the table shows the view of the impersonated user.
+Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.;fr;Impersonation active — le tableau montre la vue de l'utilisateur incarné.
+Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.;it;Impersonificazione attiva — la tabella mostra la vista dell'utente impersonato.
+Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle beantworten «wer darf das benutzen» (admin), die Mandanten-Spalte beantwortet «gehört das Modul zu diesem Mandanten» (root). Eine Rolle hebt den Mandantenfilter nicht auf.;en;A menu item is visible when ALL four filters say yes. Role and module role answer «who may use this» (admin), the tenant column answers «does the module belong to this tenant» (root). A role does not override the tenant filter.
+Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle beantworten «wer darf das benutzen» (admin), die Mandanten-Spalte beantwortet «gehört das Modul zu diesem Mandanten» (root). Eine Rolle hebt den Mandantenfilter nicht auf.;fr;Une entrée de menu est visible lorsque les QUATRE filtres disent oui. Le rôle et le rôle de module répondent à «qui peut l'utiliser» (admin), la colonne mandant répond à «le module appartient-il à ce mandant» (root). Un rôle ne lève pas le filtre mandant.
+Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle beantworten «wer darf das benutzen» (admin), die Mandanten-Spalte beantwortet «gehört das Modul zu diesem Mandanten» (root). Eine Rolle hebt den Mandantenfilter nicht auf.;it;Una voce di menu è visibile quando TUTTI e quattro i filtri dicono sì. Ruolo e ruolo di modulo rispondono a «chi può usarlo» (admin), la colonna mandante risponde a «il modulo appartiene a questo mandante» (root). Un ruolo non annulla il filtro mandante.
+Nur ausgeblendete Menüpunkte;en;Hidden menu items only
+Nur ausgeblendete Menüpunkte;fr;Uniquement les entrées de menu masquées
+Nur ausgeblendete Menüpunkte;it;Solo le voci di menu nascoste
+Neu auswerten;en;Re-evaluate
+Neu auswerten;fr;Réévaluer
+Neu auswerten;it;Rivaluta
+Keine Menüpunkte gefunden.;en;No menu items found.
+Keine Menüpunkte gefunden.;fr;Aucune entrée de menu trouvée.
+Keine Menüpunkte gefunden.;it;Nessuna voce di menu trovata.
+Menüpunkt;en;Menu Item
+Menüpunkt;fr;Entrée de menu
+Menüpunkt;it;Voce di menu
+Modul-Keys;en;Module Keys
+Modul-Keys;fr;Clés de module
+Modul-Keys;it;Chiavi del modulo
+Rolle;en;Role
+Rolle;fr;Rôle
+Rolle;it;Ruolo
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Modul-Rolle;en;Module Role
+Modul-Rolle;fr;Rôle du module
+Modul-Rolle;it;Ruolo del modulo
+Modul aktiv;en;Module active
+Modul aktiv;fr;Module actif
+Modul aktiv;it;Modulo attivo
+Zur Menüsteuerung;en;Go to Menu Control
+Zur Menüsteuerung;fr;Vers la gestion des menus
+Zur Menüsteuerung;it;Vai alla gestione dei menu
+Menüsteuerung – Anleitung (root);en;Menu control – guide (root)
+Menüsteuerung – Anleitung (root);fr;Gestion des menus – guide (root)
+Menüsteuerung – Anleitung (root);it;Gestione dei menu – guida (root)
+Anleitung Menüsteuerung;en;Menu control guide
+Anleitung Menüsteuerung;fr;Guide de la gestion des menus
+Anleitung Menüsteuerung;it;Guida alla gestione dei menu
+Diese Anleitung ist für %1root;en;This guide is for %1root
+Diese Anleitung ist für %1root;fr;Ce guide s'adresse à %1root
+Diese Anleitung ist für %1root;it;Questa guida è per %1root
+Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;en;It explains how you control %1which modules belong to a tenant%2 – and how to find out why a menu item is missing.
+Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;fr;Il explique comment vous définissez %1quels modules appartiennent à un mandant%2 – et comment découvrir pourquoi une entrée de menu manque.
+Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;it;Spiega come controllare %1quali moduli appartengono a un mandante%2 – e come scoprire perché manca una voce di menu.
+Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;en;Assigning roles to users is %1not%2 the topic of this page
+Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;fr;L'attribution de rôles aux utilisateurs n'est %1pas%2 le sujet de cette page
+Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;it;L'assegnazione di ruoli agli utenti %1non%2 è l'argomento di questa pagina
+dafür gibt es die Anleitung %1Admin → Anleitung Modul-Rollen;en;for that there is the guide %1Admin → Module roles guide
+dafür gibt es die Anleitung %1Admin → Anleitung Modul-Rollen;fr;pour cela, il y a le guide %1Admin → Guide des rôles de module
+dafür gibt es die Anleitung %1Admin → Anleitung Modul-Rollen;it;per questo c'è la guida %1Admin → Guida ai ruoli di modulo
+1. Wer entscheidet was;en;1. Who decides what
+1. Wer entscheidet was;fr;1. Qui décide quoi
+1. Wer entscheidet was;it;1. Chi decide cosa
+2. Die vier Filter;en;2. The four filters
+2. Die vier Filter;fr;2. Les quatre filtres
+2. Die vier Filter;it;2. I quattro filtri
+3. White- oder Blacklist;en;3. Whitelist or blacklist
+3. White- oder Blacklist;fr;3. Liste blanche ou liste noire
+3. White- oder Blacklist;it;3. Whitelist o blacklist
+4. Modul-Eintrag oder Titel;en;4. Module entry or title
+4. Modul-Eintrag oder Titel;fr;4. Entrée de module ou titre
+4. Modul-Eintrag oder Titel;it;4. Voce di modulo o titolo
+5. Einträge, die ins Leere zeigen;en;5. Entries pointing nowhere
+5. Einträge, die ins Leere zeigen;fr;5. Entrées qui pointent dans le vide
+5. Einträge, die ins Leere zeigen;it;5. Voci che puntano nel vuoto
+6. Die Diagnose-Ansicht lesen;en;6. Reading the diagnostics view
+6. Die Diagnose-Ansicht lesen;fr;6. Lire la vue de diagnostic
+6. Die Diagnose-Ansicht lesen;it;6. Leggere la vista di diagnostica
+7. Impersonate;en;7. Impersonate
+7. Impersonate;fr;7. Impersonation
+7. Impersonate;it;7. Impersonificazione
+8. Mandanten anlegen und entfernen;en;8. Creating and removing tenants
+8. Mandanten anlegen und entfernen;fr;8. Créer et retirer des mandants
+8. Mandanten anlegen und entfernen;it;8. Creare e rimuovere mandanti
+9. Kurzrezepte;en;9. Quick recipes
+9. Kurzrezepte;fr;9. Recettes rapides
+9. Kurzrezepte;it;9. Ricette rapide
+Die Sichtbarkeit eines Menüpunkts hat %1zwei Zuständige%2, und sie beantworten verschiedene Fragen;en;The visibility of a menu item has %1two people responsible%2, and they answer different questions
+Die Sichtbarkeit eines Menüpunkts hat %1zwei Zuständige%2, und sie beantworten verschiedene Fragen;fr;La visibilité d'une entrée de menu relève de %1deux responsables%2, qui répondent à des questions différentes
+Die Sichtbarkeit eines Menüpunkts hat %1zwei Zuständige%2, und sie beantworten verschiedene Fragen;it;La visibilità di una voce di menu ha %1due responsabili%2, che rispondono a domande diverse
+Frage;en;Question
+Frage;fr;Question
+Frage;it;Domanda
+Wer;en;Who
+Wer;fr;Qui
+Wer;it;Chi
+Wo;en;Where
+Wo;fr;Où
+Wo;it;Dove
+Welche Module gehören zu diesem Mandanten?;en;Which modules belong to this tenant?
+Welche Module gehören zu diesem Mandanten?;fr;Quels modules appartiennent à ce mandant?
+Welche Module gehören zu diesem Mandanten?;it;Quali moduli appartengono a questo mandante?
+Root → Menüsteuerung (Mandanten-White-/Blacklist);en;Root → Menu control (tenant whitelist/blacklist)
+Root → Menüsteuerung (Mandanten-White-/Blacklist);fr;Root → Gestion des menus (liste blanche/noire des mandants)
+Root → Menüsteuerung (Mandanten-White-/Blacklist);it;Root → Gestione dei menu (whitelist/blacklist dei mandanti)
+Wer darf sie benutzen?;en;Who may use them?
+Wer darf sie benutzen?;fr;Qui peut les utiliser?
+Wer darf sie benutzen?;it;Chi può usarli?
+Modul-Rollen an Benutzer vergeben (Benutzerverwaltung, Rollenzuteilung);en;Assign module roles to users (user management, role assignment)
+Modul-Rollen an Benutzer vergeben (Benutzerverwaltung, Rollenzuteilung);fr;Attribuer des rôles de module aux utilisateurs (gestion des utilisateurs, attribution des rôles)
+Modul-Rollen an Benutzer vergeben (Benutzerverwaltung, Rollenzuteilung);it;Assegnare ruoli di modulo agli utenti (gestione utenti, assegnazione ruoli)
+Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.;en;A role does not override the tenant filter.%1 Root and admin do not see a menu item either if it is not enabled for the active tenant.
+Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.;fr;Un rôle ne lève pas le filtre mandant.%1 Même root et admin ne voient pas une entrée de menu si elle n'est pas activée pour le mandant actif.
+Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.;it;Un ruolo non annulla il filtro mandante.%1 Anche root e admin non vedono una voce di menu se non è abilitata per il mandante attivo.
+Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;en;The only exception is the %1root branch%2 (menu %3Root%4 and everything below): for root it is exempt from the tenant filter.
+Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;fr;La seule exception est la %1branche Root%2 (menu %3Root%4 et tout ce qui est en dessous): pour root, elle est exemptée du filtre mandant.
+Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;it;L'unica eccezione è il %1ramo Root%2 (menu %3Root%4 e tutto ciò che sta sotto): per root è escluso dal filtro mandante.
+Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;en;Otherwise you could lock yourself out of the menu control with a whitelist, which you would need to correct it – exactly the situation before this exception existed.
+Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;fr;Sinon, vous pourriez, avec une liste blanche, vous exclure de la gestion des menus, dont vous auriez besoin pour la corriger – c'était exactement la situation avant que cette exception existe.
+Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;it;Altrimenti con una whitelist ci si potrebbe chiudere fuori dalla gestione dei menu, necessaria per correggerla – era proprio la situazione prima che esistesse questa eccezione.
+Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);en;A menu item only appears if %1all four%2 say yes (AND combination)
+Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);fr;Une entrée de menu n'apparaît que si %1les quatre%2 disent oui (combinaison ET)
+Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);it;Una voce di menu compare solo se %1tutti e quattro%2 dicono sì (collegamento AND)
+Rolle%1 – die am Menüpunkt deklarierten Rollen (z.B. %2ADMIN, ROOT;en;Role%1 – the roles declared on the menu item (e.g. %2ADMIN, ROOT
+Rolle%1 – die am Menüpunkt deklarierten Rollen (z.B. %2ADMIN, ROOT;fr;Rôle%1 – les rôles déclarés sur l'entrée de menu (p. ex. %2ADMIN, ROOT
+Rolle%1 – die am Menüpunkt deklarierten Rollen (z.B. %2ADMIN, ROOT;it;Ruolo%1 – i ruoli dichiarati sulla voce di menu (p. es. %2ADMIN, ROOT
+Modul-Rolle%1 – die pro Anwendung konfigurierte Rolle (%2plaintext.menu.module-roles%3). admin und root umgehen diesen Filter immer.;en;Module role%1 – the role configured per application (%2plaintext.menu.module-roles%3). admin and root always bypass this filter.
+Modul-Rolle%1 – die pro Anwendung konfigurierte Rolle (%2plaintext.menu.module-roles%3). admin und root umgehen diesen Filter immer.;fr;Rôle de module%1 – le rôle configuré par application (%2plaintext.menu.module-roles%3). admin et root contournent toujours ce filtre.
+Modul-Rolle%1 – die pro Anwendung konfigurierte Rolle (%2plaintext.menu.module-roles%3). admin und root umgehen diesen Filter immer.;it;Ruolo di modulo%1 – il ruolo configurato per ogni applicazione (%2plaintext.menu.module-roles%3). admin e root aggirano sempre questo filtro.
+Modul aktiv%1 – ist das Modul unter %2Root → Module%3 eingeschaltet?;en;Module active%1 – is the module switched on under %2Root → Modules%3?
+Modul aktiv%1 – ist das Modul unter %2Root → Module%3 eingeschaltet?;fr;Module actif%1 – le module est-il activé sous %2Root → Modules%3?
+Modul aktiv%1 – ist das Modul unter %2Root → Module%3 eingeschaltet?;it;Modulo attivo%1 – il modulo è attivato in %2Root → Moduli%3?
+Mandant%1 – steht der Punkt in der Liste dieses Mandanten (Whitelist) bzw. nicht darin (Blacklist)? %2Hier gibt es keinen Rollen-Bypass.;en;Tenant%1 – is the item in this tenant's list (whitelist) or not in it (blacklist)? %2There is no role bypass here.
+Mandant%1 – steht der Punkt in der Liste dieses Mandanten (Whitelist) bzw. nicht darin (Blacklist)? %2Hier gibt es keinen Rollen-Bypass.;fr;Mandant%1 – l'entrée figure-t-elle dans la liste de ce mandant (liste blanche) ou n'y figure-t-elle pas (liste noire)? %2Ici, il n'y a pas de contournement par rôle.
+Mandant%1 – steht der Punkt in der Liste dieses Mandanten (Whitelist) bzw. nicht darin (Blacklist)? %2Hier gibt es keinen Rollen-Bypass.;it;Mandante%1 – la voce è nell'elenco di questo mandante (whitelist) o non vi è (blacklist)? %2Qui non esiste un bypass tramite ruolo.
+Dieselbe Prüfung entscheidet auch über den %1Direktaufruf per URL%2 – der Seiten-Zugriffsschutz fragt exakt dieselbe Methode.;en;The same check also decides on %1direct access via URL%2 – the page access protection asks exactly the same method.
+Dieselbe Prüfung entscheidet auch über den %1Direktaufruf per URL%2 – der Seiten-Zugriffsschutz fragt exakt dieselbe Methode.;fr;La même vérification décide aussi de l'%1accès direct par URL%2 – la protection d'accès aux pages interroge exactement la même méthode.
+Dieselbe Prüfung entscheidet auch über den %1Direktaufruf per URL%2 – der Seiten-Zugriffsschutz fragt exakt dieselbe Methode.;it;Lo stesso controllo decide anche sull'%1accesso diretto tramite URL%2 – la protezione di accesso alle pagine interroga esattamente lo stesso metodo.
+Ein ausgeblendeter Menüpunkt ist also nicht nur unsichtbar, sondern auch nicht erreichbar.;en;A hidden menu item is therefore not only invisible but also not reachable.
+Ein ausgeblendeter Menüpunkt ist also nicht nur unsichtbar, sondern auch nicht erreichbar.;fr;Une entrée de menu masquée n'est donc pas seulement invisible, mais aussi inaccessible.
+Ein ausgeblendeter Menüpunkt ist also nicht nur unsichtbar, sondern auch nicht erreichbar.;it;Una voce di menu nascosta non è quindi solo invisibile, ma anche irraggiungibile.
+Jeder Mandant hat %1eine%2 Liste und %3einen%4 Modus;en;Each tenant has %1one%2 list and %3one%4 mode
+Jeder Mandant hat %1eine%2 Liste und %3einen%4 Modus;fr;Chaque mandant a %1une%2 liste et %3un%4 mode
+Jeder Mandant hat %1eine%2 Liste und %3einen%4 Modus;it;Ogni mandante ha %1un%2 elenco e %3una%4 modalità
+Bedeutung der Liste;en;Meaning of the list
+Bedeutung der Liste;fr;Signification de la liste
+Bedeutung der Liste;it;Significato dell'elenco
+Neues Modul erscheint …;en;A new module appears …
+Neues Modul erscheint …;fr;Un nouveau module apparaît …
+Neues Modul erscheint …;it;Un nuovo modulo compare …
+Blacklist%1 (Standard);en;Blacklist%1 (default)
+Blacklist%1 (Standard);fr;Liste noire%1 (par défaut)
+Blacklist%1 (Standard);it;Blacklist%1 (predefinita)
+was drinsteht, ist %1ausgeblendet;en;what is in it is %1hidden
+was drinsteht, ist %1ausgeblendet;fr;ce qui y figure est %1masqué
+was drinsteht, ist %1ausgeblendet;it;ciò che vi è contenuto è %1nascosto
+… automatisch. Nichts zu tun.;en;… automatically. Nothing to do.
+… automatisch. Nichts zu tun.;fr;… automatiquement. Rien à faire.
+… automatisch. Nichts zu tun.;it;… automaticamente. Niente da fare.
+nur was drinsteht, ist %1sichtbar;en;only what is in it is %1visible
+nur was drinsteht, ist %1sichtbar;fr;seul ce qui y figure est %1visible
+nur was drinsteht, ist %1sichtbar;it;solo ciò che vi è contenuto è %1visibile
+nicht;en;not
+nicht;fr;pas
+nicht;it;non
+Es muss aufgenommen werden.;en;It has to be added.
+Es muss aufgenommen werden.;fr;Il faut l'y ajouter.
+Es muss aufgenommen werden.;it;Deve essere aggiunto.
+Wann welcher Modus;en;When to use which mode
+Wann welcher Modus;fr;Quand utiliser quel mode
+Wann welcher Modus;it;Quando usare quale modalità
+Blacklist%1 für Mandanten, die im Grossen und Ganzen alles nutzen und bei denen nur einzelne Module wegsollen.;en;Blacklist%1 for tenants that use more or less everything and where only individual modules are to be removed.
+Blacklist%1 für Mandanten, die im Grossen und Ganzen alles nutzen und bei denen nur einzelne Module wegsollen.;fr;Liste noire%1 pour les mandants qui utilisent à peu près tout et chez qui seuls certains modules doivent disparaître.
+Blacklist%1 für Mandanten, die im Grossen und Ganzen alles nutzen und bei denen nur einzelne Module wegsollen.;it;Blacklist%1 per i mandanti che usano più o meno tutto e per i quali vanno tolti solo singoli moduli.
+Wartungsarm – neue Module sind sofort da.;en;Low maintenance – new modules are available immediately.
+Wartungsarm – neue Module sind sofort da.;fr;Peu d'entretien – les nouveaux modules sont disponibles immédiatement.
+Wartungsarm – neue Module sind sofort da.;it;Poca manutenzione – i nuovi moduli sono subito disponibili.
+Whitelist%1 für Mandanten mit einem eng umrissenen Auftrag (ein Verein, ein Anlass, ein Kunde mit genau zwei Modulen).;en;Whitelist%1 for tenants with a narrowly defined scope (an association, an event, a customer with exactly two modules).
+Whitelist%1 für Mandanten mit einem eng umrissenen Auftrag (ein Verein, ein Anlass, ein Kunde mit genau zwei Modulen).;fr;Liste blanche%1 pour les mandants avec un mandat bien délimité (une association, un événement, un client avec exactement deux modules).
+Whitelist%1 für Mandanten mit einem eng umrissenen Auftrag (ein Verein, ein Anlass, ein Kunde mit genau zwei Modulen).;it;Whitelist%1 per i mandanti con un incarico ben delimitato (un'associazione, un evento, un cliente con esattamente due moduli).
+Sie ist die schärfere Aussage, kostet aber Pflege;en;It is the stronger statement but requires maintenance
+Sie ist die schärfere Aussage, kostet aber Pflege;fr;C'est l'énoncé le plus strict, mais il demande de l'entretien
+Sie ist die schärfere Aussage, kostet aber Pflege;it;È l'indicazione più netta, ma richiede manutenzione
+jedes%1 neue Modul muss aufgenommen werden, sonst fehlt es kommentarlos.;en;every%1 new module has to be added, otherwise it is missing without any notice.
+jedes%1 neue Modul muss aufgenommen werden, sonst fehlt es kommentarlos.;fr;chaque%1 nouveau module doit être ajouté, sinon il manque sans aucun avertissement.
+jedes%1 neue Modul muss aufgenommen werden, sonst fehlt es kommentarlos.;it;ogni%1 nuovo modulo va aggiunto, altrimenti manca senza alcun avviso.
+Die Whitelist ist die häufigste Fehlerquelle.%1 Wenn ein Mandant weniger als etwa ein Fünftel aller Menüpunkte freigeschaltet hat, ist das meistens keine Absicht, sondern eine Liste, die beim Wachsen der Anwendung nicht mitgepflegt wurde.;en;The whitelist is the most common source of errors.%1 If a tenant has enabled less than about a fifth of all menu items, this is usually not intentional but a list that was not maintained as the application grew.
+Die Whitelist ist die häufigste Fehlerquelle.%1 Wenn ein Mandant weniger als etwa ein Fünftel aller Menüpunkte freigeschaltet hat, ist das meistens keine Absicht, sondern eine Liste, die beim Wachsen der Anwendung nicht mitgepflegt wurde.;fr;La liste blanche est la source d'erreurs la plus fréquente.%1 Si un mandant a activé moins d'environ un cinquième de toutes les entrées de menu, ce n'est généralement pas voulu, mais une liste qui n'a pas été tenue à jour pendant que l'application grandissait.
+Die Whitelist ist die häufigste Fehlerquelle.%1 Wenn ein Mandant weniger als etwa ein Fünftel aller Menüpunkte freigeschaltet hat, ist das meistens keine Absicht, sondern eine Liste, die beim Wachsen der Anwendung nicht mitgepflegt wurde.;it;La whitelist è la fonte di errori più frequente.%1 Se un mandante ha abilitato meno di circa un quinto di tutte le voci di menu, di solito non è voluto, ma è un elenco che non è stato aggiornato mentre l'applicazione cresceva.
+Prüfe im Zweifel mit der %1Diagnose-Ansicht%2, was tatsächlich ankommt.;en;If in doubt, use the %1diagnostics view%2 to check what actually arrives.
+Prüfe im Zweifel mit der %1Diagnose-Ansicht%2, was tatsächlich ankommt.;fr;En cas de doute, vérifiez avec la %1vue de diagnostic%2 ce qui arrive réellement.
+Prüfe im Zweifel mit der %1Diagnose-Ansicht%2, was tatsächlich ankommt.;it;In caso di dubbio verificare con la %1vista di diagnostica%2 cosa arriva effettivamente.
+Der Knopf %1Zu Whitelist wechseln%2 bzw. %3Zu Blacklist wechseln%4 dreht Modus %5und%6 Auswahl gleichzeitig um – die sichtbaren Menüpunkte bleiben dabei dieselben.;en;The button %1Switch to whitelist%2 or %3Switch to blacklist%4 reverses mode %5and%6 selection at the same time – the visible menu items remain the same.
+Der Knopf %1Zu Whitelist wechseln%2 bzw. %3Zu Blacklist wechseln%4 dreht Modus %5und%6 Auswahl gleichzeitig um – die sichtbaren Menüpunkte bleiben dabei dieselben.;fr;Le bouton %1Passer à la liste blanche%2 ou %3Passer à la liste noire%4 inverse simultanément le mode %5et%6 la sélection – les entrées de menu visibles restent les mêmes.
+Der Knopf %1Zu Whitelist wechseln%2 bzw. %3Zu Blacklist wechseln%4 dreht Modus %5und%6 Auswahl gleichzeitig um – die sichtbaren Menüpunkte bleiben dabei dieselben.;it;Il pulsante %1Passa a whitelist%2 o %3Passa a blacklist%4 inverte contemporaneamente modalità %5e%6 selezione – le voci di menu visibili restano le stesse.
+Eine Liste kennt %1zwei Arten%2 von Einträgen;en;A list knows %1two kinds%2 of entries
+Eine Liste kennt %1zwei Arten%2 von Einträgen;fr;Une liste connaît %1deux types%2 d'entrées
+Eine Liste kennt %1zwei Arten%2 von Einträgen;it;Un elenco conosce %1due tipi%2 di voci
+Form;en;Form
+Form;fr;Forme
+Form;it;Forma
+Beispiel;en;Example
+Beispiel;fr;Exemple
+Beispiel;it;Esempio
+Wirkung;en;Effect
+Wirkung;fr;Effet
+Wirkung;it;Effetto
+Modul;en;Module
+Modul;fr;Module
+Modul;it;Modulo
+das ganze Modul samt allen Untermenüs;en;the whole module including all submenus
+das ganze Modul samt allen Untermenüs;fr;le module entier avec tous ses sous-menus
+das ganze Modul samt allen Untermenüs;it;l'intero modulo con tutti i sottomenu
+Menü-Titel;en;Menu title
+Menü-Titel;fr;Titre de menu
+Menü-Titel;it;Titolo di menu
+genau dieser eine Menüpunkt;en;exactly this one menu item
+genau dieser eine Menüpunkt;fr;exactement ce seul élément de menu
+genau dieser eine Menüpunkt;it;esattamente questa singola voce di menu
+Nimm für neue Einträge das Modul.%1 Ein Modul-Eintrag überlebt Umbenennungen und deckt neue Untermenüs automatisch mit ab.;en;Use the module for new entries.%1 A module entry survives renaming and automatically covers new submenus.
+Nimm für neue Einträge das Modul.%1 Ein Modul-Eintrag überlebt Umbenennungen und deckt neue Untermenüs automatisch mit ab.;fr;Pour les nouvelles entrées, prenez le module.%1 Une entrée de module résiste au renommage et couvre automatiquement les nouveaux sous-menus.
+Nimm für neue Einträge das Modul.%1 Ein Modul-Eintrag überlebt Umbenennungen und deckt neue Untermenüs automatisch mit ab.;it;Per le nuove voci usare il modulo.%1 Una voce di modulo resiste alle ridenominazioni e copre automaticamente i nuovi sottomenu.
+Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt der gespeicherte Titel auf nichts mehr – im Whitelist-Modus verschwindet der Punkt dann still.;en;A title entry is a string: if the menu item is renamed, the saved title no longer matches anything – in whitelist mode the item then silently disappears.
+Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt der gespeicherte Titel auf nichts mehr – im Whitelist-Modus verschwindet der Punkt dann still.;fr;Une entrée par titre est une chaîne de caractères: si l'entrée de menu est renommée, le titre enregistré ne correspond plus à rien – en mode liste blanche, l'entrée disparaît alors sans bruit.
+Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt der gespeicherte Titel auf nichts mehr – im Whitelist-Modus verschwindet der Punkt dann still.;it;Una voce per titolo è una stringa di caratteri: se la voce di menu viene rinominata, il titolo salvato non corrisponde più a nulla – in modalità whitelist la voce scompare allora senza avviso.
+Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;en;Existing title entries remain valid%1 and keep their effect
+Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;fr;Les entrées par titre existantes restent valables%1 et conservent leur effet
+Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;it;Le voci per titolo esistenti restano valide%1 e mantengono il loro effetto
+du musst nichts umstellen.;en;you do not have to change anything.
+du musst nichts umstellen.;fr;vous n'avez rien à modifier.
+du musst nichts umstellen.;it;non occorre modificare nulla.
+Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;en;The module key is the same one that the module roles use and that %1Root → Modules%2 shows in the column %3Module ID%4.
+Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;fr;La clé de module est la même que celle qu'utilisent les rôles de module et qu'affiche %1Root → Modules%2 dans la colonne %3ID de module%4.
+Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;it;La chiave del modulo è la stessa usata dai ruoli di modulo e mostrata da %1Root → Moduli%2 nella colonna %3Id modulo%4.
+Auf der Detailseite gibt es eine dritte Gruppe;en;On the detail page there is a third group
+Auf der Detailseite gibt es eine dritte Gruppe;fr;La page de détail comporte un troisième groupe
+Auf der Detailseite gibt es eine dritte Gruppe;it;Nella pagina di dettaglio c'è un terzo gruppo
+Das sind gespeicherte Titel, die auf keinen heutigen Menüpunkt und kein Modul mehr passen – fast immer die Folge einer Umbenennung.;en;These are saved titles that no longer match any current menu item or module – almost always the result of renaming.
+Das sind gespeicherte Titel, die auf keinen heutigen Menüpunkt und kein Modul mehr passen – fast immer die Folge einer Umbenennung.;fr;Il s'agit de titres enregistrés qui ne correspondent plus à aucune entrée de menu ni à aucun module actuels – presque toujours à la suite d'un renommage.
+Das sind gespeicherte Titel, die auf keinen heutigen Menüpunkt und kein Modul mehr passen – fast immer die Folge einer Umbenennung.;it;Sono titoli salvati che non corrispondono più a nessuna voce di menu o modulo attuali – quasi sempre in seguito a una ridenominazione.
+Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal ausblendeten, ist wieder sichtbar.;en;In %1blacklist%2 mode they no longer hide anything – the item they once hid is visible again.
+Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal ausblendeten, ist wieder sichtbar.;fr;En mode %1liste noire%2, elles ne masquent plus rien – l'entrée qu'elles masquaient auparavant est de nouveau visible.
+Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal ausblendeten, ist wieder sichtbar.;it;In modalità %1blacklist%2 non nascondono più nulla – la voce che un tempo nascondevano è di nuovo visibile.
+Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;en;In %1whitelist%2 mode they %3hide%4 the renamed item because it is no longer in the list.
+Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;fr;En mode %1liste blanche%2, elles %3masquent%4 l'entrée renommée parce que celle-ci ne figure plus dans la liste.
+Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;it;In modalità %1whitelist%2 %3nascondono%4 la voce rinominata perché non è più nell'elenco.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;en;They remain %1preselected%2 so that saving does not throw away anything you have not deliberately deselected.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;fr;Elles restent %1présélectionnées%2 afin que l'enregistrement ne supprime rien que vous n'ayez pas désélectionné volontairement.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;it;Restano %1preselezionate%2 affinché il salvataggio non elimini nulla che non sia stato deselezionato di proposito.
+Zum Bereinigen: abwählen und speichern.;en;To clean up: deselect and save.
+Zum Bereinigen: abwählen und speichern.;fr;Pour nettoyer: désélectionner et enregistrer.
+Zum Bereinigen: abwählen und speichern.;it;Per ripulire: deselezionare e salvare.
+Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung;en;At startup the application also reports for each tenant which entries are affected – in the log under %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung
+Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung;fr;Au démarrage, l'application signale en outre pour chaque mandant quelles entrées sont concernées – dans le journal sous %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung
+Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung;it;All'avvio l'applicazione segnala inoltre per ogni mandante quali voci sono interessate – nel log sotto %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung
+Root → Menü-Diagnose%1 zeigt jeden Menüpunkt mit den vier Filtern als eigene Spalten und nennt zu jedem %2Nein%3 den Grund.;en;Root → Menu diagnostics%1 shows each menu item with the four filters as separate columns and gives the reason for every %2No%3.
+Root → Menü-Diagnose%1 zeigt jeden Menüpunkt mit den vier Filtern als eigene Spalten und nennt zu jedem %2Nein%3 den Grund.;fr;Root → Diagnostic des menus%1 affiche chaque entrée de menu avec les quatre filtres dans des colonnes séparées et indique la raison de chaque %2Non%3.
+Root → Menü-Diagnose%1 zeigt jeden Menüpunkt mit den vier Filtern als eigene Spalten und nennt zu jedem %2Nein%3 den Grund.;it;Root → Diagnostica dei menu%1 mostra ogni voce di menu con i quattro filtri in colonne separate e indica il motivo di ogni %2No%3.
+Diagnose-Ansicht öffnen;en;Open diagnostics view
+Diagnose-Ansicht öffnen;fr;Ouvrir la vue de diagnostic
+Diagnose-Ansicht öffnen;it;Apri la vista di diagnostica
+Spalte sagt Nein;en;Column says no
+Spalte sagt Nein;fr;La colonne dit non
+Spalte sagt Nein;it;La colonna dice no
+Bedeutet;en;Meaning
+Bedeutet;fr;Signification
+Bedeutet;it;Significato
+Wer repariert es;en;Who fixes it
+Wer repariert es;fr;Qui corrige
+Wer repariert es;it;Chi lo risolve
+Rolle – %1«Rolle WIKI fehlt»;en;Role – %1«Role WIKI missing»
+Rolle – %1«Rolle WIKI fehlt»;fr;Rôle – %1«Rôle WIKI manquant»
+Rolle – %1«Rolle WIKI fehlt»;it;Ruolo – %1«Manca il ruolo WIKI»
+Der Benutzer hat die am Menüpunkt deklarierte Rolle nicht.;en;The user does not have the role declared on the menu item.
+Der Benutzer hat die am Menüpunkt deklarierte Rolle nicht.;fr;L'utilisateur n'a pas le rôle déclaré sur l'élément de menu.
+Der Benutzer hat die am Menüpunkt deklarierte Rolle nicht.;it;L'utente non ha il ruolo dichiarato sulla voce di menu.
+admin (Rolle vergeben);en;admin (assign role)
+admin (Rolle vergeben);fr;admin (attribuer le rôle)
+admin (Rolle vergeben);it;admin (assegnare il ruolo)
+Modul-Rolle – %1«Modul-Rolle WIKI fehlt»;en;Module role – %1«Module role WIKI missing»
+Modul-Rolle – %1«Modul-Rolle WIKI fehlt»;fr;Rôle de module – %1«Rôle de module WIKI manquant»
+Modul-Rolle – %1«Modul-Rolle WIKI fehlt»;it;Ruolo di modulo – %1«Manca il ruolo di modulo WIKI»
+Die Anwendung verlangt für dieses Modul eine Rolle, der Benutzer hat sie nicht.;en;The application requires a role for this module, and the user does not have it.
+Die Anwendung verlangt für dieses Modul eine Rolle, der Benutzer hat sie nicht.;fr;L'application exige un rôle pour ce module, l'utilisateur ne l'a pas.
+Die Anwendung verlangt für dieses Modul eine Rolle, der Benutzer hat sie nicht.;it;L'applicazione richiede un ruolo per questo modulo e l'utente non lo possiede.
+Modul aktiv – %1„Modul «wiki» ist deaktiviert“;en;Module active – %1«Module «wiki» is disabled»
+Modul aktiv – %1„Modul «wiki» ist deaktiviert“;fr;Module actif – %1«Module «wiki» désactivé»
+Modul aktiv – %1„Modul «wiki» ist deaktiviert“;it;Modulo attivo – %1«Il modulo «wiki» è disattivato»
+Das Modul ist global abgeschaltet.;en;The module is switched off globally.
+Das Modul ist global abgeschaltet.;fr;Le module est désactivé globalement.
+Das Modul ist global abgeschaltet.;it;Il modulo è disattivato globalmente.
+root (Root → Module);en;root (Root → Modules)
+root (Root → Module);fr;root (Root → Modules)
+root (Root → Module);it;root (Root → Moduli)
+Mandant – %1«nicht in Whitelist von lauftage2026»;en;Tenant – %1«not in the whitelist of lauftage2026»
+Mandant – %1«nicht in Whitelist von lauftage2026»;fr;Mandant – %1«pas dans la liste blanche de lauftage2026»
+Mandant – %1«nicht in Whitelist von lauftage2026»;it;Mandante – %1«non presente nella whitelist di lauftage2026»
+Der Punkt gehört für diesen Mandanten nicht dazu.;en;The item does not belong to this tenant.
+Der Punkt gehört für diesen Mandanten nicht dazu.;fr;L'élément ne fait pas partie de ce mandant.
+Der Punkt gehört für diesen Mandanten nicht dazu.;it;La voce non appartiene a questo mandante.
+root (Root → Menüsteuerung);en;root (Root → Menu control)
+root (Root → Menüsteuerung);fr;root (Root → Gestion des menus)
+root (Root → Menüsteuerung);it;root (Root → Gestione dei menu)
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;en;The column %1Visible%2 names the %3first%4 filter that says no – that is the cause you have to fix first.
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;fr;La colonne %1Visible%2 indique le %3premier%4 filtre qui dit non – c'est la cause que vous devez corriger en premier.
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;it;La colonna %1Visibile%2 indica il %3primo%4 filtro che dice no – è la causa da risolvere per prima.
+Es können mehrere gleichzeitig Nein sagen.;en;Several can say no at the same time.
+Es können mehrere gleichzeitig Nein sagen.;fr;Plusieurs peuvent dire non en même temps.
+Es können mehrere gleichzeitig Nein sagen.;it;Possono dire no anche più filtri contemporaneamente.
+Zeigt die Mandanten-Spalte %1«Root-Zweig: für root vom Mandantenfilter ausgenommen»%2, hat die Liste hier bewusst nicht entschieden.;en;If the tenant column shows %1«Root branch: exempt from the tenant filter for root»%2, the list deliberately did not decide here.
+Zeigt die Mandanten-Spalte %1«Root-Zweig: für root vom Mandantenfilter ausgenommen»%2, hat die Liste hier bewusst nicht entschieden.;fr;Si la colonne mandant affiche %1«Branche Root: exemptée du filtre mandant pour root»%2, la liste n'a délibérément rien décidé ici.
+Zeigt die Mandanten-Spalte %1«Root-Zweig: für root vom Mandantenfilter ausgenommen»%2, hat die Liste hier bewusst nicht entschieden.;it;Se la colonna mandante mostra %1«Ramo Root: escluso dal filtro mandante per root»%2, qui l'elenco volutamente non ha deciso.
+Der Schalter %1Nur ausgeblendete Menüpunkte%2 reduziert die Tabelle auf die Fälle, um die es geht.;en;The switch %1Hidden menu items only%2 reduces the table to the relevant cases.
+Der Schalter %1Nur ausgeblendete Menüpunkte%2 reduziert die Tabelle auf die Fälle, um die es geht.;fr;L'interrupteur %1Uniquement les entrées de menu masquées%2 réduit le tableau aux cas concernés.
+Der Schalter %1Nur ausgeblendete Menüpunkte%2 reduziert die Tabelle auf die Fälle, um die es geht.;it;L'interruttore %1Solo le voci di menu nascoste%2 riduce la tabella ai casi interessati.
+Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 – eine sehr kleine Zahl ist der Hinweis auf eine ungepflegte Whitelist.;en;The header line names user, tenant and the ratio %1visible / total%2 – a very small number points to a neglected whitelist.
+Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 – eine sehr kleine Zahl ist der Hinweis auf eine ungepflegte Whitelist.;fr;La ligne d'en-tête indique l'utilisateur, le mandant et le rapport %1visibles / total%2 – un très petit nombre signale une liste blanche mal entretenue.
+Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 – eine sehr kleine Zahl ist der Hinweis auf eine ungepflegte Whitelist.;it;La riga di intestazione indica utente, mandante e il rapporto %1visibili / totale%2 – un numero molto piccolo indica una whitelist non curata.
+Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;en;The diagnostics always show the view %1of the currently logged-in user
+Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;fr;Le diagnostic affiche toujours la vue %1de l'utilisateur actuellement connecté
+Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;it;La diagnostica mostra sempre la vista %1dell'utente attualmente connesso
+Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;en;To see what a particular user sees, take over their identity (impersonate) in %1user management%2 and then open the diagnostics.
+Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;fr;Pour voir ce qu'un utilisateur donné voit, reprenez son identité (impersonate) dans la %1gestion des utilisateurs%2, puis ouvrez le diagnostic.
+Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;it;Per vedere cosa vede un determinato utente, assumerne l'identità (impersonate) nella %1gestione utenti%2 e poi aprire la diagnostica.
+Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;en;The yellow notice %1«Impersonation active»%2 in the header line confirms that the table now shows their view – including their tenant.
+Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;fr;L'indication jaune %1«Impersonation active»%2 dans la ligne d'en-tête confirme que le tableau montre désormais sa vue – y compris son mandant.
+Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;it;L'avviso giallo %1«Impersonificazione attiva»%2 nella riga di intestazione conferma che la tabella mostra ora la sua vista – compreso il suo mandante.
+Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht mehr» zur Ursache: impersonieren, Diagnose öffnen, nach dem Menüpunkt filtern, Grund ablesen.;en;This is the fastest way from a report like «I no longer see the invoices» to the cause: impersonate, open diagnostics, filter by the menu item, read off the reason.
+Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht mehr» zur Ursache: impersonieren, Diagnose öffnen, nach dem Menüpunkt filtern, Grund ablesen.;fr;C'est le chemin le plus rapide d'un signalement tel que «je ne vois plus les factures» à la cause: impersonate, ouvrir le diagnostic, filtrer sur l'entrée de menu, lire la raison.
+Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht mehr» zur Ursache: impersonieren, Diagnose öffnen, nach dem Menüpunkt filtern, Grund ablesen.;it;È la via più rapida da una segnalazione come «non vedo più le fatture» alla causa: impersonare, aprire la diagnostica, filtrare per la voce di menu, leggere il motivo.
+Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;en;While impersonation is active, %1their%2 roles apply – if they are not root, the root branch exception no longer applies either.
+Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;fr;Tant que l'impersonation est active, ce sont %1ses%2 rôles qui s'appliquent – s'il n'est pas root, l'exception de la branche Root ne s'applique plus non plus.
+Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;it;Finché l'impersonificazione è attiva valgono i %1suoi%2 ruoli – se non è root, non si applica più nemmeno l'eccezione del ramo Root.
+Beende Impersonate, bevor du etwas änderst.;en;End impersonation before you change anything.
+Beende Impersonate, bevor du etwas änderst.;fr;Terminez l'impersonation avant de modifier quoi que ce soit.
+Beende Impersonate, bevor du etwas änderst.;it;Terminare l'impersonificazione prima di modificare qualcosa.
+Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;en;Under %1Root → Tenants%2 you create tenants and assign users.
+Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;fr;Sous %1Root → Mandants%2, vous créez des mandants et y affectez des utilisateurs.
+Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;it;In %1Root → Mandanti%2 si creano i mandanti e si assegnano gli utenti.
+Zwei Dinge, die dort regelmässig für Verwirrung sorgen;en;Two things there regularly cause confusion
+Zwei Dinge, die dort regelmässig für Verwirrung sorgen;fr;Deux choses y sèment régulièrement la confusion
+Zwei Dinge, die dort regelmässig für Verwirrung sorgen;it;Due cose lì creano regolarmente confusione
+Mandantenzugehörigkeit gibt es zweimal;en;Tenant membership exists twice
+Mandantenzugehörigkeit gibt es zweimal;fr;L'appartenance à un mandant existe en double
+Mandantenzugehörigkeit gibt es zweimal;it;L'appartenenza a un mandante esiste due volte
+Heimat-Mandant%1 – steckt als Rollen-Property %2PROPERTY_MANDAT_<NAME>%3 am Benutzer.;en;Home tenant%1 – stored as role property %2PROPERTY_MANDAT_<NAME>%3 on the user.
+Heimat-Mandant%1 – steckt als Rollen-Property %2PROPERTY_MANDAT_<NAME>%3 am Benutzer.;fr;Mandant d'origine%1 – enregistré comme propriété de rôle %2PROPERTY_MANDAT_<NAME>%3 sur l'utilisateur.
+Heimat-Mandant%1 – steckt als Rollen-Property %2PROPERTY_MANDAT_<NAME>%3 am Benutzer.;it;Mandante d'origine%1 – memorizzato come proprietà di ruolo %2PROPERTY_MANDAT_<NAME>%3 sull'utente.
+Zusatz-Mandate%1 – stehen in der Tabelle %2user_mandate%3 und erlauben den Mandanten-Wechsler.;en;Additional tenants%1 – are in the table %2user_mandate%3 and allow the tenant switcher.
+Zusatz-Mandate%1 – stehen in der Tabelle %2user_mandate%3 und erlauben den Mandanten-Wechsler.;fr;Mandants supplémentaires%1 – figurent dans la table %2user_mandate%3 et permettent le sélecteur de mandant.
+Zusatz-Mandate%1 – stehen in der Tabelle %2user_mandate%3 und erlauben den Mandanten-Wechsler.;it;Mandanti aggiuntivi%1 – si trovano nella tabella %2user_mandate%3 e consentono il selettore di mandante.
+Wer prüfen will, ob einem Mandanten noch jemand zugeordnet ist, muss %1beide%2 ansehen.;en;Anyone who wants to check whether someone is still assigned to a tenant has to look at %1both%2.
+Wer prüfen will, ob einem Mandanten noch jemand zugeordnet ist, muss %1beide%2 ansehen.;fr;Pour vérifier si quelqu'un est encore affecté à un mandant, il faut consulter les %1deux%2.
+Wer prüfen will, ob einem Mandanten noch jemand zugeordnet ist, muss %1beide%2 ansehen.;it;Chi vuole verificare se a un mandante è ancora assegnato qualcuno deve guardare %1entrambi%2.
+Die Prüfung vor dem Entfernen tut das inzwischen.;en;The check before removal now does this.
+Die Prüfung vor dem Entfernen tut das inzwischen.;fr;La vérification avant le retrait le fait désormais.
+Die Prüfung vor dem Entfernen tut das inzwischen.;it;Il controllo prima della rimozione ora lo fa.
+Mandantennamen sind nicht case-konsistent;en;Tenant names are not case-consistent
+Mandantennamen sind nicht case-konsistent;fr;Les noms de mandant ne sont pas homogènes quant à la casse
+Mandantennamen sind nicht case-konsistent;it;I nomi dei mandanti non sono coerenti nell'uso di maiuscole e minuscole
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;en;In the data, tenant names are sometimes lower case, sometimes upper case – in %1user_session%2 for example %3BUTSCHER%4, while the same tenant is called %5butscher%6 everywhere else. %7When searching for tenant data, always compare case-insensitively%8, otherwise you will consider a tenant empty that is not.
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;fr;Dans les données, les noms de mandants sont tantôt en minuscules, tantôt en majuscules – dans %1user_session%2, par exemple %3BUTSCHER%4, alors que le même mandant s'appelle %5butscher%6 partout ailleurs. %7En cherchant des données de mandant, comparez toujours sans tenir compte de la casse%8, sinon vous prendrez pour vide un mandant qui ne l'est pas.
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;it;Nei dati i nomi dei mandanti sono a volte minuscoli, a volte maiuscoli – in %1user_session%2 per esempio %3BUTSCHER%4, mentre lo stesso mandante ovunque altrove si chiama %5butscher%6. %7Nella ricerca di dati dei mandanti confrontare sempre senza distinguere maiuscole e minuscole%8, altrimenti si considera vuoto un mandante che non lo è.
+«Aus Verwaltung entfernen» löscht keine Fachdaten;en;«Remove from administration» does not delete any business data
+«Aus Verwaltung entfernen» löscht keine Fachdaten;fr;«Retirer de l'administration» ne supprime aucune donnée métier
+«Aus Verwaltung entfernen» löscht keine Fachdaten;it;«Rimuovi dall'amministrazione» non elimina dati specialistici
+Der Knopf entfernt genau das, was das Framework besitzt: die %1Menükonfiguration%2 des Mandanten und damit seinen Eintrag in der Auswahlliste.;en;The button removes exactly what the framework owns: the %1menu configuration%2 of the tenant and thus its entry in the selection list.
+Der Knopf entfernt genau das, was das Framework besitzt: die %1Menükonfiguration%2 des Mandanten und damit seinen Eintrag in der Auswahlliste.;fr;Le bouton retire exactement ce que possède le framework: la %1configuration des menus%2 du mandant et donc son entrée dans la liste de sélection.
+Der Knopf entfernt genau das, was das Framework besitzt: die %1Menükonfiguration%2 des Mandanten und damit seinen Eintrag in der Auswahlliste.;it;Il pulsante rimuove esattamente ciò che appartiene al framework: la %1configurazione dei menu%2 del mandante e quindi la sua voce nell'elenco di selezione.
+Die %1Fachdaten der Anwendung%2 – Zeiterfassung, Rechnungen, Cron-Konfiguration und so weiter – bleiben bestehen.;en;The %1application's business data%2 – time tracking, invoices, cron configuration and so on – remain.
+Die %1Fachdaten der Anwendung%2 – Zeiterfassung, Rechnungen, Cron-Konfiguration und so weiter – bleiben bestehen.;fr;Les %1données métier de l'application%2 – saisie du temps, factures, configuration cron, etc. – sont conservées.
+Die %1Fachdaten der Anwendung%2 – Zeiterfassung, Rechnungen, Cron-Konfiguration und so weiter – bleiben bestehen.;it;I %1dati specialistici dell'applicazione%2 – rilevamento ore, fatture, configurazione cron e così via – restano.
+Das Framework kennt diese Tabellen nicht und kann sie nicht löschen.;en;The framework does not know these tables and cannot delete them.
+Das Framework kennt diese Tabellen nicht und kann sie nicht löschen.;fr;Le framework ne connaît pas ces tables et ne peut pas les supprimer.
+Das Framework kennt diese Tabellen nicht und kann sie nicht löschen.;it;Il framework non conosce queste tabelle e non può eliminarle.
+Eine %1vollständige%2 Löschung läuft deshalb so;en;A %1complete%2 deletion therefore works like this
+Eine %1vollständige%2 Löschung läuft deshalb so;fr;Une suppression %1complète%2 se déroule donc ainsi
+Eine %1vollständige%2 Löschung läuft deshalb so;it;Un'eliminazione %1completa%2 si svolge quindi così
+Alle Benutzer vom Mandanten lösen – Heimat-Mandant %1und%2 Zusatz-Mandate.;en;Detach all users from the tenant – home tenant %1and%2 additional tenants.
+Alle Benutzer vom Mandanten lösen – Heimat-Mandant %1und%2 Zusatz-Mandate.;fr;Détacher tous les utilisateurs du mandant – mandant d'origine %1et%2 mandants supplémentaires.
+Alle Benutzer vom Mandanten lösen – Heimat-Mandant %1und%2 Zusatz-Mandate.;it;Scollegare tutti gli utenti dal mandante – mandante d'origine %1e%2 mandanti aggiuntivi.
+Die Fachdaten in der Anwendung bereinigen (dort, wo die Tabellen bekannt sind – case-insensitiv suchen, siehe oben).;en;Clean up the business data in the application (where the tables are known – search case-insensitively, see above).
+Die Fachdaten in der Anwendung bereinigen (dort, wo die Tabellen bekannt sind – case-insensitiv suchen, siehe oben).;fr;Nettoyer les données métier dans l'application (là où les tables sont connues – chercher sans tenir compte de la casse, voir ci-dessus).
+Die Fachdaten in der Anwendung bereinigen (dort, wo die Tabellen bekannt sind – case-insensitiv suchen, siehe oben).;it;Ripulire i dati specialistici nell'applicazione (dove le tabelle sono note – cercare senza distinguere maiuscole e minuscole, vedi sopra).
+Erst dann hier %1Aus Verwaltung entfernen;en;Only then, here %1Remove from administration
+Erst dann hier %1Aus Verwaltung entfernen;fr;Ensuite seulement, ici %1Retirer de l'administration
+Erst dann hier %1Aus Verwaltung entfernen;it;Solo allora, qui %1Rimuovi dall'amministrazione
+«Ein Mandant soll ein Modul nicht sehen.»;en;«A tenant should not see a module.»
+«Ein Mandant soll ein Modul nicht sehen.»;fr;«Un mandant ne doit pas voir un module.»
+«Ein Mandant soll ein Modul nicht sehen.»;it;«Un mandante non deve vedere un modulo.»
+Menüsteuerung → Mandant wählen → im Blacklist-Modus %1modul:<id>%2 ankreuzen;en;Menu control → select tenant → in blacklist mode tick %1modul:<id>%2
+Menüsteuerung → Mandant wählen → im Blacklist-Modus %1modul:<id>%2 ankreuzen;fr;Gestion des menus → choisir le mandant → en mode liste noire, cocher %1modul:<id>%2
+Menüsteuerung → Mandant wählen → im Blacklist-Modus %1modul:<id>%2 ankreuzen;it;Gestione dei menu → selezionare il mandante → in modalità blacklist spuntare %1modul:<id>%2
+im Whitelist-Modus abwählen.;en;deselect in whitelist mode.
+im Whitelist-Modus abwählen.;fr;en mode liste blanche, décocher.
+im Whitelist-Modus abwählen.;it;in modalità whitelist deselezionare.
+Speichern, in der Diagnose gegenprüfen.;en;Save, cross-check in the diagnostics.
+Speichern, in der Diagnose gegenprüfen.;fr;Enregistrer, contrôler dans le diagnostic.
+Speichern, in der Diagnose gegenprüfen.;it;Salvare, verificare nella diagnostica.
+«Ein Mandant sieht ein neues Modul nicht.»;en;«A tenant does not see a new module.»
+«Ein Mandant sieht ein neues Modul nicht.»;fr;«Un mandant ne voit pas un nouveau module.»
+«Ein Mandant sieht ein neues Modul nicht.»;it;«Un mandante non vede un nuovo modulo.»
+Fast sicher Whitelist-Modus. Menüsteuerung → Mandant → Modul-Eintrag ankreuzen.;en;Almost certainly whitelist mode. Menu control → tenant → tick the module entry.
+Fast sicher Whitelist-Modus. Menüsteuerung → Mandant → Modul-Eintrag ankreuzen.;fr;Presque certainement le mode liste blanche. Gestion des menus → mandant → cocher l'entrée du module.
+Fast sicher Whitelist-Modus. Menüsteuerung → Mandant → Modul-Eintrag ankreuzen.;it;Quasi certamente modalità whitelist. Gestione dei menu → mandante → spuntare la voce del modulo.
+«Ein einzelner Benutzer sieht etwas nicht, seine Kollegen schon.»;en;«A single user does not see something, but their colleagues do.»
+«Ein einzelner Benutzer sieht etwas nicht, seine Kollegen schon.»;fr;«Un seul utilisateur ne voit pas quelque chose, alors que ses collègues le voient.»
+«Ein einzelner Benutzer sieht etwas nicht, seine Kollegen schon.»;it;«Un singolo utente non vede qualcosa, i suoi colleghi invece sì.»
+Dann ist es keine Mandanten-Sache, sondern eine Rolle.;en;Then it is not a tenant matter but a role.
+Dann ist es keine Mandanten-Sache, sondern eine Rolle.;fr;Ce n'est alors pas une affaire de mandant, mais de rôle.
+Dann ist es keine Mandanten-Sache, sondern eine Rolle.;it;Allora non è una questione di mandante, ma di ruolo.
+Impersonieren, Diagnose öffnen – die Spalte Rolle oder Modul-Rolle sagt es.;en;Impersonate, open the diagnostics – the column Role or Module role tells you.
+Impersonieren, Diagnose öffnen – die Spalte Rolle oder Modul-Rolle sagt es.;fr;Faire un impersonate, ouvrir le diagnostic – la colonne Rôle ou Rôle de module le dit.
+Impersonieren, Diagnose öffnen – die Spalte Rolle oder Modul-Rolle sagt es.;it;Impersonare, aprire la diagnostica – la colonna Ruolo o Ruolo di modulo lo indica.
+Beheben tut das %1admin;en;This is fixed by the %1admin
+Beheben tut das %1admin;fr;C'est l'%1admin
+Beheben tut das %1admin;it;Lo risolve l'%1admin
+«Ich komme selbst nicht mehr in die Menüsteuerung.»;en;«I can no longer get into the menu control myself.»
+«Ich komme selbst nicht mehr in die Menüsteuerung.»;fr;«Je n'accède plus moi-même à la gestion des menus.»
+«Ich komme selbst nicht mehr in die Menüsteuerung.»;it;«Non riesco più ad accedere io stesso alla gestione dei menu.»
+Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;en;The root branch is exempt from the tenant filter for root – this can no longer happen.
+Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;fr;La branche Root est exemptée du filtre mandant pour root – cela ne peut plus arriver.
+Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;it;Il ramo Root è escluso dal filtro mandante per root – questo non può più succedere.
+Falls doch: fehlt dir die Rolle %1ROOT;en;If it does after all: you lack the role %1ROOT
+Falls doch: fehlt dir die Rolle %1ROOT;fr;Si cela arrive quand même: il vous manque le rôle %1ROOT
+Falls doch: fehlt dir die Rolle %1ROOT;it;Se succede comunque: manca il ruolo %1ROOT

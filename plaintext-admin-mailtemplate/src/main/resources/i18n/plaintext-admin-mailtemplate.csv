@@ -1,0 +1,61 @@
+defaultLabel;languageCode;translatedText
+Mailtexte;en;Mail Texts
+Mailtexte;fr;Textes d'e-mail
+Mailtexte;it;Testi e-mail
+Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;en;Overrides stored here replace the default text hard-coded for the respective mailing (identified by the template key).
+Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;fr;Les remplacements enregistrés ici remplacent le texte par défaut fixé dans le code pour l'envoi concerné (identifié par la clé du modèle).
+Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;it;Le sostituzioni salvate qui rimpiazzano il testo standard definito nel codice per il rispettivo invio (identificato tramite la chiave del modello).
+Ohne Eintrag gilt weiterhin der Code-Default.;en;Without an entry, the code default continues to apply.
+Ohne Eintrag gilt weiterhin der Code-Default.;fr;Sans entrée, la valeur par défaut du code reste valable.
+Ohne Eintrag gilt weiterhin der Code-Default.;it;Senza una voce continua a valere il valore predefinito del codice.
+Platzhalter im Text stehen als %1.;en;Placeholders in the text are written as %1.
+Platzhalter im Text stehen als %1.;fr;Les variables dans le texte sont notées %1.
+Platzhalter im Text stehen als %1.;it;I segnaposto nel testo sono indicati come %1.
+1 · Mailtext-Overrides;en;1 · Mail text overrides
+1 · Mailtext-Overrides;fr;1 · Surcharges des textes d'e-mail
+1 · Mailtext-Overrides;it;1 · Override dei testi e-mail
+Noch keine Overrides — es gelten überall die Code-Defaults;en;No overrides yet — the code defaults apply everywhere
+Noch keine Overrides — es gelten überall die Code-Defaults;fr;Aucune surcharge pour le moment — les valeurs par défaut du code s'appliquent partout
+Noch keine Overrides — es gelten überall die Code-Defaults;it;Ancora nessun override — ovunque valgono i valori predefiniti del codice
+Template-Key;en;Template key
+Template-Key;fr;Clé du modèle
+Template-Key;it;Chiave del modello
+Betreff;en;Subject
+Betreff;fr;Objet
+Betreff;it;Oggetto
+Format;en;Format
+Format;fr;Format
+Format;it;Formato
+Text;en;Text
+Text;fr;Texte
+Text;it;Testo
+Geändert;en;Modified
+Geändert;fr;Modifié
+Geändert;it;Modificato
+Override ändern;en;Change override
+Override ändern;fr;Modifier la surcharge
+Override ändern;it;Modifica override
+Override entfernen (Code-Default gilt wieder);en;Remove override (code default applies again)
+Override entfernen (Code-Default gilt wieder);fr;Retirer la surcharge (la valeur par défaut du code s'applique à nouveau)
+Override entfernen (Code-Default gilt wieder);it;Rimuovi override (torna valido il valore predefinito del codice)
+Entfernen;en;Remove
+Entfernen;fr;Retirer
+Entfernen;it;Rimuovi
+Override «%1» entfernen — künftig gilt wieder der Code-Default?;en;Remove override «%1» — the code default will apply again?
+Override «%1» entfernen — künftig gilt wieder der Code-Default?;fr;Retirer le remplacement «%1» — la valeur par défaut du code s'appliquera à nouveau?
+Override «%1» entfernen — künftig gilt wieder der Code-Default?;it;Rimuovere la sostituzione «%1» — tornerà a valere il valore predefinito del codice?
+2 · Override anlegen / ändern;en;2 · Create / change override
+2 · Override anlegen / ändern;fr;2 · Créer / modifier une surcharge
+2 · Override anlegen / ändern;it;2 · Crea / modifica override
+Zum Ändern eines bestehenden Overrides oben in der Liste auf %1 klicken — Felder werden hier vorbelegt.;en;To change an existing override, click %1 in the list above — the fields are prefilled here.
+Zum Ändern eines bestehenden Overrides oben in der Liste auf %1 klicken — Felder werden hier vorbelegt.;fr;Pour modifier un remplacement existant, cliquez sur %1 dans la liste ci-dessus — les champs sont préremplis ici.
+Zum Ändern eines bestehenden Overrides oben in der Liste auf %1 klicken — Felder werden hier vorbelegt.;it;Per modificare una sostituzione esistente, fare clic su %1 nell'elenco in alto — i campi vengono precompilati qui.
+Body;en;Body
+Body;fr;Corps du message
+Body;it;Corpo del messaggio
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla

@@ -1,0 +1,607 @@
+defaultLabel;languageCode;translatedText
+Zugriff verweigert;en;Access Denied
+Zugriff verweigert;fr;Accès refusé
+Zugriff verweigert;it;Accesso negato
+Sie haben keinen Zugriff auf diese Seite.;en;You do not have access to this page.
+Sie haben keinen Zugriff auf diese Seite.;fr;Vous n'avez pas accès à cette page.
+Sie haben keinen Zugriff auf diese Seite.;it;Non ha accesso a questa pagina.
+Mögliche Gründe;en;Possible reasons
+Mögliche Gründe;fr;Raisons possibles
+Mögliche Gründe;it;Possibili motivi
+Diese Funktion erfordert spezielle Berechtigungen (Rollen);en;This function requires special permissions (roles)
+Diese Funktion erfordert spezielle Berechtigungen (Rollen);fr;Cette fonction requiert des autorisations particulières (rôles)
+Diese Funktion erfordert spezielle Berechtigungen (Rollen);it;Questa funzione richiede autorizzazioni particolari (ruoli)
+Die Funktion ist für Ihren Mandanten nicht aktiviert;en;This function is not enabled for your tenant
+Die Funktion ist für Ihren Mandanten nicht aktiviert;fr;La fonction n'est pas activée pour votre mandant
+Die Funktion ist für Ihren Mandanten nicht aktiviert;it;La funzione non è attivata per il suo mandante
+Sie wurden von einer abgelaufenen Seite hierher weitergeleitet;en;You were redirected here from an expired page
+Sie wurden von einer abgelaufenen Seite hierher weitergeleitet;fr;Vous avez été redirigé ici depuis une page expirée
+Sie wurden von einer abgelaufenen Seite hierher weitergeleitet;it;È stato reindirizzato qui da una pagina scaduta
+Zur Startseite;en;Go to Home Page
+Zur Startseite;fr;Vers la page d'accueil
+Zur Startseite;it;Vai alla pagina iniziale
+Zurück;en;Back
+Zurück;fr;Retour
+Zurück;it;Indietro
+Bei Fragen wenden Sie sich bitte an Ihren Administrator.;en;If you have questions, please contact your administrator.
+Bei Fragen wenden Sie sich bitte an Ihren Administrator.;fr;Pour toute question, veuillez vous adresser à votre administrateur.
+Bei Fragen wenden Sie sich bitte an Ihren Administrator.;it;Per domande si rivolga al suo amministratore.
+Debug;en;Debug
+Debug;fr;Débogage
+Debug;it;Debug
+Debug Information;en;Debug information
+Debug Information;fr;Informations de débogage
+Debug Information;it;Informazioni di debug
+Application Name;en;Application name
+Application Name;fr;Nom de l'application
+Application Name;it;Nome dell'applicazione
+Server Time;en;Server time
+Server Time;fr;Heure du serveur
+Server Time;it;Ora del server
+Context Path;en;Context path
+Context Path;fr;Chemin de contexte
+Context Path;it;Percorso di contesto
+Project Stage;en;Project stage
+Project Stage;fr;Étape du projet
+Project Stage;it;Fase del progetto
+View ID;en;View ID
+View ID;fr;ID de la vue
+View ID;it;ID vista
+Debug Tools;en;Debug tools
+Debug Tools;fr;Outils de débogage
+Debug Tools;it;Strumenti di debug
+Menu Annotation Scanner;en;Menu annotation scanner
+Menu Annotation Scanner;fr;Analyseur d'annotations de menu
+Menu Annotation Scanner;it;Scanner delle annotazioni di menu
+XHTML Resources Scanner;en;XHTML resources scanner
+XHTML Resources Scanner;fr;Analyseur de ressources XHTML
+XHTML Resources Scanner;it;Scanner delle risorse XHTML
+API Docs (JSON);en;API docs (JSON)
+API Docs (JSON);fr;Documentation de l'API (JSON)
+API Docs (JSON);it;Documentazione API (JSON)
+Menu Registry Test;en;Menu registry test
+Menu Registry Test;fr;Test du registre des menus
+Menu Registry Test;it;Test del registro menu
+Mandate Menu Config;en;Tenant menu config
+Mandate Menu Config;fr;Configuration des menus par mandant
+Mandate Menu Config;it;Configurazione menu per mandante
+Deep-Links;en;Deep Links
+Deep-Links;fr;Deep-Links
+Deep-Links;it;Deep-Link
+Registrierte Deep-Link-Ziele;en;Registered deep link targets
+Registrierte Deep-Link-Ziele;fr;Cibles de Deep-Link enregistrées
+Registrierte Deep-Link-Ziele;it;Destinazioni Deep-Link registrate
+Ein Deep-Link führt aus einer Mail direkt auf einen Datensatz und schaltet dabei auf dessen Mandant um. Er verleiht keine Berechtigung: beim Öffnen wird geprüft, ob der angemeldete Benutzer Zugriff auf Mandant und Datensatz hat.;en;A deep link leads from an e-mail directly to a record and switches to its tenant. It grants no permission: on opening, the system checks whether the logged-in user has access to the tenant and the record.
+Ein Deep-Link führt aus einer Mail direkt auf einen Datensatz und schaltet dabei auf dessen Mandant um. Er verleiht keine Berechtigung: beim Öffnen wird geprüft, ob der angemeldete Benutzer Zugriff auf Mandant und Datensatz hat.;fr;Un Deep-Link mène d'un e-mail directement à un enregistrement et bascule sur son mandant. Il n'accorde aucune autorisation: à l'ouverture, le système vérifie si l'utilisateur connecté a accès au mandant et à l'enregistrement.
+Ein Deep-Link führt aus einer Mail direkt auf einen Datensatz und schaltet dabei auf dessen Mandant um. Er verleiht keine Berechtigung: beim Öffnen wird geprüft, ob der angemeldete Benutzer Zugriff auf Mandant und Datensatz hat.;it;Un Deep-Link porta da un'e-mail direttamente a un record e passa al relativo mandante. Non conferisce alcuna autorizzazione: all'apertura viene verificato se l'utente connesso ha accesso al mandante e al record.
+Kein Modul hat bisher ein Deep-Link-Ziel registriert.;en;No module has registered a deep link target yet.
+Kein Modul hat bisher ein Deep-Link-Ziel registriert.;fr;Aucun module n'a encore enregistré de cible de Deep-Link.
+Kein Modul hat bisher ein Deep-Link-Ziel registriert.;it;Nessun modulo ha ancora registrato una destinazione Deep-Link.
+Typ;en;Type
+Typ;fr;Type
+Typ;it;Tipo
+Bezeichnung;en;Label
+Bezeichnung;fr;Désignation
+Bezeichnung;it;Denominazione
+Ziel-Seite;en;Target Page
+Ziel-Seite;fr;Page cible
+Ziel-Seite;it;Pagina di destinazione
+Parameter;en;Parameter
+Parameter;fr;Paramètre
+Parameter;it;Parametro
+Link-Muster;en;Link Pattern
+Link-Muster;fr;Modèle de lien
+Link-Muster;it;Modello di link
+Link erzeugen;en;Generate link
+Link erzeugen;fr;Générer le lien
+Link erzeugen;it;Genera il link
+Zum Nachvollziehen und Testen. Der erzeugte Link ist kein Token — wer ihn öffnet, braucht weiterhin ein Konto mit Zugriff auf diesen Mandanten und diesen Datensatz.;en;For tracing and testing. The generated link is not a token — whoever opens it still needs an account with access to this tenant and this record.
+Zum Nachvollziehen und Testen. Der erzeugte Link ist kein Token — wer ihn öffnet, braucht weiterhin ein Konto mit Zugriff auf diesen Mandanten und diesen Datensatz.;fr;Pour comprendre et tester. Le lien généré n'est pas un jeton — qui l'ouvre a toujours besoin d'un compte ayant accès à ce mandant et à cet enregistrement.
+Zum Nachvollziehen und Testen. Der erzeugte Link ist kein Token — wer ihn öffnet, braucht weiterhin ein Konto mit Zugriff auf diesen Mandanten und diesen Datensatz.;it;Per verificare e testare. Il link generato non è un token — chi lo apre ha comunque bisogno di un account con accesso a questo mandante e a questo record.
+'-- bitte wählen --;en;'-- please select --
+'-- bitte wählen --;fr;'-- veuillez choisir --
+'-- bitte wählen --;it;'-- selezionare --
+Mandant;en;Tenant
+Mandant;fr;Mandant
+Mandant;it;Mandante
+Datensatz-Id;en;Record ID
+Datensatz-Id;fr;Id de l'enregistrement
+Datensatz-Id;it;Id del record
+Personen einladen;en;Invite people
+Personen einladen;fr;Inviter des personnes
+Personen einladen;it;Invita persone
+Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.;en;Work on the same slide decks in pairs or as a team.
+Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.;fr;Travaillez à deux ou en équipe sur les mêmes jeux de diapositives.
+Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.;it;Lavorate in due o in gruppo sulle stesse serie di diapositive.
+Einladung senden;en;Send invitation
+Einladung senden;fr;Envoyer l'invitation
+Einladung senden;it;Invia invito
+Sie geben die E-Mail-Adresse ein.;en;You enter the email address.
+Sie geben die E-Mail-Adresse ein.;fr;Vous saisissez l'adresse e-mail.
+Sie geben die E-Mail-Adresse ein.;it;Lei inserisce l'indirizzo e-mail.
+Passwort wählen;en;Choose a password
+Passwort wählen;fr;Choisir un mot de passe
+Passwort wählen;it;Scegliere una password
+Die Person folgt dem Link in der Mail (7 Tage gültig).;en;The person follows the link in the email (valid for 7 days).
+Die Person folgt dem Link in der Mail (7 Tage gültig).;fr;La personne suit le lien dans l'e-mail (valable 7 jours).
+Die Person folgt dem Link in der Mail (7 Tage gültig).;it;La persona segue il link nell'e-mail (valido 7 giorni).
+Gemeinsam arbeiten;en;Work together
+Gemeinsam arbeiten;fr;Travailler ensemble
+Gemeinsam arbeiten;it;Lavorare insieme
+Dieselben Foliensätze, im selben Konto.;en;The same slide decks, in the same account.
+Dieselben Foliensätze, im selben Konto.;fr;Les mêmes jeux de diapositives, dans le même compte.
+Dieselben Foliensätze, im selben Konto.;it;Le stesse serie di diapositive, nello stesso account.
+E-Mail-Adresse;en;E-mail address
+E-Mail-Adresse;fr;Adresse e-mail
+E-Mail-Adresse;it;Indirizzo e-mail
+Bitte eine E-Mail-Adresse eingeben.;en;Please enter an email address.
+Bitte eine E-Mail-Adresse eingeben.;fr;Veuillez saisir une adresse e-mail.
+Bitte eine E-Mail-Adresse eingeben.;it;Inserisca un indirizzo e-mail.
+Home;en;Home
+Home;fr;Accueil
+Home;it;Home
+Dashboard;en;Dashboard
+Dashboard;fr;Tableau de bord
+Dashboard;it;Dashboard
+Anpassen;en;Customize
+Anpassen;fr;Personnaliser
+Anpassen;it;Personalizza
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+Standard wiederherstellen;en;Restore default
+Standard wiederherstellen;fr;Rétablir la disposition standard
+Standard wiederherstellen;it;Ripristina predefinito
+Standard wiederherstellen?;en;Restore default?
+Standard wiederherstellen?;fr;Rétablir la disposition standard?
+Standard wiederherstellen?;it;Ripristinare il predefinito?
+Alle Kacheln werden wieder eingeblendet, in der Standardreihenfolge und halb breit.;en;All tiles are shown again, in the default order and at half width.
+Alle Kacheln werden wieder eingeblendet, in der Standardreihenfolge und halb breit.;fr;Toutes les tuiles sont de nouveau affichées, dans l'ordre par défaut et en demi-largeur.
+Alle Kacheln werden wieder eingeblendet, in der Standardreihenfolge und halb breit.;it;Tutti i riquadri vengono mostrati di nuovo, nell'ordine predefinito e a mezza larghezza.
+Kacheln am Griff ziehen oder mit den Pfeilen verschieben. Ausgeblendete Kacheln erscheinen blass und nur hier. Erst «Speichern» übernimmt die Änderungen.;en;Drag tiles by the handle or move them with the arrows. Hidden tiles appear faded and only here. Only «Save» applies the changes.
+Kacheln am Griff ziehen oder mit den Pfeilen verschieben. Ausgeblendete Kacheln erscheinen blass und nur hier. Erst «Speichern» übernimmt die Änderungen.;fr;Tirez les tuiles par la poignée ou déplacez-les avec les flèches. Les tuiles masquées apparaissent estompées et uniquement ici. Les modifications ne sont appliquées qu'avec «Enregistrer».
+Kacheln am Griff ziehen oder mit den Pfeilen verschieben. Ausgeblendete Kacheln erscheinen blass und nur hier. Erst «Speichern» übernimmt die Änderungen.;it;Trascinare i riquadri dalla maniglia o spostarli con le frecce. I riquadri nascosti appaiono sbiaditi e solo qui. Le modifiche vengono applicate solo con «Salva».
+Keine Module verfügbar.;en;No modules available.
+Keine Module verfügbar.;fr;Aucun module disponible.
+Keine Module verfügbar.;it;Nessun modulo disponibile.
+Alle Kacheln sind ausgeblendet. Über «Anpassen» lassen sie sich wieder einblenden.;en;All tiles are hidden. You can show them again via «Customize».
+Alle Kacheln sind ausgeblendet. Über «Anpassen» lassen sie sich wieder einblenden.;fr;Toutes les tuiles sont masquées. Vous pouvez les réafficher via «Personnaliser».
+Alle Kacheln sind ausgeblendet. Über «Anpassen» lassen sie sich wieder einblenden.;it;Tutti i riquadri sono nascosti. È possibile mostrarli di nuovo tramite «Personalizza».
+Ziehen zum Verschieben;en;Drag to move
+Ziehen zum Verschieben;fr;Faire glisser pour déplacer
+Ziehen zum Verschieben;it;Trascinare per spostare
+Nach vorne;en;Move forward
+Nach vorne;fr;Vers l'avant
+Nach vorne;it;Sposta avanti
+Nach hinten;en;Move back
+Nach hinten;fr;Vers l'arrière
+Nach hinten;it;Sposta indietro
+Sichtbar;en;Visible
+Sichtbar;fr;Visible
+Sichtbar;it;Visibile
+Halbe Breite;en;Half width
+Halbe Breite;fr;Demi-largeur
+Halbe Breite;it;Mezza larghezza
+Auswählen…;en;Select…
+Auswählen…;fr;Choisir…
+Auswählen…;it;Selezionare…
+Plaintext - Zwei-Faktor-Authentifizierung;en;Plaintext - Two-factor authentication
+Plaintext - Zwei-Faktor-Authentifizierung;fr;Plaintext - Authentification à deux facteurs
+Plaintext - Zwei-Faktor-Authentifizierung;it;Plaintext - Autenticazione a due fattori
+Zwei-Faktor-Authentifizierung;en;Two-Factor Authentication
+Zwei-Faktor-Authentifizierung;fr;Authentification à deux facteurs
+Zwei-Faktor-Authentifizierung;it;Autenticazione a due fattori
+Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein;en;Enter the 6-digit code from your authenticator app
+Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein;fr;Saisissez le code à six chiffres de votre application d'authentification
+Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein;it;Inserisca il codice a sei cifre della sua app di autenticazione
+Zu viele Fehlversuche. Bitte später erneut anmelden.;en;Too many failed attempts. Please log in again later.
+Zu viele Fehlversuche. Bitte später erneut anmelden.;fr;Trop de tentatives échouées. Veuillez vous reconnecter plus tard.
+Zu viele Fehlversuche. Bitte später erneut anmelden.;it;Troppi tentativi non riusciti. Riprovi ad accedere più tardi.
+Ungültiger Code. Bitte versuchen Sie es erneut.;en;Invalid code. Please try again.
+Ungültiger Code. Bitte versuchen Sie es erneut.;fr;Code invalide. Veuillez réessayer.
+Ungültiger Code. Bitte versuchen Sie es erneut.;it;Codice non valido. Riprovi.
+Code;en;Code
+Code;fr;Code
+Code;it;Codice
+Bestätigen;en;Confirm
+Bestätigen;fr;Confirmer
+Bestätigen;it;Conferma
+Kein Zugriff auf die App? Geben Sie stattdessen einen Ihrer Recovery-Codes ein.;en;No access to the app? Enter one of your recovery codes instead.
+Kein Zugriff auf die App? Geben Sie stattdessen einen Ihrer Recovery-Codes ein.;fr;Pas d'accès à l'application? Saisissez à la place l'un de vos codes de récupération.
+Kein Zugriff auf die App? Geben Sie stattdessen einen Ihrer Recovery-Codes ein.;it;Nessun accesso all'app? Inserisca invece uno dei suoi codici di recupero.
+Abbrechen und zurück zur Anmeldung;en;Cancel and return to login
+Abbrechen und zurück zur Anmeldung;fr;Annuler et revenir à la connexion
+Abbrechen und zurück zur Anmeldung;it;Annulla e torna all'accesso
+Plaintext - Login;en;Plaintext - Login
+Plaintext - Login;fr;Plaintext - Connexion
+Plaintext - Login;it;Plaintext - Accesso
+Theme wechseln;en;Switch theme
+Theme wechseln;fr;Changer de thème
+Theme wechseln;it;Cambia tema
+Willkommen;en;Welcome
+Willkommen;fr;Bienvenue
+Willkommen;it;Benvenuto
+Melden Sie sich an, um fortzufahren;en;Log in to continue
+Melden Sie sich an, um fortzufahren;fr;Connectez-vous pour continuer
+Melden Sie sich an, um fortzufahren;it;Acceda per continuare
+OIDC-Anmeldung fehlgeschlagen;en;OIDC login failed
+OIDC-Anmeldung fehlgeschlagen;fr;Échec de la connexion OIDC
+OIDC-Anmeldung fehlgeschlagen;it;Accesso OIDC non riuscito
+Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.;en;Login link invalid or expired. Please request a new one.
+Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.;fr;Lien de connexion invalide ou expiré. Veuillez en demander un nouveau.
+Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.;it;Link di accesso non valido o scaduto. Ne richieda uno nuovo.
+Ungültiger Benutzername oder Passwort;en;Invalid username or password
+Ungültiger Benutzername oder Passwort;fr;Nom d'utilisateur ou mot de passe invalide
+Ungültiger Benutzername oder Passwort;it;Nome utente o password non validi
+Sie wurden erfolgreich abgemeldet;en;You have been logged out successfully
+Sie wurden erfolgreich abgemeldet;fr;Vous avez été déconnecté avec succès
+Sie wurden erfolgreich abgemeldet;it;Disconnessione avvenuta con successo
+Mit lokalem Konto;en;With a local account
+Mit lokalem Konto;fr;Avec un compte local
+Mit lokalem Konto;it;Con un account locale
+Benutzername;en;Username
+Benutzername;fr;Nom d'utilisateur
+Benutzername;it;Nome utente
+Benutzername eingeben;en;Enter username
+Benutzername eingeben;fr;Saisir le nom d'utilisateur
+Benutzername eingeben;it;Inserisca il nome utente
+Passwort;en;Password
+Passwort;fr;Mot de passe
+Passwort;it;Password
+Passwort eingeben;en;Enter password
+Passwort eingeben;fr;Saisir le mot de passe
+Passwort eingeben;it;Inserisca la password
+Angemeldet bleiben;en;Stay logged in
+Angemeldet bleiben;fr;Rester connecté
+Angemeldet bleiben;it;Resta connesso
+Anmelden;en;Log in
+Anmelden;fr;Se connecter
+Anmelden;it;Accedi
+Passwort vergessen?;en;Forgot password?
+Passwort vergessen?;fr;Mot de passe oublié?
+Passwort vergessen?;it;Password dimenticata?
+Konto anlegen;en;Create account
+Konto anlegen;fr;Créer un compte
+Konto anlegen;it;Crea un account
+oder;en;or
+oder;fr;ou
+oder;it;oppure
+Falls ein Konto mit dieser Adresse existiert, erhalten Sie gleich einen Anmelde-Link per E-Mail.;en;If an account with this address exists, you will shortly receive a login link by e-mail.
+Falls ein Konto mit dieser Adresse existiert, erhalten Sie gleich einen Anmelde-Link per E-Mail.;fr;Si un compte existe avec cette adresse, vous recevrez sous peu un lien de connexion par e-mail.
+Falls ein Konto mit dieser Adresse existiert, erhalten Sie gleich einen Anmelde-Link per E-Mail.;it;Se esiste un account con questo indirizzo, riceverà a breve un link di accesso per e-mail.
+Anmelde-Link per E-Mail anfordern;en;Request login link by e-mail
+Anmelde-Link per E-Mail anfordern;fr;Demander un lien de connexion par e-mail
+Anmelde-Link per E-Mail anfordern;it;Richiedi un link di accesso per e-mail
+E-Mail-Adresse / Benutzername;en;E-mail address / username
+E-Mail-Adresse / Benutzername;fr;Adresse e-mail / nom d'utilisateur
+E-Mail-Adresse / Benutzername;it;Indirizzo e-mail / nome utente
+Link senden;en;Send link
+Link senden;fr;Envoyer le lien
+Link senden;it;Invia il link
+Mit plaintext-Konto (SSO);en;With a plaintext account (SSO)
+Mit plaintext-Konto (SSO);fr;Avec un compte plaintext (SSO)
+Mit plaintext-Konto (SSO);it;Con un account plaintext (SSO)
+Rechtliches;en;Legal
+Rechtliches;fr;Mentions légales
+Rechtliches;it;Note legali
+Mandate;en;Tenants
+Mandate;fr;Mandants
+Mandate;it;Mandanti
+Neues Mandat...;en;New tenant...
+Neues Mandat...;fr;Nouveau mandant...
+Neues Mandat...;it;Nuovo mandante...
+Erstellen;en;Create
+Erstellen;fr;Créer
+Erstellen;it;Crea
+Keine Mandate vorhanden;en;No tenants available
+Keine Mandate vorhanden;fr;Aucun mandant disponible
+Keine Mandate vorhanden;it;Nessun mandante disponibile
+aktiv;en;active
+aktiv;fr;actif
+aktiv;it;attivo
+Aus Verwaltung entfernen;en;Remove from administration
+Aus Verwaltung entfernen;fr;Retirer de l'administration
+Aus Verwaltung entfernen;it;Rimuovi dall'amministrazione
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Der Mandant wird aus der Auswahlliste entfernt und seine Menükonfiguration gelöscht. Die Fachdaten der Anwendung (Zeiterfassung, Rechnungen, ...) bleiben bestehen und müssen separat bereinigt werden. Fortfahren?;en;The tenant is removed from the selection list and its menu configuration is deleted. The application data (time tracking, invoices, ...) remains and must be cleaned up separately. Continue?
+Der Mandant wird aus der Auswahlliste entfernt und seine Menükonfiguration gelöscht. Die Fachdaten der Anwendung (Zeiterfassung, Rechnungen, ...) bleiben bestehen und müssen separat bereinigt werden. Fortfahren?;fr;Le mandant est retiré de la liste de sélection et sa configuration de menus est supprimée. Les données métier de l'application (saisie des heures, factures, ...) subsistent et doivent être nettoyées séparément. Continuer?
+Der Mandant wird aus der Auswahlliste entfernt und seine Menükonfiguration gelöscht. Die Fachdaten der Anwendung (Zeiterfassung, Rechnungen, ...) bleiben bestehen und müssen separat bereinigt werden. Fortfahren?;it;Il mandante viene rimosso dall'elenco di selezione e la sua configurazione dei menu viene eliminata. I dati applicativi (registrazione delle ore, fatture, ...) restano e devono essere ripuliti separatamente. Continuare?
+Entfernt nur, was das Framework verwaltet: Menükonfiguration und Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei der jeweiligen Anwendung.;en;Only removes what the framework manages: menu configuration and selection list. Complete deletion of the tenant data is the responsibility of the respective application.
+Entfernt nur, was das Framework verwaltet: Menükonfiguration und Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei der jeweiligen Anwendung.;fr;Ne retire que ce que gère le framework: configuration des menus et liste de sélection. La suppression complète des données du mandant incombe à l'application concernée.
+Entfernt nur, was das Framework verwaltet: Menükonfiguration und Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei der jeweiligen Anwendung.;it;Rimuove solo ciò che gestisce il framework: configurazione dei menu ed elenco di selezione. La cancellazione completa dei dati del mandante spetta alla rispettiva applicazione.
+Benutzer und Mandate-Zuordnung;en;Users and Tenant Assignment
+Benutzer und Mandate-Zuordnung;fr;Utilisateurs et attribution des mandants
+Benutzer und Mandate-Zuordnung;it;Utenti e assegnazione dei mandanti
+Keine Benutzer vorhanden;en;No users available
+Keine Benutzer vorhanden;fr;Aucun utilisateur disponible
+Keine Benutzer vorhanden;it;Nessun utente disponibile
+Filter zurücksetzen;en;Reset filter
+Filter zurücksetzen;fr;Réinitialiser le filtre
+Filter zurücksetzen;it;Reimposta il filtro
+Sie;en;You
+Sie;fr;Vous
+Sie;it;Lei
+Mandat;en;Tenant
+Mandat;fr;Mandant
+Mandat;it;Mandante
+Kein Mandat;en;No tenant
+Kein Mandat;fr;Aucun mandant
+Kein Mandat;it;Nessun mandante
+Startseite;en;Home Page
+Startseite;fr;Page d'accueil
+Startseite;it;Pagina iniziale
+Hinweis;en;Note
+Hinweis;fr;Remarque
+Hinweis;it;Nota
+Ändern Sie das Mandat eines Benutzers, indem Sie es in der Dropdown-Liste auswählen. Die Änderung wird automatisch gespeichert.;en;Change a user's tenant by selecting it in the dropdown list. The change is saved automatically.
+Ändern Sie das Mandat eines Benutzers, indem Sie es in der Dropdown-Liste auswählen. Die Änderung wird automatisch gespeichert.;fr;Modifiez le mandant d'un utilisateur en le sélectionnant dans la liste déroulante. La modification est enregistrée automatiquement.
+Ändern Sie das Mandat eines Benutzers, indem Sie es in der Dropdown-Liste auswählen. Die Änderung wird automatisch gespeichert.;it;Modifichi il mandante di un utente selezionandolo nell'elenco a discesa. La modifica viene salvata automaticamente.
+Benutzer ohne zugewiesenes Mandat erhalten automatisch das default Mandat.;en;Users without an assigned tenant automatically receive the default tenant.
+Benutzer ohne zugewiesenes Mandat erhalten automatisch das default Mandat.;fr;Les utilisateurs sans mandant attribué reçoivent automatiquement le mandant par défaut.
+Benutzer ohne zugewiesenes Mandat erhalten automatisch das default Mandat.;it;Gli utenti senza mandante assegnato ricevono automaticamente il mandante predefinito.
+Benutzerinformationen;en;User Information
+Benutzerinformationen;fr;Informations sur l'utilisateur
+Benutzerinformationen;it;Informazioni sull'utente
+Basis Informationen;en;Basic Information
+Basis Informationen;fr;Informations de base
+Basis Informationen;it;Informazioni di base
+User ID;en;User ID
+User ID;fr;ID utilisateur
+User ID;it;ID utente
+Passwort ändern;en;Change Password
+Passwort ändern;fr;Changer le mot de passe
+Passwort ändern;it;Cambia la password
+Aktuelles Passwort;en;Current Password
+Aktuelles Passwort;fr;Mot de passe actuel
+Aktuelles Passwort;it;Password attuale
+Neues Passwort;en;New Password
+Neues Passwort;fr;Nouveau mot de passe
+Neues Passwort;it;Nuova password
+Passwort bestätigen;en;Confirm Password
+Passwort bestätigen;fr;Confirmer le mot de passe
+Passwort bestätigen;it;Conferma la password
+API-Tokens widerrufen?;en;Revoke API tokens?
+API-Tokens widerrufen?;fr;Révoquer les jetons API ?
+API-Tokens widerrufen?;it;Revocare i token API?
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;en;These API tokens stay valid after the password change. Revoke every token you no longer need or do not recognise.
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;fr;Ces jetons API restent valables après le changement de mot de passe. Révoquez ceux dont vous n'avez plus besoin ou que vous ne reconnaissez pas.
+Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.;it;Questi token API restano validi dopo il cambio della password. Revocate quelli che non vi servono più o che non riconoscete.
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+Zuletzt benutzt;en;Last used
+Zuletzt benutzt;fr;Dernière utilisation
+Zuletzt benutzt;it;Ultimo utilizzo
+Gültig bis;en;Valid until
+Gültig bis;fr;Valable jusqu'au
+Gültig bis;it;Valido fino al
+Aktion;en;Action
+Aktion;fr;Action
+Aktion;it;Azione
+Widerrufen;en;Revoke
+Widerrufen;fr;Révoquer
+Widerrufen;it;Revocare
+Wer dieses Token benutzt, verliert sofort den Zugang.;en;Anyone using this token loses access immediately.
+Wer dieses Token benutzt, verliert sofort den Zugang.;fr;Toute personne utilisant ce jeton perd immédiatement l'accès.
+Wer dieses Token benutzt, verliert sofort den Zugang.;it;Chi utilizza questo token perde subito l'accesso.
+Übrige Tokens behalten;en;Keep the remaining tokens
+Übrige Tokens behalten;fr;Conserver les autres jetons
+Übrige Tokens behalten;it;Mantenere gli altri token
+Aktiviert;en;Enabled
+Aktiviert;fr;Activé
+Aktiviert;it;Attivato
+Nicht aktiviert;en;Not enabled
+Nicht aktiviert;fr;Non activé
+Nicht aktiviert;it;Non attivato
+Schützen Sie Ihr Konto mit einem zweiten Faktor (Authenticator-App wie Google Authenticator, Aegis, 1Password).;en;Protect your account with a second factor (authenticator app such as Google Authenticator, Aegis, 1Password).
+Schützen Sie Ihr Konto mit einem zweiten Faktor (Authenticator-App wie Google Authenticator, Aegis, 1Password).;fr;Protégez votre compte avec un deuxième facteur (application d'authentification telle que Google Authenticator, Aegis, 1Password).
+Schützen Sie Ihr Konto mit einem zweiten Faktor (Authenticator-App wie Google Authenticator, Aegis, 1Password).;it;Protegga il suo account con un secondo fattore (app di autenticazione come Google Authenticator, Aegis, 1Password).
+Einrichten;en;Set up
+Einrichten;fr;Configurer
+Einrichten;it;Configura
+QR-Code scannen;en;Scan QR code
+QR-Code scannen;fr;Scanner le code QR
+QR-Code scannen;it;Scansiona il codice QR
+Oder Schlüssel manuell eingeben;en;Or enter the key manually
+Oder Schlüssel manuell eingeben;fr;Ou saisir la clé manuellement
+Oder Schlüssel manuell eingeben;it;Oppure inserisca la chiave manualmente
+Bestätigungscode;en;Confirmation Code
+Bestätigungscode;fr;Code de confirmation
+Bestätigungscode;it;Codice di conferma
+Aktivieren;en;Enable
+Aktivieren;fr;Activer
+Aktivieren;it;Attiva
+Bewahren Sie diese Recovery-Codes sicher auf. Jeder Code funktioniert genau einmal, falls Sie keinen Zugriff auf Ihre App haben. Sie werden nur JETZT angezeigt.;en;Keep these recovery codes in a safe place. Each code works exactly once in case you have no access to your app. They are shown only NOW.
+Bewahren Sie diese Recovery-Codes sicher auf. Jeder Code funktioniert genau einmal, falls Sie keinen Zugriff auf Ihre App haben. Sie werden nur JETZT angezeigt.;fr;Conservez ces codes de récupération en lieu sûr. Chaque code fonctionne exactement une fois, si vous n'avez pas accès à votre application. Ils ne sont affichés que MAINTENANT.
+Bewahren Sie diese Recovery-Codes sicher auf. Jeder Code funktioniert genau einmal, falls Sie keinen Zugriff auf Ihre App haben. Sie werden nur JETZT angezeigt.;it;Conservi questi codici di recupero in un luogo sicuro. Ogni codice funziona esattamente una volta, nel caso non abbia accesso alla sua app. Vengono mostrati solo ADESSO.
+Passwort zur Bestätigung;en;Password for confirmation
+Passwort zur Bestätigung;fr;Mot de passe pour confirmation
+Passwort zur Bestätigung;it;Password di conferma
+Zwei-Faktor deaktivieren;en;Disable two-factor
+Zwei-Faktor deaktivieren;fr;Désactiver l'authentification à deux facteurs
+Zwei-Faktor deaktivieren;it;Disattiva l'autenticazione a due fattori
+Account Status;en;Account Status
+Account Status;fr;État du compte
+Account Status;it;Stato dell'account
+Authentifiziert;en;Authenticated
+Authentifiziert;fr;Authentifié
+Authentifiziert;it;Autenticato
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Account aktiv;en;Account active
+Account aktiv;fr;Compte actif
+Account aktiv;it;Account attivo
+Account nicht abgelaufen;en;Account not expired
+Account nicht abgelaufen;fr;Compte non expiré
+Account nicht abgelaufen;it;Account non scaduto
+Account nicht gesperrt;en;Account not locked
+Account nicht gesperrt;fr;Compte non verrouillé
+Account nicht gesperrt;it;Account non bloccato
+Passwort nicht abgelaufen;en;Password not expired
+Passwort nicht abgelaufen;fr;Mot de passe non expiré
+Passwort nicht abgelaufen;it;Password non scaduta
+Zugewiesene Rollen;en;Assigned Roles
+Zugewiesene Rollen;fr;Rôles attribués
+Zugewiesene Rollen;it;Ruoli assegnati
+Keine Rollen zugewiesen;en;No roles assigned
+Keine Rollen zugewiesen;fr;Aucun rôle attribué
+Keine Rollen zugewiesen;it;Nessun ruolo assegnato
+Weitere Eigenschaften;en;Additional Properties
+Weitere Eigenschaften;fr;Autres propriétés
+Weitere Eigenschaften;it;Altre proprietà
+Keine weiteren Eigenschaften;en;No additional properties
+Keine weiteren Eigenschaften;fr;Aucune autre propriété
+Keine weiteren Eigenschaften;it;Nessuna altra proprietà
+Touren;en;Tours
+Touren;fr;Tours
+Touren;it;Tour
+Geführte Touren anzeigen;en;Show guided tours
+Geführte Touren anzeigen;fr;Afficher les visites guidées
+Geführte Touren anzeigen;it;Mostra i tour guidati
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;en;After you finish a tour, tours switch off by themselves. Switch them back on here.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;fr;Après une visite terminée, les visites se désactivent d'elles-mêmes. Réactive-les ici.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;it;Dopo un tour completato, i tour si disattivano da soli. Riattivali qui.
+Magic-Link;en;Magic Link
+Magic-Link;fr;Magic-Link
+Magic-Link;it;Magic-Link
+Magic-Link an meine Adresse senden;en;Send magic link to my address
+Magic-Link an meine Adresse senden;fr;Envoyer le Magic-Link à mon adresse
+Magic-Link an meine Adresse senden;it;Invia il Magic-Link al mio indirizzo
+Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;en;We will send a one-time login link to your e-mail address.
+Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;fr;Nous vous envoyons un lien de connexion à usage unique à votre adresse e-mail.
+Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;it;Le inviamo un link di accesso monouso al suo indirizzo e-mail.
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;en;Applies to everyone without a start page of their own in the user account. Anyone not allowed to open the chosen page lands on the dashboard.
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;fr;S’applique à tous ceux qui n’ont pas de page d’accueil propre dans leur compte. Qui n’a pas accès à la page choisie arrive sur le tableau de bord.
+Gilt für alle, die keine eigene Startseite im Benutzerkonto haben. Wer die gewählte Seite nicht öffnen darf, landet auf dem Dashboard.;it;Vale per tutti coloro che non hanno una pagina iniziale propria nel conto utente. Chi non può aprire la pagina scelta arriva alla dashboard.
+«Home» öffnet;en;“Home” opens
+«Home» öffnet;fr;« Home » ouvre
+«Home» öffnet;it;«Home» apre
+Wie konfiguriert;en;As configured
+Wie konfiguriert;fr;Selon la configuration
+Wie konfiguriert;it;Come configurato
+Eigene Seite (Inhalt unten);en;Own page (content below)
+Eigene Seite (Inhalt unten);fr;Page personnalisée (contenu ci-dessous)
+Eigene Seite (Inhalt unten);it;Pagina propria (contenuto sotto)
+Dashboard anzeigen;en;Show dashboard
+Dashboard anzeigen;fr;Afficher le tableau de bord
+Dashboard anzeigen;it;Mostra la dashboard
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;en;Off: no menu entry, and the address of the dashboard leads to the start page. Permissions do not change.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;fr;Désactivé : pas d’entrée de menu, et l’adresse du tableau de bord mène à la page d’accueil. Les droits ne changent pas.
+Aus: kein Menüpunkt, und die Adresse des Dashboards führt zur Startseite. Rechte ändern sich nicht.;it;Disattivato: nessuna voce di menu, e l’indirizzo della dashboard porta alla pagina iniziale. I diritti non cambiano.
+Inhalt der eigenen Seite;en;Content of your own page
+Inhalt der eigenen Seite;fr;Contenu de la page personnalisée
+Inhalt der eigenen Seite;it;Contenuto della pagina propria
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;en;HTML without scripts, forms and external images, these are removed. A language without text shows the German one.
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;fr;HTML sans scripts, formulaires ni images externes, ils sont supprimés. Une langue sans texte affiche le texte allemand.
+HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.;it;HTML senza script, moduli e immagini esterne, che vengono rimossi. Una lingua senza testo mostra quello tedesco.
+Inhalt;en;Content
+Inhalt;fr;Contenu
+Inhalt;it;Contenuto
+Vorschau;en;Preview
+Vorschau;fr;Aperçu
+Vorschau;it;Anteprima
+Zurücksetzen;en;Reset
+Zurücksetzen;fr;Réinitialiser
+Zurücksetzen;it;Ripristina
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;en;Delete the selection and the contents of all languages? The configuration of the instance then applies again.
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;fr;Supprimer la sélection et les contenus de toutes les langues ? La configuration de l’instance s’applique alors de nouveau.
+Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;it;Eliminare la selezione e i contenuti di tutte le lingue? In seguito vale di nuovo la configurazione dell’istanza.
+Benutzer Liste;en;User List
+Benutzer Liste;fr;Liste des utilisateurs
+Benutzer Liste;it;Elenco degli utenti
+Neuer Benutzer;en;New User
+Neuer Benutzer;fr;Nouvel utilisateur
+Neuer Benutzer;it;Nuovo utente
+Vorname;en;First Name
+Vorname;fr;Prénom
+Vorname;it;Nome
+Nachname;en;Last Name
+Nachname;fr;Nom de famille
+Nachname;it;Cognome
+Bearbeiten;en;Edit
+Bearbeiten;fr;Modifier
+Bearbeiten;it;Modifica
+Delete RememberMe;en;Delete RememberMe
+Delete RememberMe;fr;Supprimer RememberMe
+Delete RememberMe;it;Elimina RememberMe
+Impersonate;en;Impersonate
+Impersonate;fr;Incarner
+Impersonate;it;Impersona
+Als dieser Benutzer anmelden;en;Log in as this user
+Als dieser Benutzer anmelden;fr;Se connecter en tant que cet utilisateur
+Als dieser Benutzer anmelden;it;Accedi come questo utente
+Wollen Sie sich wirklich als dieser Benutzer anmelden?;en;Do you really want to log in as this user?
+Wollen Sie sich wirklich als dieser Benutzer anmelden?;fr;Voulez-vous vraiment vous connecter en tant que cet utilisateur?
+Wollen Sie sich wirklich als dieser Benutzer anmelden?;it;Vuole davvero accedere come questo utente?
+Benutzer Details;en;User Details
+Benutzer Details;fr;Détails de l'utilisateur
+Benutzer Details;it;Dettagli dell'utente
+Benutzername ist erforderlich;en;Username is required
+Benutzername ist erforderlich;fr;Le nom d'utilisateur est obligatoire
+Benutzername ist erforderlich;it;Il nome utente è obbligatorio
+Ohne Passwort (nur OIDC);en;Without password (OIDC only)
+Ohne Passwort (nur OIDC);fr;Sans mot de passe (OIDC uniquement)
+Ohne Passwort (nur OIDC);it;Senza password (solo OIDC)
+Login nur über OIDC möglich;en;Login only possible via OIDC
+Login nur über OIDC möglich;fr;Connexion possible uniquement via OIDC
+Login nur über OIDC möglich;it;Accesso possibile solo tramite OIDC
+Passwort ist bei einem neuen Benutzer erforderlich;en;Password is required for a new user
+Passwort ist bei einem neuen Benutzer erforderlich;fr;Le mot de passe est obligatoire pour un nouvel utilisateur
+Passwort ist bei einem neuen Benutzer erforderlich;it;La password è obbligatoria per un nuovo utente
+Passwort gesetzt;en;Password set
+Passwort gesetzt;fr;Mot de passe défini
+Passwort gesetzt;it;Password impostata
+Kein Passwort (OIDC-User);en;No password (OIDC user)
+Kein Passwort (OIDC-User);fr;Pas de mot de passe (utilisateur OIDC)
+Kein Passwort (OIDC-User);it;Nessuna password (utente OIDC)
+Rollen;en;Roles
+Rollen;fr;Rôles
+Rollen;it;Ruoli
+Rollen wählen;en;Select roles
+Rollen wählen;fr;Choisir les rôles
+Rollen wählen;it;Seleziona i ruoli
+Von den Modulen deklarierte Rollen. Bereits zugewiesene Rollen ohne Deklaration bleiben in der Auswahl erhalten.;en;Roles declared by the modules. Roles already assigned without a declaration remain in the selection.
+Von den Modulen deklarierte Rollen. Bereits zugewiesene Rollen ohne Deklaration bleiben in der Auswahl erhalten.;fr;Rôles déclarés par les modules. Les rôles déjà attribués sans déclaration restent dans la sélection.
+Von den Modulen deklarierte Rollen. Bereits zugewiesene Rollen ohne Deklaration bleiben in der Auswahl erhalten.;it;Ruoli dichiarati dai moduli. I ruoli già assegnati senza dichiarazione restano nella selezione.
+Mandat wählen oder neu eingeben;en;Select or enter a tenant
+Mandat wählen oder neu eingeben;fr;Choisir ou saisir un mandant
+Mandat wählen oder neu eingeben;it;Selezionare o inserire un mandante
+Zusätzliche Mandate;en;Additional tenants
+Zusätzliche Mandate;fr;Mandants supplémentaires
+Zusätzliche Mandate;it;Mandanti aggiuntivi
+Mandate wählen;en;Select tenants
+Mandate wählen;fr;Choisir les mandants
+Mandate wählen;it;Selezioni i mandanti
+Weitere Mandate, zwischen denen dieser Benutzer wechseln darf (zusätzlich zum Heimat-Mandanten oben).;en;Further tenants that this user may switch between (in addition to the home tenant above).
+Weitere Mandate, zwischen denen dieser Benutzer wechseln darf (zusätzlich zum Heimat-Mandanten oben).;fr;Autres mandants entre lesquels cet utilisateur peut basculer (en plus du mandant d'origine ci-dessus).
+Weitere Mandate, zwischen denen dieser Benutzer wechseln darf (zusätzlich zum Heimat-Mandanten oben).;it;Altri mandanti tra cui questo utente può passare (oltre al mandante d'origine sopra).
+Magic-Link senden;en;Send Magic Link
+Magic-Link senden;fr;Envoyer le Magic-Link
+Magic-Link senden;it;Invia il Magic-Link
+Verknüpft mit;en;Linked to
+Verknüpft mit;fr;Lié à
+Verknüpft mit;it;Collegato a
+Nicht verknüpft;en;Not linked
+Nicht verknüpft;fr;Non lié
+Nicht verknüpft;it;Non collegato
+Benutzer löschen;en;Delete User
+Benutzer löschen;fr;Supprimer l'utilisateur
+Benutzer löschen;it;Elimina l'utente
+Wollen Sie den Benutzer wirklich löschen?;en;Do you really want to delete this user?
+Wollen Sie den Benutzer wirklich löschen?;fr;Voulez-vous vraiment supprimer cet utilisateur?
+Wollen Sie den Benutzer wirklich löschen?;it;Vuole davvero eliminare questo utente?
+Rollen-Entzug bestätigen;en;Confirm role removal
+Rollen-Entzug bestätigen;fr;Confirmer le retrait des rôles
+Rollen-Entzug bestätigen;it;Conferma la revoca dei ruoli
+Fortfahren;en;Continue
+Fortfahren;fr;Continuer
+Fortfahren;it;Continua

@@ -69,17 +69,17 @@
                         <h:outputText value="#{obj.value}" styleClass="pt-code"/>
                     </p:column>
 
-                    <p:column headerText="Typ" sortBy="#{obj.valueType}">
+                    <p:column headerText="#{i18n.t('Typ')}" sortBy="#{obj.valueType}">
                         <h:outputText value="#{obj.valueType}"/>
                     </p:column>
 
-                    <p:column headerText="Mandat" sortBy="#{obj.mandat}">
+                    <p:column headerText="#{i18n.t('Mandat')}" sortBy="#{obj.mandat}">
                         <h:outputText value="#{obj.mandat}"/>
                         <!-- Karte 1063: globale Eintraege stehen mit in der Liste, weil sie fuer
                              diesen Mandanten wirken (der Lesepfad faellt auf sie zurueck). Ohne
                              Kennzeichnung sieht ein Eintrag, der fuer ALLE gilt, aus wie ein
                              eigener. -->
-                        <h:outputText value=" (gilt für alle Mandanten)"
+                        <h:outputText value=" (#{i18n.t('gilt für alle Mandanten')})"
                                       rendered="#{settingsBackingBean.istGlobal(obj)}" styleClass="pt-text-ok pt-klein"/>
                     </p:column>
 
@@ -101,7 +101,7 @@
             <p:fieldset id="speicherGeheimnis" legend="#{i18n.t('Geheimnis eines Speichers setzen (nur schreiben)')}">
                 <h:panelGroup layout="block" styleClass="pt-reihe">
                     <p:outputLabel for="sgName" value="#{i18n.t('Speicher')}"/>
-                    <p:inputText id="sgName" value="#{settingsBackingBean.speicherName}" placeholder="files"/>
+                    <p:inputText id="sgName" value="#{settingsBackingBean.speicherName}" placeholder="#{i18n.t('files')}"/>
                     <p:outputLabel for="sgFeld" value="#{i18n.t('Feld')}"/>
                     <p:inputText id="sgFeld" value="#{settingsBackingBean.speicherFeld}"/>
                     <p:outputLabel for="sgWert" value="#{i18n.t('Wert')}"/>
@@ -122,16 +122,16 @@
                         <p:inputText value="#{settingsBackingBean.selected.key}" required="true"
                                      disabled="#{settingsBackingBean.selected.createdDate != null}" styleClass="w-30rem max-w-full"/>
 
-                        <h:outputText value="Mandat:"/>
+                        <h:outputText value="#{i18n.t('Mandat')}:"/>
                         <p:selectOneMenu value="#{settingsBackingBean.selected.mandat}"
                                          editable="#{settingsBackingBean.root}"
                                          disabled="#{!settingsBackingBean.root}" styleClass="w-30rem max-w-full">
-                            <f:selectItem itemLabel="-- Mandat wählen --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="-- #{i18n.t('Mandat wählen')} --" itemValue="" noSelectionOption="true"/>
                             <f:selectItems value="#{settingsBackingBean.allMandate}"
                                          var="m" itemLabel="#{m}" itemValue="#{m}"/>
                         </p:selectOneMenu>
 
-                        <h:outputText value="Typ:"/>
+                        <h:outputText value="#{i18n.t('Typ')}:"/>
                         <p:selectOneMenu value="#{settingsBackingBean.selected.valueType}" styleClass="w-30rem max-w-full">
                             <f:selectItems value="#{settingsBackingBean.valueTypes}"
                                          var="t" itemLabel="#{t}" itemValue="#{t}"/>
@@ -156,7 +156,7 @@
                                 <p:selectBooleanCheckbox value="#{settingsBackingBean.booleanValue}">
                                     <p:ajax update="valueInput"/>
                                 </p:selectBooleanCheckbox>
-                                <h:outputText value=" Ja" styleClass="ml-2"/>
+                                <h:outputText value=" #{i18n.t('Ja')}" styleClass="ml-2"/>
                             </h:panelGroup>
 
                             <!-- DATE: Calendar with time -->

@@ -1,4 +1,4 @@
-<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+<ui:composition xmlns:c="jakarta.tags.core" xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
@@ -9,48 +9,45 @@
         <f:event type="preRenderView" listener="#{mailTemplateBean.refresh()}"/>
     </f:metadata>
 
-    <ui:define name="title">Mailtexte</ui:define>
+    <ui:define name="title">#{i18n.t('Mailtexte')}</ui:define>
 
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
-            <pt:seitenkopf titel="Mailtexte"/>
+            <pt:seitenkopf titel="#{i18n.t('Mailtexte')}"/>
 
 
             <p class="pt-leise pt-lesebreite">
-                Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den
-                jeweiligen Versand (identifiziert über den Template-Key). Ohne Eintrag gilt weiterhin der
-                Code-Default. Platzhalter im Text stehen als <code>{platzhalter}</code>.
-            </p>
+                #{i18n.t('Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).')} #{i18n.t('Ohne Eintrag gilt weiterhin der Code-Default.')} <c:set var="satz1" value="#{i18n.t('Platzhalter im Text stehen als %1.').split('%[0-9]')}"/>#{satz1[0]}<code>{platzhalter}</code>#{satz1[1]} </p>
 
             <!-- ══ 1. EXISTING OVERRIDES ═════════════════════════════════════════════ -->
-            <p:fieldset legend="1 · Mailtext-Overrides" toggleable="true" collapsed="false" styleClass="mb-3">
+            <p:fieldset legend="#{i18n.t('1 · Mailtext-Overrides')}" toggleable="true" collapsed="false" styleClass="mb-3">
                 <p:dataTable id="tbl" var="t" value="#{mailTemplateBean.templates}" styleClass="pt-tabelle ui-datatable-sm"
-                             emptyMessage="Noch keine Overrides — es gelten überall die Code-Defaults" paginator="true" rows="25"
+                             emptyMessage="#{i18n.t('Noch keine Overrides — es gelten überall die Code-Defaults')}" paginator="true" rows="25"
                              rowsPerPageTemplate="20,25,50,100,200,300,500" reflow="true">
-                    <p:column headerText="Template-Key" sortBy="#{t.templateKey}" filterBy="#{t.templateKey}" filterMatchMode="contains">
+                    <p:column headerText="#{i18n.t('Template-Key')}" sortBy="#{t.templateKey}" filterBy="#{t.templateKey}" filterMatchMode="contains">
                         <h:outputText value="#{t.templateKey}" styleClass="font-semibold"/>
                     </p:column>
-                    <p:column headerText="Betreff" sortBy="#{t.betreff}">
+                    <p:column headerText="#{i18n.t('Betreff')}" sortBy="#{t.betreff}">
                         <h:outputText value="#{t.betreff}"/>
                     </p:column>
-                    <p:column headerText="Format" width="90">
-                        <span class="ui-tag">#{t.html ? 'HTML' : 'Text'}</span>
+                    <p:column headerText="#{i18n.t('Format')}" width="90">
+                        <span class="ui-tag">#{t.html ? 'HTML' : i18n.t('Text')}</span>
                     </p:column>
-                    <p:column headerText="Geändert" sortBy="#{t.lastModifiedDate}" width="150">
+                    <p:column headerText="#{i18n.t('Geändert')}" sortBy="#{t.lastModifiedDate}" width="150">
                         <h:outputText value="#{t.lastModifiedDate}">
                             <f:convertDateTime pattern="dd.MM.yyyy HH:mm"/>
                         </h:outputText>
                     </p:column>
                     <p:column headerText="" styleClass="text-center" width="110">
-                        <p:commandButton icon="pi pi-pencil" title="Override ändern" process="@this"
+                        <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Override ändern')}" process="@this"
                                          actionListener="#{mailTemplateBean.edit(t)}" update="fm"
                                          styleClass="ui-button-flat"/>
-                        <p:commandButton icon="pi pi-trash" title="Override entfernen (Code-Default gilt wieder)" process="@this"
+                        <p:commandButton icon="pi pi-trash" title="#{i18n.t('Override entfernen (Code-Default gilt wieder)')}" process="@this"
                                          actionListener="#{mailTemplateBean.delete(t)}" update="fm"
                                          styleClass="ui-button-flat ui-button-danger">
-                            <p:confirm header="Entfernen" message="Override '#{t.templateKey}' entfernen — künftig gilt wieder der Code-Default?"
+                            <p:confirm header="#{i18n.t('Entfernen')}" message="#{i18n.t('Override «%1» entfernen — künftig gilt wieder der Code-Default?').replace('%1', '' += (t.templateKey))}"
                                        icon="pi pi-exclamation-triangle"/>
                         </p:commandButton>
                     </p:column>
@@ -58,27 +55,26 @@
             </p:fieldset>
 
             <!-- ══ 2. CREATE / EDIT OVERRIDE ═════════════════════════════════════════ -->
-            <p:fieldset legend="2 · Override anlegen / ändern" toggleable="true" collapsed="false">
-                <p class="pt-leise">Zum Ändern eines bestehenden Overrides oben in der Liste auf
-                    <i class="pi pi-pencil"/> klicken — Felder werden hier vorbelegt.</p>
+            <p:fieldset legend="#{i18n.t('2 · Override anlegen / ändern')}" toggleable="true" collapsed="false">
+                <p class="pt-leise"><c:set var="satz2" value="#{i18n.t('Zum Ändern eines bestehenden Overrides oben in der Liste auf %1 klicken — Felder werden hier vorbelegt.').split('%[0-9]')}"/>#{satz2[0]}<i class="pi pi-pencil"/>#{satz2[1]}</p>
                 <h:panelGrid columns="2" styleClass="pt-formular">
-                    <p:outputLabel for="key" value="Template-Key:"/>
+                    <p:outputLabel for="key" value="#{i18n.t('Template-Key')}:"/>
                     <p:inputText id="key" value="#{mailTemplateBean.templateKey}"/>
 
-                    <p:outputLabel for="betreff" value="Betreff:"/>
+                    <p:outputLabel for="betreff" value="#{i18n.t('Betreff')}:"/>
                     <p:inputText id="betreff" value="#{mailTemplateBean.betreff}"/>
 
-                    <p:outputLabel for="body" value="Body:"/>
+                    <p:outputLabel for="body" value="#{i18n.t('Body')}:"/>
                     <p:inputTextarea id="body" value="#{mailTemplateBean.body}" rows="10" styleClass="pt-code"/>
 
                     <p:outputLabel for="html" value="HTML:"/>
                     <p:selectBooleanCheckbox id="html" value="#{mailTemplateBean.html}"/>
                 </h:panelGrid>
                 <div class="mt-3">
-                    <p:commandButton value="Speichern" icon="pi pi-check"
+                    <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      actionListener="#{mailTemplateBean.save()}" update="fm"
                                      styleClass="ui-button-success"/>
-                    <p:commandButton value="Abbrechen" icon="pi pi-times" type="reset"
+                    <p:commandButton value="#{i18n.t('Abbrechen')}" icon="pi pi-times" type="reset"
                                      styleClass="ui-button-secondary"/>
                 </div>
             </p:fieldset>

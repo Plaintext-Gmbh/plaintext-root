@@ -30,15 +30,15 @@
     -->
     <p:commandButton value="#{value}"
                      icon="#{empty icon ? 'pi pi-trash' : icon}"
-                     title="#{empty title ? 'Löschen' : title}"
+                     title="#{empty title ? i18n.t('Löschen') : title}"
                      actionListener="#{facesContext.attributes.get(action)}"
                      update="#{update}"
                      process="@this"
                      rendered="#{empty btnRendered ? true : btnRendered}"
                      disabled="#{empty btnDisabled ? false : btnDisabled}"
                      styleClass="ui-button-flat ui-button-danger #{btnClass}">
-        <p:confirm header="#{empty header or header eq facesContext.externalContext.requestHeaderMap ? 'Löschen' : header}"
-                   message="#{empty message ? 'Wirklich löschen?' : message}"
+        <p:confirm header="#{empty header or header eq facesContext.externalContext.requestHeaderMap ? i18n.t('Löschen') : header}"
+                   message="#{empty message ? i18n.t('Wirklich löschen?') : message}"
                    icon="pi pi-exclamation-triangle"/>
     </p:commandButton>
 </ui:composition>

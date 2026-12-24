@@ -4,7 +4,7 @@
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
 
     <!-- Karte 2560: Personen in den eigenen Mandanten einladen (Verein). -->
-    <ui:define name="title">Personen einladen</ui:define>
+    <ui:define name="title">#{i18n.t('Personen einladen')}</ui:define>
 
     <ui:define name="content">
         <!-- Karte 3002: Karte mit Ablauf (Entscheid Daniel 22.12.2026, Variante A). -->
@@ -27,26 +27,26 @@
                 <div class="einladen-kopf">
                     <span class="einladen-symbol pi pi-users" aria-hidden="true"></span>
                     <div>
-                        <h2>Personen einladen</h2>
-                        <p>Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.</p>
+                        <h2>#{i18n.t('Personen einladen')}</h2>
+                        <p>#{i18n.t('Arbeiten Sie zu zweit oder im Team an denselben Foliensätzen.')}</p>
                     </div>
                 </div>
                 <ol class="einladen-schritte">
-                    <li><span class="einladen-nr" aria-hidden="true">1</span><strong>Einladung senden</strong>
-                        <p>Sie geben die E-Mail-Adresse ein.</p></li>
-                    <li><span class="einladen-nr" aria-hidden="true">2</span><strong>Passwort wählen</strong>
-                        <p>Die Person folgt dem Link in der Mail (7 Tage gültig).</p></li>
-                    <li><span class="einladen-nr" aria-hidden="true">3</span><strong>Gemeinsam arbeiten</strong>
-                        <p>Dieselben Foliensätze, im selben Konto.</p></li>
+                    <li><span class="einladen-nr" aria-hidden="true">1</span><strong>#{i18n.t('Einladung senden')}</strong>
+                        <p>#{i18n.t('Sie geben die E-Mail-Adresse ein.')}</p></li>
+                    <li><span class="einladen-nr" aria-hidden="true">2</span><strong>#{i18n.t('Passwort wählen')}</strong>
+                        <p>#{i18n.t('Die Person folgt dem Link in der Mail (7 Tage gültig).')}</p></li>
+                    <li><span class="einladen-nr" aria-hidden="true">3</span><strong>#{i18n.t('Gemeinsam arbeiten')}</strong>
+                        <p>#{i18n.t('Dieselben Foliensätze, im selben Konto.')}</p></li>
                 </ol>
                 <p:messages id="meldungen" closable="true"/>
                 <div class="einladen-feld">
-                    <p:outputLabel for="email" value="E-Mail-Adresse"/>
+                    <p:outputLabel for="email" value="#{i18n.t('E-Mail-Adresse')}"/>
                     <p:inputText id="email" value="#{einladenBackingBean.email}" type="email" maxlength="255" required="true"
-                                 placeholder="name@beispiel.ch" requiredMessage="Bitte eine E-Mail-Adresse eingeben."/>
+                                 placeholder="name@beispiel.ch" requiredMessage="#{i18n.t('Bitte eine E-Mail-Adresse eingeben.')}"/>
                 </div>
                 <div class="pt-knopfleiste">
-                    <p:commandButton id="einladen" value="Einladung senden" icon="pi pi-send"
+                    <p:commandButton id="einladen" value="#{i18n.t('Einladung senden')}" icon="pi pi-send"
                                      action="#{einladenBackingBean.einladen()}" process="@this email" update="@form"/>
                 </div>
             </div>

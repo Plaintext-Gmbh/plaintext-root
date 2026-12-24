@@ -9,7 +9,7 @@
         <f:event type="preRenderView" listener="#{rootApiTokenBean.onLoad()}"/>
     </f:metadata>
 
-    <ui:define name="title">API Tokens (Root)</ui:define>
+    <ui:define name="title">#{i18n.t('API Tokens (Root)')}</ui:define>
 
     <ui:define name="content">
 
@@ -17,18 +17,18 @@
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <pt:seitenkopf titel="API Tokens – Alle Mandate"/>
+            <pt:seitenkopf titel="#{i18n.t('API Tokens – Alle Mandate')}"/>
 
             <p:outputPanel id="fs1" styleClass="pt-karte">
 
                 <h:panelGrid columns="1" styleClass="w-full mb-4">
-                    <h:outputText value="Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)." styleClass="font-italic pt-leise"/>
+                    <h:outputText value="#{i18n.t('Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')}" styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <p:outputPanel id="tokenTable">
 
                     <h:panelGrid columns="1" rendered="#{!rootApiTokenBean.hasTokens()}" styleClass="w-full">
-                        <h:outputText value="Es gibt keine aktiven API-Tokens." styleClass="pt-leise font-italic"/>
+                        <h:outputText value="#{i18n.t('Es gibt keine aktiven API-Tokens.')}" styleClass="pt-leise font-italic"/>
                     </h:panelGrid>
 
                     <p:dataTable value="#{rootApiTokenBean.tokens}"
@@ -37,59 +37,59 @@
                                  styleClass="pt-tabelle token-table"
                                  rowStyleClass="#{t.expired ? 'pt-zeile-fehler' : (t.expiresSoon ? 'pt-zeile-warnung' : '')}" reflow="true">
 
-                        <p:column headerText="Mandat">
+                        <p:column headerText="#{i18n.t('Mandat')}">
                             <h:outputText value="#{t.mandat}" styleClass="font-bold"/>
                         </p:column>
 
-                        <p:column headerText="Benutzer">
+                        <p:column headerText="#{i18n.t('Benutzer')}">
                             <h:outputText value="#{t.userEmail}"/>
                             <br/>
                             <h:outputText value="(ID: #{t.userId})" styleClass="pt-klein pt-leise"/>
                         </p:column>
 
-                        <p:column headerText="Token-Name">
+                        <p:column headerText="#{i18n.t('Token-Name')}">
                             <h:outputText value="#{t.tokenName}" styleClass="font-bold"/>
                         </p:column>
 
-                        <p:column headerText="Gültig bis">
+                        <p:column headerText="#{i18n.t('Gültig bis')}">
                             <h:panelGroup rendered="#{t.expired}">
                                 <i class="pi pi-exclamation-circle pt-text-fehler"/>
-                                <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
+                                <h:outputText value=" #{i18n.t('Abgelaufen')}" styleClass="pt-text-fehler font-bold"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!t.expired and t.expiresSoon}">
                                 <i class="pi pi-exclamation-triangle pt-text-warnung"/>
                                 <h:outputText value=" #{t.expiresAt}" styleClass="pt-text-warnung"/>
                                 <br/>
-                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
+                                <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (t.daysUntilExpiry))}" styleClass="pt-klein pt-text-warnung"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!t.expired and !t.expiresSoon}">
                                 <h:outputText value="#{t.expiresAt}"/>
                                 <br/>
-                                <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
+                                <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (t.daysUntilExpiry))}" styleClass="pt-klein pt-leise"/>
                             </h:panelGroup>
                         </p:column>
 
-                        <p:column headerText="Zuletzt verwendet">
+                        <p:column headerText="#{i18n.t('Zuletzt verwendet')}">
                             <h:outputText value="#{t.lastUsedAt}"/>
                         </p:column>
 
-                        <p:column headerText="Verwendet" styleClass="text-center">
+                        <p:column headerText="#{i18n.t('Verwendet')}" styleClass="text-center">
                             <h:outputText value="#{t.useCount}x"/>
                         </p:column>
 
-                        <p:column headerText="Erstellt">
+                        <p:column headerText="#{i18n.t('Erstellt')}">
                             <h:outputText value="#{t.createdAt}"/>
                         </p:column>
 
-                        <p:column headerText="Aktion">
+                        <p:column headerText="#{i18n.t('Aktion')}">
                             <p:commandButton icon="pi pi-ban"
                                              styleClass="ui-button-danger ui-button-rounded"
-                                             title="Token invalidieren"
+                                             title="#{i18n.t('Token invalidieren')}"
                                              action="#{rootApiTokenBean.invalidateToken(t.id)}"
                                              update=":fm:tokenTable"
                                              process="@this">
-                                <p:confirm header="Token invalidieren?"
-                                           message="Der Token '#{t.tokenName}' von Benutzer #{t.userEmail} (Mandat: #{t.mandat}) wird unwiderruflich invalidiert. Fortfahren?"
+                                <p:confirm header="#{i18n.t('Token invalidieren?')}"
+                                           message="#{i18n.t('Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (t.tokenName)).replace('%2', '' += (t.userEmail)).replace('%3', '' += (t.mandat))}"
                                            icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>
                         </p:column>

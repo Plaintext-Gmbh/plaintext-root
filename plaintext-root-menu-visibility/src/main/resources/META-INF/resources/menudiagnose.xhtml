@@ -40,13 +40,10 @@
                 <h:panelGroup layout="block" styleClass="pt-text-warnung font-bold"
                               rendered="#{menuDiagnoseBackingBean.impersonating}">
                     <i class="pi pi-user-edit"></i>
-                    Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.
+                    #{i18n.t('Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.')}
                 </h:panelGroup>
                 <p class="diag-grund mt-1 mb-0">
-                    Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle
-                    beantworten „wer darf das benutzen" (admin), die Mandanten-Spalte beantwortet
-                    „gehört das Modul zu diesem Mandanten" (root). Eine Rolle hebt den Mandantenfilter
-                    nicht auf.
+                    #{i18n.t('Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle beantworten «wer darf das benutzen» (admin), die Mandanten-Spalte beantwortet «gehört das Modul zu diesem Mandanten» (root). Eine Rolle hebt den Mandantenfilter nicht auf.')}
                 </p>
             </div>
 
@@ -89,41 +86,41 @@
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Rolle')}">
-                        <h:outputText value="Ja" styleClass="diag-ja" rendered="#{z.rolleOk}"/>
-                        <h:outputText value="Nein" styleClass="diag-nein" rendered="#{not z.rolleOk}"/>
+                        <h:outputText value="#{i18n.t('Ja')}" styleClass="diag-ja" rendered="#{z.rolleOk}"/>
+                        <h:outputText value="#{i18n.t('Nein')}" styleClass="diag-nein" rendered="#{not z.rolleOk}"/>
                         <h:panelGroup rendered="#{not z.rolleOk}">
                             <br/><h:outputText value="#{z.rolleGrund}" styleClass="diag-grund"/>
                         </h:panelGroup>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Modul-Rolle')}">
-                        <h:outputText value="Ja" styleClass="diag-ja" rendered="#{z.modulRolleOk}"/>
-                        <h:outputText value="Nein" styleClass="diag-nein" rendered="#{not z.modulRolleOk}"/>
+                        <h:outputText value="#{i18n.t('Ja')}" styleClass="diag-ja" rendered="#{z.modulRolleOk}"/>
+                        <h:outputText value="#{i18n.t('Nein')}" styleClass="diag-nein" rendered="#{not z.modulRolleOk}"/>
                         <h:panelGroup rendered="#{not z.modulRolleOk}">
                             <br/><h:outputText value="#{z.modulRolleGrund}" styleClass="diag-grund"/>
                         </h:panelGroup>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Modul aktiv')}">
-                        <h:outputText value="Ja" styleClass="diag-ja" rendered="#{z.modulOk}"/>
-                        <h:outputText value="Nein" styleClass="diag-nein" rendered="#{not z.modulOk}"/>
+                        <h:outputText value="#{i18n.t('Ja')}" styleClass="diag-ja" rendered="#{z.modulOk}"/>
+                        <h:outputText value="#{i18n.t('Nein')}" styleClass="diag-nein" rendered="#{not z.modulOk}"/>
                         <h:panelGroup rendered="#{not z.modulOk}">
                             <br/><h:outputText value="#{z.modulGrund}" styleClass="diag-grund"/>
                         </h:panelGroup>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Mandant')}">
-                        <h:outputText value="Ja" styleClass="diag-ja" rendered="#{z.mandantOk}"/>
-                        <h:outputText value="Nein" styleClass="diag-nein" rendered="#{not z.mandantOk}"/>
+                        <h:outputText value="#{i18n.t('Ja')}" styleClass="diag-ja" rendered="#{z.mandantOk}"/>
+                        <h:outputText value="#{i18n.t('Nein')}" styleClass="diag-nein" rendered="#{not z.mandantOk}"/>
                         <h:panelGroup rendered="#{not empty z.mandantGrund}">
                             <br/><h:outputText value="#{z.mandantGrund}" styleClass="diag-grund"/>
                         </h:panelGroup>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Sichtbar')}">
-                        <h:outputText value="Ja" styleClass="diag-ja" rendered="#{z.sichtbar}"/>
+                        <h:outputText value="#{i18n.t('Ja')}" styleClass="diag-ja" rendered="#{z.sichtbar}"/>
                         <h:panelGroup rendered="#{not z.sichtbar}">
-                            <h:outputText value="Nein" styleClass="diag-nein"/>
+                            <h:outputText value="#{i18n.t('Nein')}" styleClass="diag-nein"/>
                             <br/><h:outputText value="#{z.ersterGrund}" styleClass="diag-grund"/>
                         </h:panelGroup>
                     </p:column>

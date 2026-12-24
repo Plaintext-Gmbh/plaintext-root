@@ -1,0 +1,142 @@
+defaultLabel;languageCode;translatedText
+OIDC / OpenID Connect Konfiguration;en;OIDC / OpenID Connect Configuration
+OIDC / OpenID Connect Konfiguration;fr;Configuration OIDC / OpenID Connect
+OIDC / OpenID Connect Konfiguration;it;Configurazione OIDC / OpenID Connect
+Neue Konfiguration;en;New Configuration
+Neue Konfiguration;fr;Nouvelle configuration
+Neue Konfiguration;it;Nuova configurazione
+Keine OIDC-Konfiguration vorhanden;en;No OIDC configuration available
+Keine OIDC-Konfiguration vorhanden;fr;Aucune configuration OIDC disponible
+Keine OIDC-Konfiguration vorhanden;it;Nessuna configurazione OIDC disponibile
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+Aktiv;en;Active
+Aktiv;fr;Actif
+Aktiv;it;Attivo
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Issuer URL;en;Issuer URL
+Issuer URL;fr;URL de l'émetteur
+Issuer URL;it;URL dell'emittente
+Client ID;en;Client ID
+Client ID;fr;ID client
+Client ID;it;ID client
+Letzte Änderung;en;Last Modified
+Letzte Änderung;fr;Dernière modification
+Letzte Änderung;it;Ultima modifica
+Bearbeiten;en;Edit
+Bearbeiten;fr;Modifier
+Bearbeiten;it;Modifica
+OIDC Konfiguration;en;OIDC Configuration
+OIDC Konfiguration;fr;Configuration OIDC
+OIDC Konfiguration;it;Configurazione OIDC
+Name ist erforderlich;en;Name is required
+Name ist erforderlich;fr;Le nom est obligatoire
+Name ist erforderlich;it;Il nome è obbligatorio
+Issuer-URL ist erforderlich;en;Issuer URL is required
+Issuer-URL ist erforderlich;fr;L'URL de l'émetteur est obligatoire
+Issuer-URL ist erforderlich;it;L'URL dell'emittente è obbligatorio
+Client-ID ist erforderlich;en;Client ID is required
+Client-ID ist erforderlich;fr;L'ID client est obligatoire
+Client-ID ist erforderlich;it;L'ID client è obbligatorio
+Client Secret;en;Client secret
+Client Secret;fr;Secret client
+Client Secret;it;Segreto client
+Secret gesetzt (Confidential Client);en;Secret set (confidential client)
+Secret gesetzt (Confidential Client);fr;Secret défini (client confidentiel)
+Secret gesetzt (Confidential Client);it;Segreto impostato (client confidenziale)
+Kein Secret (Public Client + PKCE);en;No secret (public client + PKCE)
+Kein Secret (Public Client + PKCE);fr;Aucun secret (client public + PKCE)
+Kein Secret (Public Client + PKCE);it;Nessun segreto (client pubblico + PKCE)
+Username Attribute;en;Username attribute
+Username Attribute;fr;Attribut du nom d'utilisateur
+Username Attribute;it;Attributo del nome utente
+Button Label;en;Button label
+Button Label;fr;Libellé du bouton
+Button Label;it;Etichetta del pulsante
+Button Icon;en;Button icon
+Button Icon;fr;Icône du bouton
+Button Icon;it;Icona del pulsante
+Benutzer automatisch anlegen;en;Create users automatically
+Benutzer automatisch anlegen;fr;Créer les utilisateurs automatiquement
+Benutzer automatisch anlegen;it;Crea automaticamente gli utenti
+Standard-Rollen;en;Default Roles
+Standard-Rollen;fr;Rôles par défaut
+Standard-Rollen;it;Ruoli predefiniti
+Standard-Mandat;en;Default Tenant
+Standard-Mandat;fr;Mandant par défaut
+Standard-Mandat;it;Mandante predefinito
+default;en;Default
+default;fr;Défaut
+default;it;Predefinito
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Verbindung testen;en;Test Connection
+Verbindung testen;fr;Tester la connexion
+Verbindung testen;it;Prova la connessione
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+OIDC-Konfiguration wirklich löschen?;en;Really delete this OIDC configuration?
+OIDC-Konfiguration wirklich löschen?;fr;Supprimer vraiment cette configuration OIDC?
+OIDC-Konfiguration wirklich löschen?;it;Eliminare davvero questa configurazione OIDC?
+Download JSON;en;Download JSON
+Download JSON;fr;Télécharger le JSON
+Download JSON;it;Scarica JSON
+JSON importieren;en;Import JSON
+JSON importieren;fr;Importer le JSON
+JSON importieren;it;Importa JSON
+Importieren;en;Import
+Importieren;fr;Importer
+Importieren;it;Importa
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+Login-Links erstellen;en;Create login links
+Login-Links erstellen;fr;Créer des liens de connexion
+Login-Links erstellen;it;Crea link di accesso
+Anmeldeweg;en;Sign-in method
+Anmeldeweg;fr;Mode de connexion
+Anmeldeweg;it;Modalità di accesso
+Standard der Instanz;en;Instance default
+Standard der Instanz;fr;Valeur par défaut de l'instance
+Standard der Instanz;it;Predefinito dell'istanza
+Nur SSO (OIDC);en;SSO only (OIDC)
+Nur SSO (OIDC);fr;SSO uniquement (OIDC)
+Nur SSO (OIDC);it;Solo SSO (OIDC)
+Nur lokales Konto;en;Local account only
+Nur lokales Konto;fr;Compte local uniquement
+Nur lokales Konto;it;Solo account locale
+Beides;en;Both
+Beides;fr;Les deux
+Beides;it;Entrambi
+Anbieter (Keycloak-Alias);en;Provider (Keycloak alias)
+Anbieter (Keycloak-Alias);fr;Fournisseur (alias Keycloak)
+Anbieter (Keycloak-Alias);it;Provider (alias Keycloak)
+Hell/Dunkel;en;Light/dark
+Hell/Dunkel;fr;Clair/sombre
+Hell/Dunkel;it;Chiaro/scuro
+Wie gespeichert;en;As saved
+Wie gespeichert;fr;Comme enregistré
+Wie gespeichert;it;Come salvato
+Hell;en;Light
+Hell;fr;Clair
+Hell;it;Chiaro
+Dunkel;en;Dark
+Dunkel;fr;Sombre
+Dunkel;it;Scuro
+Sprache;en;Language
+Sprache;fr;Langue
+Sprache;it;Lingua
+Kopieren;en;Copy
+Kopieren;fr;Copier
+Kopieren;it;Copia

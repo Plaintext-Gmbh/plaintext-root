@@ -57,7 +57,7 @@
                          var="row"
                          value="#{cronBackingBean.crons}" styleClass="pt-tabelle pt-tabelle-breit">
 
-                <p:column headerText="Name"
+                <p:column headerText="#{i18n.t('Name')}"
                           sortBy="#{row.getDisplayName()}" filterBy="#{row.getDisplayName()}"
                           filterMatchMode="contains" width="22%">
                     <h:outputText value=" #{row.getDisplayName()}"
@@ -65,14 +65,14 @@
                     <h:outputText value=" #{row.getDisplayName()}" rendered="#{!row.isGlobal()}"/>
                 </p:column>
 
-                <p:column headerText="Mandant"
+                <p:column headerText="#{i18n.t('Mandant')}"
                           sortBy="#{row.mandat}" filterBy="#{row.mandat}"
                           filterMatchMode="contains"
                           rendered="#{cronBackingBean.isRoot()}" width="9%">
                     <h:outputText value="#{row.mandat}"/>
                 </p:column>
 
-                <p:column headerText="Bereich"
+                <p:column headerText="#{i18n.t('Bereich')}"
                           sortBy="#{row.getScope()}" width="10%">
                     <h:outputText value="#{cronBackingBean.getScopeLabel(row)}"/>
                 </p:column>
@@ -93,7 +93,7 @@
                                          update="@form"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
-                                         title="Jetzt ausführen"
+                                         title="#{i18n.t('Jetzt ausführen')}"
                                          rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat) and !row.getCron().running}"/>
 
                         <h:outputText value="#{row.getCron().getLastRun()}"
@@ -132,10 +132,10 @@
                     </h:panelGroup>
                 </p:column>
 
-                <p:column headerText="Autostart"
+                <p:column headerText="#{i18n.t('Autostart')}"
                           sortBy="#{row.startup}" width="110">
                     <h:panelGroup layout="block">
-                        <p:commandButton value="Ein"
+                        <p:commandButton value="#{i18n.t('Ein')}"
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
                                          actionListener="#{cronBackingBean.toggleStartup(row.getCronName(), row.mandat)}"
@@ -143,7 +143,7 @@
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
                                          rendered="#{cronBackingBean.isStartup(row.getCronName(), row.mandat) and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
-                        <p:commandButton value="Aus"
+                        <p:commandButton value="#{i18n.t('Aus')}"
                                          icon="pi pi-times"
                                          actionListener="#{cronBackingBean.toggleStartup(row.getCronName(), row.mandat)}"
                                          update="fm"
@@ -153,10 +153,10 @@
                     </h:panelGroup>
                 </p:column>
 
-                <p:column headerText="Aktiv"
+                <p:column headerText="#{i18n.t('Aktiv')}"
                           sortBy="#{row.enabled}" width="110">
                     <h:panelGroup layout="block">
-                        <p:commandButton value="Ja"
+                        <p:commandButton value="#{i18n.t('Ja')}"
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
                                          actionListener="#{cronBackingBean.toggleEnabled(row.getCronName(), row.mandat)}"
@@ -164,7 +164,7 @@
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
                                          rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
-                        <p:commandButton value="Nein"
+                        <p:commandButton value="#{i18n.t('Nein')}"
                                          icon="pi pi-times"
                                          styleClass="ui-button-danger w-full"
                                          actionListener="#{cronBackingBean.toggleEnabled(row.getCronName(), row.mandat)}"
@@ -184,16 +184,16 @@
                 </p:selectBooleanCheckbox>
                 <p:dataTable id="tblVerwaist" emptyMessage="-" var="w" value="#{cronBackingBean.verwaiste}"
                              rendered="#{!cronBackingBean.verwaisteAusblenden}" reflow="true" styleClass="pt-tabelle">
-                    <p:column headerText="Name">
+                    <p:column headerText="#{i18n.t('Name')}">
                         <h:outputText value="#{w.cronName}"/>
                     </p:column>
-                    <p:column headerText="Mandant" rendered="#{cronBackingBean.isRoot()}">
+                    <p:column headerText="#{i18n.t('Mandant')}" rendered="#{cronBackingBean.isRoot()}">
                         <h:outputText value="#{w.mandat}"/>
                     </p:column>
                     <p:column headerText="#{i18n.t('Ausführung')}">
                         <h:outputText value="#{w.cronExpression}"/>
                     </p:column>
-                    <p:column headerText="Aktiv">
+                    <p:column headerText="#{i18n.t('Aktiv')}">
                         <h:outputText value="#{w.enabled}"/>
                     </p:column>
                     <p:column headerText="#{i18n.t('Hinweis')}">
@@ -235,7 +235,7 @@
                 </h:panelGrid>
             </p:dialog>
 
-            <p:dialog header="Hilfe zur Cron Notation"
+            <p:dialog header="#{i18n.t('Hilfe zur Cron Notation')}"
                       widgetVar="bemDlg2"
                       modal="true"
                       showEffect="fade"
@@ -245,71 +245,71 @@
                 <h:panelGrid columns="1" styleClass="p-2">
 
                     <h:outputText value="5 * * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.)."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).')}"/>
                     <br/>
 
                     <h:outputText value="* * * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every minute."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every minute.')}"/>
                     <br/>
 
                     <h:outputText value="* 12 * * Mon" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every minute during the 12th hour of Monday."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every minute during the 12th hour of Monday.')}"/>
                     <br/>
 
                     <h:outputText value="* 12 16 * Mon" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.')}"/>
                     <br/>
 
-                    <h:outputText value="Komma-separierte Werte" styleClass="font-bold"/>
-                    <h:outputText value="Every sub-pattern can contain two or more comma separated values."/>
+                    <h:outputText value="#{i18n.t('Komma-separierte Werte')}" styleClass="font-bold"/>
+                    <h:outputText value="#{i18n.t('Every sub-pattern can contain two or more comma separated values.')}"/>
                     <br/>
 
                     <h:outputText value="59 11 * * 1,2,3,4,5" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.')}"/>
                     <br/>
 
-                    <h:outputText value="Werte-Intervalle" styleClass="font-bold"/>
-                    <h:outputText value="Values intervals are admitted and defined using the minus character."/>
+                    <h:outputText value="#{i18n.t('Werte-Intervalle')}" styleClass="font-bold"/>
+                    <h:outputText value="#{i18n.t('Values intervals are admitted and defined using the minus character.')}"/>
                     <br/>
 
                     <h:outputText value="59 11 * * 1-5" styleClass="font-bold"/>
-                    <h:outputText value="This pattern is equivalent to the previous one."/>
+                    <h:outputText value="#{i18n.t('This pattern is equivalent to the previous one.')}"/>
                     <br/>
 
-                    <h:outputText value="Step-Werte" styleClass="font-bold"/>
-                    <h:outputText value="The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c."/>
+                    <h:outputText value="#{i18n.t('Step-Werte')}" styleClass="font-bold"/>
+                    <h:outputText value="#{i18n.t('The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.')}"/>
                     <br/>
 
                     <h:outputText value="*/5 * * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on)."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).')}"/>
                     <br/>
 
                     <h:outputText value="3-18/5 * * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on)."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).')}"/>
                     <br/>
 
                     <h:outputText value="*/15 9-17 * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45)."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).')}"/>
                     <br/>
 
-                    <h:outputText value="Kombinierte Regeln" styleClass="font-bold"/>
-                    <h:outputText value="All the fresh described syntax rules can be used together."/>
+                    <h:outputText value="#{i18n.t('Kombinierte Regeln')}" styleClass="font-bold"/>
+                    <h:outputText value="#{i18n.t('All the fresh described syntax rules can be used together.')}"/>
                     <br/>
 
                     <h:outputText value="* 12 10-16/2 * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.')}"/>
                     <br/>
 
                     <h:outputText value="* 12 1-15,17,20-25 * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.')}"/>
                     <br/>
 
-                    <h:outputText value="Pipe-Character" styleClass="font-bold"/>
-                    <h:outputText value="Finally cron4j lets you combine more scheduling patterns into one, with the pipe character:"/>
+                    <h:outputText value="#{i18n.t('Pipe-Character')}" styleClass="font-bold"/>
+                    <h:outputText value="#{i18n.t('Finally cron4j lets you combine more scheduling patterns into one, with the pipe character')}:"/>
                     <br/>
 
                     <h:outputText value="0 5 * * *|8 10 * * *|22 17 * * *" styleClass="font-bold"/>
-                    <h:outputText value="This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22."/>
+                    <h:outputText value="#{i18n.t('This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.')}"/>
                     <br/>
 
                     <h:panelGroup styleClass="dialog-buttons text-center w-full">

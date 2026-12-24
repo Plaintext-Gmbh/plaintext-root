@@ -586,9 +586,9 @@ Methode;it;Metodo
 Durchschnitt;en;Average
 Durchschnitt;fr;Moyenne
 Durchschnitt;it;Media
-Letzter Aufruf;en;Last Call
-Letzter Aufruf;fr;Dernier appel
-Letzter Aufruf;it;Ultima chiamata
+Letzter Aufruf;en;Last view
+Letzter Aufruf;fr;Dernière consultation
+Letzter Aufruf;it;Ultima visualizzazione
 #
 # --- myuser.xhtml
 Benutzerinformationen;en;User Information
@@ -1323,8 +1323,8 @@ Lösch-Lebenszyklus;en;Deletion life cycle
 Lösch-Lebenszyklus;fr;Cycle de suppression
 Lösch-Lebenszyklus;it;Ciclo di cancellazione
 Touren;en;Tours
-Touren;fr;Visites guidées
-Touren;it;Tour guidati
+Touren;fr;Tours
+Touren;it;Tour
 Geführte Touren anzeigen;en;Show guided tours
 Geführte Touren anzeigen;fr;Afficher les visites guidées
 Geführte Touren anzeigen;it;Mostra i tour guidati
@@ -2151,3 +2151,45 @@ Zwei-Faktor-Authentifizierung ist nicht verfügbar.;it;L'autenticazione a due fa
 Zwei-Faktor-Authentifizierung wurde deaktiviert.;en;Two-factor authentication was disabled.
 Zwei-Faktor-Authentifizierung wurde deaktiviert.;fr;L'authentification à deux facteurs a été désactivée.
 Zwei-Faktor-Authentifizierung wurde deaktiviert.;it;L'autenticazione a due fattori è stata disattivata.
+Alle Sprachen;en;All languages
+Alle Sprachen;fr;Toutes les langues
+Alle Sprachen;it;Tutte le lingue
+CSV Export;en;CSV export
+CSV Export;fr;Exportation CSV
+CSV Export;it;Esportazione CSV
+Nur X_ Export;en;Export X_ only
+Nur X_ Export;fr;Exporter uniquement X_
+Nur X_ Export;it;Esporta solo X_
+CSV Import;en;CSV import
+CSV Import;fr;Importation CSV
+CSV Import;it;Importazione CSV
+Keine Übersetzungen vorhanden;en;No translations available
+Keine Übersetzungen vorhanden;fr;Aucune traduction disponible
+Keine Übersetzungen vorhanden;it;Nessuna traduzione disponibile
+Default Label;en;Default label
+Default Label;fr;Libellé par défaut
+Default Label;it;Etichetta predefinita
+Übersetzung «%1» (%2) wirklich löschen?;en;Really delete translation «%1» (%2)?
+Übersetzung «%1» (%2) wirklich löschen?;fr;Vraiment supprimer la traduction «%1» (%2)?
+Übersetzung «%1» (%2) wirklich löschen?;it;Eliminare davvero la traduzione «%1» (%2)?
+Label eingeben oder aus Menü wählen;en;Enter a label or choose from the menu
+Label eingeben oder aus Menü wählen;fr;Saisir un libellé ou choisir dans le menu
+Label eingeben oder aus Menü wählen;it;Inserire un'etichetta o sceglierla dal menu
+Sprache wählen;en;Select language
+Sprache wählen;fr;Choisir la langue
+Sprache wählen;it;Selezioni la lingua
+Übersetzten Text eingeben;en;Enter translated text
+Übersetzten Text eingeben;fr;Saisir le texte traduit
+Übersetzten Text eingeben;it;Inserire il testo tradotto
+Übersetzung bearbeiten;en;Edit translation
+Übersetzung bearbeiten;fr;Modifier la traduction
+Übersetzung bearbeiten;it;Modifica traduzione
+CSV-Datei hochladen (Format: defaultLabel;en;Upload CSV file (format: defaultLabel
+CSV-Datei hochladen (Format: defaultLabel;fr;Téléverser un fichier CSV (format: defaultLabel
+CSV-Datei hochladen (Format: defaultLabel;it;Carica file CSV (formato: defaultLabel
+translatedText). Bestehende Übersetzungen werden überschrieben.;en;translatedText). Existing translations will be overwritten.
+translatedText). Bestehende Übersetzungen werden überschrieben.;fr;translatedText). Les traductions existantes seront écrasées.
+translatedText). Bestehende Übersetzungen werden überschrieben.;it;translatedText). Le traduzioni esistenti verranno sovrascritte.
+CSV wählen;en;Choose CSV
+CSV wählen;fr;Choisir un CSV
+CSV wählen;it;Scegli CSV

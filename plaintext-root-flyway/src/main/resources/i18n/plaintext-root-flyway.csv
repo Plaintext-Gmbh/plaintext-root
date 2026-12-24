@@ -1,0 +1,43 @@
+defaultLabel;languageCode;translatedText
+Flyway;en;Flyway
+Flyway;fr;Flyway
+Flyway;it;Flyway
+Nr;en;No.
+Nr;fr;N°
+Nr;it;N.
+Erfolgreich;en;Successful
+Erfolgreich;fr;Réussi
+Erfolgreich;it;Riuscito
+Beschreibung;en;Description
+Beschreibung;fr;Description
+Beschreibung;it;Descrizione
+Version;en;Version
+Version;fr;Version
+Version;it;Versione
+Datei;en;File
+Datei;fr;Fichier
+Datei;it;File
+Ausgeführt;en;Executed
+Ausgeführt;fr;Exécuté
+Ausgeführt;it;Eseguito
+Ausgeführt von;en;Run by
+Ausgeführt von;fr;Exécuté par
+Ausgeführt von;it;Eseguito da
+Rang;en;Rank
+Rang;fr;Rang
+Rang;it;Rango
+Typ;en;Type
+Typ;fr;Type
+Typ;it;Tipo
+Aktionen;en;Actions
+Aktionen;fr;Actions
+Aktionen;it;Azioni
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;en;Really delete the migration entry of version %1? This cannot be undone.
+Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;fr;Vraiment supprimer l'entrée de migration de la version %1? Cette action est irréversible.
+Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;it;Eliminare davvero la voce di migrazione della versione %1? L'operazione non può essere annullata.

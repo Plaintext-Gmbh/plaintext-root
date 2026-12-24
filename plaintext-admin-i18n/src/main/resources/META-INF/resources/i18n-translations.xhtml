@@ -27,7 +27,7 @@
 
                 <div class="mb-2 flex align-items-center gap-2 flex-wrap">
                     <p:selectOneMenu value="#{i18nBackingBean.filterLanguage}" styleClass="w-16rem max-w-full">
-                        <f:selectItem itemLabel="-- Alle Sprachen --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="-- #{i18n.t('Alle Sprachen')} --" itemValue="" noSelectionOption="true"/>
                         <f:selectItems value="#{i18nBackingBean.availableLanguages}"
                                        var="lang" itemLabel="#{lang}" itemValue="#{lang}"/>
                         <p:ajax event="change" listener="#{i18nBackingBean.filterByLanguage()}"
@@ -51,15 +51,15 @@
 
                     <p:divider layout="vertical"/>
 
-                    <p:linkButton value="CSV Export" icon="pi pi-download"
+                    <p:linkButton value="#{i18n.t('CSV Export')}" icon="pi pi-download"
                                   href="/api/i18n/export" target="_blank"
                                   styleClass="ui-button-info"/>
 
-                    <p:linkButton value="Nur X_ Export" icon="pi pi-download"
+                    <p:linkButton value="#{i18n.t('Nur X_ Export')}" icon="pi pi-download"
                                   href="/api/i18n/export?untranslated=true" target="_blank"
                                   styleClass="ui-button-warning"/>
 
-                    <p:commandButton value="CSV Import" icon="pi pi-upload"
+                    <p:commandButton value="#{i18n.t('CSV Import')}" icon="pi pi-upload"
                                      oncomplete="PF('importDlg').show()"
                                      process="@this" type="button"/>
 
@@ -73,7 +73,7 @@
 
                 <p:dataTable id="tbl" var="obj" value="#{i18nBackingBean.translations}"
                              selectionMode="single" selection="#{i18nBackingBean.selected}"
-                             rowKey="#{obj.id}" emptyMessage="Keine Übersetzungen vorhanden"
+                             rowKey="#{obj.id}" emptyMessage="#{i18n.t('Keine Übersetzungen vorhanden')}"
                              sortBy="#{i18nBackingBean.anzeige.sortMeta}"
                              paginator="#{i18nBackingBean.anzeige.paginator}"
                              paginatorPosition="#{i18nBackingBean.anzeige.paginatorPosition}"
@@ -92,7 +92,7 @@
                     <p:ajax event="rowSelect" listener="#{i18nBackingBean.select()}" update="fm"/>
                     <p:ajax event="rowUnselect" listener="#{i18nBackingBean.clearSelection()}" update="fm"/>
 
-                    <p:column headerText="Default Label" sortBy="#{obj.defaultLabel}" filterBy="#{obj.defaultLabel}"
+                    <p:column headerText="#{i18n.t('Default Label')}" sortBy="#{obj.defaultLabel}" filterBy="#{obj.defaultLabel}"
                               visible="#{i18nBackingBean.spalteSichtbar('defaultLabel')}"
                               width="#{i18nBackingBean.anzeige.breite('defaultLabel')}">
                         <h:outputText value="#{obj.defaultLabel}"/>
@@ -117,10 +117,10 @@
                         <p:commandButton icon="pi pi-trash" styleClass="ui-button-danger ui-button-sm"
                                          actionListener="#{i18nBackingBean.delete()}"
                                          update=":fm:tbl" process="@this"
-                                         title="Löschen">
+                                         title="#{i18n.t('Löschen')}">
                             <f:setPropertyActionListener target="#{i18nBackingBean.selected}" value="#{obj}"/>
-                            <p:confirm header="Bestätigung"
-                                       message="Übersetzung '#{obj.defaultLabel}' (#{obj.languageCode}) wirklich löschen?"
+                            <p:confirm header="#{i18n.t('Bestätigung')}"
+                                       message="#{i18n.t('Übersetzung «%1» (%2) wirklich löschen?').replace('%1', '' += (obj.defaultLabel)).replace('%2', '' += (obj.languageCode))}"
                                        icon="pi pi-exclamation-triangle"/>
                         </p:commandButton>
                     </p:column>
@@ -129,31 +129,31 @@
             </div>
 
             <!-- Dialog: new translation -->
-            <p:dialog header="Neue Übersetzung" widgetVar="newDlg" modal="true"
+            <p:dialog header="#{i18n.t('Neue Übersetzung')}" widgetVar="newDlg" modal="true"
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="newDialog">
 
                 <h:panelGroup id="newDialogContent">
                     <h:panelGrid columns="2" styleClass="pt-formular">
-                        <h:outputText value="Default Label:"/>
+                        <h:outputText value="#{i18n.t('Default Label')}:"/>
                         <p:autoComplete value="#{i18nBackingBean.newDefaultLabel}"
                                         completeMethod="#{i18nBackingBean.getAllMenuLabels()}"
                                         dropdown="true"
-                                        placeholder="Label eingeben oder aus Menü wählen" styleClass="w-30rem max-w-full"/>
+                                        placeholder="#{i18n.t('Label eingeben oder aus Menü wählen')}" styleClass="w-30rem max-w-full"/>
 
-                        <h:outputText value="Sprache:"/>
+                        <h:outputText value="#{i18n.t('Sprache')}:"/>
                         <p:selectOneMenu value="#{i18nBackingBean.newLanguageCode}" styleClass="w-30rem max-w-full">
-                            <f:selectItem itemLabel="-- Sprache wählen --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="-- #{i18n.t('Sprache wählen')} --" itemValue="" noSelectionOption="true"/>
                             <f:selectItems value="#{i18nBackingBean.availableLanguages}"
                                            var="lang" itemLabel="#{lang}" itemValue="#{lang}"/>
                         </p:selectOneMenu>
 
-                        <h:outputText value="Übersetzung:"/>
-                        <p:inputTextarea value="#{i18nBackingBean.newTranslatedText}" rows="3" placeholder="Übersetzten Text eingeben" styleClass="w-30rem max-w-full"/>
+                        <h:outputText value="#{i18n.t('Übersetzung')}:"/>
+                        <p:inputTextarea value="#{i18nBackingBean.newTranslatedText}" rows="3" placeholder="#{i18n.t('Übersetzten Text eingeben')}" styleClass="w-30rem max-w-full"/>
                     </h:panelGrid>
 
                     <p:divider styleClass="my-2"/>
 
-                    <p:commandButton value="Speichern" icon="pi pi-check"
+                    <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{i18nBackingBean.saveNew()}"
                                      update="fm:tbl newDialogContent"
                                      process="newDialog"
@@ -162,24 +162,24 @@
             </p:dialog>
 
             <!-- Dialog: edit translation -->
-            <p:dialog header="Übersetzung bearbeiten" widgetVar="editDlg" modal="true"
+            <p:dialog header="#{i18n.t('Übersetzung bearbeiten')}" widgetVar="editDlg" modal="true"
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="editDialog">
 
                 <h:panelGroup id="editDialogContent" rendered="#{i18nBackingBean.selected != null}">
                     <h:panelGrid columns="2" styleClass="pt-formular">
-                        <h:outputText value="Default Label:"/>
+                        <h:outputText value="#{i18n.t('Default Label')}:"/>
                         <p:inputText value="#{i18nBackingBean.selected.defaultLabel}" disabled="true" styleClass="w-30rem max-w-full"/>
 
-                        <h:outputText value="Sprache:"/>
+                        <h:outputText value="#{i18n.t('Sprache')}:"/>
                         <p:inputText value="#{i18nBackingBean.selected.languageCode}" disabled="true" styleClass="w-30rem max-w-full"/>
 
-                        <h:outputText value="Übersetzung:"/>
+                        <h:outputText value="#{i18n.t('Übersetzung')}:"/>
                         <p:inputTextarea value="#{i18nBackingBean.selected.translatedText}" rows="3" styleClass="w-30rem max-w-full"/>
                     </h:panelGrid>
 
                     <p:divider styleClass="my-2"/>
 
-                    <p:commandButton value="Speichern" icon="pi pi-check"
+                    <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{i18nBackingBean.saveSelected()}"
                                      update="fm:tbl"
                                      process="editDialog"
@@ -188,21 +188,20 @@
             </p:dialog>
 
             <!-- Dialog: CSV Import -->
-            <p:dialog header="CSV Import" widgetVar="importDlg" modal="true"
+            <p:dialog header="#{i18n.t('CSV Import')}" widgetVar="importDlg" modal="true"
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="importDialog">
 
                 <h:panelGroup id="importDialogContent">
                     <p class="mb-2">
-                        CSV-Datei hochladen (Format: defaultLabel;languageCode;translatedText).
-                        Bestehende Übersetzungen werden überschrieben.
+                        #{i18n.t('CSV-Datei hochladen (Format: defaultLabel')};languageCode;#{i18n.t('translatedText). Bestehende Übersetzungen werden überschrieben.')}
                     </p>
 
                     <p:fileUpload id="csvUpload"
                                   mode="advanced"
                                   auto="true"
-                                  label="CSV wählen"
-                                  uploadLabel="Importieren"
-                                  cancelLabel="Abbrechen"
+                                  label="#{i18n.t('CSV wählen')}"
+                                  uploadLabel="#{i18n.t('Importieren')}"
+                                  cancelLabel="#{i18n.t('Abbrechen')}"
                                   listener="#{i18nBackingBean.handleCsvImport}"
                                   update="fm:tbl"
                                   oncomplete="PF('importDlg').hide()">

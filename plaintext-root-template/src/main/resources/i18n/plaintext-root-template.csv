@@ -37,3 +37,252 @@ Gelöscht;it;Eliminato
 Gespeichert;en;Saved
 Gespeichert;fr;Enregistré
 Gespeichert;it;Salvato
+Menü;en;Menu
+Menü;fr;Menu
+Menü;it;Menu
+Oben;en;Top
+Oben;fr;En haut
+Oben;it;In alto
+Seitlich;en;Side
+Seitlich;fr;Sur le côté
+Seitlich;it;Laterale
+Farbschema;en;Colour scheme
+Farbschema;fr;Thème de couleurs
+Farbschema;it;Schema di colori
+Hell;en;Light
+Hell;fr;Clair
+Hell;it;Chiaro
+Dunkel;en;Dark
+Dunkel;fr;Sombre
+Dunkel;it;Scuro
+Eingabefelder;en;Input fields
+Eingabefelder;fr;Champs de saisie
+Eingabefelder;it;Campi di immissione
+Mit Rahmen;en;Outlined
+Mit Rahmen;fr;Avec bordure
+Mit Rahmen;it;Con bordo
+Gefüllt;en;Filled
+Gefüllt;fr;Rempli
+Gefüllt;it;Riempito
+Farben;en;Colours
+Farben;fr;Couleurs
+Farben;it;Colori
+Farbe ausblenden;en;Hide color
+Farbe ausblenden;fr;Masquer la couleur
+Farbe ausblenden;it;Nascondi colore
+Farbe löschen;en;Delete color
+Farbe löschen;fr;Supprimer la couleur
+Farbe löschen;it;Elimina colore
+Neue Farbe;en;New colour
+Neue Farbe;fr;Nouvelle couleur
+Neue Farbe;it;Nuovo colore
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+Alle Farben anzeigen;en;Show all colours
+Alle Farben anzeigen;fr;Afficher toutes les couleurs
+Alle Farben anzeigen;it;Mostra tutti i colori
+Wählen Sie Ihre Designfarbe;en;Choose your design colour
+Wählen Sie Ihre Designfarbe;fr;Choisissez votre couleur
+Wählen Sie Ihre Designfarbe;it;Scelga il Suo colore
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;en;You can change the colour at any time in the settings at the top right:
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;fr;Vous pouvez changer la couleur à tout moment dans les réglages en haut à droite :
+Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:;it;Può cambiare il colore in qualsiasi momento nelle impostazioni in alto a destra:
+Zahnrad;en;Gear icon
+Zahnrad;fr;Roue dentée
+Zahnrad;it;Ingranaggio
+Überspringen;en;Skip
+Überspringen;fr;Passer
+Überspringen;it;Salta
+Übernehmen;en;Apply
+Übernehmen;fr;Appliquer
+Übernehmen;it;Applica
+Version %1;en;Version %1
+Version %1;fr;Version %1
+Version %1;it;Versione %1
+Root %1;en;Root %1
+Root %1;fr;Root %1
+Root %1;it;Root %1
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Logo;en;Logo
+Logo;fr;Logo
+Logo;it;Logo
+Suchen… (⌘K);en;Search… (⌘K)
+Suchen… (⌘K);fr;Rechercher… (⌘K)
+Suchen… (⌘K);it;Cerca… (⌘K)
+Keine Treffer;en;No results
+Keine Treffer;fr;Aucun résultat
+Keine Treffer;it;Nessun risultato
+Tippen zum Suchen;en;Type to search
+Tippen zum Suchen;fr;Taper pour rechercher
+Tippen zum Suchen;it;Digiti per cercare
+Suche schließen;en;Close search
+Suche schließen;fr;Fermer la recherche
+Suche schließen;it;Chiudi ricerca
+Suchergebnisse;en;Search Results
+Suchergebnisse;fr;Résultats de la recherche
+Suchergebnisse;it;Risultati della ricerca
+Impersonation beenden;en;End impersonation
+Impersonation beenden;fr;Terminer l'usurpation
+Impersonation beenden;it;Termina impersonazione
+Mandant wechseln;en;Switch tenant
+Mandant wechseln;fr;Changer de mandant
+Mandant wechseln;it;Cambia mandante
+Benutzer verwalten;en;Manage users
+Benutzer verwalten;fr;Gérer les utilisateurs
+Benutzer verwalten;it;Gestisci utenti
+Sprache wechseln;en;Switch language
+Sprache wechseln;fr;Changer de langue
+Sprache wechseln;it;Cambia lingua
+Benachrichtigungen;en;Notifications
+Benachrichtigungen;fr;Notifications
+Benachrichtigungen;it;Notifiche
+Keine Benachrichtigungen;en;No notifications
+Keine Benachrichtigungen;fr;Aucune notification
+Keine Benachrichtigungen;it;Nessuna notifica
+Als gelesen markieren;en;Mark as read
+Als gelesen markieren;fr;Marquer comme lu
+Als gelesen markieren;it;Segna come letto
+Alle anzeigen;en;Show all
+Alle anzeigen;fr;Tout afficher
+Alle anzeigen;it;Mostra tutto
+Einstellungen;en;Settings
+Einstellungen;fr;Paramètres
+Einstellungen;it;Impostazioni
+Mein Profil;en;My profile
+Mein Profil;fr;Mon profil
+Mein Profil;it;Il mio profilo
+API Token;en;API Token
+API Token;fr;Jeton API
+API Token;it;Token API
+Abmelden;en;Log out
+Abmelden;fr;Déconnecter
+Abmelden;it;Disconnetti
+Ablage wählen;en;Choose storage
+Ablage wählen;fr;Choisir le classement
+Ablage wählen;it;Scegli l'archivio
+Keine Ablage verfügbar.;en;No storage available.
+Keine Ablage verfügbar.;fr;Aucun stockage disponible.
+Keine Ablage verfügbar.;it;Nessun archivio disponibile.
+Hoch;en;Up
+Hoch;fr;Vers le haut
+Hoch;it;Su
+Neu laden;en;Reload
+Neu laden;fr;Recharger
+Neu laden;it;Ricarica
+Der Ordner ist leer.;en;The folder is empty.
+Der Ordner ist leer.;fr;Le dossier est vide.
+Der Ordner ist leer.;it;La cartella è vuota.
+Grösse;en;Size
+Grösse;fr;Taille
+Grösse;it;Dimensione
+Herunterladen;en;Download
+Herunterladen;fr;Télécharger
+Herunterladen;it;Scarica
+Öffnen;en;Open
+Öffnen;fr;Ouvrir
+Öffnen;it;Apri
+Umbenennen oder verschieben;en;Rename or move
+Umbenennen oder verschieben;fr;Renommer ou déplacer
+Umbenennen oder verschieben;it;Rinomina o sposta
+Löschen;en;Delete
+Löschen;fr;Supprimer
+Löschen;it;Elimina
+«%1» umbenennen oder verschieben nach /;en;Rename or move «%1» to /
+«%1» umbenennen oder verschieben nach /;fr;Renommer ou déplacer «%1» vers /
+«%1» umbenennen oder verschieben nach /;it;Rinomina o sposta «%1» in /
+«%1» löschen?;en;Delete «%1»?
+«%1» löschen?;fr;Supprimer «%1»?
+«%1» löschen?;it;Eliminare «%1»?
+Mit gesamtem Inhalt löschen;en;Delete with entire contents
+Mit gesamtem Inhalt löschen;fr;Supprimer avec tout le contenu
+Mit gesamtem Inhalt löschen;it;Elimina con tutto il contenuto
+Verschieben;en;Move
+Verschieben;fr;Déplacer
+Verschieben;it;Sposta
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+Neuer Ordner;en;New folder
+Neuer Ordner;fr;Nouveau dossier
+Neuer Ordner;it;Nuova cartella
+Ordner anlegen;en;Create folder
+Ordner anlegen;fr;Créer le dossier
+Ordner anlegen;it;Crea cartella
+Hochladen;en;Upload
+Hochladen;fr;Téléverser
+Hochladen;it;Carica
+Erlaubt;en;Allowed
+Erlaubt;fr;Autorisé
+Erlaubt;it;Consentito
+%1, höchstens %2 Bytes.;en;%1, at most %2 bytes.
+%1, höchstens %2 Bytes.;fr;%1, au maximum %2 octets.
+%1, höchstens %2 Bytes.;it;%1, al massimo %2 byte.
+Wirklich löschen?;en;Really delete?
+Wirklich löschen?;fr;Vraiment supprimer?
+Wirklich löschen?;it;Eliminare davvero?
+Filter;en;Filter
+Filter;fr;Filtrer
+Filter;it;Filtra
+nur lesen (r);en;read only (r)
+nur lesen (r);fr;lecture seule (r)
+nur lesen (r);it;sola lettura (r)
+lesen und schreiben (rw);en;read and write (rw)
+lesen und schreiben (rw);fr;lecture et écriture (rw)
+lesen und schreiben (rw);it;lettura e scrittura (rw)
+Tage (0 = unbefristet);en;Days (0 = no expiry)
+Tage (0 = unbefristet);fr;Jours (0 = sans limite)
+Tage (0 = unbefristet);it;Giorni (0 = illimitato)
+Zweck;en;Purpose
+Zweck;fr;Objet
+Zweck;it;Scopo
+Link anlegen;en;Create link
+Link anlegen;fr;Créer un lien
+Link anlegen;it;Crea link
+Adresse ausblenden;en;Hide address
+Adresse ausblenden;fr;Masquer l'adresse
+Adresse ausblenden;it;Nascondi indirizzo
+Keine Freigabe-Links.;en;No share links.
+Keine Freigabe-Links.;fr;Aucun lien de partage.
+Keine Freigabe-Links.;it;Nessun link di condivisione.
+Objekt;en;Object
+Objekt;fr;Objet
+Objekt;it;Oggetto
+Teil;en;Part
+Teil;fr;Partie
+Teil;it;Parte
+ganz;en;whole
+ganz;fr;entier
+ganz;it;intero
+Recht;en;Right
+Recht;fr;Droit
+Recht;it;Diritto
+Gültig bis;en;Valid until
+Gültig bis;fr;Valable jusqu'au
+Gültig bis;it;Valido fino al
+abgelaufen;en;expired
+abgelaufen;fr;expiré
+abgelaufen;it;scaduto
+Aufrufe;en;Views
+Aufrufe;fr;Consultations
+Aufrufe;it;Accessi
+Zuletzt;en;Last
+Zuletzt;fr;Dernier
+Zuletzt;it;Ultimo
+Widerrufen;en;Revoke
+Widerrufen;fr;Révoquer
+Widerrufen;it;Revocare
+Den Link sofort ungültig machen?;en;Invalidate the link immediately?
+Den Link sofort ungültig machen?;fr;Invalider le lien immédiatement?
+Den Link sofort ungültig machen?;it;Invalidare subito il link?
+Weitere Aktionen;en;More actions
+Weitere Aktionen;fr;Autres actions
+Weitere Aktionen;it;Altre azioni
+Keine Einträge vorhanden;en;No entries available
+Keine Einträge vorhanden;fr;Aucune entrée disponible
+Keine Einträge vorhanden;it;Nessuna voce presente

@@ -1,4 +1,4 @@
-<ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+<ui:composition xmlns:c="jakarta.tags.core" xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
@@ -34,7 +34,7 @@
                                      value="#{mandateMenuBackingBean.selected.mandateName}"
                                      editable="true"
                                      disabled="#{not empty mandateMenuBackingBean.selected.id}" styleClass="w-full">
-                        <f:selectItem itemLabel="-- Mandat wählen oder neu eingeben --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="-- #{i18n.t('Mandat wählen oder neu eingeben')} --" itemValue="" noSelectionOption="true"/>
                         <f:selectItems value="#{mandateMenuBackingBean.allMandate}"
                                      var="m"
                                      itemLabel="#{m}"
@@ -44,8 +44,8 @@
 
                 <div class="flex flex-wrap gap-2 justify-content-between align-items-center mt-4 mb-2">
                     <h3 class="m-0">
-                        <h:outputText value="#{i18n.t('Menüpunkte einblenden')} (Whitelist)" rendered="#{mandateMenuBackingBean.selected.whitelistMode}"/>
-                        <h:outputText value="#{i18n.t('Menüpunkte ausblenden')} (Blacklist)" rendered="#{!mandateMenuBackingBean.selected.whitelistMode}"/>
+                        <h:outputText value="#{i18n.t('%1 (Whitelist)').replace('%1', '' += (i18n.t('Menüpunkte einblenden')))}" rendered="#{mandateMenuBackingBean.selected.whitelistMode}"/>
+                        <h:outputText value="#{i18n.t('%1 (Blacklist)').replace('%1', '' += (i18n.t('Menüpunkte ausblenden')))}" rendered="#{!mandateMenuBackingBean.selected.whitelistMode}"/>
                     </h3>
                     <div class="pt-knopfleiste">
                         <p:commandButton value="#{i18n.t('Alle an')}"
@@ -66,7 +66,7 @@
                                          action="#{mandateMenuBackingBean.invertSelection}"
                                          update="fm"
                                          process="@this"/>
-                        <p:commandButton value="#{mandateMenuBackingBean.selected.whitelistMode ? 'Zu Blacklist wechseln' : 'Zu Whitelist wechseln'}"
+                        <p:commandButton value="#{mandateMenuBackingBean.selected.whitelistMode ? i18n.t('Zu Blacklist wechseln') : i18n.t('Zu Whitelist wechseln')}"
                                          icon="#{mandateMenuBackingBean.selected.whitelistMode ? 'pi pi-ban' : 'pi pi-check-circle'}"
                                          styleClass="ui-button-secondary white-space-nowrap"
                                          action="#{mandateMenuBackingBean.toggleMode}"
@@ -75,11 +75,8 @@
                     </div>
                 </div>
 
-                <h4 class="mt-1 mb-1">Module <span class="font-normal pt-leise">(empfohlen)</span></h4>
-                <p class="mt-0 mb-2 pt-klein pt-leise">
-                    Ein Modul-Eintrag (<code>modul:&lt;id&gt;</code>) schaltet das ganze Modul mit allen
-                    Untermenüs. Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue
-                    Einträge die bessere Wahl als der einzelne Titel.
+                <h4 class="mt-1 mb-1"><c:set var="satz1" value="#{i18n.t('Module %1(empfohlen)').split('%[0-9]')}"/>#{satz1[0]}<span class="font-normal pt-leise">#{satz1[1]}</span></h4>
+                <p class="mt-0 mb-2 pt-klein pt-leise"> <c:set var="satz2" value="#{i18n.t('Ein Modul-Eintrag (%1) schaltet das ganze Modul mit allen Untermenüs.').split('%[0-9]')}"/>#{satz2[0]}<code>modul:&lt;id&gt;</code>#{satz2[1]} #{i18n.t('Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue Einträge die bessere Wahl als der einzelne Titel.')}
                 </p>
                 <p:selectManyCheckbox id="moduleEntries"
                                       value="#{mandateMenuBackingBean.selectedModuleEntries}"
@@ -92,10 +89,10 @@
                 </p:selectManyCheckbox>
                 <h:panelGroup layout="block"
                               rendered="#{empty mandateMenuBackingBean.availableModuleEntries}" styleClass="mt-1 mb-0 pt-klein pt-leise">
-                    Keine Modul-Keys erkannt.
+                    #{i18n.t('Keine Modul-Keys erkannt.')}
                 </h:panelGroup>
 
-                <h4 class="mt-4 mb-1">Einzelne Menüpunkte</h4>
+                <h4 class="mt-4 mb-1">#{i18n.t('Einzelne Menüpunkte')}</h4>
                 <p:selectManyCheckbox id="hiddenMenus"
                                       value="#{mandateMenuBackingBean.selectedTitleEntries}"
                                       layout="pageDirection"
@@ -108,12 +105,10 @@
 
                 <h:panelGroup layout="block" rendered="#{not empty mandateMenuBackingBean.deadEntries}">
                     <h4 class="mt-4 mb-1 pt-text-warnung">
-                        Einträge ohne Entsprechung im Menübaum
+                        #{i18n.t('Einträge ohne Entsprechung im Menübaum')}
                     </h4>
                     <p class="mt-0 mb-2 pt-klein pt-leise">
-                        Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul
-                        (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und
-                        damit erhalten; zum Bereinigen abwählen und speichern.
+                        #{i18n.t('Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und damit erhalten')}; #{i18n.t('zum Bereinigen abwählen und speichern.')}
                     </p>
                     <p:selectManyCheckbox id="deadEntries"
                                           value="#{mandateMenuBackingBean.selectedDeadEntries}"
@@ -127,9 +122,9 @@
                 </h:panelGroup>
 
                 <p class="mt-2 pt-klein pt-leise">
-                    Verfügbare Module: #{mandateMenuBackingBean.availableModuleEntries.size()} &#183;
-                    Verfügbare Menüpunkte: #{mandateMenuBackingBean.availableMenus.size()} &#183;
-                    Tote Einträge: #{mandateMenuBackingBean.deadEntries.size()}
+                    #{i18n.t('Verfügbare Module')}: #{mandateMenuBackingBean.availableModuleEntries.size()} &#183;
+                    #{i18n.t('Verfügbare Menüpunkte')}: #{mandateMenuBackingBean.availableMenus.size()} &#183;
+                    #{i18n.t('Tote Einträge')}: #{mandateMenuBackingBean.deadEntries.size()}
                 </p>
 
                 <div class="mt-4">
@@ -145,20 +140,17 @@
                                      action="#{mandateMenuBackingBean.delete}"
                                      ajax="false"
                                      rendered="#{not empty mandateMenuBackingBean.selected.id}">
-                        <p:confirm header="Bestätigung" message="Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?" icon="pi pi-exclamation-triangle"/>
+                        <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?')}" icon="pi pi-exclamation-triangle"/>
                     </p:commandButton>
 
                 </div>
 
                 <div class="pt-hinweisbox mt-4">
-                    <p class="m-0">
-                        <i class="pi pi-info-circle mr-1"></i>
-                        <h:outputText value="Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet."
+                    <p class="m-0"> <c:set var="satz3" value="#{i18n.t('%1 Die Änderungen werden sofort wirksam, sobald Sie speichern.').split('%[0-9]')}"/>#{satz3[0]}<i class="pi pi-info-circle mr-1"></i>
+                        <h:outputText value="#{i18n.t('Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet.')}"
                                       rendered="#{mandateMenuBackingBean.selected.whitelistMode}"/>
-                        <h:outputText value="Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen."
-                                      rendered="#{!mandateMenuBackingBean.selected.whitelistMode}"/>
-                        Die Änderungen werden sofort wirksam, sobald Sie speichern.
-                    </p>
+                        <h:outputText value="#{i18n.t('Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen.')}"
+                                      rendered="#{!mandateMenuBackingBean.selected.whitelistMode}"/>#{satz3[1]} </p>
                 </div>
 
             </div>

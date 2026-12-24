@@ -7,7 +7,7 @@
         <f:event type="preRenderView" listener="#{adminEntityBackingBean.initThis()}"/>
     </f:metadata>
 
-    <ui:define name="title">#{i18n.t('Datenverwaltung')} (Admin)</ui:define>
+    <ui:define name="title">#{i18n.t('%1 (Admin)').replace('%1', '' += (i18n.t('Datenverwaltung')))}</ui:define>
 
     <ui:define name="page">
         <!-- Status report 29 August 2026 (R2): page body shared with rootentities.xhtml,

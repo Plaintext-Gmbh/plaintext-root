@@ -53,7 +53,7 @@
                  var="row"
                  widgetVar="#{widgetVar}"
                  rendered="#{empty rendered ? true : rendered}"
-                 emptyMessage="#{empty emptyMessage ? 'Keine Einträge vorhanden' : emptyMessage}"
+                 emptyMessage="#{empty emptyMessage ? i18n.t('Keine Einträge vorhanden') : emptyMessage}"
                  paginator="#{empty paginator ? true : paginator}"
                  rows="#{empty rows ? 20 : rows}"
                  rowsPerPageTemplate="#{empty rowsPerPageTemplate ? '10,20,50,100,200' : rowsPerPageTemplate}"
@@ -66,7 +66,7 @@
             <f:facet name="emptyMessage">
                 <div class="pt-leer">
                     <i class="pt-leer-icon #{empty leerIcon ? 'pi pi-inbox' : leerIcon}" aria-hidden="true"/>
-                    <p class="pt-leer-text">#{empty leerText ? 'Keine Einträge vorhanden' : leerText}</p>
+                    <p class="pt-leer-text">#{empty leerText ? i18n.t('Keine Einträge vorhanden') : leerText}</p>
                     <c:if test="#{not empty leerWeg}">
                         <p class="pt-leer-weg">#{leerWeg}</p>
                     </c:if>

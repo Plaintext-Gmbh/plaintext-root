@@ -1,0 +1,145 @@
+defaultLabel;languageCode;translatedText
+Bitte warten...;en;Please wait...
+Bitte warten...;fr;Veuillez patienter...
+Bitte warten...;it;Attenda...
+Cron Jobs Liste;en;Cron Job List
+Cron Jobs Liste;fr;Liste des tâches cron
+Cron Jobs Liste;it;Elenco dei cron job
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+Mandant;en;Tenant
+Mandant;fr;Mandant
+Mandant;it;Mandante
+Bereich;en;Area
+Bereich;fr;Domaine
+Bereich;it;Area
+Ausführung;en;Execution
+Ausführung;fr;Exécution
+Ausführung;it;Esecuzione
+Letzter Lauf;en;Last Run
+Letzter Lauf;fr;Dernière exécution
+Letzter Lauf;it;Ultima esecuzione
+Jetzt ausführen;en;Run now
+Jetzt ausführen;fr;Exécuter maintenant
+Jetzt ausführen;it;Esegui ora
+Zähler;en;Counter
+Zähler;fr;Compteur
+Zähler;it;Contatore
+Letzte Dauer;en;Last Duration
+Letzte Dauer;fr;Dernière durée
+Letzte Dauer;it;Ultima durata
+Nächster Lauf;en;Next Run
+Nächster Lauf;fr;Prochaine exécution
+Nächster Lauf;it;Prossima esecuzione
+Autostart;en;Autostart
+Autostart;fr;Démarrage automatique
+Autostart;it;Avvio automatico
+Ein;en;On
+Ein;fr;Activé
+Ein;it;Attivato
+Aus;en;Off
+Aus;fr;Désactivé
+Aus;it;Disattivato
+Aktiv;en;Active
+Aktiv;fr;Actif
+Aktiv;it;Attivo
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Verwaiste ausblenden;en;Hide orphaned
+Verwaiste ausblenden;fr;Masquer les orphelins
+Verwaiste ausblenden;it;Nascondi orfani
+Hinweis;en;Note
+Hinweis;fr;Remarque
+Hinweis;it;Nota
+Cron-Klasse nicht geladen, wird nicht gestartet;en;Cron class not loaded, will not be started
+Cron-Klasse nicht geladen, wird nicht gestartet;fr;Classe cron non chargée, ne sera pas démarrée
+Cron-Klasse nicht geladen, wird nicht gestartet;it;Classe cron non caricata, non verrà avviata
+Ausführungszeit anpassen;en;Adjust execution time
+Ausführungszeit anpassen;fr;Modifier l'heure d'exécution
+Ausführungszeit anpassen;it;Modifica l'orario di esecuzione
+Cron Ausdruck;en;Cron Expression
+Cron Ausdruck;fr;Expression cron
+Cron Ausdruck;it;Espressione cron
+Speichern;en;Save
+Speichern;fr;Enregistrer
+Speichern;it;Salva
+Hilfe;en;Help
+Hilfe;fr;Aide
+Hilfe;it;Aiuto
+Hilfe zur Cron Notation;en;Help on cron notation
+Hilfe zur Cron Notation;fr;Aide sur la notation cron
+Hilfe zur Cron Notation;it;Guida alla notazione cron
+This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;en;This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).
+This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;fr;Ce modèle lance une tâche une fois par heure, au début de la cinquième minute (00:05, 01:05, 02:05, etc.).
+This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;it;Questo schema avvia un'attività una volta ogni ora, all'inizio del quinto minuto (00:05, 01:05, 02:05 ecc.).
+This pattern causes a task to be launched every minute.;en;This pattern causes a task to be launched every minute.
+This pattern causes a task to be launched every minute.;fr;Ce modèle lance une tâche chaque minute.
+This pattern causes a task to be launched every minute.;it;Questo schema avvia un'attività ogni minuto.
+This pattern causes a task to be launched every minute during the 12th hour of Monday.;en;This pattern causes a task to be launched every minute during the 12th hour of Monday.
+This pattern causes a task to be launched every minute during the 12th hour of Monday.;fr;Ce modèle lance une tâche chaque minute pendant la 12e heure du lundi.
+This pattern causes a task to be launched every minute during the 12th hour of Monday.;it;Questo schema avvia un'attività ogni minuto durante la 12a ora del lunedì.
+This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.;en;This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.
+This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.;fr;Ce modèle lance une tâche chaque minute pendant la 12e heure du lundi 16, mais seulement si le jour est le 16 du mois.
+This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.;it;Questo schema avvia un'attività ogni minuto durante la 12a ora di lunedì 16, ma solo se il giorno è il 16 del mese.
+Komma-separierte Werte;en;Comma-separated values
+Komma-separierte Werte;fr;Valeurs séparées par des virgules
+Komma-separierte Werte;it;Valori separati da virgole
+Every sub-pattern can contain two or more comma separated values.;en;Every sub-pattern can contain two or more comma separated values.
+Every sub-pattern can contain two or more comma separated values.;fr;Chaque sous-modèle peut contenir deux valeurs ou plus, séparées par des virgules.
+Every sub-pattern can contain two or more comma separated values.;it;Ogni sotto-schema può contenere due o più valori separati da virgole.
+This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.;en;This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.
+This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.;fr;Ce modèle lance une tâche à 11:59 le lundi, le mardi, le mercredi, le jeudi et le vendredi.
+This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.;it;Questo schema avvia un'attività alle 11:59 di lunedì, martedì, mercoledì, giovedì e venerdì.
+Werte-Intervalle;en;Value ranges
+Werte-Intervalle;fr;Intervalles de valeurs
+Werte-Intervalle;it;Intervalli di valori
+Values intervals are admitted and defined using the minus character.;en;Values intervals are admitted and defined using the minus character.
+Values intervals are admitted and defined using the minus character.;fr;Les intervalles de valeurs sont admis et définis au moyen du signe moins.
+Values intervals are admitted and defined using the minus character.;it;Sono ammessi intervalli di valori, definiti con il segno meno.
+This pattern is equivalent to the previous one.;en;This pattern is equivalent to the previous one.
+This pattern is equivalent to the previous one.;fr;Ce modèle est équivalent au précédent.
+This pattern is equivalent to the previous one.;it;Questo schema è equivalente al precedente.
+Step-Werte;en;Step values
+Step-Werte;fr;Valeurs de pas
+Step-Werte;it;Valori di passo
+The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.;en;The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.
+The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.;fr;La barre oblique permet d'indiquer des valeurs de pas dans un intervalle. Elle s'utilise aussi bien sous la forme */c que a-b/c.
+The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.;it;La barra obliqua permette di indicare valori di passo all'interno di un intervallo. Può essere usata sia nella forma */c sia a-b/c.
+This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).;en;This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).
+This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).;fr;Ce modèle lance une tâche toutes les 5 minutes (0:00, 0:05, 0:10, 0:15, etc.).
+This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).;it;Questo schema avvia un'attività ogni 5 minuti (0:00, 0:05, 0:10, 0:15 e così via).
+This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).;en;This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).
+This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).;fr;Ce modèle lance une tâche toutes les 5 minutes à partir de la troisième minute de l'heure, jusqu'à la 18e (0:03, 0:08, 0:13, 0:18, 1:03, 1:08, etc.).
+This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).;it;Questo schema avvia un'attività ogni 5 minuti a partire dal terzo minuto dell'ora, fino al 18° (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 e così via).
+This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).;en;This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).
+This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).;fr;Ce modèle lance une tâche toutes les 15 minutes entre la 9e et la 17e heure de la journée (9:00, 9:15, 9:30, 9:45, etc.; la dernière exécution a lieu à 17:45).
+This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).;it;Questo schema avvia un'attività ogni 15 minuti tra la 9a e la 17a ora del giorno (9:00, 9:15, 9:30, 9:45 e così via... si noti che l'ultima esecuzione avviene alle 17:45).
+Kombinierte Regeln;en;Combined rules
+Kombinierte Regeln;fr;Règles combinées
+Kombinierte Regeln;it;Regole combinate
+All the fresh described syntax rules can be used together.;en;All the fresh described syntax rules can be used together.
+All the fresh described syntax rules can be used together.;fr;Toutes les règles de syntaxe décrites ci-dessus peuvent être combinées.
+All the fresh described syntax rules can be used together.;it;Tutte le regole di sintassi appena descritte possono essere usate insieme.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.;en;This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.;fr;Ce modèle lance une tâche chaque minute pendant la 12e heure de la journée, mais seulement si le jour est le 10, le 12, le 14 ou le 16 du mois.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.;it;Questo schema avvia un'attività ogni minuto durante la 12a ora del giorno, ma solo se il giorno è il 10, il 12, il 14 o il 16 del mese.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.;en;This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.;fr;Ce modèle lance une tâche chaque minute pendant la 12e heure de la journée, mais le jour du mois doit être compris entre le 1er et le 15, entre le 20 et le 25, ou être le 17.
+This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.;it;Questo schema avvia un'attività ogni minuto durante la 12a ora del giorno, ma il giorno del mese deve essere compreso tra il 1° e il 15, tra il 20 e il 25, oppure essere il 17.
+Pipe-Character;en;Pipe character
+Pipe-Character;fr;Caractère pipe (barre verticale)
+Pipe-Character;it;Carattere pipe (barra verticale)
+Finally cron4j lets you combine more scheduling patterns into one, with the pipe character;en;Finally cron4j lets you combine more scheduling patterns into one, with the pipe character
+Finally cron4j lets you combine more scheduling patterns into one, with the pipe character;fr;Enfin, cron4j permet de combiner plusieurs modèles de planification en un seul au moyen du caractère pipe
+Finally cron4j lets you combine more scheduling patterns into one, with the pipe character;it;Infine cron4j permette di combinare più schemi di pianificazione in uno solo, con il carattere pipe
+This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.;en;This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.
+This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.;fr;Ce modèle lance une tâche chaque jour à 05:00, 10:08 et 17:22.
+This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.;it;Questo schema avvia un'attività ogni giorno alle 05:00, 10:08 e 17:22.
+Schliessen;en;Close
+Schliessen;fr;Fermer
+Schliessen;it;Chiudi

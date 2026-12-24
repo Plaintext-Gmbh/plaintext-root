@@ -189,8 +189,8 @@
                             <p:fileUpload listener="#{setupBackingBean.handleLightLogoUpload}"
                                           mode="advanced" auto="true"
                                           update="lightPreviewPanel"
-                                          label="Light-Logo hochladen" uploadLabel="Upload"
-                                          cancelLabel="Abbrechen" styleClass="mb-2">
+                                          label="#{i18n.t('Light-Logo hochladen')}" uploadLabel="#{i18n.t('Upload')}"
+                                          cancelLabel="#{i18n.t('Abbrechen')}" styleClass="mb-2">
                                 <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
                             </p:fileUpload>
                         </div>
@@ -204,7 +204,7 @@
                                              actionListener="#{setupBackingBean.deleteLightLogo()}"
                                              update="fm"
                                              process="@this">
-                                <p:confirm header="#{i18n.t('Bestätigung')}" message="Light-Logo wirklich löschen?"
+                                <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Light-Logo wirklich löschen?')}"
                                            icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>
                         </h:panelGroup>
@@ -218,7 +218,7 @@
                                     <img src="#{request.contextPath}/api/branding/logo?theme=light&amp;t=#{System.currentTimeMillis()}"
                                          width="#{setupBackingBean.lightLogoWidth}"
                                          height="#{setupBackingBean.lightLogoHeight}"
-                                         alt="Light Logo Preview"
+                                         alt="#{i18n.t('Light Logo Preview')}"
                                          style="max-width:100%; object-fit:contain;"/>
                                 </div>
                             </h:panelGroup>
@@ -251,8 +251,8 @@
                             <p:fileUpload listener="#{setupBackingBean.handleDarkLogoUpload}"
                                           mode="advanced" auto="true"
                                           update="darkPreviewPanel"
-                                          label="Dark-Logo hochladen" uploadLabel="Upload"
-                                          cancelLabel="Abbrechen" styleClass="mb-2">
+                                          label="#{i18n.t('Dark-Logo hochladen')}" uploadLabel="#{i18n.t('Upload')}"
+                                          cancelLabel="#{i18n.t('Abbrechen')}" styleClass="mb-2">
                                 <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
                             </p:fileUpload>
                         </div>
@@ -266,7 +266,7 @@
                                              actionListener="#{setupBackingBean.deleteDarkLogo()}"
                                              update="fm"
                                              process="@this">
-                                <p:confirm header="#{i18n.t('Bestätigung')}" message="Dark-Logo wirklich löschen?"
+                                <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Dark-Logo wirklich löschen?')}"
                                            icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>
                         </h:panelGroup>
@@ -280,7 +280,7 @@
                                     <img src="#{request.contextPath}/api/branding/logo?theme=dark&amp;t=#{System.currentTimeMillis()}"
                                          width="#{setupBackingBean.darkLogoWidth}"
                                          height="#{setupBackingBean.darkLogoHeight}"
-                                         alt="Dark Logo Preview"
+                                         alt="#{i18n.t('Dark Logo Preview')}"
                                          style="max-width:100%; object-fit:contain;"/>
                                 </div>
                             </h:panelGroup>
@@ -306,11 +306,11 @@
                             <h:outputText value="#{i18n.t('Icon')}:" styleClass="font-bold"/>
                             <h:panelGroup>
                                 <p:selectOneMenu id="i18nIcon" value="#{setupBackingBean.i18nIcon}" styleClass="w-20rem max-w-full">
-                                    <f:selectItem itemLabel="Globe (pi-globe)" itemValue="pi pi-globe"/>
-                                    <f:selectItem itemLabel="Language (pi-language)" itemValue="pi pi-language"/>
-                                    <f:selectItem itemLabel="Flag (pi-flag)" itemValue="pi pi-flag"/>
-                                    <f:selectItem itemLabel="Comments (pi-comments)" itemValue="pi pi-comments"/>
-                                    <f:selectItem itemLabel="Bookmark (pi-bookmark)" itemValue="pi pi-bookmark"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Globe (pi-globe)')}" itemValue="pi pi-globe"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Language (pi-language)')}" itemValue="pi pi-language"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Flag (pi-flag)')}" itemValue="pi pi-flag"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Comments (pi-comments)')}" itemValue="pi pi-comments"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Bookmark (pi-bookmark)')}" itemValue="pi pi-bookmark"/>
                                     <p:ajax update="i18nIconPreview"/>
                                 </p:selectOneMenu>
                             </h:panelGroup>
@@ -342,7 +342,7 @@
                                      columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
                             <h:outputText value="#{i18n.t('Footer-Text')}:" styleClass="font-bold"/>
                             <p:inputText id="footerText" value="#{setupBackingBean.footerText}"
-                                         placeholder="z.B. Copyright &#169; Meine Firma" styleClass="w-full"/>
+                                         placeholder="#{i18n.t('z.B. Copyright © Meine Firma')}" styleClass="w-full"/>
 
                             <h:outputText value="#{i18n.t('Version anzeigen')}:" styleClass="font-bold"/>
                             <p:toggleSwitch id="showVersion" value="#{setupBackingBean.showVersion}"/>
@@ -365,11 +365,11 @@
                         <div class="pt-klein pt-leise">
                             <h:outputText value="#{setupBackingBean.footerText}"
                                           rendered="#{not empty setupBackingBean.footerText}"/>
-                            <h:outputText value="Copyright &#169; Plaintext.ch"
+                            <h:outputText value="Copyright © Plaintext.ch"
                                           rendered="#{empty setupBackingBean.footerText}"/>
-                            <h:outputText value=" | Version #{versionBean.version}"
+                            <h:outputText value=" | #{i18n.t('Version %1').replace('%1', '' += (versionBean.version))}"
                                           rendered="#{setupBackingBean.showVersion}"/>
-                            <h:outputText value=" | Root #{versionBean.rootVersion}"
+                            <h:outputText value=" | #{i18n.t('Root %1').replace('%1', '' += (versionBean.rootVersion))}"
                                           rendered="#{setupBackingBean.showRootVersion}"/>
                             <h:outputText value=" | #{versionBean.buildTimestamp}"
                                           rendered="#{setupBackingBean.showBuildTimestamp}"/>

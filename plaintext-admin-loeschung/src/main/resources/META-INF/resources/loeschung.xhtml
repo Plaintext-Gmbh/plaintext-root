@@ -1,54 +1,50 @@
-<ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+<ui:composition xmlns:c="jakarta.tags.core" xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:f="http://java.sun.com/jsf/core"
                 xmlns="http://www.w3.org/1999/xhtml"
                 template="/includes/template.xhtml">
-    <ui:define name="title">Lösch-Lebenszyklus</ui:define>
+    <ui:define name="title">#{i18n.t('Lösch-Lebenszyklus')}</ui:define>
     <ui:define name="page">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-            <pt:seitenkopf titel="Lösch-Lebenszyklus">
+            <pt:seitenkopf titel="#{i18n.t('Lösch-Lebenszyklus')}">
                 <ui:define name="aktion">
-                    <p:commandButton id="lauf" value="Lauf jetzt ausführen" icon="pi pi-play" action="#{loeschungBackingBean.lauf}" ajax="false"/>
+                    <p:commandButton id="lauf" value="#{i18n.t('Lauf jetzt ausführen')}" icon="pi pi-play" action="#{loeschungBackingBean.lauf}" ajax="false"/>
                 </ui:define>
             </pt:seitenkopf>
             <div class="pt-karte">
-                <p class="mt-0 pt-lesebreite">Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit
-                    dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen
-                    Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur
-                    nach einer Kündigung angefragt.</p>
+                <p class="mt-0 pt-lesebreite">#{i18n.t('Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur nach einer Kündigung angefragt.')}</p>
                 <h:panelGroup layout="block" styleClass="pt-hinweisbox" rendered="#{not loeschungBackingBean.aktiv}">
-                    Probelauf: <code>plaintext.loeschung.aktiv</code> ist aus. Der tägliche Lauf rechnet nur. Die Knöpfe je Zeile
-                    wirken trotzdem.
+                    #{i18n.t('Probelauf')}: <c:set var="satz1" value="#{i18n.t('%1 ist aus.').split('%[0-9]')}"/>#{satz1[0]}<code>plaintext.loeschung.aktiv</code>#{satz1[1]} #{i18n.t('Der tägliche Lauf rechnet nur.')} #{i18n.t('Die Knöpfe je Zeile wirken trotzdem.')}
                 </h:panelGroup>
                 <h:panelGroup id="meldung" layout="block" styleClass="pt-hinweisbox" rendered="#{not empty loeschungBackingBean.meldung}">
                     <h:outputText value="#{loeschungBackingBean.meldung}"/>
                 </h:panelGroup>
-                <p><h:outputLabel for="bestaetigung" value="Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen: "/>
+                <p><h:outputLabel for="bestaetigung" value="#{i18n.t('Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen')}: "/>
                     <p:inputText id="bestaetigung" value="#{loeschungBackingBean.bestaetigung}"/></p>
                 <p:dataTable id="zeilen" value="#{loeschungBackingBean.zeilen}" var="z" reflow="true" styleClass="pt-tabelle"
-                             emptyMessage="Keine Kunden im Lösch-Lebenszyklus.">
-                    <p:column headerText="Mandant">#{z.kunde}</p:column>
-                    <p:column headerText="Personen">#{z.personen}</p:column>
-                    <p:column headerText="Erfasst">#{z.erfasst}</p:column>
-                    <p:column headerText="Letzte Anmeldung">#{z.anmeldung}</p:column>
-                    <p:column headerText="Bezahlt bis">#{z.bezahltBis}</p:column>
-                    <p:column headerText="Gekündigt">#{z.gekuendigt}</p:column>
-                    <p:column headerText="Zustand">#{z.zustand}</p:column>
-                    <p:column headerText="Nächste Frist">#{z.naechster}</p:column>
-                    <p:column headerText="Aktionen">
+                             emptyMessage="#{i18n.t('Keine Kunden im Lösch-Lebenszyklus.')}">
+                    <p:column headerText="#{i18n.t('Mandant')}">#{z.kunde}</p:column>
+                    <p:column headerText="#{i18n.t('Personen')}">#{z.personen}</p:column>
+                    <p:column headerText="#{i18n.t('Erfasst')}">#{z.erfasst}</p:column>
+                    <p:column headerText="#{i18n.t('Letzte Anmeldung')}">#{z.anmeldung}</p:column>
+                    <p:column headerText="#{i18n.t('Bezahlt bis')}">#{z.bezahltBis}</p:column>
+                    <p:column headerText="#{i18n.t('Gekündigt')}">#{z.gekuendigt}</p:column>
+                    <p:column headerText="#{i18n.t('Zustand')}">#{z.zustand}</p:column>
+                    <p:column headerText="#{i18n.t('Nächste Frist')}">#{z.naechster}</p:column>
+                    <p:column headerText="#{i18n.t('Aktionen')}">
                         <h:panelGroup rendered="#{z.offen}">
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="Jetzt anfragen" action="#{loeschungBackingBean.anfragen(z.kunde)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="Kündigung erfassen" action="#{loeschungBackingBean.kuendigen(z.kunde)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="Kündigung zurück" action="#{loeschungBackingBean.kuendigungZurueck(z.kunde)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{z.ausgenommen ? 'Nicht mehr ausnehmen' : 'Ausnehmen'}"
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Jetzt anfragen')}" action="#{loeschungBackingBean.anfragen(z.kunde)}"/>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung erfassen')}" action="#{loeschungBackingBean.kuendigen(z.kunde)}"/>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung zurück')}" action="#{loeschungBackingBean.kuendigungZurueck(z.kunde)}"/>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{z.ausgenommen ? i18n.t('Nicht mehr ausnehmen') : i18n.t('Ausnehmen')}"
                                              action="#{loeschungBackingBean.ausnehmen(z.kunde, not z.ausgenommen)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-danger" value="Offboarding und Löschung jetzt" action="#{loeschungBackingBean.offboarding(z.kunde)}"/>
+                            <p:commandButton ajax="false" styleClass="ui-button-danger" value="#{i18n.t('Offboarding und Löschung jetzt')}" action="#{loeschungBackingBean.offboarding(z.kunde)}"/>
                         </h:panelGroup>
                     </p:column>
-                    <p:column headerText="Protokoll"><pre class="pt-code pt-klein m-0">#{z.protokoll}</pre></p:column>
+                    <p:column headerText="#{i18n.t('Protokoll')}"><pre class="pt-code pt-klein m-0">#{z.protokoll}</pre></p:column>
                 </p:dataTable>
             </div>
         </h:form>
