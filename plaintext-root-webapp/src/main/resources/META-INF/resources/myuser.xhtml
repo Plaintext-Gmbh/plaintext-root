@@ -76,10 +76,10 @@
                     <h:outputText value="#{i18n.t('Benutzername')}:" styleClass="info-label"/>
                     <h:outputText value="#{myUserInfoBackingBean.username}"/>
 
-                    <h:outputText value="User ID:" styleClass="info-label"/>
+                    <h:outputText value="#{i18n.t('User ID')}:" styleClass="info-label"/>
                     <h:outputText value="#{myUserInfoBackingBean.myUserId}"/>
 
-                    <h:outputText value="Mandat:" styleClass="info-label"/>
+                    <h:outputText value="#{i18n.t('Mandat')}:" styleClass="info-label"/>
                     <h:outputText value="#{myUserInfoBackingBean.mandat}"/>
 
                     <h:outputText value="#{i18n.t('Startseite')}:" styleClass="info-label"/>
@@ -247,23 +247,23 @@
                 <p:panelGrid columns="2" styleClass="user-info-grid mb-5 w-full pt-lesebreite">
 
                     <h:outputText value="#{i18n.t('Authentifiziert')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.authenticated ? 'Ja' : 'Nein'}"
+                    <h:outputText value="#{myUserInfoBackingBean.authenticated ? i18n.t('Ja') : i18n.t('Nein')}"
                                   styleClass="status-badge #{myUserInfoBackingBean.authenticated ? 'status-active' : 'status-inactive'}"/>
 
                     <h:outputText value="#{i18n.t('Account aktiv')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.enabled ? 'Ja' : 'Nein'}"
+                    <h:outputText value="#{myUserInfoBackingBean.enabled ? i18n.t('Ja') : i18n.t('Nein')}"
                                   styleClass="status-badge #{myUserInfoBackingBean.enabled ? 'status-active' : 'status-inactive'}"/>
 
                     <h:outputText value="#{i18n.t('Account nicht abgelaufen')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.accountNonExpired ? 'Ja' : 'Nein'}"
+                    <h:outputText value="#{myUserInfoBackingBean.accountNonExpired ? i18n.t('Ja') : i18n.t('Nein')}"
                                   styleClass="status-badge #{myUserInfoBackingBean.accountNonExpired ? 'status-active' : 'status-inactive'}"/>
 
                     <h:outputText value="#{i18n.t('Account nicht gesperrt')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.accountNonLocked ? 'Ja' : 'Nein'}"
+                    <h:outputText value="#{myUserInfoBackingBean.accountNonLocked ? i18n.t('Ja') : i18n.t('Nein')}"
                                   styleClass="status-badge #{myUserInfoBackingBean.accountNonLocked ? 'status-active' : 'status-inactive'}"/>
 
                     <h:outputText value="#{i18n.t('Passwort nicht abgelaufen')}:" styleClass="info-label"/>
-                    <h:outputText value="#{myUserInfoBackingBean.credentialsNonExpired ? 'Ja' : 'Nein'}"
+                    <h:outputText value="#{myUserInfoBackingBean.credentialsNonExpired ? i18n.t('Ja') : i18n.t('Nein')}"
                                   styleClass="status-badge #{myUserInfoBackingBean.credentialsNonExpired ? 'status-active' : 'status-inactive'}"/>
 
                 </p:panelGrid>

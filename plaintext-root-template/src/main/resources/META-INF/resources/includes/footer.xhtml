@@ -8,10 +8,10 @@
                 <p style="margin:0; color:var(--pt-text-secondary, #6c757d); font-size:0.8rem;">
                     <h:outputText value="#{brandingBean.effectiveFooterText}"/>
                     <ui:fragment rendered="#{brandingBean.showVersion}">
-                        | Version #{versionBean.version}
+                        | #{i18n.t('Version %1').replace('%1', '' += (versionBean.version))}
                     </ui:fragment>
                     <ui:fragment rendered="#{brandingBean.showRootVersion}">
-                        | Root #{versionBean.rootVersion}
+                        | #{i18n.t('Root %1').replace('%1', '' += (versionBean.rootVersion))}
                     </ui:fragment>
                     <ui:fragment rendered="#{brandingBean.showBuildTimestamp}">
                         | #{versionBean.buildTimestamp}

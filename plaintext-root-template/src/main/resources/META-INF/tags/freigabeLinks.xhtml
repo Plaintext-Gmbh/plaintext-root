@@ -30,14 +30,14 @@
         <h:panelGroup layout="block" rendered="#{not empty objektId}"
                       style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
             <p:selectOneMenu id="#{ptFrgId}-recht" value="#{freigabeLinkBean.recht}">
-                <f:selectItem itemLabel="nur lesen (r)" itemValue="r"/>
-                <f:selectItem itemLabel="lesen und schreiben (rw)" itemValue="rw"/>
+                <f:selectItem itemLabel="#{i18n.t('nur lesen (r)')}" itemValue="r"/>
+                <f:selectItem itemLabel="#{i18n.t('lesen und schreiben (rw)')}" itemValue="rw"/>
             </p:selectOneMenu>
-            <p:outputLabel for="#{ptFrgId}-tage" value="Tage (0 = unbefristet)"/>
+            <p:outputLabel for="#{ptFrgId}-tage" value="#{i18n.t('Tage (0 = unbefristet)')}"/>
             <p:inputNumber id="#{ptFrgId}-tage" value="#{freigabeLinkBean.tage}" minValue="0" maxValue="3650"
                            decimalPlaces="0" style="width:6em;"/>
-            <p:inputText id="#{ptFrgId}-zweck" value="#{freigabeLinkBean.zweck}" placeholder="Zweck" maxlength="500"/>
-            <p:commandButton id="#{ptFrgId}-neu" value="Link anlegen" icon="pi pi-link"
+            <p:inputText id="#{ptFrgId}-zweck" value="#{freigabeLinkBean.zweck}" placeholder="#{i18n.t('Zweck')}" maxlength="500"/>
+            <p:commandButton id="#{ptFrgId}-neu" value="#{i18n.t('Link anlegen')}" icon="pi pi-link"
                              action="#{freigabeLinkBean.erzeuge(typ, objektId, teil)}"
                              process="#{ptFrgId}" update="#{ptFrgId}"/>
         </h:panelGroup>
@@ -46,39 +46,39 @@
                       style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
             <p:inputText id="#{ptFrgId}-url" value="#{freigabeLinkBean.neueUrl}" readonly="true"
                          style="flex:1; font-family:monospace;"/>
-            <p:commandButton id="#{ptFrgId}-url-weg" icon="pi pi-times" title="Adresse ausblenden"
+            <p:commandButton id="#{ptFrgId}-url-weg" icon="pi pi-times" title="#{i18n.t('Adresse ausblenden')}"
                              action="#{freigabeLinkBean.verwerfeUrl()}" process="@this" update="#{ptFrgId}"
                              styleClass="ui-button-secondary"/>
         </h:panelGroup>
 
         <p:dataTable id="#{ptFrgId}-liste" value="#{freigabeLinkBean.liste(typ, objektId)}" var="ptFrgL"
-                     emptyMessage="Keine Freigabe-Links." styleClass="mobile-safe" reflow="true">
-            <p:column headerText="Objekt" rendered="#{empty objektId}">
+                     emptyMessage="#{i18n.t('Keine Freigabe-Links.')}" styleClass="mobile-safe" reflow="true">
+            <p:column headerText="#{i18n.t('Objekt')}" rendered="#{empty objektId}">
                 <h:outputText value="#{ptFrgL.typ()} #{ptFrgL.objektId()}"/>
             </p:column>
-            <p:column headerText="Teil">
-                <h:outputText value="#{empty ptFrgL.teil() ? 'ganz' : ptFrgL.teil()}"/>
+            <p:column headerText="#{i18n.t('Teil')}">
+                <h:outputText value="#{empty ptFrgL.teil() ? i18n.t('ganz') : ptFrgL.teil()}"/>
             </p:column>
-            <p:column headerText="Recht">
+            <p:column headerText="#{i18n.t('Recht')}">
                 <h:outputText value="#{ptFrgL.recht()}"/>
             </p:column>
-            <p:column headerText="Zweck">
+            <p:column headerText="#{i18n.t('Zweck')}">
                 <h:outputText value="#{ptFrgL.zweck()}"/>
             </p:column>
-            <p:column headerText="Gültig bis">
-                <h:outputText value="#{ptFrgL.gueltigBis()}#{ptFrgL.abgelaufen() ? ' (abgelaufen)' : ''}"/>
+            <p:column headerText="#{i18n.t('Gültig bis')}">
+                <h:outputText value="#{ptFrgL.gueltigBis()}#{ptFrgL.abgelaufen() ? ' ('.concat(i18n.t('abgelaufen')).concat(')') : ''}"/>
             </p:column>
-            <p:column headerText="Aufrufe">
+            <p:column headerText="#{i18n.t('Aufrufe')}">
                 <h:outputText value="#{ptFrgL.aufrufe()}"/>
             </p:column>
-            <p:column headerText="Zuletzt">
+            <p:column headerText="#{i18n.t('Zuletzt')}">
                 <h:outputText value="#{ptFrgL.zuletztAufgerufen()}"/>
             </p:column>
             <p:column headerText="">
-                <p:commandButton id="widerrufen" icon="pi pi-ban" title="Widerrufen"
+                <p:commandButton id="widerrufen" icon="pi pi-ban" title="#{i18n.t('Widerrufen')}"
                                  action="#{freigabeLinkBean.widerrufe(ptFrgL.id())}" process="@this" update="@form"
                                  styleClass="ui-button-danger">
-                    <p:confirm header="Widerrufen" message="Den Link sofort ungültig machen?" icon="pi pi-exclamation-triangle"/>
+                    <p:confirm header="#{i18n.t('Widerrufen')}" message="#{i18n.t('Den Link sofort ungültig machen?')}" icon="pi pi-exclamation-triangle"/>
                 </p:commandButton>
             </p:column>
         </p:dataTable>

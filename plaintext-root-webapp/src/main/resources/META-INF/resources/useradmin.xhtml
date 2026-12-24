@@ -184,7 +184,7 @@
                     filterMatchMode="in" is mandatory - with "contains" a multiple selection would
                     be compared against the value one item at a time and would match nothing.
                 -->
-                <p:column headerText="Mandat"
+                <p:column headerText="#{i18n.t('Mandat')}"
                           visible="#{myUserBackingBean.spalteSichtbar('mandat')}"
                           width="#{myUserBackingBean.anzeige.breite('mandat')}"
                           sortBy="#{obj.mandat}"
@@ -193,7 +193,7 @@
                     <f:facet name="filter">
                         <p:selectCheckboxMenu onchange="PF('tbl').filter()"
                                               styleClass="custom-filter"
-                                              label="Mandat"
+                                              label="#{i18n.t('Mandat')}"
                                               filter="true"
                                               filterMatchMode="contains"
                                               multiple="true"
@@ -232,10 +232,10 @@
                                      update="fm:tbl"
                                      process="@this"
                                      disabled="#{!myUserBackingBean.hasRememberMeEntries(obj.username)}"
-                                     title="Delete RememberMe"/>
+                                     title="#{i18n.t('Delete RememberMe')}"/>
                 </p:column>
 
-                <p:column headerText="Impersonate" rendered="#{myUserBackingBean.root}"
+                <p:column headerText="#{i18n.t('Impersonate')}" rendered="#{myUserBackingBean.root}"
                           visible="#{myUserBackingBean.spalteSichtbar('impersonate')}"
                           width="#{myUserBackingBean.anzeige.breite('impersonate')}">
                     <p:commandButton icon="pi pi-user-edit"
@@ -327,22 +327,22 @@
                         </small>
                     </h:panelGroup>
 
-                    <h:outputText value="Mandat:"/>
+                    <h:outputText value="#{i18n.t('Mandat')}:"/>
                     <p:selectOneMenu value="#{myUserBackingBean.selected.mandat}"
                                      editable="#{myUserBackingBean.root}"
                                      disabled="#{!myUserBackingBean.root}" styleClass="w-30rem max-w-full">
-                        <f:selectItem itemLabel="-- Mandat wählen oder neu eingeben --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="-- #{i18n.t('Mandat wählen oder neu eingeben')} --" itemValue="" noSelectionOption="true"/>
                         <f:selectItems value="#{myUserBackingBean.allMandate}"
                                      var="m"
                                      itemLabel="#{m}"
                                      itemValue="#{m}"/>
                     </p:selectOneMenu>
 
-                    <h:outputText value="Zusätzliche Mandate:"
+                    <h:outputText value="#{i18n.t('Zusätzliche Mandate')}:"
                                   rendered="#{myUserBackingBean.root}"/>
                     <h:panelGroup rendered="#{myUserBackingBean.root}">
                         <p:selectCheckboxMenu value="#{myUserBackingBean.selectedZusatzMandate}"
-                                              label="Mandate wählen"
+                                              label="#{i18n.t('Mandate wählen')}"
                                               multiple="true"
                                               filter="true" filterMatchMode="contains"
                                               panelStyle="width: 360px; max-width: calc(100vw - 20px);" styleClass="w-30rem max-w-full">
@@ -350,15 +350,14 @@
                                            var="zm" itemLabel="#{zm}" itemValue="#{zm}"/>
                         </p:selectCheckboxMenu>
                         <small class="block mt-1 pt-leise">
-                            Weitere Mandate, zwischen denen dieser Benutzer wechseln darf
-                            (zusätzlich zum Heimat-Mandanten oben).
+                            #{i18n.t('Weitere Mandate, zwischen denen dieser Benutzer wechseln darf (zusätzlich zum Heimat-Mandanten oben).')}
                         </small>
                     </h:panelGroup>
 
                     <h:outputText value="#{i18n.t('Startseite')}:"/>
                     <p:inputText size="45" value="#{myUserBackingBean.selected.startpage}"/>
 
-                    <h:outputText value="Magic-Link:"/>
+                    <h:outputText value="#{i18n.t('Magic-Link')}:"/>
                     <h:panelGroup>
                         <p:commandButton value="#{i18n.t('Magic-Link senden')}"
                                          icon="pi pi-envelope"

@@ -33,15 +33,15 @@
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Aktiv')}" width="80">
-                        <h:outputText value="#{cfg.enabled ? 'Ja' : 'Nein'}"
+                        <h:outputText value="#{cfg.enabled ? i18n.t('Ja') : i18n.t('Nein')}"
                                       styleClass="font-bold #{cfg.enabled ? 'pt-text-ok' : 'pt-text-fehler'}"/>
                     </p:column>
 
-                    <p:column headerText="Issuer URL">
+                    <p:column headerText="#{i18n.t('Issuer URL')}">
                         <h:outputText value="#{cfg.issuerUrl}"/>
                     </p:column>
 
-                    <p:column headerText="Client ID">
+                    <p:column headerText="#{i18n.t('Client ID')}">
                         <h:outputText value="#{cfg.clientId}"/>
                     </p:column>
 
@@ -75,26 +75,26 @@
 
                         <h:outputText value="#{i18n.t('Name')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.name}"
-                                     required="true" requiredMessage="Name ist erforderlich" styleClass="w-full"/>
+                                     required="true" requiredMessage="#{i18n.t('Name ist erforderlich')}" styleClass="w-full"/>
 
-                        <h:outputText value="Issuer URL:"/>
+                        <h:outputText value="#{i18n.t('Issuer URL')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.issuerUrl}"
                                      placeholder="https://login.plaintext.ch/auth/realms/plaintext"
-                                     required="true" requiredMessage="Issuer-URL ist erforderlich" styleClass="w-full"/>
+                                     required="true" requiredMessage="#{i18n.t('Issuer-URL ist erforderlich')}" styleClass="w-full"/>
 
-                        <h:outputText value="Client ID:"/>
+                        <h:outputText value="#{i18n.t('Client ID')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.clientId}"
                                      placeholder="plaintext-app"
-                                     required="true" requiredMessage="Client-ID ist erforderlich" styleClass="w-full"/>
+                                     required="true" requiredMessage="#{i18n.t('Client-ID ist erforderlich')}" styleClass="w-full"/>
 
-                        <h:outputText value="Client Secret:"/>
+                        <h:outputText value="#{i18n.t('Client Secret')}:"/>
                         <h:panelGroup styleClass="w-full">
                             <p:password value="#{oidcConfigBackingBean.selected.clientSecret}"
                                         toggleMask="true" feedback="false" styleClass="w-full"/>
-                            <h:outputText value="Secret gesetzt (Confidential Client)"
+                            <h:outputText value="#{i18n.t('Secret gesetzt (Confidential Client)')}"
                                           rendered="#{not empty oidcConfigBackingBean.selected.clientSecret}"
                                           styleClass="block mt-1 pt-klein pt-text-ok"/>
-                            <h:outputText value="Kein Secret (Public Client + PKCE)"
+                            <h:outputText value="#{i18n.t('Kein Secret (Public Client + PKCE)')}"
                                           rendered="#{empty oidcConfigBackingBean.selected.clientSecret}"
                                           styleClass="block mt-1 pt-klein pt-text-warnung"/>
                         </h:panelGroup>
@@ -102,7 +102,7 @@
                         <h:outputText value="Scopes:"/>
                         <p:chips value="#{oidcConfigBackingBean.scopesList}" styleClass="w-full"/>
 
-                        <h:outputText value="Username Attribute:"/>
+                        <h:outputText value="#{i18n.t('Username Attribute')}:"/>
                         <p:selectOneMenu value="#{oidcConfigBackingBean.selected.usernameAttribute}" styleClass="w-full">
                             <f:selectItem itemLabel="email" itemValue="email"/>
                             <f:selectItem itemLabel="preferred_username" itemValue="preferred_username"/>
@@ -115,10 +115,10 @@
 
                     <h:panelGrid columns="2" styleClass="pt-formular">
 
-                        <h:outputText value="Button Label:"/>
+                        <h:outputText value="#{i18n.t('Button Label')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.buttonLabel}" styleClass="w-full"/>
 
-                        <h:outputText value="Button Icon:"/>
+                        <h:outputText value="#{i18n.t('Button Icon')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.buttonIcon}"
                                      placeholder="pi pi-sign-in" styleClass="w-full"/>
 
@@ -137,7 +137,7 @@
 
                         <h:outputText value="#{i18n.t('Standard-Mandat')}:"/>
                         <p:inputText value="#{oidcConfigBackingBean.selected.defaultMandat}"
-                                     placeholder="default" styleClass="w-full"/>
+                                     placeholder="#{i18n.t('default')}" styleClass="w-full"/>
 
                     </h:panelGrid>
 
@@ -165,7 +165,7 @@
                                        icon="pi pi-exclamation-triangle"/>
                         </p:commandButton>
 
-                        <p:commandButton value="Download JSON" icon="pi pi-download"
+                        <p:commandButton value="#{i18n.t('Download JSON')}" icon="pi pi-download"
                                          actionListener="#{oidcConfigBackingBean.downloadJson()}"
                                          ajax="false"
                                          rendered="#{oidcConfigBackingBean.selected.id != null}"/>
@@ -175,8 +175,8 @@
 
                     <div class="flex gap-2 align-items-center">
                         <p:fileUpload mode="advanced" auto="true"
-                                      label="JSON importieren" uploadLabel="Importieren"
-                                      cancelLabel="Abbrechen"
+                                      label="#{i18n.t('JSON importieren')}" uploadLabel="#{i18n.t('Importieren')}"
+                                      cancelLabel="#{i18n.t('Abbrechen')}"
                                       listener="#{oidcConfigBackingBean.uploadJson}"
                                       update="dialogContent"
                                       skinSimple="true">

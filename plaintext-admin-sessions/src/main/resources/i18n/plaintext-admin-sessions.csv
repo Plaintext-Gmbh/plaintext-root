@@ -1,0 +1,103 @@
+defaultLabel;languageCode;translatedText
+Session Insights (Root);en;Session insights (Root)
+Session Insights (Root);fr;Aperçu des sessions (Root)
+Session Insights (Root);it;Analisi delle sessioni (Root)
+Session Insights;en;Session Insights
+Session Insights;fr;Analyse des sessions
+Session Insights;it;Analisi delle sessioni
+Benutzer-Session;en;User Session
+Benutzer-Session;fr;Session utilisateur
+Benutzer-Session;it;Sessione utente
+Bitte wählen;en;Please select
+Bitte wählen;fr;Veuillez choisir
+Bitte wählen;it;Selezionare
+Aktualisieren;en;Refresh
+Aktualisieren;fr;Actualiser
+Aktualisieren;it;Aggiorna
+Session Übersicht;en;Session Overview
+Session Übersicht;fr;Aperçu des sessions
+Session Übersicht;it;Panoramica delle sessioni
+Anzahl Objekte;en;Number of Objects
+Anzahl Objekte;fr;Nombre d'objets
+Anzahl Objekte;it;Numero di oggetti
+Gesamtgrösse;en;Total Size
+Gesamtgrösse;fr;Taille totale
+Gesamtgrösse;it;Dimensione totale
+Zeige;en;Showing
+Zeige;fr;Affichage
+Zeige;it;Visualizzati
+bis;en;to
+bis;fr;à
+bis;it;a
+von;en;of
+von;fr;sur
+von;it;di
+Objekten;en;objects
+Objekten;fr;objets
+Objekten;it;oggetti
+Keine Session-Objekte gefunden;en;No session objects found
+Keine Session-Objekte gefunden;fr;Aucun objet de session trouvé
+Keine Session-Objekte gefunden;it;Nessun oggetto di sessione trovato
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+Typ;en;Type
+Typ;fr;Type
+Typ;it;Tipo
+%1 (Bytes);en;%1 (bytes)
+%1 (Bytes);fr;%1 (octets)
+%1 (Bytes);it;%1 (byte)
+Grösse;en;Size
+Grösse;fr;Taille
+Grösse;it;Dimensione
+Aktive Sitzungen;en;Active Sessions
+Aktive Sitzungen;fr;Sessions actives
+Aktive Sitzungen;it;Sessioni attive
+Details anzeigen;en;Show Details
+Details anzeigen;fr;Afficher les détails
+Details anzeigen;it;Mostra i dettagli
+Abmelden;en;Log out
+Abmelden;fr;Déconnecter
+Abmelden;it;Disconnetti
+Bestätigung;en;Confirmation
+Bestätigung;fr;Confirmation
+Bestätigung;it;Conferma
+Benutzer wirklich abmelden?;en;Really log out this user?
+Benutzer wirklich abmelden?;fr;Voulez-vous vraiment déconnecter cet utilisateur?
+Benutzer wirklich abmelden?;it;Disconnettere davvero questo utente?
+Keine aktiven Sitzungen;en;No active sessions
+Keine aktiven Sitzungen;fr;Aucune session active
+Keine aktiven Sitzungen;it;Nessuna sessione attiva
+User ID;en;User ID
+User ID;fr;ID utilisateur
+User ID;it;ID utente
+Benutzername;en;Username
+Benutzername;fr;Nom d'utilisateur
+Benutzername;it;Nome utente
+Mandat;en;Tenant
+Mandat;fr;Mandant
+Mandat;it;Mandante
+Aktiv;en;Active
+Aktiv;fr;Actif
+Aktiv;it;Attivo
+Anmeldung;en;Login
+Anmeldung;fr;Connexion
+Anmeldung;it;Accesso
+Letzte Aktivität;en;Last Activity
+Letzte Aktivität;fr;Dernière activité
+Letzte Aktivität;it;Ultima attività
+User Agent;en;User agent
+User Agent;fr;Agent utilisateur
+User Agent;it;User agent
+Sitzung Details;en;Session Details
+Sitzung Details;fr;Détails de la session
+Sitzung Details;it;Dettagli della sessione
+✓ Ja;en;✓ Yes
+✓ Ja;fr;✓ Oui
+✓ Ja;it;✓ Sì
+✗ Nein;en;✗ No
+✗ Nein;fr;✗ Non
+✗ Nein;it;✗ No
+Schließen;en;Close
+Schließen;fr;Fermer
+Schließen;it;Chiudi

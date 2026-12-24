@@ -37,16 +37,16 @@
         <h:panelGroup layout="block" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
             <p:selectOneMenu id="#{ptAblId}-wahl" value="#{auswahl.ablage}" rendered="#{not empty auswahl.ablagen}"
                              style="min-width:200px;">
-                <f:selectItem itemLabel="Ablage wählen" itemValue="" noSelectionOption="true"/>
+                <f:selectItem itemLabel="#{i18n.t('Ablage wählen')}" itemValue="" noSelectionOption="true"/>
                 <f:selectItems value="#{auswahl.ablagen}"/>
                 <p:ajax process="@this" update="#{ptAblId}"/>
             </p:selectOneMenu>
-            <h:outputText value="Keine Ablage verfügbar." rendered="#{empty auswahl.ablagen}"/>
-            <p:commandButton id="#{ptAblId}-hoch" value="Hoch" icon="pi pi-arrow-up"
+            <h:outputText value="#{i18n.t('Keine Ablage verfügbar.')}" rendered="#{empty auswahl.ablagen}"/>
+            <p:commandButton id="#{ptAblId}-hoch" value="#{i18n.t('Hoch')}" icon="pi pi-arrow-up"
                              action="#{auswahl.hoch()}" process="@this" update="#{ptAblId}"
                              disabled="#{auswahl.obersterOrdner}" rendered="#{not empty auswahl.ablage}"
                              styleClass="ui-button-secondary"/>
-            <p:commandButton id="#{ptAblId}-neu" icon="pi pi-refresh" title="Neu laden"
+            <p:commandButton id="#{ptAblId}-neu" icon="pi pi-refresh" title="#{i18n.t('Neu laden')}"
                              action="#{auswahl.laden()}" process="@this" update="#{ptAblId}"
                              rendered="#{not empty auswahl.ablage}" styleClass="ui-button-secondary"/>
             <h:outputText id="#{ptAblId}-pfad" value="/#{auswahl.ordner}" rendered="#{not empty auswahl.ablage}"
@@ -54,9 +54,9 @@
         </h:panelGroup>
 
         <p:dataTable id="#{ptAblId}-liste" value="#{auswahl.eintraege}" var="ptAblE"
-                     rendered="#{not empty auswahl.ablage}" emptyMessage="Der Ordner ist leer."
+                     rendered="#{not empty auswahl.ablage}" emptyMessage="#{i18n.t('Der Ordner ist leer.')}"
                      styleClass="mobile-safe">
-            <p:column headerText="Name">
+            <p:column headerText="#{i18n.t('Name')}">
                 <p:commandLink rendered="#{ptAblE.ordner()}" action="#{auswahl.oeffneOrdner(ptAblE.name())}"
                                process="@this" update="@form" styleClass="pt-ablage-ordner">
                     <i class="pi pi-folder" style="margin-right:6px;"/>#{ptAblE.name()}
@@ -65,25 +65,25 @@
                     <i class="pi pi-file" style="margin-right:6px;"/>#{ptAblE.name()}
                 </h:panelGroup>
             </p:column>
-            <p:column headerText="Grösse" style="width:110px; text-align:right;">
+            <p:column headerText="#{i18n.t('Grösse')}" style="width:110px; text-align:right;">
                 <h:outputText value="#{ptAblE.groesse()}" rendered="#{not ptAblE.ordner() and ptAblE.groesse() ge 0}">
                     <f:convertNumber groupingUsed="true"/>
                 </h:outputText>
             </p:column>
             <p:column style="width:#{ptAblOrdner ? '270px' : '190px'};">
-                <p:commandButton icon="pi pi-download" title="Herunterladen" ajax="false"
+                <p:commandButton icon="pi pi-download" title="#{i18n.t('Herunterladen')}" ajax="false"
                                  actionListener="#{auswahl.herunterladen(ptAblE.name())}"
                                  rendered="#{not ptAblE.ordner()}" styleClass="ui-button-secondary pt-ablage-herunterladen">
                     <p:fileDownload value="#{auswahl.download}"/>
                 </p:commandButton>
-                <p:commandButton value="Öffnen" icon="pi pi-folder-open" style="margin-left:6px;"
+                <p:commandButton value="#{i18n.t('Öffnen')}" icon="pi pi-folder-open" style="margin-left:6px;"
                                  action="#{auswahl.oeffne(ptAblE.name())}" process="@this"
                                  update="@form"
                                  rendered="#{oeffnen and not ptAblE.ordner()}" styleClass="pt-ablage-oeffnen"/>
-                <p:commandButton icon="pi pi-pencil" title="Umbenennen oder verschieben" style="margin-left:6px;"
+                <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Umbenennen oder verschieben')}" style="margin-left:6px;"
                                  action="#{auswahl.markiere(ptAblE.name(), 'verschieben')}" process="@this" update="@form"
                                  rendered="#{ptAblOrdner}" styleClass="ui-button-secondary pt-ablage-verschieben"/>
-                <p:commandButton icon="pi pi-trash" title="Löschen" style="margin-left:6px;"
+                <p:commandButton icon="pi pi-trash" title="#{i18n.t('Löschen')}" style="margin-left:6px;"
                                  action="#{auswahl.markiere(ptAblE.name(), 'loeschen')}" process="@this" update="@form"
                                  rendered="#{ptAblOrdner}" styleClass="ui-button-danger pt-ablage-loeschen"/>
             </p:column>
@@ -93,38 +93,38 @@
                       style="margin-top:8px; padding:8px; border:1px solid var(--surface-border); border-radius:6px;
                              display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <h:panelGroup rendered="#{auswahl.aktion eq 'verschieben'}">
-                <h:outputLabel for="#{ptAblId}-ziel" value="«#{auswahl.markiert}» umbenennen oder verschieben nach /"/>
+                <h:outputLabel for="#{ptAblId}-ziel" value="#{i18n.t('«%1» umbenennen oder verschieben nach /').replace('%1', '' += (auswahl.markiert))}"/>
                 <p:inputText id="#{ptAblId}-ziel" value="#{auswahl.ziel}" style="min-width:240px;"/>
             </h:panelGroup>
             <h:panelGroup rendered="#{auswahl.aktion eq 'loeschen'}">
-                <h:outputText value="«#{auswahl.markiert}» löschen?"/>
+                <h:outputText value="#{i18n.t('«%1» löschen?').replace('%1', '' += (auswahl.markiert))}"/>
                 <h:panelGroup rendered="#{auswahl.markiertOrdner}" style="margin-left:8px;">
                     <p:selectBooleanCheckbox id="#{ptAblId}-mitInhalt" value="#{auswahl.mitInhalt}"
-                                             itemLabel="Mit gesamtem Inhalt löschen"/>
+                                             itemLabel="#{i18n.t('Mit gesamtem Inhalt löschen')}"/>
                 </h:panelGroup>
             </h:panelGroup>
-            <p:commandButton id="#{ptAblId}-bestaetigen" value="#{auswahl.aktion eq 'loeschen' ? 'Löschen' : 'Verschieben'}"
+            <p:commandButton id="#{ptAblId}-bestaetigen" value="#{auswahl.aktion eq 'loeschen' ? i18n.t('Löschen') : i18n.t('Verschieben')}"
                              icon="#{auswahl.aktion eq 'loeschen' ? 'pi pi-trash' : 'pi pi-check'}"
                              action="#{auswahl.bestaetige()}" process="#{ptAblId}-aktion" update="#{ptAblId}"
                              styleClass="#{auswahl.aktion eq 'loeschen' ? 'ui-button-danger' : ''}"/>
-            <p:commandButton id="#{ptAblId}-abbrechen" value="Abbrechen" action="#{auswahl.abbrechen()}"
+            <p:commandButton id="#{ptAblId}-abbrechen" value="#{i18n.t('Abbrechen')}" action="#{auswahl.abbrechen()}"
                              process="@this" update="#{ptAblId}" styleClass="ui-button-secondary"/>
         </h:panelGroup>
 
         <h:panelGroup layout="block" id="#{ptAblId}-neu-ordner" rendered="#{ptAblOrdner}"
                       style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <p:inputText id="#{ptAblId}-ordnername" value="#{auswahl.neuerOrdner}" placeholder="Neuer Ordner"/>
-            <p:commandButton id="#{ptAblId}-ordner-anlegen" value="Ordner anlegen" icon="pi pi-folder-plus"
+            <p:inputText id="#{ptAblId}-ordnername" value="#{auswahl.neuerOrdner}" placeholder="#{i18n.t('Neuer Ordner')}"/>
+            <p:commandButton id="#{ptAblId}-ordner-anlegen" value="#{i18n.t('Ordner anlegen')}" icon="pi pi-folder-plus"
                              action="#{auswahl.ordnerAnlegen()}" process="#{ptAblId}-neu-ordner" update="#{ptAblId}"
                              styleClass="ui-button-secondary"/>
         </h:panelGroup>
 
         <h:panelGroup layout="block" rendered="#{auswahl.schreibbar}" style="margin-top:8px;">
             <p:fileUpload id="#{ptAblId}-upload" listener="#{auswahl.hochladen}" mode="advanced" auto="true"
-                          update="#{ptAblId}" label="Hochladen" chooseIcon="pi pi-upload">
+                          update="#{ptAblId}" label="#{i18n.t('Hochladen')}" chooseIcon="pi pi-upload">
                 <p:validateFile allowTypes="#{auswahl.allowTypes}" sizeLimit="#{auswahl.maxBytes}"/>
             </p:fileUpload>
-            <h:outputText value="Erlaubt: #{auswahl.dateitypenText}, höchstens #{auswahl.maxBytes} Bytes."
+            <h:outputText value="#{i18n.t('Erlaubt')}: #{i18n.t('%1, höchstens %2 Bytes.').replace('%1', '' += (auswahl.dateitypenText)).replace('%2', '' += (auswahl.maxBytes))}"
                           style="font-size:.85rem; color:var(--text-color-secondary);"/>
         </h:panelGroup>
     </h:panelGroup>

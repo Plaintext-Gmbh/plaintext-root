@@ -1,0 +1,76 @@
+defaultLabel;languageCode;translatedText
+Lösch-Lebenszyklus;en;Deletion life cycle
+Lösch-Lebenszyklus;fr;Cycle de suppression
+Lösch-Lebenszyklus;it;Ciclo di cancellazione
+Lauf jetzt ausführen;en;Run now
+Lauf jetzt ausführen;fr;Lancer maintenant
+Lauf jetzt ausführen;it;Esegui ora
+Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur nach einer Kündigung angefragt.;en;After 3 months (inactivity, free without payment or after a cancellation), the customer receives an email with the button «Extend free account». Without a reply, after 3 days the offboarding email with all slide decks as PowerPoint follows, and the account, data and tenant are deleted. Paying customers are only contacted after a cancellation.
+Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur nach einer Kündigung angefragt.;fr;Après 3 mois (inactivité, gratuit sans paiement ou après une résiliation), le client reçoit un e-mail avec le bouton «Prolonger le compte gratuit». Sans réponse, suivent après 3 jours l'e-mail de départ avec tous les jeux de diapositives en PowerPoint et la suppression du compte, des données et du mandant. Les clients payants ne sont sollicités qu'après une résiliation.
+Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur nach einer Kündigung angefragt.;it;Dopo 3 mesi (inattività, gratuito senza pagamento o dopo una disdetta) il cliente riceve un'e-mail con il pulsante «Prolunga l'account gratuito». Senza risposta, dopo 3 giorni seguono l'e-mail di offboarding con tutte le serie di diapositive in PowerPoint e la cancellazione di account, dati e mandante. I clienti paganti vengono contattati solo dopo una disdetta.
+Probelauf;en;Dry run
+Probelauf;fr;Essai à blanc
+Probelauf;it;Esecuzione di prova
+%1 ist aus.;en;%1 is off.
+%1 ist aus.;fr;%1 est désactivé.
+%1 ist aus.;it;%1 è disattivato.
+Der tägliche Lauf rechnet nur.;en;The daily run only calculates.
+Der tägliche Lauf rechnet nur.;fr;L'exécution quotidienne ne fait que calculer.
+Der tägliche Lauf rechnet nur.;it;L'esecuzione giornaliera esegue solo il calcolo.
+Die Knöpfe je Zeile wirken trotzdem.;en;The buttons on each row work nevertheless.
+Die Knöpfe je Zeile wirken trotzdem.;fr;Les boutons de chaque ligne agissent tout de même.
+Die Knöpfe je Zeile wirken trotzdem.;it;I pulsanti di ogni riga funzionano comunque.
+Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen;en;For «Offboarding and deletion now», type the tenant here
+Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen;fr;Pour «Départ et suppression maintenant», saisir ici le mandant
+Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen;it;Per «Offboarding e cancellazione ora», digitare qui il mandante
+Keine Kunden im Lösch-Lebenszyklus.;en;No customers in the deletion lifecycle.
+Keine Kunden im Lösch-Lebenszyklus.;fr;Aucun client dans le cycle de suppression.
+Keine Kunden im Lösch-Lebenszyklus.;it;Nessun cliente nel ciclo di cancellazione.
+Mandant;en;Tenant
+Mandant;fr;Mandant
+Mandant;it;Mandante
+Personen;en;People
+Personen;fr;Personnes
+Personen;it;Persone
+Erfasst;en;Recorded
+Erfasst;fr;Saisi
+Erfasst;it;Registrato
+Letzte Anmeldung;en;Last login
+Letzte Anmeldung;fr;Dernière connexion
+Letzte Anmeldung;it;Ultimo accesso
+Bezahlt bis;en;Paid until
+Bezahlt bis;fr;Payé jusqu'au
+Bezahlt bis;it;Pagato fino al
+Gekündigt;en;Cancelled
+Gekündigt;fr;Résilié
+Gekündigt;it;Disdetto
+Zustand;en;State
+Zustand;fr;État
+Zustand;it;Stato
+Nächste Frist;en;Next deadline
+Nächste Frist;fr;Prochaine échéance
+Nächste Frist;it;Prossima scadenza
+Aktionen;en;Actions
+Aktionen;fr;Actions
+Aktionen;it;Azioni
+Jetzt anfragen;en;Ask now
+Jetzt anfragen;fr;Solliciter maintenant
+Jetzt anfragen;it;Chiedi ora
+Kündigung erfassen;en;Record cancellation
+Kündigung erfassen;fr;Saisir la résiliation
+Kündigung erfassen;it;Registra disdetta
+Kündigung zurück;en;Withdraw cancellation
+Kündigung zurück;fr;Annuler la résiliation
+Kündigung zurück;it;Annulla disdetta
+Nicht mehr ausnehmen;en;No longer exempt
+Nicht mehr ausnehmen;fr;Ne plus exempter
+Nicht mehr ausnehmen;it;Non escludere più
+Ausnehmen;en;Exempt
+Ausnehmen;fr;Exempter
+Ausnehmen;it;Escludi
+Offboarding und Löschung jetzt;en;Offboarding and deletion now
+Offboarding und Löschung jetzt;fr;Départ et suppression maintenant
+Offboarding und Löschung jetzt;it;Offboarding e cancellazione ora
+Protokoll;en;Log
+Protokoll;fr;Journal
+Protokoll;it;Registro

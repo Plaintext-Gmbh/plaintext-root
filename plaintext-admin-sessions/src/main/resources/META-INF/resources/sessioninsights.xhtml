@@ -10,7 +10,7 @@
         <f:event type="preRenderView" listener="#{sessionInspectorBackingBean.init()}"/>
     </f:metadata>
 
-    <ui:define name="title">Session Insights (Root)</ui:define>
+    <ui:define name="title">#{i18n.t('Session Insights (Root)')}</ui:define>
 
     <ui:define name="page">
 
@@ -52,7 +52,7 @@
         <h:outputScript library="plaintext-layout" name="js/pushstate.js"/>
 
 
-        <pt:seitenkopf titel="Session Insights"/>
+        <pt:seitenkopf titel="#{i18n.t('Session Insights')}"/>
 
         <!-- User Selection and Action Buttons -->
         <div class="action-buttons">
@@ -110,15 +110,15 @@
                          styleClass="pt-tabelle ui-table-striped"
                          reflow="true">
 
-                <p:column headerText="Name" sortBy="#{attr.name}" filterBy="#{attr.name}" filterMatchMode="contains">
+                <p:column headerText="#{i18n.t('Name')}" sortBy="#{attr.name}" filterBy="#{attr.name}" filterMatchMode="contains">
                     <h:outputText value="#{attr.name}"/>
                 </p:column>
 
-                <p:column headerText="Typ" sortBy="#{attr.type}" filterBy="#{attr.type}" filterMatchMode="contains">
+                <p:column headerText="#{i18n.t('Typ')}" sortBy="#{attr.type}" filterBy="#{attr.type}" filterMatchMode="contains">
                     <h:outputText value="#{attr.type}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Grösse')} (Bytes)" sortBy="#{attr.sizeInBytes}" styleClass="size-column">
+                <p:column headerText="#{i18n.t('%1 (Bytes)').replace('%1', '' += (i18n.t('Grösse')))}" sortBy="#{attr.sizeInBytes}" styleClass="size-column">
                     <h:outputText value="#{attr.sizeInBytes}">
                         <f:convertNumber pattern="#,##0"/>
                     </h:outputText>

@@ -97,7 +97,7 @@
                         <f:attribute name="backingBean" value="#{bean}"/>
                         <p:ajax listener="#{bean.entityTypeChanged}"
                                 update=":listForm" process="@this"/>
-                        <f:selectItem itemLabel="-- Bitte wählen --" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItem itemLabel="-- #{i18n.t('Bitte wählen')} --" itemValue="#{null}" noSelectionOption="true"/>
                         <f:selectItems value="#{bean.availableEntities}"
                                        var="entity"
                                        itemLabel="#{entity.displayName}"
@@ -111,36 +111,36 @@
     <!-- Entity List -->
     <h:form id="listForm">
         <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-        <p:panel header="#{bean.selectedEntityType != null ? bean.selectedEntityType.displayName : 'Keine Entität ausgewählt'}"
+        <p:panel header="#{bean.selectedEntityType != null ? bean.selectedEntityType.displayName : i18n.t('Keine Entität ausgewählt')}"
                  rendered="#{bean.selectedEntityType != null}">
 
             <h:panelGroup id="actionButtons" layout="block" styleClass="action-buttons">
-                <p:commandButton value="Neu"
+                <p:commandButton value="#{i18n.t('Neu')}"
                                  icon="pi pi-plus"
                                  action="#{bean.newEntity()}"
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
                                  process="@this"
                                  disabled="#{bean.auditLogSelected}"/>
-                <p:commandButton value="Bearbeiten"
+                <p:commandButton value="#{i18n.t('Bearbeiten')}"
                                  icon="pi pi-pencil"
                                  action="#{bean.selectEntity()}"
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
                                  process="@this"
                                  disabled="#{bean.selectedEntity == null or bean.auditLogSelected}"/>
-                <p:commandButton value="Löschen"
+                <p:commandButton value="#{i18n.t('Löschen')}"
                                  icon="pi pi-trash"
                                  styleClass="ui-button-danger"
                                  action="#{bean.deleteEntity()}"
                                  update="entityTable actionButtons"
                                  process="@this"
                                  disabled="#{bean.selectedEntity == null or bean.auditLogSelected}">
-                    <p:confirm header="Bestätigung"
-                               message="Möchten Sie diesen Eintrag wirklich löschen?"
+                    <p:confirm header="#{i18n.t('Bestätigung')}"
+                               message="#{i18n.t('Möchten Sie diesen Eintrag wirklich löschen?')}"
                                icon="pi pi-exclamation-triangle"/>
                 </p:commandButton>
-                <p:commandButton value="Aktualisieren"
+                <p:commandButton value="#{i18n.t('Aktualisieren')}"
                                  icon="pi pi-refresh"
                                  action="#{bean.loadEntities()}"
                                  update="entityTable,actionButtons"
@@ -149,14 +149,14 @@
                     <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
                 </h:panelGroup>
                 <ui:fragment rendered="#{exportImport}">
-                    <p:commandButton value="Export"
+                    <p:commandButton value="#{i18n.t('Herunterladen')}"
                                      icon="pi pi-download"
                                      styleClass="ui-button-success"
                                      ajax="false"
                                      action="#{bean.exportEntities()}">
                         <p:fileDownload value="#{bean.exportFile}"/>
                     </p:commandButton>
-                    <p:commandButton value="Import"
+                    <p:commandButton value="#{i18n.t('Import')}"
                                      icon="pi pi-upload"
                                      styleClass="ui-button-warning"
                                      onclick="PF('importDialog').show()"
@@ -208,7 +208,7 @@
                     <p:fileUpload id="fileUpload"
                                   mode="simple"
                                   skinSimple="true"
-                                  label="JSON-Datei auswählen"
+                                  label="#{i18n.t('JSON-Datei auswählen')}"
                                   accept=".json"
                                   required="true"/>
 
@@ -236,7 +236,7 @@
     <h:form id="editForm">
         <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
         <p:dialog styleClass="mobile-safe" id="editDialog"
-                  header="#{bean.selectedEntityType != null ? bean.selectedEntityType.displayName.concat(' Details') : 'Details'}"
+                  header="#{bean.selectedEntityType != null ? i18n.t('%1 Details').replace('%1', '' += (bean.selectedEntityType.displayName)) : i18n.t('Details')}"
                   widgetVar="editDialog"
                   modal="true"
                   resizable="false"
@@ -255,7 +255,7 @@
                                          value="#{bean.fieldValues[field.fieldName]}"
                                          rendered="#{field.fieldName == 'mandat'}"
                                          required="#{field.required}" styleClass="w-30rem max-w-full">
-                            <f:selectItem itemLabel="-- Kein Mandat --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="-- #{i18n.t('Kein Mandat')} --" itemValue="" noSelectionOption="true"/>
                             <f:selectItems value="#{bean.allMandate}"
                                            var="m"
                                            itemLabel="#{m}"
@@ -301,7 +301,7 @@
 
                 <br/>
                 <h:panelGroup>
-                    <p:commandButton value="Speichern"
+                    <p:commandButton value="#{i18n.t('Speichern')}"
                                      icon="pi pi-check"
                                      action="#{bean.saveEntity()}"
                                      update="@form @(#listForm)"

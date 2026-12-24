@@ -9,13 +9,13 @@
         <f:event type="preRenderView" listener="#{mandateBackingBean.reload()}"/>
     </f:metadata>
 
-    <ui:define name="title">Mandate</ui:define>
+    <ui:define name="title">#{i18n.t('Mandate')}</ui:define>
 
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
-            <pt:seitenkopf titel="Mandate"/>
+            <pt:seitenkopf titel="#{i18n.t('Mandate')}"/>
 
         <style>
             .mandate-card {
@@ -80,7 +80,7 @@
 
                 <!-- Left column: tenants -->
                 <div class="ui-g-12 ui-md-4">
-                    <p:panel header="Mandate" styleClass="mandate-card">
+                    <p:panel header="#{i18n.t('Mandate')}" styleClass="mandate-card">
 
                         <h:panelGrid columns="2" styleClass="pt-formular mb-3">
                             <p:inputText id="newMandatName"
@@ -128,9 +128,7 @@
                                          icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>
                             <p class="mt-2 pt-klein pt-leise">
-                                Entfernt nur, was das Framework verwaltet: Menükonfiguration und
-                                Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei
-                                der jeweiligen Anwendung.
+                                #{i18n.t('Entfernt nur, was das Framework verwaltet: Menükonfiguration und Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei der jeweiligen Anwendung.')}
                             </p>
                         </h:panelGroup>
                     </p:panel>
@@ -172,7 +170,7 @@
                                             styleClass="font-bold text-primary ml-1"/>
                             </p:column>
 
-                            <p:column headerText="Mandat"
+                            <p:column headerText="#{i18n.t('Mandat')}"
                                     filterBy="#{user.mandat}"
                                     filterMatchMode="contains">
                                 <p:selectOneMenu value="#{user.mandat}" styleClass="w-full">
@@ -187,7 +185,7 @@
                                 </p:selectOneMenu>
                             </p:column>
 
-                            <p:column headerText="Startseite"
+                            <p:column headerText="#{i18n.t('Startseite')}"
                                     filterBy="#{user.startpage}"
                                     filterMatchMode="contains" styleClass="pt-mobil-aus">
                                 <h:outputText value="#{user.startpage}"/>

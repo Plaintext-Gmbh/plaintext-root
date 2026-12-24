@@ -1,0 +1,160 @@
+defaultLabel;languageCode;translatedText
+API Tokens (Admin);en;API tokens (admin)
+API Tokens (Admin);fr;Jetons API (admin)
+API Tokens (Admin);it;Token API (admin)
+API Tokens – Mandatsübersicht;en;API tokens – tenant overview
+API Tokens – Mandatsübersicht;fr;Jetons API – aperçu du mandant
+API Tokens – Mandatsübersicht;it;Token API – panoramica del mandante
+Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;en;Overview of all active API tokens in your tenant. You can invalidate tokens but not delete them (audit trail).
+Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;fr;Aperçu de tous les jetons API actifs de votre mandant. Vous pouvez invalider des jetons, mais pas les supprimer (piste d'audit).
+Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;it;Panoramica di tutti i token API attivi nel Suo mandante. Può invalidare i token, ma non eliminarli (audit trail).
+Es gibt keine aktiven API-Tokens in diesem Mandat.;en;There are no active API tokens in this tenant.
+Es gibt keine aktiven API-Tokens in diesem Mandat.;fr;Il n'y a aucun jeton API actif dans ce mandant.
+Es gibt keine aktiven API-Tokens in diesem Mandat.;it;Non ci sono token API attivi in questo mandante.
+Benutzer;en;User
+Benutzer;fr;Utilisateur
+Benutzer;it;Utente
+Token-Name;en;Token name
+Token-Name;fr;Nom du jeton
+Token-Name;it;Nome del token
+Gültig bis;en;Valid until
+Gültig bis;fr;Valable jusqu'au
+Gültig bis;it;Valido fino al
+Abgelaufen;en;Expired
+Abgelaufen;fr;Expiré
+Abgelaufen;it;Scaduto
+(%1 Tage);en;(%1 days)
+(%1 Tage);fr;(%1 jours)
+(%1 Tage);it;(%1 giorni)
+Zuletzt verwendet;en;Last used
+Zuletzt verwendet;fr;Dernière utilisation
+Zuletzt verwendet;it;Ultimo utilizzo
+Verwendet;en;Used
+Verwendet;fr;Utilisé
+Verwendet;it;Usato
+Erstellt;en;Created
+Erstellt;fr;Créé
+Erstellt;it;Creato
+Aktion;en;Action
+Aktion;fr;Action
+Aktion;it;Azione
+Token invalidieren;en;Invalidate token
+Token invalidieren;fr;Invalider le jeton
+Token invalidieren;it;Invalida token
+Token invalidieren?;en;Invalidate token?
+Token invalidieren?;fr;Invalider le jeton?
+Token invalidieren?;it;Invalidare il token?
+Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?;en;The token «%1» of user %2 is irrevocably invalidated. Continue?
+Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?;fr;Le token «%1» de l'utilisateur %2 sera invalidé de manière irréversible. Continuer?
+Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?;it;Il token «%1» dell'utente %2 viene invalidato in modo irrevocabile. Continuare?
+API Tokens;en;API Tokens
+API Tokens;fr;Jetons API
+API Tokens;it;Token API
+Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;en;Create API tokens to retrieve data via the REST API. Tokens are displayed only once and cannot be retrieved afterwards.
+Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;fr;Créez des jetons API pour récupérer des données via l'API REST. Les jetons ne s'affichent qu'une seule fois et ne peuvent plus être consultés ensuite.
+Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;it;Crei token API per recuperare dati tramite l'API REST. I token vengono mostrati una sola volta e in seguito non possono più essere richiamati.
+Token erstellt - Jetzt kopieren!;en;Token created - copy it now!
+Token erstellt - Jetzt kopieren!;fr;Jeton créé - copiez-le maintenant!
+Token erstellt - Jetzt kopieren!;it;Token creato - lo copi ora!
+Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;en;Copy this token now! It will no longer be displayed after this dialog is closed.
+Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;fr;Copiez ce jeton maintenant! Il ne s'affichera plus après la fermeture de cette fenêtre.
+Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;it;Copi ora questo token! Dopo la chiusura di questa finestra non verrà più mostrato.
+Ihr neues Token;en;Your new token
+Ihr neues Token;fr;Votre nouveau jeton
+Ihr neues Token;it;Il Suo nuovo token
+Token kopieren;en;Copy token
+Token kopieren;fr;Copier le jeton
+Token kopieren;it;Copia token
+curl kopieren;en;Copy curl
+curl kopieren;fr;Copier curl
+curl kopieren;it;Copia curl
+Beispiel curl-Befehl;en;Example curl command
+Beispiel curl-Befehl;fr;Exemple de commande curl
+Beispiel curl-Befehl;it;Esempio di comando curl
+Verstanden, Dialog schliessen;en;Got it, close dialog
+Verstanden, Dialog schliessen;fr;Compris, fermer la fenêtre
+Verstanden, Dialog schliessen;it;Capito, chiudi la finestra
+Neues Token erstellen;en;Create new token
+Neues Token erstellen;fr;Créer un nouveau jeton
+Neues Token erstellen;it;Crea nuovo token
+Name;en;Name
+Name;fr;Nom
+Name;it;Nome
+z.B. Mein API-Client, Backup-Script...;en;e.g. My API client, backup script...
+z.B. Mein API-Client, Backup-Script...;fr;p. ex. Mon client API, script de sauvegarde...
+z.B. Mein API-Client, Backup-Script...;it;p. es. Il mio client API, script di backup...
+Gültigkeit;en;Validity
+Gültigkeit;fr;Validité
+Gültigkeit;it;Validità
+Tage;en;Days
+Tage;fr;Jours
+Tage;it;Giorni
+Zugriff;en;Access
+Zugriff;fr;Accès
+Zugriff;it;Accesso
+READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;en;READ = read only · WRITE = create/change · ADMIN = incl. delete
+READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;fr;READ = lecture seule · WRITE = saisir/modifier · ADMIN = suppression comprise
+READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;it;READ = sola lettura · WRITE = inserire/modificare · ADMIN = inclusa l'eliminazione
+Token erstellen;en;Create token
+Token erstellen;fr;Créer le jeton
+Token erstellen;it;Crea token
+Ihre API-Tokens;en;Your API tokens
+Ihre API-Tokens;fr;Vos jetons API
+Ihre API-Tokens;it;I Suoi token API
+Sie haben noch keine API-Tokens erstellt.;en;You have not created any API tokens yet.
+Sie haben noch keine API-Tokens erstellt.;fr;Vous n'avez pas encore créé de jeton API.
+Sie haben noch keine API-Tokens erstellt.;it;Non ha ancora creato alcun token API.
+E-Mail;en;Email
+E-Mail;fr;E-mail
+E-Mail;it;E-mail
+Aktionen;en;Actions
+Aktionen;fr;Actions
+Aktionen;it;Azioni
+Token erneuern;en;Renew token
+Token erneuern;fr;Renouveler le jeton
+Token erneuern;it;Rinnova token
+Token erneuern?;en;Renew token?
+Token erneuern?;fr;Renouveler le jeton?
+Token erneuern?;it;Rinnovare il token?
+Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;en;The old token will become invalid. A new token will be created. Continue?
+Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;fr;L'ancien jeton ne sera plus valable. Un nouveau jeton sera créé. Continuer?
+Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;it;Il vecchio token non sarà più valido. Verrà creato un nuovo token. Continuare?
+Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;en;The token «%1» is irrevocably invalidated. Continue?
+Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;fr;Le token «%1» sera invalidé de manière irréversible. Continuer?
+Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;it;Il token «%1» viene invalidato in modo irrevocabile. Continuare?
+Token-Details;en;Token details
+Token-Details;fr;Détails du jeton
+Token-Details;it;Dettagli del token
+Technische Details;en;Technical details
+Technische Details;fr;Détails techniques
+Technische Details;it;Dettagli tecnici
+Signatur: RS256 (RSA mit SHA-256, RFC 7518);en;Signature: RS256 (RSA with SHA-256, RFC 7518)
+Signatur: RS256 (RSA mit SHA-256, RFC 7518);fr;Signature: RS256 (RSA avec SHA-256, RFC 7518)
+Signatur: RS256 (RSA mit SHA-256, RFC 7518);it;Firma: RS256 (RSA con SHA-256, RFC 7518)
+Gültigkeit: 7-365 Tage (konfigurierbar);en;Validity: 7-365 days (configurable)
+Gültigkeit: 7-365 Tage (konfigurierbar);fr;Validité: 7 à 365 jours (configurable)
+Gültigkeit: 7-365 Tage (konfigurierbar);it;Validità: 7-365 giorni (configurabile)
+Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert;en;Security: the token is displayed only once, only the hash is stored
+Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert;fr;Sécurité: le jeton ne s'affiche qu'une fois, seul le hachage est enregistré
+Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert;it;Sicurezza: il token viene mostrato una sola volta, viene salvato solo l'hash
+Enthält: User-ID, Mandat, E-Mail, Token-Name;en;Contains: user ID, tenant, email, token name
+Enthält: User-ID, Mandat, E-Mail, Token-Name;fr;Contient: ID utilisateur, mandant, e-mail, nom du jeton
+Enthält: User-ID, Mandat, E-Mail, Token-Name;it;Contiene: ID utente, mandante, e-mail, nome del token
+API Tokens (Root);en;API Tokens (Root)
+API Tokens (Root);fr;Jetons API (Root)
+API Tokens (Root);it;Token API (Root)
+API Tokens – Alle Mandate;en;API tokens – all tenants
+API Tokens – Alle Mandate;fr;Jetons API – tous les mandants
+API Tokens – Alle Mandate;it;Token API – tutti i mandanti
+Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;en;Overview of all active API tokens across all tenants. You can invalidate tokens but not delete them (audit trail).
+Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;fr;Aperçu de tous les jetons API actifs de tous les mandants. Vous pouvez invalider des jetons, mais pas les supprimer (piste d'audit).
+Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;it;Panoramica di tutti i token API attivi di tutti i mandanti. Può invalidare i token, ma non eliminarli (audit trail).
+Es gibt keine aktiven API-Tokens.;en;There are no active API tokens.
+Es gibt keine aktiven API-Tokens.;fr;Il n'y a aucun jeton API actif.
+Es gibt keine aktiven API-Tokens.;it;Non ci sono token API attivi.
+Mandat;en;Tenant
+Mandat;fr;Mandant
+Mandat;it;Mandante
+Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;en;The token «%1» of user %2 (tenant: %3) will be irrevocably invalidated. Continue?
+Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;fr;Le token «%1» de l'utilisateur %2 (mandant: %3) sera invalidé de manière irréversible. Continuer?
+Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;it;Il token «%1» dell'utente %2 (mandante: %3) viene invalidato in modo irrevocabile. Continuare?

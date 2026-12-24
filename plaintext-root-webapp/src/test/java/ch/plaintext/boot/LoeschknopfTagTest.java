@@ -73,6 +73,13 @@ class LoeschknopfTagTest {
         }
     }
 
+    /** Stands in for the bean {@code i18n} of plaintext-admin-i18n: German, so the key itself. */
+    public static class Texte {
+        public String t(String text) {
+            return text;
+        }
+    }
+
     /** Faces and Tomcat only: no database, none of our modules. */
     @ImportAutoConfiguration({TomcatServletWebServerAutoConfiguration.class, DispatcherServletAutoConfiguration.class,
             JoinfacesAutoConfiguration.class, JakartaFaces3AutoConfiguration.class, FacesServletAutoConfiguration.class,
@@ -82,6 +89,11 @@ class LoeschknopfTagTest {
         @Bean
         Zaehler zaehler() {
             return new Zaehler();
+        }
+
+        @Bean
+        Texte i18n() {
+            return new Texte();
         }
 
         @Bean

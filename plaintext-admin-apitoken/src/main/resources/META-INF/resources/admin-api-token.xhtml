@@ -9,25 +9,25 @@
         <f:event type="preRenderView" listener="#{adminApiTokenBean.onLoad()}"/>
     </f:metadata>
 
-    <ui:define name="title">API Tokens (Admin)</ui:define>
+    <ui:define name="title">#{i18n.t('API Tokens (Admin)')}</ui:define>
 
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <pt:seitenkopf titel="API Tokens – Mandatsübersicht"/>
+            <pt:seitenkopf titel="#{i18n.t('API Tokens – Mandatsübersicht')}"/>
 
             <p:outputPanel id="fs1" styleClass="pt-karte">
 
                 <h:panelGrid columns="1" styleClass="w-full mb-4">
-                    <h:outputText value="Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail)." styleClass="font-italic pt-leise"/>
+                    <h:outputText value="#{i18n.t('Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')}" styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <p:outputPanel id="tokenTable">
 
                     <h:panelGrid columns="1" rendered="#{!adminApiTokenBean.hasTokens()}" styleClass="w-full">
-                        <h:outputText value="Es gibt keine aktiven API-Tokens in diesem Mandat." styleClass="pt-leise font-italic"/>
+                        <h:outputText value="#{i18n.t('Es gibt keine aktiven API-Tokens in diesem Mandat.')}" styleClass="pt-leise font-italic"/>
                     </h:panelGrid>
 
                     <!-- Card 984, pilot migration to the pt: taglib.
@@ -42,47 +42,47 @@
                               styleClass="token-table"
                               rowStyleClass="#{row.expired ? 'pt-zeile-fehler' : (row.expiresSoon ? 'pt-zeile-warnung' : '')}">
 
-                        <p:column headerText="Benutzer">
+                        <p:column headerText="#{i18n.t('Benutzer')}">
                             <h:outputText value="#{row.userEmail}"/>
                             <br/>
                             <h:outputText value="(ID: #{row.userId})" styleClass="pt-klein pt-leise"/>
                         </p:column>
 
-                        <pt:colText header="Token-Name" value="#{row.tokenName}" bold="true"/>
+                        <pt:colText header="#{i18n.t('Token-Name')}" value="#{row.tokenName}" bold="true"/>
 
-                        <p:column headerText="Gültig bis">
+                        <p:column headerText="#{i18n.t('Gültig bis')}">
                             <h:panelGroup rendered="#{row.expired}">
                                 <i class="pi pi-exclamation-circle pt-text-fehler"/>
-                                <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
+                                <h:outputText value=" #{i18n.t('Abgelaufen')}" styleClass="pt-text-fehler font-bold"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!row.expired and row.expiresSoon}">
                                 <i class="pi pi-exclamation-triangle pt-text-warnung"/>
                                 <h:outputText value=" #{row.expiresAt}" styleClass="pt-text-warnung"/>
                                 <br/>
-                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
+                                <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (row.daysUntilExpiry))}" styleClass="pt-klein pt-text-warnung"/>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{!row.expired and !row.expiresSoon}">
                                 <h:outputText value="#{row.expiresAt}"/>
                                 <br/>
-                                <h:outputText value="(#{row.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
+                                <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (row.daysUntilExpiry))}" styleClass="pt-klein pt-leise"/>
                             </h:panelGroup>
                         </p:column>
 
-                        <pt:colText header="Zuletzt verwendet" value="#{row.lastUsedAt}"/>
+                        <pt:colText header="#{i18n.t('Zuletzt verwendet')}" value="#{row.lastUsedAt}"/>
 
-                        <pt:colText header="Verwendet" value="#{row.useCount}x"/>
+                        <pt:colText header="#{i18n.t('Verwendet')}" value="#{row.useCount}x"/>
 
-                        <pt:colText header="Erstellt" value="#{row.createdAt}"/>
+                        <pt:colText header="#{i18n.t('Erstellt')}" value="#{row.createdAt}"/>
 
-                        <p:column headerText="Aktion">
+                        <p:column headerText="#{i18n.t('Aktion')}">
                             <p:commandButton icon="pi pi-ban"
                                              styleClass="ui-button-danger ui-button-rounded"
-                                             title="Token invalidieren"
+                                             title="#{i18n.t('Token invalidieren')}"
                                              action="#{adminApiTokenBean.invalidateToken(row.id)}"
                                              update=":fm:tokenTable"
                                              process="@this">
-                                <p:confirm header="Token invalidieren?"
-                                           message="Der Token '#{row.tokenName}' von Benutzer #{row.userEmail} wird unwiderruflich invalidiert. Fortfahren?"
+                                <p:confirm header="#{i18n.t('Token invalidieren?')}"
+                                           message="#{i18n.t('Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (row.tokenName)).replace('%2', '' += (row.userEmail))}"
                                            icon="pi pi-exclamation-triangle"/>
                             </p:commandButton>
                         </p:column>

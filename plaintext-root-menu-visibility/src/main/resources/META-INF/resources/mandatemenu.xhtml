@@ -1,4 +1,4 @@
-<ui:composition xmlns:ui="http://java.sun.com/jsf/facelets"
+<ui:composition xmlns:c="jakarta.tags.core" xmlns:ui="http://java.sun.com/jsf/facelets"
                 xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
@@ -77,8 +77,8 @@
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Modus')}" sortBy="#{mandate.whitelistMode}" width="120">
-                        <h:outputText value="Whitelist" rendered="#{mandate.whitelistMode}" styleClass="pt-text-ok font-bold"/>
-                        <h:outputText value="Blacklist" rendered="#{!mandate.whitelistMode}" styleClass="pt-text-fehler font-bold"/>
+                        <h:outputText value="#{i18n.t('Whitelist')}" rendered="#{mandate.whitelistMode}" styleClass="pt-text-ok font-bold"/>
+                        <h:outputText value="#{i18n.t('Blacklist')}" rendered="#{!mandate.whitelistMode}" styleClass="pt-text-fehler font-bold"/>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Anzahl Menüs')}" sortBy="#{mandate.hiddenMenus.size()}" styleClass="pt-mobil-aus">
@@ -89,7 +89,7 @@
                         <ui:repeat value="#{mandate.hiddenMenus}" var="menu" varStatus="status">
                             <span class="hidden-menu-badge">#{menu}</span>
                         </ui:repeat>
-                        <h:outputText value="Keine" rendered="#{empty mandate.hiddenMenus}" styleClass="pt-leise font-italic"/>
+                        <h:outputText value="#{i18n.t('Keine')}" rendered="#{empty mandate.hiddenMenus}" styleClass="pt-leise font-italic"/>
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Aktionen')}" styleClass="text-center" width="150">
@@ -108,11 +108,10 @@
                 <div class="info-hint-panel">
                     <p>
                         <i class="pi pi-info-circle mr-1"></i>
-                        Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.
-                        Wählen Sie ein Mandat aus und klicken Sie auf "Bearbeiten", um die Konfiguration anzupassen.
-                        Im <strong>Blacklist-Modus</strong> werden die ausgewählten Menüs ausgeblendet.
-                        Im <strong>Whitelist-Modus</strong> werden nur die ausgewählten Menüs angezeigt.
-                    </p>
+                        #{i18n.t('Hier können Sie für jedes Mandat konfigurieren, welche Menüpunkte sichtbar oder ausgeblendet werden sollen.')}
+                        #{i18n.t('Wählen Sie ein Mandat aus und klicken Sie auf «Bearbeiten», um die Konfiguration anzupassen.')}
+                        <c:set var="satz1" value="#{i18n.t('Im %1Blacklist-Modus%2 werden die ausgewählten Menüs ausgeblendet.').split('%[0-9]')}"/>#{satz1[0]}<strong>#{satz1[1]}</strong>#{satz1[2]}
+                        <c:set var="satz2" value="#{i18n.t('Im %1Whitelist-Modus%2 werden nur die ausgewählten Menüs angezeigt.').split('%[0-9]')}"/>#{satz2[0]}<strong>#{satz2[1]}</strong>#{satz2[2]} </p>
                 </div>
 
             </div>

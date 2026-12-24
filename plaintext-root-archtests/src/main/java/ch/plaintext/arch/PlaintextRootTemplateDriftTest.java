@@ -154,7 +154,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
                 "6bd6db71a83893493ea5e12e476783e7ee37de21d3c99f711056666b71474335");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
-                "8728d1010eb010e93f805c09d1d2c3f879add4d0398bd4a4bb447d96a0805649");
+                "66a179b767f54ff3f04608f5741abf75c45a9475404a9c4221633bfc33a8d4dd");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
                 "e3093936dfc1cb009364665cc97a5db21ae85f018b6d9f6ec9c3aacdbe3ea57e");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/colors/color-avocado.css",
@@ -210,9 +210,9 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/tags/colText.xhtml",
                 "9576055667ec8af3b8e2d83ab85534de8bbe4cd063069cc7ccf4447c5e88d699");
         GETEILTE_DATEIEN.put("META-INF/tags/deleteButton.xhtml",
-                "b46be6be1fde321728cdf19cdcff4c523daff18df1aa6db4b022c9610c67e25a");
+                "eea0dabe787af9ffa865f118513c51b9172b5e0f71aa583cbcec0d3d2562cd85");
         GETEILTE_DATEIEN.put("META-INF/tags/table.xhtml",
-                "883a403bf650993565fa3a4aaa0bffcf1dd8a868552b5b4367d8fbf6ce06cfe5");
+                "5e8bcef163c5b8044edd84acb3b6ec231d515b3fa644275903c38caa234158f8");
     }
 
     /** One copy of a shared file: where it was found and what it hashes to. */

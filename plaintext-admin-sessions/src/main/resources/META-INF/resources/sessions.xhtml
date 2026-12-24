@@ -46,7 +46,7 @@
                     <p:ajax event="rowSelect" listener="#{sessionsBackingBean.select()}" update="fm"/>
                     <p:ajax event="rowUnselect" listener="#{sessionsBackingBean.clearSelection()}" update="fm"/>
 
-                    <p:column headerText="User ID" sortBy="#{userSession.userId}" width="70">
+                    <p:column headerText="#{i18n.t('User ID')}" sortBy="#{userSession.userId}" width="70">
                         <h:outputText value="#{userSession.userId}"/>
                     </p:column>
 
@@ -54,7 +54,7 @@
                         <h:outputText value="#{userSession.username}"/>
                     </p:column>
 
-                    <p:column headerText="Mandat" sortBy="#{userSession.mandat}">
+                    <p:column headerText="#{i18n.t('Mandat')}" sortBy="#{userSession.mandat}">
                         <h:outputText value="#{userSession.mandat}"/>
                     </p:column>
 
@@ -75,7 +75,7 @@
                         </h:outputText>
                     </p:column>
 
-                    <p:column headerText="User Agent" style="max-width: 300px;">
+                    <p:column headerText="#{i18n.t('User Agent')}" style="max-width: 300px;">
                         <h:outputText value="#{userSession.userAgent}"
                                       styleClass="block white-space-nowrap overflow-hidden text-overflow-ellipsis"
                                       title="#{userSession.userAgent}"/>
@@ -91,17 +91,17 @@
                 <h:panelGroup id="dialogContent" rendered="#{sessionsBackingBean.selected != null}">
                     <h:panelGrid columns="2" styleClass="pt-formular">
 
-                        <h:outputText value="User ID:" styleClass="font-bold"/>
+                        <h:outputText value="#{i18n.t('User ID')}:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.userId}"/>
 
                         <h:outputText value="#{i18n.t('Benutzername')}:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.username}"/>
 
-                        <h:outputText value="Mandat:" styleClass="font-bold"/>
+                        <h:outputText value="#{i18n.t('Mandat')}:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.mandat}"/>
 
                         <h:outputText value="#{i18n.t('Aktiv')}:" styleClass="font-bold"/>
-                        <h:outputText value="#{sessionsBackingBean.selected.active ? '✓ Ja' : '✗ Nein'}"
+                        <h:outputText value="#{sessionsBackingBean.selected.active ? i18n.t('✓ Ja') : i18n.t('✗ Nein')}"
                                       styleClass="font-bold #{sessionsBackingBean.selected.active ? 'pt-text-ok' : 'pt-text-fehler'}"/>
 
                         <h:outputText value="#{i18n.t('Anmeldung')}:" styleClass="font-bold"/>
@@ -114,7 +114,7 @@
                             <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/>
                         </h:outputText>
 
-                        <h:outputText value="User Agent:" styleClass="font-bold"/>
+                        <h:outputText value="#{i18n.t('User Agent')}:" styleClass="font-bold"/>
                         <h:outputText value="#{sessionsBackingBean.selected.userAgent}"
                                       styleClass="pt-klein pt-umbruch"/>
 

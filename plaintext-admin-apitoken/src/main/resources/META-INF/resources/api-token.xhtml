@@ -10,24 +10,24 @@
         <f:event type="preRenderView" listener="#{apiTokenBean.onLoad()}"/>
     </f:metadata>
 
-    <ui:define name="title">API Tokens</ui:define>
+    <ui:define name="title">#{i18n.t('API Tokens')}</ui:define>
 
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
 
 
-            <pt:seitenkopf titel="API Tokens"/>
+            <pt:seitenkopf titel="#{i18n.t('API Tokens')}"/>
 
             <p:outputPanel id="fs1" styleClass="pt-karte">
 
                 <h:panelGrid columns="1" styleClass="w-full mb-4">
-                    <h:outputText value="Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden." styleClass="font-italic pt-leise"/>
+                    <h:outputText value="#{i18n.t('Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.')}" styleClass="font-italic pt-leise"/>
                 </h:panelGrid>
 
                 <!-- One-time token display dialog -->
                 <p:dialog id="newTokenDialog"
-                          header="Token erstellt - Jetzt kopieren!"
+                          header="#{i18n.t('Token erstellt - Jetzt kopieren!')}"
                           widgetVar="newTokenDialog"
                           modal="true"
                           closable="true"
@@ -37,14 +37,14 @@
 
                     <div class="pt-hinweisbox pt-hinweisbox-warnung">
                         <i class="pi pi-exclamation-triangle pt-text-warnung mr-1"/>
-                        <h:outputText value="Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt." styleClass="pt-text-warnung font-bold"/>
+                        <h:outputText value="#{i18n.t('Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.')}" styleClass="pt-text-warnung font-bold"/>
                     </div>
 
                     <h:panelGrid columns="1" styleClass="w-full">
-                        <p:outputLabel value="Token-Name:" styleClass="font-bold"/>
+                        <p:outputLabel value="#{i18n.t('Token-Name')}:" styleClass="font-bold"/>
                         <h:outputText value="#{apiTokenBean.newlyCreatedTokenName}" styleClass="mb-2 block"/>
 
-                        <p:outputLabel value="Ihr neues Token:" styleClass="font-bold"/>
+                        <p:outputLabel value="#{i18n.t('Ihr neues Token')}:" styleClass="font-bold"/>
                         <div class="flex align-items-center gap-1 mb-2">
                             <p:inputTextarea id="newTokenValue"
                                          value="#{apiTokenBean.newlyCreatedToken}"
@@ -52,13 +52,13 @@
                                          rows="3" styleClass="pt-code pt-klein w-full"/>
                         </div>
                         <div class="flex gap-2">
-                            <p:commandButton value="Token kopieren"
+                            <p:commandButton value="#{i18n.t('Token kopieren')}"
                                              icon="pi pi-copy"
                                              styleClass="ui-button-success"
                                              type="button">
                                 <pe:clipboard target=":fm:newTokenValue"/>
                             </p:commandButton>
-                            <p:commandButton value="curl kopieren"
+                            <p:commandButton value="#{i18n.t('curl kopieren')}"
                                              icon="pi pi-copy"
                                              styleClass="ui-button-info"
                                              type="button">
@@ -68,13 +68,13 @@
 
                         <p:divider/>
 
-                        <p:outputLabel value="Beispiel curl-Befehl:" styleClass="font-bold"/>
+                        <p:outputLabel value="#{i18n.t('Beispiel curl-Befehl')}:" styleClass="font-bold"/>
                         <h:outputText value="#{apiTokenBean.newTokenCurlExample}"
                                       styleClass="pt-code pt-klein block"/>
                     </h:panelGrid>
 
                     <f:facet name="footer">
-                        <p:commandButton value="Verstanden, Dialog schliessen"
+                        <p:commandButton value="#{i18n.t('Verstanden, Dialog schliessen')}"
                                          icon="pi pi-check"
                                          action="#{apiTokenBean.dismissNewToken()}"
                                          update=":fm"
@@ -84,14 +84,14 @@
                 </p:dialog>
 
                 <!-- Create new token -->
-                <p:panel header="Neues Token erstellen" styleClass="mb-4">
+                <p:panel header="#{i18n.t('Neues Token erstellen')}" styleClass="mb-4">
                     <h:panelGrid columns="2" styleClass="pt-formular">
-                        <p:outputLabel value="Name:" for="tokenName"/>
+                        <p:outputLabel value="#{i18n.t('Name')}:" for="tokenName"/>
                         <p:inputText id="tokenName"
                                      value="#{apiTokenBean.newTokenName}"
-                                     placeholder="z.B. Mein API-Client, Backup-Script..." styleClass="w-20rem max-w-full"/>
+                                     placeholder="#{i18n.t('z.B. Mein API-Client, Backup-Script...')}" styleClass="w-20rem max-w-full"/>
 
-                        <p:outputLabel value="Gültigkeit:" for="tokenValidity"/>
+                        <p:outputLabel value="#{i18n.t('Gültigkeit')}:" for="tokenValidity"/>
                         <h:panelGroup>
                             <p:slider id="tokenValiditySlider"
                                       for="tokenValidity"
@@ -99,18 +99,18 @@
                                       maxValue="#{apiTokenBean.maxValidityDays}" styleClass="w-16rem max-w-full inline-block"/>
                             <p:inputText id="tokenValidity"
                                          value="#{apiTokenBean.newTokenValidityDays}" styleClass="w-7rem max-w-full ml-2 text-center"/>
-                            <h:outputText value=" Tage" styleClass="ml-1"/>
+                            <h:outputText value=" #{i18n.t('Tage')}" styleClass="ml-1"/>
                         </h:panelGroup>
 
                         <!-- Card 312: the scope MUST be chosen when the token is created. Without that
                              choice tokens carried no scope claim at all, and the MCP filter read
                              that as full access. Default READ; more only when deliberately chosen. -->
-                        <p:outputLabel value="Zugriff:" for="tokenScope"/>
+                        <p:outputLabel value="#{i18n.t('Zugriff')}:" for="tokenScope"/>
                         <h:panelGroup>
                             <p:selectOneMenu id="tokenScope" value="#{apiTokenBean.newTokenScope}" styleClass="w-16rem max-w-full">
                                 <f:selectItems value="#{apiTokenBean.verfuegbareScopes}"/>
                             </p:selectOneMenu>
-                            <h:outputText value=" READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen" styleClass="ml-2 pt-leise pt-klein"/>
+                            <h:outputText value=" #{i18n.t('READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen')}" styleClass="ml-2 pt-leise pt-klein"/>
                         </h:panelGroup>
 
                         <h:outputText value=""/>
@@ -120,7 +120,7 @@
                              silently issued a READ token although ADMIN had been chosen. The validity
                              was in the list and did arrive, which is why it looked like a backend bug.
                              Whoever adds a field here adds it to this list too (ApiTokenFormularTest). -->
-                        <p:commandButton value="Token erstellen"
+                        <p:commandButton value="#{i18n.t('Token erstellen')}"
                                          icon="pi pi-plus"
                                          action="#{apiTokenBean.createToken()}"
                                          update=":fm"
@@ -130,11 +130,11 @@
                 </p:panel>
 
                 <!-- Token list -->
-                <p:panel header="Ihre API-Tokens" styleClass="mb-4">
+                <p:panel header="#{i18n.t('Ihre API-Tokens')}" styleClass="mb-4">
                     <p:outputPanel id="tokenTable">
 
                         <h:panelGrid columns="1" rendered="#{!apiTokenBean.hasTokens()}" styleClass="w-full">
-                            <h:outputText value="Sie haben noch keine API-Tokens erstellt." styleClass="pt-leise font-italic"/>
+                            <h:outputText value="#{i18n.t('Sie haben noch keine API-Tokens erstellt.')}" styleClass="pt-leise font-italic"/>
                         </h:panelGrid>
 
                         <p:dataTable value="#{apiTokenBean.tokens}"
@@ -143,69 +143,69 @@
                                      styleClass="pt-tabelle token-table"
                                      rowStyleClass="#{t.expired ? 'pt-zeile-fehler' : (t.expiresSoon ? 'pt-zeile-warnung' : '')}" reflow="true">
 
-                            <p:column headerText="Name">
+                            <p:column headerText="#{i18n.t('Name')}">
                                 <h:outputText value="#{t.tokenName}" styleClass="font-bold"/>
                             </p:column>
 
-                            <p:column headerText="E-Mail">
+                            <p:column headerText="#{i18n.t('E-Mail')}">
                                 <h:outputText value="#{t.userEmail != null ? t.userEmail : '-'}"/>
                             </p:column>
 
-                            <p:column headerText="Gültig bis">
+                            <p:column headerText="#{i18n.t('Gültig bis')}">
                                 <h:panelGroup rendered="#{t.expired}">
                                     <i class="pi pi-exclamation-circle pt-text-fehler"/>
-                                    <h:outputText value=" Abgelaufen" styleClass="pt-text-fehler font-bold"/>
+                                    <h:outputText value=" #{i18n.t('Abgelaufen')}" styleClass="pt-text-fehler font-bold"/>
                                 </h:panelGroup>
                                 <h:panelGroup rendered="#{!t.expired and t.expiresSoon}">
                                     <i class="pi pi-exclamation-triangle pt-text-warnung"/>
                                     <h:outputText value=" #{t.expiresAt}" styleClass="pt-text-warnung"/>
                                     <br/>
-                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-text-warnung"/>
+                                    <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (t.daysUntilExpiry))}" styleClass="pt-klein pt-text-warnung"/>
                                 </h:panelGroup>
                                 <h:panelGroup rendered="#{!t.expired and !t.expiresSoon}">
                                     <h:outputText value="#{t.expiresAt}"/>
                                     <br/>
-                                    <h:outputText value="(#{t.daysUntilExpiry} Tage)" styleClass="pt-klein pt-leise"/>
+                                    <h:outputText value="#{i18n.t('(%1 Tage)').replace('%1', '' += (t.daysUntilExpiry))}" styleClass="pt-klein pt-leise"/>
                                 </h:panelGroup>
                             </p:column>
 
-                            <p:column headerText="Zuletzt verwendet">
+                            <p:column headerText="#{i18n.t('Zuletzt verwendet')}">
                                 <h:outputText value="#{t.lastUsedAt}"/>
                             </p:column>
 
-                            <p:column headerText="Verwendet" styleClass="text-center">
+                            <p:column headerText="#{i18n.t('Verwendet')}" styleClass="text-center">
                                 <h:outputText value="#{t.useCount}x"/>
                             </p:column>
 
                             <!-- Karte 2992: scope is kept on renewal; show it so a READ-only token is visible -->
-                            <p:column headerText="Zugriff">
+                            <p:column headerText="#{i18n.t('Zugriff')}">
                                 <h:outputText value="#{t.scope}"/>
                             </p:column>
 
-                            <p:column headerText="Erstellt">
+                            <p:column headerText="#{i18n.t('Erstellt')}">
                                 <h:outputText value="#{t.createdAt}"/>
                             </p:column>
 
-                            <p:column headerText="Aktionen">
+                            <p:column headerText="#{i18n.t('Aktionen')}">
                                 <p:commandButton icon="pi pi-refresh"
                                                  styleClass="ui-button-warning ui-button-rounded"
-                                                 title="Token erneuern"
+                                                 title="#{i18n.t('Token erneuern')}"
                                                  action="#{apiTokenBean.regenerateToken(t.id)}"
                                                  update=":fm"
                                                  process="@this">
-                                    <p:confirm header="Token erneuern?"
-                                               message="Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?"
+                                    <p:confirm header="#{i18n.t('Token erneuern?')}"
+                                               message="#{i18n.t('Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?')}"
                                                icon="pi pi-exclamation-triangle"/>
                                 </p:commandButton>
 
                                 <p:commandButton icon="pi pi-ban"
                                                  styleClass="ui-button-danger ui-button-rounded"
-                                                 title="Token invalidieren"
+                                                 title="#{i18n.t('Token invalidieren')}"
                                                  action="#{apiTokenBean.invalidateToken(t.id)}"
                                                  update=":fm"
                                                  process="@this">
-                                    <p:confirm header="Token invalidieren?"
-                                               message="Der Token '#{t.tokenName}' wird unwiderruflich invalidiert. Fortfahren?"
+                                    <p:confirm header="#{i18n.t('Token invalidieren?')}"
+                                               message="#{i18n.t('Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (t.tokenName))}"
                                                icon="pi pi-exclamation-triangle"/>
                                 </p:commandButton>
                             </p:column>
@@ -216,16 +216,16 @@
                 </p:panel>
 
                 <!-- JWT Info -->
-                <p:panel header="Token-Details" toggleable="true" collapsed="true" styleClass="mb-4">
+                <p:panel header="#{i18n.t('Token-Details')}" toggleable="true" collapsed="true" styleClass="mb-4">
                     <h:panelGrid columns="1" styleClass="w-full">
                         <div class="pt-hinweisbox">
-                            <h:outputText value="Technische Details:" styleClass="font-bold block mb-2"/>
+                            <h:outputText value="#{i18n.t('Technische Details')}:" styleClass="font-bold block mb-2"/>
                             <ul class="m-0 pl-4">
                                 <li>Format: JWT (JSON Web Token, RFC 7519)</li>
-                                <li>Signatur: RS256 (RSA mit SHA-256, RFC 7518)</li>
-                                <li>Gültigkeit: 7-365 Tage (konfigurierbar)</li>
-                                <li>Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert</li>
-                                <li>Enthält: User-ID, Mandat, E-Mail, Token-Name</li>
+                                <li>#{i18n.t('Signatur: RS256 (RSA mit SHA-256, RFC 7518)')}</li>
+                                <li>#{i18n.t('Gültigkeit: 7-365 Tage (konfigurierbar)')}</li>
+                                <li>#{i18n.t('Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert')}</li>
+                                <li>#{i18n.t('Enthält: User-ID, Mandat, E-Mail, Token-Name')}</li>
                             </ul>
                         </div>
                     </h:panelGrid>

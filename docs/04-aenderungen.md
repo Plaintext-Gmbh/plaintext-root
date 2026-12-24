@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-24 | 3154 | All pages use `i18n.t`; new seeds `i18n/<module>.csv` with English, French and Italian. A sentence with values or markup is one key with `%1`, `%2` (`{0}` would trip the PrimeUnit rule `fester-text`). Texts from Java stay German (card 3189) |
 | 2026-12-24 | 3197 | Contract for connections between modules (`ch.plaintext.verbindung`, [CONNECTIONS.md](CONNECTIONS.md)), `FreigabeScope.zustellung()`. The bus delivers an event only to subscribers of the same level; tenant subscribers no longer receive personal events |
 | 2026-12-24 | 3208 | `SchweizerZahlenKonverter` also covers input fields: 1'250.00, 1250.50 and 1.250,00 are read correctly, ambiguous or unreadable input gives a message |
 | 2026-12-24 | 3205 | `SchweizerZahlenKonverter` (root-web) replaces the converter `jakarta.faces.Number` through `faces-config.xml`; German pages display 1'250.00, components with an input keep the old format |

@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- All pages are translated into English, French and Italian (Karte 3154). New texts need `i18n.t('…')` and a line per language in
+  `i18n/<module>.csv`. Values and markup inside a sentence are written as `%1`, `%2`.
+- Buttons follow the word list of Karte 3151: «Herunterladen» instead of «Export», «Aktualisieren» instead of «Neu laden».
+
 ## [3.200.0] - 2026-12-24
 
 ### Added
