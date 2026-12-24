@@ -8,10 +8,15 @@ import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
+import ch.plaintext.boot.plugins.security.oidc.KontoBestaetigen;
+import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Geprueft;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Gestartet;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Pruefung;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Start;
+import ch.plaintext.oidc.entity.OidcConfig;
+import ch.plaintext.oidc.service.OidcConfigService;
+import ch.plaintext.oidc.web.LoginLink;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,23 +28,33 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AccountStatusException;
+import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
+import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.util.StringUtils;
 import org.springframework.web.util.HtmlUtils;
+import org.springframework.web.util.WebUtils;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Karte 3156: the pages of the sign-in by e-mail code. One field, one button; the visitor does not need to know whether
@@ -49,10 +64,12 @@ import java.util.Locale;
  * becomes visible, only to whoever proved the mailbox.</p>
  */
 @Controller
-@RequestMapping("/anmelden")
+@RequestMapping(EmailAnmeldungController.PFAD)
 @ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
 @Slf4j
 public class EmailAnmeldungController {
+
+    static final String PFAD = "/anmelden";
 
     /** Session: secret of the running sign-in, never sent to the browser. */
     static final String VORGANG = "plaintext.email-anmeldung.vorgang";
@@ -61,7 +78,15 @@ public class EmailAnmeldungController {
     /** Request: where {@link EmailAnmeldungWeiche} sends the browser after the sign-in. */
     static final String ZIEL = "plaintext.email-anmeldung.ziel";
 
+    /** Cookie with the proven address, readable for the pages under {@code /anmelden} only. No proof of anything: it just fills the field. */
+    static final String ADRESSE = "plaintext-anmeldung-email";
+
     private static final int MAX_EMAIL = 255;
+    private static final Map<String, String> ZEICHEN = Map.of(
+            "google", """
+                    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>""",
+            "microsoft", """
+                    <svg viewBox="0 0 21 21" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>""");
 
     private final EmailAnmeldungService service;
     private final SelfServiceController selbstbedienung;
@@ -70,11 +95,17 @@ public class EmailAnmeldungController {
     private final ObjectProvider<AnmeldeRahmen> rahmen;
     private final Oberflaeche oberflaeche;
     private final String anwendung;
+    private final EmailAnmeldungProperties props;
+    private final ObjectProvider<OidcConfigService> oidc;
+    private final PlaintextOidcUserService oidcBenutzer;
+    private final AccountStatusUserDetailsChecker statusPruefer = new AccountStatusUserDetailsChecker();
 
     public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
                                     UserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
                                     ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
-                                    @Value("${spring.application.name:Plaintext}") String anwendung) {
+                                    @Value("${spring.application.name:Plaintext}") String anwendung,
+                                    EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc,
+                                    PlaintextOidcUserService oidcBenutzer) {
         this.service = service;
         this.selbstbedienung = selbstbedienung;
         this.userDetailsService = userDetailsService;
@@ -82,21 +113,40 @@ public class EmailAnmeldungController {
         this.rahmen = rahmen;
         this.oberflaeche = oberflaeche;
         this.anwendung = anwendung;
+        this.props = props;
+        this.oidc = oidc;
+        this.oidcBenutzer = oidcBenutzer;
     }
 
     // ---------- Step 1: the address ----------
 
     @GetMapping
     public ResponseEntity<String> adresse(HttpServletRequest request) {
-        String hinweis = request.getParameter("abgemeldet") == null ? "" : meldung("{{Sie sind abgemeldet.}}");
-        String wert = service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElse("");
+        KontoBestaetigen konto = request.getParameter("anbieter") == null ? null : zuBestaetigen(request);
+        String hinweis = "";
+        if (request.getParameter("anbieter") != null) {
+            hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + anbieterFehler(konto, request) + "</p>";
+        } else if (request.getParameter("abgemeldet") != null) {
+            hinweis = meldung("{{Sie sind abgemeldet.}}");
+        }
+        String wert = konto != null ? konto.getBenutzername() : service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElseGet(() -> gemerkt(request));
         return seite(request, HttpStatus.OK, adressFormular(request, hinweis, wert, null));
+    }
+
+    /** «Andere E-Mail verwenden»: forgets the address of this browser. */
+    @PostMapping("/andere")
+    public ResponseEntity<String> andere(HttpServletRequest request, HttpServletResponse response) {
+        response.addHeader(HttpHeaders.SET_COOKIE, adressCookie("", Duration.ZERO));
+        if (request.getSession(false) != null) {
+            request.getSession(false).removeAttribute(VORGANG);
+        }
+        return weiter(PFAD, request);
     }
 
     @PostMapping
     public ResponseEntity<String> senden(@RequestParam(name = "email", defaultValue = "") String eingabe, HttpServletRequest request) {
         String email = eingabe.strip().toLowerCase(Locale.ROOT);
-        if (email.length() > MAX_EMAIL || !email.matches("[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)++")) {
+        if (!istAdresse(email)) {
             return seite(request, HttpStatus.UNPROCESSABLE_ENTITY, adressFormular(request, "", eingabe.strip(),
                     "{{Diese Adresse ist nicht vollständig. Beispiel: name@beispiel.ch}}"));
         }
@@ -140,8 +190,73 @@ public class EmailAnmeldungController {
                 <div><label for="email">{{E-Mail-Adresse}}</label>
                 <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="255" value="%s" autofocus%s>%s</div>
                 <button class="haupt">{{Weiter}}</button></form>
-                <div class="neben"><a class="link" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a></div>
-                """.formatted(hinweis, schritt("{{Schritt 1 von 3}}", vorhaben()), csrf(request), text(wert), ungueltig(fehler), fehler(fehler));
+                %s%s<div class="neben"><a class="link" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a></div>
+                """.formatted(hinweis, schritt("{{Schritt 1 von 3}}", vorhaben()), csrf(request), text(wert), ungueltig(fehler), fehler(fehler),
+                gemerkt(request).isEmpty() ? "" : "<form class=\"andere\" method=\"post\" action=\"/anmelden/andere\">" + csrf(request)
+                        + "<button class=\"link\">{{Andere E-Mail verwenden}}</button></form>",
+                anbieterKnoepfe());
+    }
+
+    /** «Weiter mit Google»: straight to the provider through Keycloak ({@code kc_idp_hint}), the choice stays in the session. */
+    private String anbieterKnoepfe() {
+        List<String> namen = props.getAnbieter().stream().filter(a -> LoginLink.idp(a) != null).toList();
+        OidcConfigService dienst = oidc.getIfAvailable();
+        String registrierung = namen.isEmpty() || dienst == null ? null
+                : dienst.getActiveConfig().map(OidcConfig::getRegistrationId).orElse(null);
+        if (registrierung == null) {
+            return "";
+        }
+        String knoepfe = namen.stream().map(a -> "<a class=\"haupt zweit konto\" href=\"/oauth2/authorization/" + text(registrierung) + "?idp=" + a
+                + "&amp;lang=" + SelfServiceController.sprache() + "\">" + ZEICHEN.getOrDefault(a, "") + "<span>{{Weiter mit}} "
+                + StringUtils.capitalize(a) + "</span></a>").collect(Collectors.joining());
+        return "<div class=\"oder\"><span>{{oder}}</span></div><div class=\"knoepfe\">" + knoepfe + "</div>";
+    }
+
+    private static String anbieterFehler(KontoBestaetigen konto, HttpServletRequest request) {
+        if (konto != null) {
+            return "{{Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}";
+        }
+        if (nichtBestaetigt(request)) {
+            return "{{Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.}}";
+        }
+        return "{{Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.}}";
+    }
+
+    /** Whether the sign-in with the provider failed because it does not vouch for the address (PlaintextOidcUserService). */
+    private static boolean nichtBestaetigt(HttpServletRequest request) {
+        return request.getSession(false) != null
+                && request.getSession(false).getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION) instanceof OAuth2AuthenticationException e
+                && PlaintextOidcUserService.EMAIL_NICHT_BESTAETIGT.equals(e.getError().getErrorCode());
+    }
+
+    /** The provider account waiting for the proof of the mailbox in this browser, otherwise null. */
+    private static KontoBestaetigen zuBestaetigen(HttpServletRequest request) {
+        return request.getSession(false) != null
+                && request.getSession(false).getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION) instanceof KontoBestaetigen k
+                && k.gilt() ? k : null;
+    }
+
+    private static boolean istAdresse(String email) {
+        return email.length() <= MAX_EMAIL && email.matches("[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)++");
+    }
+
+    /** The remembered address, otherwise "". The cookie comes from outside: whatever is no address counts as none. */
+    private static String gemerkt(HttpServletRequest request) {
+        Cookie c = WebUtils.getCookie(request, ADRESSE);
+        if (c == null) {
+            return "";
+        }
+        try {
+            String email = new String(Base64.getUrlDecoder().decode(c.getValue()), StandardCharsets.UTF_8);
+            return istAdresse(email) ? email : "";
+        } catch (IllegalArgumentException e) {
+            return "";
+        }
+    }
+
+    private static String adressCookie(String email, Duration dauer) {
+        return ResponseCookie.from(ADRESSE, Base64.getUrlEncoder().withoutPadding().encodeToString(email.getBytes(StandardCharsets.UTF_8)))
+                .path(PFAD).maxAge(dauer).httpOnly(true).secure(true).sameSite("Lax").build().toString();
     }
 
     // ---------- Step 2: the code ----------
@@ -150,7 +265,7 @@ public class EmailAnmeldungController {
     public ResponseEntity<String> code(HttpServletRequest request) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter("/anmelden", request);
+            return weiter(PFAD, request);
         }
         if (service.stand(a) != Pruefung.OK) {
             return zustand(service.stand(a), a, request);
@@ -165,7 +280,7 @@ public class EmailAnmeldungController {
                                               HttpServletRequest request, HttpServletResponse response) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter("/anmelden", request);
+            return weiter(PFAD, request);
         }
         Geprueft g = service.mitCode(vorgang(request), code);
         if (g.pruefung() == Pruefung.OK) {
@@ -183,7 +298,7 @@ public class EmailAnmeldungController {
         // The address comes from the stored sign-in, never from the form: otherwise it could be shown to a stranger
         return (token == null ? service.vorgang(vorgang(request)) : service.link(token))
                 .map(a -> starten(a.getEmail(), vorhaben() != null ? vorhaben() : gespeichert(a), true, request))
-                .orElseGet(() -> weiter("/anmelden", request));
+                .orElseGet(() -> weiter(PFAD, request));
     }
 
     private String codeFormular(HttpServletRequest request, String hinweis, EmailAnmeldung a, String fehler) {
@@ -253,9 +368,17 @@ public class EmailAnmeldungController {
     private ResponseEntity<String> anmelden(Geprueft g, HttpServletRequest request, HttpServletResponse response) {
         try {
             UserDetails user = userDetailsService.loadUserByUsername(g.username());
+            KontoBestaetigen konto = zuBestaetigen(request);
+            request.getSession(true).removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
+            if (konto != null && user.getUsername().equals(konto.getBenutzername())) {
+                statusPruefer.check(user); // a locked account is not linked either
+                oidcBenutzer.verknuepfeBestaetigt(konto);
+            }
             request.setAttribute(ZIEL, g.ziel());
             request.getSession(true).removeAttribute(VORGANG);
             request.getSession().setAttribute(PER_EMAIL, user.getUsername());
+            // before the sign-in: the success handler commits the response
+            response.addHeader(HttpHeaders.SET_COOKIE, adressCookie(g.username(), props.getAdresseMerken()));
             sessionLoginFinalizer.finalizeLogin(user, user.getAuthorities(), "E-Mail-Anmeldung", request, response);
             return null; // the success handler has written the redirect
         } catch (AccountStatusException e) {
@@ -287,10 +410,12 @@ public class EmailAnmeldungController {
             case BENUTZT -> "{{Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.}}";
             default -> "{{Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.}}";
         };
-        String neu = a == null ? "<a class=\"haupt\" href=\"/anmelden\">{{Neuen Code anfordern}}</a>"
-                : "<form method=\"post\" action=\"/anmelden/nochmals\">" + csrf(request)
-                + (token == null ? "" : "<input type=\"hidden\" name=\"token\" value=\"" + text(token) + "\">")
-                + "<button class=\"haupt\">{{Neuen Code senden}}</button></form>";
+        String neu = "<a class=\"haupt\" href=\"/anmelden\">{{Neuen Code anfordern}}</a>";
+        if (a != null) {
+            String mitgabe = token == null ? "" : "<input type=\"hidden\" name=\"token\" value=\"" + text(token) + "\">";
+            neu = "<form method=\"post\" action=\"/anmelden/nochmals\">" + csrf(request) + mitgabe
+                    + "<button class=\"haupt\">{{Neuen Code senden}}</button></form>";
+        }
         return seite(request, HttpStatus.GONE, a == null ? vorhaben() : gespeichert(a), """
                 <h1>%s</h1><p class="text">%s</p>%s
                 <div class="neben"><a class="link" href="/anmelden">{{Andere Adresse verwenden}}</a></div>
@@ -313,8 +438,11 @@ public class EmailAnmeldungController {
     }
 
     private static Vorhaben gespeichert(EmailAnmeldung a) {
-        return a.getTitel() == null ? null
-                : new Vorhaben(a.getTitel(), a.getZeilen() == null ? List.of() : Arrays.asList(a.getZeilen().split("\n")), a.getZiel());
+        if (a.getTitel() == null) {
+            return null;
+        }
+        List<String> zeilen = a.getZeilen() == null ? List.of() : Arrays.asList(a.getZeilen().split("\n"));
+        return new Vorhaben(a.getTitel(), zeilen, a.getZiel());
     }
 
     private static String schritt(String text, Vorhaben v) {

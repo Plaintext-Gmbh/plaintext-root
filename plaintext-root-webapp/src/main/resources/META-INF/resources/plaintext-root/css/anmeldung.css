@@ -51,6 +51,12 @@ details li { margin-bottom: .4rem; }
 .meldung { max-width: 34rem; margin: 0 0 1.2rem; padding: .8rem 1rem; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); }
 .meldung::before { content: "✓"; color: var(--gut); font-weight: 700; margin-right: .5rem; }
 .knoepfe { display: grid; gap: .7rem; max-width: 26rem; }
+.achtung::before { content: "!"; color: var(--fehler); }
+.oder { display: flex; align-items: center; gap: .9rem; max-width: 26rem; margin: 1.3rem 0; color: var(--leise); }
+.oder::before, .oder::after { content: ""; flex: 1; border-top: 1px solid var(--linie); }
+.konto { display: flex; align-items: center; justify-content: center; gap: .7rem; background: var(--flaeche); }
+.konto svg { width: 1.3rem; height: 1.3rem; flex: none; }
+.andere { margin-top: .3rem; }
 
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linie); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
 .neben form { display: block; }
