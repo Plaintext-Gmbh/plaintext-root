@@ -18,6 +18,8 @@ exhaustive.
   `oidc_subject`. The migrations delete nothing and abort on duplicates: count before the rollout, see
   `docs/FLYWAY_MIGRATIONS.md`.
 
+## [3.191.0] - 2026-12-24
+
 ## [3.190.0] - 2026-12-24
 
 ### Fixed
