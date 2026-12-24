@@ -96,6 +96,7 @@ public interface PlaintextCron {
      * @return true or false to decide, null to defer to the application default
      * @since 1.480.0
      */
+    @SuppressWarnings("java:S2447") // null is the documented third answer: ask the application default
     default Boolean isEnabledByDefault() {
         return null;
     }
@@ -111,6 +112,7 @@ public interface PlaintextCron {
      * @return true or false to decide, null to defer to the application default
      * @since 1.480.0
      */
+    @SuppressWarnings("java:S2447") // null is the documented third answer: ask the application default
     default Boolean isStartupByDefault() {
         return null;
     }

@@ -7,10 +7,9 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
 
 @Entity
-public class SimpleStorableEntity implements Serializable {
+public class SimpleStorableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

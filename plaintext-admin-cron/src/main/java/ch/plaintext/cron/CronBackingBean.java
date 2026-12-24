@@ -51,7 +51,7 @@ public class CronBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Autowired
-    private CronController cronController;
+    private transient CronController cronController;
 
     @Autowired
     private transient PlaintextSecurity plaintextSecurity;

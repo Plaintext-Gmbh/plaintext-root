@@ -17,15 +17,13 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
-import java.io.Serializable;
 import java.util.*;
 
 @Slf4j
 @Component
 @Named("emadCronController")
-public class CronController implements Serializable {
+public class CronController {
 
-    private static final long serialVersionUID = 1L;
     private static final String GLOBAL = "global";
 
     @Autowired
@@ -57,9 +55,9 @@ public class CronController implements Serializable {
      * Rows in {@code cron_config} whose cron name no loaded {@link SuperCron} carries (card 1521): the
      * module was switched off, the job renamed or removed. They are never scheduled, because
      * scheduling starts from the beans, not from the rows; the view only shows them.
-     * Transient: a start-up snapshot of non-serializable entities, recomputed in {@link #init()}.
+     * A start-up snapshot, recomputed in {@link #init()}.
      */
-    private transient List<CronConfigEntity> verwaiste = List.of();
+    private List<CronConfigEntity> verwaiste = List.of();
 
     /** Karte 2784: true, sobald die Start-Anstoesse durch sind (Tests warten darauf). */
     private volatile boolean startAnstoesseFertig;

@@ -13,6 +13,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -30,7 +31,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @IdClass(SettingId.class)
-public class Setting {
+public class Setting implements Serializable {
+    private static final long serialVersionUID = 1L;
 
     @Id
     @Column(name = "setting_key", nullable = false, length = 500)

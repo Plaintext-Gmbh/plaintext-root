@@ -91,6 +91,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
     protected abstract List<EntityDescriptor> ladeVerfuegbareEntities();
 
     /** The records of the selected type — with or without a tenant restriction. */
+    @SuppressWarnings("java:S1452") // the entity type is only known at runtime
     protected abstract List<?> ladeEntities(String entityName);
 
     /**
