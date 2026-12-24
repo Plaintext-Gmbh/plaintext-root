@@ -102,6 +102,7 @@ class CronConfigStoreTest {
         void reichtAnDasRepositoryDurch() {
             CronConfigRepository repo = mock(CronConfigRepository.class);
             CronConfigEntity entity = new CronConfigEntity();
+            entity.setId(1L); // neue Zeilen: GleichzeitigerErsterAufrufIT
             when(repo.findAll()).thenReturn(List.of(entity));
             when(repo.findByCronNameAndMandat("A", "global")).thenReturn(Optional.of(entity));
             when(repo.save(entity)).thenReturn(entity);
