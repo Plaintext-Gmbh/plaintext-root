@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.185.0] - 2026-12-24
+
 ### Changed
 - **Registration, password reset and login link answer the same for every address** (Karte 3083). Registering with an address that
   already has an account sends its owner a mail with the way to sign in (template `auth.registration-konto`). Mails for password
