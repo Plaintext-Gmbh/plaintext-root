@@ -121,8 +121,9 @@
 
         <h:panelGroup layout="block" rendered="#{auswahl.schreibbar}" style="margin-top:8px;">
             <p:fileUpload id="#{ptAblId}-upload" listener="#{auswahl.hochladen}" mode="advanced" auto="true"
-                          sizeLimit="#{auswahl.maxBytes}" allowTypes="#{auswahl.allowTypes}"
-                          update="#{ptAblId}" label="Hochladen" chooseIcon="pi pi-upload"/>
+                          update="#{ptAblId}" label="Hochladen" chooseIcon="pi pi-upload">
+                <p:validateFile allowTypes="#{auswahl.allowTypes}" sizeLimit="#{auswahl.maxBytes}"/>
+            </p:fileUpload>
             <h:outputText value="Erlaubt: #{auswahl.dateitypenText}, höchstens #{auswahl.maxBytes} Bytes."
                           style="font-size:.85rem; color:var(--text-color-secondary);"/>
         </h:panelGroup>

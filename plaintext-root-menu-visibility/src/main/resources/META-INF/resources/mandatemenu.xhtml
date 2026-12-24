@@ -72,27 +72,27 @@
 
                     <p:ajax event="rowSelect" listener="#{mandateMenuBackingBean.selectMandate}"/>
 
-                    <p:column headerText="#{i18n.t('Mandatsname')}" sortBy="#{mandate.mandateName}" priority="1">
+                    <p:column headerText="#{i18n.t('Mandatsname')}" sortBy="#{mandate.mandateName}">
                         <h:outputText value="#{mandate.mandateName}"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Modus')}" sortBy="#{mandate.whitelistMode}" priority="4" width="120">
+                    <p:column headerText="#{i18n.t('Modus')}" sortBy="#{mandate.whitelistMode}" width="120">
                         <h:outputText value="Whitelist" rendered="#{mandate.whitelistMode}" styleClass="pt-text-ok font-bold"/>
                         <h:outputText value="Blacklist" rendered="#{!mandate.whitelistMode}" styleClass="pt-text-fehler font-bold"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Anzahl Menüs')}" sortBy="#{mandate.hiddenMenus.size()}" priority="3">
+                    <p:column headerText="#{i18n.t('Anzahl Menüs')}" sortBy="#{mandate.hiddenMenus.size()}" styleClass="pt-mobil-aus">
                         <h:outputText value="#{mandate.hiddenMenus.size()}"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Konfigurierte Menüs')}" priority="2">
+                    <p:column headerText="#{i18n.t('Konfigurierte Menüs')}">
                         <ui:repeat value="#{mandate.hiddenMenus}" var="menu" varStatus="status">
                             <span class="hidden-menu-badge">#{menu}</span>
                         </ui:repeat>
                         <h:outputText value="Keine" rendered="#{empty mandate.hiddenMenus}" styleClass="pt-leise font-italic"/>
                     </p:column>
 
-                    <p:column headerText="#{i18n.t('Aktionen')}" priority="1" styleClass="text-center" width="150">
+                    <p:column headerText="#{i18n.t('Aktionen')}" styleClass="text-center" width="150">
                         <p:commandButton value="#{i18n.t('Bearbeiten')}"
                                          icon="pi pi-pencil"
                                          styleClass="ui-button-warning"

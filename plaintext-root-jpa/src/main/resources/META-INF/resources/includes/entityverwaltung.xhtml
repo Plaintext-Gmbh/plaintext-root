@@ -183,8 +183,7 @@
                 <p:columns value="#{bean.displayFields}"
                            var="field"
                            headerText="#{field.displayName}"
-                           sortBy="#{bean.getFieldValue(entity, field)}"
-                           priority="1">
+                           sortBy="#{bean.getFieldValue(entity, field)}">
                     <h:outputText value="#{bean.getFieldValue(entity, field)}"/>
                 </p:columns>
             </p:dataTable>
@@ -241,7 +240,6 @@
                   widgetVar="editDialog"
                   modal="true"
                   resizable="false"
-                  columnClasses="label-column, input-column"
                   showEffect="fade"
                   hideEffect="fade"
                   height="700"
@@ -302,7 +300,7 @@
                 </c:forEach>
 
                 <br/>
-                <h:panelGroup colspan="3">
+                <h:panelGroup>
                     <p:commandButton value="Speichern"
                                      icon="pi pi-check"
                                      action="#{bean.saveEntity()}"

@@ -103,8 +103,7 @@
                                 <p:commandLink action="#{mandateBackingBean.selectMandat()}"
                                              update="@form"
                                              process="@this"
-                                             styleClass="ui-widget"
-                                             class="block no-underline text-color">
+                                             styleClass="ui-widget">
                                     <f:setPropertyActionListener value="#{mandat}"
                                                                 target="#{mandateBackingBean.selectedMandat}"/>
                                     <i class="pi pi-folder mr-2"/>
@@ -166,8 +165,7 @@
 
                             <p:column headerText="#{i18n.t('Benutzername')}"
                                     filterBy="#{user.username}"
-                                    filterMatchMode="contains"
-                                    priority="1">
+                                    filterMatchMode="contains">
                                 <h:outputText value="#{user.username}"/>
                                 <h:outputText value=" (#{i18n.t('Sie')})"
                                             rendered="#{user.id eq mandateBackingBean.plaintextSecurity.id}"
@@ -176,8 +174,7 @@
 
                             <p:column headerText="Mandat"
                                     filterBy="#{user.mandat}"
-                                    filterMatchMode="contains"
-                                    priority="2">
+                                    filterMatchMode="contains">
                                 <p:selectOneMenu value="#{user.mandat}" styleClass="w-full">
                                     <f:selectItem itemLabel="-- #{i18n.t('Kein Mandat')} --" itemValue="" noSelectionOption="true"/>
                                     <f:selectItems value="#{mandateBackingBean.allMandate}"
@@ -192,8 +189,7 @@
 
                             <p:column headerText="Startseite"
                                     filterBy="#{user.startpage}"
-                                    filterMatchMode="contains"
-                                    priority="3">
+                                    filterMatchMode="contains" styleClass="pt-mobil-aus">
                                 <h:outputText value="#{user.startpage}"/>
                             </p:column>
 

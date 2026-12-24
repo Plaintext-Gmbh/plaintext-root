@@ -57,7 +57,7 @@
                          var="row"
                          value="#{cronBackingBean.crons}" styleClass="pt-tabelle pt-tabelle-breit">
 
-                <p:column headerText="Name" priority="1"
+                <p:column headerText="Name"
                           sortBy="#{row.getDisplayName()}" filterBy="#{row.getDisplayName()}"
                           filterMatchMode="contains" width="22%">
                     <h:outputText value=" #{row.getDisplayName()}"
@@ -65,19 +65,19 @@
                     <h:outputText value=" #{row.getDisplayName()}" rendered="#{!row.isGlobal()}"/>
                 </p:column>
 
-                <p:column headerText="Mandant" priority="1"
+                <p:column headerText="Mandant"
                           sortBy="#{row.mandat}" filterBy="#{row.mandat}"
                           filterMatchMode="contains"
                           rendered="#{cronBackingBean.isRoot()}" width="9%">
                     <h:outputText value="#{row.mandat}"/>
                 </p:column>
 
-                <p:column headerText="Bereich" priority="2"
+                <p:column headerText="Bereich"
                           sortBy="#{row.getScope()}" width="10%">
                     <h:outputText value="#{cronBackingBean.getScopeLabel(row)}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Ausführung')}" priority="2" width="13%">
+                <p:column headerText="#{i18n.t('Ausführung')}" width="13%">
                     <p:commandButton value="#{row.cronExpression}"
                                      icon="pi pi-calendar"
                                      action="#{cronBackingBean.select(row.getCronName(), row.mandat)}"
@@ -85,7 +85,7 @@
                                      update="@form:bem"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Letzter Lauf')}" priority="3" width="11%">
+                <p:column headerText="#{i18n.t('Letzter Lauf')}" width="11%">
                     <h:panelGroup layout="block" styleClass="white-space-nowrap">
                         <p:commandButton icon="pi pi-clock"
                                          ajax="true"
@@ -112,17 +112,17 @@
 
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Zähler')}" priority="4" width="6%">
+                <p:column headerText="#{i18n.t('Zähler')}" width="6%" styleClass="pt-mobil-aus">
                     <h:outputText value=" #{row.getCron().getCounter()}"
                                   rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Letzte Dauer')} (s)" priority="4" width="6%">
+                <p:column headerText="#{i18n.t('Letzte Dauer')} (s)" width="6%" styleClass="pt-mobil-aus">
                     <h:outputText value=" #{row.getCron().getLastSeconds()}"
                                   rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Nächster Lauf')}" priority="3" width="11%">
+                <p:column headerText="#{i18n.t('Nächster Lauf')}" width="11%">
                     <h:panelGroup layout="block" rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}">
                         <h:outputText value="#{cronBackingBean.getNextRun(row)}">
                             <f:convertDateTime locale="de" pattern="dd.MM.yy HH:mm" timeZone="Europe/Zurich"/>
@@ -132,7 +132,7 @@
                     </h:panelGroup>
                 </p:column>
 
-                <p:column headerText="Autostart" priority="5"
+                <p:column headerText="Autostart"
                           sortBy="#{row.startup}" width="110">
                     <h:panelGroup layout="block">
                         <p:commandButton value="Ein"
@@ -153,7 +153,7 @@
                     </h:panelGroup>
                 </p:column>
 
-                <p:column headerText="Aktiv" priority="2"
+                <p:column headerText="Aktiv"
                           sortBy="#{row.enabled}" width="110">
                     <h:panelGroup layout="block">
                         <p:commandButton value="Ja"
@@ -207,7 +207,6 @@
                       id="bem"
                       widgetVar="bemDlg"
                       modal="true"
-                      columnClasses="label-column, input-column"
                       showEffect="fade"
                       hideEffect="fade"
                       resizable="false">
@@ -222,7 +221,7 @@
                     <h:outputText value=""/>
                     <p:messages id="ms"/>
 
-                    <h:panelGroup colspan="3" styleClass="dialog-buttons">
+                    <h:panelGroup styleClass="dialog-buttons">
                         <p:commandButton value="#{i18n.t('Speichern')}"
                                          icon="pi pi-check"
                                          actionListener="#{cronBackingBean.save()}"

@@ -174,13 +174,14 @@
                     <p:divider styleClass="my-2"/>
 
                     <div class="flex gap-2 align-items-center">
-                        <p:fileUpload mode="advanced" auto="true" allowTypes="/(\.|\/)(json)$/"
-                                      maxFileSize="100000" maxFiles="1"
+                        <p:fileUpload mode="advanced" auto="true"
                                       label="JSON importieren" uploadLabel="Importieren"
                                       cancelLabel="Abbrechen"
                                       listener="#{oidcConfigBackingBean.uploadJson}"
                                       update="dialogContent"
-                                      skinSimple="true"/>
+                                      skinSimple="true">
+                            <p:validateFile allowTypes="/(\.|\/)(json)$/i" sizeLimit="100000"/>
+                        </p:fileUpload>
                     </div>
 
                 </h:panelGroup>
