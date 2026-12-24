@@ -452,8 +452,17 @@ html[data-theme="dark"] {
 .pt-formular .ui-inputfield:not(.ui-inputnumber-input),
 .pt-formular .ui-selectonemenu,
 .pt-formular .ui-password,
-.pt-formular .ui-datepicker {
+.pt-formular .p-datepicker {
     width: 100%;
+}
+
+/* Kalenderknopf neben dem Feld (Karte 3205): Das Feld hat 100% Breite und schob ihn sonst auf die nächste Zeile. */
+.pt-formular .p-datepicker {
+    display: flex;
+}
+
+.pt-formular .p-datepicker > .ui-inputfield {
+    min-width: 0;
 }
 
 /* Inhalt einer Seite unter dem Seitenkopf: Fläche mit Rahmen, wie sie vorher das äussere Fieldset gab. */

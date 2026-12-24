@@ -5,6 +5,8 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-24 | 3205 | `layout.css`, `button-spacing.css`: the rules for the date field address `.p-datepicker`; field and button in one line in `pt-formular`, no spacing between them elsewhere |
+| 2026-12-24 | 3153 | `MusterBilderPlaywrightIT` compares list, dialog, form and style guide with accepted pictures, `bildvergleich.sh` runs it locally and accepts a new state ([ui/UI_GRUNDLAGE.md](ui/UI_GRUNDLAGE.md)). The Playwright image in the CI has the version of the library again (1.66.1). Test scope only |
 | 2026-12-24 | 3204 | Library updated: the optional dependency `selenium-java` is gone from `plaintext-root-common` and `plaintext-admin-cron`, no code used it. |
 | 2026-12-24 | 3189 | Messages from Java appear in the language of the user: `FacesMessages` (and `Meldung` on pages without JSF) translates title and text through `I18nService.translateMessage`; values are placeholders in the seed file (`Mandat '%1' erstellt.`). Callers unchanged. Unknown messages stay German and are not stored. 177 texts of root in en, fr, it; `MeldungstexteUebersetztTest` finds message texts in the source and demands their rows. No migration |
 | 2026-12-24 | 3190 | Contradictions between translation files go on the bus after the start (`I18nSeedsRead`, `I18nSeedReporter`), with module and file of every translation. An empty list is published too, so that a listener notices a resolved one; an unreadable file suppresses the message. No migration |

@@ -38,6 +38,8 @@ exhaustive.
 ## [3.193.0] - 2026-12-24
 
 ### Fixed
+- Forms with `pt-formular`: the calendar button of `p:datePicker` stands beside the field, no longer below it, and touches it
+  on every page, without the general spacing between buttons (Karte 3205).
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
   `oidc_subject`. The migrations delete nothing and abort on duplicates: count before the rollout, see
