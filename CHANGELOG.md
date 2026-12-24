@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- After the start root publishes contradictions between the translation files of the modules on the bus (`I18nSeedsRead`,
+  Karte 3190), for a module that turns them into a task.
+
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
