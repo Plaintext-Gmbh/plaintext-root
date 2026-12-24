@@ -4,6 +4,7 @@
 package ch.plaintext.cron;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.utils.TimeUtil;
 import it.sauronsoftware.cron4j.Predictor;
@@ -20,6 +21,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
+import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -118,6 +121,29 @@ public class CronBackingBean implements Serializable {
         }
     }
 
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante von {@link #select} — Name und Mandat kommen als
+     * render-zeitfester Request-Parameter (f:param in cron.xhtml, zusammengesetzt mit «|»).
+     * {@link #findCron(String, String)} sucht ausschliesslich in der sichtbaren Liste
+     * ({@code crons}); nicht gefunden: nichts tun und Meldung zeigen (Sicherheitsbedingung
+     * Entscheid Daniel, 3173).
+     */
+    public void selectBySchluessel() {
+        String schluessel = ZeilenSchluessel.text();
+        int trenner = schluessel == null ? -1 : schluessel.lastIndexOf('|');
+        if (trenner < 1 || trenner == schluessel.length() - 1) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        String name = schluessel.substring(0, trenner);
+        String mandat = schluessel.substring(trenner + 1);
+        if (findCron(name, mandat) == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        select(name, mandat);
+    }
+
     public void validate() {
         FacesContext fc = FacesContext.getCurrentInstance();
 
@@ -178,6 +204,52 @@ public class CronBackingBean implements Serializable {
             cronController.save(cfg);
             refreshCrons();
         }
+    }
+
+    // ---------- Karte 3173: Zwei-Tab-sichere Varianten ----------
+    // Schluesselaufbau wie bei selectBySchluessel: "name|mandat", Aufloesung nur ueber die
+    // sichtbare Liste ({@code crons}); nicht gefunden: nichts tun und Meldung zeigen.
+
+    public void toggleEnabledBySchluessel() {
+        aufZustand(this::isEnabled, this::toggleEnabled);
+    }
+
+    public void toggleStartupBySchluessel() {
+        aufZustand(this::isStartup, this::toggleStartup);
+    }
+
+    public void triggerBySchluessel() {
+        mitSchluesselGefunden(ZeilenSchluessel.text(), this::trigger);
+    }
+
+    /** Key "name|mandat|target": the button sends the state it promises, so a stale tab cannot switch the other way. */
+    private void aufZustand(BiPredicate<String, String> zustand, BiConsumer<String, String> umschalten) {
+        String schluessel = ZeilenSchluessel.text();
+        boolean ziel = schluessel != null && schluessel.endsWith("|true");
+        if (!ziel && (schluessel == null || !schluessel.endsWith("|false"))) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        mitSchluesselGefunden(schluessel.substring(0, schluessel.lastIndexOf('|')), (name, mandat) -> {
+            if (zustand.test(name, mandat) != ziel) {
+                umschalten.accept(name, mandat);
+            }
+        });
+    }
+
+    private void mitSchluesselGefunden(String schluessel, BiConsumer<String, String> aktion) {
+        int trenner = schluessel == null ? -1 : schluessel.lastIndexOf('|');
+        if (trenner < 1 || trenner == schluessel.length() - 1) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        String name = schluessel.substring(0, trenner);
+        String mandat = schluessel.substring(trenner + 1);
+        if (findCron(name, mandat) == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        aktion.accept(name, mandat);
     }
 
     public void trigger(String name, String mandat) {

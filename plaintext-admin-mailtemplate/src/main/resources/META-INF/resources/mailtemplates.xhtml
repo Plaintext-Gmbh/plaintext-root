@@ -1,8 +1,8 @@
 <ui:composition xmlns:c="jakarta.tags.core" xmlns:h="http://java.sun.com/jsf/html"
                 xmlns:ui="http://java.sun.com/jsf/facelets"
-                xmlns:pt="http://plaintext.ch/ui"
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://plaintext.ch/ui"
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
 
     <f:metadata>
@@ -41,15 +41,14 @@
                         </h:outputText>
                     </p:column>
                     <p:column headerText="" styleClass="text-center" width="110">
-                        <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Override ändern')}" process="@this"
-                                         actionListener="#{mailTemplateBean.edit(t)}" update="fm"
-                                         styleClass="ui-button-flat"/>
-                        <p:commandButton icon="pi pi-trash" title="#{i18n.t('Override entfernen (Code-Default gilt wieder)')}" process="@this"
-                                         actionListener="#{mailTemplateBean.delete(t)}" update="fm"
-                                         styleClass="ui-button-flat ui-button-danger">
-                            <p:confirm header="#{i18n.t('Entfernen')}" message="#{i18n.t('Override «%1» entfernen — künftig gilt wieder der Code-Default?').replace('%1', '' += (t.templateKey))}"
-                                       icon="pi pi-exclamation-triangle"/>
-                        </p:commandButton>
+                        <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber
+                             die sichtbare Liste (Zwei-Tabs-Fehler, siehe MailTemplateBackingBean) -->
+                        <pt:zeilenAktion action="#{mailTemplateBean.editBySchluessel()}" key="#{t.id}" update="fm"
+                                         title="#{i18n.t('Override ändern')}"/>
+                        <pt:deleteButton action="#{mailTemplateBean.deleteBySchluessel()}" key="#{t.id}" update="fm"
+                                         title="#{i18n.t('Override entfernen (Code-Default gilt wieder)')}"
+                                         header="#{i18n.t('Entfernen')}"
+                                         message="#{i18n.t('Override «%1» entfernen — künftig gilt wieder der Code-Default?').replace('%1', '' += (t.templateKey))}"/>
                     </p:column>
                 </p:dataTable>
             </p:fieldset>

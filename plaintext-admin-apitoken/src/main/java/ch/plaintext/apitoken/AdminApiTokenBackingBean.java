@@ -7,6 +7,7 @@
 package ch.plaintext.apitoken;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -123,6 +124,21 @@ public class AdminApiTokenBackingBean implements Serializable {
         apiTokenService.invalidateTokenByAdmin(tokenId, mandat);
         addInfo("Token wurde invalidiert.");
         loadTokens();
+    }
+
+    // ---------- Karte 3173: Zwei-Tab-sichere Variante ----------
+    // Der Schluessel (Token-Id) kommt als render-zeitfester Request-Parameter (pt:zeilenAktion /
+    // pt:deleteButton mit key=...). Der Eintrag wird nur in der sichtbaren Liste gesucht ({@code tokens});
+    // nicht gefunden: nichts tun und Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
+
+    public void invalidateTokenBySchluessel() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        tokens.stream().filter(t -> id.equals(t.getId())).findFirst()
+                .ifPresentOrElse(t -> invalidateToken(t.getId()), ZeilenSchluessel::fehltMeldung);
     }
 
     public boolean hasTokens() {

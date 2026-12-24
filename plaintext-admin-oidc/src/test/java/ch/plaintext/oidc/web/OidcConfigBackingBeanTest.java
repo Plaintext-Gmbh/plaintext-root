@@ -4,9 +4,11 @@
 package ch.plaintext.oidc.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,6 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -118,5 +121,42 @@ class OidcConfigBackingBeanTest {
 
         verify(oidcConfigService, never()).save(any());
         verify(facesContext).validationFailed();
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    private void mitSchluessel(String wert) {
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, wert));
+    }
+
+    @Test
+    @DisplayName("selectBySchluessel mit fremder Id tut nichts und meldet")
+    void selectBySchluesselMitFremderIdTutNichts() {
+        OidcConfig cfg = new OidcConfig();
+        cfg.setId(1L);
+        bean.setConfigs(List.of(cfg));
+        mitSchluessel("999999");
+
+        bean.selectBySchluessel();
+
+        assertThat(bean.getSelected()).isNull();
+        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
+        verify(facesContext).addMessage(isNull(), captor.capture());
+        assertThat(captor.getValue().getSeverity()).isEqualTo(FacesMessage.SEVERITY_WARN);
+    }
+
+    @Test
+    @DisplayName("selectBySchluessel mit eigener Id waehlt den Eintrag")
+    void selectBySchluesselMitEigenerIdWaehlt() {
+        OidcConfig cfg = new OidcConfig();
+        cfg.setId(1L);
+        bean.setConfigs(List.of(cfg));
+        mitSchluessel("1");
+
+        bean.selectBySchluessel();
+
+        assertThat(bean.getSelected()).isSameAs(cfg);
     }
 }

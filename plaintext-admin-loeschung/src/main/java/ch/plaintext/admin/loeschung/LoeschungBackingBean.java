@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.admin.loeschung;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,8 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Bean der Root-Seite {@code loeschung.xhtml} (Karte 2571). Jede Aktion prüft ROOT selbst, nicht nur das Menü. */
 @OhneAltesModul
@@ -82,6 +85,41 @@ public class LoeschungBackingBean {
 
     public void ausnehmen(String kunde, boolean ja) {
         tue(() -> dienst.ausnehmen(kunde, ja), kunde + (ja ? " ausgenommen." : " nicht mehr ausgenommen."));
+    }
+
+    // Karte 3173: the buttons send the tenant of the clicked row; it is looked up among the open rows of the list only.
+
+    public void anfragenBySchluessel() {
+        mitZeile(z -> anfragen(z.kunde()));
+    }
+
+    public void offboardingBySchluessel() {
+        mitZeile(z -> offboarding(z.kunde()));
+    }
+
+    public void kuendigenBySchluessel() {
+        mitZeile(z -> kuendigen(z.kunde()));
+    }
+
+    public void kuendigungZurueckBySchluessel() {
+        mitZeile(z -> kuendigungZurueck(z.kunde()));
+    }
+
+    public void ausnehmenBySchluessel() {
+        // The button sends its target ("tenant|true"): a stale tab must not take the protection away again.
+        String schluessel = ZeilenSchluessel.text();
+        boolean ja = schluessel != null && schluessel.endsWith("|true");
+        mitZeile(z -> z.kunde() + "|" + ja, z -> ausnehmen(z.kunde(), ja));
+    }
+
+    private void mitZeile(Consumer<Zeile> aktion) {
+        mitZeile(Zeile::kunde, aktion);
+    }
+
+    private void mitZeile(Function<Zeile, String> schluessel, Consumer<Zeile> aktion) {
+        meldung = null;
+        getZeilen().stream().filter(z -> z.offen() && ZeilenSchluessel.ist(schluessel.apply(z))).findFirst()
+                .ifPresentOrElse(aktion, ZeilenSchluessel::fehltMeldung);
     }
 
     public String getBestaetigung() {

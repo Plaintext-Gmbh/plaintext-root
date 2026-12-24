@@ -78,23 +78,28 @@
                 </p:column>
 
                 <p:column headerText="#{i18n.t('Ausführung')}" width="13%">
+                    <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
                     <p:commandButton value="#{row.cronExpression}"
                                      icon="pi pi-calendar"
-                                     action="#{cronBackingBean.select(row.getCronName(), row.mandat)}"
-                                     oncomplete="PF('bemDlg').show()"
-                                     update="@form:bem"/>
+                                     action="#{cronBackingBean.selectBySchluessel()}"
+                                     oncomplete="if (args &amp;&amp; !args.validationFailed) { PF('bemDlg').show(); }"
+                                     update="@form:bem">
+                        <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}"/>
+                    </p:commandButton>
                 </p:column>
 
                 <p:column headerText="#{i18n.t('Letzter Lauf')}" width="11%">
                     <h:panelGroup layout="block" styleClass="white-space-nowrap">
                         <p:commandButton icon="pi pi-clock"
                                          ajax="true"
-                                         actionListener="#{cronBackingBean.trigger(row.getCronName(), row.mandat)}"
+                                         action="#{cronBackingBean.triggerBySchluessel()}"
                                          update="@form"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
                                          title="#{i18n.t('Jetzt ausführen')}"
-                                         rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat) and !row.getCron().running}"/>
+                                         rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat) and !row.getCron().running}">
+                            <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}"/>
+                        </p:commandButton>
 
                         <h:outputText value="#{row.getCron().getLastRun()}"
                                       rendered="#{!row.getCron().running and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}">
@@ -138,18 +143,24 @@
                         <p:commandButton value="#{i18n.t('Ein')}"
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
-                                         actionListener="#{cronBackingBean.toggleStartup(row.getCronName(), row.mandat)}"
+                                         action="#{cronBackingBean.toggleStartupBySchluessel()}"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
-                                         rendered="#{cronBackingBean.isStartup(row.getCronName(), row.mandat) and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
+                                         rendered="#{cronBackingBean.isStartup(row.getCronName(), row.mandat) and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}">
+                            <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                            <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}|false"/>
+                        </p:commandButton>
                         <p:commandButton value="#{i18n.t('Aus')}"
                                          icon="pi pi-times"
-                                         actionListener="#{cronBackingBean.toggleStartup(row.getCronName(), row.mandat)}"
+                                         action="#{cronBackingBean.toggleStartupBySchluessel()}"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
-                                         rendered="#{!cronBackingBean.isStartup(row.getCronName(), row.mandat) and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}" styleClass="w-full"/>
+                                         rendered="#{!cronBackingBean.isStartup(row.getCronName(), row.mandat) and cronBackingBean.isEnabled(row.getCronName(), row.mandat)}" styleClass="w-full">
+                            <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                            <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}|true"/>
+                        </p:commandButton>
                     </h:panelGroup>
                 </p:column>
 
@@ -159,19 +170,25 @@
                         <p:commandButton value="#{i18n.t('Ja')}"
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
-                                         actionListener="#{cronBackingBean.toggleEnabled(row.getCronName(), row.mandat)}"
+                                         action="#{cronBackingBean.toggleEnabledBySchluessel()}"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
-                                         rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
+                                         rendered="#{cronBackingBean.isEnabled(row.getCronName(), row.mandat)}">
+                            <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                            <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}|false"/>
+                        </p:commandButton>
                         <p:commandButton value="#{i18n.t('Nein')}"
                                          icon="pi pi-times"
                                          styleClass="ui-button-danger w-full"
-                                         actionListener="#{cronBackingBean.toggleEnabled(row.getCronName(), row.mandat)}"
+                                         action="#{cronBackingBean.toggleEnabledBySchluessel()}"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
-                                         rendered="#{!cronBackingBean.isEnabled(row.getCronName(), row.mandat)}"/>
+                                         rendered="#{!cronBackingBean.isEnabled(row.getCronName(), row.mandat)}">
+                            <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                            <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}|true"/>
+                        </p:commandButton>
                     </h:panelGroup>
                 </p:column>
 

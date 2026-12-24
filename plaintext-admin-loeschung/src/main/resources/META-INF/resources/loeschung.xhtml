@@ -36,12 +36,12 @@
                     <p:column headerText="#{i18n.t('Nächste Frist')}">#{z.naechster}</p:column>
                     <p:column headerText="#{i18n.t('Aktionen')}">
                         <h:panelGroup rendered="#{z.offen}">
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Jetzt anfragen')}" action="#{loeschungBackingBean.anfragen(z.kunde)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung erfassen')}" action="#{loeschungBackingBean.kuendigen(z.kunde)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung zurück')}" action="#{loeschungBackingBean.kuendigungZurueck(z.kunde)}"/>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Jetzt anfragen')}" action="#{loeschungBackingBean.anfragenBySchluessel()}"><f:param name="ptZeilenSchluessel" value="#{z.kunde}"/></p:commandButton>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung erfassen')}" action="#{loeschungBackingBean.kuendigenBySchluessel()}"><f:param name="ptZeilenSchluessel" value="#{z.kunde}"/></p:commandButton>
+                            <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{i18n.t('Kündigung zurück')}" action="#{loeschungBackingBean.kuendigungZurueckBySchluessel()}"><f:param name="ptZeilenSchluessel" value="#{z.kunde}"/></p:commandButton>
                             <p:commandButton ajax="false" styleClass="ui-button-outlined" value="#{z.ausgenommen ? i18n.t('Nicht mehr ausnehmen') : i18n.t('Ausnehmen')}"
-                                             action="#{loeschungBackingBean.ausnehmen(z.kunde, not z.ausgenommen)}"/>
-                            <p:commandButton ajax="false" styleClass="ui-button-danger" value="#{i18n.t('Offboarding und Löschung jetzt')}" action="#{loeschungBackingBean.offboarding(z.kunde)}"/>
+                                             action="#{loeschungBackingBean.ausnehmenBySchluessel()}"><f:param name="ptZeilenSchluessel" value="#{z.kunde}|#{not z.ausgenommen}"/></p:commandButton>
+                            <p:commandButton ajax="false" styleClass="ui-button-danger" value="#{i18n.t('Offboarding und Löschung jetzt')}" action="#{loeschungBackingBean.offboardingBySchluessel()}"><f:param name="ptZeilenSchluessel" value="#{z.kunde}"/></p:commandButton>
                         </h:panelGroup>
                     </p:column>
                     <p:column headerText="#{i18n.t('Protokoll')}"><pre class="pt-code pt-klein m-0">#{z.protokoll}</pre></p:column>

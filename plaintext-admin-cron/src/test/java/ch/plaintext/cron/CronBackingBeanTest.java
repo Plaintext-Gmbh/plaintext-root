@@ -4,7 +4,9 @@
 package ch.plaintext.cron;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -720,5 +722,72 @@ class CronBackingBeanTest {
         backingBean.init();
 
         assertThat(backingBean.getCrons()).isEmpty();
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    @Test
+    void selectBySchluesselMitFremdemSchluesselTutNichts() {
+        setupCronsMapAndRefresh("mandatA", false);
+        FacesContext facesContext = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap())
+                .thenReturn(Map.of(ZeilenSchluessel.PARAM, "Fremd|mandatA"));
+
+        try (MockedStatic<FacesContext> facesStatic = mockStatic(FacesContext.class)) {
+            facesStatic.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.selectBySchluessel();
+            backingBean.triggerBySchluessel();
+        }
+
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(backingBean, "selected")).isNull();
+        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
+        verify(facesContext, times(2)).addMessage(isNull(), captor.capture());
+        assertThat(captor.getValue().getSeverity()).isEqualTo(FacesMessage.SEVERITY_WARN);
+    }
+
+    @Test
+    void umschalterStelltDenZustandDesKnopfsHerUndDrehtNichtZurueck() {
+        setupCronsMapAndRefresh("mandatA", false);
+        when(cronController.save(any())).thenAnswer(i -> i.getArgument(0));
+        FacesContext facesContext = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        try (MockedStatic<FacesContext> facesStatic = mockStatic(FacesContext.class)) {
+            facesStatic.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            for (boolean ziel : new boolean[] {true, true, false, false}) {
+                when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, "Cron1|mandatA|" + ziel));
+                backingBean.toggleEnabledBySchluessel();
+                backingBean.toggleStartupBySchluessel();
+                assertThat(backingBean.isEnabled("Cron1", "mandatA")).isEqualTo(ziel);
+                assertThat(backingBean.isStartup("Cron1", "mandatA")).isEqualTo(ziel);
+            }
+            clearInvocations(cronController);
+            for (String falsch : new String[] {"Cron1|mandatA", "Fremd|mandatA|true"}) {
+                when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, falsch));
+                backingBean.toggleEnabledBySchluessel();
+                backingBean.toggleStartupBySchluessel();
+            }
+            verify(cronController, never()).save(any());
+        }
+    }
+
+    @Test
+    void selectBySchluesselMitEigenemSchluesselWaehlt() {
+        setupCronsMapAndRefresh("mandatA", false);
+        FacesContext facesContext = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap())
+                .thenReturn(Map.of(ZeilenSchluessel.PARAM, "Cron1|mandatA"));
+
+        try (MockedStatic<FacesContext> facesStatic = mockStatic(FacesContext.class)) {
+            facesStatic.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.selectBySchluessel();
+        }
+
+        assertThat(org.springframework.test.util.ReflectionTestUtils.getField(backingBean, "selected")).isNotNull();
+        assertThat(((ch.plaintext.cron.CronConfigEntity) org.springframework.test.util.ReflectionTestUtils.getField(backingBean, "selected")).getCronName()).isEqualTo("Cron1");
     }
 }

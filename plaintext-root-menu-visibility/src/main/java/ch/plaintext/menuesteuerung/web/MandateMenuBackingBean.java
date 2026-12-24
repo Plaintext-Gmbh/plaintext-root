@@ -4,6 +4,7 @@
 package ch.plaintext.menuesteuerung.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.menu.MenuAnnotation;
 import ch.plaintext.boot.menu.ModuleRoleService;
@@ -333,6 +334,28 @@ public class MandateMenuBackingBean implements Serializable {
      */
     public void edit() {
         log.debug("Edit called for mandate: {}", selected != null ? selected.getMandateName() : "null");
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante des Zeilen-«Bearbeiten» — die Mandats-Konfigurations-
+     * Id kommt als render-zeitfester Request-Parameter (f:param in mandatemenu.xhtml). Der Eintrag
+     * wird nur in der sichtbaren Liste gesucht ({@code mandates}); nicht gefunden: {@code selected}
+     * bleibt unverändert und eine Meldung erscheint, die Weiterleitung erfolgt nicht.
+     */
+    public void editBySchluessel() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null || mandates == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        MandateMenuConfig treffer = mandates.stream()
+                .filter(m -> id.equals(m.getId())).findFirst().orElse(null);
+        if (treffer == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        selected = treffer;
+        edit();
     }
 
     /**

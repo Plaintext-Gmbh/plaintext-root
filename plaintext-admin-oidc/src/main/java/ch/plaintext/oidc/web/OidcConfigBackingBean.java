@@ -4,6 +4,7 @@
 package ch.plaintext.oidc.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
@@ -139,6 +140,22 @@ public class OidcConfigBackingBean implements Serializable {
     public void select(OidcConfig config) {
         this.selected = config;
         this.testResult = null;
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante von {@link #select} — die Konfigurations-Id kommt als
+     * render-zeitfester Request-Parameter (pt:zeilenAktion). Der Eintrag wird nur in der Liste
+     * gesucht, die der Benutzer sehen darf ({@code configs}); nicht gefunden: nichts tun und
+     * Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
+     */
+    public void selectBySchluessel() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null || configs == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        configs.stream().filter(c -> id.equals(c.getId())).findFirst()
+                .ifPresentOrElse(this::select, ZeilenSchluessel::fehltMeldung);
     }
 
     /**

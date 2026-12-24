@@ -93,13 +93,14 @@
                     </p:column>
 
                     <p:column headerText="#{i18n.t('Aktionen')}" styleClass="text-center" width="150">
+                        <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
                         <p:commandButton value="#{i18n.t('Bearbeiten')}"
                                          icon="pi pi-pencil"
                                          styleClass="ui-button-warning"
-                                         action="#{mandateMenuBackingBean.edit}"
+                                         action="#{mandateMenuBackingBean.editBySchluessel()}"
                                          process="@this"
-                                         oncomplete="window.location='mandatemenudetail.xhtml'">
-                            <f:setPropertyActionListener target="#{mandateMenuBackingBean.selected}" value="#{mandate}"/>
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed) { window.location='mandatemenudetail.xhtml'; }">
+                            <f:param name="ptZeilenSchluessel" value="#{mandate.id}"/>
                         </p:commandButton>
                     </p:column>
 

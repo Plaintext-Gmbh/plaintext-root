@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.flyway;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.flywaydb.core.Flyway;
@@ -130,7 +131,6 @@ public class FlywayService {
             log.warn("DataSource is null");
             return;
         }
-
         // Karte 458 (java:S2077): installedRank is bound as a parameter instead of being
         // concatenated into the SQL text. The value is an int and therefore not injectable, but
         // a PreparedStatement makes that provable rather than merely arguable.
@@ -149,6 +149,35 @@ public class FlywayService {
 
         } catch (Exception e) {
             log.error("Error deleting Flyway schema history entry with installed_rank: " + installedRank, e);
+        }
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante — der installed_rank kommt als render-zeitfester
+     * Request-Parameter (f:param in flyway.xhtml). Der Eintrag wird nur gelöscht, wenn er in der
+     * Liste steht, die der Benutzer sehen darf ({@link #infoFromDatabase()}); nicht gefunden:
+     * nichts tun und Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
+     */
+    public void deleteHistoryEntryBySchluessel() {
+        String schluessel = ZeilenSchluessel.text();
+        final Integer rank = alsZahl(schluessel);
+        boolean sichtbar = rank != null
+                && infoFromDatabase().stream().anyMatch(e -> rank.equals(e.getInstalledRank()));
+        if (!sichtbar) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        deleteHistoryEntry(rank);
+    }
+
+    private static Integer alsZahl(String wert) {
+        if (wert == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(wert);
+        } catch (NumberFormatException e) {
+            return null;
         }
     }
 

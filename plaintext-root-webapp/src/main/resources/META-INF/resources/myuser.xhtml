@@ -136,8 +136,9 @@
                             </p:column>
                             <p:column headerText="#{i18n.t('Aktion')}">
                                 <p:commandButton value="#{i18n.t('Widerrufen')}" icon="pi pi-ban" styleClass="ui-button-danger"
-                                                 action="#{myUserInfoBackingBean.widerrufeToken(t.id())}"
+                                                 action="#{myUserInfoBackingBean.widerrufeTokenBySchluessel()}"
                                                  process="@this" update=":fm:passwordPanel">
+                                    <f:param name="ptZeilenSchluessel" value="#{t.id()}"/>
                                     <p:confirm header="#{i18n.t('API-Tokens widerrufen?')}"
                                                message="#{i18n.t('Wer dieses Token benutzt, verliert sofort den Zugang.')}"
                                                icon="pi pi-exclamation-triangle"/>

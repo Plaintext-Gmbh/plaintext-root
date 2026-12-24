@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyRememberMe;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -23,12 +24,14 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -1219,5 +1222,58 @@ class MyUserBackingBeanTest {
         }
 
         verify(repo).delete(testUser);
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    @Test
+    void editBySchluesselMitFremderNummerTutNichts() {
+        testUser.setUsername("mia");
+        ReflectionTestUtils.setField(backingBean, "users", List.of(testUser));
+        when(externalContext.getRequestParameterMap())
+                .thenReturn(Map.of(ZeilenSchluessel.PARAM, "fremd"));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.editBySchluessel();
+        }
+
+        assertNull(backingBean.getSelected());
+        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
+        verify(facesContext).addMessage(isNull(), captor.capture());
+        assertEquals(FacesMessage.SEVERITY_WARN, captor.getValue().getSeverity());
+    }
+
+    @Test
+    void editBySchluesselMitEigenemBenutzerOeffnetDenDialog() {
+        testUser.setUsername("mia");
+        ReflectionTestUtils.setField(backingBean, "users", List.of(testUser));
+        when(externalContext.getRequestParameterMap())
+                .thenReturn(Map.of(ZeilenSchluessel.PARAM, "mia"));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.editBySchluessel();
+        }
+
+        assertSame(testUser, backingBean.getSelected());
+    }
+
+    @Test
+    void deleteRememberMeBySchluesselMitFremderNummerTutNichts() {
+        testUser.setUsername("mia");
+        ReflectionTestUtils.setField(backingBean, "users", List.of(testUser));
+        when(externalContext.getRequestParameterMap())
+                .thenReturn(Map.of(ZeilenSchluessel.PARAM, "fremd"));
+        when(facesContext.getExternalContext()).thenReturn(externalContext);
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.deleteRememberMeForUserBySchluessel();
+        }
+
+        verify(rememberMeRepo, never()).deleteAllByUsername(anyString());
     }
 }

@@ -114,15 +114,11 @@
                     <p:column headerText="#{i18n.t('Aktionen')}"
                               visible="#{i18nBackingBean.spalteSichtbar('aktionen')}"
                               width="#{i18nBackingBean.anzeige.breite('aktionen')}" styleClass="text-center">
-                        <p:commandButton icon="pi pi-trash" styleClass="ui-button-danger ui-button-sm"
-                                         actionListener="#{i18nBackingBean.delete()}"
-                                         update=":fm:tbl" process="@this"
-                                         title="#{i18n.t('Löschen')}">
-                            <f:setPropertyActionListener target="#{i18nBackingBean.selected}" value="#{obj}"/>
-                            <p:confirm header="#{i18n.t('Bestätigung')}"
-                                       message="#{i18n.t('Übersetzung «%1» (%2) wirklich löschen?').replace('%1', '' += (obj.defaultLabel)).replace('%2', '' += (obj.languageCode))}"
-                                       icon="pi pi-exclamation-triangle"/>
-                        </p:commandButton>
+                        <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                        <pt:deleteButton action="#{i18nBackingBean.deleteBySchluessel()}" key="#{obj.id}"
+                                         update=":fm:tbl" title="#{i18n.t('Löschen')}"
+                                         header="#{i18n.t('Bestätigung')}"
+                                         message="#{i18n.t('Übersetzung «%1» (%2) wirklich löschen?').replace('%1', '' += (obj.defaultLabel)).replace('%2', '' += (obj.languageCode))}"/>
                     </p:column>
                 </p:dataTable>
 

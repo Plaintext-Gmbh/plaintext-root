@@ -100,12 +100,14 @@
                                    type="none"
                                    emptyMessage="#{i18n.t('Keine Mandate vorhanden')}">
                             <div class="mandat-item #{mandat eq mandateBackingBean.selectedMandat ? 'selected' : ''}">
-                                <p:commandLink action="#{mandateBackingBean.selectMandat()}"
+                                <!-- Karte 3173: Schluessel render-zeitfest mitschicken (Zwei-Tabs-
+                                     Fehler); die Aufloesung passiert in selectMandatBySchluessel
+                                     ausschliesslich ueber die sichtbare Liste. -->
+                                <p:commandLink action="#{mandateBackingBean.selectMandatBySchluessel()}"
                                              update="@form"
                                              process="@this"
                                              styleClass="ui-widget">
-                                    <f:setPropertyActionListener value="#{mandat}"
-                                                                target="#{mandateBackingBean.selectedMandat}"/>
+                                    <f:param name="ptZeilenSchluessel" value="#{mandat}"/>
                                     <i class="pi pi-folder mr-2"/>
                                     <h:outputText value="#{mandat}"/>
                                     <h:outputText value=" (#{i18n.t('aktiv')})"

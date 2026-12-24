@@ -52,11 +52,10 @@
                     </p:column>
 
                     <p:column headerText="" width="60">
-                        <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Bearbeiten')}"
-                                         actionListener="#{oidcConfigBackingBean.select(cfg)}"
-                                         oncomplete="PF('dlg').show()"
-                                         update=":fm:detailDialog" process="@this"
-                                         styleClass="ui-button-outlined ui-button-sm ui-button-rounded"/>
+                        <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                        <pt:zeilenAktion action="#{oidcConfigBackingBean.selectBySchluessel()}" key="#{cfg.id}"
+                                         update=":fm:detailDialog" title="#{i18n.t('Bearbeiten')}"
+                                         oncomplete="PF('dlg').show()"/>
                     </p:column>
 
                 </p:dataTable>

@@ -75,16 +75,12 @@
                         <pt:colText header="#{i18n.t('Erstellt')}" value="#{row.createdAt}"/>
 
                         <p:column headerText="#{i18n.t('Aktion')}">
-                            <p:commandButton icon="pi pi-ban"
-                                             styleClass="ui-button-danger ui-button-rounded"
-                                             title="#{i18n.t('Token invalidieren')}"
-                                             action="#{adminApiTokenBean.invalidateToken(row.id)}"
-                                             update=":fm:tokenTable"
-                                             process="@this">
-                                <p:confirm header="#{i18n.t('Token invalidieren?')}"
-                                           message="#{i18n.t('Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (row.tokenName)).replace('%2', '' += (row.userEmail))}"
-                                           icon="pi pi-exclamation-triangle"/>
-                            </p:commandButton>
+                            <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                            <pt:deleteButton action="#{adminApiTokenBean.invalidateTokenBySchluessel()}" key="#{row.id}"
+                                             update=":fm:tokenTable" title="#{i18n.t('Token invalidieren')}" icon="pi pi-ban"
+                                             btnClass="ui-button-rounded"
+                                             header="#{i18n.t('Token invalidieren?')}"
+                                             message="#{i18n.t('Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (row.tokenName)).replace('%2', '' += (row.userEmail))}"/>
                         </p:column>
 
                     </pt:table>

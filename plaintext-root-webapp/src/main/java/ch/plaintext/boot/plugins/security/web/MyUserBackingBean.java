@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.boot.StartpageResolver;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.audit.DestructiveActionAuditService;
@@ -347,6 +348,54 @@ public class MyUserBackingBean implements Serializable {
     public void edit(MyUserEntity user) {
         selected = user;
         select();
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante von {@link #edit} — der Benutzername kommt als
+     * render-zeitfester Request-Parameter (pt:zeilenAktion). Der Benutzer wird nur in der Liste
+     * gesucht, die der Benutzer sehen darf ({@code users}); nicht gefunden: nichts tun und
+     * Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
+     */
+    public void editBySchluessel() {
+        MyUserEntity user = sichtbarerBenutzer();
+        if (user != null) {
+            edit(user);
+        }
+    }
+
+    /** Karte 3173: Zwei-Tab-sichere Variante von {@link #deleteRememberMeForUser}, Aufloesung wie {@link #editBySchluessel}. */
+    public void deleteRememberMeForUserBySchluessel() {
+        MyUserEntity user = sichtbarerBenutzer();
+        if (user != null) {
+            deleteRememberMeForUser(user.getUsername());
+        }
+    }
+
+    /** Benutzer zum Schluessel aus dem Request, aber nur aus der sichtbaren Liste. */
+    private MyUserEntity sichtbarerBenutzer() {
+        String schluessel = ZeilenSchluessel.text();
+        if (schluessel == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return null;
+        }
+        return users.stream().filter(u -> schluessel.equals(u.getUsername())).findFirst()
+                .orElseGet(() -> {
+                    ZeilenSchluessel.fehltMeldung();
+                    return null;
+                });
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante von {@code impersonateUser} — der Benutzername kommt
+     * als render-zeitfester Request-Parameter (pt:zeilenAktion). Die Aufloesung passiert nur
+     * ueber die sichtbare Liste ({@code users}); nicht gefunden: nichts tun und Meldung zeigen.
+     * Die Rechtepruefung (root) bleibt in der aufgerufenen Methode.
+     */
+    public void impersonateUserBySchluessel() {
+        MyUserEntity user = sichtbarerBenutzer();
+        if (user != null) {
+            impersonateUser(user);
+        }
     }
 
     public void clearSelection() {
