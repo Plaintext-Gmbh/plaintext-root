@@ -17,27 +17,43 @@ The living reference is `/styleguide.html` (Admin → Styleguide, from `plaintex
 ```xml
 <h:form id="fm">
     <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
-    <pt:seitenkopf titel="Verträge">
+    <pt:seitenkopf titel="#{i18n.t('Verträge')}">
         <ui:define name="aktion">
-            <p:commandButton value="Neu" icon="pi pi-plus" action="#{vertragBean.neu}"/>
+            <p:commandButton value="#{i18n.t('Neu')}" icon="pi pi-plus" action="#{vertragBean.neu}"/>
         </ui:define>
     </pt:seitenkopf>
     <pt:filter>
-        <p:inputText value="#{vertragBean.suche}" placeholder="Suche"/>
+        <p:inputText value="#{vertragBean.suche}" placeholder="#{i18n.t('Suche')}" a:aria-label="#{i18n.t('Suche')}"/>
     </pt:filter>
-    <pt:tabelle value="#{vertragBean.liste}" leerText="Noch keine Verträge."
-                leerWeg="Mit «Neu» legen Sie den ersten an.">
-        <pt:colText header="Nummer" value="#{row.nummer}"/>
-        <pt:colText header="Kunde" value="#{row.kunde}"/>
-        <pt:colText header="Ort" value="#{row.ort}" colClass="pt-mobil-aus"/>
-        <p:column headerText="Status"><pt:chip text="#{row.status}" art="ok"/></p:column>
-        <pt:colAmount header="Betrag" value="#{row.betrag}" currency="CHF" colClass="pt-mobil-aus"/>
+    <pt:tabelle value="#{vertragBean.liste}" leerText="#{i18n.t('Noch keine Verträge.')}"
+                leerWeg="#{i18n.t('Mit «Neu» legen Sie den ersten an.')}">
+        <pt:colText header="#{i18n.t('Nummer')}" value="#{row.nummer}"/>
+        <pt:colText header="#{i18n.t('Kunde')}" value="#{row.kunde}"/>
+        <pt:colText header="#{i18n.t('Ort')}" value="#{row.ort}" colClass="pt-mobil-aus"/>
+        <p:column headerText="#{i18n.t('Status')}"><pt:chip text="#{row.status}" art="ok"/></p:column>
+        <pt:colAmount header="#{i18n.t('Betrag')}" value="#{row.betrag}" currency="CHF" colClass="pt-mobil-aus"/>
     </pt:tabelle>
 </h:form>
 ```
 
 Rules the lint enforces (`PlaintextUiGrundlageLinterTest`): no `style="…"`, no `p:growl` of one's own, `_csrf` in every
 `h:form`. What existed before is frozen per file in `plaintext-ui-bestand.txt` and may only shrink.
+
+`p:inputText` and `p:selectOneMenu` know no `ariaLabel`; there the label is the pass-through attribute `a:aria-label`
+(`xmlns:a="jakarta.faces.passthrough"`).
+
+## All rules, checked at build time (card 3151)
+
+`PlaintextPrimeUnitTest` checks every page of this repository against the shared rules in
+[plaintext-primeunit](https://github.com/Plaintext-Gmbh/plaintext-primeunit): structure, attributes that the PrimeFaces
+version in use really has, Ajax targets, phone, styling, accessibility, wording and translations. That repository also
+holds the guide with one sample page each for a list, a dialog and a form.
+
+- A finding names file, line, reason and a correct example. All findings: `target/primeunit.json` in the webapp.
+- What existed before is frozen in `primeunit-frozen.txt` and may only shrink. Never edit it by hand to make a build green.
+- A deliberate exception goes into `primeunit-exceptions.txt` with its reason and card.
+- One page without Maven, after the first test run:
+  `java -cp "$(cat plaintext-root-webapp/target/primeunit-klassenpfad.txt)" ch.plaintext.primeunit.PlaintextPrimeUnit <page>`
 
 ## Buttons and frames: spacing comes from the shell (card 3004)
 
@@ -68,6 +84,8 @@ Rules the lint enforces (`PlaintextUiGrundlageLinterTest`): no `style="…"`, no
 - **No message area of your own:** the template shows every message in the `globalGrowl`. `p:messages` only in a dialog.
 - **No fixed colours:** use `--pt-…`. The old names (`--surface-*`, `--text-color`, `--primary-color`) are aliases for
   existing pages; new pages do not use them.
+- **Dialogs:** every `p:dialog` carries `styleClass="mobile-safe"` and no fixed `width`. The class limits the width to
+  the screen and keeps the buttons reachable on a phone (card 3151).
 
 ## Colour variants
 

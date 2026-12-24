@@ -52,7 +52,7 @@
               JSF-Views (*.xhtml) und Flyway-Migrationen (*.sql) MÜSSEN enthalten sein.
             -->
             <glob>
-                {*.java,*.kt,*.groovy,*.scala,*.xml,*.properties,*.yaml,*.yml,*.json,*.xhtml,*.html,*.htm,*.jsp,*.jspx,*.js,*.mjs,*.css,*.scss,*.less,*.tld,*.vm,*.ftl,*.ftlh,*.sql,*.sh,*.txt,*.md,*.png,*.jpg,*.jpeg,*.gif,*.svg,*.ico,*.woff,*.woff2,*.ttf,*.eot}
+                {*.java,*.csv,*.kt,*.groovy,*.scala,*.xml,*.properties,*.yaml,*.yml,*.json,*.xhtml,*.html,*.htm,*.jsp,*.jspx,*.js,*.mjs,*.css,*.scss,*.less,*.tld,*.vm,*.ftl,*.ftlh,*.sql,*.sh,*.txt,*.md,*.png,*.jpg,*.jpeg,*.gif,*.svg,*.ico,*.woff,*.woff2,*.ttf,*.eot}
             </glob>
         </global>
     </input>

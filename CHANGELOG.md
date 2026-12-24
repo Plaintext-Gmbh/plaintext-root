@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **All pages are checked against the shared rules at build time** (Karte 3151): `PlaintextPrimeUnitTest` with
+  `ch.plaintext:plaintext-primeunit`. What existed before is frozen in `primeunit-frozen.txt`. Test scope only, nothing
+  changes for applications.
+
 ## [3.185.0] - 2026-12-24
 
 ### Changed

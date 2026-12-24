@@ -1,0 +1,2 @@
+# Deliberate exceptions for PlaintextPrimeUnitTest: <rule> <file>  # <reason with card>
+taglib-dateien  plaintext-root-tablesettings/src/main/resources/META-INF/plaintext-tablesettings.taglib.xml  # the build copies the tag file from plaintext-root-template into this jar, Karte 1904
