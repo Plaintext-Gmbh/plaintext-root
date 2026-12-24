@@ -410,12 +410,30 @@ class AdminEntityBackingBeanTest {
     void initThis_loadsEntitiesAndMandate() {
         List<EntityDescriptor> entities = List.of(descriptor);
         when(registryService.getMandatAwareEntities()).thenReturn(entities);
-        when(plaintextSecurity.getAllMandate()).thenReturn(Set.of("m1", "m2"));
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(Set.of("m1", "m2"));
 
         bean.initThis();
 
         assertEquals(entities, bean.getAvailableEntities());
         assertEquals(2, bean.getAllMandate().size());
+    }
+
+    @Test
+    void mandatsauswahl_behaeltDenAktuellenWertUndIstSortiert() {
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(Set.of("m2", "m1"));
+        bean.initThis();
+        assertEquals(List.of("m1", "m2"), bean.getAllMandate());
+
+        bean.setSelectedEntityType(descriptor);
+        Object entity = new Object();
+        when(entityService.getFieldValue(entity, "name")).thenReturn("X");
+        when(entityService.getFieldValue(entity, "mandat")).thenReturn("Alt");
+        bean.setSelectedEntity(entity);
+        bean.selectEntity();
+        assertEquals(List.of("Alt", "m1", "m2"), bean.getAllMandate());
+
+        bean.clearSelection();
+        assertEquals(List.of("m1", "m2"), bean.getAllMandate());
     }
 
     @Test

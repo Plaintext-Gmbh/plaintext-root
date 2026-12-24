@@ -142,6 +142,21 @@ class PlaintextSecurityImplTest {
     }
 
     @Test
+    void getAllowedMandate_forAdminAndRoot() {
+        MyUserEntity alpha = new MyUserEntity();
+        alpha.setMandat("alpha");
+        MyUserEntity beta = new MyUserEntity();
+        beta.setMandat("beta");
+        lenient().when(userRepository.findAll()).thenReturn(List.of(alpha, beta));
+
+        authWith("admin@x.ch", "ROLE_ADMIN", "PROPERTY_MANDAT_alpha");
+        assertEquals(Set.of("alpha"), plaintextSecurity.getAllowedMandate());
+
+        authWith("root@x.ch", "ROLE_ROOT", "PROPERTY_MANDAT_alpha");
+        assertEquals(Set.of("alpha", "beta"), plaintextSecurity.getAllowedMandate());
+    }
+
+    @Test
     void canSwitchMandat_shouldBeFalse_forSingleMandantUser() {
         authWith("u@x.ch", "ROLE_USER", "PROPERTY_MANDAT_alpha");
         // userMandateRepo returns an empty list by default -> home tenant only

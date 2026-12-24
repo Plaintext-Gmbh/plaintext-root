@@ -520,7 +520,7 @@ class RootEntityBackingBeanTest {
     void initThis_loadsEntitiesAndMandateAndInitializesMapper() {
         List<EntityDescriptor> entities = List.of(descriptor);
         when(registryService.getAllEntities()).thenReturn(entities);
-        when(plaintextSecurity.getAllMandate()).thenReturn(Set.of("m1", "m2"));
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(Set.of("m1", "m2"));
 
         bean.initThis();
 
