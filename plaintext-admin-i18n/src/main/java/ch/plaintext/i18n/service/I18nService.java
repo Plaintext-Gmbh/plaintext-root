@@ -22,10 +22,14 @@ import org.springframework.web.context.request.RequestContextHolder;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.MatchResult;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * I18n translation service implementing the I18nProvider interface.
@@ -133,6 +137,61 @@ public class I18nService implements I18nProvider {
 
         cache.put(key, defaultLabel);
         return defaultLabel;
+    }
+
+    @Override
+    public String translateMessage(String message, String targetLanguage) {
+        if (message == null || targetLanguage == null || "de".equalsIgnoreCase(targetLanguage)) {
+            return message;
+        }
+        String exact = cache.get(cacheKey(message, targetLanguage));
+        if (exact != null) {
+            return exact;
+        }
+        String suffix = cacheKey("", targetLanguage);
+        String best = message;
+        int bestLength = 0;
+        for (Map.Entry<String, String> entry : cache.entrySet()) { // a message per click, so no index
+            String key = entry.getKey();
+            int first = key.indexOf('%');
+            if (first < 0 || !key.endsWith(suffix) || !message.regionMatches(0, key, 0, first)) {
+                continue;
+            }
+            String label = key.substring(0, key.length() - suffix.length());
+            int length = PLACEHOLDER.matcher(label).replaceAll("").length();
+            if (length > bestLength && length >= 3) {
+                String filled = fill(label, entry.getValue(), message);
+                if (filled != null) {
+                    best = filled;
+                    bestLength = length;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static final Pattern PLACEHOLDER = Pattern.compile("%[1-9]");
+
+    /** Puts the values of {@code message} into {@code translated}, or {@code null} if {@code label} does not fit. */
+    private static String fill(String label, String translated, String message) {
+        String[] parts = PLACEHOLDER.split(label, -1);
+        List<String> numbers = PLACEHOLDER.matcher(label).results().map(MatchResult::group).toList();
+        if (numbers.isEmpty()) {
+            return null;
+        }
+        Map<String, String> values = new HashMap<>();
+        int from = parts[0].length();
+        for (int i = 1; i < parts.length; i++) {
+            boolean last = i == parts.length - 1;
+            int to = last ? message.length() - parts[i].length() : message.indexOf(parts[i], from);
+            if (to < from || !message.startsWith(parts[i], to)) {
+                return null;
+            }
+            values.put(numbers.get(i - 1), message.substring(from, to));
+            from = to + parts[i].length();
+        }
+        return PLACEHOLDER.matcher(translated)
+                .replaceAll(m -> Matcher.quoteReplacement(values.getOrDefault(m.group(), m.group())));
     }
 
     /** What the user sees: German instead of a placeholder, which only the administration shows. */

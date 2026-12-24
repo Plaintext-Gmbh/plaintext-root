@@ -532,7 +532,7 @@ public class MyUserBackingBean implements Serializable {
     /** Neu vergebene und entzogene Rollen (Karten 307, 1863, Forensik 23.08.2026). */
     private boolean rollenZulaessig(FacesContext context, Set<String> persistedRoles) {
         if (selected.getRoles().stream().anyMatch(PrivilegedRoleRules::isNieVergebbar)) {
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).");
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Die Rolle 'system' ist die Maschinenrolle und nie vergebbar.");
             context.validationFailed();
             return false;
         }
@@ -787,11 +787,11 @@ public class MyUserBackingBean implements Serializable {
     }
 
     /** Message when a non-ROOT tries to change or delete a root or operator account (cards 1451, 3051). */
-    private static final String ROOT_KONTO_NUR_ROOT = "Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder loeschen.";
+    private static final String ROOT_KONTO_NUR_ROOT = "Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder löschen.";
 
     /** Message when a non-ROOT tries to change or delete an account with a foreign additional tenant (card 1460, N-1). */
     private static final String MEHRMANDANTEN_KONTO_NUR_ROOT =
-            "Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT bearbeiten oder loeschen.";
+            "Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT bearbeiten oder löschen.";
 
     /** Whether the login has an active additional tenant other than the actor's tenant (card 1460, N-1). */
     private boolean hatFremdesZusatzmandat(String login) {

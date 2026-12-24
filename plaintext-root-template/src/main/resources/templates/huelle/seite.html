@@ -34,8 +34,8 @@
         <main id="inhalt" class="layout-content" hx-boost="true" hx-target="#inhalt" hx-select="#inhalt"
               hx-swap="outerHTML show:none" hx-sync="this:drop" hx-indicator="#pt-laden">
             <div th:if="${meldung}" class="pt-meldung" th:classappend="${meldung.fehler} ? 'pt-meldung-fehler'" role="alert">
-                <strong th:text="${i18n.text(meldung.titel)}"></strong>
-                <span th:if="${meldung.text}" th:text="${meldung.text}"></span>
+                <strong th:text="${i18n.meldung(meldung.titel)}"></strong>
+                <span th:if="${meldung.text}" th:text="${i18n.meldung(meldung.text)}"></span>
             </div>
             <th:block th:replace="${inhalt}"/>
         </main>

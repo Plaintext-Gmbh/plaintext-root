@@ -40,9 +40,7 @@ public class VertragSeite {
 It hands out a copy or a detached object, never the managed entity: Spring fills in the form before it is checked, and with open-in-view
 (the Spring default) a later transaction of the same request would store the rejected values.
 After writing: `redirect:` to the page with the flash attribute `meldung` (`Meldung.info(…)`, `Meldung.fehler(…)`). The frame
-translates the title, not the text. The title is therefore a fixed text without names (every unknown one leaves an entry in the
-translation table); names go into the text. `Gespeichert` and `Gelöscht` are translated already, other titles need lines in the CSV
-of the module, no test notices them.
+translates title and text; values become placeholders in the CSV of the module (`docs/MODULE_REFERENCE.md`, messages from Java).
 
 **2. Template** under `src/main/resources/templates/<module>/`. `huelle/seite` brings menu, header, settings and footer.
 

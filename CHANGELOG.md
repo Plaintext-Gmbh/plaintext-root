@@ -13,6 +13,9 @@ exhaustive.
 ## [Unreleased]
 
 ### Added
+- Messages from Java (`FacesMessages`, `Meldung`) appear in the language of the user, with values as `%1`, `%2` in the seed file
+  (Karte 3189). Without a translation they stay German. New: `I18nProvider.translateMessage` (default method),
+  `FacesMessages.setUebersetzer`.
 - After the start root publishes contradictions between the translation files of the modules on the bus (`I18nSeedsRead`,
   Karte 3190), for a module that turns them into a task.
 - Sign-in by e-mail code (Karte 3156): the browser remembers the proven address and fills it in, «Andere E-Mail verwenden» forgets it.

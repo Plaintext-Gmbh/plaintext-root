@@ -133,7 +133,7 @@ public class CronBackingBean implements Serializable {
                 FacesMessages.info(TimeUtil.getDateTimeAsStringWochentag(pr.nextMatchingDate()), "");
             }
         } else {
-            FacesMessages.error("Wert ist nicht gueltig", "");
+            FacesMessages.error("Wert ist nicht gültig", "");
         }
     }
 

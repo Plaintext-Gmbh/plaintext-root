@@ -415,7 +415,7 @@ public class AblageAuswahl implements Serializable {
             FacesMessages.error("Der Ordner «" + markiert + "» ist nicht leer",
                     "Zum Löschen samt Inhalt «Mit gesamtem Inhalt löschen» ankreuzen.");
         } catch (IOException | RuntimeException e) {
-            FacesMessages.error((VERSCHIEBEN.equals(aktion) ? "Verschieben" : "Löschen") + " nicht möglich", e.getMessage());
+            FacesMessages.error(VERSCHIEBEN.equals(aktion) ? "Verschieben nicht möglich" : "Löschen nicht möglich", e.getMessage());
         }
     }
 

@@ -31,6 +31,19 @@ public interface I18nProvider {
     String translate(String defaultLabel, String targetLanguage);
 
     /**
+     * Translates a finished message in which values already stand, e.g. {@code Mandat 'x' erstellt.} with the entry
+     * {@code Mandat '%1' erstellt.} (Karte 3189). An unknown message comes back unchanged and is not noted as a gap:
+     * it may contain names.
+     *
+     * @param message the German message
+     * @param targetLanguage the ISO language code
+     * @return the translated message, or the message itself
+     */
+    default String translateMessage(String message, String targetLanguage) {
+        return message;
+    }
+
+    /**
      * Checks if i18n translation is enabled.
      *
      * @return true if translations are active, false to use default labels

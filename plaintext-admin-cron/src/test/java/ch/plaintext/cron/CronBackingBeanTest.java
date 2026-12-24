@@ -262,7 +262,7 @@ class CronBackingBeanTest {
             ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
             verify(facesContext).addMessage(isNull(), captor.capture());
             assertThat(captor.getValue().getSeverity()).isEqualTo(FacesMessage.SEVERITY_ERROR);
-            assertThat(captor.getValue().getSummary()).isEqualTo("Wert ist nicht gueltig");
+            assertThat(captor.getValue().getSummary()).isEqualTo("Wert ist nicht gültig");
         }
     }
 

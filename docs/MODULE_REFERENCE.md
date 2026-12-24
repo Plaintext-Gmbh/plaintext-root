@@ -198,7 +198,11 @@ Notiz speichern;it;Salva nota
   («Neu beginnen» instead of «Neu»).
 - After the start `I18nSeedReporter` puts the contradictions on the bus (`I18nSeedsRead`: text, language, module, file and
   translation, the winner first), also an empty list; nothing if a file was not readable. A module can listen for it.
-- Menu titles and dashboard tiles go the same way. Messages from Java (`FacesMessages`) are not translated.
+- Menu titles and dashboard tiles go the same way.
+- **Messages from Java** (`FacesMessages`, `Meldung`) are translated when they are shown, title and text; the callers stay as
+  they are. Values become placeholders in the key: `"Mandat '" + name + "' erstellt."` needs the line
+  `Mandat '%1' erstellt.;en;Tenant '%1' created.` The entry with the longest fixed text wins. An unknown message stays German
+  and is not listed as a gap, because it may contain names. `MeldungstexteUebersetztTest` checks the texts of root.
 
 ### plaintext-admin-oidc
 

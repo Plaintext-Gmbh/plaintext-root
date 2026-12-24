@@ -134,6 +134,45 @@ class I18nServiceTest {
         assertEquals("Hand", service.translate("Hand", "en"));
     }
 
+    /** Karte 3189: Meldungen aus Java, die Werte stehen schon im Text. */
+    @Nested
+    @DisplayName("translateMessage()")
+    class Meldungen {
+
+        @BeforeEach
+        void bestand() {
+            when(repository.findAll()).thenReturn(List.of(
+                    eintrag("Gespeichert", "en", "Saved"),
+                    eintrag("Fehler beim Speichern: %1", "en", "Error while saving: %1"),
+                    eintrag("Fehler beim %1", "en", "Error during %1"),
+                    eintrag("Fehler beim Speichern: %1", "fr", "Erreur lors de l'enregistrement: %1"),
+                    eintrag("%1 von %2 Zeilen", "en", "%2 rows, %1 of them"),
+                    eintrag("%1: %2", "en", "%2 %1"),
+                    eintrag("100 % fertig", "en", "100 % done"),
+                    eintrag("Neu: %1", "en", "X_Neu: %1")));
+            service.clearCache();
+        }
+
+        @Test
+        void setztDieWerteInDieUebersetzung() {
+            assertEquals("Saved", service.translateMessage("Gespeichert", "en"));
+            assertEquals("5 rows, 3 of them", service.translateMessage("3 von 5 Zeilen", "en"));
+            assertEquals("Error while saving: C:\\neu $1 %2", service.translateMessage("Fehler beim Speichern: C:\\neu $1 %2", "en"));
+            assertEquals("Erreur lors de l'enregistrement: x", service.translateMessage("Fehler beim Speichern: x", "fr"));
+            assertEquals("Error during Laden", service.translateMessage("Fehler beim Laden", "en"));
+        }
+
+        @Test
+        void unbekannteMeldungBleibtDeutschUndWirdNichtGespeichert() {
+            for (String m : List.of("Anna Muster gelöscht", "a: b", "3 von 5", "Neu: x", "100 % fertig ", " von  Zeile")) {
+                assertEquals(m, service.translateMessage(m, "en"));
+            }
+            assertEquals("Gespeichert", service.translateMessage("Gespeichert", "de"));
+            assertNull(service.translateMessage(null, "en"));
+            verify(repository, never()).save(any());
+        }
+    }
+
     @Test
     void autoCreatePlaceholderLegtNichtsDoppeltAn() {
         when(repository.findByDefaultLabelAndLanguageCode("Neu", "en"))
