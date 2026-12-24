@@ -21,7 +21,7 @@ application starts — see [Runtime modules](#runtime-modules).
 
 ## Modules
 
-24 modules. The dependency graph in the [README](../README.md#architecture) is
+23 modules. The dependency graph in the [README](../README.md#architecture) is
 the authoritative view; the short version is four layers:
 
 | Layer | Modules | Depends on |
@@ -32,8 +32,7 @@ the authoritative view; the short version is four layers:
 | **Admin** | `plaintext-admin-settings`, `-sessions`, `-cron`, `-i18n`, `-oidc`, `-apitoken`, `-mailtemplate`, `-loeschung` | interfaces and common; all but loeschung also on menu |
 | **Shell** | `plaintext-root-webapp` | all of the above plus `plaintext-root-template` and `plaintext-root-lader` |
 
-Outside the layers: `plaintext-root-files` (deprecated file store, not part of
-the webapp), `plaintext-root-archtests` and `plaintext-root-testsupport` (for
+Outside the layers: `plaintext-root-archtests` and `plaintext-root-testsupport` (for
 tests).
 
 Two rules keep this from turning into a ball of mud:

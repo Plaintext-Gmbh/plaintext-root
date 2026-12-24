@@ -214,7 +214,6 @@
         <module>plaintext-root-lader</module>
 
         <!-- geteilte Architektur-/Lint-Tests (via Surefire dependenciesToScan in Consumern nutzbar) -->
-        <module>plaintext-root-files</module>
         <module>plaintext-root-archtests</module>
         <!-- geteilte Test-Hilfsklassen (EmbeddedPg, Seitenliste), Karte 1298 -->
         <module>plaintext-root-testsupport</module>
@@ -345,11 +344,6 @@
             <dependency>
                 <groupId>ch.plaintext</groupId>
                 <artifactId>plaintext-admin-mailtemplate</artifactId>
-                <version>${plaintext-root.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>ch.plaintext</groupId>
-                <artifactId>plaintext-root-files</artifactId>
                 <version>${plaintext-root.version}</version>
             </dependency>
 

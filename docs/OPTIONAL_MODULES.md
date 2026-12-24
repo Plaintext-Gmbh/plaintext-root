@@ -49,9 +49,6 @@ run with them, the published application does not contain them.
 | `plaintext-admin-sessions` | **no** | The core uses `HttpSessionRegistry` when it ends sessions. |
 | `plaintext-admin-mailtemplate` | **no** | `RegistrationService`, `PasswordResetService` and `MagicLinkService` need `IMailTemplateProvider`, with no fallback. |
 
-`plaintext-root-files` is not part of the aggregator and is deprecated; its successor is `plaintext-modul-files`. If both
-are on the classpath, the start aborts (`FilesNachfolgerPruefung`).
-
 ## Excluding a module
 
 ```xml
