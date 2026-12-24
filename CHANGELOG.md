@@ -13,6 +13,9 @@ exhaustive.
 ## [Unreleased]
 
 ### Changed
+- **Registration, password reset and login link answer the same for every address** (Karte 3083). Registering with an address that
+  already has an account sends its owner a mail with the way to sign in (template `auth.registration-konto`). Mails for password
+  reset and login link are sent in the background. Applications need no change.
 - **Session ids are stored as SHA-256 only** (Karte 3050): `user_session` and `impersonation_audit` receive the hash, and
   `HttpSessionRegistry` finds a session by it (`getSession`, `invalidateSession` and `getAllSessionIdHashes`, formerly
   `getAllSessionIds`, work with `HttpSessionRegistry.hash(id)`). Rows written before stay as they are until the contract migration of
@@ -40,9 +43,6 @@ exhaustive.
   Keycloak receives `pt_farbe` with the last choice made in the browser, otherwise with this value (Karte 3086).
 
 ### Changed
-- **Registration, password reset and login link answer the same for every address** (Karte 3083). Registering with an address that
-  already has an account sends its owner a mail with the way to sign in (template `auth.registration-konto`). Mails for password
-  reset and login link are sent in the background. Applications need no change.
 - **Documentation in English and compared with today's code** (Karte 3085). All `.md` files; broken Mermaid diagram in
   `docs/ARCHITECTURE.md` repaired; `docs/OPTIONAL_MODULES.md` describes the runtime modules; first sign-in on a fresh
   database and access to `/actuator/prometheus` corrected. No change in behaviour.
