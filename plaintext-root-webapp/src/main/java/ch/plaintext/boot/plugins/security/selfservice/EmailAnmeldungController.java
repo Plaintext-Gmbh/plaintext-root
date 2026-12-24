@@ -1,0 +1,410 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.plugins.security.selfservice;
+
+import ch.plaintext.anmeldung.AnmeldeRahmen;
+import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
+import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
+import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
+import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Geprueft;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Gestartet;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Pruefung;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Start;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AccountStatusException;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.csrf.CsrfToken;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.util.HtmlUtils;
+
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Karte 3156: the pages of the sign-in by e-mail code. One field, one button; the visitor does not need to know whether
+ * an account exists. Inline HTML like {@link SelfServiceController}, whose translation and language choice it uses.
+ *
+ * <p>Every answer to an address is the same whether an account exists or not. The account appears, and the difference
+ * becomes visible, only to whoever proved the mailbox.</p>
+ */
+@Controller
+@RequestMapping("/anmelden")
+@ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
+@Slf4j
+public class EmailAnmeldungController {
+
+    /** Session: secret of the running sign-in, never sent to the browser. */
+    static final String VORGANG = "plaintext.email-anmeldung.vorgang";
+    /** Session: name of the account whose mailbox was proven, so its profile sets a password without asking for the old one. */
+    public static final String PER_EMAIL = "plaintext.email-anmeldung.angemeldet";
+    /** Request: where {@link EmailAnmeldungWeiche} sends the browser after the sign-in. */
+    static final String ZIEL = "plaintext.email-anmeldung.ziel";
+
+    private static final int MAX_EMAIL = 255;
+
+    private final EmailAnmeldungService service;
+    private final SelfServiceController selbstbedienung;
+    private final UserDetailsService userDetailsService;
+    private final SessionLoginFinalizer sessionLoginFinalizer;
+    private final ObjectProvider<AnmeldeRahmen> rahmen;
+    private final Oberflaeche oberflaeche;
+    private final String anwendung;
+
+    public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
+                                    UserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
+                                    ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
+                                    @Value("${spring.application.name:Plaintext}") String anwendung) {
+        this.service = service;
+        this.selbstbedienung = selbstbedienung;
+        this.userDetailsService = userDetailsService;
+        this.sessionLoginFinalizer = sessionLoginFinalizer;
+        this.rahmen = rahmen;
+        this.oberflaeche = oberflaeche;
+        this.anwendung = anwendung;
+    }
+
+    // ---------- Step 1: the address ----------
+
+    @GetMapping
+    public ResponseEntity<String> adresse(HttpServletRequest request) {
+        String hinweis = request.getParameter("abgemeldet") == null ? "" : meldung("{{Sie sind abgemeldet.}}");
+        String wert = service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElse("");
+        return seite(request, HttpStatus.OK, adressFormular(request, hinweis, wert, null));
+    }
+
+    @PostMapping
+    public ResponseEntity<String> senden(@RequestParam(name = "email", defaultValue = "") String eingabe, HttpServletRequest request) {
+        String email = eingabe.strip().toLowerCase(Locale.ROOT);
+        if (email.length() > MAX_EMAIL || !email.matches("[^@\\s]++@[^@\\s.]++(?:\\.[^@\\s.]++)++")) {
+            return seite(request, HttpStatus.UNPROCESSABLE_ENTITY, adressFormular(request, "", eingabe.strip(),
+                    "{{Diese Adresse ist nicht vollständig. Beispiel: name@beispiel.ch}}"));
+        }
+        return starten(email, vorhaben(), false, request);
+    }
+
+    private ResponseEntity<String> starten(String email, Vorhaben v, boolean nochmals, HttpServletRequest request) {
+        String sprache = SelfServiceController.sprache();
+        Gestartet g = service.starten(email, vorgang(request), anbieter(), v, selbstbedienung.basisUrl(),
+                t -> selbstbedienung.uebersetzt(t, sprache));
+        if (g.start() == Start.GESENDET) {
+            request.getSession(true).setAttribute(VORGANG, g.vorgang());
+            return weiter("/anmelden/code" + (nochmals ? "?neu=1" : ""), request);
+        }
+        if (g.start() == Start.ZU_VIELE) {
+            return seite(request, HttpStatus.TOO_MANY_REQUESTS, """
+                    <h1>{{Bitte warten Sie 15 Minuten}}</h1>
+                    <p class="text">{{Es wurden mehrere Codes hintereinander angefordert. Danach geht es wieder. Der zuletzt gesendete Code gilt weiter, solange er nicht abgelaufen ist.}}</p>
+                    <div class="knoepfe">%s%s</div>
+                    """.formatted(vorgang(request) == null ? "" : "<a class=\"haupt\" href=\"/anmelden/code\">{{Code eingeben}}</a>", anrufen()));
+        }
+        if (g.start() == Start.TAGESGRENZE) {
+            return seite(request, HttpStatus.TOO_MANY_REQUESTS, """
+                    <h1>{{Heute senden wir keine weiteren Codes}}</h1>
+                    <p class="text">{{An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.}}</p>
+                    <div class="knoepfe"><a class="haupt" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a>%s</div>
+                    """.formatted(anrufen()));
+        }
+        return seite(request, HttpStatus.SERVICE_UNAVAILABLE, """
+                <h1>{{Wir können gerade keine E-Mail senden}}</h1>
+                <p class="text">{{Das liegt an uns, nicht an Ihrer Adresse. Versuchen Sie es in ein paar Minuten nochmals.}}</p>
+                <div class="knoepfe"><a class="haupt" href="/anmelden">{{Nochmals versuchen}}</a>%s</div>
+                """.formatted(anrufen()));
+    }
+
+    private String adressFormular(HttpServletRequest request, String hinweis, String wert, String fehler) {
+        return """
+                %s%s<h1>{{Ihre E-Mail}}</h1>
+                <p class="text">{{Wir schicken Ihnen einen Code. Ein Passwort brauchen Sie nicht.}}</p>
+                <form method="post" action="/anmelden" novalidate>%s
+                <div><label for="email">{{E-Mail-Adresse}}</label>
+                <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="255" value="%s" autofocus%s>%s</div>
+                <button class="haupt">{{Weiter}}</button></form>
+                <div class="neben"><a class="link" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a></div>
+                """.formatted(hinweis, schritt("{{Schritt 1 von 3}}", vorhaben()), csrf(request), text(wert), ungueltig(fehler), fehler(fehler));
+    }
+
+    // ---------- Step 2: the code ----------
+
+    @GetMapping("/code")
+    public ResponseEntity<String> code(HttpServletRequest request) {
+        EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
+        if (a == null) {
+            return weiter("/anmelden", request);
+        }
+        if (service.stand(a) != Pruefung.OK) {
+            return zustand(service.stand(a), a, request);
+        }
+        String hinweis = request.getParameter("neu") == null ? ""
+                : meldung("{{Neue E-Mail unterwegs. Es gilt nur der neuste Code.}}");
+        return seite(request, HttpStatus.OK, codeFormular(request, hinweis, a, null));
+    }
+
+    @PostMapping("/code")
+    public ResponseEntity<String> codePruefen(@RequestParam(name = "code", defaultValue = "") String code,
+                                              HttpServletRequest request, HttpServletResponse response) {
+        EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
+        if (a == null) {
+            return weiter("/anmelden", request);
+        }
+        Geprueft g = service.mitCode(vorgang(request), code);
+        if (g.pruefung() == Pruefung.OK) {
+            return anmelden(g, request, response);
+        }
+        if (g.pruefung() == Pruefung.FALSCH) {
+            return seite(request, HttpStatus.UNPROCESSABLE_ENTITY, codeFormular(request, "", a,
+                    "{{Dieser Code stimmt nicht. Verbleibende Versuche:}} " + g.versuche()));
+        }
+        return zustand(g.pruefung(), a, request);
+    }
+
+    @PostMapping("/nochmals")
+    public ResponseEntity<String> nochmals(@RequestParam(name = "token", required = false) String token, HttpServletRequest request) {
+        // The address comes from the stored sign-in, never from the form: otherwise it could be shown to a stranger
+        return (token == null ? service.vorgang(vorgang(request)) : service.link(token))
+                .map(a -> starten(a.getEmail(), vorhaben() != null ? vorhaben() : gespeichert(a), true, request))
+                .orElseGet(() -> weiter("/anmelden", request));
+    }
+
+    private String codeFormular(HttpServletRequest request, String hinweis, EmailAnmeldung a, String fehler) {
+        Anbieter anbieter = anbieter();
+        String telefon = telefon(anbieter);
+        return """
+                %s%s<h1>{{Schauen Sie in Ihr Postfach}}</h1>
+                <p class="text">{{Die E-Mail geht an}} <span class="adresse">%s</span>. {{Geben Sie den Code daraus hier ein oder tippen Sie in der E-Mail auf «Anmelden».}}</p>
+                <form method="post" action="/anmelden/code" novalidate>%s
+                <div><label for="code">{{Code aus der E-Mail}}</label>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus%s>%s</div>
+                <button class="haupt">{{Weiter}}</button></form>
+                <div class="neben"><a class="link" href="/anmelden">{{Adresse ändern}}</a>
+                <form method="post" action="/anmelden/nochmals">%s<button class="link" id="nochmals" data-warten="{{Nochmals senden in Sekunden:}}">{{Nochmals senden}}</button></form>
+                <details><summary>{{Keine E-Mail da?}}</summary><ul>
+                <li>{{Schauen Sie im Spam-Ordner nach. Der Betreff ist:}} «{{Ihre Anmeldung bei}} %s».</li>
+                <li>{{Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».}}</li>%s</ul></details></div>
+                """.formatted(hinweis, schritt("{{Schritt 2 von 3}}", vorhaben()), text(a.getEmail()), csrf(request), ungueltig(fehler), fehler(fehler),
+                csrf(request), text(anbieter.name()), telefon.isEmpty() ? "" : "<li>{{Klappt es nicht, rufen Sie uns an:}} " + telefon + "</li>");
+    }
+
+    // ---------- The button of the mail ----------
+
+    /** Shows only; mail programs and scanners open links on their own and must not use them up. */
+    @GetMapping("/link")
+    public ResponseEntity<String> link(@RequestParam(name = "token", defaultValue = "") String token, HttpServletRequest request) {
+        EmailAnmeldung a = service.link(token).orElse(null);
+        if (a == null || service.stand(a) != Pruefung.OK) {
+            return zustand(a == null ? Pruefung.ABGELAUFEN : service.stand(a), a, token, request);
+        }
+        Vorhaben v = gespeichert(a);
+        return seite(request, HttpStatus.OK, v, """
+                %s<h1>{{Willkommen}}</h1>
+                <p class="text">{{Sie melden sich an als}} <span class="adresse">%s</span>.</p>
+                <form method="post" action="/anmelden/link">%s<input type="hidden" name="token" value="%s">
+                <button class="haupt">%s</button></form>
+                """.formatted(schritt("{{Schritt 2 von 3}}", v), text(a.getEmail()), csrf(request), text(token), v == null ? "{{Anmelden}}" : "{{Weiter}}"));
+    }
+
+    @PostMapping("/link")
+    public ResponseEntity<String> linkEinloesen(@RequestParam(name = "token", defaultValue = "") String token,
+                                                HttpServletRequest request, HttpServletResponse response) {
+        Geprueft g = service.mitLink(token);
+        return g.pruefung() == Pruefung.OK ? anmelden(g, request, response)
+                : zustand(g.pruefung(), service.link(token).orElse(null), token, request);
+    }
+
+    // ---------- Second way: password ----------
+
+    @GetMapping("/passwort")
+    public ResponseEntity<String> passwort(HttpServletRequest request) {
+        String fehler = request.getParameter("fehler") == null ? null : "{{E-Mail oder Passwort stimmt nicht.}}";
+        return seite(request, HttpStatus.OK, """
+                <h1>{{Mit Passwort anmelden}}</h1>
+                <form method="post" action="/login">%s
+                <div><label for="username">{{E-Mail oder Benutzername}}</label>
+                <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+                <div><label for="password">{{Passwort}}</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required%s>%s</div>
+                <button class="haupt">{{Anmelden}}</button></form>
+                <div class="neben"><a class="link" href="/anmelden">{{Passwort vergessen? Mit Code per E-Mail anmelden}}</a></div>
+                """.formatted(csrf(request), ungueltig(fehler), fehler(fehler)));
+    }
+
+    // ---------- Helpers ----------
+
+    private ResponseEntity<String> anmelden(Geprueft g, HttpServletRequest request, HttpServletResponse response) {
+        try {
+            UserDetails user = userDetailsService.loadUserByUsername(g.username());
+            request.setAttribute(ZIEL, g.ziel());
+            request.getSession(true).removeAttribute(VORGANG);
+            request.getSession().setAttribute(PER_EMAIL, user.getUsername());
+            sessionLoginFinalizer.finalizeLogin(user, user.getAuthorities(), "E-Mail-Anmeldung", request, response);
+            return null; // the success handler has written the redirect
+        } catch (AccountStatusException e) {
+            log.info("E-Mail-Anmeldung: Konto gesperrt oder deaktiviert: {}", e.getMessage());
+        } catch (Exception e) {
+            log.warn("E-Mail-Anmeldung: Anmeldung nicht möglich: {}", e.getMessage());
+        }
+        request.getSession().removeAttribute(PER_EMAIL);
+        return seite(request, HttpStatus.FORBIDDEN, """
+                <h1>{{Die Anmeldung ist gerade nicht möglich}}</h1>
+                <p class="text">{{Bitte versuchen Sie es in ein paar Minuten nochmals.}}</p>
+                <div class="knoepfe"><a class="haupt" href="/anmelden">{{Nochmals versuchen}}</a>%s</div>
+                """.formatted(anrufen()));
+    }
+
+    private ResponseEntity<String> zustand(Pruefung p, EmailAnmeldung a, HttpServletRequest request) {
+        return zustand(p, a, null, request);
+    }
+
+    /** Used up, expired or locked: always with the way to a new code. */
+    private ResponseEntity<String> zustand(Pruefung p, EmailAnmeldung a, String token, HttpServletRequest request) {
+        String titel = switch (p) {
+            case GESPERRT -> "{{Neuer Code nötig}}";
+            case BENUTZT -> "{{Dieser Code wurde schon benutzt}}";
+            default -> "{{Der Code ist abgelaufen}}";
+        };
+        String text = switch (p) {
+            case GESPERRT -> "{{Der Code war zu oft falsch. Zu Ihrer Sicherheit gilt er nicht mehr.}}";
+            case BENUTZT -> "{{Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.}}";
+            default -> "{{Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.}}";
+        };
+        String neu = a == null ? "<a class=\"haupt\" href=\"/anmelden\">{{Neuen Code anfordern}}</a>"
+                : "<form method=\"post\" action=\"/anmelden/nochmals\">" + csrf(request)
+                + (token == null ? "" : "<input type=\"hidden\" name=\"token\" value=\"" + text(token) + "\">")
+                + "<button class=\"haupt\">{{Neuen Code senden}}</button></form>";
+        return seite(request, HttpStatus.GONE, a == null ? vorhaben() : gespeichert(a), """
+                <h1>%s</h1><p class="text">%s</p>%s
+                <div class="neben"><a class="link" href="/anmelden">{{Andere Adresse verwenden}}</a></div>
+                """.formatted(titel, text, neu));
+    }
+
+    private static String vorgang(HttpServletRequest request) {
+        return request.getSession(false) == null ? null : (String) request.getSession(false).getAttribute(VORGANG);
+    }
+
+    private Anbieter anbieter() {
+        AnmeldeRahmen r = rahmen.getIfAvailable();
+        Anbieter a = r == null ? null : r.anbieter();
+        return a == null || a.name() == null || a.name().isBlank() ? new Anbieter(anwendung, null, null) : a;
+    }
+
+    private Vorhaben vorhaben() {
+        AnmeldeRahmen r = rahmen.getIfAvailable();
+        return r == null ? null : r.vorhaben().orElse(null);
+    }
+
+    private static Vorhaben gespeichert(EmailAnmeldung a) {
+        return a.getTitel() == null ? null
+                : new Vorhaben(a.getTitel(), a.getZeilen() == null ? List.of() : Arrays.asList(a.getZeilen().split("\n")), a.getZiel());
+    }
+
+    private static String schritt(String text, Vorhaben v) {
+        return v == null ? "" : "<p class=\"schritt\">" + text + "</p>";
+    }
+
+    private static String meldung(String text) {
+        return "<p class=\"meldung\" role=\"status\">" + text + "</p>";
+    }
+
+    private static String ungueltig(String fehler) {
+        return fehler == null ? "" : " aria-invalid=\"true\" aria-describedby=\"fehler\"";
+    }
+
+    private static String fehler(String fehler) {
+        return fehler == null ? "" : "<p class=\"fehler\" id=\"fehler\" role=\"alert\">" + fehler + "</p>";
+    }
+
+    private static String telefon(Anbieter a) {
+        return a.telefon() == null || a.telefon().isBlank() ? ""
+                : "<a href=\"tel:" + a.telefon().replaceAll("[^+0-9]", "") + "\">" + text(a.telefon()) + "</a>";
+    }
+
+    private String anrufen() {
+        Anbieter a = anbieter();
+        return telefon(a).isEmpty() ? "" : telefon(a).replaceFirst("<a ", "<a class=\"haupt zweit\" ").replace("</a>", " {{anrufen}}</a>");
+    }
+
+    private static String csrf(HttpServletRequest request) {
+        CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
+        return token == null ? "" : "<input type=\"hidden\" name=\"" + text(token.getParameterName()) + "\" value=\"" + text(token.getToken()) + "\">";
+    }
+
+    private static String text(String s) {
+        return s == null ? "" : HtmlUtils.htmlEscape(s, "UTF-8");
+    }
+
+    private static ResponseEntity<String> weiter(String pfad, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.SEE_OTHER).location(URI.create(request.getContextPath() + pfad)).build();
+    }
+
+    private ResponseEntity<String> seite(HttpServletRequest request, HttpStatus status, String inhalt) {
+        return seite(request, status, vorhaben(), inhalt);
+    }
+
+    private ResponseEntity<String> seite(HttpServletRequest request, HttpStatus status, Vorhaben v, String inhalt) {
+        String sprache = SelfServiceController.sprache();
+        String modus = modus(request);
+        String aside = v == null ? "" : "<aside class=\"auswahl\" aria-label=\"{{Ihre Auswahl}}\"><b>" + text(v.titel()) + "</b>"
+                + String.join("", v.zeilen().stream().map(z -> "<p>" + text(z) + "</p>").toList()) + "</aside>";
+        StringBuilder stile = new StringBuilder();
+        oberflaeche.getStylesheetAdressen().forEach(u -> stile.append(stil(u)));
+        StringBuilder links = new StringBuilder();
+        oberflaeche.getLinks().stream().filter(l -> l.getUrl() != null && !l.getUrl().isBlank())
+                .forEach(l -> links.append("<a href=\"").append(text(l.getUrl())).append("\">{{").append(text(l.getText())).append("}}</a> "));
+        String name = text(anbieter().name());
+        String html = """
+                <!DOCTYPE html>
+                <html lang="%s" class="%s" data-theme="%s">
+                <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+                <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+                <title>{{Anmelden}} - %s</title>%s%s</head>
+                <body class="pt-anmeldung"><div class="seite">
+                <header><a class="anbieter" href="/"><span aria-hidden="true">&lsaquo; </span>%s</a>
+                <button type="button" class="modus" id="pt-modus" title="{{Hell oder dunkel}}" aria-label="{{Hell oder dunkel}}">&#9680;</button></header>
+                <main class="raster%s">%s<section>%s</section></main>
+                %s</div>
+                <script src="%s"></script><script src="%s"></script></body></html>
+                """.formatted(sprache, "dark".equals(modus) ? "pt-dunkel" : "pt-hell", modus, name,
+                stil("/jakarta.faces.resource/css/anmeldung.css.xhtml?ln=plaintext-root"), stile, name, v == null ? "" : " mit", aside, inhalt,
+                links.isEmpty() ? "" : "<footer>" + links + "</footer>",
+                text(Oberflaeche.mitStand("/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root")),
+                text(Oberflaeche.mitStand("/jakarta.faces.resource/js/anmeldung.js.xhtml?ln=plaintext-root")));
+        return ResponseEntity.status(status).contentType(new MediaType(MediaType.TEXT_HTML, StandardCharsets.UTF_8))
+                .cacheControl(CacheControl.noStore()).header(HttpHeaders.CONTENT_LANGUAGE, sprache)
+                .body(selbstbedienung.uebersetzt(html, sprache));
+    }
+
+    private static String stil(String adresse) {
+        return "<link rel=\"stylesheet\" href=\"" + text(Oberflaeche.mitStand(adresse)) + "\">";
+    }
+
+    private String modus(HttpServletRequest request) {
+        if (request.getCookies() != null) {
+            for (Cookie c : request.getCookies()) {
+                if ("plaintext-theme".equals(c.getName()) && ("dark".equals(c.getValue()) || "light".equals(c.getValue()))) {
+                    return c.getValue();
+                }
+            }
+        }
+        return "dark".equals(oberflaeche.getStandardModus()) ? "dark" : "light";
+    }
+}

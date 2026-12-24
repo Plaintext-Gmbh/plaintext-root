@@ -88,6 +88,14 @@ class MyUserInfoBackingBeanExtendedTest {
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
+    private final java.util.Map<String, Object> sitzung = new java.util.HashMap<>();
+
+    @org.junit.jupiter.api.BeforeEach
+    void sitzung() {
+        org.mockito.Mockito.lenient().when(facesContext.getExternalContext()).thenReturn(externalContext);
+        org.mockito.Mockito.lenient().when(externalContext.getSessionMap()).thenReturn(sitzung);
+    }
+
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
@@ -253,6 +261,50 @@ class MyUserInfoBackingBeanExtendedTest {
             assertNull(bean.getCurrentPassword());
             assertNull(bean.getNewPassword());
             assertNull(bean.getConfirmPassword());
+        }
+    }
+
+    /** Karte 3156: the account of a customer who came with an e-mail code has no password anybody knows. */
+    @Test
+    void changePassword_ohneAltesPasswort_nurNachAnmeldungPerEmail() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+            MyUserEntity user = new MyUserEntity();
+            user.setId(7L);
+            user.setPassword(encoder.encode("zufall"));
+            when(userRepository.findByUsername("test@example.com")).thenReturn(user);
+            sitzung.put(ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController.PER_EMAIL, "test@example.com");
+
+            bean.setNewPassword("newPass");
+            bean.setConfirmPassword("newPass");
+            bean.changePassword();
+
+            verify(userRepository).save(user);
+            assertTrue(encoder.matches("newPass", user.getPassword()));
+        }
+    }
+
+    /** Otherwise an admin who came by e-mail could set the password of every account they impersonate. */
+    @Test
+    void changePassword_ohneAltesPasswort_nieFuerEinAnderesKontoUndNieBeiImpersonation() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+            bean.setNewPassword("newPass");
+            bean.setConfirmPassword("newPass");
+            String schluessel = ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController.PER_EMAIL;
+
+            sitzung.put(schluessel, "admin@example.com");
+            bean.changePassword();
+
+            sitzung.put(schluessel, "test@example.com");
+            when(plaintextSecurity.isImpersonating()).thenReturn(true);
+            bean.changePassword();
+
+            verify(userRepository, never()).save(any());
+            verify(facesContext, org.mockito.Mockito.times(2)).addMessage(eq("passwordMessages"), argThat(msg ->
+                    msg.getSeverity() == FacesMessage.SEVERITY_ERROR));
         }
     }
 

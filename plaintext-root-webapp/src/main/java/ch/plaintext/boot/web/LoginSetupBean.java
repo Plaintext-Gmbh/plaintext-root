@@ -57,6 +57,15 @@ public class LoginSetupBean implements Serializable {
     @Value("${plaintext.login.modus:beide}")
     private String standardModus = LoginLink.MODUS_BEIDE;
 
+    /** Karte 3156: {@code email-code} = one field for the address, then code or link; empty = the page as before. */
+    @Value("${plaintext.login.art:}")
+    private String art = "";
+
+    /** For modules: one way to the sign-in, no separate «Konto anlegen». */
+    public boolean isEmailCodeActive() {
+        return "email-code".equals(art);
+    }
+
     String param(String name) {
         return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
                 ? a.getRequest().getParameter(name) : null;

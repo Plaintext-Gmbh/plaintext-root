@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- **Sign-in by e-mail code, per instance** (Karte 3156): with `plaintext.login.art=email-code` a visitor enters only the address and
+  proves it with a six-digit code or the button of the mail; an account is created on the way if the tenant allows
+  self-registration. `/login.html` leads there, the password stays as second way. Without the setting nothing changes. A module
+  gives the pages the name of the business and what the visitor is about to do through the new contract
+  `ch.plaintext.anmeldung.AnmeldeRahmen`. Guide: `docs/LOGIN_LINKS.md`. One additive migration (`email_anmeldung`).
+
 ## [3.188.0] - 2026-12-24
 
 ### Added

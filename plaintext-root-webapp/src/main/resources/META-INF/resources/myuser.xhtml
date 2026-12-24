@@ -93,8 +93,8 @@
                 <p:outputPanel id="passwordPanel">
                     <p:panelGrid columns="2" styleClass="user-info-grid mb-5 w-full pt-lesebreite">
 
-                        <p:outputLabel for="currentPassword" value="#{i18n.t('Aktuelles Passwort')}:" styleClass="info-label"/>
-                        <p:password id="currentPassword"
+                        <p:outputLabel for="currentPassword" rendered="#{not myUserInfoBackingBean.perEmailAngemeldet}" value="#{i18n.t('Aktuelles Passwort')}:" styleClass="info-label"/>
+                        <p:password id="currentPassword" rendered="#{not myUserInfoBackingBean.perEmailAngemeldet}"
                                     value="#{myUserInfoBackingBean.currentPassword}"
                                     feedback="false"
                                     toggleMask="true" styleClass="w-20rem max-w-full"/>
@@ -117,7 +117,7 @@
                                          styleClass="ui-button-warning"
                                          action="#{myUserInfoBackingBean.changePassword}"
                                          update="passwordPanel"
-                                         process="@this currentPassword newPassword confirmPassword"
+                                         process="@this passwordPanel"
                                          ajax="true"/>
                     </p:panelGrid>
 

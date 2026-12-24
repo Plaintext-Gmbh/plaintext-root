@@ -59,6 +59,8 @@ public class PlaintextSecurityConfig {
     private final PlaintextSecurityProperties securityProperties;
     private final JdbcClientRegistrationRepository clientRegistrationRepository;
     private final String loginFarbe;
+    /** Karte 3156: the pages of the sign-in by e-mail exist (and are open) only where the instance chose it. */
+    private final boolean emailAnmeldung;
     private final PlaintextOidcUserService oidcUserService;
     private final HashedOneTimeTokenService hashedOneTimeTokenService;
     private final MagicLinkGenerationSuccessHandler magicLinkGenerationSuccessHandler;
@@ -201,6 +203,7 @@ public class PlaintextSecurityConfig {
         this.securityProperties = securityProperties;
         this.clientRegistrationRepository = clientRegistrationRepository;
         this.loginFarbe = environment == null ? null : environment.getProperty("plaintext.oberflaeche.login-farbe");
+        this.emailAnmeldung = environment != null && "email-code".equals(environment.getProperty("plaintext.login.art"));
         this.oidcUserService = oidcUserService;
         this.hashedOneTimeTokenService = hashedOneTimeTokenService;
         this.magicLinkGenerationSuccessHandler = magicLinkGenerationSuccessHandler;
@@ -265,6 +268,9 @@ public class PlaintextSecurityConfig {
         // PermitAll: framework defaults + app-specific paths
         List<String> permitAll = new ArrayList<>(DEFAULT_PERMIT_ALL);
         permitAll.addAll(securityProperties.getPermitAllPatterns());
+        if (emailAnmeldung) {
+            permitAll.addAll(List.of("/anmelden", "/anmelden/**"));
+        }
         String[] permitAllArray = permitAll.toArray(new String[0]);
 
         http

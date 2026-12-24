@@ -1447,3 +1447,159 @@ Blau;it;Blu
 Orange;en;Orange
 Orange;fr;Orange
 Orange;it;Arancione
+Sie sind abgemeldet.;en;You are signed out.
+Sie sind abgemeldet.;fr;Vous êtes déconnecté.
+Sie sind abgemeldet.;it;È uscito dal Suo account.
+Diese Adresse ist nicht vollständig. Beispiel: name@beispiel.ch;en;This address is not complete. Example: name@example.ch
+Diese Adresse ist nicht vollständig. Beispiel: name@beispiel.ch;fr;Cette adresse n'est pas complète. Exemple: nom@exemple.ch
+Diese Adresse ist nicht vollständig. Beispiel: name@beispiel.ch;it;Questo indirizzo non è completo. Esempio: nome@esempio.ch
+Bitte warten Sie 15 Minuten;en;Please wait 15 minutes
+Bitte warten Sie 15 Minuten;fr;Veuillez patienter 15 minutes
+Bitte warten Sie 15 Minuten;it;Attenda 15 minuti
+Es wurden mehrere Codes hintereinander angefordert. Danach geht es wieder. Der zuletzt gesendete Code gilt weiter, solange er nicht abgelaufen ist.;en;Several codes were requested in a row. After that you can try again. The last code sent remains valid until it expires.
+Es wurden mehrere Codes hintereinander angefordert. Danach geht es wieder. Der zuletzt gesendete Code gilt weiter, solange er nicht abgelaufen ist.;fr;Plusieurs codes ont été demandés de suite. Ensuite, vous pourrez réessayer. Le dernier code envoyé reste valable jusqu'à son expiration.
+Es wurden mehrere Codes hintereinander angefordert. Danach geht es wieder. Der zuletzt gesendete Code gilt weiter, solange er nicht abgelaufen ist.;it;Sono stati richiesti più codici di seguito. Dopo potrà riprovare. L'ultimo codice inviato resta valido fino alla scadenza.
+Code eingeben;en;Enter code
+Code eingeben;fr;Saisir le code
+Code eingeben;it;Inserire il codice
+Wir können gerade keine E-Mail senden;en;We cannot send e-mails right now
+Wir können gerade keine E-Mail senden;fr;Nous ne pouvons pas envoyer d'e-mail pour le moment
+Wir können gerade keine E-Mail senden;it;Al momento non possiamo inviare e-mail
+Das liegt an uns, nicht an Ihrer Adresse. Versuchen Sie es in ein paar Minuten nochmals.;en;This is our fault, not your address. Please try again in a few minutes.
+Das liegt an uns, nicht an Ihrer Adresse. Versuchen Sie es in ein paar Minuten nochmals.;fr;Le problème vient de nous, pas de votre adresse. Réessayez dans quelques minutes.
+Das liegt an uns, nicht an Ihrer Adresse. Versuchen Sie es in ein paar Minuten nochmals.;it;Il problema è nostro, non del Suo indirizzo. Riprovi tra qualche minuto.
+Nochmals versuchen;en;Try again
+Nochmals versuchen;fr;Réessayer
+Nochmals versuchen;it;Riprovare
+Ihre E-Mail;en;Your e-mail
+Ihre E-Mail;fr;Votre e-mail
+Ihre E-Mail;it;La Sua e-mail
+Wir schicken Ihnen einen Code. Ein Passwort brauchen Sie nicht.;en;We will send you a code. You do not need a password.
+Wir schicken Ihnen einen Code. Ein Passwort brauchen Sie nicht.;fr;Nous vous envoyons un code. Vous n'avez pas besoin de mot de passe.
+Wir schicken Ihnen einen Code. Ein Passwort brauchen Sie nicht.;it;Le inviamo un codice. Non serve una password.
+Weiter;en;Continue
+Weiter;fr;Continuer
+Weiter;it;Continua
+Mit Passwort anmelden;en;Sign in with password
+Mit Passwort anmelden;fr;Se connecter avec un mot de passe
+Mit Passwort anmelden;it;Accedere con la password
+Schritt 1 von 3;en;Step 1 of 3
+Schritt 1 von 3;fr;Étape 1 sur 3
+Schritt 1 von 3;it;Passo 1 di 3
+Schritt 2 von 3;en;Step 2 of 3
+Schritt 2 von 3;fr;Étape 2 sur 3
+Schritt 2 von 3;it;Passo 2 di 3
+Neue E-Mail unterwegs. Es gilt nur der neuste Code.;en;A new e-mail is on its way. Only the latest code is valid.
+Neue E-Mail unterwegs. Es gilt nur der neuste Code.;fr;Un nouvel e-mail est en route. Seul le dernier code est valable.
+Neue E-Mail unterwegs. Es gilt nur der neuste Code.;it;Una nuova e-mail è in arrivo. Vale solo l'ultimo codice.
+Dieser Code stimmt nicht. Verbleibende Versuche:;en;This code is not correct. Tries left:
+Dieser Code stimmt nicht. Verbleibende Versuche:;fr;Ce code n'est pas correct. Essais restants:
+Dieser Code stimmt nicht. Verbleibende Versuche:;it;Questo codice non è corretto. Tentativi rimasti:
+Schauen Sie in Ihr Postfach;en;Check your inbox
+Schauen Sie in Ihr Postfach;fr;Consultez votre boîte de réception
+Schauen Sie in Ihr Postfach;it;Controlli la Sua casella di posta
+Die E-Mail geht an;en;The e-mail goes to
+Die E-Mail geht an;fr;L'e-mail est envoyé à
+Die E-Mail geht an;it;L'e-mail viene inviata a
+Geben Sie den Code daraus hier ein oder tippen Sie in der E-Mail auf «Anmelden».;en;Enter the code from it here or tap «Log in» in the e-mail.
+Geben Sie den Code daraus hier ein oder tippen Sie in der E-Mail auf «Anmelden».;fr;Saisissez ici le code qu'il contient ou touchez «Se connecter» dans l'e-mail.
+Geben Sie den Code daraus hier ein oder tippen Sie in der E-Mail auf «Anmelden».;it;Inserisca qui il codice che contiene oppure tocchi «Accedi» nell'e-mail.
+Code aus der E-Mail;en;Code from the e-mail
+Code aus der E-Mail;fr;Code reçu par e-mail
+Code aus der E-Mail;it;Codice ricevuto per e-mail
+Adresse ändern;en;Change address
+Adresse ändern;fr;Modifier l'adresse
+Adresse ändern;it;Modificare l'indirizzo
+Nochmals senden in Sekunden:;en;Send again in seconds:
+Nochmals senden in Sekunden:;fr;Renvoyer dans (secondes):
+Nochmals senden in Sekunden:;it;Inviare di nuovo tra secondi:
+Nochmals senden;en;Send again
+Nochmals senden;fr;Renvoyer
+Nochmals senden;it;Inviare di nuovo
+Keine E-Mail da?;en;No e-mail yet?
+Keine E-Mail da?;fr;Pas d'e-mail?
+Keine E-Mail da?;it;Nessuna e-mail?
+Schauen Sie im Spam-Ordner nach. Der Betreff ist:;en;Check your spam folder. The subject is:
+Schauen Sie im Spam-Ordner nach. Der Betreff ist:;fr;Regardez dans le dossier spam. L'objet est:
+Schauen Sie im Spam-Ordner nach. Der Betreff ist:;it;Controlli la cartella spam. L'oggetto è:
+Ihre Anmeldung bei;en;Your sign-in at
+Ihre Anmeldung bei;fr;Votre connexion chez
+Ihre Anmeldung bei;it;Il Suo accesso a
+Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».;en;Is the address above correct? If not, tap «Change address».
+Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».;fr;L'adresse ci-dessus est-elle correcte? Sinon, touchez «Modifier l'adresse».
+Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».;it;L'indirizzo qui sopra è corretto? Altrimenti tocchi «Modificare l'indirizzo».
+Klappt es nicht, rufen Sie uns an:;en;If it does not work, call us:
+Klappt es nicht, rufen Sie uns an:;fr;Si cela ne fonctionne pas, appelez-nous:
+Klappt es nicht, rufen Sie uns an:;it;Se non funziona, ci chiami:
+Sie melden sich an als;en;You are signing in as
+Sie melden sich an als;fr;Vous vous connectez en tant que
+Sie melden sich an als;it;Accede come
+E-Mail oder Passwort stimmt nicht.;en;E-mail or password is not correct.
+E-Mail oder Passwort stimmt nicht.;fr;L'e-mail ou le mot de passe n'est pas correct.
+E-Mail oder Passwort stimmt nicht.;it;L'e-mail o la password non è corretta.
+E-Mail oder Benutzername;en;E-mail or user name
+E-Mail oder Benutzername;fr;E-mail ou nom d'utilisateur
+E-Mail oder Benutzername;it;E-mail o nome utente
+Passwort vergessen? Mit Code per E-Mail anmelden;en;Forgot your password? Sign in with a code by e-mail
+Passwort vergessen? Mit Code per E-Mail anmelden;fr;Mot de passe oublié? Se connecter avec un code par e-mail
+Passwort vergessen? Mit Code per E-Mail anmelden;it;Password dimenticata? Acceda con un codice via e-mail
+Die Anmeldung ist gerade nicht möglich;en;Signing in is not possible right now
+Die Anmeldung ist gerade nicht möglich;fr;La connexion n'est pas possible pour le moment
+Die Anmeldung ist gerade nicht möglich;it;Al momento non è possibile accedere
+Bitte versuchen Sie es in ein paar Minuten nochmals.;en;Please try again in a few minutes.
+Bitte versuchen Sie es in ein paar Minuten nochmals.;fr;Veuillez réessayer dans quelques minutes.
+Bitte versuchen Sie es in ein paar Minuten nochmals.;it;Riprovi tra qualche minuto.
+Neuer Code nötig;en;New code needed
+Neuer Code nötig;fr;Nouveau code nécessaire
+Neuer Code nötig;it;Serve un nuovo codice
+Dieser Code wurde schon benutzt;en;This code has already been used
+Dieser Code wurde schon benutzt;fr;Ce code a déjà été utilisé
+Dieser Code wurde schon benutzt;it;Questo codice è già stato usato
+Der Code ist abgelaufen;en;The code has expired
+Der Code ist abgelaufen;fr;Le code a expiré
+Der Code ist abgelaufen;it;Il codice è scaduto
+Der Code war zu oft falsch. Zu Ihrer Sicherheit gilt er nicht mehr.;en;The code was wrong too many times. For your security it is no longer valid.
+Der Code war zu oft falsch. Zu Ihrer Sicherheit gilt er nicht mehr.;fr;Le code a été faux trop souvent. Pour votre sécurité, il n'est plus valable.
+Der Code war zu oft falsch. Zu Ihrer Sicherheit gilt er nicht mehr.;it;Il codice è stato errato troppe volte. Per la Sua sicurezza non è più valido.
+Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.;en;Code and link are valid only once. If you are already signed in, you can close this window. Otherwise we will send you a new code.
+Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.;fr;Le code et le lien ne sont valables qu'une fois. Si vous êtes déjà connecté, vous pouvez fermer cette fenêtre. Sinon, nous vous envoyons un nouveau code.
+Code und Link gelten nur einmal. Sind Sie schon angemeldet, können Sie dieses Fenster schliessen. Sonst schicken wir Ihnen einen neuen Code.;it;Codice e link valgono una sola volta. Se ha già effettuato l'accesso, può chiudere questa finestra. Altrimenti Le inviamo un nuovo codice.
+Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.;en;Code and link are valid only for a short time. We will gladly send you a new one.
+Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.;fr;Le code et le lien ne sont valables que peu de temps. Nous vous en envoyons volontiers un nouveau.
+Code und Link gelten nur kurz. Wir schicken Ihnen gern einen neuen.;it;Codice e link valgono solo per poco tempo. Gliene inviamo volentieri uno nuovo.
+Neuen Code anfordern;en;Request a new code
+Neuen Code anfordern;fr;Demander un nouveau code
+Neuen Code anfordern;it;Richiedere un nuovo codice
+Neuen Code senden;en;Send a new code
+Neuen Code senden;fr;Envoyer un nouveau code
+Neuen Code senden;it;Inviare un nuovo codice
+Andere Adresse verwenden;en;Use another address
+Andere Adresse verwenden;fr;Utiliser une autre adresse
+Andere Adresse verwenden;it;Usare un altro indirizzo
+anrufen;en;call
+anrufen;fr;appeler
+anrufen;it;chiamare
+Ihre Auswahl;en;Your choice
+Ihre Auswahl;fr;Votre choix
+Ihre Auswahl;it;La Sua scelta
+Guten Tag;en;Hello
+Guten Tag;fr;Bonjour
+Guten Tag;it;Buongiorno
+Ihr Code zum Anmelden:;en;Your sign-in code:
+Ihr Code zum Anmelden:;fr;Votre code de connexion:
+Ihr Code zum Anmelden:;it;Il Suo codice di accesso:
+Oder ohne Abtippen:;en;Or without typing:
+Oder ohne Abtippen:;fr;Ou sans rien saisir:
+Oder ohne Abtippen:;it;Oppure senza digitare:
+Code und Knopf gelten nur einmal. Gültigkeit in Minuten:;en;Code and button work only once. Valid for minutes:
+Code und Knopf gelten nur einmal. Gültigkeit in Minuten:;fr;Le code et le bouton ne fonctionnent qu'une fois. Validité en minutes:
+Code und Knopf gelten nur einmal. Gültigkeit in Minuten:;it;Codice e pulsante funzionano una sola volta. Validità in minuti:
+Sie haben das nicht angefordert? Dann löschen Sie diese E-Mail, es passiert nichts. Geben Sie den Code niemandem weiter.;en;You did not request this? Then delete this e-mail, nothing will happen. Do not pass the code on to anyone.
+Sie haben das nicht angefordert? Dann löschen Sie diese E-Mail, es passiert nichts. Geben Sie den Code niemandem weiter.;fr;Vous n'avez rien demandé? Supprimez cet e-mail, il ne se passera rien. Ne transmettez le code à personne.
+Sie haben das nicht angefordert? Dann löschen Sie diese E-Mail, es passiert nichts. Geben Sie den Code niemandem weiter.;it;Non ha richiesto nulla? Elimini questa e-mail, non succederà niente. Non comunichi il codice a nessuno.
+Heute senden wir keine weiteren Codes;en;We will not send any more codes today
+Heute senden wir keine weiteren Codes;fr;Nous n'envoyons plus de codes aujourd'hui
+Heute senden wir keine weiteren Codes;it;Oggi non inviamo altri codici
+An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;en;Many codes have already been sent to this address in the last 24 hours. Try again tomorrow or log in with your password.
+An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;fr;De nombreux codes ont déjà été envoyés à cette adresse ces dernières 24 heures. Réessayez demain ou connectez-vous avec votre mot de passe.
+An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;it;Nelle ultime 24 ore sono già stati inviati molti codici a questo indirizzo. Riprovi domani oppure acceda con la Sua password.
