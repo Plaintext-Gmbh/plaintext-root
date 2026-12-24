@@ -1,0 +1,30 @@
+# Translations
+
+German is the source language: the German text is the key. A module brings its other languages along in
+`src/main/resources/i18n/<module>.csv` (UTF-8, one line per language):
+
+```
+defaultLabel;languageCode;translatedText
+Notiz speichern;en;Save note
+Notiz speichern;fr;Enregistrer la note
+Notiz speichern;it;Salva nota
+```
+
+- **Key:** exactly as in `#{i18n.t('Notiz speichern')}`, in the menu title or on the dashboard tile. At most 500 characters,
+  no semicolon. German needs no line.
+- **Every text of a page** goes through `i18n.t` and has a line for `en`, `fr` and `it`.
+- **A sentence stays one key**, also with a value or markup inside. Write `%1`, `%2`, not `{0}` (the linter takes it for fixed text), and
+  put the value in on the page: `#{i18n.t('Der Token «%1» wird gelöscht.').replace('%1', '' += t.tokenName)}`.
+- **Complete:** the file holds every label the module uses, also those root already translates (`PlaintextI18nSeedTest`).
+- **At every start** missing texts are created and corrected ones taken over. A text changed under *Root → Übersetzungen* stays;
+  set it to `X_` to get the file text back.
+- **A missing translation** shows the German text and is listed under *Root → Übersetzungen* as `X_…`.
+- **One vocabulary for all modules.** If two files translate a label differently, `plaintext-root.csv` wins, then the file name in
+  alphabetical order. The log names both, and the bus carries the list (`I18nSeedsRead`). A label with a meaning of its own needs
+  a German text of its own («Neu beginnen» instead of «Neu»).
+
+**Messages from Java** (`FacesMessages`, `Meldung`) are translated when they are shown; the caller stays as it is. Values become
+placeholders: `"Mandat '" + name + "' erstellt."` needs the line `Mandat '%1' erstellt.;en;Tenant '%1' created.` The entry with
+the longest fixed text wins. An unknown message stays German and is not listed as a gap, because it may contain names.
+
+The language switch in the topbar is enabled per tenant with `branding.i18n.enabled`.

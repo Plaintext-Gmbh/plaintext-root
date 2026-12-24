@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Documentation shortened and rearranged: login links and login paths are one page, audit log and security events are
+  `docs/security/LOGS.md`, translations and search have pages of their own, `docs/v2` and `docs/GETTING_STARTED.md` are gone (Karte 3198).
+
 ## [3.202.0] - 2026-12-24
 
 ### Changed
@@ -1800,7 +1804,7 @@ nachgeliefert (Gegenprobe: Reposilite und GitHub Packages je 67 von 67 Dateien).
   Spring library; `plaintext-root-webapp` bundles **22** internal modules, not 20.
 
 ### Added
-- [docs/ci/WOODPECKER_SETUP.md](docs/ci/WOODPECKER_SETUP.md) — runbook for wiring a
+- `docs/ci/WOODPECKER_SETUP.md` — runbook for wiring a
   repository to `ci.plaintext.ch`, written to be executed by an AI agent: what to
   configure, how to verify it really ran, and the pitfalls that cost us a day
   (`${...}` in a YAML comment, a `.woodpecker/` subdirectory, the shared Maven

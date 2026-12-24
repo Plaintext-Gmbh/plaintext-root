@@ -1,47 +1,18 @@
-> **Name (Karte 2787):** until 6 December 2026 this repository was called `plaintext-root-v2` (groupId `ch.plaintext.v2`).
-> Since 3.144.0 the groupId is `ch.plaintext`; no reactor POM may carry `ch.plaintext.v2` any more, the step `koordinaten` in
-> `.woodpecker/build.yml` and `scripts/release.sh` refuse it. Tags have no prefix, e.g. `3.154.0`. History: `docs/v2/README.md`.
-
 # plaintext-root — Claude orientation
 
-## Purpose
+The framework of the Plaintext applications, consumed as a **Maven library** (`plaintext-root-parent` is their parent POM). This repository
+releases and deploys nothing.
 
-`plaintext-root` is the framework of the Plaintext family: security (Spring Security, OIDC,
-TOTP), a menu system with page access protection, JPA base classes, Flyway, admin panels and the
-UI template. It is consumed as a **Maven library**: `plaintext-app`, `plaintext-guild`,
-`plaintext-iot` and `plaintext-schuetu` have `plaintext-root-parent` as their parent POM and pull
-the modules from `https://maven.plaintext.ch/releases` or from GitHub Packages. The
-container of plaintext-root itself has been shut down since 12 August 2026 (Karte 776) — the
-repository keeps releasing but deploys nothing (`release-only` in `.woodpecker/deploy.yml`).
-
-Never record versions here — they live in `pom.xml` (parent = `spring-boot-starter-parent`;
-Java version in `<java.version>`).
-
-## Modules (24, source: `<modules>` in `pom.xml`)
-
-| Group | Modules |
-|---|---|
-| Core | `plaintext-root-interfaces` (contracts, no implementation), `-common` (`SuperModel`, repositories, audit, file stores, vault), `-jpa` (generic entity pages), `-flyway`, `-katalog` (annotation processor), `-tablesettings` |
-| Menu/access | `plaintext-root-menu` (`@MenuAnnotation`, `MenuRegistry`), `-menu-visibility` (per-tenant visibility, menu diagnostics), `-pageguard` (Page Access Guard) |
-| Web | `plaintext-root-web` (`UrlRewriteConfig` `.html`→`.xhtml`, `SpringSecurityProvider`, `MenuBean`), `-template` (layout, CSS, JS, `pt:` tags), `-webapp` (the runnable shell: `PlaintextSecurityConfig`, login, `application.yml`), `-lader` (JDK-only `ModulLader` before the Spring start) |
-| Quality | `plaintext-root-archtests` (ArchUnit and lint rules as a **main** jar, so that the applications can run them), `plaintext-root-testsupport` (`EmbeddedPg`, `ModulManifestTest`) |
-| Admin | `plaintext-admin-cron`, `-sessions`, `-settings`, `-i18n`, `-oidc`, `-apitoken`, `-mailtemplate`, `-loeschung` |
-
-Thirteen former modules (requirements, secrets, sidecars, modules, webhooks, notifications, claude, styleguide, performance,
-search, role-assignment, freigabe, watch) live in repositories of their own, `plaintext-modul-<name>`, since Karte 2621. The
-loader fetches them at startup; here they are test dependencies of the webapp only. Their contracts stay in
-`plaintext-root-interfaces`. See `docs/OPTIONAL_MODULES.md`; per-module detail: `docs/MODULE_REFERENCE.md`.
+- Structure in diagrams: `docs/ARCHITECTURE.md`. What each module is for: `docs/MODULE_REFERENCE.md`. Modules in repositories of their own:
+  `docs/OPTIONAL_MODULES.md`. All pages: `README.md`.
+- Never record versions in documents, they live in `pom.xml`.
+- The groupId is `ch.plaintext`. The retired `ch.plaintext.v2` is refused by `.woodpecker/build.yml` and `scripts/release.sh`. Tags have no
+  prefix, e.g. `3.154.0`.
 
 ## Conventions
 
-- **Flyway in PostgreSQL syntax.** The application runs exclusively on `jdbc:postgresql`; there
-  is no H2/HSQLDB. `BIGSERIAL`, `TEXT`, `IF NOT EXISTS` are fine. Older docs that say
-  "HSQLDB syntax" are wrong. Numbering: `V{Unix epoch seconds}__description.sql`
-  (`echo $(date +%s)`), see `docs/FLYWAY_MIGRATIONS.md`. The 11 oldest migrations still carry
-  the earlier scheme (seconds since 2000-01-01, numbers around 820–838 million) — leave them
-  alone, and do not compute new numbers that way: such a number is *lower* than every migration
-  added since March 2026 and would arrive out of order. Never change a released migration
-  (checksum).
+- **Flyway in PostgreSQL syntax**, numbered with `date +%s`, expand first and contract later, never change a released migration:
+  `docs/FLYWAY_MIGRATIONS.md`.
 - JSF forms: `<h:form id="fm">` + `<input type="hidden" name="_csrf" value="#{_csrf.token}"/>`
   — `CsrfFormInvariantTest` enforces this repository-wide.
 - No `@Lob` on strings → `@Column(columnDefinition = "text")`.
@@ -54,6 +25,8 @@ loader fetches them at startup; here they are test dependencies of the webapp on
   is not a GitHub issue. Keep writing it as `Karte NNN`.
 - Architecture decisions as ADRs in `docs/adr/` (pattern `0003-…`). The text of an ADR stays; an outdated one gets a status
   and a pointer to what replaced it.
+- **Documentation is short:** answer first, one topic per page, a diagram where it saves text, nothing the code says itself. Facts have one
+  place, other pages link to it (Karte 3198).
 - **Documents are written in English** (Karte 3085): every `.md` under `docs/`, the README files, `CHANGELOG.md` and all new
   entries in `docs/03-anforderungen.md` and `docs/04-aenderungen.md`. The repository is public: `03-anforderungen.md`
   summarises a request instead of quoting it, and no document names internal addresses, ports, accounts, instance data or open
@@ -98,32 +71,12 @@ loader fetches them at startup; here they are test dependencies of the webapp on
 
 ## CI and release flow
 
-**Engine: Woodpecker** (`https://ci.plaintext.ch`), switched over on 30 August 2026. The pipelines
-live in `.woodpecker/` (`build.yml`, `playwright.yml`, `sonar.yml`, `deploy.yml`); the GitHub
-Actions workflows they replaced have been removed from this repository. Which engine is in charge
-is decided by the file `.ci-engine` in the repository root — exactly one word, currently
-`woodpecker`. Every Woodpecker step sources `.woodpecker/waechter.sh` as its first command; if
-the file says `github`, the guard exits 0 immediately, so a green pipeline on its own is not
-proof that anything ran.
+Woodpecker (`https://ci.plaintext.ch`), files in `.woodpecker/`, explained in `docs/CI.md`. In short:
 
-- What runs on a pull request and on `master`: `docs/CI.md`
-- Runbook for wiring a repository to Woodpecker: `docs/ci/WOODPECKER_SETUP.md`
-
-1. Feature branch → PR → merge into `master`.
-2. Every push to `master` releases (`.woodpecker/deploy.yml`, no manual trigger): `scripts/release.sh` pushes the tag, runs
-   `mvn clean deploy` to `maven.plaintext.ch/releases` **and** GitHub Packages, then commits
-   `Prepare next development iteration … [skip ci]`. No container, no SSH. A merge that must not release needs `[skip ci]`.
-3. The applications follow by themselves: `.woodpecker/autobump.yml` in the consumer repositories raises the parent version,
-   builds as a check and merges its own green bump PR.
-4. `.woodpecker/pin.yml` reports each consumer's pinned root version to `plaintext-mvn` (branch `pins`), so that housekeeping
-   there never deletes a version still in use.
-5. `CHANGELOG.md`: `scripts/release.sh` renames the `[Unreleased]` block to the release number
-   and date and opens a new empty `[Unreleased]` above it, in the same `[skip ci]` commit as the
-   SNAPSHOT bump (Karte 2366). Humans only write entries under `[Unreleased]`, before the merge.
-   The sections 3.1.0 to 3.57.0 are not backfilled. The minor number counts releases; it is
-   **not** a SemVer promise.
-
-Detail: `docs/adr/0006-releases-und-konsumenten-pins.md`.
+1. Feature branch → PR → merge into `master`. **Every push to `master` is a release**; a merge that must not release needs `[skip ci]`.
+2. The applications raise their parent version themselves (`docs/adr/0006-releases-und-konsumenten-pins.md`).
+3. `CHANGELOG.md`: humans only write entries under `[Unreleased]`, before the merge. `scripts/release.sh` renames the block.
+4. A green pipeline alone is no proof that something ran: with `github` in `.ci-engine` every step ends at once.
 
 ## Security rules
 

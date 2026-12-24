@@ -1,0 +1,299 @@
+# Create a new module
+
+A module is a jar of its own that the shell loads at start. It brings page, menu entry, role, tables and texts, and it needs no change in the
+shell. This page builds the smallest useful one, «Notizen». Every file below was built and loaded exactly like this.
+
+```mermaid
+graph LR
+    F["pom.xml, page, role,<br/>migration, texts"] --> T["mvn package<br/>tests and rules of root"]
+    T --> L["start the shell<br/>with the jar"]
+    L --> R["release<br/>signed registry"]
+    R --> I["instance selects it<br/>and restarts"]
+```
+
+```
+pom.xml                                       parent, rules of root, <modules>
+plaintext-modul-notes/pom.xml                 the module
+  src/main/java/ch/plaintext/notes/           NotesPage, NotesRoleProvider
+  src/main/resources/
+    templates/notes/notes.html
+    db/migration/V<date +%s>__notes_note.sql
+    i18n/plaintext-modul-notes.csv
+    META-INF/plaintext/modul.yaml             written by the test
+  src/test/java/ch/plaintext/notes/           NotesManifestTest
+```
+
+## 1. Two pom.xml
+
+The root one is needed even for a single module: the rules of root look for `<modules>` to find the sources. As version take that of the oldest
+shell the module must run in.
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>ch.plaintext</groupId>
+        <artifactId>plaintext-root-parent</artifactId>
+        <version>3.199.0</version>
+        <relativePath/>
+    </parent>
+    <artifactId>notes-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>plaintext-modul-notes</module>
+    </modules>
+
+    <properties>
+        <!-- must equal the parent version, otherwise it falls back to 1.0.0-SNAPSHOT -->
+        <plaintext-root.version>3.199.0</plaintext-root.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>plaintext</id>
+            <url>https://maven.plaintext.ch/releases</url>
+        </repository>
+    </repositories>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <dependenciesToScan>
+                        <dependency>ch.plaintext:plaintext-root-archtests</dependency>
+                    </dependenciesToScan>
+                    <!-- these three expect at least one JSF page and fail in a module that only has Thymeleaf -->
+                    <excludes>
+                        <exclude>**/AjaxZielAufloesbarTest</exclude>
+                        <exclude>**/PlaintextMobileFormLinterTest</exclude>
+                        <exclude>**/XhtmlWohlgeformtVertragTest</exclude>
+                    </excludes>
+                    <systemPropertyVariables>
+                        <plaintext.archtests.modul-repo>true</plaintext.archtests.modul-repo>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+```
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>ch.plaintext</groupId>
+        <artifactId>notes-parent</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>plaintext-modul-notes</artifactId>
+
+    <!-- the shell supplies everything the root BOM manages: scope provided -->
+    <dependencies>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-common</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-menu</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-testsupport</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-archtests</artifactId>
+            <version>${plaintext-root.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>
+```
+
+**What the shell has is `provided`.** Only libraries the shell does not have go along, and no class may exist twice.
+
+## 2. Page and menu entry
+
+```java
+package ch.plaintext.notes;
+
+import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.menu.MenuAnnotation;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/notes.html")
+@MenuAnnotation(title = "Notizen", link = "notes.html", icon = "pi pi-file", order = 90,
+        moduleId = "notes", menuId = "notes", roles = {"NOTES", "ADMIN", "ROOT"})
+public class NotesPage {
+
+    private final JdbcClient jdbc;
+    private final PlaintextSecurity security;
+
+    NotesPage(JdbcClient jdbc, PlaintextSecurity security) {
+        this.jdbc = jdbc;
+        this.security = security;
+    }
+
+    @GetMapping
+    String list(Model model) {
+        model.addAttribute("notes", jdbc.sql("select text from notes_note where mandat = ? order by id")
+                .param(security.getMandat()).query(String.class).list());
+        return "notes/notes";
+    }
+}
+```
+
+```html
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{huelle/seite :: seite(${i18n.text('Notizen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <div th:replace="~{huelle/bausteine :: kopf(${i18n.text('Notizen')}, null, ~{})}"></div>
+    <ul>
+        <li th:each="note : ${notes}" th:text="${note}"></li>
+    </ul>
+</th:block>
+</html>
+```
+
+- **The menu entry is the access rule.** Only who sees the entry can open the page.
+- **Nothing filters by tenant for you.** Pass `security.getMandat()` to every query.
+- Without a button in the header write `~{}`, not `null`: with `null` the page breaks off when it is opened, and no build test notices.
+- Forms, lists and dialogs: [pages with Thymeleaf and htmx](ui/THYMELEAF_PAGES.md).
+
+## 3. Role
+
+```java
+package ch.plaintext.notes;
+
+import ch.plaintext.framework.PlaintextRole;
+import ch.plaintext.framework.PlaintextRoleProvider;
+import org.springframework.stereotype.Component;
+
+import java.util.Set;
+
+@Component
+public class NotesRoleProvider implements PlaintextRoleProvider {
+
+    @Override
+    public Set<PlaintextRole> getDeclaredRoles() {
+        return Set.of(new PlaintextRole("notes", "Notizen lesen").modul("notes"));
+    }
+
+    @Override
+    public Set<String> getRoles() {
+        return Set.of("notes");
+    }
+}
+```
+
+`admin` and `root` see the page at once, everybody else after the role was [granted](ROLE_REGISTRY.md#granting-roles).
+
+## 4. Table and texts
+
+The migration number is `date +%s`, see [Flyway migrations](FLYWAY_MIGRATIONS.md):
+
+```sql
+CREATE TABLE IF NOT EXISTS notes_note (
+    id BIGSERIAL PRIMARY KEY,
+    text VARCHAR(500) NOT NULL,
+    mandat VARCHAR(255) NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_notes_note_mandat ON notes_note (mandat);
+```
+
+German is the key, the CSV holds the other languages, see [translations](TRANSLATIONS.md):
+
+```
+defaultLabel;languageCode;translatedText
+Notizen;en;Notes
+Notizen;fr;Notes
+Notizen;it;Note
+```
+
+## 5. Test
+
+```java
+package ch.plaintext.notes;
+
+import ch.plaintext.testsupport.ModulManifestTest;
+
+class NotesManifestTest extends ModulManifestTest {
+
+    @Override
+    protected String modul() {
+        return "notes";
+    }
+
+    @Override
+    protected String paket() {
+        return "ch.plaintext.notes";
+    }
+}
+```
+
+```bash
+mvn package -Dplaintext.manifest.schreiben=true   # first time and after changes to role or menu: writes modul.yaml
+mvn package                                       # checks it and runs the rules of root against the module
+```
+
+## 6. See it run
+
+Build the shell once from a clone of this repository, with the database of the [README](../README.md#start-it-in-five-minutes) running:
+
+```bash
+mvn package -DskipTests -pl plaintext-root-webapp,plaintext-root-lader -am
+```
+
+Put the jar next to a `module.yaml` and start the shell through the loader. Run this in the clone, with `JAR` set to your jar:
+
+```bash
+mkdir -p ~/notes-run/cache && cp "$JAR" ~/notes-run/cache/
+cat > ~/notes-run/module.yaml <<EOF
+module:
+  - name: plaintext-modul-notes
+    version: 1.0.0-SNAPSHOT
+    sha256: $(sha256sum "$JAR" | cut -d' ' -f1)
+    root-min: 3.199.0
+EOF
+PLAINTEXT_MODULE_VERZEICHNIS=~/notes-run PLAINTEXT_COOKIE_SECURE=false \
+java -cp "$(ls plaintext-root-webapp/target/*-exec.jar):$(ls plaintext-root-lader/target/plaintext-root-lader-*.jar)" \
+    ch.plaintext.lader.ModulLader
+```
+
+The log says `[modul-lader] 1 Module bereit: plaintext-modul-notes:1.0.0-SNAPSHOT`, and «Notizen» is in the menu. `root-min` is the root version
+the module was built with; an older shell refuses it. After a change: build, copy, new `sha256`, restart.
+
+## 7. Before the release
+
+- [ ] Opened in the browser: with the role, without the role (`access-denied.html`) and as a user of another tenant
+- [ ] No `application*.yml`, `bootstrap*`, `META-INF/spring/*.imports` or `spring.factories` in the jar, the loader refuses them. Beans are found
+      by the scan of `ch.plaintext`
+- [ ] Migrations [expand first](FLYWAY_MIGRATIONS.md#rules): the old version still runs on the same database
+
+Links to other modules only by [publish and subscribe](CONNECTIONS.md), never directly.
+
+An instance takes the module from a signed registry by its `auswahl.yaml`, see [the loader](OPTIONAL_MODULES.md#the-loader).

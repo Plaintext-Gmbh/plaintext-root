@@ -2,10 +2,7 @@
 
 `pt:tableSettings` is the control panel of a table: visible columns, order, widths, paginator and named profiles, saved
 per person. The tag, its CSS and its JavaScript are in `plaintext-root-template`, the Java side (`TableSettings`,
-package `ch.plaintext.boot.table`) in `plaintext-root-tablesettings`. The jar of that module also packs the tag, CSS and JavaScript, for
-applications without the template.
-
-This page explains how to add the panel to a table, how saving works and where the known pitfalls are.
+package `ch.plaintext.boot.table`) in `plaintext-root-tablesettings`.
 
 ## 1. Minimal use
 
@@ -92,39 +89,13 @@ security layer itself.
 | another name in the column list, not selectable, not movable | `TableColumn.listenLabel`, `waehlbar`, `verschiebbar`; `knopfSpalte(…)`, `ausBlock(…)`, `blockPlatzhalter(…)` |
 | expanded rows (tree) | `anzeige.getState().expand(row)`, `collapse(row)`, `isExpanded(row)` (at most 2000) |
 
-## 4. How saving works, and why it is complicated
+## 4. Pitfalls
 
-The state lives in `TableState` and is saved through `TableSettings#persist()` → `TableStateStore#save`. Three mechanisms
-are worth knowing:
-
-1. **Order before rendering.** A `preRenderComponent` event on the panel sorts the `p:column` children of the table into
-   the saved order. PrimeFaces renders static columns in component order; without this step the saved order would be gone
-   after every reload.
-2. **Dragging in the header.** PrimeFaces reports `colReorder` only as from/to indices. The new order is therefore read
-   from the hidden `_columnOrder` field of the request (`TableReihenfolgeRequest`).
-3. **Dragging in the panel's list (`p:orderList`).** PrimeFaces 16 consumes the `reorder` event internally: neither
-   `listener` nor `oncomplete` of the `p:ajax` runs. The browser does send the new order in the hidden `_values` field of
-   the list, and it is read from there when the panel is rendered again. **The panel must therefore be part of the
-   `update` of the reorder request.** The tag takes care of this through `binding="#{anzeige.reihenfolgeZiel}"`.
-
-What does **not** work (tried and measured, card 1853):
-
-- a `listener` on `<p:ajax event="reorder">`: it never fires;
-- `oncomplete` with a `p:remoteCommand`: inside overlay panel and tabs its script does not reliably reach the page;
-- a `p:toggleSwitch` per row of the `p:orderList`: the list is not an iterating component, so all switches get the same
-  widget id. That is why it is a plain checkbox (`data-spalte`, `data-pt-remote`) with a listener in
+- **Dragging in the list of the panel.** PrimeFaces consumes the `reorder` event of `p:orderList`: neither a `listener` nor `oncomplete` runs.
+  The new order is read when the panel is rendered again, so **the panel must be part of the `update`**. The tag takes care of it.
+- **No `p:toggleSwitch` per row** of the list: all switches would get the same widget id. The tag uses plain checkboxes.
+- **No inline JavaScript** in the tag (content security policy). New behaviour is a `data-pt-*` attribute with a listener in
   `js/table-settings.js`.
-
-## 5. Tests that hold the contract
-
-- `TableSettingsSpaltenauswahlTest` (`plaintext-root-tablesettings`): visibility and mandatory columns.
-- `PlaintextRootTemplateDriftTest` (`plaintext-root-archtests`): sha256 of tag, CSS and JavaScript. **Every change to one
-  of these files requires updating the hash** in the test's map. A copy of the template kept elsewhere has to take over the
-  change separately.
-
-## 6. Content security policy and messages
-
-- No inline JavaScript and no `on…` attribute in the tag. New behaviour means a new `data-pt-*` attribute plus a delegated
-  listener in `js/table-settings.js`.
-- Successful changes are reported briefly through the template's one `globalGrowl`. The tag deliberately has no `p:growl`
-  of its own (`EinGrowlProSeiteTest`); pages wire nothing.
+- **Changed tag, CSS or JavaScript?** Update the sha256 in `PlaintextRootTemplateDriftTest`. A copy of the template kept elsewhere must take
+  over the change itself.
+- Messages come through the `globalGrowl` of the template; pages add no `p:growl`.

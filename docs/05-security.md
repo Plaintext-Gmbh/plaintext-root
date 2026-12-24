@@ -16,7 +16,7 @@
   checked beforehand to apply to customer tenants only.
 - Sign-in by e-mail code (card 3156): `email_anmeldung` holds the address, what the visitor had chosen and only hashes of code
   and link; rows are removed about a day after they expire, the limit per day needs them that long ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
-- The audit log is append-only ([security/AUDIT_LOG.md](security/AUDIT_LOG.md)).
+- The audit log is append-only ([security/LOGS.md](security/LOGS.md#audit-log-of-destructive-actions)).
 
 ## Trust boundaries
 
@@ -31,7 +31,7 @@
   blocked for MCP.
 - Traces of attacks: `SicherheitsEreignis` writes failed logins, account lockouts, rate-limit and CSRF rejections as
   one line with the real client IP and a masked user name (card 2965,
-  [format](security/SICHERHEITSEREIGNISSE.md)). Values are reduced to a safe character set (no log injection); tokens
+  [format](security/LOGS.md)). Values are reduced to a safe character set (no log injection); tokens
   and passwords never appear.
 
 - Pages without JSF ([ui/THYMELEAF_PAGES.md](ui/THYMELEAF_PAGES.md), card 3159): the page guard checks page extensions and

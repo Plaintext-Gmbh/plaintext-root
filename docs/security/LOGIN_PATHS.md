@@ -1,62 +1,82 @@
-# Login paths — and the two that were removed
+# Sign-in
 
-The framework knows four login paths: **form login**, **OAuth2/OIDC**, **one-time token** (the
-magic link by mail) and, only where the instance chooses it, the **e-mail code** (below). Which of them the login page offers is configuration, see
-[Login links](../LOGIN_LINKS.md). All of them run through the same gates (account lockout, session fixation, second factor).
+Four ways lead into an instance. Which of them the login page offers is configuration.
 
-There used to be two more. Both have been removed, and both are still documented here, because
-their rationale explains why there should not be a third special path.
+```mermaid
+graph LR
+    FORM["Form<br/>name and password"] --> GATES
+    OIDC["OIDC<br/>external provider"] --> GATES
+    LINK["Magic link<br/>by mail"] --> GATES
+    CODE["E-mail code<br/>/anmelden"] --> GATES
+    GATES["Same gates for all<br/>account lockout, session fixation,<br/>second factor"] --> SESSION["Session"]
+```
 
-## E-mail code: `/anmelden` (Karte 3156, `plaintext.login.art=email-code`)
+## Login links
 
-The mailbox is the proof, as with the magic link and the password reset. The pages do not exist without the setting.
+Every instance understands these parameters on `/login.html`. *Root → OIDC → «Login-Links erstellen»* puts a link together.
 
-- **Two secrets per mail**, both single use and valid for ten minutes: a six-digit code, valid only in the browser that asked for
-  it, and a link with 256 random bits for any browser. A new mail ends the one before.
-- **Few tries:** five per code, counted in the database in the same statement that checks the limit, so that parallel requests
-  gain nothing. Five mails per address in 15 minutes and 20 in 24 hours, which leaves at most 100 tries per address and day; on
-  top the login bucket of the rate limit per IP address.
-- **Opening the link signs nobody in.** Mail scanners open links; only the button on the page (POST with CSRF token) redeems.
-- **The same answer for every address:** page, status and limits do not depend on whether an account exists; the mail leaves in
-  the background. An account is created only after the proof.
-- **Only hashes are stored.** The session keeps a secret of its own that finds the running sign-in and never leaves the server.
-- **Same gates:** `SessionLoginFinalizer` as with the magic link, including lockout, session fixation and second factor.
-- **Password without the old one:** in a session opened this way the profile of that very account sets a new password directly,
-  because the account may have none anybody knows. The proof is the same as for the password reset. Never while impersonating.
+| Parameter | Values | Effect |
+|---|---|---|
+| `modus` | `oidc`, `lokal`, `beide` | which ways in the page shows. `oidc` with exactly one active provider redirects at once. Without it `plaintext.login.modus` applies (default `beide`), or the redirect configured in the setup |
+| `idp` | alias in Keycloak, e.g. `google` | goes straight to that provider (`kc_idp_hint`); implies `modus=oidc` |
+| `theme` | `hell`, `dunkel` (also `light`, `dark`) | sets the cookie `plaintext-theme` and passes `pt_theme` to Keycloak |
+| `lang` | `de`, `en`, `fr`, `it` | language of the page and of Keycloak (`ui_locales`) |
 
-## Removed: `GET /token-login?token=` (card 560, 05.08.2026)
+Example: `https://app.example.com/login.html?modus=oidc&lang=en&theme=dunkel`
 
-The endpoint exchanged an ApiToken JWT for a fully fledged browser session, intended for
-script-driven or kiosk callers (UI tests, PageTester, ZAP, tournament kiosk).
+- **A link cannot unlock anything.** It only hides ways in. Which exist is decided by `plaintext.login.form`, the setup and the
+  OIDC configuration.
+- Invalid values are dropped silently. After `?error` or `?logout` the page never redirects.
+- The colour is no parameter: root passes the last choice from the cookie `plaintext-color` or
+  `plaintext.oberflaeche.login-farbe` to Keycloak as `pt_farbe`, fixed names only.
 
-**Why it is gone:** it was a second door next to the marked one. A token that had been issued for
-machine access produced a browser session there, carrying the **full database roles** of its
-owner. Card 309 secured the path (gates, mandatory scope, emergency stop), card 544 narrowed the
-default scope from `ADMIN` to `SESSION` — but as long as the door exists, it can be opened again.
+## E-mail code
 
-**The precondition was a measurement, not an assumption:** no successful use over 30 days, measured
-against the success message and with a positive control of the search itself.
+`plaintext.login.art: email-code` replaces the login page by `/anmelden`: enter the address, then the code or the button of the
+mail. `/login.html` leads there; `?modus=` and `?idp=` still open the former page. The setting is read at startup; without it
+these pages do not exist.
 
-**What was removed along with it:** `TokenLoginController` and its test,
-`plaintext.security.token-login.*` (`TokenLoginProperties`), the `permitAll` entry and the CSRF
-entry in `PlaintextSecurityConfig`, the rate-limit branch in the `RateLimitFilter`, and the
-`SESSION` option in token issuance.
+| Setting (`plaintext.email-anmeldung.`) | Default | Meaning |
+|---|---|---|
+| `gueltig` | `10m` | validity of code and link |
+| `max-versuche` | `5` | tries per code |
+| `max-mails`, `fenster` | `5`, `15m` | mails per address within the window |
+| `max-mails-pro-tag` | `20` | mails per address in 24 hours |
+| `mail-farbe` | `#2E7D32` | colour of the button in the mail |
+| `adresse-merken` | `180d` | how long the browser remembers the proven address |
+| `anbieter` | empty | providers shown as «Weiter mit …», as aliases in Keycloak: `google,microsoft` |
 
-**What was NOT removed:** the scope **value** `SESSION` itself. Existing tokens carry it in their
-claim; they remain valid and behave like `READ` tokens (the `McpBearerTokenFilter` does not know
-the value and grants `SCOPE_READ`). It is merely no longer *offered* — the same treatment as
-`EINTRAGEN` in card 545. The removal therefore needs no migration.
+**Needed in the setup of the tenant.** Otherwise no mail leaves, and the page must not tell:
 
-**Scripts now use the form login.**
+- a system mail account; without one the page says so to everybody
+- magic link on: existing accounts receive the mail
+- self-registration on: new addresses receive it too and get an account after the proof
 
-## Removed: `GET /autologin?key=`
+**What it guarantees**
 
-A static plaintext key in `my_user_entity.autologin_key`, neither expiring nor revocable.
-Endpoint, column and configuration have been removed.
+- Each mail carries two secrets, both single use: a six-digit code for the browser that asked, and a link with 256 random bits
+  for any browser. A new mail ends the one before. Only hashes are stored.
+- **At most 100 tries per address and day** (5 per code, 20 mails). On top comes the login limit per IP address.
+- Tries are counted in the same database statement that checks the limit, so parallel requests gain nothing.
+- Opening the link signs nobody in, because mail scanners open links. Only the button on the page redeems it.
+- Page, status and limits are the same for every address, whether an account exists or not. The mail leaves in the background, and an account
+  is created only after the proof.
+- The secret that finds the running sign-in stays in the session on the server.
+- In a session opened this way, the profile of that account may set a new password without the old one. Never while
+  impersonating.
 
-## Why there should be no further special path
+**Providers.** The buttons need an active OIDC configuration (*Root → OIDC*). An account is created or linked only if the provider reports the address as verified. An existing account is linked
+only after a code or link of ours was used in the same browser within 20 minutes. An account keeps one provider.
 
-Both removed paths were built the same way: a credential in the URL that opens a session without
-a password being entered. Both were well meant (kiosk, automation), and in both of them a secret
-issued for a narrow purpose ended up yielding a full session. Anyone with a similar need should
-satisfy it inside the existing paths — not next to them.
+**Remembered address.** The cookie `plaintext-anmeldung-email` (HttpOnly, Secure, SameSite=Lax) holds the address only and signs
+nobody in. «Andere E-Mail verwenden» deletes it.
+
+**Appearance.** Mail text: template `auth.anmelde-code`. Colours: CSS variables `--anmeldung-akzent`, `--anmeldung-akzent-text`
+and `--anmeldung-link`. A module that implements `AnmeldeRahmen` supplies the name of the business and a choice beside the form.
+
+## No further special path
+
+`GET /token-login?token=` (API token to session) and `GET /autologin?key=` (static key) existed once and were removed. In both, a
+credential in the URL, issued for a narrow purpose, opened a full session without a password. Scripts use the form login.
+Anyone with a similar need solves it inside the four ways above. The scope value `SESSION` of old tokens stays valid and behaves like
+`READ`.

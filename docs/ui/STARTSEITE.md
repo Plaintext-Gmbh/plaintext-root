@@ -1,43 +1,42 @@
-# An instance's own start page (card 3005)
+# Start page of an instance
 
-Decision: [ADR 0012](../adr/0012-home-folgt-der-startseite.md).
+An instance decides what «Home» opens: the dashboard, a page of its own or a page from the menu. Why:
+[ADR 0012](../adr/0012-home-folgt-der-startseite.md).
 
-## In the form (card 3042)
+```mermaid
+graph LR
+    HOME["Home"] --> U{"start page<br/>of the user?"}
+    U -->|yes| P1["that page"]
+    U -->|no| F{"chosen in<br/>the form?"}
+    F -->|yes| P2["that page"]
+    F -->|no| C{"set in<br/>application.yml?"}
+    C -->|yes| P3["that page"]
+    C -->|no| D["dashboard"]
+```
 
-*Root → Startseite* (`startseite-setup.html`, role `ROOT` only) takes effect at once and without a restart:
+If the page has disappeared or someone may not open it, the dashboard appears.
 
-- **What «Home» opens:** as configured, the dashboard, the instance's own page or a page from the menu. A start page set
-  in the user account still takes precedence. If the page disappears later or someone may not open it, the dashboard
-  appears.
-- **Show the dashboard** («Dashboard anzeigen», card 3087): off means no menu entry, and the address `index.html` leads to
-  the start page, also for people who have the dashboard as their own start page. Saving requires a start page other than
-  the dashboard. If someone may not open it or it disappears later, the dashboard still appears, so nobody is locked out.
-- **Content of the own page** per language (de, en, fr, it), at most 5000 characters, with a preview. German is
-  mandatory and applies to every language without a text of its own.
-- What is saved here takes precedence over the files below, language by language. An unchanged file text is not saved, so
-  the file stays authoritative. An emptied field hands that language back to the file.
-- **Reset** («Zurücksetzen») deletes the choice and all texts; after that the configuration of the instance applies again.
+## In the form
 
-The values are stored in the global settings (`startseite.seite`, `startseite.dashboard`, `startseite.inhalt.<language>`).
+*Root → Startseite* (role `ROOT`) takes effect at once:
+
+- **Page and content.** The own page has one text per language (de, en, fr, it), at most 5000 characters, with a preview. German is mandatory
+  and applies to every language without a text.
+- **«Dashboard anzeigen» off** removes the menu entry, and `index.html` leads to the start page.
+- **The form wins over the files**, language by language. An emptied field hands the language back to the file, «Zurücksetzen» everything.
 
 ![Form, light](3042/hell-1440.png)
 
-More pictures: [dark](3042/dunkel-1440.png), [phone](3042/handy-390.png).
-
-The open page in the menu (card 3087): [side menu before/after](3087/seitlich.png), [slim and horizontal](3087/formen.png),
-[phone](3087/handy.png).
-
 ## By file
 
-1. In the instance's `application.yml`: `plaintext.security.startseite: home.html`.
-2. Put `startseite.html` (mandatory) next to it, optionally one per language: `startseite.en.html`, `startseite.fr.html`
-   and so on. Another place: `plaintext.startseite.verzeichnis`, default `PLAINTEXT_KONFIG_VERZEICHNIS` or `/data/config`.
+1. In the `application.yml` of the instance: `plaintext.security.startseite: home.html`.
+2. Next to it `startseite.html`, optionally `startseite.en.html` and so on. Another place: `plaintext.startseite.verzeichnis`, default
+   `PLAINTEXT_KONFIG_VERZEICHNIS` or `/data/config`. Changes take effect on the next request.
 
-Changes to the file take effect on the next request. If `startseite.html` is missing, «Home» shows the dashboard.
+## What the content may contain
 
-The file contains only the content, without `<html>` and `<body>`. Text, headings, lists, tables, images, links and
-`class` are allowed; root removes scripts, `style`, forms and iframes, and also images with a foreign or full address
-(`https://…`, `//…`): include images only as a path of this instance.
+Only the content, without `<html>` and `<body>`. Text, headings, lists, tables, images, links and `class` are allowed. root removes scripts,
+`style`, forms, iframes and images from other addresses: include images as a path of this instance.
 
 | Class | Effect |
 |--------|---------|
