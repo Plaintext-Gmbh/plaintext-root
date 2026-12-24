@@ -39,8 +39,9 @@ The living reference is `/styleguide.html` (Admin → Styleguide, from `plaintex
 Rules the lint enforces (`PlaintextUiGrundlageLinterTest`): no `style="…"`, no `p:growl` of one's own, `_csrf` in every
 `h:form`. What existed before is frozen per file in `plaintext-ui-bestand.txt` and may only shrink.
 
-`p:inputText` and `p:selectOneMenu` know no `ariaLabel`; there the label is the pass-through attribute `a:aria-label`
-(`xmlns:a="jakarta.faces.passthrough"`).
+`p:inputText` and `p:selectOneMenu` know no `ariaLabel`. On `p:inputText` the label is the pass-through attribute
+`a:aria-label` (`xmlns:a="jakarta.faces.passthrough"`), on `p:selectOneMenu` the plain `aria-label`: PrimeFaces puts that one
+on the focusable field, a pass-through attribute would end up on the outer `div`.
 
 ## All rules, checked at build time (card 3151)
 
