@@ -64,6 +64,38 @@ class I18nELTest {
         verify(provider, never()).translate(any(), any());
     }
 
+    /** Karte 3189 */
+    @Test
+    void facesMessagesUebersetztTitelUndTextUndBleibtOhneModulDeutsch() {
+        when(prefs.getLanguage()).thenReturn("en");
+        when(provider.translateMessage(anyString(), anyString())).thenAnswer(a -> a.getArgument(0) + "/" + a.getArgument(1));
+        var factory = new org.springframework.beans.factory.support.DefaultListableBeanFactory();
+        factory.registerSingleton("i18n", el);
+        var uebersetzung = new FacesMessagesUebersetzung(factory.getBeanProvider(I18nEL.class));
+
+        uebersetzung.afterSingletonsInstantiated();
+        try {
+            assertEquals("Fehler/en|x fehlt/en", melde());
+            when(provider.translateMessage(anyString(), anyString())).thenThrow(new IllegalStateException("weg"));
+            assertEquals("Fehler|x fehlt", melde());
+        } finally {
+            uebersetzung.destroy();
+        }
+        assertEquals("Fehler|x fehlt", melde());
+        verify(provider, never()).translate(any(), any());
+    }
+
+    private static String melde() {
+        var ctx = mock(jakarta.faces.context.FacesContext.class);
+        try (var st = org.mockito.Mockito.mockStatic(jakarta.faces.context.FacesContext.class)) {
+            st.when(jakarta.faces.context.FacesContext::getCurrentInstance).thenReturn(ctx);
+            ch.plaintext.boot.plugins.jsf.FacesMessages.error("Fehler", "x fehlt");
+        }
+        var m = org.mockito.ArgumentCaptor.forClass(jakarta.faces.application.FacesMessage.class);
+        verify(ctx).addMessage(any(), m.capture());
+        return m.getValue().getSummary() + "|" + m.getValue().getDetail();
+    }
+
     @Test
     void ohneBeanUndOhneSpracheBleibtEsBeiDeutsch() {
         ReflectionTestUtils.setField(el, "userPreferences", null);

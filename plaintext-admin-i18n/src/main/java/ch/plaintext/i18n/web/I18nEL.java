@@ -118,6 +118,17 @@ public class I18nEL {
         return i18nProvider.translate(defaultGerman, targetLanguage);
     }
 
+    /**
+     * Translates a message after an action in which values already stand (Karte 3189,
+     * {@link I18nProvider#translateMessage}). {@code FacesMessages} calls it for every message.
+     */
+    public String meldung(String message) {
+        if (message == null || message.isBlank() || i18nProvider == null || !i18nProvider.isI18nEnabled()) {
+            return message;
+        }
+        return i18nProvider.translateMessage(message, resolveUserLanguage());
+    }
+
     /** Same as {@link #t(String)} since Karte 3155, which itself shows the original text when there is no translation. */
     public String tOrKey(String label) {
         return t(label);

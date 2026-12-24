@@ -7,6 +7,8 @@ import ch.plaintext.arch.StabileApi;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 
+import java.util.function.UnaryOperator;
+
 /**
  * Central helper for user-facing JSF messages — Phase 1 of the JSF refactoring
  * (Daniel, 28.08.2026; see {@code docs/JSF_REFACTORING.md}).
@@ -26,7 +28,25 @@ import jakarta.faces.context.FacesContext;
 @StabileApi("Benutzermeldungen aus Backing-Beans")
 public final class FacesMessages {
 
+    private static volatile UnaryOperator<String> uebersetzer = UnaryOperator.identity();
+
     private FacesMessages() {
+    }
+
+    /** Karte 3189: plaintext-admin-i18n haengt hier die Uebersetzung ein. Ohne das Modul bleiben Meldungen deutsch. */
+    public static void setUebersetzer(UnaryOperator<String> neu) {
+        uebersetzer = neu;
+    }
+
+    private static String uebersetzt(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        try {
+            return uebersetzer.apply(text);
+        } catch (RuntimeException e) {
+            return text; // lieber deutsch als keine Meldung
+        }
     }
 
     public static void info(String text) {
@@ -84,7 +104,7 @@ public final class FacesMessages {
     public static void feld(String clientId, FacesMessage.Severity severity, String text, String detail) {
         FacesContext ctx = FacesContext.getCurrentInstance();
         if (ctx != null) {
-            ctx.addMessage(clientId, new FacesMessage(severity, text, detail));
+            ctx.addMessage(clientId, new FacesMessage(severity, uebersetzt(text), uebersetzt(detail)));
         }
     }
 
@@ -93,7 +113,7 @@ public final class FacesMessages {
         if (ctx != null) {
             // FacesMessage.getDetail() liefert bei null die Summary: der Growl mit showDetail zeigte
             // den Text sonst doppelt (Karte 2666). "" heisst: kein Detail.
-            ctx.addMessage(null, new FacesMessage(severity, text, detail == null ? "" : detail));
+            ctx.addMessage(null, new FacesMessage(severity, uebersetzt(text), detail == null ? "" : uebersetzt(detail)));
         }
     }
 }

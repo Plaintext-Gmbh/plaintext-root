@@ -1603,3 +1603,536 @@ Heute senden wir keine weiteren Codes;it;Oggi non inviamo altri codici
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;en;Many codes have already been sent to this address in the last 24 hours. Try again tomorrow or log in with your password.
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;fr;De nombreux codes ont déjà été envoyés à cette adresse ces dernières 24 heures. Réessayez demain ou connectez-vous avec votre mot de passe.
 An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.;it;Nelle ultime 24 ore sono già stati inviati molti codici a questo indirizzo. Riprovi domani oppure acceda con la Sua password.
+
+# Karte 3189: Meldungen aus Java (FacesMessages). %1, %2 stehen für Werte.
+«%1» gelöscht.;en;«%1» deleted.
+«%1» gelöscht.;fr;«%1» supprimé.
+«%1» gelöscht.;it;«%1» eliminato.
+«%1» gespeichert.;en;«%1» saved.
+«%1» gespeichert.;fr;«%1» enregistré.
+«%1» gespeichert.;it;«%1» salvato.
+%1 importiert, %2 übersprungen;en;%1 imported, %2 skipped
+%1 importiert, %2 übersprungen;fr;%1 importés, %2 ignorés
+%1 importiert, %2 übersprungen;it;%1 importati, %2 saltati
+%1 im Secret-Store, Verweis %2-secret in settings;en;%1 in the secret store, reference %2-secret in settings
+%1 im Secret-Store, Verweis %2-secret in settings;fr;%1 dans le Secret Store, référence %2-secret dans settings
+%1 im Secret-Store, Verweis %2-secret in settings;it;%1 nel Secret Store, riferimento %2-secret in settings
+%1-Logo hochgeladen;en;%1 logo uploaded
+%1-Logo hochgeladen;fr;Logo %1 téléversé
+%1-Logo hochgeladen;it;Logo %1 caricato
+Verschieben nicht möglich;en;Cannot move
+Verschieben nicht möglich;fr;Déplacement impossible
+Verschieben nicht möglich;it;Impossibile spostare
+Löschen nicht möglich;en;Cannot delete
+Löschen nicht möglich;fr;Suppression impossible
+Löschen nicht möglich;it;Impossibile eliminare
+«%1» verschoben nach /%2.;en;«%1» moved to /%2.
+«%1» verschoben nach /%2.;fr;«%1» déplacé vers /%2.
+«%1» verschoben nach /%2.;it;«%1» spostato in /%2.
+2FA;en;2FA
+2FA;fr;2FA
+2FA;it;2FA
+Abgebrochen;en;Cancelled
+Abgebrochen;fr;Annulé
+Abgebrochen;it;Annullato
+Ablage «%1» ist hier nicht verfügbar.;en;Storage «%1» is not available here.
+Ablage «%1» ist hier nicht verfügbar.;fr;Le stockage «%1» n'est pas disponible ici.
+Ablage «%1» ist hier nicht verfügbar.;it;L'archivio «%1» non è disponibile qui.
+Abmeldung fehlgeschlagen;en;Logout failed
+Abmeldung fehlgeschlagen;fr;Échec de la déconnexion
+Abmeldung fehlgeschlagen;it;Disconnessione non riuscita
+Aktualisiert;en;Updated
+Aktualisiert;fr;Actualisé
+Aktualisiert;it;Aggiornato
+Aktualisierung fehlgeschlagen;en;Update failed
+Aktualisierung fehlgeschlagen;fr;Échec de l'actualisation
+Aktualisierung fehlgeschlagen;it;Aggiornamento non riuscito
+Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;en;Login link (magic link) sent to your email address.
+Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;fr;Lien de connexion (lien magique) envoyé à votre adresse e-mail.
+Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;it;Link di accesso (magic link) inviato al Suo indirizzo e-mail.
+Audit-Log ist anhängend;en;Audit log is append-only
+Audit-Log ist anhängend;fr;Le journal d'audit est en ajout seul
+Audit-Log ist anhängend;it;Il log di audit è append-only
+Benutzer erfolgreich gelöscht.;en;User deleted successfully.
+Benutzer erfolgreich gelöscht.;fr;Utilisateur supprimé.
+Benutzer erfolgreich gelöscht.;it;Utente eliminato.
+Benutzer erfolgreich gespeichert.;en;User saved successfully.
+Benutzer erfolgreich gespeichert.;fr;Utilisateur enregistré.
+Benutzer erfolgreich gespeichert.;it;Utente salvato.
+Benutzer konnte nicht ermittelt werden.;en;The user could not be determined.
+Benutzer konnte nicht ermittelt werden.;fr;L'utilisateur n'a pas pu être déterminé.
+Benutzer konnte nicht ermittelt werden.;it;Impossibile determinare l'utente.
+Benutzername darf nicht leer sein.;en;The username must not be empty.
+Benutzername darf nicht leer sein.;fr;Le nom d'utilisateur ne doit pas être vide.
+Benutzername darf nicht leer sein.;it;Il nome utente non può essere vuoto.
+Benutzername muss eine gültige E-Mail-Adresse sein.;en;The username must be a valid email address.
+Benutzername muss eine gültige E-Mail-Adresse sein.;fr;Le nom d'utilisateur doit être une adresse e-mail valable.
+Benutzername muss eine gültige E-Mail-Adresse sein.;it;Il nome utente deve essere un indirizzo e-mail valido.
+Benutzer nicht gefunden.;en;User not found.
+Benutzer nicht gefunden.;fr;Utilisateur introuvable.
+Benutzer nicht gefunden.;it;Utente non trovato.
+Benutzer wurde abgemeldet;en;The user was logged out
+Benutzer wurde abgemeldet;fr;L'utilisateur a été déconnecté
+Benutzer wurde abgemeldet;it;L'utente è stato disconnesso
+Betreff und Body erforderlich.;en;Subject and body are required.
+Betreff und Body erforderlich.;fr;L'objet et le corps sont obligatoires.
+Betreff und Body erforderlich.;it;Oggetto e corpo sono obbligatori.
+Bitte bestätigen Sie das neue Passwort.;en;Please confirm the new password.
+Bitte bestätigen Sie das neue Passwort.;fr;Veuillez confirmer le nouveau mot de passe.
+Bitte bestätigen Sie das neue Passwort.;it;Confermi la nuova password.
+Bitte eine gültige E-Mail-Adresse eingeben.;en;Please enter a valid email address.
+Bitte eine gültige E-Mail-Adresse eingeben.;fr;Veuillez saisir une adresse e-mail valable.
+Bitte eine gültige E-Mail-Adresse eingeben.;it;Inserisca un indirizzo e-mail valido.
+Bitte einen Namen für das Token eingeben.;en;Please enter a name for the token.
+Bitte einen Namen für das Token eingeben.;fr;Veuillez saisir un nom pour le jeton.
+Bitte einen Namen für das Token eingeben.;it;Inserisca un nome per il token.
+Bitte geben Sie ein neues Passwort ein.;en;Please enter a new password.
+Bitte geben Sie ein neues Passwort ein.;fr;Veuillez saisir un nouveau mot de passe.
+Bitte geben Sie ein neues Passwort ein.;it;Inserisca una nuova password.
+Bitte geben Sie Ihr aktuelles Passwort ein.;en;Please enter your current password.
+Bitte geben Sie Ihr aktuelles Passwort ein.;fr;Veuillez saisir votre mot de passe actuel.
+Bitte geben Sie Ihr aktuelles Passwort ein.;it;Inserisca la Sua password attuale.
+Bitte wählen Sie zuerst einen Entitätstyp aus.;en;Please select an entity type first.
+Bitte wählen Sie zuerst einen Entitätstyp aus.;fr;Veuillez d'abord choisir un type d'entité.
+Bitte wählen Sie zuerst einen Entitätstyp aus.;it;Selezioni prima un tipo di entità.
+Cache geleert und neu geladen;en;Cache cleared and reloaded
+Cache geleert und neu geladen;fr;Cache vidé et rechargé
+Cache geleert und neu geladen;it;Cache svuotata e ricaricata
+Client-ID darf nicht leer sein.;en;The client ID must not be empty.
+Client-ID darf nicht leer sein.;fr;L'ID client ne doit pas être vide.
+Client-ID darf nicht leer sein.;it;L'ID client non può essere vuoto.
+Cron Job nicht gefunden;en;Cron job not found
+Cron Job nicht gefunden;fr;Tâche cron introuvable
+Cron Job nicht gefunden;it;Cron job non trovato
+Cron Job wird ausgeführt;en;Cron job is running
+Cron Job wird ausgeführt;fr;La tâche cron est en cours d'exécution
+Cron Job wird ausgeführt;it;Cron job in esecuzione
+Cron wurde gespeichert und neu geplant;en;Cron saved and rescheduled
+Cron wurde gespeichert und neu geplant;fr;Cron enregistré et replanifié
+Cron wurde gespeichert und neu geplant;it;Cron salvato e ripianificato
+CSV Import fehlgeschlagen: %1;en;CSV import failed: %1
+CSV Import fehlgeschlagen: %1;fr;Échec de l'importation CSV: %1
+CSV Import fehlgeschlagen: %1;it;Importazione CSV non riuscita: %1
+Dark-Logo gelöscht;en;Dark logo deleted
+Dark-Logo gelöscht;fr;Logo sombre supprimé
+Dark-Logo gelöscht;it;Logo scuro eliminato
+Das aktuelle Passwort ist nicht korrekt.;en;The current password is not correct.
+Das aktuelle Passwort ist nicht korrekt.;fr;Le mot de passe actuel n'est pas correct.
+Das aktuelle Passwort ist nicht korrekt.;it;La password attuale non è corretta.
+Das Default-Mandat kann nicht entfernt werden.;en;The default tenant cannot be removed.
+Das Default-Mandat kann nicht entfernt werden.;fr;Le mandant par défaut ne peut pas être retiré.
+Das Default-Mandat kann nicht entfernt werden.;it;Il mandante predefinito non può essere rimosso.
+Das Passwort ist nicht korrekt.;en;The password is not correct.
+Das Passwort ist nicht korrekt.;fr;Le mot de passe n'est pas correct.
+Das Passwort ist nicht korrekt.;it;La password non è corretta.
+Datei ist leer;en;The file is empty
+Datei ist leer;fr;Le fichier est vide
+Datei ist leer;it;Il file è vuoto
+Daten konnten nicht geladen werden;en;The data could not be loaded
+Daten konnten nicht geladen werden;fr;Les données n'ont pas pu être chargées
+Daten konnten nicht geladen werden;it;Impossibile caricare i dati
+Daten wurden gelöscht.;en;The data was deleted.
+Daten wurden gelöscht.;fr;Les données ont été supprimées.
+Daten wurden gelöscht.;it;I dati sono stati eliminati.
+Daten wurden gespeichert.;en;The data was saved.
+Daten wurden gespeichert.;fr;Les données ont été enregistrées.
+Daten wurden gespeichert.;it;I dati sono stati salvati.
+Default Label ist erforderlich;en;The default label is required
+Default Label ist erforderlich;fr;Le libellé par défaut est obligatoire
+Default Label ist erforderlich;it;L'etichetta predefinita è obbligatoria
+Der Code ist nicht korrekt. Bitte erneut versuchen.;en;The code is not correct. Please try again.
+Der Code ist nicht korrekt. Bitte erneut versuchen.;fr;Le code n'est pas correct. Veuillez réessayer.
+Der Code ist nicht korrekt. Bitte erneut versuchen.;it;Il codice non è corretto. Riprovi.
+Der Cron Job '%1' (Mandat: %2) konnte nicht gefunden werden;en;The cron job '%1' (tenant: %2) could not be found
+Der Cron Job '%1' (Mandat: %2) konnte nicht gefunden werden;fr;La tâche cron '%1' (mandant: %2) est introuvable
+Der Cron Job '%1' (Mandat: %2) konnte nicht gefunden werden;it;Il cron job '%1' (mandante: %2) non è stato trovato
+Der Cron Job '%1' wurde manuell gestartet;en;The cron job '%1' was started manually
+Der Cron Job '%1' wurde manuell gestartet;fr;La tâche cron '%1' a été lancée manuellement
+Der Cron Job '%1' wurde manuell gestartet;it;Il cron job '%1' è stato avviato manualmente
+Der Ordner «%1» ist nicht leer;en;The folder «%1» is not empty
+Der Ordner «%1» ist nicht leer;fr;Le dossier «%1» n'est pas vide
+Der Ordner «%1» ist nicht leer;it;La cartella «%1» non è vuota
+Der Rollen-Entzug wurde nicht gespeichert.;en;The removal of roles was not saved.
+Der Rollen-Entzug wurde nicht gespeichert.;fr;Le retrait des rôles n'a pas été enregistré.
+Der Rollen-Entzug wurde nicht gespeichert.;it;La revoca dei ruoli non è stata salvata.
+Die Einladung konnte nicht gesendet werden. Bitte später erneut versuchen.;en;The invitation could not be sent. Please try again later.
+Die Einladung konnte nicht gesendet werden. Bitte später erneut versuchen.;fr;L'invitation n'a pas pu être envoyée. Veuillez réessayer plus tard.
+Die Einladung konnte nicht gesendet werden. Bitte später erneut versuchen.;it;Impossibile inviare l'invito. Riprovi più tardi.
+Die neuen Passwörter stimmen nicht überein.;en;The new passwords do not match.
+Die neuen Passwörter stimmen nicht überein.;fr;Les nouveaux mots de passe ne correspondent pas.
+Die neuen Passwörter stimmen nicht überein.;it;Le nuove password non coincidono.
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;en;The role 'system' is the machine role and can never be assigned (Karte 1863).
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;fr;Le rôle 'system' est le rôle machine et ne peut jamais être attribué (Karte 1863).
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;it;Il ruolo 'system' è il ruolo macchina e non può mai essere assegnato (Karte 1863).
+Diese Adresse hat schon ein Konto.;en;This address already has an account.
+Diese Adresse hat schon ein Konto.;fr;Cette adresse a déjà un compte.
+Diese Adresse hat schon ein Konto.;it;Questo indirizzo ha già un account.
+Dimensionen gespeichert;en;Dimensions saved
+Dimensionen gespeichert;fr;Dimensions enregistrées
+Dimensionen gespeichert;it;Dimensioni salvate
+Download fehlgeschlagen: %1;en;Download failed: %1
+Download fehlgeschlagen: %1;fr;Échec du téléchargement: %1
+Download fehlgeschlagen: %1;it;Download non riuscito: %1
+Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.;en;A user with this email address already exists.
+Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.;fr;Un utilisateur avec cette adresse e-mail existe déjà.
+Ein Benutzer mit dieser E-Mail-Adresse existiert bereits.;it;Esiste già un utente con questo indirizzo e-mail.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder löschen.;en;Only ROOT can edit or delete an account with the ROOT or operator role.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder löschen.;fr;Seul ROOT peut modifier ou supprimer un compte avec le rôle ROOT ou exploitant.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT bearbeiten oder löschen.;it;Solo ROOT può modificare o eliminare un account con il ruolo ROOT o gestore.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT bearbeiten oder löschen.;en;Only ROOT can edit or delete an account with additional tenants outside your tenant.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT bearbeiten oder löschen.;fr;Seul ROOT peut modifier ou supprimer un compte ayant des mandants supplémentaires hors de votre mandant.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT bearbeiten oder löschen.;it;Solo ROOT può modificare o eliminare un account con mandanti aggiuntivi al di fuori del Suo mandante.
+Einladen ist für dieses Konto nicht freigeschaltet.;en;Inviting is not enabled for this account.
+Einladen ist für dieses Konto nicht freigeschaltet.;fr;L'invitation n'est pas activée pour ce compte.
+Einladen ist für dieses Konto nicht freigeschaltet.;it;L'invito non è abilitato per questo account.
+Einladung an %1 geschickt. Der Link gilt 7 Tage.;en;Invitation sent to %1. The link is valid for 7 days.
+Einladung an %1 geschickt. Der Link gilt 7 Tage.;fr;Invitation envoyée à %1. Le lien est valable 7 jours.
+Einladung an %1 geschickt. Der Link gilt 7 Tage.;it;Invito inviato a %1. Il link è valido 7 giorni.
+Einstellung gelöscht;en;Setting deleted
+Einstellung gelöscht;fr;Paramètre supprimé
+Einstellung gelöscht;it;Impostazione eliminata
+Einstellung gespeichert;en;Setting saved
+Einstellung gespeichert;fr;Paramètre enregistré
+Einstellung gespeichert;it;Impostazione salvata
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;en;Audit log entries cannot be created, changed or deleted here (Karte 2888).
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;fr;Les entrées du journal d'audit ne peuvent être ni créées, ni modifiées, ni supprimées ici (Karte 2888).
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;it;Le voci del log di audit non possono essere create, modificate o eliminate qui (Karte 2888).
+Entfernt;en;Removed
+Entfernt;fr;Retiré
+Entfernt;it;Rimosso
+Entität hat keine ID.;en;The entity has no ID.
+Entität hat keine ID.;fr;L'entité n'a pas d'ID.
+Entität hat keine ID.;it;L'entità non ha un ID.
+Erfolg;en;Success
+Erfolg;fr;Succès
+Erfolg;it;Operazione riuscita
+Es läuft keine Einrichtung. Bitte erneut starten.;en;No setup is in progress. Please start again.
+Es läuft keine Einrichtung. Bitte erneut starten.;fr;Aucune configuration en cours. Veuillez recommencer.
+Es läuft keine Einrichtung. Bitte erneut starten.;it;Nessuna configurazione in corso. Ricominci.
+Es sind schon viele Einladungen offen. Bitte warten, bis sie angenommen sind.;en;Many invitations are already open. Please wait until they have been accepted.
+Es sind schon viele Einladungen offen. Bitte warten, bis sie angenommen sind.;fr;De nombreuses invitations sont déjà en attente. Veuillez attendre qu'elles soient acceptées.
+Es sind schon viele Einladungen offen. Bitte warten, bis sie angenommen sind.;it;Ci sono già molti inviti aperti. Attenda che vengano accettati.
+Fehler beim Entfernen: %1;en;Error while removing: %1
+Fehler beim Entfernen: %1;fr;Erreur lors du retrait: %1
+Fehler beim Entfernen: %1;it;Errore durante la rimozione: %1
+Fehler beim Erneuern: %1;en;Error while renewing: %1
+Fehler beim Erneuern: %1;fr;Erreur lors du renouvellement: %1
+Fehler beim Erneuern: %1;it;Errore durante il rinnovo: %1
+Fehler beim Erstellen;en;Error while creating
+Fehler beim Erstellen;fr;Erreur lors de la création
+Fehler beim Erstellen;it;Errore durante la creazione
+Fehler beim Erstellen des Mandats: %1;en;Error while creating the tenant: %1
+Fehler beim Erstellen des Mandats: %1;fr;Erreur lors de la création du mandant: %1
+Fehler beim Erstellen des Mandats: %1;it;Errore durante la creazione del mandante: %1
+Fehler beim Laden der Daten;en;Error while loading the data
+Fehler beim Laden der Daten;fr;Erreur lors du chargement des données
+Fehler beim Laden der Daten;it;Errore durante il caricamento dei dati
+Fehler beim Löschen;en;Error while deleting
+Fehler beim Löschen;fr;Erreur lors de la suppression
+Fehler beim Löschen;it;Errore durante l'eliminazione
+Fehler beim Löschen: %1;en;Error while deleting: %1
+Fehler beim Löschen: %1;fr;Erreur lors de la suppression: %1
+Fehler beim Löschen: %1;it;Errore durante l'eliminazione: %1
+Fehler beim Löschen des Benutzers: %1;en;Error while deleting the user: %1
+Fehler beim Löschen des Benutzers: %1;fr;Erreur lors de la suppression de l'utilisateur: %1
+Fehler beim Löschen des Benutzers: %1;it;Errore durante l'eliminazione dell'utente: %1
+Fehler beim Speichern;en;Error while saving
+Fehler beim Speichern;fr;Erreur lors de l'enregistrement
+Fehler beim Speichern;it;Errore durante il salvataggio
+Fehler beim Speichern: %1;en;Error while saving: %1
+Fehler beim Speichern: %1;fr;Erreur lors de l'enregistrement: %1
+Fehler beim Speichern: %1;it;Errore durante il salvataggio: %1
+Fehler beim Umschalten des Modus: %1;en;Error while switching the mode: %1
+Fehler beim Umschalten des Modus: %1;fr;Erreur lors du changement de mode: %1
+Fehler beim Umschalten des Modus: %1;it;Errore durante il cambio di modalità: %1
+Footer-Einstellungen gespeichert;en;Footer settings saved
+Footer-Einstellungen gespeichert;fr;Paramètres du pied de page enregistrés
+Footer-Einstellungen gespeichert;it;Impostazioni del piè di pagina salvate
+Für Ihre Rollen sind in dieser Anwendung keine API-Tokens freigegeben.;en;API tokens are not enabled for your roles in this application.
+Für Ihre Rollen sind in dieser Anwendung keine API-Tokens freigegeben.;fr;Les jetons API ne sont pas autorisés pour vos rôles dans cette application.
+Für Ihre Rollen sind in dieser Anwendung keine API-Tokens freigegeben.;it;I token API non sono abilitati per i Suoi ruoli in questa applicazione.
+Geheimnis nicht gespeichert;en;Secret not saved
+Geheimnis nicht gespeichert;fr;Secret non enregistré
+Geheimnis nicht gespeichert;it;Segreto non salvato
+Gespeichert;en;Saved
+Gespeichert;fr;Enregistré
+Gespeichert;it;Salvato
+Herunterladen nicht möglich;en;Cannot download
+Herunterladen nicht möglich;fr;Téléchargement impossible
+Herunterladen nicht möglich;it;Impossibile scaricare
+Hochladen nicht möglich;en;Cannot upload
+Hochladen nicht möglich;fr;Téléversement impossible
+Hochladen nicht möglich;it;Impossibile caricare
+Impersonation beendet - Sie sind wieder als Ihr ursprünglicher Benutzer angemeldet.;en;Impersonation ended - you are logged in as your original user again.
+Impersonation beendet - Sie sind wieder als Ihr ursprünglicher Benutzer angemeldet.;fr;Impersonation terminée - vous êtes de nouveau connecté avec votre utilisateur d'origine.
+Impersonation beendet - Sie sind wieder als Ihr ursprünglicher Benutzer angemeldet.;it;Impersonazione terminata - ha di nuovo effettuato l'accesso con il Suo utente originale.
+Impersonation konnte nicht beendet werden: %1;en;The impersonation could not be ended: %1
+Impersonation konnte nicht beendet werden: %1;fr;L'impersonation n'a pas pu être terminée: %1
+Impersonation konnte nicht beendet werden: %1;it;Impossibile terminare l'impersonazione: %1
+Impersonation konnte nicht gestartet werden: %1;en;The impersonation could not be started: %1
+Impersonation konnte nicht gestartet werden: %1;fr;L'impersonation n'a pas pu être démarrée: %1
+Impersonation konnte nicht gestartet werden: %1;it;Impossibile avviare l'impersonazione: %1
+Import abgeschlossen;en;Import completed
+Import abgeschlossen;fr;Importation terminée
+Import abgeschlossen;it;Importazione completata
+Import fehlgeschlagen: %1;en;Import failed: %1
+Import fehlgeschlagen: %1;fr;Échec de l'importation: %1
+Import fehlgeschlagen: %1;it;Importazione non riuscita: %1
+Issuer-URL darf nicht leer sein.;en;The issuer URL must not be empty.
+Issuer-URL darf nicht leer sein.;fr;L'URL de l'émetteur ne doit pas être vide.
+Issuer-URL darf nicht leer sein.;it;L'URL dell'issuer non può essere vuoto.
+JSON importiert - bitte prüfen und speichern.;en;JSON imported - please check and save.
+JSON importiert - bitte prüfen und speichern.;fr;JSON importé - veuillez vérifier et enregistrer.
+JSON importiert - bitte prüfen und speichern.;it;JSON importato - controlli e salvi.
+Kein Cron selektiert;en;No cron selected
+Kein Cron selektiert;fr;Aucun cron sélectionné
+Kein Cron selektiert;it;Nessun cron selezionato
+Keine Berechtigung für diese Aktion.;en;No permission for this action.
+Keine Berechtigung für diese Aktion.;fr;Aucune autorisation pour cette action.
+Keine Berechtigung für diese Aktion.;it;Nessuna autorizzazione per questa azione.
+Keine Datei ausgewählt;en;No file selected
+Keine Datei ausgewählt;fr;Aucun fichier sélectionné
+Keine Datei ausgewählt;it;Nessun file selezionato
+Keine Datei ausgewählt.;en;No file selected.
+Keine Datei ausgewählt.;fr;Aucun fichier sélectionné.
+Keine Datei ausgewählt.;it;Nessun file selezionato.
+Keine Einstellung ausgewählt;en;No setting selected
+Keine Einstellung ausgewählt;fr;Aucun paramètre sélectionné
+Keine Einstellung ausgewählt;it;Nessuna impostazione selezionata
+Keine Entität ausgewählt.;en;No entity selected.
+Keine Entität ausgewählt.;fr;Aucune entité sélectionnée.
+Keine Entität ausgewählt.;it;Nessuna entità selezionata.
+Keine Konfiguration ausgewählt;en;No configuration selected
+Keine Konfiguration ausgewählt;fr;Aucune configuration sélectionnée
+Keine Konfiguration ausgewählt;it;Nessuna configurazione selezionata
+Keine Konfiguration ausgewählt.;en;No configuration selected.
+Keine Konfiguration ausgewählt.;fr;Aucune configuration sélectionnée.
+Keine Konfiguration ausgewählt.;it;Nessuna configurazione selezionata.
+Keine Sitzung ausgewählt;en;No session selected
+Keine Sitzung ausgewählt;fr;Aucune session sélectionnée
+Keine Sitzung ausgewählt;it;Nessuna sessione selezionata
+Keine Übersetzung ausgewählt;en;No translation selected
+Keine Übersetzung ausgewählt;fr;Aucune traduction sélectionnée
+Keine Übersetzung ausgewählt;it;Nessuna traduzione selezionata
+Kein Mandat ausgewählt.;en;No tenant selected.
+Kein Mandat ausgewählt.;fr;Aucun mandant sélectionné.
+Kein Mandat ausgewählt.;it;Nessun mandante selezionato.
+Kein Mandat gefunden.;en;No tenant found.
+Kein Mandat gefunden.;fr;Aucun mandant trouvé.
+Kein Mandat gefunden.;it;Nessun mandante trovato.
+Kein Root-Zugriff.;en;No root access.
+Kein Root-Zugriff.;fr;Pas d'accès root.
+Kein Root-Zugriff.;it;Nessun accesso root.
+Kein Secret-Store in dieser Anwendung;en;No secret store in this application
+Kein Secret-Store in dieser Anwendung;fr;Pas de Secret Store dans cette application
+Kein Secret-Store in dieser Anwendung;it;Nessun Secret Store in questa applicazione
+Kein Wert angegeben;en;No value given
+Kein Wert angegeben;fr;Aucune valeur indiquée
+Kein Wert angegeben;it;Nessun valore indicato
+Light-Logo gelöscht;en;Light logo deleted
+Light-Logo gelöscht;fr;Logo clair supprimé
+Light-Logo gelöscht;it;Logo chiaro eliminato
+Link konnte nicht erzeugt werden;en;The link could not be created
+Link konnte nicht erzeugt werden;fr;Le lien n'a pas pu être créé
+Link konnte nicht erzeugt werden;it;Impossibile creare il link
+Login-Einstellungen gespeichert;en;Login settings saved
+Login-Einstellungen gespeichert;fr;Paramètres de connexion enregistrés
+Login-Einstellungen gespeichert;it;Impostazioni di accesso salvate
+Löschen fehlgeschlagen;en;Deleting failed
+Löschen fehlgeschlagen;fr;Échec de la suppression
+Löschen fehlgeschlagen;it;Eliminazione non riuscita
+Magic-Link an %1 gesendet.;en;Magic link sent to %1.
+Magic-Link an %1 gesendet.;fr;Lien magique envoyé à %1.
+Magic-Link an %1 gesendet.;it;Magic link inviato a %1.
+Magic-Link konnte nicht gesendet werden.;en;The magic link could not be sent.
+Magic-Link konnte nicht gesendet werden.;fr;Le lien magique n'a pas pu être envoyé.
+Magic-Link konnte nicht gesendet werden.;it;Impossibile inviare il magic link.
+Magic-Link konnte nicht gesendet werden (Feature deaktiviert oder kein System-Mailkonto konfiguriert).;en;The magic link could not be sent (feature disabled or no system mail account configured).
+Magic-Link konnte nicht gesendet werden (Feature deaktiviert oder kein System-Mailkonto konfiguriert).;fr;Le lien magique n'a pas pu être envoyé (fonction désactivée ou aucun compte e-mail système configuré).
+Magic-Link konnte nicht gesendet werden (Feature deaktiviert oder kein System-Mailkonto konfiguriert).;it;Impossibile inviare il magic link (funzione disattivata o nessun account e-mail di sistema configurato).
+Mailtext '%1' gespeichert.;en;Mail text '%1' saved.
+Mailtext '%1' gespeichert.;fr;Texte d'e-mail '%1' enregistré.
+Mailtext '%1' gespeichert.;it;Testo e-mail '%1' salvato.
+Mandat '%1' aus der Verwaltung entfernt: Menükonfiguration gelöscht, Mandat aus der Auswahlliste genommen. Fachdaten der Anwendung bleiben bestehen und müssen separat bereinigt werden.;en;Tenant '%1' removed from the administration: menu configuration deleted, tenant taken off the selection list. The business data of the application remains and must be cleaned up separately.
+Mandat '%1' aus der Verwaltung entfernt: Menükonfiguration gelöscht, Mandat aus der Auswahlliste genommen. Fachdaten der Anwendung bleiben bestehen und müssen separat bereinigt werden.;fr;Mandant '%1' retiré de l'administration: configuration des menus supprimée, mandant retiré de la liste de sélection. Les données métier de l'application subsistent et doivent être nettoyées séparément.
+Mandat '%1' aus der Verwaltung entfernt: Menükonfiguration gelöscht, Mandat aus der Auswahlliste genommen. Fachdaten der Anwendung bleiben bestehen und müssen separat bereinigt werden.;it;Mandante '%1' rimosso dall'amministrazione: configurazione dei menu eliminata, mandante tolto dall'elenco di selezione. I dati dell'applicazione rimangono e devono essere ripuliti separatamente.
+Mandat '%1' erstellt.;en;Tenant '%1' created.
+Mandat '%1' erstellt.;fr;Mandant '%1' créé.
+Mandat '%1' erstellt.;it;Mandante '%1' creato.
+Mandat existiert bereits.;en;The tenant already exists.
+Mandat existiert bereits.;fr;Le mandant existe déjà.
+Mandat existiert bereits.;it;Il mandante esiste già.
+Mandat existiert bereits in der Datenbank.;en;The tenant already exists in the database.
+Mandat existiert bereits in der Datenbank.;fr;Le mandant existe déjà dans la base de données.
+Mandat existiert bereits in der Datenbank.;it;Il mandante esiste già nella banca dati.
+Mandat für Benutzer %1 aktualisiert.;en;Tenant updated for user %1.
+Mandat für Benutzer %1 aktualisiert.;fr;Mandant actualisé pour l'utilisateur %1.
+Mandat für Benutzer %1 aktualisiert.;it;Mandante aggiornato per l'utente %1.
+Mandat ist erforderlich;en;The tenant is required
+Mandat ist erforderlich;fr;Le mandant est obligatoire
+Mandat ist erforderlich;it;Il mandante è obbligatorio
+Mandat kann nicht entfernt werden: %1 Benutzer sind ihm noch zugeordnet (Heimat-Mandant oder Zusatz-Mandant).;en;The tenant cannot be removed: %1 users are still assigned to it (home tenant or additional tenant).
+Mandat kann nicht entfernt werden: %1 Benutzer sind ihm noch zugeordnet (Heimat-Mandant oder Zusatz-Mandant).;fr;Le mandant ne peut pas être retiré: %1 utilisateurs lui sont encore attribués (mandant principal ou supplémentaire).
+Mandat kann nicht entfernt werden: %1 Benutzer sind ihm noch zugeordnet (Heimat-Mandant oder Zusatz-Mandant).;it;Il mandante non può essere rimosso: %1 utenti gli sono ancora assegnati (mandante principale o aggiuntivo).
+Mandatname darf nicht leer sein.;en;The tenant name must not be empty.
+Mandatname darf nicht leer sein.;fr;Le nom du mandant ne doit pas être vide.
+Mandatname darf nicht leer sein.;it;Il nome del mandante non può essere vuoto.
+Mandatsname darf nicht leer sein.;en;The tenant name must not be empty.
+Mandatsname darf nicht leer sein.;fr;Le nom du mandant ne doit pas être vide.
+Mandatsname darf nicht leer sein.;it;Il nome del mandante non può essere vuoto.
+Menükonfiguration gelöscht.;en;Menu configuration deleted.
+Menükonfiguration gelöscht.;fr;Configuration des menus supprimée.
+Menükonfiguration gelöscht.;it;Configurazione dei menu eliminata.
+Menükonfiguration gespeichert.;en;Menu configuration saved.
+Menükonfiguration gespeichert.;fr;Configuration des menus enregistrée.
+Menükonfiguration gespeichert.;it;Configurazione dei menu salvata.
+Nächste Ausführungen:;en;Next runs:
+Nächste Ausführungen:;fr;Prochaines exécutions:
+Nächste Ausführungen:;it;Prossime esecuzioni:
+Nicht eingeloggt - bitte zuerst anmelden.;en;Not logged in - please log in first.
+Nicht eingeloggt - bitte zuerst anmelden.;fr;Non connecté - veuillez d'abord vous connecter.
+Nicht eingeloggt - bitte zuerst anmelden.;it;Accesso non effettuato - effettui prima l'accesso.
+Nur ROOT;en;ROOT only
+Nur ROOT;fr;ROOT uniquement
+Nur ROOT;it;Solo ROOT
+Nur ROOT darf die Rolle(n) %1 entziehen. Die Änderung wurde NICHT gespeichert.;en;Only ROOT may revoke the role(s) %1. The change was NOT saved.
+Nur ROOT darf die Rolle(n) %1 entziehen. Die Änderung wurde NICHT gespeichert.;fr;Seul ROOT peut retirer le(s) rôle(s) %1. La modification n'a PAS été enregistrée.
+Nur ROOT darf die Rolle(n) %1 entziehen. Die Änderung wurde NICHT gespeichert.;it;Solo ROOT può revocare i ruoli %1. La modifica NON è stata salvata.
+Öffnen nicht möglich;en;Cannot open
+Öffnen nicht möglich;fr;Ouverture impossible
+Öffnen nicht möglich;it;Impossibile aprire
+OIDC-Konfiguration gelöscht.;en;OIDC configuration deleted.
+OIDC-Konfiguration gelöscht.;fr;Configuration OIDC supprimée.
+OIDC-Konfiguration gelöscht.;it;Configurazione OIDC eliminata.
+OIDC-Konfiguration gespeichert.;en;OIDC configuration saved.
+OIDC-Konfiguration gespeichert.;fr;Configuration OIDC enregistrée.
+OIDC-Konfiguration gespeichert.;it;Configurazione OIDC salvata.
+Ordner «%1» angelegt.;en;Folder «%1» created.
+Ordner «%1» angelegt.;fr;Dossier «%1» créé.
+Ordner «%1» angelegt.;it;Cartella «%1» creata.
+Ordner anlegen nicht möglich;en;Cannot create the folder
+Ordner anlegen nicht möglich;fr;Création du dossier impossible
+Ordner anlegen nicht möglich;it;Impossibile creare la cartella
+Ordner nicht lesbar;en;The folder cannot be read
+Ordner nicht lesbar;fr;Dossier illisible
+Ordner nicht lesbar;it;Cartella non leggibile
+Override '%1' entfernt — Code-Default gilt wieder.;en;Override '%1' removed — the code default applies again.
+Override '%1' entfernt — Code-Default gilt wieder.;fr;Remplacement '%1' retiré — la valeur par défaut du code s'applique de nouveau.
+Override '%1' entfernt — Code-Default gilt wieder.;it;Override '%1' rimosso — vale di nuovo il valore predefinito del codice.
+Override '%1' geladen — ändern und speichern.;en;Override '%1' loaded — change and save.
+Override '%1' geladen — ändern und speichern.;fr;Remplacement '%1' chargé — modifiez et enregistrez.
+Override '%1' geladen — ändern und speichern.;it;Override '%1' caricato — modifichi e salvi.
+Passwort darf bei einem neuen Benutzer nicht leer sein.;en;The password must not be empty for a new user.
+Passwort darf bei einem neuen Benutzer nicht leer sein.;fr;Le mot de passe ne doit pas être vide pour un nouvel utilisateur.
+Passwort darf bei einem neuen Benutzer nicht leer sein.;it;La password non può essere vuota per un nuovo utente.
+Passwort wurde erfolgreich geändert.;en;The password was changed successfully.
+Passwort wurde erfolgreich geändert.;fr;Le mot de passe a été modifié.
+Passwort wurde erfolgreich geändert.;it;La password è stata modificata.
+Schlüssel ist erforderlich;en;The key is required
+Schlüssel ist erforderlich;fr;La clé est obligatoire
+Schlüssel ist erforderlich;it;La chiave è obbligatoria
+Sie agieren jetzt als Benutzer: %1;en;You are now acting as user: %1
+Sie agieren jetzt als Benutzer: %1;fr;Vous agissez maintenant en tant qu'utilisateur: %1
+Sie agieren jetzt als Benutzer: %1;it;Ora agisce come utente: %1
+Sie können sich nicht selbst impersonieren.;en;You cannot impersonate yourself.
+Sie können sich nicht selbst impersonieren.;fr;Vous ne pouvez pas vous impersonner vous-même.
+Sie können sich nicht selbst impersonieren.;it;Non può impersonare se stesso.
+Sitzung abgelaufen;en;Session expired
+Sitzung abgelaufen;fr;Session expirée
+Sitzung abgelaufen;it;Sessione scaduta
+Sitzung abgelaufen — bitte Eintrag erneut auswählen.;en;Session expired — please select the entry again.
+Sitzung abgelaufen — bitte Eintrag erneut auswählen.;fr;Session expirée — veuillez sélectionner de nouveau l'entrée.
+Sitzung abgelaufen — bitte Eintrag erneut auswählen.;it;Sessione scaduta — selezioni di nuovo la voce.
+Sitzungen konnten nicht geladen werden;en;The sessions could not be loaded
+Sitzungen konnten nicht geladen werden;fr;Les sessions n'ont pas pu être chargées
+Sitzungen konnten nicht geladen werden;it;Impossibile caricare le sessioni
+Sitzung ist nicht mehr aktiv;en;The session is no longer active
+Sitzung ist nicht mehr aktiv;fr;La session n'est plus active
+Sitzung ist nicht mehr aktiv;it;La sessione non è più attiva
+Sitzungs-Einstellungen gespeichert;en;Session settings saved
+Sitzungs-Einstellungen gespeichert;fr;Paramètres de session enregistrés
+Sitzungs-Einstellungen gespeichert;it;Impostazioni di sessione salvate
+Sitzungsliste wurde aktualisiert;en;The session list was refreshed
+Sitzungsliste wurde aktualisiert;fr;La liste des sessions a été actualisée
+Sitzungsliste wurde aktualisiert;it;L'elenco delle sessioni è stato aggiornato
+Speichern fehlgeschlagen;en;Saving failed
+Speichern fehlgeschlagen;fr;Échec de l'enregistrement
+Speichern fehlgeschlagen;it;Salvataggio non riuscito
+Speicher und Feld: nur a-z, 0-9 und '-';en;Store and field: only a-z, 0-9 and '-'
+Speicher und Feld: nur a-z, 0-9 und '-';fr;Emplacement et champ: uniquement a-z, 0-9 et '-'
+Speicher und Feld: nur a-z, 0-9 und '-';it;Archivio e campo: solo a-z, 0-9 e '-'
+Spracheinstellungen gespeichert;en;Language settings saved
+Spracheinstellungen gespeichert;fr;Paramètres de langue enregistrés
+Spracheinstellungen gespeichert;it;Impostazioni della lingua salvate
+Sprache ist erforderlich;en;The language is required
+Sprache ist erforderlich;fr;La langue est obligatoire
+Sprache ist erforderlich;it;La lingua è obbligatoria
+Standard wiederhergestellt;en;Default restored
+Standard wiederhergestellt;fr;Valeur par défaut rétablie
+Standard wiederhergestellt;it;Valore predefinito ripristinato
+Startseite gespeichert;en;Start page saved
+Startseite gespeichert;fr;Page d'accueil enregistrée
+Startseite gespeichert;it;Pagina iniziale salvata
+Template-Key erforderlich.;en;Template key required.
+Template-Key erforderlich.;fr;Clé du modèle obligatoire.
+Template-Key erforderlich.;it;Chiave del modello obbligatoria.
+Token '%1' wurde erstellt (%2 Tage gültig, Zugriff: %3). Bitte jetzt kopieren - es wird nicht erneut angezeigt!;en;Token '%1' was created (valid for %2 days, access: %3). Please copy it now - it will not be shown again!
+Token '%1' wurde erstellt (%2 Tage gültig, Zugriff: %3). Bitte jetzt kopieren - es wird nicht erneut angezeigt!;fr;Le jeton '%1' a été créé (valable %2 jours, accès: %3). Veuillez le copier maintenant - il ne sera plus affiché!
+Token '%1' wurde erstellt (%2 Tage gültig, Zugriff: %3). Bitte jetzt kopieren - es wird nicht erneut angezeigt!;it;Il token '%1' è stato creato (valido %2 giorni, accesso: %3). Lo copi ora - non verrà più mostrato!
+Token wurde erneuert. Bitte jetzt kopieren - es wird nicht erneut angezeigt! Der alte Token ist nicht mehr gültig.;en;The token was renewed. Please copy it now - it will not be shown again! The old token is no longer valid.
+Token wurde erneuert. Bitte jetzt kopieren - es wird nicht erneut angezeigt! Der alte Token ist nicht mehr gültig.;fr;Le jeton a été renouvelé. Veuillez le copier maintenant - il ne sera plus affiché! L'ancien jeton n'est plus valable.
+Token wurde erneuert. Bitte jetzt kopieren - es wird nicht erneut angezeigt! Der alte Token ist nicht mehr gültig.;it;Il token è stato rinnovato. Lo copi ora - non verrà più mostrato! Il vecchio token non è più valido.
+Token wurde invalidiert.;en;The token was invalidated.
+Token wurde invalidiert.;fr;Le jeton a été invalidé.
+Token wurde invalidiert.;it;Il token è stato invalidato.
+Übersetzung aktualisiert;en;Translation updated
+Übersetzung aktualisiert;fr;Traduction actualisée
+Übersetzung aktualisiert;it;Traduzione aggiornata
+Übersetzung gelöscht;en;Translation deleted
+Übersetzung gelöscht;fr;Traduction supprimée
+Übersetzung gelöscht;it;Traduzione eliminata
+Übersetzung gespeichert;en;Translation saved
+Übersetzung gespeichert;fr;Traduction enregistrée
+Übersetzung gespeichert;it;Traduzione salvata
+Übersetzung ist erforderlich;en;The translation is required
+Übersetzung ist erforderlich;fr;La traduction est obligatoire
+Übersetzung ist erforderlich;it;La traduzione è obbligatoria
+Ungültiger Benutzer.;en;Invalid user.
+Ungültiger Benutzer.;fr;Utilisateur non valable.
+Ungültiger Benutzer.;it;Utente non valido.
+Upload fehlgeschlagen;en;Upload failed
+Upload fehlgeschlagen;fr;Échec du téléversement
+Upload fehlgeschlagen;it;Caricamento non riuscito
+Verbindung erfolgreich;en;Connection successful
+Verbindung erfolgreich;fr;Connexion réussie
+Verbindung erfolgreich;it;Connessione riuscita
+Verbindung fehlgeschlagen;en;Connection failed
+Verbindung fehlgeschlagen;fr;Échec de la connexion
+Verbindung fehlgeschlagen;it;Connessione non riuscita
+Wert ist nicht gesetzt;en;The value is not set
+Wert ist nicht gesetzt;fr;La valeur n'est pas définie
+Wert ist nicht gesetzt;it;Il valore non è impostato
+Wert ist nicht gültig;en;The value is not valid
+Wert ist nicht gültig;fr;La valeur n'est pas valable
+Wert ist nicht gültig;it;Il valore non è valido
+Zugriff %1 ist für Ihre Rollen nicht erlaubt (möglich: %2).;en;Access %1 is not allowed for your roles (possible: %2).
+Zugriff %1 ist für Ihre Rollen nicht erlaubt (möglich: %2).;fr;L'accès %1 n'est pas autorisé pour vos rôles (possible: %2).
+Zugriff %1 ist für Ihre Rollen nicht erlaubt (möglich: %2).;it;L'accesso %1 non è consentito per i Suoi ruoli (possibile: %2).
+Zugriff %1 ist für Ihre Rollen nicht mehr erlaubt - bitte ein neues Token erstellen.;en;Access %1 is no longer allowed for your roles - please create a new token.
+Zugriff %1 ist für Ihre Rollen nicht mehr erlaubt - bitte ein neues Token erstellen.;fr;L'accès %1 n'est plus autorisé pour vos rôles - veuillez créer un nouveau jeton.
+Zugriff %1 ist für Ihre Rollen nicht mehr erlaubt - bitte ein neues Token erstellen.;it;L'accesso %1 non è più consentito per i Suoi ruoli - crei un nuovo token.
+Zum Löschen samt Inhalt «Mit gesamtem Inhalt löschen» ankreuzen.;en;To delete it with its contents, tick «Delete with entire contents».
+Zum Löschen samt Inhalt «Mit gesamtem Inhalt löschen» ankreuzen.;fr;Pour supprimer avec le contenu, cochez «Supprimer avec tout le contenu».
+Zum Löschen samt Inhalt «Mit gesamtem Inhalt löschen» ankreuzen.;it;Per eliminare con il contenuto, selezioni «Elimina con tutto il contenuto».
+Zwei-Faktor-Authentifizierung aktiviert. Bitte speichern Sie Ihre Recovery-Codes jetzt.;en;Two-factor authentication enabled. Please save your recovery codes now.
+Zwei-Faktor-Authentifizierung aktiviert. Bitte speichern Sie Ihre Recovery-Codes jetzt.;fr;Authentification à deux facteurs activée. Veuillez enregistrer vos codes de récupération maintenant.
+Zwei-Faktor-Authentifizierung aktiviert. Bitte speichern Sie Ihre Recovery-Codes jetzt.;it;Autenticazione a due fattori attivata. Salvi ora i Suoi codici di recupero.
+Zwei-Faktor-Authentifizierung ist nicht aktiv.;en;Two-factor authentication is not active.
+Zwei-Faktor-Authentifizierung ist nicht aktiv.;fr;L'authentification à deux facteurs n'est pas active.
+Zwei-Faktor-Authentifizierung ist nicht aktiv.;it;L'autenticazione a due fattori non è attiva.
+Zwei-Faktor-Authentifizierung ist nicht verfügbar.;en;Two-factor authentication is not available.
+Zwei-Faktor-Authentifizierung ist nicht verfügbar.;fr;L'authentification à deux facteurs n'est pas disponible.
+Zwei-Faktor-Authentifizierung ist nicht verfügbar.;it;L'autenticazione a due fattori non è disponibile.
+Zwei-Faktor-Authentifizierung wurde deaktiviert.;en;Two-factor authentication was disabled.
+Zwei-Faktor-Authentifizierung wurde deaktiviert.;fr;L'authentification à deux facteurs a été désactivée.
+Zwei-Faktor-Authentifizierung wurde deaktiviert.;it;L'autenticazione a due fattori è stata disattivata.
