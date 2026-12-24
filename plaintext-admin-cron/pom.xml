@@ -185,13 +185,6 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Selenium for testing (optional) -->
-        <dependency>
-            <groupId>org.seleniumhq.selenium</groupId>
-            <artifactId>selenium-java</artifactId>
-            <optional>true</optional>
-        </dependency>
-
         <!-- BrowsCap for user agent parsing (optional) -->
         <dependency>
             <groupId>com.blueconic</groupId>
