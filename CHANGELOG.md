@@ -26,6 +26,7 @@ exhaustive.
   code or link in the same browser (Karte 3156). Other instances link as before.
 - A new account through OIDC needs `email_verified=true`, now also without a tenant of its own (Karte 3156). Accounts already linked
   are not affected; `plaintext.security.oidc-require-verified-email=false` switches the check off as before.
+- Library updated: `plaintext-root-common` and `plaintext-admin-cron` no longer declare the unused optional dependency `selenium-java` (Karte 3204).
 
 ### Fixed
 - Two slots that start at the same time with a new cron job store its configuration once instead of twice; with two rows
