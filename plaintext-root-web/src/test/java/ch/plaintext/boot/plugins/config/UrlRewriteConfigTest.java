@@ -7,6 +7,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,9 +21,11 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.support.StaticApplicationContext;
+import org.springframework.mock.web.MockServletContext;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import java.net.URI;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -57,6 +60,7 @@ class UrlRewriteConfigTest {
     void setUp() {
         filter = new UrlRewriteConfig.HtmlToXhtmlRewriteFilter(() -> Set.of("/vertraege-neu.html"));
         when(request.getContextPath()).thenReturn("");
+        when(request.getServletContext()).thenReturn(new MockServletContext());
     }
 
     @Test
@@ -90,6 +94,21 @@ class UrlRewriteConfigTest {
 
         verify(chain).doFilter(request, response);
         verify(request, never()).getRequestDispatcher(anyString());
+    }
+
+    @Test
+    void jsfSeiteGewinntGegenGleichnamigenController() throws Exception {
+        ServletContext anwendung = mock(ServletContext.class);
+        when(anwendung.getResource("/vertraege-neu.xhtml")).thenReturn(URI.create("file:/vertraege-neu.xhtml").toURL());
+        when(request.getServletContext()).thenReturn(anwendung);
+        when(request.getContextPath()).thenReturn("/app");
+        when(request.getRequestURI()).thenReturn("/app/vertraege-neu.html");
+        when(request.getRequestDispatcher("/app/vertraege-neu.xhtml")).thenReturn(dispatcher);
+
+        filter.doFilter(request, response, chain);
+
+        verify(dispatcher).forward(request, response);
+        verify(chain, never()).doFilter(request, response);
     }
 
     @Test

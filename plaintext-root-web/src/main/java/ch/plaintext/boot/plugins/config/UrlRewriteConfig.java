@@ -125,7 +125,7 @@ public class UrlRewriteConfig {
 
             // Rewrite .html/.htm to .xhtml for JSF pages
             if ((path.endsWith(".html") || path.endsWith(".htm"))
-                    && !controllerSeiten.get().contains(path.substring(httpRequest.getContextPath().length()))) {
+                    && !istControllerSeite(httpRequest, path.substring(httpRequest.getContextPath().length()))) {
                 String xhtmlPath = path.replaceAll("\\.(html|htm)$", ".xhtml");
                 log.info("HtmlRewriteFilter: Rewriting " + path + " to " + xhtmlPath);
                 httpRequest.getRequestDispatcher(xhtmlPath).forward(request, response);
@@ -133,6 +133,12 @@ public class UrlRewriteConfig {
             }
 
             chain.doFilter(request, response);
+        }
+
+        /** A JSF page of the same name wins: a controller from a library must not hide a page of the application. */
+        private boolean istControllerSeite(HttpServletRequest request, String adresse) throws IOException {
+            return controllerSeiten.get().contains(adresse)
+                    && request.getServletContext().getResource(adresse.replaceAll("\\.html$", ".xhtml")) == null;
         }
 
         /**

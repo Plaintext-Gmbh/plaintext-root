@@ -48,9 +48,6 @@ class PlaintextControllerSeiteTest {
     private static final String RESPONSE_BODY = "org.springframework.web.bind.annotation.ResponseBody";
     private static final String MENUE = "ch.plaintext.boot.menu.MenuAnnotation";
 
-    /** Only redirects to index.html; the framework keeps no allowlist file. */
-    private static final String WEITERLEITUNG_IN_ROOT = "ch.plaintext.boot.web.DashboardController.dashboard";
-
     /** Whoever uses them builds a page with the frame of root. */
     private static final Set<String> BAUSTEINE = Set.of("ch.plaintext.boot.web.Blatt", "ch.plaintext.boot.web.Formular",
             "ch.plaintext.boot.web.Meldung");
@@ -85,7 +82,7 @@ class PlaintextControllerSeiteTest {
                 }
                 for (JavaMethod methode : klasse.getMethods()) {
                     String name = klasse.getFullName() + "." + methode.getName();
-                    if (!zeigtSeite(methode) || WEITERLEITUNG_IN_ROOT.equals(name) || allowlist.erlaubt(name)) {
+                    if (!zeigtSeite(methode) || allowlist.erlaubt(name)) {
                         continue;
                     }
                     for (String adresse : adressen(klasse, methode)) {
