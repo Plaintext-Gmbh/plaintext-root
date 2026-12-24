@@ -139,9 +139,9 @@ class EmailAnmeldungServiceTest {
         assertTrue(body.getValue().contains("Haar &amp; Bart"));
         assertTrue(body.getValue().contains("&lt;Schnitt&gt;"));
         assertFalse(body.getValue().contains("{anbieter}"));
-        String code = body.getValue().replaceAll("(?s).*letter-spacing:3px\">(\\d{3}) (\\d{3})</p>.*", "$1$2");
+        String code = zwischen(body.getValue(), "letter-spacing:3px\">", "</p>").replace(" ", "");
         assertEquals(EmailAnmeldungService.hash(g.vorgang() + ":" + code), a.getCodeHash());
-        String token = body.getValue().replaceAll("(?s).*/anmelden/link\\?token=([^\"]+)\".*", "$1");
+        String token = zwischen(body.getValue(), "/anmelden/link?token=", "\"");
         assertEquals(EmailAnmeldungService.hash(token), a.getLinkHash());
     }
 
@@ -211,5 +211,12 @@ class EmailAnmeldungServiceTest {
         ArgumentCaptor<Instant> grenze = ArgumentCaptor.captor();
         verify(repository).loescheAbgelaufene(grenze.capture());
         assertTrue(Duration.between(grenze.getValue(), Instant.now()).toHours() >= 24);
+    }
+
+    private static String zwischen(String text, String vor, String nach) {
+        int start = text.lastIndexOf(vor);
+        assertTrue(start >= 0, vor + " fehlt");
+        start += vor.length();
+        return text.substring(start, text.indexOf(nach, start));
     }
 }

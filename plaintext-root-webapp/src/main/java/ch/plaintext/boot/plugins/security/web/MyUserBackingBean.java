@@ -419,6 +419,7 @@ public class MyUserBackingBean implements Serializable {
 
         // Synchronize roles from chips component (List) back to entity (Set)
         syncRolesFromListToSet();
+        standardMandatSetzen();
 
         // SECURITY (card 307, K1): server-side role allowlist. A non-ROOT actor must not grant ANY
         // privileged roles ANEW through the user administration (which is legitimate for them). Which roles
@@ -431,7 +432,7 @@ public class MyUserBackingBean implements Serializable {
             return;
         }
 
-        passwortUndMandatSetzen();
+        passwortSetzen();
         repo.save(selected);
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {
@@ -551,13 +552,15 @@ public class MyUserBackingBean implements Serializable {
         return entzogenePrivilegierte.isEmpty() || pruefeRollenEntzug(context, entzogenePrivilegierte);
     }
 
-    private void passwortUndMandatSetzen() {
-        // Set default mandate if none is specified
+    /** Has to run before {@code rollenZulaessig}. */
+    private void standardMandatSetzen() {
         if (selected.getMandat() == null || selected.getMandat().trim().isEmpty()) {
             selected.setMandat("default");
             log.debug("No mandate specified for user {}, setting to 'default'", Log.mail(selected.getUsername()));
         }
+    }
 
+    private void passwortSetzen() {
         if (!selected.getPassword().isEmpty() && !selected.getPassword().startsWith("$2a$10")) {
             selected.setPassword(passwordEncoder.encode(selected.getPassword()));
         } else {
@@ -1097,20 +1100,24 @@ public class MyUserBackingBean implements Serializable {
     }
 
     /**
-     * Returns all available mandates from the security system.
-     * @return List of all mandate names
+     * Mandates offered in the selection, sorted. The mandate of the selected user is always part of it.
      */
     public List<String> getAllMandate() {
         List<String> mandateList = new ArrayList<>();
         try {
             if (plaintextSecurity != null) {
-                Set<String> allMandate = plaintextSecurity.getAllMandate();
+                Set<String> allMandate = plaintextSecurity.getAllowedMandate();
                 if (allMandate != null && !allMandate.isEmpty()) {
                     mandateList.addAll(allMandate);
                 }
             }
         } catch (Exception e) {
             log.warn("Could not load mandates from security system: {}", e.getMessage());
+        }
+
+        String aktuell = selected == null ? null : selected.getMandat();
+        if (aktuell != null && !aktuell.isBlank() && !mandateList.contains(aktuell)) {
+            mandateList.add(aktuell);
         }
 
         // Sort alphabetically

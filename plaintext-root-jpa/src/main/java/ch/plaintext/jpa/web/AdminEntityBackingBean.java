@@ -54,7 +54,7 @@ public class AdminEntityBackingBean extends AbstractEntityBackingBean {
     /**
      * SECURITY (Karte 307, MEDIUM): a non-ROOT admin may save records ONLY within their OWN tenant.
      * The tenant is forced server-side to the admin's own one — regardless of what the dropdown
-     * (filled from getAllMandate) delivered. That way nobody can write into a foreign tenant. Only
+     * delivered. That way nobody can write into a foreign tenant. Only
      * ROOT may set the tenant freely.
      */
     @Override

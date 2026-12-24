@@ -591,7 +591,7 @@ class MyUserBackingBeanExtendedTest {
     @Test
     void getAllMandate_shouldReturnSortedList() {
         Set<String> mandates = new LinkedHashSet<>(Arrays.asList("zeta", "alpha"));
-        when(plaintextSecurity.getAllMandate()).thenReturn(mandates);
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(mandates);
 
         List<String> result = bean.getAllMandate();
 
@@ -601,7 +601,7 @@ class MyUserBackingBeanExtendedTest {
 
     @Test
     void getAllMandate_shouldReturnEmpty_whenSecurityReturnsNull() {
-        when(plaintextSecurity.getAllMandate()).thenReturn(null);
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(null);
 
         List<String> result = bean.getAllMandate();
 
@@ -610,7 +610,7 @@ class MyUserBackingBeanExtendedTest {
 
     @Test
     void getAllMandate_shouldReturnEmpty_whenSecurityReturnsEmpty() {
-        when(plaintextSecurity.getAllMandate()).thenReturn(new HashSet<>());
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(new HashSet<>());
 
         List<String> result = bean.getAllMandate();
 
@@ -618,8 +618,16 @@ class MyUserBackingBeanExtendedTest {
     }
 
     @Test
+    void getAllMandate_shouldKeepTheMandateOfTheSelectedUser() {
+        when(plaintextSecurity.getAllowedMandate()).thenReturn(Set.of("zeta", "alpha"));
+        bean.setSelected(testUser);
+
+        assertEquals(List.of("alpha", "test_mandat", "zeta"), bean.getAllMandate());
+    }
+
+    @Test
     void getAllMandate_shouldHandleException() {
-        when(plaintextSecurity.getAllMandate()).thenThrow(new RuntimeException("error"));
+        when(plaintextSecurity.getAllowedMandate()).thenThrow(new RuntimeException("error"));
 
         List<String> result = bean.getAllMandate();
 

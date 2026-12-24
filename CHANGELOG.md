@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Mandate selection in user and data administration unified (Karte 3207).
+
+### Fixed
+- File list of the storage page is readable on phones (Karte 3152).
+
 ## [3.201.0] - 2026-12-24
 
 ### Changed

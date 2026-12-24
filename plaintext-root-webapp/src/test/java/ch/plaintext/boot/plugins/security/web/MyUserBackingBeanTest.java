@@ -442,6 +442,48 @@ class MyUserBackingBeanTest {
 
     // ---- Card 307, K1: server-side role allowlist (an ADMIN must not make themselves/others ROOT) ----
 
+    // ---- Karte 3207: mandate on saving ----
+
+    private void speichereAlsAdminMitMandat(String mandat) {
+        MyUserEntity persisted = new MyUserEntity();
+        persisted.setId(1L);
+        persisted.setUsername("test@example.com");
+        persisted.setRoles(new HashSet<>(Arrays.asList("user", "PROPERTY_MANDAT_BISHER")));
+        when(repo.findById(1L)).thenReturn(Optional.of(persisted));
+        lenient().when(repo.save(any(MyUserEntity.class))).thenAnswer(i -> i.getArgument(0));
+        testUser.setRoles(new HashSet<>(Arrays.asList("user")));
+        testUser.setMandat(mandat);
+        testUser.setPassword("$2a$10$hashed"); // save() leaves it empty for the next round
+        backingBean.setSelected(testUser);
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.save();
+        }
+    }
+
+    @Test
+    void save_mandatAlsAdmin_anderesWirdAbgelehnt() {
+        speichereAlsAdminMitMandat("anderes");
+        verify(repo, never()).save(any(MyUserEntity.class));
+        verify(facesContext).validationFailed();
+    }
+
+    @Test
+    void save_mandatAlsAdmin_leeresWirdAbgelehnt() {
+        speichereAlsAdminMitMandat("");
+        verify(repo, never()).save(any(MyUserEntity.class));
+        verify(facesContext).validationFailed();
+    }
+
+    @Test
+    void save_mandatAlsAdmin_bisherigesUndEigenesBleibenErlaubt() {
+        speichereAlsAdminMitMandat("bisher");
+        speichereAlsAdminMitMandat("test_mandat");
+        verify(repo, times(2)).save(any(MyUserEntity.class));
+        verify(facesContext, never()).validationFailed();
+    }
+
     @Test
     void save_lehntRootRolleAb_wennAkteurNichtRootIst() {
         // Actor = ADMIN (setUp: ROLE_root=false, ROLE_admin=true). Attack: "root" into the role field.

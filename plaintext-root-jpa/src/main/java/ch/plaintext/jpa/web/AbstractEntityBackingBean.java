@@ -132,8 +132,21 @@ public abstract class AbstractEntityBackingBean implements Serializable {
 
     private void loadAllMandate() {
         allMandate.clear();
-        allMandate.addAll(plaintextSecurity.getAllMandate());
+        allMandate.addAll(plaintextSecurity.getAllowedMandate());
         log.info("Loaded {} mandate for dropdown", allMandate.size());
+    }
+
+    /**
+     * Mandates offered in the selection, sorted. The value of the opened record is always part of it,
+     * otherwise JSF rejects saving it as "not valid".
+     */
+    public List<String> getAllMandate() {
+        List<String> auswahl = new ArrayList<>(allMandate);
+        if (fieldValues.get("mandat") instanceof String aktuell && !aktuell.isBlank() && !auswahl.contains(aktuell)) {
+            auswahl.add(aktuell);
+        }
+        auswahl.sort(String::compareTo);
+        return auswahl;
     }
 
     public void loadAvailableEntities() {
