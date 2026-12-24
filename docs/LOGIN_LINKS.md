@@ -53,6 +53,8 @@ deletes it.
 
 The provider buttons need an active OIDC configuration (Root > OIDC). An account is created or linked only if the provider reports the
 address as verified (`email_verified=true`); otherwise the visitor returns to `/anmelden` with a message and can use the code.
+If an account with the address exists already, it is linked only after a code or link of ours was used in the same browser within 20
+minutes. An account keeps one provider: changing to the other one asks for a code again.
 
 The mail text is the template `auth.anmelde-code`. Colours of the pages: CSS variables `--anmeldung-akzent`,
 `--anmeldung-akzent-text` and `--anmeldung-link` in a stylesheet of the instance, otherwise the login colour. A module that implements

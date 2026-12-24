@@ -8,6 +8,7 @@ import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
+import ch.plaintext.boot.plugins.security.oidc.KontoBestaetigen;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Geprueft;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Gestartet;
@@ -30,6 +31,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AccountStatusException;
+import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -93,12 +95,15 @@ public class EmailAnmeldungController {
     private final String anwendung;
     private final EmailAnmeldungProperties props;
     private final ObjectProvider<OidcConfigService> oidc;
+    private final PlaintextOidcUserService oidcBenutzer;
+    private final AccountStatusUserDetailsChecker statusPruefer = new AccountStatusUserDetailsChecker();
 
     public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
                                     UserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
                                     ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
                                     @Value("${spring.application.name:Plaintext}") String anwendung,
-                                    EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc) {
+                                    EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc,
+                                    PlaintextOidcUserService oidcBenutzer) {
         this.service = service;
         this.selbstbedienung = selbstbedienung;
         this.userDetailsService = userDetailsService;
@@ -108,6 +113,7 @@ public class EmailAnmeldungController {
         this.anwendung = anwendung;
         this.props = props;
         this.oidc = oidc;
+        this.oidcBenutzer = oidcBenutzer;
     }
 
     // ---------- Step 1: the address ----------
@@ -115,12 +121,15 @@ public class EmailAnmeldungController {
     @GetMapping
     public ResponseEntity<String> adresse(HttpServletRequest request) {
         String hinweis = request.getParameter("abgemeldet") == null ? "" : meldung("{{Sie sind abgemeldet.}}");
+        KontoBestaetigen konto = request.getParameter("anbieter") == null ? null : zuBestaetigen(request);
         if (request.getParameter("anbieter") != null) {
-            hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + (nichtBestaetigt(request)
+            hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + (konto != null
+                    ? "{{Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}"
+                    : nichtBestaetigt(request)
                     ? "{{Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.}}"
                     : "{{Die Anmeldung beim Anbieter hat nicht geklappt. Versuchen Sie es nochmals oder geben Sie hier Ihre E-Mail ein.}}") + "</p>";
         }
-        String wert = service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElseGet(() -> gemerkt(request));
+        String wert = konto != null ? konto.getBenutzername() : service.vorgang(vorgang(request)).map(EmailAnmeldung::getEmail).orElseGet(() -> gemerkt(request));
         return seite(request, HttpStatus.OK, adressFormular(request, hinweis, wert, null));
     }
 
@@ -208,6 +217,13 @@ public class EmailAnmeldungController {
         return request.getSession(false) != null
                 && request.getSession(false).getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION) instanceof OAuth2AuthenticationException e
                 && PlaintextOidcUserService.EMAIL_NICHT_BESTAETIGT.equals(e.getError().getErrorCode());
+    }
+
+    /** The provider account waiting for the proof of the mailbox in this browser, otherwise null. */
+    private static KontoBestaetigen zuBestaetigen(HttpServletRequest request) {
+        return request.getSession(false) != null
+                && request.getSession(false).getAttribute(WebAttributes.AUTHENTICATION_EXCEPTION) instanceof KontoBestaetigen k
+                && k.gilt() ? k : null;
     }
 
     private static boolean istAdresse(String email) {
@@ -342,6 +358,12 @@ public class EmailAnmeldungController {
     private ResponseEntity<String> anmelden(Geprueft g, HttpServletRequest request, HttpServletResponse response) {
         try {
             UserDetails user = userDetailsService.loadUserByUsername(g.username());
+            KontoBestaetigen konto = zuBestaetigen(request);
+            request.getSession(true).removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
+            if (konto != null && user.getUsername().equals(konto.getBenutzername())) {
+                statusPruefer.check(user); // a locked account is not linked either
+                oidcBenutzer.verknuepfeBestaetigt(konto);
+            }
             request.setAttribute(ZIEL, g.ziel());
             request.getSession(true).removeAttribute(VORGANG);
             request.getSession().setAttribute(PER_EMAIL, user.getUsername());

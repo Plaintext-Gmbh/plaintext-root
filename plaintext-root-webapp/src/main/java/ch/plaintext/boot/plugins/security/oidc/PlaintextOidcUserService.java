@@ -39,6 +39,10 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     private final ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties;
     private final OidcUserService delegate = new OidcUserService();
 
+    /** Karte 3156: with the sign-in by e-mail code an existing account is linked only after such a code ({@link KontoBestaetigen}). */
+    @org.springframework.beans.factory.annotation.Value("#{'${plaintext.login.art:}' == 'email-code'}")
+    private boolean verknuepfenNurMitCode;
+
     /**
      * Karte 2566: damit eine Neuanlage per OIDC wie die Registrierung einen eigenen Mandanten bekommt. Erst beim Login
      * aufgeloest: RegistrationService braucht den PasswordEncoder der Security-Konfiguration, die ihrerseits diesen
@@ -150,6 +154,9 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
             // Already linked accounts (findByOidcSubject) are not affected; an IdP without the claim is not
             // accepted silently, but rejected with a clear message.
             requireVerifiedEmail(oidcUser, username, usernameAttr);
+            if (verknuepfenNurMitCode) {
+                throw new KontoBestaetigen(username, oidcSubject);
+            }
             // Link existing user with OIDC subject
             localUser.setOidcSubject(oidcSubject);
             userRepository.save(localUser);
@@ -157,6 +164,16 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
                     Log.mail(username), localUser.getId(), oidcSubject);
         }
         return localUser;
+    }
+
+    /** Links the account of a visitor who has just proven the mailbox in the browser the provider sign-in came from. */
+    @Transactional
+    public void verknuepfeBestaetigt(KontoBestaetigen offen) {
+        MyUserEntity konto = userRepository.findByUsername(offen.getBenutzername());
+        konto.setOidcSubject(offen.getOidcSubject());
+        userRepository.save(konto);
+        log.info("Linked existing user '{}' (id={}) with OIDC subject {} after e-mail code",
+                Log.mail(offen.getBenutzername()), konto.getId(), offen.getOidcSubject());
     }
 
     /** Step 3: creates the account if the configuration allows it, otherwise rejects the login. */

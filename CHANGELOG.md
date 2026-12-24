@@ -17,6 +17,8 @@ exhaustive.
   `plaintext.email-anmeldung.anbieter` shows «Weiter mit Google» and «Weiter mit Microsoft»; empty by default. Guide: `docs/LOGIN_LINKS.md`.
 
 ### Changed
+- With `plaintext.login.art=email-code` an existing account is linked to a provider only after the visitor proved the mailbox with a
+  code or link in the same browser (Karte 3156). Other instances link as before.
 - A new account through OIDC needs `email_verified=true`, now also without a tenant of its own (Karte 3156). Accounts already linked
   are not affected; `plaintext.security.oidc-require-verified-email=false` switches the check off as before.
 
