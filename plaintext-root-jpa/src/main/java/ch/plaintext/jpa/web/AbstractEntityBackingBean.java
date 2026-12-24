@@ -118,7 +118,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
         if (isAuditLogSelected()) {
             addErrorMessage("Audit-Log ist anhängend",
                     "Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht "
-                            + "werden (Karte 2888).");
+                            + "werden.");
             return true;
         }
         return false;

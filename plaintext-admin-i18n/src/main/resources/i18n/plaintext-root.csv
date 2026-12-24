@@ -1761,9 +1761,9 @@ Die Einladung konnte nicht gesendet werden. Bitte später erneut versuchen.;it;I
 Die neuen Passwörter stimmen nicht überein.;en;The new passwords do not match.
 Die neuen Passwörter stimmen nicht überein.;fr;Les nouveaux mots de passe ne correspondent pas.
 Die neuen Passwörter stimmen nicht überein.;it;Le nuove password non coincidono.
-Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;en;The role 'system' is the machine role and can never be assigned (Karte 1863).
-Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;fr;Le rôle 'system' est le rôle machine et ne peut jamais être attribué (Karte 1863).
-Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).;it;Il ruolo 'system' è il ruolo macchina e non può mai essere assegnato (Karte 1863).
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar.;en;The role 'system' is the machine role and can never be assigned.
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar.;fr;Le rôle 'system' est le rôle machine et ne peut jamais être attribué.
+Die Rolle 'system' ist die Maschinenrolle und nie vergebbar.;it;Il ruolo 'system' è il ruolo macchina e non può mai essere assegnato.
 Diese Adresse hat schon ein Konto.;en;This address already has an account.
 Diese Adresse hat schon ein Konto.;fr;Cette adresse a déjà un compte.
 Diese Adresse hat schon ein Konto.;it;Questo indirizzo ha già un account.
@@ -1794,9 +1794,9 @@ Einstellung gelöscht;it;Impostazione eliminata
 Einstellung gespeichert;en;Setting saved
 Einstellung gespeichert;fr;Paramètre enregistré
 Einstellung gespeichert;it;Impostazione salvata
-Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;en;Audit log entries cannot be created, changed or deleted here (Karte 2888).
-Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;fr;Les entrées du journal d'audit ne peuvent être ni créées, ni modifiées, ni supprimées ici (Karte 2888).
-Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden (Karte 2888).;it;Le voci del log di audit non possono essere create, modificate o eliminate qui (Karte 2888).
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden.;en;Audit log entries cannot be created, changed or deleted here.
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden.;fr;Les entrées du journal d'audit ne peuvent être ni créées, ni modifiées, ni supprimées ici.
+Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht werden.;it;Le voci del log di audit non possono essere create, modificate o eliminate qui.
 Entfernt;en;Removed
 Entfernt;fr;Retiré
 Entfernt;it;Rimosso

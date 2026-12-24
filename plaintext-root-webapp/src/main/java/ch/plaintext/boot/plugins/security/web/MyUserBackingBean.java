@@ -532,7 +532,7 @@ public class MyUserBackingBean implements Serializable {
     /** Neu vergebene und entzogene Rollen (Karten 307, 1863, Forensik 23.08.2026). */
     private boolean rollenZulaessig(FacesContext context, Set<String> persistedRoles) {
         if (selected.getRoles().stream().anyMatch(PrivilegedRoleRules::isNieVergebbar)) {
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Die Rolle 'system' ist die Maschinenrolle und nie vergebbar (Karte 1863).");
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Die Rolle 'system' ist die Maschinenrolle und nie vergebbar.");
             context.validationFailed();
             return false;
         }
