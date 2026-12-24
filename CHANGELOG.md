@@ -15,6 +15,21 @@ exhaustive.
 ### Added
 - After the start root publishes contradictions between the translation files of the modules on the bus (`I18nSeedsRead`,
   Karte 3190), for a module that turns them into a task.
+- Sign-in by e-mail code (Karte 3156): the browser remembers the proven address and fills it in, «Andere E-Mail verwenden» forgets it.
+  `plaintext.email-anmeldung.anbieter` shows «Weiter mit Google» and «Weiter mit Microsoft»; empty by default. Guide: `docs/LOGIN_LINKS.md`.
+
+### Changed
+- With `plaintext.login.art=email-code` an existing account is linked to a provider only after the visitor proved the mailbox with a
+  code or link in the same browser (Karte 3156). Other instances link as before.
+- A new account through OIDC needs `email_verified=true`, now also without a tenant of its own (Karte 3156). Accounts already linked
+  are not affected; `plaintext.security.oidc-require-verified-email=false` switches the check off as before.
+
+### Fixed
+- Two slots that start at the same time with a new cron job store its configuration once instead of twice; with two rows
+  the next start failed (Karte 3186). `cron_config` gets a unique index on job and tenant. The migration deletes nothing and
+  aborts on duplicates, see `docs/FLYWAY_MIGRATIONS.md`.
+
+## [3.193.0] - 2026-12-24
 
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of

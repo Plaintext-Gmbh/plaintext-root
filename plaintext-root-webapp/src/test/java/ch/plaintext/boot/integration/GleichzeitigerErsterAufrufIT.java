@@ -6,6 +6,8 @@ package ch.plaintext.boot.integration;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.objstore.SimpleStorableEntityRepository;
+import ch.plaintext.cron.CronConfigEntity;
+import ch.plaintext.cron.CronConfigStore;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import ch.plaintext.testsupport.EmbeddedPg;
@@ -59,6 +61,9 @@ class GleichzeitigerErsterAufrufIT {
     private MandateMenuConfigRepository menuRepository;
 
     @Autowired
+    private CronConfigStore crons;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -101,6 +106,40 @@ class GleichzeitigerErsterAufrufIT {
         assertThat(prefs.findByUniqueId("wettlauf0@example.ch")).isNotNull();
     }
 
+    /** Karte 3186: sucht und legt an wie der CronController beim Start, hier vier Slots gleichzeitig. */
+    @Test
+    void cronZeileEntstehtNurEinmal() throws Exception {
+        for (int i = 0; i < RUNDEN; i++) {
+            String name = "Wettlauf" + i;
+            assertThat(gleichzeitig(() -> crons.findByCronNameAndMandat(name, "global")
+                    .orElseGet(() -> crons.save(cronZeile(name, "0 6 * * *"))).getId())).doesNotContainNull().hasSize(1);
+        }
+        assertThat(anzahl("SELECT count(*) FROM cron_config WHERE cron_name LIKE 'Wettlauf%'")).isEqualTo(RUNDEN);
+    }
+
+    /** Karte 3186: der langsamere Slot übernimmt die Zeile des schnelleren, er überschreibt sie nicht. */
+    @Test
+    void vorhandeneCronZeileBehaeltIhreEinstellungen() {
+        CronConfigEntity erste = crons.save(cronZeile("Vorhanden", "5 4 * * *"));
+        CronConfigEntity zweite = crons.save(cronZeile("Vorhanden", "0 6 * * *"));
+
+        assertThat(zweite.getId()).isEqualTo(erste.getId());
+        assertThat(zweite.getCronExpression()).isEqualTo("5 4 * * *");
+        assertThat(zweite.isEnabled()).isFalse();
+        assertThat(zweite.isStartup()).isTrue();
+        assertThat(zweite.getCreatedDate()).isNotNull();
+    }
+
+    private static CronConfigEntity cronZeile(String name, String ausdruck) {
+        CronConfigEntity zeile = new CronConfigEntity();
+        zeile.setCronName(name);
+        zeile.setMandat("global");
+        zeile.setCronExpression(ausdruck);
+        zeile.setEnabled(false);
+        zeile.setStartup(true);
+        return zeile;
+    }
+
     /** Beide Anlagen tragen ihre Transaktion selbst, sonst käme ohne äussere eine TransactionRequiredException. */
     @Test
     void anlegenGehtOhneAeussereTransaktion() {
@@ -132,6 +171,11 @@ class GleichzeitigerErsterAufrufIT {
                 INSERT INTO my_user_entity (id, username, oidc_subject) VALUES
                   (900011, 'sub1', 'gleich'), (900012, 'sub2', 'gleich'), (900013, 'sub3', NULL), (900014, 'sub4', NULL)""",
                 "DELETE FROM my_user_entity WHERE id = 900011");
+        // Karte 3186
+        brichtAbUndLaeuftNachBereinigung("1798127195", "cron_config", "ux_cron_config_name_mandat", """
+                INSERT INTO cron_config (id, cron_name, mandat, enabled, startup) VALUES
+                  (900001, 'Doppelt', 'a', TRUE, FALSE), (900002, 'Doppelt', 'a', FALSE, FALSE), (900003, 'Doppelt', 'b', TRUE, FALSE)""",
+                "DELETE FROM cron_config WHERE id = 900001");
     }
 
     /** Stellt den Stand vor der Migration her (ohne Index, mit Doppelten) und lässt Flyway sie noch einmal ausführen. */

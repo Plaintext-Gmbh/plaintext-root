@@ -16,7 +16,7 @@ import java.util.List;
  *
  * @param contradictions German texts for which files disagree about the translation, in stable order
  */
-@ModulApi(art = ModulApi.Art.DTO, seit = "3.194.0")
+@ModulApi(art = ModulApi.Art.DTO, seit = "3.196.0")
 public record I18nSeedsRead(List<Contradiction> contradictions) {
 
     /**

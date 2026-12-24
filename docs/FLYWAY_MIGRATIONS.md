@@ -148,8 +148,8 @@ the migration again. Fix the cause, then restart.
 
 ### Unique index fails on duplicate rows
 
-`V1797969156` and `V1797969157` (card 3054) and the two `my_user_entity_*_eindeutig` migrations (card 3184) add a unique
-index and delete nothing. If a table still holds duplicates, the
+`V1797969156` and `V1797969157` (card 3054) and the two `my_user_entity_*_eindeutig` migrations (card 3184)
+and `cron_config_name_mandat_eindeutig` (card 3186) add a unique index and delete nothing. If a table still holds duplicates, the
 migration aborts, every row stays and the new version does not start. The old code can create new duplicates at any time,
 so count right before every rollout. All numbers must be 0:
 
@@ -160,7 +160,9 @@ SELECT 'simple_storable_entity', count(*) - count(DISTINCT unique_id) FROM simpl
 UNION ALL
 SELECT 'my_user_entity.username', count(username) - count(DISTINCT username) FROM my_user_entity
 UNION ALL
-SELECT 'my_user_entity.oidc_subject', count(oidc_subject) - count(DISTINCT oidc_subject) FROM my_user_entity;
+SELECT 'my_user_entity.oidc_subject', count(oidc_subject) - count(DISTINCT oidc_subject) FROM my_user_entity
+UNION ALL
+SELECT 'cron_config', count(*) - count(DISTINCT (cron_name, mandat)) FROM cron_config;
 ```
 
 If not, take a dump, then look at the duplicates and decide which row stays:
@@ -188,6 +190,9 @@ DELETE FROM mandate_menu_config WHERE id = <id>;
 DELETE FROM simple_storable_entity WHERE id = <id>;
 COMMIT;
 ```
+
+Two rows of the same job and tenant in `cron_config`: keep the one with the settings in use (`cron_expression`, `enabled`,
+`startup`) and delete the other by id, no other table refers to it.
 
 Two accounts with the same name need a decision by a person: roles, tenant and second factor may differ. Compare them by
 id (`SELECT id, roles, oidc_subject IS NOT NULL, totp_enabled FROM my_user_entity WHERE username = …`), keep the one in
