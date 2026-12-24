@@ -10,6 +10,7 @@ import ch.plaintext.boot.web.Formular;
 import ch.plaintext.boot.web.Meldung;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.BeanUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -61,7 +62,7 @@ public class BeispielSeite {
         Formular.binde(binder, "name", "kontaktId", "beginn");
     }
 
-    /** The only way from an id to an entry: another tenant's entry does not exist for the caller. */
+    /** The only way from an id to an entry: another tenant's entry does not exist for the caller. A copy, the form is not checked yet. */
     @ModelAttribute("eintrag")
     Eintrag eintrag(@RequestParam(required = false) Long id) {
         if (id == null) {
@@ -71,7 +72,9 @@ public class BeispielSeite {
         if (e == null || !e.getMandat().equalsIgnoreCase(security.getMandat())) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        return e;
+        Eintrag kopie = new Eintrag();
+        BeanUtils.copyProperties(e, kopie);
+        return kopie;
     }
 
     @GetMapping

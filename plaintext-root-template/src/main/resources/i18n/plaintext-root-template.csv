@@ -30,3 +30,10 @@ Vorige Seite;it;Pagina precedente
 Zeilen pro Seite;en;Rows per page
 Zeilen pro Seite;fr;Lignes par page
 Zeilen pro Seite;it;Righe per pagina
+# Titel von Meldung aus dem Java-Code der Seiten, der Seed-Test hält sie für unbenutzt
+Gelöscht;en;Deleted
+Gelöscht;fr;Supprimé
+Gelöscht;it;Eliminato
+Gespeichert;en;Saved
+Gespeichert;fr;Enregistré
+Gespeichert;it;Salvato
