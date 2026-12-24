@@ -361,7 +361,8 @@ public class RateLimitFilter implements Filter {
         // abused both to misuse the mail dispatch as a spam relay and to probe the
         // existence of accounts. They run on the login limiter, because they
         // follow the same abuse pattern (login/account operations per IP).
-        if (path.startsWith("/password-reset") || path.startsWith("/register")) {
+        if (path.startsWith("/password-reset") || path.startsWith("/register")
+                || path.equals("/anmelden") || path.startsWith("/anmelden/")) { // Karte 3156: same pattern, mails and codes
             return true;
         }
         // Karte 2676 (M1): POST /ki/oauth/register (RFC 7591, plaintext-modul-mcp-oauth) is permitAll and

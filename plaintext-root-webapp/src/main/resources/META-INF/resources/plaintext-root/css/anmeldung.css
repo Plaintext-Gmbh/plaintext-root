@@ -1,0 +1,63 @@
+/* Karte 3156: Anmeldung per E-Mail (EmailAnmeldungController). Farben wie die Startseiten; die Akzentfarbe setzt die Instanz mit
+   --anmeldung-akzent, --anmeldung-akzent-text und --anmeldung-link, sonst gilt --login-farbe. */
+:root {
+  --bg: #0a0a14; --flaeche: #14141f; --fg: #ececf3; --leise: #b6b7c4; --linie: #2a2b3a; --feldrand: #77788c;
+  --akzent: var(--anmeldung-akzent, var(--login-farbe, #2E7D32)); --akzent-fg: var(--anmeldung-akzent-text, var(--login-schrift, #fff));
+  --link: var(--anmeldung-link, var(--login-farbe-dunkel, #81C784)); --fehler: #ff9d94; --gut: #7ddc9a; color-scheme: dark;
+  --schrift: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --anzeige: "Avenir Next", "Segoe UI Semibold", system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  --bg: #f7f7fa; --flaeche: #fff; --fg: #0a0a14; --leise: #5d5e72; --linie: #dcdde8; --feldrand: #85869a;
+  --link: var(--anmeldung-link, var(--login-farbe, #2E7D32)); --fehler: #b3261e; --gut: #1c7a3d; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.5 var(--schrift); }
+a, .link { color: var(--link); }
+a.link { display: inline-flex; align-items: center; }
+.link { background: none; border: 0; padding: .6rem 0; min-height: 2.75rem; font: inherit; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; text-align: left; }
+.link:disabled { color: var(--leise); text-decoration: none; cursor: default; }
+:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+
+.seite { max-width: 54rem; margin: 0 auto; padding: 1rem max(1.1rem, env(safe-area-inset-right)) 3rem max(1.1rem, env(safe-area-inset-left)); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+.anbieter { font: 600 1.05rem var(--anzeige); color: var(--fg); text-decoration: none; padding: .6rem 0; }
+.modus { width: 2.75rem; height: 2.75rem; border-radius: 6px; border: 1px solid var(--linie); background: transparent; color: var(--fg); font-size: 1.1rem; cursor: pointer; }
+
+.raster { display: grid; gap: 1.6rem; }
+.raster > * { min-width: 0; }
+.auswahl { background: var(--flaeche); border: 1px solid var(--linie); border-radius: 10px; padding: .9rem 1rem; }
+.auswahl b { display: block; font: 650 1.08rem/1.35 var(--anzeige); }
+.auswahl p { margin: .1rem 0 0; }
+.auswahl p + p { font-size: .95rem; color: var(--leise); }
+h1 { font: 650 clamp(1.6rem, 5.5vw, 2.1rem)/1.15 var(--anzeige); margin: 0 0 .6rem; text-wrap: balance; overflow-wrap: anywhere; }
+.schritt { margin: 0 0 .3rem; color: var(--leise); font-size: .95rem; }
+.text { margin: 0 0 1.3rem; max-width: 34rem; }
+.adresse { font-weight: 650; overflow-wrap: anywhere; }
+form { display: grid; gap: 1.1rem; max-width: 26rem; }
+label { display: block; font-weight: 600; margin-bottom: .35rem; }
+input { width: 100%; min-height: 3.25rem; padding: .7rem .9rem; font: inherit; font-size: 1.1rem; color: var(--fg); background: var(--flaeche); border: 1px solid var(--feldrand); border-radius: 8px; }
+input[aria-invalid="true"] { border: 2px solid var(--fehler); }
+#code { font-size: 1.7rem; font-weight: 600; letter-spacing: .28em; font-variant-numeric: tabular-nums; }
+.fehler { color: var(--fehler); margin: .45rem 0 0; font-weight: 600; }
+.haupt { display: block; width: 100%; max-width: 26rem; min-height: 3.25rem; padding: .8rem 1.3rem; border: 0; border-radius: 8px; background: var(--akzent); color: var(--akzent-fg); font: 650 1.08rem var(--schrift); text-align: center; text-decoration: none; cursor: pointer; }
+.haupt:hover { filter: brightness(1.08); }
+.zweit { background: transparent; color: var(--fg); border: 1px solid var(--feldrand); }
+.neben { margin-top: 1.4rem; padding-top: .6rem; border-top: 1px solid var(--linie); max-width: 26rem; display: grid; justify-items: start; }
+details { max-width: 26rem; width: 100%; }
+summary { padding: .6rem 0; min-height: 2.75rem; color: var(--link); cursor: pointer; }
+details ul { margin: 0 0 .6rem; padding-left: 1.2rem; }
+details li { margin-bottom: .4rem; }
+.meldung { max-width: 34rem; margin: 0 0 1.2rem; padding: .8rem 1rem; border: 1px solid var(--linie); border-radius: 8px; background: var(--flaeche); }
+.meldung::before { content: "✓"; color: var(--gut); font-weight: 700; margin-right: .5rem; }
+.knoepfe { display: grid; gap: .7rem; max-width: 26rem; }
+
+footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linie); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+.neben form { display: block; }
+
+@media (min-width: 760px) {
+  .seite { padding-top: 1.6rem; }
+  header { margin-bottom: 3.2rem; }
+  .raster.mit { grid-template-columns: minmax(0, 1fr) 17rem; gap: 3.5rem; align-items: start; }
+  .raster.mit .auswahl { order: 2; padding: 1.2rem; }
+}

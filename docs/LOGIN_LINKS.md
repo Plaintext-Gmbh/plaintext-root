@@ -25,3 +25,26 @@ Notes:
 - Invalid values are dropped silently (the parameters come from the URL).
 - After `?error` or `?logout` the page never redirects (no loop).
 - Switching light/dark on the Keycloak page applies only there (cookie of the login domain).
+
+## Sign-in by e-mail code (card 3156)
+
+`plaintext.login.art: email-code` replaces the login page of the instance by `/anmelden`: address, then code or button of the mail.
+`/login.html` leads there; `?modus=` and `?idp=` still open the former page, so every link above keeps working. Read at startup.
+
+| Setting (`plaintext.email-anmeldung.`) | Default | Meaning |
+|---|---|---|
+| `gueltig` | `10m` | validity of code and link |
+| `max-versuche` | `5` | tries per code |
+| `max-mails`, `fenster` | `5`, `15m` | mails per address within the window |
+| `max-mails-pro-tag` | `20` | mails per address in 24 hours |
+| `mail-farbe` | `#2E7D32` | colour of the button in the mail |
+
+What has to be in place in the setup of the tenant, otherwise no mail leaves although the page looks the same (it must not tell):
+
+- a system mail account; without one the page says so to everybody;
+- magic link on: existing accounts receive the mail;
+- self-registration on: new addresses receive it too and get an account after the proof.
+
+The mail text is the template `auth.anmelde-code`. Colours of the pages: CSS variables `--anmeldung-akzent`,
+`--anmeldung-akzent-text` and `--anmeldung-link` in a stylesheet of the instance, otherwise the login colour. A module that implements
+`AnmeldeRahmen` supplies the name of the business and the choice shown beside the form, and gets the visitor back to it.

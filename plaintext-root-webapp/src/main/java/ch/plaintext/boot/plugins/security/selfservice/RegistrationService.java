@@ -192,27 +192,42 @@ public class RegistrationService {
             // The token has already been consumed (atomically); no duplicate account arises.
             return RegistrationResult.invalid();
         }
+        String mandat = kontoAnlegen(token.getEmail(), token.getMandat(), password, token.isEinladung());
+
+        // Karte 2596: der eigene Mandant traegt die Adresse im Namen, darum nicht ins Log
+        log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()),
+                token.isEinladung() || !properties.isMandantJeRegistrierung() ? mandat : "(eigener)");
+        return RegistrationResult.success(token.getEmail());
+    }
+
+    /**
+     * Karte 3156: account of an address proven by code or link. It gets a random password nobody knows; the owner may
+     * set one in the profile after signing in by e-mail.
+     */
+    @Transactional
+    public void kontoOhnePasswort(String email, String mandat) {
+        kontoAnlegen(email, mandat, generateToken(), false);
+        log.info("Account without password created for {}", Log.mail(email));
+    }
+
+    private String kontoAnlegen(String email, String mandatVorgabe, String password, boolean einladung) {
         MyUserEntity user = new MyUserEntity();
-        user.setUsername(token.getEmail());
+        user.setUsername(email);
         user.setPassword(passwordEncoder.encode(password));
         // Convention: the BARE role name is stored; MyUserDetailsService prefixes it with
         // "ROLE_" at login. Previously "ROLE_USER" stood here by mistake -> the authority became
         // "ROLE_ROLE_USER" (ineffective). Correct is "user" (card 306, existing data migrated via Flyway).
         user.addRole("user");
         // Karte 2560: eine Einladung bleibt im Mandanten des Einladenden.
-        String mandat = !token.isEinladung() && properties.isMandantJeRegistrierung()
-                ? neuerMandant(token.getEmail()) : token.getMandat().toLowerCase();
+        String mandat = !einladung && properties.isMandantJeRegistrierung()
+                ? neuerMandant(email) : mandatVorgabe.toLowerCase();
         user.addRole("PROPERTY_MANDAT_" + mandat);
         properties.getStandardRollen().stream()
                 .filter(r -> r != null && !r.isBlank())
                 .map(String::trim)
                 .forEach(user::addRole);
         userRepository.save(user);
-
-        // Karte 2596: der eigene Mandant traegt die Adresse im Namen, darum nicht ins Log
-        log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()),
-                token.isEinladung() || !properties.isMandantJeRegistrierung() ? mandat : "(eigener)");
-        return RegistrationResult.success(token.getEmail());
+        return mandat;
     }
 
     /**

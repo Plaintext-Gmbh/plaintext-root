@@ -10,6 +10,7 @@ import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
 import ch.plaintext.boot.plugins.security.totp.TotpAuthenticationService;
 import ch.plaintext.boot.plugins.security.totp.TotpService;
@@ -285,13 +286,24 @@ public class MyUserInfoBackingBean implements Serializable {
     }
 
     /**
+     * Karte 3156: signed in with the code or link of an e-mail. An account created that way has no password its owner
+     * knows, and whoever forgot it comes the same way: the mailbox is proven, as with the password-reset link.
+     * Only for that very account: not after another sign-in in the same session, never while impersonating.
+     */
+    public boolean isPerEmailAngemeldet() {
+        Object bewiesen = FacesContext.getCurrentInstance().getExternalContext().getSessionMap().get(EmailAnmeldungController.PER_EMAIL);
+        return bewiesen != null && bewiesen.equals(getUsername()) && !plaintextSecurity.isImpersonating();
+    }
+
+    /**
      * Changes the password for the current user.
      */
     public void changePassword() {
         FacesContext context = FacesContext.getCurrentInstance();
 
         // Validate input
-        if (currentPassword == null || currentPassword.trim().isEmpty()) {
+        boolean perEmail = isPerEmailAngemeldet();
+        if (!perEmail && (currentPassword == null || currentPassword.trim().isEmpty())) {
             FacesMessages.feld(PASSWORT_MELDUNGEN, FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Bitte geben Sie Ihr aktuelles Passwort ein.");
             return;
         }
@@ -325,7 +337,7 @@ public class MyUserInfoBackingBean implements Serializable {
         }
 
         // Verify current password
-        if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
+        if (!perEmail && !passwordEncoder.matches(currentPassword, user.getPassword())) {
             FacesMessages.feld(PASSWORT_MELDUNGEN, FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Das aktuelle Passwort ist nicht korrekt.");
             return;
         }

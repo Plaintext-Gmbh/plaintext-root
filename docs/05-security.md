@@ -14,6 +14,8 @@
 - Accounts, roles, sessions, settings and API token metadata. Tenant data carries a `mandat` column.
 - `plaintext-admin-loeschung` deletes the account and the data of a customer tenant. This is destructive and is
   checked beforehand to apply to customer tenants only.
+- Sign-in by e-mail code (card 3156): `email_anmeldung` holds the address, what the visitor had chosen and only hashes of code
+  and link; rows are removed about a day after they expire, the limit per day needs them that long ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
 - The audit log is append-only ([security/AUDIT_LOG.md](security/AUDIT_LOG.md)).
 
 ## Trust boundaries
