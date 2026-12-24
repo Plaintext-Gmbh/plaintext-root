@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.202.0] - 2026-12-24
+
 ### Changed
 - Mandate selection in user and data administration unified (Karte 3207).
 
