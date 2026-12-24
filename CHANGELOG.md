@@ -17,6 +17,9 @@ exhaustive.
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
   `oidc_subject`. The migrations delete nothing and abort on duplicates: count before the rollout, see
   `docs/FLYWAY_MIGRATIONS.md`.
+- Two slots that start at the same time with a new cron job store its configuration once instead of twice; with two rows
+  the next start failed (Karte 3186). `cron_config` gets a unique index on job and tenant. The migration deletes nothing and
+  aborts on duplicates, see `docs/FLYWAY_MIGRATIONS.md`.
 
 ## [3.191.0] - 2026-12-24
 
