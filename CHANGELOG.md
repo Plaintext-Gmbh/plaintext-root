@@ -12,6 +12,18 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Displayed numbers (`f:convertNumber`, `pt:colAmount`) on German pages read 1'250.00 instead of 1.250,00. A
+  place with its own `locale` and pages in other languages stay as they were (Karte 3205).
+- Input fields with `f:convertNumber` on German pages show and read the same notation (Karte 3208). They still accept
+  1.250,00 and 1250,50. «1.250» or «1,250» alone is refused with a message, because it can mean two numbers.
+
+### Fixed
+- Input fields with `f:convertNumber` on German pages read a point as the decimal separator: 8.1 was stored as 81, 1250.50 as
+  125050 and 1'250.00 as 1, without a message (Karte 3208).
+- Forms with `pt-formular`: the calendar button of `p:datePicker` stands beside the field, no longer below it, and touches it
+  on every page, without the general spacing between buttons (Karte 3205).
+
 ## [3.198.0] - 2026-12-24
 
 ### Added
@@ -38,8 +50,6 @@ exhaustive.
 ## [3.193.0] - 2026-12-24
 
 ### Fixed
-- Forms with `pt-formular`: the calendar button of `p:datePicker` stands beside the field, no longer below it, and touches it
-  on every page, without the general spacing between buttons (Karte 3205).
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
   `oidc_subject`. The migrations delete nothing and abort on duplicates: count before the rollout, see

@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-24 | 3208 | Amounts can also be typed in Swiss notation | Fields with `f:convertNumber` read both notations; «1.250» alone is refused because it can mean two numbers. `p:inputNumber` follows separately | implemented |
 | 2026-12-24 | 3205 | Amounts are displayed in Swiss notation | Displays only, one place in root; input fields, exports, PDF, QR bills and MCP answers unchanged | implemented |
 | 2026-12-24 | 3205 | The calendar button of a date field stands below the field instead of beside it | Found by the picture comparison (3153). `pt-formular` gave the field the full width but not its frame, whose class in PrimeFaces 16 is `p-datepicker`; the exception from the button spacing missed the same class | implemented |
 | 2026-12-24 | 3153 | A change to the layout must show at once: compare the sample pages and the style guide with an accepted picture, light, dark and on the phone | The Playwright tests start the application already, so the comparison is one more class there, without a new library. PrimeUnit itself only reads files. The accepted pictures are taken in the image of the CI, because fonts differ between machines | implemented |
