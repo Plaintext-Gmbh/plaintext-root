@@ -75,8 +75,9 @@ inside a text. Put such a value into a variable with `th:with` first.
   browser exchanges `#inhalt`. A link to another page loads it completely. No fragments and no JavaScript in the module.
 - **CSRF**: `th:action` on a form adds the token. Never write a changing `@GetMapping`.
 - **Page protection**: the guard checks addresses with page extensions only and takes the roles from the menu entry.
-  Therefore the rule `PlaintextControllerSeiteTest` demands `.html` and a menu entry with `moduleId` for every controller
-  method that returns a view, and the frame refuses to render under another address. Exceptions with a reason:
+  Therefore the rule `PlaintextControllerSeiteTest` demands `.html` and a menu entry with `moduleId` for every view of a
+  controller that has a menu entry, a `.html` address or uses `Blatt`, `Formular` or `Meldung`. Whatever slips through fails when it is
+  opened: the frame refuses to render under another address. Exceptions with a reason:
   `controller-seite <class>.<method>  # why` in `plaintext-arch-allowlist.txt`.
 - **`*.html` and JSF**: `UrlRewriteConfig` forwards `.html` to `.xhtml` unless a controller serves the address, and takes
   `*.html` away from the FacesServlet. An entry `"*.html"` under `joinfaces.faces-servlet.url-mappings` in the

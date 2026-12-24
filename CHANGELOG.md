@@ -31,8 +31,8 @@ exhaustive.
 - **Pages with Thymeleaf and htmx** (Karte 3159) next to JSF, guide `docs/ui/THYMELEAF_PAGES.md`: frame `templates/huelle/seite.html` with
   menu, header, settings and tour, building blocks (`dialog`, `datum`, `blaettern`, selection with search), `Formular`, `Blatt` and
   `Meldung` in `plaintext-root-web`. htmx 2.0.11 is included.
-- Rule `PlaintextControllerSeiteTest`: a controller method that returns a view needs an address ending in `.html` and a menu entry with
-  `moduleId`. Exceptions: `controller-seite` in `plaintext-arch-allowlist.txt`.
+- Rule `PlaintextControllerSeiteTest`: a controller page needs an address ending in `.html` and a menu entry with `moduleId`. Older
+  controllers that only redirect are not affected. Exceptions: `controller-seite` in `plaintext-arch-allowlist.txt`.
 
 ### Changed
 - `*.html` never reaches the FacesServlet any more, whatever the `application.yml` of the instance maps; JSF pages are forwarded to

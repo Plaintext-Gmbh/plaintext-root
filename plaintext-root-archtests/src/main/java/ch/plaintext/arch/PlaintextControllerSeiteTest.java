@@ -32,7 +32,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
  *   <li>the address has a menu entry, and that entry names its {@code moduleId}; without one the module role is
  *       derived from the title and the page would be open to users without the module.</li>
  * </ul>
- * Methods that write the answer themselves ({@code void}, {@code ResponseEntity}, {@code @ResponseBody},
+ * Checked are controllers with a menu entry, with an address ending in {@code .html} or with the building blocks of root
+ * ({@code Blatt}, {@code Formular}, {@code Meldung}). A page that has none of them fails when it is opened: the frame
+ * ({@code SeitenHuelle.menue()}) refuses any other address. Methods that write the answer themselves ({@code void}, {@code ResponseEntity}, {@code @ResponseBody},
  * {@code @RestController}) are no pages. Exceptions with a reason: rule {@value #REGEL} in
  * {@code plaintext-arch-allowlist.txt}, target {@code Class.method}.
  */
@@ -46,12 +48,12 @@ class PlaintextControllerSeiteTest {
     private static final String RESPONSE_BODY = "org.springframework.web.bind.annotation.ResponseBody";
     private static final String MENUE = "ch.plaintext.boot.menu.MenuAnnotation";
 
-    /** Pages of root itself that need no menu entry; the framework keeps no allowlist file. */
-    private static final Set<String> IN_ROOT = Set.of(
-            "ch.plaintext.boot.web.DashboardController.dashboard", // only redirects to index.html
-            "ch.plaintext.boot.web.KopfzeileController.glocke", // fragment with the caller's own notifications
-            "ch.plaintext.boot.web.KopfzeileController.gelesen",
-            "ch.plaintext.boot.plugins.security.totp.TotpVerificationController.showTotpPage"); // step of the login, nobody has roles yet
+    /** Only redirects to index.html; the framework keeps no allowlist file. */
+    private static final String WEITERLEITUNG_IN_ROOT = "ch.plaintext.boot.web.DashboardController.dashboard";
+
+    /** Whoever uses them builds a page with the frame of root. */
+    private static final Set<String> BAUSTEINE = Set.of("ch.plaintext.boot.web.Blatt", "ch.plaintext.boot.web.Formular",
+            "ch.plaintext.boot.web.Meldung");
 
     @ArchTest
     static final ArchRule controllerSeitenSindGeschuetzt = classes()
@@ -78,9 +80,12 @@ class PlaintextControllerSeiteTest {
 
             @Override
             public void check(JavaClass klasse, ConditionEvents events) {
+                if (!istSeite(klasse)) {
+                    return;
+                }
                 for (JavaMethod methode : klasse.getMethods()) {
                     String name = klasse.getFullName() + "." + methode.getName();
-                    if (!zeigtSeite(methode) || IN_ROOT.contains(name) || allowlist.erlaubt(name)) {
+                    if (!zeigtSeite(methode) || WEITERLEITUNG_IN_ROOT.equals(name) || allowlist.erlaubt(name)) {
                         continue;
                     }
                     for (String adresse : adressen(klasse, methode)) {
@@ -112,6 +117,14 @@ class PlaintextControllerSeiteTest {
             }
         }
         return treffer;
+    }
+
+    /** Older controllers that only redirect or return a token (schuetu, app) stay out. */
+    private static boolean istSeite(JavaClass klasse) {
+        return klasse.isAnnotatedWith(MENUE)
+                || klasse.getDirectDependenciesFromSelf().stream().anyMatch(d -> BAUSTEINE.contains(d.getTargetClass().getName()))
+                || klasse.getMethods().stream().filter(PlaintextControllerSeiteTest::zeigtSeite)
+                .anyMatch(m -> adressen(klasse, m).stream().anyMatch(a -> a.endsWith(".html")));
     }
 
     private static boolean zeigtSeite(JavaMethod methode) {

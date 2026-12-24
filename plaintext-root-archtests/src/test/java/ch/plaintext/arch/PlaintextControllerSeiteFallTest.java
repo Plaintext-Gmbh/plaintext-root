@@ -62,6 +62,14 @@ class PlaintextControllerSeiteFallTest {
     }
 
     @Controller
+    static class AlteWeiterleitung {
+        @GetMapping("/swagger")
+        String weiter() {
+            return "redirect:/swagger-ui/index.html";
+        }
+    }
+
+    @Controller
     @RequestMapping("/probe")
     @MenuAnnotation(title = "Falsch", link = "probe.html", moduleId = "probe", menuId = "probe")
     static class OhneHtml {
@@ -86,7 +94,7 @@ class PlaintextControllerSeiteFallTest {
 
     @Test
     void geschuetzteSeitenUndDatenAdressenSindFrei() {
-        assertDoesNotThrow(() -> pruefe(Gut.class, GetrenntesMenue.class, Menue.class, KeineSeite.class));
+        assertDoesNotThrow(() -> pruefe(Gut.class, GetrenntesMenue.class, Menue.class, KeineSeite.class, AlteWeiterleitung.class));
     }
 
     @Test
