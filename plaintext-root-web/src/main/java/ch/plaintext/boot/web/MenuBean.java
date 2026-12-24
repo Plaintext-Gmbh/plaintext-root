@@ -47,10 +47,10 @@ public class MenuBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Autowired
-    private MenuModelBuilder menuModelBuilder;
+    private transient MenuModelBuilder menuModelBuilder;
 
     @Autowired(required = false)
-    private MenuSeitenAlias menuSeitenAlias;
+    private transient MenuSeitenAlias menuSeitenAlias;
 
     @Getter
     private MenuModel model;

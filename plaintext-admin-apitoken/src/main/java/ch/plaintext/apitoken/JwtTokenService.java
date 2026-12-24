@@ -669,26 +669,30 @@ public class JwtTokenService implements ch.plaintext.ServiceTokenIssuer {
         }
     }
 
-    private PrivateKey loadPrivateKey() throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
-        String pem = null;
-
-        // 1) PRODUCTION (preferred): obtain the private key from Vaultwarden — this way it is NEVER in the artifact.
-        if (privateKeyVaultItem != null && !privateKeyVaultItem.isBlank()) {
-            VaultwardenSecretService vault = vaultProvider.getIfAvailable();
-            if (vault != null && vault.isEnabled()) {
-                Optional<String> vaultPem = vault.getField(privateKeyVaultItem.trim(), VAULT_FIELD_PRIVATE_KEY);
-                if (vaultPem.isPresent()) {
-                    pem = vaultPem.get();
-                    log.info("JWT private key aus Vault-Item geladen");
-                } else {
-                    log.warn("JWT private key: Vault-Item '{}' gesetzt, aber Feld '{}' nicht verfügbar — Fallback auf Datei/Classpath",
-                            privateKeyVaultItem, VAULT_FIELD_PRIVATE_KEY);
-                }
-            } else {
-                log.warn("JWT private key: Vault-Item '{}' gesetzt, aber Vault nicht verfügbar/aktiv — Fallback auf Datei/Classpath",
-                        privateKeyVaultItem);
-            }
+    /** The private key from the configured vault item; {@code null} without an item or if it cannot be read. */
+    private String privateKeyPemAusVault() {
+        if (privateKeyVaultItem == null || privateKeyVaultItem.isBlank()) {
+            return null;
         }
+        VaultwardenSecretService vault = vaultProvider.getIfAvailable();
+        if (vault == null || !vault.isEnabled()) {
+            log.warn("JWT private key: Vault-Item '{}' gesetzt, aber Vault nicht verfügbar/aktiv — Fallback auf Datei/Classpath",
+                    privateKeyVaultItem);
+            return null;
+        }
+        Optional<String> vaultPem = vault.getField(privateKeyVaultItem.trim(), VAULT_FIELD_PRIVATE_KEY);
+        if (vaultPem.isEmpty()) {
+            log.warn("JWT private key: Vault-Item '{}' gesetzt, aber Feld '{}' nicht verfügbar — Fallback auf Datei/Classpath",
+                    privateKeyVaultItem, VAULT_FIELD_PRIVATE_KEY);
+            return null;
+        }
+        log.info("JWT private key aus Vault-Item geladen");
+        return vaultPem.get();
+    }
+
+    private PrivateKey loadPrivateKey() throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
+        // 1) PRODUCTION (preferred): obtain the private key from Vaultwarden — this way it is NEVER in the artifact.
+        String pem = privateKeyPemAusVault();
 
         // 2) PRODUCTION (alternative): load the private key from an externally mounted secret (not from the JAR).
         if (pem == null && privateKeyFile != null && !privateKeyFile.isBlank()) {
@@ -748,19 +752,9 @@ public class JwtTokenService implements ch.plaintext.ServiceTokenIssuer {
         // classpath key (exactly that fallback was the cause of bug 347: guild signed with the
         // classpath dev key, which 305 had removed from PROD validation -> its own tokens got 401).
         if (privateKeyVaultItem != null && !privateKeyVaultItem.isBlank()) {
-            VaultwardenSecretService vault = vaultProvider.getIfAvailable();
-            if (vault != null && vault.isEnabled()) {
-                Optional<String> pubPem = vault.getField(privateKeyVaultItem.trim(), VAULT_FIELD_PUBLIC_KEY);
-                if (pubPem.isPresent()) {
-                    PublicKey own = parsePublicKeyPem(pubPem.get());
-                    log.info("JWT public key aus Vault-Item '{}' geladen (eigener Instanz-Key, Feld '{}')",
-                            privateKeyVaultItem, VAULT_FIELD_PUBLIC_KEY);
-                    return List.of(own);
-                }
-                log.error("JWT public key: Vault-Item '{}' gesetzt, aber Feld '{}' fehlt/leer.",
-                        privateKeyVaultItem, VAULT_FIELD_PUBLIC_KEY);
-            } else {
-                log.error("JWT public key: Vault-Item '{}' gesetzt, aber Vault nicht verfuegbar/aktiv.", privateKeyVaultItem);
+            PublicKey own = publicKeyAusVault();
+            if (own != null) {
+                return List.of(own);
             }
             // Same order as loadPrivateKey(): vault item first, mounted file as the alternative.
             PublicKey ausDatei = ladePublicKeyAusDatei();
@@ -796,7 +790,11 @@ public class JwtTokenService implements ch.plaintext.ServiceTokenIssuer {
             return List.of(ephemeresDevKeyPair.getPublic());
         }
 
-        // Dev/test fallback (only outside PROD): dev public key from the (test) classpath.
+        return devPublicKeys();
+    }
+
+    /** Dev/test fallback (only outside PROD): dev public key from the (test) classpath. */
+    private List<PublicKey> devPublicKeys() throws NoSuchAlgorithmException, InvalidKeySpecException, IOException {
         List<PublicKey> keys = new ArrayList<>();
         for (String resourcePath : DEV_PUBLIC_KEY_RESOURCES) {
             PublicKey key = loadPublicKeyFromClasspath(resourcePath);
@@ -809,6 +807,25 @@ public class JwtTokenService implements ch.plaintext.ServiceTokenIssuer {
             throw new IllegalStateException("Kein JWT public key gefunden (Dev/Test-Classpath " + DEV_PUBLIC_KEY_RESOURCES + ")");
         }
         return keys;
+    }
+
+    /** The instance's own public key from the vault item; {@code null} if it cannot be read, the caller decides. */
+    private PublicKey publicKeyAusVault() throws NoSuchAlgorithmException, InvalidKeySpecException {
+        VaultwardenSecretService vault = vaultProvider.getIfAvailable();
+        if (vault == null || !vault.isEnabled()) {
+            log.error("JWT public key: Vault-Item '{}' gesetzt, aber Vault nicht verfuegbar/aktiv.", privateKeyVaultItem);
+            return null;
+        }
+        Optional<String> pubPem = vault.getField(privateKeyVaultItem.trim(), VAULT_FIELD_PUBLIC_KEY);
+        if (pubPem.isEmpty()) {
+            log.error("JWT public key: Vault-Item '{}' gesetzt, aber Feld '{}' fehlt/leer.",
+                    privateKeyVaultItem, VAULT_FIELD_PUBLIC_KEY);
+            return null;
+        }
+        PublicKey own = parsePublicKeyPem(pubPem.get());
+        log.info("JWT public key aus Vault-Item '{}' geladen (eigener Instanz-Key, Feld '{}')",
+                privateKeyVaultItem, VAULT_FIELD_PUBLIC_KEY);
+        return own;
     }
 
     /** {@code true} if the classpath resource exists (without reading it). */

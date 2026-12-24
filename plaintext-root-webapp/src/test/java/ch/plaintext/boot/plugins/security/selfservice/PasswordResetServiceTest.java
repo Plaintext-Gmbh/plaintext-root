@@ -109,7 +109,20 @@ class PasswordResetServiceTest {
         verify(tokenRepository).save(tokenCaptor.capture());
         assertEquals("u@example.com", tokenCaptor.getValue().getUsername());
         assertEquals("default", tokenCaptor.getValue().getMandat());
-        verify(systemMailSender).sendSystemMail(eq(1L), eq("u@example.com"), anyString(), anyString(), eq(false));
+        verify(systemMailSender, timeout(5000)).sendSystemMail(eq(1L), eq("u@example.com"), anyString(), anyString(), eq(false));
+    }
+
+    /** Karte 3083: the response must not wait for the mail server, its duration would tell that the account exists. */
+    @Test
+    void startReset_wartetNichtAufDenMailserver() throws Exception {
+        java.util.concurrent.CountDownLatch mailserver = new java.util.concurrent.CountDownLatch(1);
+        when(setupConfigService.isPasswordResetLinkEnabled("default")).thenReturn(true);
+        when(userRepository.findByUsername("u@example.com")).thenReturn(new MyUserEntity());
+        when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))
+                .thenAnswer(inv -> mailserver.await(5, java.util.concurrent.TimeUnit.SECONDS));
+
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> service.startReset("u@example.com", "default", "https://example.com"));
+        mailserver.countDown();
     }
 
     @Test

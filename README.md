@@ -81,9 +81,8 @@ graph TD
 Solid arrows are Maven dependencies, read off the `pom.xml` files. To keep the
 picture readable, the direct dependencies on `plaintext-root-interfaces` and the
 webapp's own dependencies on the core are left out; so are the modules for
-annotation processing (`plaintext-root-katalog`), tests
-(`plaintext-root-archtests`, `plaintext-root-testsupport`) and the deprecated
-`plaintext-root-files`. Three things are worth knowing:
+annotation processing (`plaintext-root-katalog`) and tests
+(`plaintext-root-archtests`, `plaintext-root-testsupport`). Three things are worth knowing:
 
 - **`plaintext-root-interfaces` contains contracts only** (`PlaintextCron`,
   `SearchProvider`, `DeepLinkTarget`, …), so that a module can implement one
@@ -119,11 +118,10 @@ annotation processing (`plaintext-root-katalog`), tests
 | `plaintext-admin-loeschung` | Deletion life cycle of self-registered customer tenants |
 | `plaintext-root-lader` | Loads signed module jars before the Spring start |
 | `plaintext-root-katalog` | Annotation processor: catalogue of the public interfaces |
-| `plaintext-root-files` | Personal file store; deprecated, successor `plaintext-modul-files` |
 | `plaintext-root-testsupport` | Embedded PostgreSQL and manifest check for tests |
 | `plaintext-root-archtests` | Shared ArchUnit architecture/lint tests |
 
-That is 24 modules. The authoritative list is the `<modules>` section of the root `pom.xml`.
+That is 23 modules. The authoritative list is the `<modules>` section of the root `pom.xml`.
 
 ## Tech Stack
 
@@ -419,7 +417,7 @@ Everything in this repository, grouped by what you are trying to do.
 | Page | What it answers |
 |------|-----------------|
 | [Architecture](docs/ARCHITECTURE.md) | Modules and their real dependencies, multi-tenancy, request flow, data model, template system |
-| [Module reference](docs/MODULE_REFERENCE.md) | What each of the 24 modules contains and which classes matter |
+| [Module reference](docs/MODULE_REFERENCE.md) | What each of the 23 modules contains and which classes matter |
 | [Architecture decisions](docs/adr/) | Why it is built this way — JSF over Spring MVC, discriminator-column tenancy, Maven multi-module over Spring Modulith, and more |
 | [Scope](docs/01-scope.md), [context](docs/02-kontext.md), [security](docs/05-security.md) | The short arc42 view: what root does, its neighbours, trust boundaries |
 | [Requirements log](docs/03-anforderungen.md), [change log per PR](docs/04-aenderungen.md) | What was asked for and what was changed, since December 2026 |

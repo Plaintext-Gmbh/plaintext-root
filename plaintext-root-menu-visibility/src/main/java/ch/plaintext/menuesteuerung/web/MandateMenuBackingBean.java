@@ -75,7 +75,7 @@ public class MandateMenuBackingBean implements Serializable {
     private transient MandateMenuVisibilityService service;
 
     @Autowired
-    private PlaintextSecurity plaintextSecurity;
+    private transient PlaintextSecurity plaintextSecurity;
 
     /**
      * Supplies the detected module keys — the valid choices for {@code modul:} entries.

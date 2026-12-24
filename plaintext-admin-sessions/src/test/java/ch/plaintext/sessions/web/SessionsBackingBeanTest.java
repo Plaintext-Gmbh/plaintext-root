@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 
+import static ch.plaintext.sessions.service.HttpSessionRegistry.hash;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -143,7 +144,7 @@ class SessionsBackingBeanTest {
     private UserSession zeile(long id, String sessionId) {
         UserSession session = new UserSession();
         session.setId(id);
-        session.setSessionId(sessionId);
+        session.setSessionId(hash(sessionId));
         return session;
     }
 

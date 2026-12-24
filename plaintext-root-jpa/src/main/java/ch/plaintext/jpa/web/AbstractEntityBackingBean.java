@@ -77,7 +77,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
     protected transient JpaEntityService entityService;
 
     @Autowired
-    protected PlaintextSecurity plaintextSecurity;
+    protected transient PlaintextSecurity plaintextSecurity;
 
     private List<EntityDescriptor> availableEntities = new ArrayList<>();
     private EntityDescriptor selectedEntityType;
@@ -180,7 +180,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
 
     public void newEntity() {
         if (selectedEntityType == null) {
-            addErrorMessage("Fehler", "Bitte wählen Sie zuerst einen Entitätstyp aus.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");
             return;
         }
 
@@ -232,7 +232,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
 
     public void saveEntity() {
         if (selectedEntity == null || selectedEntityType == null) {
-            addErrorMessage("Fehler", "Keine Entität ausgewählt.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Keine Entität ausgewählt.");
             return;
         }
 
@@ -251,7 +251,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             vorSpeichern(selectedEntity);
 
             entityService.save(selectedEntityType.getEntityName(), selectedEntity);
-            addInfoMessage("Erfolg", "Daten wurden gespeichert.");
+            addInfoMessage(FacesMessages.TITEL_ERFOLG, "Daten wurden gespeichert.");
             loadEntities();
             clearSelection();
         } catch (Exception e) {
@@ -262,7 +262,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
 
     public void deleteEntity() {
         if (selectedEntity == null || selectedEntityType == null) {
-            addErrorMessage("Fehler", "Keine Entität ausgewählt.");
+            addErrorMessage(FacesMessages.TITEL_FEHLER, "Keine Entität ausgewählt.");
             return;
         }
 
@@ -273,12 +273,12 @@ public abstract class AbstractEntityBackingBean implements Serializable {
         try {
             Long id = (Long) entityService.getFieldValue(selectedEntity, selectedEntityType.getIdField().getFieldName());
             if (id == null) {
-                addErrorMessage("Fehler", "Entität hat keine ID.");
+                addErrorMessage(FacesMessages.TITEL_FEHLER, "Entität hat keine ID.");
                 return;
             }
 
             entityService.delete(selectedEntityType.getEntityName(), id);
-            addInfoMessage("Erfolg", "Daten wurden gelöscht.");
+            addInfoMessage(FacesMessages.TITEL_ERFOLG, "Daten wurden gelöscht.");
             loadEntities();
             clearSelection();
         } catch (Exception e) {

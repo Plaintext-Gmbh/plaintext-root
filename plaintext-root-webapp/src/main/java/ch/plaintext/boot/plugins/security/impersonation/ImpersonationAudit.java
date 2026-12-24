@@ -34,6 +34,6 @@ public class ImpersonationAudit {
     private LocalDateTime startedAt;
     /** {@code null} as long as the impersonation is still active. */
     private LocalDateTime endedAt;
-    /** HTTP session ID in which the impersonation took place (best effort, may be null). */
+    /** SHA-256 of the HTTP session ID, the same value as in {@code user_session} (best effort, may be null; Karte 3050). */
     private String sessionId;
 }

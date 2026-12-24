@@ -23,6 +23,7 @@ import java.util.Map;
 @Named("sessionAuditService")
 @Slf4j
 public class SessionAuditServiceImpl {
+    private static final String UNBEKANNT = "unknown";
 
     private final UserSessionRepository repository;
     private final HttpSessionRegistry sessionRegistry;
@@ -47,18 +48,18 @@ public class SessionAuditServiceImpl {
         }
 
         try {
-            String username = authentication != null ? authentication.getName() : "unknown";
-            String mandat = "unknown";
+            String username = authentication != null ? authentication.getName() : UNBEKANNT;
+            String mandat = UNBEKANNT;
             if (authentication != null && authentication.getAuthorities() != null) {
                 mandat = authentication.getAuthorities().stream()
                     .map(auth -> auth.getAuthority())
                     .filter(auth -> auth.startsWith("PROPERTY_MANDAT_"))
                     .map(auth -> auth.substring("PROPERTY_MANDAT_".length()))
                     .findFirst()
-                    .orElse("unknown");
+                    .orElse(UNBEKANNT);
             }
 
-            repository.upsertSession(userId, username, sessionId, mandat,
+            repository.upsertSession(userId, username, HttpSessionRegistry.hash(sessionId), mandat,
                 userAgent != null ? userAgent : "", LocalDateTime.now());
 
             log.debug("Session updated/created: userId={}", userId);
@@ -131,9 +132,10 @@ public class SessionAuditServiceImpl {
      */
     @Transactional
     public void forceLogout(UserSession selected, String ownSessionId) {
+        String ownHash = HttpSessionRegistry.hash(ownSessionId);
         for (UserSession session : repository.findByUserIdAndActive(selected.getUserId(), true)) {
             if (session.getSessionId().equals(selected.getSessionId())
-                    || !session.getSessionId().equals(ownSessionId)) {
+                    || !session.getSessionId().equals(ownHash)) {
                 session.setActive(false);
                 repository.save(session);
             }

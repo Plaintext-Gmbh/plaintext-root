@@ -29,7 +29,7 @@ names and the user interface itself. This is the glossary. The names stay becaus
 | `Oberflaeche` | user interface | `plaintext.oberflaeche.*` |
 | `Seitenkopf`, `Knopfleiste`, `Hinweisbox` | page header, button bar, notice box | `pt:` tags, CSS classes `pt-…` |
 | `Tabelle`, `Spalte`, `Breite`, `Reihenfolge` | table, column, width, order | `ch.plaintext.boot.table` |
-| `Ablage`, `Datei`, `Ordner` | file store, file, folder | `ch.plaintext.ablagen`, `DateiSpeicher` |
+| `Ablage`, `Datei`, `Ordner` | file store, file, folder | `ch.plaintext.ablagen` |
 
 ## Modules and loader
 

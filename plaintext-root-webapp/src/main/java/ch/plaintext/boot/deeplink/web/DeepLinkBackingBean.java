@@ -60,10 +60,10 @@ public class DeepLinkBackingBean implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Autowired
-    private DeepLinkService deepLinkService;
+    private transient DeepLinkService deepLinkService;
 
     @Autowired
-    private PlaintextSecurity plaintextSecurity;
+    private transient PlaintextSecurity plaintextSecurity;
 
     @Getter
     @Setter

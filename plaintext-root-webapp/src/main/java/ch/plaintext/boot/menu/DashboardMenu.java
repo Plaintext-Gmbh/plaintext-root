@@ -14,12 +14,13 @@ import org.springframework.stereotype.Component;
  * with its own top-level «Dashboard» (fwtool) keeps that one.
  */
 @Component
+@SuppressWarnings("java:S2160") // the providers are no part of the identity, equals stays that of MenuItemImpl
 public class DashboardMenu extends MenuItemImpl {
 
     private static final String TITEL = "Dashboard";
 
-    private final transient ObjectProvider<HomeSeite> homeSeite;
-    private final transient ObjectProvider<MenuItemImpl> alle;
+    private final ObjectProvider<HomeSeite> homeSeite;
+    private final ObjectProvider<MenuItemImpl> alle;
 
     public DashboardMenu(ObjectProvider<HomeSeite> homeSeite, ObjectProvider<MenuItemImpl> alle) {
         this.homeSeite = homeSeite;

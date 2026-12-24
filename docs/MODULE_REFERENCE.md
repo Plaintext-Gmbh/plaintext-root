@@ -1,6 +1,6 @@
 # Module Reference
 
-Plaintext Root is a multi-module Maven project with **24 modules**; the `<modules>` section of the root `pom.xml` is
+Plaintext Root is a multi-module Maven project with **23 modules**; the `<modules>` section of the root `pom.xml` is
 authoritative. This page describes what each one is for and which classes matter. How they depend on each other is in
 [Architecture](ARCHITECTURE.md). Thirteen further modules live in repositories of their own, see
 [Modules in repositories of their own](#modules-in-repositories-of-their-own).
@@ -156,12 +156,6 @@ JDK-only `ModulLader`, runs before Spring. It resolves `auswahl.yaml` against th
 - **Checks on a jar** (`ModulPruefung`): it is rejected if it brings its own `application*.yml`/`.properties` or
   `bootstrap*`, or classes that exist twice or are already in the shell.
 - **Manifest:** `ModulManifest` reads `META-INF/plaintext/modul.yaml` without Spring ([Role registry](ROLE_REGISTRY.md#manifest)).
-
-### plaintext-root-files
-
-Personal file store with share links (`/nosec/files/{token}`, page `files/ablage.html`, role `files`). **Deprecated**;
-successor `ch.plaintext:plaintext-modul-files`. Both together abort the start (`FilesNachfolgerPruefung`). Not part of the
-aggregator.
 
 ## Admin modules
 

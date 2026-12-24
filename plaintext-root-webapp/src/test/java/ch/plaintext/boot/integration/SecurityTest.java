@@ -642,7 +642,8 @@ class SecurityTest {
     /** The row is written asynchronously (SessionAuditWriter). */
     private ch.plaintext.sessions.entity.UserSession zeile(AngemeldeteSession session) throws InterruptedException {
         for (int i = 0; i < 100; i++) {
-            var zeilen = userSessionRepository.findBySessionId(id(session));
+            var zeilen = userSessionRepository.findBySessionId(
+                    ch.plaintext.sessions.service.HttpSessionRegistry.hash(id(session)));
             if (!zeilen.isEmpty()) {
                 return zeilen.get(0);
             }
@@ -661,8 +662,10 @@ class SecurityTest {
     private void meldeAbUeberSeite(AngemeldeteSession admin, long zeile) {
         ResponseEntity<String> seite = hole(admin.cookie(), "/sessions.xhtml");
         String html = String.valueOf(seite.getBody());
-        Matcher knopf = Pattern.compile("<button[^>]*id=\"([^\"]+)\"[^>]*ui-button-danger").matcher(html);
-        assertTrue(knopf.find(), "Knopf «Abmelden» fehlt");
+        String knopf = Pattern.compile("<button[^>]*>").matcher(html).results().map(java.util.regex.MatchResult::group)
+                .filter(b -> b.contains("ui-button-danger")).findFirst().orElse("");
+        Matcher knopfId = Pattern.compile(" id=\"([^\"]+)\"").matcher(knopf);
+        assertTrue(knopfId.find(), "Knopf «Abmelden» fehlt");
         JsfSeite jsf = holeJsfSeite(admin.cookie(), "/sessions.xhtml");
         String basis = "jakarta.faces.partial.ajax=true&fm=fm&_csrf=" + jsf.csrfToken()
                 + "&jakarta.faces.ViewState=" + java.net.URLEncoder.encode(jsf.viewState(), java.nio.charset.StandardCharsets.UTF_8)
@@ -670,7 +673,7 @@ class SecurityTest {
         ajax(admin, basis + "&jakarta.faces.source=fm%3Atbl&jakarta.faces.partial.execute=fm%3Atbl"
                 + "&jakarta.faces.partial.render=fm&jakarta.faces.behavior.event=rowSelect"
                 + "&jakarta.faces.partial.event=rowSelect&fm%3Atbl_instantSelectedRowKey=" + zeile);
-        String name = java.net.URLEncoder.encode(knopf.group(1), java.nio.charset.StandardCharsets.UTF_8);
+        String name = java.net.URLEncoder.encode(knopfId.group(1), java.nio.charset.StandardCharsets.UTF_8);
         ajax(admin, basis + "&jakarta.faces.source=" + name + "&jakarta.faces.partial.execute=" + name
                 + "&jakarta.faces.partial.render=fm%3Atbl&" + name + "=" + name);
     }
@@ -707,6 +710,13 @@ class SecurityTest {
                 assertFalse(seite.contains(id(s)), "Sitzungs-ID steht in der Seite");
             }
         }
+    }
+
+    @Test
+    void sitzungsIdStehtNurAlsPruefwertInDerDatenbank() throws Exception {
+        AngemeldeteSession session = meldeTestUserAn();
+        assertTrue(zeile(session).getSessionId().matches("[0-9a-f]{64}"));
+        assertTrue(userSessionRepository.findBySessionId(id(session)).isEmpty(), "Sitzungs-ID steht im Klartext da");
     }
 
     @Test

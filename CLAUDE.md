@@ -23,7 +23,7 @@ Java version in `<java.version>`).
 |---|---|
 | Core | `plaintext-root-interfaces` (contracts, no implementation), `-common` (`SuperModel`, repositories, audit, file stores, vault), `-jpa` (generic entity pages), `-flyway`, `-katalog` (annotation processor), `-tablesettings` |
 | Menu/access | `plaintext-root-menu` (`@MenuAnnotation`, `MenuRegistry`), `-menu-visibility` (per-tenant visibility, menu diagnostics), `-pageguard` (Page Access Guard) |
-| Web | `plaintext-root-web` (`UrlRewriteConfig` `.html`→`.xhtml`, `SpringSecurityProvider`, `MenuBean`), `-template` (layout, CSS, JS, `pt:` tags), `-webapp` (the runnable shell: `PlaintextSecurityConfig`, login, `application.yml`), `-lader` (JDK-only `ModulLader` before the Spring start), `-files` (**deprecated**, successor `plaintext-modul-files`; both together abort the start) |
+| Web | `plaintext-root-web` (`UrlRewriteConfig` `.html`→`.xhtml`, `SpringSecurityProvider`, `MenuBean`), `-template` (layout, CSS, JS, `pt:` tags), `-webapp` (the runnable shell: `PlaintextSecurityConfig`, login, `application.yml`), `-lader` (JDK-only `ModulLader` before the Spring start) |
 | Quality | `plaintext-root-archtests` (ArchUnit and lint rules as a **main** jar, so that the applications can run them), `plaintext-root-testsupport` (`EmbeddedPg`, `ModulManifestTest`) |
 | Admin | `plaintext-admin-cron`, `-sessions`, `-settings`, `-i18n`, `-oidc`, `-apitoken`, `-mailtemplate`, `-loeschung` |
 
