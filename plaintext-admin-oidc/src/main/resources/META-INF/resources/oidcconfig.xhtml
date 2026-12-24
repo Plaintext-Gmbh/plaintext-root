@@ -55,7 +55,7 @@
                         <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
                         <pt:zeilenAktion action="#{oidcConfigBackingBean.selectBySchluessel()}" key="#{cfg.id}"
                                          update=":fm:detailDialog" title="#{i18n.t('Bearbeiten')}"
-                                         oncomplete="PF('dlg').show()"/>
+                                         nachErfolg="PF('dlg').show()"/>
                     </p:column>
 
                 </p:dataTable>

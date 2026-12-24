@@ -210,7 +210,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/tags/colText.xhtml",
                 "9576055667ec8af3b8e2d83ab85534de8bbe4cd063069cc7ccf4447c5e88d699");
         GETEILTE_DATEIEN.put("META-INF/tags/deleteButton.xhtml",
-                "eea0dabe787af9ffa865f118513c51b9172b5e0f71aa583cbcec0d3d2562cd85");
+                "5c906df524b1cefb89f406829dbfd742e71e116924510edeb4d1e491951084d7");
         GETEILTE_DATEIEN.put("META-INF/tags/table.xhtml",
                 "5e8bcef163c5b8044edd84acb3b6ec231d515b3fa644275903c38caa234158f8");
     }

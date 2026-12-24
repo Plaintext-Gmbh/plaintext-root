@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- A click in a table row hit the wrong entry when a second tab changed the list in between — including deletes
+  (Karte 3173). Row actions now send the entry key with the button (`pt:zeilenAktion`, `pt:deleteButton key=…`,
+  `ZeilenSchluessel`); the bean resolves it against the visible list only and does nothing with a message when the
+  entry is gone. A guard rule (`ZeilenklickAufloesungRegelTest`) keeps new pages from reintroducing the pattern.
+
 ## [3.203.0] - 2026-12-25
 
 ### Changed
@@ -25,10 +31,6 @@ exhaustive.
 
 ### Fixed
 - File list of the storage page is readable on phones (Karte 3152).
-- A click in a table row hit the wrong entry when a second tab changed the list in between — including deletes
-  (Karte 3173). Row actions now send the entry key with the button (`pt:zeilenAktion`, `pt:deleteButton key=…`,
-  `ZeilenSchluessel`); the bean resolves it against the visible list only and does nothing with a message when the
-  entry is gone. A guard rule (`ZeilenklickAufloesungRegelTest`) keeps new pages from reintroducing the pattern.
 
 ## [3.201.0] - 2026-12-24
 

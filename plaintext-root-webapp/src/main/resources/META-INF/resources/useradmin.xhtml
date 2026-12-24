@@ -218,7 +218,7 @@
                     <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
                     <pt:zeilenAktion action="#{myUserBackingBean.editBySchluessel()}" key="#{obj.username}"
                                      update="fm" title="#{i18n.t('Bearbeiten')}"
-                                     oncomplete="PF('dlg').show()"/>
+                                     nachErfolg="PF('dlg').show()"/>
                 </p:column>
 
                 <p:column headerText="Rem.Me"
