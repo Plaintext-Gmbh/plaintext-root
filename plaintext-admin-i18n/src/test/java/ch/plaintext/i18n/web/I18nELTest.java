@@ -44,6 +44,7 @@ class I18nELTest {
         when(prefs.getLanguage()).thenReturn("en");
 
         assertEquals("Speichern/en", el.t("Speichern"));
+        assertEquals("Speichern/en", el.text("Speichern"));
     }
 
     @Test

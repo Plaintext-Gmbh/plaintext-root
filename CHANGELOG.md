@@ -37,7 +37,7 @@ exhaustive.
 ### Changed
 - `*.html` never reaches the FacesServlet any more, whatever the `application.yml` of the instance maps; JSF pages are forwarded to
   `.xhtml` as before. Applications need no change (Karte 3159).
-- `PlaintextI18nSeedTest` also reads `i18n.t('…')` in `.html` templates (Karte 3159).
+- `PlaintextI18nSeedTest` also reads `.html` templates (`i18n.text('…')`) (Karte 3159).
 
 ## [3.185.0] - 2026-12-24
 

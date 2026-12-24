@@ -42,7 +42,7 @@ After writing: `redirect:` to the page with the flash attribute `meldung` (`Meld
 **2. Template** under `src/main/resources/templates/<module>/`. `huelle/seite` brings menu, header, settings and footer.
 
 ```html
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${@i18n.t('Verträge')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Verträge')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt"> … </th:block>
 </html>
 ```
@@ -57,10 +57,13 @@ After writing: `redirect:` to the page with the flash attribute `meldung` (`Meld
 | `datum(feld)` | date as TT.MM.JJJJ on every device, with the calendar of the browser; needs `Formular.binde` |
 | `fehler(feld)` | error below a field |
 | `<select data-pt-suche>` | selection with a search field; all entries come with the page, meant for up to a few thousand |
-| `th:hx-confirm="${@i18n.t('…')}"` on a form | question before an action |
+| `th:hx-confirm="${i18n.text('…')}"` on a form | question before an action |
 | `class="pt-tabelle"`, `th:data-titel`, `pt-mobil-aus` | table that turns into cards on a phone |
 
-**4. Texts** in German through `${@i18n.t('…')}`; en, fr and it in `src/main/resources/i18n/<module>.csv`.
+**4. Texts** in German through `${i18n.text('…')}`; en, fr and it in `src/main/resources/i18n/<module>.csv`.
+Write `i18n.text`, not `@i18n.t`: in
+`th:replace`, `th:insert` and `th:attr` Thymeleaf refuses bean references (`@bean`), `t(` and the word `new` followed by a space, also
+inside a text. Put such a value into a variable with `th:with` first.
 `PlaintextI18nSeedTest` reads `.html` templates as well and turns red when the English line is missing.
 
 **5. Tests**: without the role, without the CSRF token, with the id of another tenant, and the page in the browser.

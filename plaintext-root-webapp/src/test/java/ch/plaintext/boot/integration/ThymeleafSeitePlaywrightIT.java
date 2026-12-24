@@ -185,7 +185,7 @@ class ThymeleafSeitePlaywrightIT {
         assertThat(dialog).isVisible();
 
         seite.fill("#beginn", "5.3.2026");
-        seite.evaluate("HTMLInputElement.prototype.showPicker = function () { this.dataset.offen = this.value; this.value = '2026-04-09'; this.onchange(); }");
+        seite.evaluate("() => { HTMLInputElement.prototype.showPicker = function () { this.dataset.offen = this.value; this.value = '2026-04-09'; this.onchange(); }; }");
         dialog.locator("[data-pt-kalender]").click();
         assertThat(dialog.locator("input[type=date]")).hasAttribute("data-offen", "2026-03-05");
         assertThat(seite.locator("#beginn")).hasValue("09.04.2026");
@@ -223,6 +223,7 @@ class ThymeleafSeitePlaywrightIT {
         seite.navigate(url("/beispiel.html"));
 
         assertThat(seite.locator("#pt-glocke .topbar-badge")).hasText("1");
+        assertEquals(true, seite.locator("#logoutLink").evaluate("e => e.getBoundingClientRect().right <= innerWidth"), "Abmelden im Bild");
         seite.click("#notif-bell-button");
         assertThat(seite.locator(".pt-ungelesen")).containsText("Probetitel");
         bild(seite, "glocke", "light", breite);
@@ -232,9 +233,9 @@ class ThymeleafSeitePlaywrightIT {
         seite.click("#layout-config-button");
         assertThat(seite.locator("#layout-config")).isVisible();
         bild(seite, "einstellungen", "light", breite);
-        seite.locator("#config-form input[value=dark]").check();
+        seite.waitForResponse(r -> r.url().contains("/api/preferences/save") && r.ok(),
+                () -> seite.locator("#config-form input[value=dark]").check());
         assertThat(seite.locator("html")).hasAttribute("data-theme", "dark");
-        seite.waitForTimeout(500);
         seite.navigate(url("/beispiel.html"));
         assertThat(seite.locator("html")).hasAttribute("data-theme", "dark");
 
@@ -242,7 +243,9 @@ class ThymeleafSeitePlaywrightIT {
         seite.locator("#i18n-lang-dropdown button[lang=fr]").click();
         assertThat(seite.locator("html")).hasAttribute("lang", "fr");
         assertThat(seite.locator("#logoutLink")).not().hasAttribute("title", "Abmelden");
-        assertFalse(seite.locator("header.layout-topbar").innerHTML().contains("X_"), "fehlende Übersetzung in der Kopfzeile");
+        // Without the menu: its titles come from the modules, the one of the test page has no translation.
+        assertEquals(List.of(), seite.evaluate("[...document.querySelectorAll('.global-search, .layout-topbar-right, #layout-config, #pt-rueckfrage')]"
+                + ".flatMap(e => e.outerHTML.match(/X_[^\"<]*/g) || [])"), "fehlende Übersetzungen der Hülle");
 
         seite.navigate(url("/beispiel.html?aktion=bearbeiten&id=1"));
         seite.locator("dialog [data-pt-schliessen]").first().click();

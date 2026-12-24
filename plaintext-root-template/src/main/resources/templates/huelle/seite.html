@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--/* Karte 3159: Hülle für Seiten ohne JSF, Gegenstück zu includes/template.xhtml. Anleitung: docs/ui/THYMELEAF_PAGES.md.
-       <html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${@i18n.t(…)}, ~{::inhalt})}">
+       <html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text(…)}, ~{::inhalt})}">
      hx-boost lädt Links und Formulare in #inhalt per Ajax; der Server liefert immer die ganze Seite. */-->
 <html th:lang="${p.language}" xmlns:th="http://www.thymeleaf.org" th:fragment="seite(titel, inhalt)"
       th:with="p=${@userPreferencesBackingBean}, f=${@themeColorProvider}, t=${p.componentTheme}, c=${p.customColor}, css='/jakarta.faces.resource/css/', ln=${'.xhtml?ln=plaintext-layout&stand=' + @versionBean.version}"
@@ -11,7 +11,7 @@
     <meta name="htmx-config" content='{"historyCacheSize":0,"defaultSettleDelay":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false,"allowEval":false}'/>
     <meta name="pt-tour" th:content="${p.tourAus} ? 'aus' : 'an'"/>
     <meta name="pt-tour-schritt" th:each="s : ${@tourKonfiguration.schritte(@seitenHuelle.pfad())}"
-          th:attr="data-tour=${@i18n.t(s.text)},data-tour-nr=${s.nr},data-tour-ziel=${s.ziel}"/>
+          th:attr="data-tour=${i18n.text(s.text)},data-tour-nr=${s.nr},data-tour-ziel=${s.ziel}"/>
     <title th:text="${titel}">Titel</title>
     <link rel="icon" th:href="@{'/jakarta.faces.resource/images/favicon.ico' + ${ln}}"/>
     <style th:text="|:root { ${f.css(t, 'light', c)} } html[data-theme=dark] { ${f.css(t, 'dark', c)} }|"></style>
@@ -25,7 +25,7 @@
     <script defer th:src="@{/jakarta.faces.resource/jquery/jquery.js.xhtml?ln=primefaces}"></script>
     <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'global-search', 'config', 'farbwahl', 'tour', 'htmx.min', 'pt-seite'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
 </head>
-<body th:class="${p.inputStyleClass}" th:attr="data-pt-fehler=${@i18n.t('Nicht ausgeführt. Bitte die Seite neu laden.')},data-pt-offline=${@i18n.t('Keine Verbindung zum Server.')},data-pt-keine-treffer=${@i18n.t('Keine Treffer')}">
+<body th:class="${p.inputStyleClass}" th:attr="data-pt-fehler=${i18n.text('Nicht ausgeführt. Bitte die Seite neu laden.')},data-pt-offline=${i18n.text('Keine Verbindung zum Server.')},data-pt-keine-treffer=${i18n.text('Keine Treffer')}">
 <div class="layout-wrapper" th:classappend="|layout-topbar-${p.topbarTheme} layout-menu-${p.menuTheme} ${p.menuMode} ${p.menuStaticClass}|">
     <header th:replace="~{huelle/kopfzeile :: kopfzeile(${p}, ~{:: menue})}"></header>
     <div th:replace="~{huelle/kopfzeile :: einstellungen(${p}, ${f})}"></div>
@@ -44,14 +44,14 @@
                 <span th:if="${b.showVersion}" th:text="'| Version ' + ${@versionBean.version}"></span>
                 <span th:if="${b.showRootVersion}" th:text="'| Root ' + ${@versionBean.rootVersion}"></span>
                 <span th:if="${b.showBuildTimestamp}" th:text="'| ' + ${@versionBean.buildTimestamp}"></span>
-                <th:block th:each="l : ${@oberflaeche.links}">| <a class="pt-fusslink" th:href="${l.url}" th:text="${@i18n.t(l.text)}"></a></th:block></small>
+                <th:block th:each="l : ${@oberflaeche.links}">| <a class="pt-fusslink" th:href="${l.url}" th:text="${i18n.text(l.text)}"></a></th:block></small>
         </footer>
     </div>
     <div class="layout-mask"></div>
 </div>
 <dialog id="pt-rueckfrage" class="pt-dialog" aria-labelledby="pt-frage">
     <p id="pt-frage"></p>
-    <form method="dialog" class="pt-reihe"><button class="pt-knopf" value="ja" th:text="${@i18n.t('Ja')}">Ja</button><button class="pt-knopf pt-knopf-leise" value="nein" autofocus th:text="${@i18n.t('Nein')}">Nein</button></form>
+    <form method="dialog" class="pt-reihe"><button class="pt-knopf" value="ja" th:text="${i18n.text('Ja')}">Ja</button><button class="pt-knopf pt-knopf-leise" value="nein" autofocus th:text="${i18n.text('Nein')}">Nein</button></form>
 </dialog>
 <div id="pt-fehler" class="pt-meldung pt-meldung-fehler" role="alert" popover="manual"></div>
 <i id="pt-laden" class="pi pi-spin pi-spinner" aria-hidden="true"></i>

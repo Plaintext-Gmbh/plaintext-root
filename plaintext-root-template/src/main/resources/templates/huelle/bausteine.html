@@ -1,4 +1,4 @@
-<!--/* Karte 3159: Bausteine für Seiten ohne JSF. Alle Texte kommen fertig übersetzt von der Seite: ${@i18n.t(…)}. */-->
+<!--/* Karte 3159: Bausteine für Seiten ohne JSF. Alle Texte kommen fertig übersetzt von der Seite: ${i18n.text(…)}. */-->
 <header th:fragment="kopf(titel, untertitel, aktion)" class="pt-seitenkopf" xmlns:th="http://www.thymeleaf.org">
     <div class="pt-seitenkopf-titel">
         <h1 th:text="${titel}"></h1>
@@ -14,12 +14,12 @@
 </div>
 
 <!--/* blatt: ch.plaintext.boot.web.Blatt; adresse: Pfad der Seite mit Parametern seite und zeilen */-->
-<nav th:fragment="blaettern(blatt, adresse)" th:if="${blatt.total > 20}" class="pt-reihe pt-blaettern" th:aria-label="${@i18n.t('Blättern')}">
-    <a th:if="${blatt.nr > 1}" class="pt-knopf pt-knopf-leise" th:aria-label="${@i18n.t('Vorige Seite')}" th:href="@{${adresse}(seite=${blatt.nr - 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-left"></i></a>
+<nav th:fragment="blaettern(blatt, adresse)" th:if="${blatt.total > 20}" class="pt-reihe pt-blaettern" th:aria-label="${i18n.text('Blättern')}">
+    <a th:if="${blatt.nr > 1}" class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Vorige Seite')}" th:href="@{${adresse}(seite=${blatt.nr - 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-left"></i></a>
     <span th:text="|${blatt.nr} / ${blatt.letztes} (${blatt.total})|"></span>
-    <a th:if="${blatt.nr < blatt.letztes}" class="pt-knopf pt-knopf-leise" th:aria-label="${@i18n.t('Nächste Seite')}" th:href="@{${adresse}(seite=${blatt.nr + 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-right"></i></a>
+    <a th:if="${blatt.nr < blatt.letztes}" class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Nächste Seite')}" th:href="@{${adresse}(seite=${blatt.nr + 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-right"></i></a>
     <form method="get" th:action="@{${adresse}}" hx-trigger="change">
-        <select name="zeilen" th:aria-label="${@i18n.t('Zeilen pro Seite')}"><option th:each="n : ${ {20, 50, 100} }" th:text="${n}" th:selected="${n == blatt.groesse}"></option></select>
+        <select name="zeilen" th:aria-label="${i18n.text('Zeilen pro Seite')}"><option th:each="n : ${ {20, 50, 100} }" th:text="${n}" th:selected="${n == blatt.groesse}"></option></select>
     </form>
 </nav>
 
@@ -27,7 +27,7 @@
 <dialog th:fragment="dialog(titel, zurueck, inhalt)" class="pt-dialog" data-pt-dialog aria-labelledby="pt-dialog-titel">
     <header class="pt-dialog-kopf">
         <h2 id="pt-dialog-titel" th:text="${titel}"></h2>
-        <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="${zurueck}" th:title="${@i18n.t('Schliessen')}" th:aria-label="${@i18n.t('Schliessen')}"><i class="pi pi-times"></i></a>
+        <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="${zurueck}" th:title="${i18n.text('Schliessen')}" th:aria-label="${i18n.text('Schliessen')}"><i class="pi pi-times"></i></a>
     </header>
     <th:block th:replace="${inhalt}"/>
 </dialog>
@@ -35,10 +35,10 @@
 <!--/* Die drei folgenden stehen in einem Formular mit th:object. */-->
 <!--/* Datum: immer TT.MM.JJJJ, unabhängig von Gerät und Browser. Das versteckte Feld liefert nur den Kalender. */-->
 <span th:fragment="datum(feld)" class="pt-datum">
-    <input type="text" th:field="*{__${feld}__}" maxlength="10" autocomplete="off" th:placeholder="${@i18n.t('TT.MM.JJJJ')}"/>
+    <input type="text" th:field="*{__${feld}__}" maxlength="10" autocomplete="off" th:placeholder="${i18n.text('TT.MM.JJJJ')}"/>
     <input type="date" tabindex="-1" aria-hidden="true"/>
-    <button type="button" class="pt-knopf pt-knopf-leise" data-pt-kalender th:title="${@i18n.t('Kalender öffnen')}" th:aria-label="${@i18n.t('Kalender öffnen')}"><i class="pi pi-calendar"></i></button>
+    <button type="button" class="pt-knopf pt-knopf-leise" data-pt-kalender th:title="${i18n.text('Kalender öffnen')}" th:aria-label="${i18n.text('Kalender öffnen')}"><i class="pi pi-calendar"></i></button>
 </span>
 
 <p th:fragment="fehler(feld)" th:if="${#fields.hasErrors('__${feld}__')}" class="pt-feldfehler" role="alert"><span
-    th:each="e : ${#fields.detailedErrors('__${feld}__')}" th:text="${e.code == 'typeMismatch' ? @i18n.t('Bitte einen gültigen Wert eingeben.') : @i18n.t(e.message)}"></span></p>
+    th:each="e : ${#fields.detailedErrors('__${feld}__')}" th:text="${e.code == 'typeMismatch' ? i18n.text('Bitte einen gültigen Wert eingeben.') : i18n.text(e.message)}"></span></p>

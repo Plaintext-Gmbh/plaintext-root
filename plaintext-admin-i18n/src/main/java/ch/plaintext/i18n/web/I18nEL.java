@@ -90,6 +90,11 @@ public class I18nEL {
         return i18nProvider.translate(defaultGerman, language);
     }
 
+    /** {@link #t(String)} for Thymeleaf, which refuses {@code t(…)} in {@code th:replace}: it reads it as {@code T(…)}. */
+    public String text(String defaultGerman) {
+        return t(defaultGerman);
+    }
+
     /**
      * Translates a default German label to a specific target language.
      *

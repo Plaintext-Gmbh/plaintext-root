@@ -98,7 +98,10 @@ button.topbar-dropdown-item, .pt-kopf-knopf { border: 0; background: transparent
 @media (max-width: 640px) {
     .pt-formular { grid-template-columns: 1fr; }
     .pt-formular > .pt-feldfehler { grid-column: 1; }
-    .pt-mandat { max-width: 6rem; }
+    /* Schmal wie .topbar-mandat in layout.css, sonst rutschen Profil und Abmelden aus dem Bild. */
+    .pt-mandat { width: 3.25rem; padding: 0 2px; }
+    .layout-topbar-actions:has(.pt-mandat) { gap: 0; }
+    .layout-topbar-actions:has(.pt-mandat) > .topbar-item > a { width: 32px; }
     table.pt-tabelle thead { display: none; }
     table.pt-tabelle :is(tbody, tr, td) { display: block; }
     table.pt-tabelle { background: transparent; }

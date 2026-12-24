@@ -60,13 +60,13 @@ public final class I18nSeedLinter {
     private static final String FORMULA_TRIGGERS = "=+-@\t\r";
 
     /**
-     * An {@code i18n.t('…')} resp. {@code i18n.t("…")} call in a facelet. Group 1 = content of a
+     * An {@code i18n.t('…')} (Thymeleaf: {@code i18n.text('…')}) resp. {@code i18n.t("…")} call in a facelet. Group 1 = content of a
      * singly quoted, group 2 = content of a doubly quoted EL string; EL escapes
      * ({@code \'} resp. {@code \"}) stay in for the time being and are resolved in {@link #elString}.
      * The second parameter ({@code i18n.t('x', 'en')}) is irrelevant for the key.
      */
     private static final Pattern I18N_CALL = Pattern.compile(
-            "i18n\\.t\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*+)'|\"((?:[^\"\\\\]|\\\\.)*+)\")");
+            "i18n\\.t(?:ext)?\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*+)'|\"((?:[^\"\\\\]|\\\\.)*+)\")");
 
     /** Opt-out marker as a comment on the same line: the reference is not reported. */
     public static final String EXEMPT_COMMENT = "i18n-seed-ok";

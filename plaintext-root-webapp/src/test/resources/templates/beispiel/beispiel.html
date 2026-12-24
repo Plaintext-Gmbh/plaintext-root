@@ -1,45 +1,45 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${@i18n.t('Beispiel')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Beispiel')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt" th:with="hier=@{${adresse}(seite=${blatt.nr},zeilen=${blatt.groesse})}">
 
-    <header th:replace="~{huelle/bausteine :: kopf(${@i18n.t('Beispiel')}, null, ~{::#neu})}">
-        <a id="neu" class="pt-knopf" th:href="@{${adresse}(aktion=bearbeiten,seite=${blatt.nr},zeilen=${blatt.groesse})}"><i class="pi pi-plus"></i><span th:text="${@i18n.t('Neu')}"></span></a>
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Beispiel')}, null, ~{::#neu})}">
+        <a id="neu" class="pt-knopf" th:href="@{${adresse}(aktion=bearbeiten,seite=${blatt.nr},zeilen=${blatt.groesse})}"><i class="pi pi-plus"></i><span th:text="${i18n.text('Neu')}"></span></a>
     </header>
 
-    <div th:if="${blatt.total == 0}"><div th:replace="~{huelle/bausteine :: leer(${@i18n.t('Noch keine Einträge')}, ${@i18n.t('Mit «Neu» legen Sie den ersten an.')})}"></div></div>
+    <div th:if="${blatt.total == 0}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Noch keine Einträge')}, ${i18n.text('Mit «Neu» legen Sie den ersten an.')})}"></div></div>
     <table th:if="${blatt.total > 0}" class="pt-tabelle">
-        <thead><tr><th th:text="${@i18n.t('Name')}"></th><th th:text="${@i18n.t('Beginn')}"></th><th th:aria-label="${@i18n.t('Aktionen')}"></th></tr></thead>
+        <thead><tr><th th:text="${i18n.text('Name')}"></th><th th:text="${i18n.text('Beginn')}"></th><th th:aria-label="${i18n.text('Aktionen')}"></th></tr></thead>
         <tbody>
         <tr th:each="e : ${blatt.zeilen}">
-            <td th:data-titel="${@i18n.t('Name')}" th:text="${e.name}"></td>
-            <td th:data-titel="${@i18n.t('Beginn')}" th:text="${#temporals.format(e.beginn, 'dd.MM.yyyy')}"></td>
+            <td th:data-titel="${i18n.text('Name')}" th:text="${e.name}"></td>
+            <td th:data-titel="${i18n.text('Beginn')}" th:text="${#temporals.format(e.beginn, 'dd.MM.yyyy')}"></td>
             <td class="pt-zeilenaktionen">
-                <a class="pt-knopf pt-knopf-leise" th:aria-label="${@i18n.t('Bearbeiten')}" th:href="@{${adresse}(aktion=bearbeiten,id=${e.id},seite=${blatt.nr},zeilen=${blatt.groesse})}"><i class="pi pi-pencil"></i></a>
-                <form method="post" th:action="${hier}" th:hx-confirm="${@i18n.t('Wirklich löschen?')}">
+                <a class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Bearbeiten')}" th:href="@{${adresse}(aktion=bearbeiten,id=${e.id},seite=${blatt.nr},zeilen=${blatt.groesse})}"><i class="pi pi-pencil"></i></a>
+                <form method="post" th:action="${hier}" th:hx-confirm="${i18n.text('Wirklich löschen?')}">
                     <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="id" th:value="${e.id}"/>
-                    <button class="pt-knopf pt-knopf-gefahr" th:aria-label="${@i18n.t('Löschen')}"><i class="pi pi-trash"></i></button>
+                    <button class="pt-knopf pt-knopf-gefahr" th:aria-label="${i18n.text('Löschen')}"><i class="pi pi-trash"></i></button>
                 </form>
             </td>
         </tr>
         </tbody>
     </table>
     <nav th:replace="~{huelle/bausteine :: blaettern(${blatt}, ${adresse})}"></nav>
-    <p><a id="andere" th:href="@{/myuser.html}" th:text="${@i18n.t('Mein Profil')}"></a></p>
+    <p><a id="andere" th:href="@{/myuser.html}" th:text="${i18n.text('Mein Profil')}"></a></p>
 
-    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${@i18n.t('Beispiel')}, ${hier}, ~{::#formular})}">
+    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Beispiel')}, ${hier}, ~{::#formular})}">
         <form id="formular" method="post" th:action="${hier}" th:object="${eintrag}">
             <input type="hidden" name="id" th:value="*{id}"/>
             <div class="pt-formular">
-                <label for="name" th:text="${@i18n.t('Name')}"></label><input type="text" th:field="*{name}" maxlength="100"/>
+                <label for="name" th:text="${i18n.text('Name')}"></label><input type="text" th:field="*{name}" maxlength="100"/>
                 <p th:replace="~{huelle/bausteine :: fehler('name')}"></p>
-                <label for="kontaktId" th:text="${@i18n.t('Kontakt')}"></label>
+                <label for="kontaktId" th:text="${i18n.text('Kontakt')}"></label>
                 <select th:field="*{kontaktId}" data-pt-suche><option value="">—</option><option th:each="k : ${kontakte}" th:value="${k.key}" th:text="${k.value}"></option></select>
-                <label for="beginn" th:text="${@i18n.t('Beginn')}"></label><span th:replace="~{huelle/bausteine :: datum('beginn')}"></span>
+                <label for="beginn" th:text="${i18n.text('Beginn')}"></label><span th:replace="~{huelle/bausteine :: datum('beginn')}"></span>
                 <p th:replace="~{huelle/bausteine :: fehler('beginn')}"></p>
             </div>
             <div class="pt-reihe">
-                <button name="aktion" value="speichern" class="pt-knopf"><i class="pi pi-check"></i><span th:text="${@i18n.t('Speichern')}"></span></button>
-                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="${hier}" th:text="${@i18n.t('Abbrechen')}"></a>
+                <button name="aktion" value="speichern" class="pt-knopf"><i class="pi pi-check"></i><span th:text="${i18n.text('Speichern')}"></span></button>
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="${hier}" th:text="${i18n.text('Abbrechen')}"></a>
             </div>
         </form>
     </dialog></th:block>
