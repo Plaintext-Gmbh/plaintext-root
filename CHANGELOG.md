@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.188.0] - 2026-12-24
+
 ### Added
 - **Pages with Thymeleaf and htmx** (Karte 3159) next to JSF, guide `docs/ui/THYMELEAF_PAGES.md`: frame `templates/huelle/seite.html` with
   menu, header, settings and tour, building blocks (`dialog`, `datum`, `blaettern`, selection with search), `Formular`, `Blatt` and
