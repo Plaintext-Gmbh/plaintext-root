@@ -27,4 +27,9 @@
         </locale-config>
         <resource-handler>ch.plaintext.boot.web.resource.StandResourceHandler</resource-handler>
     </application>
+    <!-- Karte 3205: replaces the standard behind f:convertNumber, displays read 1'250.00 -->
+    <converter>
+        <converter-id>jakarta.faces.Number</converter-id>
+        <converter-class>ch.plaintext.boot.web.SchweizerZahlenKonverter</converter-class>
+    </converter>
 </faces-config>
