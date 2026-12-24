@@ -167,6 +167,13 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
                     "Benutzer '" + username + "' ist nicht registriert");
         }
 
+        MyUserEntity neu = userRepository.neuesKonto(username);
+        if (neu == null) {
+            // Karte 3184: a second first login was faster. The same provider account goes on with it, any other
+            // one has to pass the check for linking an existing account.
+            MyUserEntity schneller = userRepository.findByOidcSubject(oidcSubject);
+            return schneller != null ? schneller : verknuepfeBestehenden(oidcUser, username, usernameAttr);
+        }
         ch.plaintext.boot.plugins.security.selfservice.RegistrationService reg =
                 registrationService == null ? null : registrationService.getIfAvailable();
         java.util.Set<String> eigene = reg == null ? java.util.Set.of() : reg.rollenFuerNeuesKonto(username);
@@ -175,8 +182,8 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
             // sonst koennte jemand eine fremde Adresse belegen (die echte Person kaeme nicht mehr hinein).
             requireVerifiedEmail(oidcUser, username, usernameAttr);
         }
-        MyUserEntity localUser = eigene.isEmpty() ? createNewUser(username, oidcSubject, config)
-                : createNewUser(username, oidcSubject, eigene);
+        MyUserEntity localUser = eigene.isEmpty() ? createNewUser(neu, oidcSubject, config)
+                : createNewUser(neu, oidcSubject, eigene);
         log.info("Auto-created new user '{}' (id={}) from OIDC login", Log.mail(username), localUser.getId());
         return localUser;
     }
@@ -196,9 +203,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     }
 
     /** Karte 2566: Neuanlage mit den Rollen der Selbstregistrierung (eigener Mandant). */
-    private MyUserEntity createNewUser(String username, String oidcSubject, java.util.Set<String> rollen) {
-        MyUserEntity user = new MyUserEntity();
-        user.setUsername(username);
+    private MyUserEntity createNewUser(MyUserEntity user, String oidcSubject, java.util.Set<String> rollen) {
         user.setPassword("");
         user.setOidcSubject(oidcSubject);
         Set<String> roles = new HashSet<>();
@@ -207,9 +212,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
         return userRepository.save(user);
     }
 
-    private MyUserEntity createNewUser(String username, String oidcSubject, OidcConfig config) {
-        MyUserEntity user = new MyUserEntity();
-        user.setUsername(username);
+    private MyUserEntity createNewUser(MyUserEntity user, String oidcSubject, OidcConfig config) {
         user.setPassword(""); // No local password for OIDC users
         user.setOidcSubject(oidcSubject);
 

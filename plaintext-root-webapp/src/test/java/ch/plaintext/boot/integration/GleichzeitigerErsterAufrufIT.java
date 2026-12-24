@@ -124,6 +124,14 @@ class GleichzeitigerErsterAufrufIT {
                 INSERT INTO simple_storable_entity (id, unique_id, version, my_object) VALUES
                   (900001, 'doppelt', 7, 'a'), (900002, 'doppelt', NULL, 'b'), (900003, 'einzeln', 0, 'c')""",
                 "DELETE FROM simple_storable_entity WHERE id = 900001");
+        // Karte 3184
+        brichtAbUndLaeuftNachBereinigung("1798122347", "my_user_entity", "ux_my_user_entity_username", """
+                INSERT INTO my_user_entity (id, username) VALUES (900001, 'doppelt'), (900002, 'doppelt'), (900003, 'einzeln')""",
+                "DELETE FROM my_user_entity WHERE id = 900001");
+        brichtAbUndLaeuftNachBereinigung("1798122348", "my_user_entity", "ux_my_user_entity_oidc_subject", """
+                INSERT INTO my_user_entity (id, username, oidc_subject) VALUES
+                  (900011, 'sub1', 'gleich'), (900012, 'sub2', 'gleich'), (900013, 'sub3', NULL), (900014, 'sub4', NULL)""",
+                "DELETE FROM my_user_entity WHERE id = 900011");
     }
 
     /** Stellt den Stand vor der Migration her (ohne Index, mit Doppelten) und lässt Flyway sie noch einmal ausführen. */

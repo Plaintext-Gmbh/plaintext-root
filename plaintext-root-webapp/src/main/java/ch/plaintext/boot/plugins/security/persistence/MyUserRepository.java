@@ -6,9 +6,36 @@ package ch.plaintext.boot.plugins.security.persistence;
 
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     MyUserEntity findByUsername(String username);
     MyUserEntity findByOidcSubject(String oidcSubject);
+
+    /**
+     * Karte 3184: belegt den Benutzernamen für ein neues Konto. Kommen zwei gleichzeitig, wartet der spätere, bis die
+     * Transaktion des ersten fertig ist. Nur mit umgebender Transaktion aufrufen, sonst bleibt ein leeres Konto stehen.
+     *
+     * @return das neue Konto zum Ausfüllen und Speichern, oder {@code null}, wenn es den Namen schon gibt
+     */
+    default MyUserEntity neuesKonto(String username) {
+        if (anlegenFallsNeu(username) == 0) {
+            return null;
+        }
+        MyUserEntity neu = new MyUserEntity();
+        neu.setId(findByUsername(username).getId());
+        neu.setUsername(username);
+        return neu;
+    }
+
+    /** Ohne Konfliktziel, weil die Demo auf H2 läuft und H2 keines kennt (wie Karte 3054). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Modifying
+    @Query(value = "INSERT INTO my_user_entity (username) VALUES (:username) ON CONFLICT DO NOTHING", nativeQuery = true)
+    int anlegenFallsNeu(@Param("username") String username);
 }
 

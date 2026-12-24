@@ -193,6 +193,9 @@ public class RegistrationService {
             return RegistrationResult.invalid();
         }
         String mandat = kontoAnlegen(token.getEmail(), token.getMandat(), password, token.isEinladung());
+        if (mandat == null) {
+            return RegistrationResult.invalid(); // a second link of the same address was faster, as above
+        }
 
         // Karte 2596: der eigene Mandant traegt die Adresse im Namen, darum nicht ins Log
         log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()),
@@ -202,17 +205,22 @@ public class RegistrationService {
 
     /**
      * Karte 3156: account of an address proven by code or link. It gets a random password nobody knows; the owner may
-     * set one in the profile after signing in by e-mail.
+     * set one in the profile after signing in by e-mail. Karte 3184: if a second sign-in of the same address was faster,
+     * its account stays and this one uses it.
      */
     @Transactional
     public void kontoOhnePasswort(String email, String mandat) {
-        kontoAnlegen(email, mandat, generateToken(), false);
-        log.info("Account without password created for {}", Log.mail(email));
+        if (kontoAnlegen(email, mandat, generateToken(), false) != null) {
+            log.info("Account without password created for {}", Log.mail(email));
+        }
     }
 
+    /** @return tenant of the new account, or {@code null} if the account exists by now (Karte 3184) */
     private String kontoAnlegen(String email, String mandatVorgabe, String password, boolean einladung) {
-        MyUserEntity user = new MyUserEntity();
-        user.setUsername(email);
+        MyUserEntity user = userRepository.neuesKonto(email); // before the tenant, or the slower one fails there
+        if (user == null) {
+            return null;
+        }
         user.setPassword(passwordEncoder.encode(password));
         // Convention: the BARE role name is stored; MyUserDetailsService prefixes it with
         // "ROLE_" at login. Previously "ROLE_USER" stood here by mistake -> the authority became

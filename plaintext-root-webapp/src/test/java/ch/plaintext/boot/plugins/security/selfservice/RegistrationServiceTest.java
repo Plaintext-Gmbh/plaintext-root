@@ -56,6 +56,11 @@ class RegistrationServiceTest {
                 tokenRepository, userRepository, setupConfigService,
                 systemMailSenderProvider, passwordEncoder, properties, mailTemplateProvider, mandateMenuConfigRepository);
 
+        when(userRepository.neuesKonto(anyString())).thenAnswer(inv -> {
+            MyUserEntity neu = new MyUserEntity();
+            neu.setUsername(inv.getArgument(0));
+            return neu;
+        });
         when(systemMailSenderProvider.getIfAvailable()).thenReturn(systemMailSender);
         when(setupConfigService.getSystemMailAccountId()).thenReturn(1L);
         when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))

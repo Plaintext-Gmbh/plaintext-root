@@ -32,9 +32,9 @@ class PlaintextOidcUserServiceNeuerBenutzerTest {
         config.setDefaultMandat("m1");
 
         Method m = PlaintextOidcUserService.class.getDeclaredMethod(
-                "createNewUser", String.class, String.class, OidcConfig.class);
+                "createNewUser", MyUserEntity.class, String.class, OidcConfig.class);
         m.setAccessible(true);
-        MyUserEntity neu = (MyUserEntity) m.invoke(service, "neu@example.invalid", "sub-1", config);
+        MyUserEntity neu = (MyUserEntity) m.invoke(service, new MyUserEntity(), "sub-1", config);
 
         assertEquals(Set.of("user", "PROPERTY_MANDAT_M1"), neu.getRoles());
     }
@@ -47,9 +47,9 @@ class PlaintextOidcUserServiceNeuerBenutzerTest {
         PlaintextOidcUserService service = new PlaintextOidcUserService(repo, null, null);
 
         Method m = PlaintextOidcUserService.class.getDeclaredMethod(
-                "createNewUser", String.class, String.class, Set.class);
+                "createNewUser", MyUserEntity.class, String.class, Set.class);
         m.setAccessible(true);
-        MyUserEntity neu = (MyUserEntity) m.invoke(service, "neu@example.invalid", "sub-2",
+        MyUserEntity neu = (MyUserEntity) m.invoke(service, new MyUserEntity(), "sub-2",
                 Set.of("user", "PROPERTY_MANDAT_kabc", "praesentation", "system"));
 
         assertEquals(Set.of("user", "PROPERTY_MANDAT_kabc", "praesentation"), neu.getRoles());
