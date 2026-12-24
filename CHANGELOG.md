@@ -22,6 +22,8 @@ exhaustive.
 - A new account through OIDC needs `email_verified=true`, now also without a tenant of its own (Karte 3156). Accounts already linked
   are not affected; `plaintext.security.oidc-require-verified-email=false` switches the check off as before.
 
+## [3.193.0] - 2026-12-24
+
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
