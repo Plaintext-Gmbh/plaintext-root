@@ -146,7 +146,7 @@ class PlaintextRootTemplateDriftTest {
 
     static {
         GETEILTE_DATEIEN.put("META-INF/tags/tableSettings.xhtml",
-                "119f3300da88881a45769685e19a9765f62963d579db7448f095d95396890fa7");
+                "acb14783e39c7a270415d09ee2ffaf2be9bad9369b5a28a1eb7b8cc734b4fcb6");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/table-settings.js",
                 "4b8201fbb6b35928119094c4788e9989c4b94f8c7389421beb1d79385e3e3223");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",

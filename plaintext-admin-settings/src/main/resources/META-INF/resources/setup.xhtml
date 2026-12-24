@@ -187,11 +187,12 @@
 
                         <div class="mt-2">
                             <p:fileUpload listener="#{setupBackingBean.handleLightLogoUpload}"
-                                          mode="advanced" auto="true" allowTypes="/(\.|\/)(png|webp|jpe?g)$/i"
-                                          maxFileSize="2097152" fileLimit="1"
+                                          mode="advanced" auto="true"
                                           update="lightPreviewPanel"
                                           label="Light-Logo hochladen" uploadLabel="Upload"
-                                          cancelLabel="Abbrechen" styleClass="mb-2"/>
+                                          cancelLabel="Abbrechen" styleClass="mb-2">
+                                <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
+                            </p:fileUpload>
                         </div>
 
                         <h:panelGroup rendered="#{setupBackingBean.hasLightLogo}">
@@ -248,11 +249,12 @@
 
                         <div class="mt-2">
                             <p:fileUpload listener="#{setupBackingBean.handleDarkLogoUpload}"
-                                          mode="advanced" auto="true" allowTypes="/(\.|\/)(png|webp|jpe?g)$/i"
-                                          maxFileSize="2097152" fileLimit="1"
+                                          mode="advanced" auto="true"
                                           update="darkPreviewPanel"
                                           label="Dark-Logo hochladen" uploadLabel="Upload"
-                                          cancelLabel="Abbrechen" styleClass="mb-2"/>
+                                          cancelLabel="Abbrechen" styleClass="mb-2">
+                                <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
+                            </p:fileUpload>
                         </div>
 
                         <h:panelGroup rendered="#{setupBackingBean.hasDarkLogo}">

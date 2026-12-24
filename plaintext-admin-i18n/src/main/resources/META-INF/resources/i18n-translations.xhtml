@@ -200,13 +200,14 @@
                     <p:fileUpload id="csvUpload"
                                   mode="advanced"
                                   auto="true"
-                                  allowTypes="/(\.|\/)(csv|txt)$/"
                                   label="CSV wählen"
                                   uploadLabel="Importieren"
                                   cancelLabel="Abbrechen"
                                   listener="#{i18nBackingBean.handleCsvImport}"
                                   update="fm:tbl"
-                                  oncomplete="PF('importDlg').hide()"/>
+                                  oncomplete="PF('importDlg').hide()">
+                        <p:validateFile allowTypes="/(\.|\/)(csv|txt)$/i"/>
+                    </p:fileUpload>
                 </h:panelGroup>
             </p:dialog>
 

@@ -143,14 +143,14 @@
                 <p:ajax event="rowSelect" listener="#{myUserBackingBean.edit(myUserBackingBean.tabellenAuswahl)}" update="fm"/>
                 <p:ajax event="rowUnselect" listener="#{myUserBackingBean.clearSelection()}" update="fm"/>
 
-                <p:column headerText="ID" priority="5"
+                <p:column headerText="ID"
                           visible="#{myUserBackingBean.spalteSichtbar('id')}"
                           width="#{myUserBackingBean.anzeige.breite('id')}"
-                          sortBy="#{obj.id}">
+                          sortBy="#{obj.id}" styleClass="pt-mobil-aus">
                     <h:outputText value=" #{obj.id}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Benutzername')}" priority="1"
+                <p:column headerText="#{i18n.t('Benutzername')}"
                           visible="#{myUserBackingBean.spalteSichtbar('username')}"
                           width="#{myUserBackingBean.anzeige.breite('username')}"
                           sortBy="#{obj.username}"
@@ -159,7 +159,7 @@
                     <h:outputText value=" #{obj.username}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Vorname')}" priority="2"
+                <p:column headerText="#{i18n.t('Vorname')}"
                           visible="#{myUserBackingBean.spalteSichtbar('vorname')}"
                           width="#{myUserBackingBean.anzeige.breite('vorname')}"
                           sortBy="#{obj.vorname}"
@@ -168,7 +168,7 @@
                     <h:outputText value=" #{obj.vorname}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Nachname')}" priority="2"
+                <p:column headerText="#{i18n.t('Nachname')}"
                           visible="#{myUserBackingBean.spalteSichtbar('nachname')}"
                           width="#{myUserBackingBean.anzeige.breite('nachname')}"
                           sortBy="#{obj.nachname}"
@@ -184,7 +184,7 @@
                     filterMatchMode="in" is mandatory - with "contains" a multiple selection would
                     be compared against the value one item at a time and would match nothing.
                 -->
-                <p:column headerText="Mandat" priority="2"
+                <p:column headerText="Mandat"
                           visible="#{myUserBackingBean.spalteSichtbar('mandat')}"
                           width="#{myUserBackingBean.anzeige.breite('mandat')}"
                           sortBy="#{obj.mandat}"
@@ -204,16 +204,16 @@
                     <h:outputText value=" #{obj.mandat}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Startseite')}" priority="3"
+                <p:column headerText="#{i18n.t('Startseite')}"
                           visible="#{myUserBackingBean.spalteSichtbar('startpage')}"
                           width="#{myUserBackingBean.anzeige.breite('startpage')}"
                           sortBy="#{obj.startpage}"
                           filterBy="#{obj.startpage}"
-                          filterMatchMode="contains">
+                          filterMatchMode="contains" styleClass="pt-mobil-aus">
                     <h:outputText value=" #{obj.startpage}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Bearbeiten')}" priority="1"
+                <p:column headerText="#{i18n.t('Bearbeiten')}"
                           width="#{myUserBackingBean.anzeige.breite('bearbeiten')}">
                     <p:commandButton icon="pi pi-pencil"
                                      actionListener="#{myUserBackingBean.edit(obj)}"
@@ -223,7 +223,7 @@
                                      title="#{i18n.t('Bearbeiten')}"/>
                 </p:column>
 
-                <p:column headerText="Rem.Me" priority="4"
+                <p:column headerText="Rem.Me"
                           visible="#{myUserBackingBean.spalteSichtbar('remember')}"
                           width="#{myUserBackingBean.anzeige.breite('remember')}">
                     <p:commandButton icon="pi pi-trash"
@@ -235,7 +235,7 @@
                                      title="Delete RememberMe"/>
                 </p:column>
 
-                <p:column headerText="Impersonate" priority="5" rendered="#{myUserBackingBean.root}"
+                <p:column headerText="Impersonate" rendered="#{myUserBackingBean.root}"
                           visible="#{myUserBackingBean.spalteSichtbar('impersonate')}"
                           width="#{myUserBackingBean.anzeige.breite('impersonate')}">
                     <p:commandButton icon="pi pi-user-edit"

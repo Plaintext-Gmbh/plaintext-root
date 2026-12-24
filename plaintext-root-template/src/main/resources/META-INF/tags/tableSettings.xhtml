@@ -179,8 +179,7 @@
              ueberlebt Teil-Updates, CSP ohne unsafe-inline). -->
         <p:overlayPanel id="#{ptSettingsId}-panel"
                         widgetVar="#{ptSettingsId}PanelWv"
-                        styleClass="pt-ts-panel" dismissable="true"
-                        hideEffect="fade" showEffect="fade">
+                        styleClass="pt-ts-panel" dismissable="true">
             <h:panelGroup layout="block" id="#{ptSettingsId}-panelInhalt">
             <!-- Kopfzeile des Panels (Runde 6, Karte 1853): EIN Dreifach-Schalter rotiert durch
                  «Anpassen» (beide aus) -> «Verschieben» (Koepfe ziehbar) -> «Vergroessern»
@@ -233,7 +232,7 @@
                                      rendered="#{anzeige.profileActive}"
                                      styleClass="ui-button-danger pt-ts-papierkorb"
                                      title="#{ts['profil.loeschen.titel']}"
-                                     aria-label="#{ts['profil.loeschen']}"/>
+                                     ariaLabel="#{ts['profil.loeschen']}"/>
                 </h:panelGroup>
             </h:panelGroup>
 
