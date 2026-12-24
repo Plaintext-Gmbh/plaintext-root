@@ -47,6 +47,8 @@
         <!-- ArchUnit: Architektur-Regeln (geteiltes Modul plaintext-root-archtests). Nicht vom
              Spring-Boot-Parent verwaltet, daher hier zentral gepinnt. -->
         <archunit.version>1.5.1</archunit.version>
+        <!-- Rules for all pages, checked at build time (Karte 3151). -->
+        <plaintext-primeunit.version>0.1.2</plaintext-primeunit.version>
 
         <!-- Interne Module -->
         <!-- Karte 1325 (23.09.2026): die Maven-Property "plaintext punkt version" (= project.version)

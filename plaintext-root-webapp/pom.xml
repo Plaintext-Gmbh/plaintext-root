@@ -392,6 +392,13 @@
             <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- Rules for the pages of all modules, run by PlaintextPrimeUnitTest (Karte 3151). -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-primeunit</artifactId>
+            <version>${plaintext-primeunit.version}</version>
+            <scope>test</scope>
+        </dependency>
 
         <!-- Karte 2621, Option 1: die Huellen-Tests (u.a. FreigabeLinkKetteTest, KryptoHaertungVertragTest,
              MenuClassesTest, RootPagesPlaywrightIT, PlaywrightPageIT, GlobaleSucheMenuPlaywrightIT,
