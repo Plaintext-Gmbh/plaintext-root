@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.200.0] - 2026-12-24
+
 ### Added
 - Contract for connections between modules by publish and subscribe: package `ch.plaintext.verbindung`, concept and guide
   in `docs/CONNECTIONS.md` (Karte 3197). Nothing uses it yet.
