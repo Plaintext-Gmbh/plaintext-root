@@ -103,7 +103,7 @@ class PlaintextBusDispatcherTest {
     }
 
     @Test
-    void scopeMatrix_mandatSubscriber_erhaeltMandatUndPersoenlich() {
+    void scopeMatrix_mandatSubscriber_erhaeltNiePersoenliches() {
         RecordingSubscriber sub = new RecordingSubscriber(ExecutionScope.MANDAT);
         PlaintextBusDispatcher dispatcher = new PlaintextBusDispatcher(List.of(sub));
 
@@ -111,9 +111,28 @@ class PlaintextBusDispatcherTest {
         dispatcher.onBusEvent(event(ExecutionScope.MANDAT, "m1", null));
         dispatcher.onBusEvent(event(ExecutionScope.PERSOENLICH, "m1", "u1"));
 
-        assertThat(sub.empfangen).hasSize(2);
-        assertThat(sub.empfangen).extracting(PlaintextBusEvent::scope)
-                .containsExactly(ExecutionScope.MANDAT, ExecutionScope.PERSOENLICH);
+        assertThat(sub.empfangen).extracting(PlaintextBusEvent::scope).containsExactly(ExecutionScope.MANDAT);
+    }
+
+    /** Karte 3197: Flow hört auf jedes Ereignis des Mandats ({@code Object}) und darf Persönliches nicht mitbekommen. */
+    @Test
+    void scopeMatrix_hoererAufAlles_erhaeltNiePersoenliches() {
+        List<Object> empfangen = new ArrayList<>();
+        PlaintextBusSubscriber<Object> alles = new PlaintextBusSubscriber<>() {
+            public Class<Object> eventType() {
+                return Object.class;
+            }
+
+            public void onEvent(Object payload, PlaintextBusEvent<Object> ctx) {
+                empfangen.add(ctx.scope());
+            }
+        };
+        PlaintextBusDispatcher dispatcher = new PlaintextBusDispatcher(List.of(alles));
+
+        dispatcher.onBusEvent(event(ExecutionScope.PERSOENLICH, "m1", "u1"));
+        dispatcher.onBusEvent(event(ExecutionScope.MANDAT, "m1", null));
+
+        assertThat(empfangen).containsExactly(ExecutionScope.MANDAT);
     }
 
     @Test

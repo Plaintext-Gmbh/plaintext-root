@@ -101,6 +101,11 @@ The trade-off is written down in
 cheap to operate and easy to get wrong in a query, which is why the finders live
 in a shared base interface instead of in each repository.
 
+## Connections between modules
+
+Modules are linked by publish and subscribe, never directly. The contract belongs to root, see
+[Connections between modules](CONNECTIONS.md).
+
 ## Request flow
 
 ```mermaid
