@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.199.0] - 2026-12-24
+
 ### Changed
 - Displayed numbers (`f:convertNumber`, `pt:colAmount`) on German pages read 1'250.00 instead of 1.250,00. A
   place with its own `locale` and pages in other languages stay as they were (Karte 3205).
