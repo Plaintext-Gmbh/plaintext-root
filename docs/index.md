@@ -29,7 +29,7 @@ maintained in one place so the two cannot drift apart. The entry points:
 | I want to … | Start here |
 |-------------|-----------|
 | understand how it is built | [Architecture](ARCHITECTURE.md) · [Module reference](MODULE_REFERENCE.md) · [ADRs](adr/) · [Security overview](05-security.md) |
-| build an application on it | [Getting started](GETTING_STARTED.md) · [Menu system](MENU_SYSTEM.md) · [Page access guard](security/PAGE_ACCESS_GUARD.md) · [UI foundation](ui/UI_GRUNDLAGE.md) · [Optional modules](OPTIONAL_MODULES.md) |
+| build an application on it | [Getting started](GETTING_STARTED.md) · [Menu system](MENU_SYSTEM.md) · [Page access guard](security/PAGE_ACCESS_GUARD.md) · [UI foundation](ui/UI_GRUNDLAGE.md) · [Pages with Thymeleaf and htmx](ui/THYMELEAF_PAGES.md) · [Optional modules](OPTIONAL_MODULES.md) |
 | contribute to the framework | [Contributing](https://github.com/Plaintext-Gmbh/plaintext-root/blob/master/CONTRIBUTING.md) · [CI pipeline](CI.md) · [Flyway migrations](FLYWAY_MIGRATIONS.md) |
 | run it | [Prometheus](operator/PROMETHEUS.md) · [Two-factor auth](security/TOTP_2FA.md) · [Login paths](security/LOGIN_PATHS.md) · [Audit log](security/AUDIT_LOG.md) · [Security events](security/SICHERHEITSEREIGNISSE.md) |
 

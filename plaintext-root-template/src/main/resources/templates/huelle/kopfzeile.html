@@ -1,0 +1,131 @@
+<!--/* Karte 3159: Kopfzeile, Einstellungen und Farbwahl für huelle/seite.html, Gegenstücke zu includes/topbar.xhtml,
+       config.xhtml und farbwahl.xhtml. Gleiche Ids und Klassen, damit topbar.js, global-search.js, config.js und
+       farbwahl.js für beide Hüllen gelten. Wer dort etwas ändert, ändert es auch hier. */-->
+<header th:fragment="kopfzeile(p, menue)" class="layout-topbar" xmlns:th="http://www.thymeleaf.org"
+        th:with="b=${@brandingBean}, o=${@oberflaeche}, s=${@plaintextSecurity}, dunkel=${p.darkMode == 'dark'}"
+        th:hx-headers='|{"X-CSRF-TOKEN":"${_csrf.token}"}|' hx-swap="none">
+    <div class="layout-topbar-wrapper">
+        <div class="layout-topbar-left">
+            <a th:if="${b.hasAnyLogo()}" th:href="@{/home.html}" class="topbar-logo"><img id="branding-logo" class="pt-logo"
+                th:src="@{/api/branding/logo(theme=${p.darkMode})}" th:width="${dunkel ? b.darkLogoWidth : b.lightLogoWidth}"
+                th:height="${dunkel ? b.darkLogoHeight : b.lightLogoHeight}" th:alt="${i18n.text('Logo')}"/></a>
+            <a href="#" class="menu-button" th:aria-label="${i18n.text('Menü')}"><i class="pi pi-bars"></i></a>
+        </div>
+        <div class="global-search" id="global-search" th:with="suchen=${i18n.text('Suchen… (⌘K)')}, kontext=${@seitenHuelle.kontext()}"
+             th:attr="data-ctx=${kontext},data-placeholder=${suchen},data-empty=${i18n.text('Keine Treffer')},data-hint=${i18n.text('Tippen zum Suchen')}">
+            <div class="global-search-box">
+                <i class="pi pi-search global-search-icon"></i>
+                <input type="text" id="global-search-input" class="global-search-input" autocomplete="off" spellcheck="false"
+                       role="combobox" aria-expanded="false" aria-controls="global-search-results"
+                       th:aria-label="${suchen}" th:placeholder="${suchen}"/>
+                <span class="global-search-kbd" aria-hidden="true">⌘K</span>
+                <button type="button" class="global-search-close" th:aria-label="${i18n.text('Suche schließen')}" tabindex="-1">✕</button>
+            </div>
+            <div id="global-search-results" class="global-search-results" style="display:none;" role="listbox" th:aria-label="${i18n.text('Suchergebnisse')}"></div>
+        </div>
+        <div th:replace="${menue}"></div>
+        <div class="layout-topbar-right">
+            <ul class="layout-topbar-actions">
+                <li th:if="${s.impersonating}" class="topbar-item">
+                    <button type="button" class="pt-kopf-knopf" th:hx-post="@{/api/kopfzeile/impersonation-beenden}" th:title="${i18n.text('Impersonation beenden')}" th:aria-label="${i18n.text('Impersonation beenden')}"><i class="topbar-icon pi pi-circle-fill"></i></button>
+                </li>
+                <li th:if="${s.canSwitchMandat}" class="topbar-item">
+                    <select name="mandat" class="pt-mandat" th:hx-post="@{/api/kopfzeile/mandat}" hx-trigger="change" th:title="${i18n.text('Mandant wechseln')}" th:aria-label="${i18n.text('Mandant wechseln')}">
+                        <option th:each="m : ${s.allowedMandate}" th:value="${m}" th:text="${i18n.tOrKey(m)}" th:selected="${#strings.equalsIgnoreCase(m, s.mandat)}"></option>
+                    </select>
+                </li>
+                <li th:if="${s.ifGranted('ROLE_ADMIN') or s.ifGranted('ROLE_ROOT')}" class="topbar-item">
+                    <a th:href="@{/useradmin.html}" th:title="${i18n.text('Benutzer verwalten')}" th:aria-label="${i18n.text('Benutzer verwalten')}"><i class="topbar-icon pi pi-users"></i></a>
+                </li>
+                <li th:if="${@i18nService.i18nEnabled}" class="topbar-item pt-kopf-menue">
+                    <a href="#" id="i18n-lang-button" th:title="${i18n.text('Sprache wechseln')}" th:aria-label="${i18n.text('Sprache wechseln')}" data-pt-dropdown="i18n-lang-dropdown" aria-haspopup="true" aria-expanded="false"><i class="topbar-icon" th:classappend="${b.i18nIcon}"></i></a>
+                    <ul id="i18n-lang-dropdown" class="topbar-dropdown" style="display:none;">
+                        <li th:each="l : ${@i18nService.availableLanguages}">
+                            <button type="button" class="topbar-dropdown-item" th:lang="${l}" th:hx-post="@{/api/kopfzeile/sprache}" th:hx-vals='|{"sprache":"${l}"}|'><i class="pi pi-flag"></i><span th:text="${#strings.toUpperCase(l)}"></span></button>
+                        </li>
+                    </ul>
+                </li>
+                <li th:replace="~{:: glocke}"></li>
+                <li class="topbar-item">
+                    <a href="#" id="layout-config-button" th:title="${i18n.text('Einstellungen')}" th:aria-label="${i18n.text('Einstellungen')}"><i class="topbar-icon pi pi-cog"></i></a>
+                </li>
+                <li class="topbar-item pt-kopf-menue">
+                    <a href="#" id="user-menu-button" th:title="${i18n.text('Mein Profil')}" th:aria-label="${i18n.text('Mein Profil')}" aria-haspopup="true" aria-expanded="false" data-pt-dropdown="user-menu-dropdown" data-pt-dropdown-align="edge"><i class="topbar-icon pi pi-user"></i></a>
+                    <ul id="user-menu-dropdown" class="topbar-dropdown" style="display:none;">
+                        <li><a th:href="@{/myuser.html}" class="topbar-dropdown-item"><i class="pi pi-user"></i><span th:text="${i18n.text('Mein Profil')}"></span></a></li>
+                        <li th:each="e : ${o.benutzermenue}"><a th:href="${e.url}" class="topbar-dropdown-item"><i class="pi pi-link"></i><span th:text="${i18n.text(e.text)}"></span></a></li>
+                        <li th:if="${o.topbarApiToken}"><a th:href="@{/api-token.html}" class="topbar-dropdown-item"><i class="pi pi-key"></i><span th:text="${i18n.text('API Token')}"></span></a></li>
+                    </ul>
+                </li>
+                <li class="topbar-item">
+                    <a href="#" id="logoutLink" th:title="${i18n.text('Abmelden')}" th:aria-label="${i18n.text('Abmelden')}" data-pt-logout-form="logoutForm"><i class="topbar-icon pi pi-sign-out"></i></a>
+                </li>
+            </ul>
+            <form id="logoutForm" method="post" th:action="@{/logout}" hidden></form>
+        </div>
+    </div>
+</header>
+
+<!--/* Auch einzeln geliefert (KopfzeileController), alle 60 s wie p:poll in topbar.xhtml. */-->
+<li th:fragment="glocke" id="pt-glocke" class="topbar-item pt-kopf-menue" th:with="g=${@seitenHuelle.glocke()}" th:if="${@oberflaeche.topbarBenachrichtigungen and @seitenHuelle.glocke() != null}"
+    th:hx-get="@{/api/kopfzeile/glocke}" hx-trigger="every 60s" hx-target="#pt-glocke" hx-swap="outerHTML">
+    <a href="#" id="notif-bell-button" th:title="${i18n.text('Benachrichtigungen')}" th:aria-label="${i18n.text('Benachrichtigungen')}" data-pt-dropdown="notif-dropdown" aria-haspopup="true" aria-expanded="false" th:with="n=${g.ungelesenCount}">
+        <i class="topbar-icon pi pi-bell"></i><span th:if="${n > 0}" class="topbar-badge" th:text="${n > 99 ? '99+' : n}"></span></a>
+    <ul id="notif-dropdown" class="topbar-dropdown pt-glocke-liste" style="display:none;" th:with="letzte=${g.letzte}">
+        <li th:if="${#lists.isEmpty(letzte)}" class="pt-hinweis" th:text="${i18n.text('Keine Benachrichtigungen')}"></li>
+        <li th:each="n : ${letzte}" class="pt-glocke-eintrag" th:classappend="${n.gelesenAm == null} ? 'pt-ungelesen'">
+            <a th:href="${#strings.isEmpty(n.link) ? '#' : n.link}"><span th:text="${n.titel}"></span><small th:text="${n.text}"></small></a>
+            <button th:if="${n.gelesenAm == null}" type="button" class="pt-kopf-knopf" th:hx-post="@{/api/kopfzeile/glocke}" th:hx-vals='|{"id":"${n.id}"}|' th:title="${i18n.text('Als gelesen markieren')}" th:aria-label="${i18n.text('Als gelesen markieren')}"><i class="pi pi-check"></i></button>
+        </li>
+        <li class="topbar-dropdown-divider"></li>
+        <li th:if="${g.ungelesenCount > 0}"><button type="button" class="topbar-dropdown-item" th:hx-post="@{/api/kopfzeile/glocke}"><i class="pi pi-check"></i><span th:text="${i18n.text('Alle als gelesen markieren')}"></span></button></li>
+        <li><a th:href="@{/notifications.html}" class="topbar-dropdown-item"><i class="pi pi-list"></i><span th:text="${i18n.text('Alle anzeigen')}"></span></a></li>
+    </ul>
+</li>
+
+<div th:fragment="einstellungen(p, f)" id="layout-config" class="layout-config"
+     th:attr="data-component-theme=${p.componentTheme},data-farbe-gewaehlt=${p.farbeGewaehlt},data-dark-mode=${p.darkMode},data-menu-mode=${p.menuMode},data-input-style=${p.inputStyle},data-custom-color=${p.customColor},data-theme-colors=${f.colorsJson}">
+    <form id="config-form" class="layout-config-form" method="post" th:action="@{/api/preferences/save}">
+        <fieldset th:each="g : ${ {
+                {'menuMode', 'Menü', p.menuMode, 'layout-horizontal', 'Oben', 'layout-sidebar', 'Seitlich'},
+                {'darkMode', 'Farbschema', p.darkMode, 'light', 'Hell', 'dark', 'Dunkel'},
+                {'inputStyle', 'Eingabefelder', p.inputStyle, 'outlined', 'Mit Rahmen', 'filled', 'Gefüllt'} } }">
+            <legend th:text="${i18n.text(g[1])}"></legend>
+            <label th:each="i : ${ {3, 5} }"><input type="radio" th:name="${g[0]}" th:value="${g[i]}" th:checked="${g[i] == g[2]}"/> <span th:text="${i18n.text(g[i + 1])}"></span></label>
+        </fieldset>
+        <fieldset>
+            <legend th:text="${i18n.text('Farben')}"></legend>
+            <div id="themeColorGrid">
+                <a href="#" th:each="k : ${p.visibleComponentThemes}" class="theme-color-item" th:with="an=${p.farbeGewaehlt and p.componentTheme == k.file}"
+                   th:classappend="${an} ? 'theme-color-selected'" data-color-type="predefined" th:attr="data-theme-file=${k.file}">
+                    <span class="pt-farbe" th:style="|background:${k.color}|"></span><span th:text="${i18n.text(k.name)}"></span>
+                    <span class="color-delete-btn" th:attr="data-pt-delete-color=${k.file}" th:title="${i18n.text('Farbe ausblenden')}">✕</span></a>
+                <a href="#" th:each="k : ${p.customColors}" class="theme-color-item" th:classappend="${p.componentTheme == 'custom' and p.customColor == k.hex} ? 'theme-color-selected'"
+                   data-theme-file="custom" data-color-type="custom" th:attr="data-custom-hex=${k.hex},data-color-name=${k.name}">
+                    <span class="pt-farbe" th:style="|background:${k.hex}|"></span><span th:text="${k.name}"></span>
+                    <span class="color-delete-btn" th:attr="data-pt-delete-color=${k.name}" th:title="${i18n.text('Farbe löschen')}">✕</span></a>
+                <a href="#" id="addColorBtn" data-pt-config-aktion="farbe-hinzufuegen-oeffnen">+ <span th:text="${i18n.text('Neue Farbe')}"></span></a>
+            </div>
+            <div id="addColorForm" style="display:none;">
+                <input type="color" id="newColorPicker" value="#2E7D32" th:aria-label="${i18n.text('Neue Farbe')}"/>
+                <input type="text" id="newColorName" th:placeholder="${i18n.text('Name')}" th:aria-label="${i18n.text('Name')}"/>
+                <a href="#" data-pt-config-aktion="farbe-hinzufuegen-bestaetigen">OK</a>
+                <a href="#" data-pt-config-aktion="farbe-hinzufuegen-abbrechen" th:aria-label="${i18n.text('Abbrechen')}">✕</a>
+            </div>
+            <div id="restoreColorsLink" th:style="${p.hasHiddenColors ? '' : 'display:none'}"><a href="#" data-pt-config-aktion="farben-wiederherstellen" th:text="${i18n.text('Alle Farben anzeigen')}"></a></div>
+        </fieldset>
+    </form>
+</div>
+
+<section th:fragment="farbwahl(p)" th:if="${p.farbwahlOffen and !@plaintextSecurity.impersonating and @oberflaeche.farbwahl}"
+         id="pt-farbwahl" class="pt-farbwahl" role="dialog" aria-labelledby="pt-farbwahl-titel" aria-describedby="pt-farbwahl-hinweis">
+    <h2 id="pt-farbwahl-titel" th:text="${i18n.text('Wählen Sie Ihre Designfarbe')}"></h2>
+    <div class="pt-farbwahl-farben" role="radiogroup" aria-labelledby="pt-farbwahl-titel">
+        <label th:each="k : ${p.componentThemes}"><input type="radio" name="pt-farbwahl" th:value="${k.file}"/><span class="pt-farbwahl-muster" th:attr="data-farbe=${k.color}"></span> <span th:text="${i18n.text(k.name)}"></span></label>
+    </div>
+    <p id="pt-farbwahl-hinweis"><span th:text="${i18n.text('Sie können die Farbe jederzeit oben rechts in den Einstellungen ändern:')}"></span> <i class="pi pi-cog" role="img" th:aria-label="${i18n.text('Zahnrad')}"></i></p>
+    <div class="pt-farbwahl-fuss">
+        <button type="button" id="pt-farbwahl-ueberspringen" class="pt-tour-aktion pt-tour-zweit" th:text="${i18n.text('Überspringen')}"></button>
+        <button type="button" id="pt-farbwahl-uebernehmen" class="pt-tour-aktion" disabled th:text="${i18n.text('Übernehmen')}"></button>
+    </div>
+</section>

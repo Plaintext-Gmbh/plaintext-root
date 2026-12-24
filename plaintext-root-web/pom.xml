@@ -42,6 +42,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <!-- Karte 3062 (Versuch): Seiten ohne JSF, templates/huelle/*.html -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
 
         <!-- provided: JSF und Servlet-API bringt jede konsumierende Web-App ohnehin mit;
              als provided bleiben sie nicht-transitiv. -->

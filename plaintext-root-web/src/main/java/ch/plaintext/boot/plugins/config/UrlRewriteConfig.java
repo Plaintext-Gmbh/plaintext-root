@@ -6,13 +6,23 @@ package ch.plaintext.boot.plugins.config;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.config.BeanPostProcessor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
+import org.springframework.util.function.SingletonSupplier;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
+import java.util.Set;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * URL Rewrite Filter to map .html to .xhtml for JSF pages
@@ -23,9 +33,11 @@ import java.io.IOException;
 public class UrlRewriteConfig {
 
     @Bean
-    public FilterRegistrationBean<HtmlToXhtmlRewriteFilter> htmlRewriteFilter() {
+    public FilterRegistrationBean<HtmlToXhtmlRewriteFilter> htmlRewriteFilter(
+            @Qualifier("requestMappingHandlerMapping") ObjectProvider<RequestMappingHandlerMapping> controller) {
         FilterRegistrationBean<HtmlToXhtmlRewriteFilter> registration = new FilterRegistrationBean<>();
-        registration.setFilter(new HtmlToXhtmlRewriteFilter());
+        registration.setFilter(new HtmlToXhtmlRewriteFilter(
+                SingletonSupplier.of(() -> controllerSeiten(controller.getIfAvailable()))));
         registration.addUrlPatterns("*.html", "*.htm");
         // Card 612 (08.08.2026): + 30 instead of + 1.
         //
@@ -49,10 +61,42 @@ public class UrlRewriteConfig {
     }
 
     /**
+     * Karte 3159: takes {@code *.html} and {@code *.htm} away from the FacesServlet, whatever the application.yml of the
+     * instance maps. JSF pages arrive there as {@code .xhtml} through the filter above; what is still {@code .html}
+     * afterwards belongs to a controller, and an extension mapping would win against the DispatcherServlet.
+     */
+    @Bean
+    static BeanPostProcessor facesServletOhneHtml() {
+        return new BeanPostProcessor() {
+            @Override
+            public Object postProcessAfterInitialization(Object bean, String name) {
+                if (bean instanceof ServletRegistrationBean<?> r && "facesServletRegistrationBean".equals(name)) {
+                    r.setUrlMappings(r.getUrlMappings().stream()
+                            .filter(m -> !"*.html".equals(m) && !"*.htm".equals(m)).toList());
+                }
+                return bean;
+            }
+        };
+    }
+
+    /** Karte 3062: fest zugeordnete .html-Adressen der Controller; sie sind keine JSF-Seiten. */
+    static Set<String> controllerSeiten(RequestMappingHandlerMapping controller) {
+        return controller == null ? Set.of() : controller.getHandlerMethods().keySet().stream()
+                .flatMap(m -> m.getDirectPaths().stream())
+                .filter(p -> p.endsWith(".html"))
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /**
      * Rewrites .html requests to .xhtml for JSF pages only
      * Excludes Swagger and other technical URLs
      */
+    @RequiredArgsConstructor
     public static class HtmlToXhtmlRewriteFilter implements Filter {
+
+        /** Erst bei der ersten Anfrage gefragt: Filter entstehen vor den Controllern. */
+        private final Supplier<Set<String>> controllerSeiten;
+
         @Override
         public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
                 throws IOException, ServletException {
@@ -80,7 +124,8 @@ public class UrlRewriteConfig {
             }
 
             // Rewrite .html/.htm to .xhtml for JSF pages
-            if (path.endsWith(".html") || path.endsWith(".htm")) {
+            if ((path.endsWith(".html") || path.endsWith(".htm"))
+                    && !istControllerSeite(httpRequest, path.substring(httpRequest.getContextPath().length()))) {
                 String xhtmlPath = path.replaceAll("\\.(html|htm)$", ".xhtml");
                 log.info("HtmlRewriteFilter: Rewriting " + path + " to " + xhtmlPath);
                 httpRequest.getRequestDispatcher(xhtmlPath).forward(request, response);
@@ -88,6 +133,12 @@ public class UrlRewriteConfig {
             }
 
             chain.doFilter(request, response);
+        }
+
+        /** A JSF page of the same name wins: a controller from a library must not hide a page of the application. */
+        private boolean istControllerSeite(HttpServletRequest request, String adresse) throws IOException {
+            return controllerSeiten.get().contains(adresse)
+                    && request.getServletContext().getResource(adresse.replaceAll("\\.html$", ".xhtml")) == null;
         }
 
         /**

@@ -6,6 +6,8 @@ package ch.plaintext.boot.plugins.config;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.Servlet;
+import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +17,16 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
+import org.springframework.boot.web.servlet.ServletRegistrationBean;
+import org.springframework.context.support.StaticApplicationContext;
+import org.springframework.mock.web.MockServletContext;
+import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import java.net.URI;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -47,13 +58,16 @@ class UrlRewriteConfigTest {
 
     @BeforeEach
     void setUp() {
-        filter = new UrlRewriteConfig.HtmlToXhtmlRewriteFilter();
+        filter = new UrlRewriteConfig.HtmlToXhtmlRewriteFilter(() -> Set.of("/vertraege-neu.html"));
+        when(request.getContextPath()).thenReturn("");
+        when(request.getServletContext()).thenReturn(new MockServletContext());
     }
 
     @Test
     void htmlRewriteFilter_shouldCreateFilterRegistration() {
         UrlRewriteConfig config = new UrlRewriteConfig();
-        FilterRegistrationBean<UrlRewriteConfig.HtmlToXhtmlRewriteFilter> registration = config.htmlRewriteFilter();
+        FilterRegistrationBean<UrlRewriteConfig.HtmlToXhtmlRewriteFilter> registration = config.htmlRewriteFilter(
+                new StaticListableBeanFactory().getBeanProvider(RequestMappingHandlerMapping.class));
 
         assertNotNull(registration);
         assertNotNull(registration.getFilter());
@@ -69,6 +83,58 @@ class UrlRewriteConfigTest {
         verify(request).getRequestDispatcher("/kontakte.xhtml");
         verify(dispatcher).forward(request, response);
         verify(chain, never()).doFilter(request, response);
+    }
+
+    @Test
+    void doFilter_laesstControllerSeitenDurch() throws Exception {
+        when(request.getContextPath()).thenReturn("/app");
+        when(request.getRequestURI()).thenReturn("/app/vertraege-neu.html");
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(request, never()).getRequestDispatcher(anyString());
+    }
+
+    @Test
+    void jsfSeiteGewinntGegenGleichnamigenController() throws Exception {
+        ServletContext anwendung = mock(ServletContext.class);
+        when(anwendung.getResource("/vertraege-neu.xhtml")).thenReturn(URI.create("file:/vertraege-neu.xhtml").toURL());
+        when(request.getServletContext()).thenReturn(anwendung);
+        when(request.getContextPath()).thenReturn("/app");
+        when(request.getRequestURI()).thenReturn("/app/vertraege-neu.html");
+        when(request.getRequestDispatcher("/app/vertraege-neu.xhtml")).thenReturn(dispatcher);
+
+        filter.doFilter(request, response, chain);
+
+        verify(dispatcher).forward(request, response);
+        verify(chain, never()).doFilter(request, response);
+    }
+
+    @Test
+    void facesServletBekommtKeineHtmlAdressenMehr() {
+        var faces = new ServletRegistrationBean<>(mock(Servlet.class), "*.jsf", "*.xhtml", "*.html", "*.htm", "/faces/*");
+        var anderes = new ServletRegistrationBean<>(mock(Servlet.class), "*.html");
+
+        UrlRewriteConfig.facesServletOhneHtml().postProcessAfterInitialization(faces, "facesServletRegistrationBean");
+        UrlRewriteConfig.facesServletOhneHtml().postProcessAfterInitialization(anderes, "anderesServlet");
+
+        assertEquals(Set.of("*.jsf", "*.xhtml", "/faces/*"), Set.copyOf(faces.getUrlMappings()));
+        assertEquals(Set.of("*.html"), Set.copyOf(anderes.getUrlMappings()));
+    }
+
+    @Test
+    void controllerSeiten_nurFesteHtmlAdressen() {
+        RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
+        mapping.setApplicationContext(new StaticApplicationContext());
+        mapping.afterPropertiesSet();
+        for (String pfad : new String[] {"/a.html", "/api/b", "/{x}.html"}) {
+            mapping.registerMapping(RequestMappingInfo.paths(pfad).options(mapping.getBuilderConfiguration()).build(),
+                    this, getClass().getDeclaredMethods()[0]);
+        }
+
+        assertEquals(Set.of("/a.html"), UrlRewriteConfig.controllerSeiten(mapping));
+        assertEquals(Set.of(), UrlRewriteConfig.controllerSeiten(null));
     }
 
     @Test

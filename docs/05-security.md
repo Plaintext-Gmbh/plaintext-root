@@ -32,6 +32,12 @@
   [format](security/SICHERHEITSEREIGNISSE.md)). Values are reduced to a safe character set (no log injection); tokens
   and passwords never appear.
 
+- Pages without JSF ([ui/THYMELEAF_PAGES.md](ui/THYMELEAF_PAGES.md), card 3159): the page guard checks page extensions and
+  takes the roles from the menu, so a build rule demands `.html` and a menu entry with `moduleId` for every view of a
+  page controller, and the frame refuses any other address. The guard compares the decoded address. Forms take
+  only listed fields (`Formular.binde`). The actions of the header (`/api/kopfzeile/**`) need a login and the CSRF token
+  and touch only the caller's own settings, session and notifications.
+
 ## Secrets
 
 In the secret store or in the environment, never in settings, repository or log.

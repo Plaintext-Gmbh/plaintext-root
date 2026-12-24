@@ -112,7 +112,8 @@ joinfaces:
     url-mappings:
       - "*.jsf"
       - "*.xhtml"
-      - "*.html"
+      # Karte 3159: no "*.html" any more. UrlRewriteConfig forwards JSF addresses to .xhtml before; what stays .html
+      # is a controller page and belongs to Spring MVC. An entry left in an instance has no effect (same class).
       - "/faces/*"
   faces:
     number-of-views-in-session: 100

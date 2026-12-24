@@ -57,6 +57,14 @@ unmodified (or with only path adjustments for JSF resource loading).
    Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
    https://github.com/sindresorhus/github-markdown-css
 
+6) htmx
+   File:    plaintext-root-template/src/main/resources/META-INF/
+            resources/plaintext-layout/js/htmx.min.js
+   Version: 2.0.11 (npm htmx.org-2.0.11.tgz, dist/htmx.min.js, unmodified)
+   License: 0BSD
+   Copyright (c) Big Sky Software
+   https://github.com/bigskysoftware/htmx
+
 --------------------------------------------------------------------------
 Runtime dependencies
 --------------------------------------------------------------------------

@@ -60,13 +60,13 @@ public final class I18nSeedLinter {
     private static final String FORMULA_TRIGGERS = "=+-@\t\r";
 
     /**
-     * An {@code i18n.t('…')} resp. {@code i18n.t("…")} call in a facelet. Group 1 = content of a
+     * An {@code i18n.t('…')} (Thymeleaf: {@code i18n.text('…')}) resp. {@code i18n.t("…")} call in a facelet. Group 1 = content of a
      * singly quoted, group 2 = content of a doubly quoted EL string; EL escapes
      * ({@code \'} resp. {@code \"}) stay in for the time being and are resolved in {@link #elString}.
      * The second parameter ({@code i18n.t('x', 'en')}) is irrelevant for the key.
      */
     private static final Pattern I18N_CALL = Pattern.compile(
-            "i18n\\.t\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*+)'|\"((?:[^\"\\\\]|\\\\.)*+)\")");
+            "i18n\\.t(?:ext)?\\(\\s*(?:'((?:[^'\\\\]|\\\\.)*+)'|\"((?:[^\"\\\\]|\\\\.)*+)\")");
 
     /** Opt-out marker as a comment on the same line: the reference is not reported. */
     public static final String EXEMPT_COMMENT = "i18n-seed-ok";
@@ -181,8 +181,8 @@ public final class I18nSeedLinter {
     }
 
     /**
-     * Scans all {@code *.xhtml} below {@code resourcesRoot} recursively for {@code i18n.t('…')}.
-     * Facelets only: {@code i18n.t} is an EL call and exists in Java at most as a
+     * Scans all {@code *.xhtml} and {@code *.html} (Thymeleaf, Karte 3159) below {@code resourcesRoot} for {@code i18n.t('…')}.
+     * Templates only: {@code i18n.t} is an EL call and exists in Java at most as a
      * Javadoc example. Lines with {@code i18n-seed-ok} are skipped.
      *
      * @param resourcesRoot root (e.g. {@code src/main/resources}); if it is missing, an empty list is returned
@@ -194,7 +194,7 @@ public final class I18nSeedLinter {
             return refs;
         }
         try (Stream<Path> files = Files.walk(resourcesRoot)) {
-            files.filter(p -> p.toString().endsWith(".xhtml"))
+            files.filter(p -> p.toString().endsWith(".xhtml") || p.toString().endsWith(".html"))
                  .sorted()
                  .forEach(f -> scanFile(f, refs));
         } catch (IOException e) {

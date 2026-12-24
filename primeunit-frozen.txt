@@ -85,7 +85,6 @@
 1 keine-media-query plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml
 1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml
 1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml
-1 keine-media-query plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml

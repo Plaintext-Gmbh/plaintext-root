@@ -4,6 +4,8 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.menu.MenuAutoConfiguration;
+import ch.plaintext.boot.menu.MenuModelBuilder;
+import ch.plaintext.boot.menu.MenuSeitenAlias;
 import ch.plaintext.boot.menu.SecurityProvider;
 import ch.plaintext.boot.plugins.config.UrlRewriteConfig;
 import ch.plaintext.boot.web.resource.RessourcenStandInitialisierer;
@@ -14,7 +16,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.beans.factory.BeanFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.annotation.Value;
+import org.thymeleaf.spring6.view.ThymeleafViewResolver;
 
 /**
  * Registers the reusable web infrastructure.
@@ -81,5 +87,26 @@ public class WebAutoConfiguration {
     public RessourcenStandInitialisierer ressourcenStandInitialisierer(
             @Value("${plaintext.version:${plaintext.root.version:}}") String version) {
         return new RessourcenStandInitialisierer(version);
+    }
+
+    /** Karte 3159: data for the frame of pages without JSF, {@code templates/huelle/seite.html}. */
+    @Bean
+    @ConditionalOnMissingBean
+    public SeitenHuelle seitenHuelle(ObjectProvider<MenuModelBuilder> menue, ObjectProvider<MenuSeitenAlias> alias,
+                                     BeanFactory beans) {
+        return new SeitenHuelle(menue, alias, beans);
+    }
+
+    /**
+     * Karte 3159: {@code ${i18n.text('…')}} in Thymeleaf templates. A variable instead of
+     * {@code @i18n}, because Thymeleaf refuses bean references in {@code th:replace}, where the titles are passed.
+     */
+    @Bean
+    public SmartInitializingSingleton i18nInThymeleaf(ObjectProvider<ThymeleafViewResolver> resolver, BeanFactory beans) {
+        return () -> {
+            if (beans.containsBean("i18n")) {
+                resolver.ifAvailable(r -> r.addStaticVariable("i18n", beans.getBean("i18n")));
+            }
+        };
     }
 }
