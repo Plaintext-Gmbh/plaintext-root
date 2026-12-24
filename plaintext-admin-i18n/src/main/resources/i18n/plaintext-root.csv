@@ -1301,6 +1301,18 @@ jemand hat mit dieser E-Mail-Adresse ein Konto angefragt. Bestätigen Sie die Ad
 Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;en;If you did not request this, please ignore this message.
 Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;fr;Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.
 Falls Sie das nicht waren, ignorieren Sie diese Nachricht.;it;Se la richiesta non è partita da Lei, ignori questo messaggio.
+Sie haben bereits ein Konto;en;You already have an account
+Sie haben bereits ein Konto;fr;Vous avez déjà un compte
+Sie haben bereits ein Konto;it;Lei ha già un account
+jemand wollte mit dieser E-Mail-Adresse ein Konto anlegen. Es gibt bereits eines.;en;Someone tried to create an account with this e-mail address. There already is one.
+jemand wollte mit dieser E-Mail-Adresse ein Konto anlegen. Es gibt bereits eines.;fr;Quelqu’un a voulu créer un compte avec cette adresse e-mail. Il en existe déjà un.
+jemand wollte mit dieser E-Mail-Adresse ein Konto anlegen. Es gibt bereits eines.;it;Qualcuno ha provato a creare un account con questo indirizzo e-mail. Ne esiste già uno.
+Anmelden: {anmelden} Passwort vergessen: {passwort};en;Sign in: {anmelden} Forgotten password: {passwort}
+Anmelden: {anmelden} Passwort vergessen: {passwort};fr;Se connecter : {anmelden} Mot de passe oublié : {passwort}
+Anmelden: {anmelden} Passwort vergessen: {passwort};it;Accedere: {anmelden} Password dimenticata: {passwort}
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht. Ihr Konto bleibt unverändert.;en;If this was not you, please ignore this message. Your account remains unchanged.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht. Ihr Konto bleibt unverändert.;fr;Si vous n’êtes pas à l’origine de cette demande, ignorez ce message. Votre compte reste inchangé.
+Falls Sie das nicht waren, ignorieren Sie diese Nachricht. Ihr Konto bleibt unverändert.;it;Se la richiesta non è partita da Lei, ignori questo messaggio. Il Suo account resta invariato.
 jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;en;Someone asked to reset the password for this account. Use the following link (valid for {stunden} hours):
 jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;fr;Quelqu’un a demandé la réinitialisation du mot de passe de ce compte. Utilisez le lien suivant (valable {stunden} heures) :
 jemand hat angefragt, das Passwort für dieses Konto zurückzusetzen. Verwenden Sie den folgenden Link (gültig für {stunden} Stunden):;it;Qualcuno ha chiesto di reimpostare la password di questo account. Utilizzi il link seguente (valido per {stunden} ore):

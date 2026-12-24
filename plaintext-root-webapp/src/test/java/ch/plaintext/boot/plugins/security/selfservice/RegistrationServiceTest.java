@@ -85,6 +85,33 @@ class RegistrationServiceTest {
         // Same outcome as "accepted" so the form does not leak account presence.
         assertEquals(RegistrationService.RegistrationOutcome.ACCEPTED, outcome);
         verify(tokenRepository, never()).save(any());
+        // Karte 3083: the owner learns about it, with the way to sign in and without a token.
+        ArgumentCaptor<String> text = ArgumentCaptor.forClass(String.class);
+        verify(systemMailSender).sendSystemMail(eq(1L), eq("taken@example.com"), anyString(), text.capture(), eq(false));
+        assertTrue(text.getValue().contains("https://example.com/login.html"));
+        assertTrue(text.getValue().contains("https://example.com/password-reset"));
+        assertFalse(text.getValue().contains("token="));
+    }
+
+    /** Karte 3083: whatever the mail server does, a known and an unknown address get the same outcome in about the same time. */
+    @Test
+    void startRegistration_verraetKeinKonto() {
+        when(setupConfigService.isSelfRegistrationEnabled("default")).thenReturn(true);
+        when(userRepository.findByUsername("taken@example.com")).thenReturn(new MyUserEntity());
+        for (boolean gesendet : new boolean[]{true, false}) {
+            when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))
+                    .thenAnswer(inv -> {
+                        Thread.sleep(200);
+                        return gesendet;
+                    });
+            long t0 = System.nanoTime();
+            RegistrationService.RegistrationOutcome bekannt = service.startRegistration("taken@example.com", "default", "https://example.com");
+            long t1 = System.nanoTime();
+            RegistrationService.RegistrationOutcome neu = service.startRegistration("neu@example.com", "default", "https://example.com");
+            long t2 = System.nanoTime();
+            assertEquals(neu, bekannt);
+            assertTrue(Math.abs((t2 - t1) - (t1 - t0)) < 150_000_000L, "Dauer unterscheidet sich");
+        }
     }
 
     @Test
