@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.193.0] - 2026-12-24
+
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
