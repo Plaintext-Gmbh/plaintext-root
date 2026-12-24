@@ -114,6 +114,38 @@ class PasswortwechselPlaywrightIT {
                 .map(ch.plaintext.apitoken.ApiToken::getTokenName).toList());
     }
 
+    /** Karte 3189: die Meldung aus der Backing Bean erscheint in der Sprache des Benutzers. */
+    @Test
+    void meldungErscheintAufFranzoesisch() {
+        MyUserEntity user = new MyUserEntity();
+        user.setUsername("meldung-fr@example.ch");
+        user.setPassword(passwordEncoder.encode(ALT));
+        user.addRole("USER");
+        user.setMandat("default");
+        userRepository.save(user);
+        try (var kontext = browser.newContext()) {
+            Page seite = kontext.newPage();
+            seite.navigate(url("/login.html"));
+            seite.fill("#username", user.getUsername());
+            seite.fill("#password", ALT);
+            seite.locator("#password").press("Enter");
+            seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
+            seite.click("#i18n-lang-button");
+            seite.locator("#i18n-lang-dropdown a").filter(new Locator.FilterOptions().setHasText("FR")).click();
+            seite.locator("#i18n-lang-button:not([title='Sprache wechseln'])").waitFor();
+            seite.navigate(url("/myuser.html"));
+
+            seite.fill("#fm\\:currentPassword", "falsch-" + ALT);
+            seite.fill("#fm\\:newPassword", NEU);
+            seite.fill("#fm\\:confirmPassword", NEU);
+            seite.click("button:has-text('Changer le mot de passe')");
+            Locator meldung = seite.locator(".ui-growl-item").first();
+            meldung.waitFor();
+            seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/passwortwechsel", "meldung-fr.png")));
+            assertTrue(meldung.innerText().replaceAll("\\s+", " ").contains("Erreur Le mot de passe actuel n'est pas correct."), meldung.innerText());
+        }
+    }
+
     private String url(String pfad) {
         return "http://localhost:" + port + pfad;
     }

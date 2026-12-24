@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Messages from Java (`FacesMessages`, `Meldung`) appear in the language of the user, with values as `%1`, `%2` in the seed file
+  (Karte 3189). Without a translation they stay German. New: `I18nProvider.translateMessage` (default method),
+  `FacesMessages.setUebersetzer`.
+
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
