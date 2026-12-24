@@ -41,7 +41,7 @@ class I18nServiceI18nEnabledTest {
     @BeforeEach
     void setUp() {
         settings = mock(ISettingsService.class);
-        service = new I18nService(mock(I18nTranslationRepository.class));
+        service = new I18nService(mock(I18nTranslationRepository.class), mock(I18nSeedImporter.class));
         ReflectionTestUtils.setField(service, "settingsService", settings);
         holder = mockStatic(PlaintextSecurityHolder.class);
         holder.when(PlaintextSecurityHolder::getMandat).thenReturn("guild42");

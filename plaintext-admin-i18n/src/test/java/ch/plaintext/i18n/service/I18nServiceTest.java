@@ -16,6 +16,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
@@ -30,7 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -57,7 +57,7 @@ class I18nServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new I18nService(repository);
+        service = new I18nService(repository, new I18nSeedImporter(repository));
         when(repository.save(any())).thenAnswer(inv -> inv.getArgument(0));
     }
 
@@ -97,10 +97,11 @@ class I18nServiceTest {
         }
 
         @Test
-        void ohneUebersetzungEntstehtEinPlatzhalterMitPraefix() {
+        void ohneUebersetzungBleibtDeutschUndDieVerwaltungBekommtEinenPlatzhalter() {
             when(repository.findByDefaultLabelAndLanguageCode("Neu", "fr")).thenReturn(Optional.empty());
 
-            assertEquals("X_Neu", service.translate("Neu", "fr"));
+            assertEquals("Neu", service.translate("Neu", "fr"));
+            assertEquals("Neu", service.translate("Neu", "fr"), "auch aus dem Cache");
 
             ArgumentCaptor<I18nTranslation> captor = ArgumentCaptor.forClass(I18nTranslation.class);
             verify(repository).save(captor.capture());
@@ -115,8 +116,21 @@ class I18nServiceTest {
             when(repository.findByDefaultLabelAndLanguageCode("Neu", "it")).thenReturn(Optional.empty());
             when(repository.save(any())).thenThrow(new IllegalStateException("DB weg"));
 
-            assertEquals("X_Neu", service.translate("Neu", "it"));
+            assertEquals("Neu", service.translate("Neu", "it"));
         }
+    }
+
+    @Test
+    void platzhalterAusDerDatenbankWirdDeutschAngezeigt() {
+        when(repository.findByDefaultLabelAndLanguageCode("Neu", "en")).thenReturn(Optional.of(eintrag("Neu", "en", "X_Neu")));
+        assertEquals("Neu", service.translate("Neu", "en"));
+
+        when(repository.findAll()).thenReturn(List.of(eintrag("Alt", "en", "X_Alt")));
+        service.clearCache();
+        assertEquals("Alt", service.translate("Alt", "en"));
+
+        service.saveTranslation("Hand", "en", "X_Hand");
+        assertEquals("Hand", service.translate("Hand", "en"));
     }
 
     @Test
@@ -154,7 +168,7 @@ class I18nServiceTest {
         verify(repository).delete(t);
         // After the deletion translate() falls back to the DB again.
         when(repository.findByDefaultLabelAndLanguageCode("Speichern", "en")).thenReturn(Optional.empty());
-        assertEquals("X_Speichern", service.translate("Speichern", "en"));
+        assertEquals("Speichern", service.translate("Speichern", "en"));
     }
 
     @Test
@@ -225,20 +239,16 @@ class I18nServiceTest {
 
         @Test
         void importiertNeueUeberschreibtPlatzhalterUndLaesstEchteUebersetzungenStehen() {
-            when(repository.findByDefaultLabelAndLanguageCode("Vorhanden", "en"))
-                    .thenReturn(Optional.of(eintrag("Vorhanden", "en", "Bestehend")));
             I18nTranslation platzhalter = eintrag("Platzhalter", "en", "X_Platzhalter");
-            when(repository.findByDefaultLabelAndLanguageCode("Platzhalter", "en"))
-                    .thenReturn(Optional.of(platzhalter));
+            when(repository.findAll()).thenReturn(List.of(eintrag("Vorhanden", "en", "Bestehend"), platzhalter));
 
             service.importSeedTranslations();
 
-            ArgumentCaptor<I18nTranslation> captor = ArgumentCaptor.forClass(I18nTranslation.class);
-            verify(repository, atLeastOnce()).save(captor.capture());
+            List<I18nTranslation> geschrieben = geschrieben();
             // Key is label + language, not just label: on the test classpath, next to the fixture,
             // the real seed plaintext-root.csv is present too, and it carries every label in three
             // languages ("Speichern" -> Save/Enregistrer/Salva).
-            Map<String, String> gespeichert = captor.getAllValues().stream()
+            Map<String, String> gespeichert = geschrieben.stream()
                     .collect(Collectors.toMap(t -> t.getDefaultLabel() + "::" + t.getLanguageCode(),
                             I18nTranslation::getTranslatedText, (a, b) -> b));
 
@@ -246,12 +256,28 @@ class I18nServiceTest {
             assertEquals("Cancel", gespeichert.get("Abbrechen::en"));
             assertEquals("With \"quotes\"", gespeichert.get("Zitat::en"), "Anfuehrungszeichen werden entschaerft");
             assertEquals("Real", gespeichert.get("Platzhalter::en"), "X_-Platzhalter wird ueberschrieben");
-            assertSame(platzhalter, captor.getAllValues().stream()
+            assertSame(platzhalter, geschrieben.stream()
                     .filter(t -> "Platzhalter".equals(t.getDefaultLabel())).findFirst().orElseThrow(),
                     "bestehender Datensatz wird aktualisiert, nicht dupliziert");
-            assertFalse(gespeichert.containsKey("Vorhanden::en"), "echte Uebersetzung bleibt unangetastet");
+            assertEquals("Bestehend", gespeichert.get("Vorhanden::en"), "echte Uebersetzung bleibt unangetastet");
             assertFalse(gespeichert.containsKey("Kaputt::en"), "Zeile mit zwei Spalten wird uebersprungen");
             assertFalse(gespeichert.containsKey("::en"), "Zeile ohne Label wird uebersprungen");
+        }
+
+        @Test
+        void gleichzeitigerSchreibzugriffWirdEinmalWiederholt() {
+            when(repository.saveAll(any())).thenThrow(new DataIntegrityViolationException("uq_i18n_label_lang")).thenReturn(List.of());
+
+            service.importSeedTranslations();
+
+            verify(repository, org.mockito.Mockito.times(2)).saveAll(any());
+        }
+
+        @SuppressWarnings("unchecked")
+        private List<I18nTranslation> geschrieben() {
+            ArgumentCaptor<List<I18nTranslation>> captor = ArgumentCaptor.forClass(List.class);
+            verify(repository).saveAll(captor.capture());
+            return captor.getValue();
         }
 
         @Test
@@ -260,7 +286,6 @@ class I18nServiceTest {
 
             service.init();
 
-            verify(repository).findAll();
             assertEquals("Save", service.translate("Speichern", "en"));
         }
     }

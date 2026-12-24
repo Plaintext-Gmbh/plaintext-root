@@ -230,7 +230,7 @@ class SelfServiceControllerTest {
         SelfServiceController c = controller(null);
         c.setI18n(new ch.plaintext.I18nProvider() {
             public String translate(String de, String l) {
-                return "Konto anlegen".equals(de) && "fr".equals(l) ? "Créer un compte" : "X_" + de;
+                return "Konto anlegen".equals(de) && "fr".equals(l) ? "Créer un compte" : de;
             }
             public boolean isI18nEnabled() { return true; }
             public java.util.List<String> getAvailableLanguages() { return java.util.List.of("de", "fr"); }

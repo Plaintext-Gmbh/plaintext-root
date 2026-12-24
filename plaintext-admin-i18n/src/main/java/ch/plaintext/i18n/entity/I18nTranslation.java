@@ -40,4 +40,8 @@ public class I18nTranslation {
 
     @Column(name = "translated_text", nullable = false, length = 2000)
     private String translatedText;
+
+    /** Text of the seed file at the last import; equal to {@link #translatedText} = the entry follows the file (Karte 3155). */
+    @Column(name = "seed_text", length = 500)
+    private String seedText;
 }

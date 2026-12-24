@@ -378,7 +378,7 @@ public class SelfServiceController {
         return TEXT.matcher(html).replaceAll(m -> {
             String de = m.group(1).replaceAll("\\s+", " ").strip();
             String text = "de".equals(sprache) || i18n == null || !i18n.isI18nEnabled() ? de : i18n.translate(de, sprache);
-            return java.util.regex.Matcher.quoteReplacement(text == null || text.startsWith("X_") ? de : text);
+            return java.util.regex.Matcher.quoteReplacement(text == null ? de : text);
         });
     }
 
