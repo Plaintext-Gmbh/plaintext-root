@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Sign-in by e-mail code (Karte 3156): the browser remembers the proven address and fills it in, «Andere E-Mail verwenden» forgets it.
+  `plaintext.email-anmeldung.anbieter` shows «Weiter mit Google» and «Weiter mit Microsoft»; empty by default. Guide: `docs/LOGIN_LINKS.md`.
+
+### Changed
+- A new account through OIDC needs `email_verified=true`, now also without a tenant of its own (Karte 3156). Accounts already linked
+  are not affected; `plaintext.security.oidc-require-verified-email=false` switches the check off as before.
+
 ### Fixed
 - Two simultaneous first sign-ins of a new address (e-mail link or code, registration, OIDC) create one account instead of
   two; with two the account could no longer sign in (Karte 3184). `my_user_entity` gets unique indexes on `username` and
