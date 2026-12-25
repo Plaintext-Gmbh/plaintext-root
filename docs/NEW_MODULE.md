@@ -317,7 +317,69 @@ public repository and stops with 404.
       by the scan of `ch.plaintext`
 - [ ] Migrations [expand first](FLYWAY_MIGRATIONS.md#rules): the old version still runs on the same database
 
-Links to other modules only by [publish and subscribe](CONNECTIONS.md), never directly. The contract needs root 3.208.0 or newer.
+## 8. Connect it with other modules
+
+Only by [publish and subscribe](CONNECTIONS.md), never directly. The contract needs root 3.208.0 or newer. This one class publishes the notes:
+
+`src/main/java/ch/plaintext/notes/NotesSource.java`
+
+```java
+package ch.plaintext.notes;
+
+import ch.plaintext.freigabe.FreigabeScope;
+import ch.plaintext.verbindung.VerbindungsAngebot;
+import ch.plaintext.verbindung.VerbindungsKontext;
+import ch.plaintext.verbindung.VerbindungsQuelle;
+import ch.plaintext.verbindung.VerbundenesElement;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Set;
+
+@Component
+public class NotesSource implements VerbindungsQuelle {
+
+    private final JdbcClient jdbc;
+
+    NotesSource(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @Override
+    public String typ() {
+        return "notes";
+    }
+
+    @Override
+    public Set<String> rollen() {
+        return Set.of("NOTES", "ADMIN");
+    }
+
+    @Override
+    public List<VerbindungsAngebot> angebote(String mandat, String person) {
+        return List.of(new VerbindungsAngebot("all", "Notizen", FreigabeScope.MANDAT));
+    }
+
+    @Override
+    public List<VerbundenesElement> elemente(String ref, VerbindungsKontext context) {
+        if (!"all".equals(ref)) {
+            return List.of();
+        }
+        return jdbc.sql("select id, text from notes_note where mandat = ? order by id").param(context.mandat())
+                .query((row, n) -> new VerbundenesElement(row.getString("id"), row.getString("text"), null, null, false, false,
+                        null, "notes.html", Integer.toHexString(row.getString("text").hashCode())))
+                .list();
+    }
+}
+```
+
+- **The tenant comes from the context**, never from `PlaintextSecurity`: calendar feeds read without a signed-in user.
+- **Never catch an error and return an empty list.** Empty means deleted for every subscriber.
+- `FreigabeScope.MANDAT` is the widest level anybody can choose. Personal data gets `PERSOENLICH`.
+- Test it with a second tenant and, for personal data, with a second person.
+
+## Into an instance
 
 An instance takes the module from a signed registry by its `auswahl.yaml`, see [the loader](OPTIONAL_MODULES.md#the-loader). Who runs the
 registry decides how a module is signed and published there.

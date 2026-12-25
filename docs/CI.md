@@ -58,9 +58,6 @@ Two gates are **armed here that consuming applications may switch off**:
 
 ## Master: every push is a release
 
-plaintext-root is a framework, not a deployable application. Its artifacts are what counts: `plaintext-root-parent` is the
-parent POM of the applications, and the Spring Boot version reaches them through it.
-
 `.woodpecker/deploy.yml` runs on a push to `master` **only**. There is deliberately no manual trigger (card 1919). Its three
 steps are `release`, `aufraeumen` (clean-up of old releases) and `vollstaendigkeit` (are all files of the release there?).
 No container is deployed, and no server is accessed over SSH.
@@ -104,16 +101,13 @@ self-tests: `scripts/test-release-*.sh`.
 
 ### How the applications follow
 
-root does not push into the applications. Each one raises its parent version in its own pipeline, builds as a check and merges the green pull request itself; background:
-[ADR 0006](adr/0006-releases-und-konsumenten-pins.md). There is no `verify-dev` or `verify-prod` here because there is no
-environment to verify.
+Each application raises its parent version in its own pipeline, builds as a check and merges the green pull request itself:
+[ADR 0006](adr/0006-releases-und-konsumenten-pins.md).
 
 ## Tests need a database, but no Docker
 
-There are no Testcontainers tests in this repository (card 451). `EmbeddedPg` (`plaintext-root-testsupport`,
-`io.zonky.test:embedded-postgres`) starts a server of its own **only when `SPRING_DATASOURCE_URL` is absent**. In the
-pipeline the variable points at the PostgreSQL service, and every test class gets its own database there. Locally you need
-nothing.
+`EmbeddedPg` (`plaintext-root-testsupport`) starts a server of its own **only when `SPRING_DATASOURCE_URL` is absent**. In the pipeline the
+variable points at the PostgreSQL service, and every test class gets its own database there. Locally you need nothing.
 
 ## Test reports
 

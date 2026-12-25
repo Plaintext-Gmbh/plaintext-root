@@ -74,14 +74,10 @@ content is compared; menu, top bar and footer are left out because every new pag
 
 ## Buttons and frames: spacing comes from the shell (card 3004)
 
-- **Buttons never stick together.** Every `.ui-button` has a margin of `2px 4px` from `button-spacing.css`, i.e. 8 px
-  between two buttons in a row and room when they wrap. Pages set no `margin` of their own on buttons. Exceptions are
-  composite controls (button set, split button, input group, paginator, date picker, chips); they are listed centrally
-  in the same file.
-- **Button bar:** buttons, checkbox and label in one row belong in `<div class="pt-knopfleiste">` (flex, `gap: 8px`,
-  wraps; the buttons inside have no margin of their own).
-- **Frames keep their distance:** `.card` on application pages has a padding of `var(--pt-abstand-4)` (1.5rem) from
-  `layout.css`, so that frames never stick to inner panels or text.
+- **Pages set no `margin` on buttons.** `button-spacing.css` keeps 8 px between them, also when they wrap. Exceptions such as button set,
+  paginator or date picker are listed in the same file.
+- **Button bar:** buttons, checkbox and label in one row belong in `<div class="pt-knopfleiste">`.
+- **Frames keep their distance:** `.card` has its padding from `layout.css`.
 - Selectors of the shell begin with `body`; otherwise `theme.css` wins (`body .ui-button{margin:0}`).
 
 ## Classes for the content (card 3044)
@@ -106,9 +102,8 @@ content is compared; menu, top bar and footer are left out because every new pag
 
 ## Colour variants
 
-Three: **green** (default for new users), **blue** (fallback for anything unknown) and **orange**. The former other
-variants fall back to the nearest hue: turquoise/purple → blue, avocado/lime → green, red/crimson/yellow → orange.
-Custom colours stay.
+**Green** (default for new users), **blue** (fallback for anything unknown) and **orange**. Former variants fall back to the nearest hue, custom
+colours stay.
 
 ## For the applications when raising root
 
@@ -119,9 +114,3 @@ Custom colours stay.
   (as in `plaintext-root-webapp/pom.xml`).
 - An application with its own copy of the template gets `layout.css`, `ui-grundlage.js` and the new tags only once that
   copy is updated; until then just the new tags do not work there.
-
-## Open
-
-- Reduce `layout-light.css`/`layout-dark.css` to the tokens and merge them into one file (touches every existing page).
-- Reduce the existing inline styles: 129 `style="` in 19 `.xhtml` files (as of 23 December 2026, card 3085). Most sit in
-  the header, the colour picker, the login and the shared tags.
