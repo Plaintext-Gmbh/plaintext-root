@@ -41,9 +41,10 @@
                                      disabled="#{i18nBackingBean.selected == null}"/>
 
                     <p:commandButton value="#{i18n.t('Löschen')}" icon="pi pi-trash" styleClass="ui-button-danger"
-                                     actionListener="#{i18nBackingBean.delete()}"
+                                     actionListener="#{i18nBackingBean.deleteBySchluessel()}"
                                      update="tbl" process="@this"
                                      disabled="#{i18nBackingBean.selected == null}">
+                        <f:param name="ptZeilenSchluessel" value="#{i18nBackingBean.selected.id}"/>
                         <p:confirm header="#{i18n.t('Bestätigung')}"
                                    message="#{i18n.t('Übersetzung wirklich löschen?')}"
                                    icon="pi pi-exclamation-triangle"/>

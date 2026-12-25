@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.jpa.web;
 
+import java.util.Map;
+import jakarta.faces.context.ExternalContext;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.audit.DestructiveActionAudit;
 import ch.plaintext.jpa.model.EntityDescriptor;
@@ -503,5 +506,25 @@ class AdminEntityBackingBeanTest {
         assertFalse(fresh.isEditMode());
         assertNull(fresh.getSelectedEntity());
         assertNull(fresh.getSelectedEntityType());
+    }
+
+    /** Karte 3173: Die Auswahl der Sitzung gehört einem anderen Tab, der Knopf nennt den eigenen Eintrag. */
+    @Test
+    void loeschtNurDenAngezeigtenEintrag() {
+        Object entity = new Object();
+        bean.setSelectedEntityType(descriptor);
+        bean.setSelectedEntity(entity);
+        when(entityService.getFieldValue(entity, "id")).thenReturn(42L);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, "TestEntity|41"),
+                Map.of(ZeilenSchluessel.PARAM, "AndereEntity|42"), Map.of(ZeilenSchluessel.PARAM, "TestEntity|42"));
+
+        bean.deleteEntityBySchluessel();
+        bean.deleteEntityBySchluessel();
+        verify(entityService, never()).delete(any(), any());
+
+        bean.deleteEntityBySchluessel();
+        verify(entityService).delete("TestEntity", 42L);
     }
 }

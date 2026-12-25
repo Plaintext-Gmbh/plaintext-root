@@ -22,6 +22,8 @@ exhaustive.
 - Row actions of `pt:dateiAblage`, `pt:freigabeLinks` and the notification bell hit the entry that was clicked, even when a second
   tab changed the list in the meantime. The rule `ZeilenklickAufloesungRegelTest` now also covers `pt:tabelle` without `var`,
   `ui:repeat`, `c:forEach`, the row index and custom tags (Karte 3173).
+- The delete buttons above the list (tenants, settings, translations, data administration) only delete the entry their own page
+  shows, even when a second tab changed the selection in the meantime (Karte 3173).
 
 ## [3.212.0] - 2026-12-25
 
