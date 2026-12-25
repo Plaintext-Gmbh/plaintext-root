@@ -20,6 +20,8 @@ exhaustive.
   then lists parts only after the whole has been chosen. Existing sources need no change (Karte 3197).
 - `pt:zeilenFeld key=…` for checkboxes and select fields in a table row that save at once: a value sent for another entry than the
   one now in that row is refused with a message. First use: the tenant of a user on `mandate.xhtml` (Karte 3173).
+- `pt:formularEintrag key=…` for a dialog or detail form whose entry is held once per session: if a second tab has opened another
+  entry, nothing is written, no action runs and the user sees a message. First use: `useradmin.xhtml` (Karte 3173).
 
 ### Changed
 - Registration and password reset say why the form is empty again after the page was open too long (Karte 3236).

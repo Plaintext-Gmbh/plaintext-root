@@ -75,6 +75,25 @@
         <source>tags/zeilenFeld.xhtml</source>
     </tag>
 
+    <!-- Karte 3173: Dialog oder Detailformular, dessen Eintrag in einer Bean je Sitzung steht. Braucht plaintext-root-web. -->
+    <tag>
+        <description>Gehoert direkt in das Element, das die Felder des Eintrags umschliesst (p:dialog, h:panelGroup, h:form),
+            nicht in ein h:panelGrid (waere dort eine Zelle). Geschuetzt ist alles in diesem Element. Hat ein zweiter Tab
+            einen anderen Eintrag gewaehlt, wird nichts geschrieben, keine Aktion laeuft und der Benutzer sieht die Meldung.
+            Wer die Felder neu zeichnet, muss das Tag mit neu zeichnen, sonst wird auch der richtige Eintrag abgewiesen.
+            Nicht mit partialSubmit="true": das versteckte Feld fehlt dann in der Anfrage, und sie wird abgewiesen.
+            Ein Knopf, der danach den Dialog schliesst, fragt vorher args.validationFailed ab.</description>
+        <tag-name>formularEintrag</tag-name>
+        <component>
+            <component-type>ch.plaintext.FormularEintrag</component-type>
+        </component>
+        <attribute>
+            <description>Stabiler Schluessel des Eintrags in der Bean, z.B. dessen Id. Leer bei einem neuen Eintrag.</description>
+            <name>key</name>
+            <required>true</required>
+        </attribute>
+    </tag>
+
     <!-- Bedienbereich einer Tabelle: Profile, Spaltenwahl, Spaltenbreiten.
          Braucht zusaetzlich plaintext-root-common (ch.plaintext.boot.table.TableSettings samt
          mitgelieferter Ablage UserPreferenceTableStateStore, Karte 1077) — als einziges Tag
