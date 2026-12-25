@@ -6,6 +6,7 @@ package ch.plaintext.boot.integration;
 import ch.plaintext.mailtemplate.service.MailTemplateService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -29,6 +30,8 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,6 +94,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
     @Autowired MyUserRepository userRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MailTemplateService mailTemplateService;
+    @Autowired MandateMenuVisibilityService menuService;
 
     private Playwright playwright;
     private Browser browser;
@@ -377,6 +381,54 @@ class ZeilenklickZweiTabsPlaywrightIT {
                 }
             }
         }
+    }
+
+    @Test
+    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft nicht das Mandat des zweiten")
+    void formularOhneAjax() {
+        String a = "menu-3173-a", b = "menu-3173-b";
+        for (String mandat : List.of(a, b)) {
+            MyUserEntity user = new MyUserEntity(); // die Übersicht zeigt nur Mandate, die ein Benutzer hat
+            user.setUsername(mandat + "@example.org");
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat(mandat);
+            userRepository.save(user);
+        }
+        menuService.saveConfig(a, Set.of("Nur A"), false);
+        menuService.saveConfig(b, Set.of("Nur B"), true);
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            oeffneMenu(tabA, a);
+            oeffneMenu(tabB, b);
+
+            tabA.locator("button:has-text('Speichern')").click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            tabB.navigate(url("/mandatemenu.html"));
+            for (String mandat : List.of(a, b)) {
+                String zeile = tabB.locator("[id$='mandatesTable_data'] tr")
+                        .filter(new Locator.FilterOptions().setHasText(mandat)).innerText();
+                assertTrue(zeile.contains(mandat.equals(a) ? "Nur A" : "Nur B"), zeile);
+                assertFalse(zeile.contains(mandat.equals(a) ? "Nur B" : "Nur A"), zeile);
+            }
+
+            oeffneMenu(tabA, a);
+            tabA.locator("button:has-text('Speichern')").click();
+            tabA.waitForURL(u -> u.contains("mandatemenu."));
+        } finally {
+            Stream.of(a, b).map(m -> userRepository.findByUsername(m + "@example.org")).filter(Objects::nonNull)
+                    .forEach(userRepository::delete);
+            Stream.of(a, b).map(menuService::getOrCreateConfig).forEach(menuService::deleteConfig);
+        }
+    }
+
+    private void oeffneMenu(Page seite, String mandat) {
+        seite.navigate(url("/mandatemenu.html"));
+        seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))
+                .locator("button:has-text('Bearbeiten')").click();
+        seite.waitForURL(u -> u.contains("mandatemenudetail"));
+        seite.locator("button:has-text('Speichern')").waitFor();
     }
 
     private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";

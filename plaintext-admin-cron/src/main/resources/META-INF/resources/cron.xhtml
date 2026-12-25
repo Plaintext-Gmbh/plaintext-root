@@ -227,6 +227,7 @@
                       showEffect="fade"
                       hideEffect="fade"
                       resizable="false">
+                <pt:formularEintrag key="#{cronBackingBean.selected.cronName}|#{cronBackingBean.selected.mandat}"/>
 
                 <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
 
@@ -242,7 +243,7 @@
                         <p:commandButton value="#{i18n.t('Speichern')}"
                                          icon="pi pi-check"
                                          actionListener="#{cronBackingBean.save()}"
-                                         oncomplete="PF('bemDlg').hide()"
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed) PF('bemDlg').hide()"
                                          update="tbl"/>
                         <p:commandButton value="#{i18n.t('Hilfe')}"
                                          icon="pi pi-question-circle"

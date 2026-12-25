@@ -245,6 +245,7 @@
                   hideEffect="fade"
                   height="700"
                   dynamic="true">
+            <pt:formularEintrag key="#{bean.selectedEntityType.entityName}|#{bean.getEntityId(bean.selectedEntity)}"/>
 
             <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
                 <c:forEach items="#{bean.editableFields}" var="field">

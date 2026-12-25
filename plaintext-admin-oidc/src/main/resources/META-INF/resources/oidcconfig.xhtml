@@ -66,6 +66,7 @@
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="detailDialog">
 
                 <h:panelGroup id="dialogContent" rendered="#{oidcConfigBackingBean.selected != null}">
+                    <pt:formularEintrag key="#{oidcConfigBackingBean.selected.id}"/>
 
                     <h:panelGrid columns="2" styleClass="pt-formular">
 
@@ -157,7 +158,7 @@
                                          actionListener="#{oidcConfigBackingBean.delete()}"
                                          update="fm:tbl"
                                          process="@this"
-                                         oncomplete="PF('dlg').hide()"
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed) PF('dlg').hide()"
                                          rendered="#{oidcConfigBackingBean.selected.id != null}">
                             <p:confirm header="#{i18n.t('Bestätigung')}"
                                        message="#{i18n.t('OIDC-Konfiguration wirklich löschen?')}"

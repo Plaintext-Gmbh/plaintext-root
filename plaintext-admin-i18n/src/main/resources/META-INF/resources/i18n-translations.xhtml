@@ -163,6 +163,7 @@
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="editDialog">
 
                 <h:panelGroup id="editDialogContent" rendered="#{i18nBackingBean.selected != null}">
+                    <pt:formularEintrag key="#{i18nBackingBean.selected.id}"/>
                     <h:panelGrid columns="2" styleClass="pt-formular">
                         <h:outputText value="#{i18n.t('Default Label')}:"/>
                         <p:inputText value="#{i18nBackingBean.selected.defaultLabel}" disabled="true" styleClass="w-30rem max-w-full"/>

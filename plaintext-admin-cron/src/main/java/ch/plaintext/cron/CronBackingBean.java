@@ -66,6 +66,7 @@ public class CronBackingBean implements Serializable {
     @Setter
     private String crone;
 
+    @Getter
     private CronConfigEntity selected;
 
     /** Card 1521: rows of crons that are not loaded stay hidden unless asked for. */

@@ -118,6 +118,7 @@
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="settingDialog">
 
                 <h:panelGroup id="dialogContent" rendered="#{settingsBackingBean.selected != null}">
+                    <pt:formularEintrag key="#{settingsBackingBean.selected.key}|#{settingsBackingBean.selected.mandat}"/>
                     <h:panelGrid columns="2" id="settingPanel" styleClass="pt-formular">
                         <h:outputText value="#{i18n.t('Schlüssel')}:"/>
                         <p:inputText value="#{settingsBackingBean.selected.key}" required="true"
