@@ -60,6 +60,7 @@ class PlaintextI18nWiderspruchTest {
 
     private static final String ABLAGE = "https://maven.plaintext.ch";
     private static final String RELEASES = ABLAGE + "/releases/ch/plaintext/";
+    private static final String MODULLISTE = ABLAGE + "/api/maven/details/releases/ch/plaintext";
     private static final String SEED_SUFFIX = "src/main/resources/i18n";
     /**
      * Artifacts that can carry seed files.
@@ -98,7 +99,11 @@ class PlaintextI18nWiderspruchTest {
                 return;
             }
             Set<String> fremde = new TreeSet<>();
-            Matcher m = NAME.matcher(new String(hole(ABLAGE + "/api/maven/details/releases/ch/plaintext"), StandardCharsets.UTF_8));
+            byte[] liste = hole(MODULLISTE);
+            if (liste == null) {
+                throw new IOException("HTTP 404 von " + MODULLISTE);
+            }
+            Matcher m = NAME.matcher(new String(liste, StandardCharsets.UTF_8));
             while (m.find()) {
                 if (MODUL.matcher(m.group(1)).matches() && !eigeneArtefakte.contains(m.group(1))) {
                     fremde.add(m.group(1));
