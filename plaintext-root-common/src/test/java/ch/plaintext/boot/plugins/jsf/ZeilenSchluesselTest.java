@@ -101,8 +101,8 @@ class ZeilenSchluesselTest {
         assertEquals(FacesMessage.SEVERITY_WARN, captor.getValue().getSeverity());
         assertEquals("Eintrag nicht gefunden, die Liste hat sich geändert. Bitte neu laden.",
                 captor.getValue().getSummary());
-        // Karte 3173: Seiten mit oncomplete-Weiterleitung/-Dialog pruefen args.validationFailed;
-        // fehltMeldung muss das Flag setzen, sonst oeffnet der alte Eintrag trotzdem.
+        // Karte 3173: Seiten mit Weiterleitung oder Dialog nach dem Klick pruefen dieses Flag.
+        // Ohne das Flag oeffnet der alte Eintrag trotzdem.
         verify(facesContext).validationFailed();
     }
 }

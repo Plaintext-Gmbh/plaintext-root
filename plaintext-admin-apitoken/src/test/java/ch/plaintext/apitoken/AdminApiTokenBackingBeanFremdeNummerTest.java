@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -21,6 +22,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
@@ -71,10 +73,8 @@ class AdminApiTokenBackingBeanFremdeNummerTest {
         bean.invalidateTokenBySchluessel();
 
         verify(apiTokenService, never()).invalidateTokenByAdmin(anyLong(), anyString());
-        org.mockito.ArgumentCaptor<FacesMessage> captor =
-                org.mockito.ArgumentCaptor.forClass(FacesMessage.class);
-        org.mockito.Mockito.verify(facesContext).addMessage(org.mockito.ArgumentMatchers.isNull(),
-                captor.capture());
+        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
+        verify(facesContext).addMessage(isNull(), captor.capture());
         assertEquals(FacesMessage.SEVERITY_WARN, captor.getValue().getSeverity());
     }
 }

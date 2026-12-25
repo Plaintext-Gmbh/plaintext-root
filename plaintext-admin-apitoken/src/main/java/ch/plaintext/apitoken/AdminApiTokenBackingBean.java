@@ -126,11 +126,11 @@ public class AdminApiTokenBackingBean implements Serializable {
         loadTokens();
     }
 
-    // ---------- Karte 3173: Zwei-Tab-sichere Variante ----------
-    // Der Schluessel (Token-Id) kommt als render-zeitfester Request-Parameter (pt:zeilenAktion /
-    // pt:deleteButton mit key=...). Der Eintrag wird nur in der sichtbaren Liste gesucht ({@code tokens});
-    // nicht gefunden: nichts tun und Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
-
+    /**
+     * Karte 3173, sicher bei zwei Tabs: Die Token-Id kommt als render-zeitfester Request-Parameter von
+     * {@code pt:zeilenAktion} oder {@code pt:deleteButton}. Gesucht wird nur in der sichtbaren Liste, sonst nichts
+     * tun und Meldung zeigen (Sicherheitsbedingung Entscheid Daniel).
+     */
     public void invalidateTokenBySchluessel() {
         Long id = ZeilenSchluessel.id();
         if (id == null) {

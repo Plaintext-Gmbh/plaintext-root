@@ -31,7 +31,6 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Karte 3173, Schritt 2 (Repro, kein Umbau): zwei Tabs in <b>derselben</b> Sitzung, die Liste

@@ -48,7 +48,8 @@ public class SchweizerZahlenKonverter extends NumberConverter {
         // symbol or to "CHF ", which already ends in a space.
         return schweizerisch(() -> super.getAsString(context, component, value))
                 .replace('’', '\'')
-                .replaceAll("(?:^\u00a0)|(?: (?=\u00a0))", "");
+                .replaceAll("^\u00a0", "")
+                .replace(" \u00a0", "\u00a0");
     }
 
     /** Digits with a point before the decimals; refuses what can mean two numbers. */

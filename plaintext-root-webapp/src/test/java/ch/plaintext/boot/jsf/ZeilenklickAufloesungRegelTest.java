@@ -63,8 +63,7 @@ class ZeilenklickAufloesungRegelTest {
     private static final Pattern VAR = Pattern.compile("\\bvar=\"(\\w+)\"");
     private static final Pattern ACTION = Pattern.compile(
             "<p:command(?:Button|Link)\\b[^>]*?action(?:Listener)?=\"#\\{([^\"}]+)\\}\"", Pattern.DOTALL);
-    private static final Pattern SET_PROPERTY_SELECTED = Pattern.compile(
-            "f:setPropertyActionListener[^>]*target=\"#\\{[^}]*selected");
+    private static final Pattern TARGET_SELECTED = Pattern.compile("target=\"#\\{[^{}]*selected");
 
     @Test
     @DisplayName("Keine Tabellen-Zeilenaktion loest ueber die Zeile auf (Offene Liste ausgenommen)")
@@ -112,15 +111,15 @@ class ZeilenklickAufloesungRegelTest {
             int pos = starts.get(i).start();
             String tag = starts.get(i).group();
             Matcher vm = VAR.matcher(tag);
-            String var = vm.find() ? vm.group(1) : null;
+            String zeilenVar = vm.find() ? vm.group(1) : null;
             Matcher ende = TABLE_ENDE.matcher(text.substring(pos));
             String block = ende.find() ? text.substring(pos, pos + ende.end()) : text.substring(pos);
-            funde.addAll(scanBlock(pfad, block, var));
+            funde.addAll(scanBlock(pfad, block, zeilenVar));
         }
         return funde;
     }
 
-    private static List<String> scanBlock(String pfad, String block, String var) {
+    private static List<String> scanBlock(String pfad, String block, String zeilenVar) {
         List<String> funde = new ArrayList<>();
         Matcher am = ACTION.matcher(block);
         while (am.find()) {
@@ -129,7 +128,7 @@ class ZeilenklickAufloesungRegelTest {
             if (element.contains("<f:param")) {
                 continue; // Schluessel wird render-zeitfest mitgeschickt
             }
-            if (!istZeilenbezogen(action, element, var)) {
+            if (!istZeilenbezogen(action, element, zeilenVar)) {
                 continue;
             }
             funde.add(kurzPfad(pfad) + " :: " + action);
@@ -158,23 +157,20 @@ class ZeilenklickAufloesungRegelTest {
         return block.substring(start, tagEnde + 1);
     }
 
-    private static boolean istZeilenbezogen(String action, String element, String var) {
+    private static boolean istZeilenbezogen(String action, String element, String zeilenVar) {
         String arg = "";
         int klammerAuf = action.indexOf('(');
         if (klammerAuf >= 0 && action.endsWith(")")) {
             arg = action.substring(klammerAuf + 1, action.length() - 1).strip();
         }
-        if (var != null && (Pattern.compile("\\b" + Pattern.quote(var) + "\\.").matcher(action).find()
-                || Pattern.compile("\\b" + Pattern.quote(var) + "\\b\\s*[)\\]]").matcher(action).find())) {
+        if (zeilenVar != null && (Pattern.compile("\\b" + Pattern.quote(zeilenVar) + "\\.").matcher(action).find()
+                || Pattern.compile("\\b" + Pattern.quote(zeilenVar) + "\\b\\s*[)\\]]").matcher(action).find())) {
             return true;
         }
-        if (arg.equals(var)) {
+        if (arg.equals(zeilenVar)) {
             return true;
         }
-        if (SET_PROPERTY_SELECTED.matcher(element).find()) {
-            return true;
-        }
-        return false;
+        return element.contains("f:setPropertyActionListener") && TARGET_SELECTED.matcher(element).find();
     }
 
     /** Pfad ab META-INF, damit Funde lesbar und in der Offenen Liste auffindbar sind. */
