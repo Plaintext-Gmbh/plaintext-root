@@ -14,12 +14,19 @@ import java.util.Objects;
  * @param ref        stable reference inside the source
  * @param name       display name
  * @param hoechstens widest level this offer allows; {@code PERSOENLICH} for data that must never leave the person
+ * @param gehoertZu  {@link #ref()} of the offer this one is a part of, for example the board of a column; {@code null} if
+ *                   it stands on its own. The page lists parts only after the whole has been chosen
  */
 @ModulApi(art = ModulApi.Art.DTO)
-public record VerbindungsAngebot(String ref, String name, FreigabeScope hoechstens) {
+public record VerbindungsAngebot(String ref, String name, FreigabeScope hoechstens, String gehoertZu) {
 
     public VerbindungsAngebot {
         Objects.requireNonNull(ref, "ref");
         Objects.requireNonNull(hoechstens, "hoechstens");
+    }
+
+    /** An offer that stands on its own. */
+    public VerbindungsAngebot(String ref, String name, FreigabeScope hoechstens) {
+        this(ref, name, hoechstens, null);
     }
 }

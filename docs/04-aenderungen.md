@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3197, 3238 | `VerbindungsAngebot.gehoertZu` for offers that are part of another one, the constructor without it stays. [CONNECTIONS.md](CONNECTIONS.md): state of steps 4, 7 and 8. `PlaintextI18nWiderspruchTest` is red instead of skipped when the reactor has seed files the scan does not find |
 | 2026-12-25 | 3236 | The forms of registration and password reset show the reason after a return with `pt-abgelaufen=1` |
 | 2026-12-25 | 3238 | archtests: `PlaintextI18nWiderspruchTest` compares new and changed translations with the latest released jars of the other modules, so a contradiction is red in the pull request. In CI red as well when the jars cannot be read, locally skipped |
 | 2026-12-25 | 3236 | `JsfAjaxAwareAccessDeniedHandler` answers a plain form with an old CSRF token by 303 to the own page it came from (`Sec-Fetch-Site: same-origin`), otherwise to the sign-in page (`pt-abgelaufen=1` shows the reason). `Fehlerseite` (bean `error`) replaces the whitelabel page; JSON for clients unchanged |

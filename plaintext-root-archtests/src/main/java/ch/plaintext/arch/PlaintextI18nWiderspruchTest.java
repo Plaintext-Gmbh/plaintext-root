@@ -79,12 +79,16 @@ class PlaintextI18nWiderspruchTest {
 
     @Test
     void neueUebersetzungenWidersprechenKeinemAnderenModul() throws InterruptedException {
+        List<Path> seedOrdner = ReactorLayout.sourceRoots(SEED_SUFFIX);
+        ReactorLayout.untergrenze(seedOrdner, 0, SEED_SUFFIX); // app, guild and iot have no seed files, but always a reactor
+        assertEquals(List.of(), uebersehen(ReactorLayout.repoRoot(), seedOrdner),
+                "i18n-Dateien im Reactor, die der Scan nach '" + SEED_SUFFIX + "' nicht findet und darum nicht prueft");
         // Surefire scans this class once per Maven module; in a module repository the one with the seed file is enough.
         assumeTrue(!ReactorLayout.modulRepo() || Files.isDirectory(ReactorLayout.start().resolve(SEED_SUFFIX)),
                 "Modul ohne i18n-Dateien");
         Map<String, List<SeedRow>> eigene = new TreeMap<>();
         Set<String> eigeneArtefakte = new TreeSet<>();
-        for (Path ordner : ReactorLayout.sourceRoots(SEED_SUFFIX)) {
+        for (Path ordner : seedOrdner) {
             String artefakt = artefakt(ordner.resolve("../../../../pom.xml").normalize());
             eigeneArtefakte.add(artefakt);
             eigene.put(artefakt, zeilen(ordner));
@@ -134,6 +138,18 @@ class PlaintextI18nWiderspruchTest {
                     + "\nGleiche Bedeutung: dieselbe Uebersetzung nehmen. Andere Bedeutung: eigener deutscher Text"
                     + " («Neu beginnen» statt «Neu»).\nBegruendete Ausnahme: '" + ALLOWLIST_REGEL
                     + " <Text_mit_Unterstrichen>::<sprache>  # <Grund>' in " + ArchAllowlist.DATEINAME + ".\n");
+        }
+    }
+
+    /** Seed files below any {@code src/main} that lie in none of the folders found: moved or nested too deep. */
+    static List<String> uebersehen(Path reactor, List<Path> gefunden) {
+        try (Stream<Path> dateien = Files.walk(reactor)) {
+            return dateien.filter(p -> gefunden.stream().noneMatch(p::startsWith))
+                    .map(p -> reactor.relativize(p).toString().replace('\\', '/'))
+                    .filter(p -> p.matches("(.*/)?src/main/(.*/)?i18n/.*\\.csv") && !p.matches("(.*/)?(target|node_modules|\\.git)/.*"))
+                    .sorted().toList();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Reactor nicht lesbar: " + reactor, e);
         }
     }
 

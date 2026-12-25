@@ -16,6 +16,8 @@ exhaustive.
 - Rule `PlaintextI18nWiderspruchTest`: a module whose new or changed translation differs from the one every other released
   module uses is red in its own pull request, instead of only being logged when an application starts (Karte 3238). It reads the
   latest jars from maven.plaintext.ch; exceptions with a reason: `i18n-widerspruch` in `plaintext-arch-allowlist.txt`.
+- `VerbindungsAngebot.gehoertZu`: a source can say that an offer is part of another one, such as a column of a board. The page
+  then lists parts only after the whole has been chosen. Existing sources need no change (Karte 3197).
 
 ### Changed
 - Registration and password reset say why the form is empty again after the page was open too long (Karte 3236).
