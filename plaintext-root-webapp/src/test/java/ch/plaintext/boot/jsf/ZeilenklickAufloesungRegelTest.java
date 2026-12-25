@@ -16,7 +16,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,10 +35,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * sichtbaren Liste sucht ({@code ZeilenSchluessel}).</p>
  *
  * <p><b>Was er misst.</b> Alle Views ({@code META-INF/resources}, rekursiv) und Tag-Dateien
- * ({@code META-INF/tags}) des Klassenpfads: ein {@code p:commandButton/Link} INNERHALB einer
- * Tabelle, dessen Aktion die Zeilenvariable referenziert oder ein {@code setPropertyActionListener}
- * auf {@code selected} setzt, ohne dass ein {@code f:param} im eigenen Element liegt — der
- * Umkreis eines Nachbarknopfs zaehlt nicht. Gefundene Dateien muessen in der Offenen Liste
+ * ({@code META-INF/tags}) des Klassenpfads: ein Knopf, Link oder eigenes Tag mit Aktion INNERHALB
+ * einer Tabelle oder Wiederholung, dessen Aktion die Zeile oder ihren Index liest ({@code row} ist die
+ * Vorgabe von {@code pt:tabelle}) oder sie per
+ * {@code f:setPropertyActionListener} uebergibt. Ein {@code f:param} daneben aendert daran nichts. Gefundene Dateien muessen in der Offenen Liste
  * stehen ({@code zeilenklick-offene-seiten.txt} neben dieser Klasse) — jede behobene Seite faellt
  * aus der Liste, der Test zwingt zum Aufrauemen.</p>
  *
@@ -56,14 +55,18 @@ class ZeilenklickAufloesungRegelTest {
     private static final ResourcePatternResolver RESOURCEN =
             new PathMatchingResourcePatternResolver(ZeilenklickAufloesungRegelTest.class.getClassLoader());
 
+    /** Rest eines öffnenden Tags; ein &gt; in einem Attributwert beendet ihn nicht. */
+    private static final String TAG_REST = "\\b[^>\"]*+(?:\"[^\"]*+\"[^>\"]*+)*+>";
+    /** Alles, was Zeilen wiederholt. */
     private static final Pattern TABLE = Pattern.compile(
-            "<(?:p:dataTable|pt:tabelle|pt:table)\\b[^>]*>");
-    private static final Pattern TABLE_ENDE = Pattern.compile(
-            "</(?:p:dataTable|pt:tabelle|pt:table)>");
-    private static final Pattern VAR = Pattern.compile("\\bvar=\"(\\w+)\"");
-    private static final Pattern ACTION = Pattern.compile(
-            "<p:command(?:Button|Link)\\b[^>]*?action(?:Listener)?=\"#\\{([^\"}]+)\\}\"", Pattern.DOTALL);
-    private static final Pattern TARGET_SELECTED = Pattern.compile("target=\"#\\{[^{}]*selected");
+            "<(p:dataTable|p:treeTable|p:tree|p:dataList|p:dataView|h:dataTable|pt:tabelle|pt:table|ui:repeat|c:forEach)" + TAG_REST);
+    /** Namen, die je Zeile neu belegt werden: die Zeile selbst und ihr Index. */
+    private static final Pattern VAR = Pattern.compile("\\b(?:var|rowIndexVar|varStatus)=\"(\\w+)\"");
+    /** Knöpfe, Links und eigene Tags (pt:deleteButton, fw:loeschen …). */
+    private static final Pattern KNOPF = Pattern.compile(
+            "<([ph]:command(?:Button|Link)|(?!(?:p|h|f|ui|c|cc):)\\w+:\\w+)" + TAG_REST);
+    private static final Pattern ACTION = Pattern.compile("\\saction(?:Listener)?=\"#\\{([^\"}]+)\\}\"");
+    private static final Pattern SETZT = Pattern.compile("<f:setPropertyActionListener\\b[^>]*?\\bvalue=\"#\\{([^\"}]+)\\}\"");
 
     @Test
     @DisplayName("Keine Tabellen-Zeilenaktion loest ueber die Zeile auf (Offene Liste ausgenommen)")
@@ -100,77 +103,82 @@ class ZeilenklickAufloesungRegelTest {
     }
 
     /** Funde einer Datei als "pfad :: aktion". */
-    private static List<String> scan(String pfad, String text) {
-        List<String> funde = new ArrayList<>();
-        List<MatchResult> starts = new ArrayList<>();
+    static List<String> scan(String pfad, String roh) {
+        String text = Pattern.compile("<!--.*?-->", Pattern.DOTALL).matcher(roh).replaceAll("");
+        Set<String> funde = new LinkedHashSet<>(); // verschachtelte Listen melden einen Knopf nur einmal
         Matcher tm = TABLE.matcher(text);
         while (tm.find()) {
-            starts.add(tm.toMatchResult());
-        }
-        for (int i = 0; i < starts.size(); i++) {
-            int pos = starts.get(i).start();
-            String tag = starts.get(i).group();
+            String tag = tm.group();
+            Set<String> zeilenNamen = new LinkedHashSet<>();
             Matcher vm = VAR.matcher(tag);
-            String zeilenVar = vm.find() ? vm.group(1) : null;
-            Matcher ende = TABLE_ENDE.matcher(text.substring(pos));
-            String block = ende.find() ? text.substring(pos, pos + ende.end()) : text.substring(pos);
-            funde.addAll(scanBlock(pfad, block, zeilenVar));
-        }
-        return funde;
-    }
-
-    private static List<String> scanBlock(String pfad, String block, String zeilenVar) {
-        List<String> funde = new ArrayList<>();
-        Matcher am = ACTION.matcher(block);
-        while (am.find()) {
-            String action = am.group(1).strip();
-            String element = eigenesElement(block, am.start());
-            if (element.contains("<f:param")) {
-                continue; // Schluessel wird render-zeitfest mitgeschickt
+            while (vm.find()) {
+                zeilenNamen.add(vm.group(1));
             }
-            if (!istZeilenbezogen(action, element, zeilenVar)) {
-                continue;
+            if (tm.group(1).startsWith("pt:tab") && !tag.contains(" var=\"")) {
+                zeilenNamen.add("row"); // Vorgabe von pt:tabelle
             }
-            funde.add(kurzPfad(pfad) + " :: " + action);
+            scanBlock(pfad, element(text, tm.start(), tm.group(1)), zeilenNamen, funde);
         }
-        return funde;
+        return List.copyOf(funde);
     }
 
-    /**
-     * Das eigene Element des Kommandos: oeffnender Tag bis zum schliessenden {@code </p:command…>},
-     * bei Selbstschliesser nur der Tag selbst. Ein f:param NEBEN dem Knopf (anderer Spaltenknopf,
-     * bis zu 400 Zeichen entfernt) gehoert nicht dazu.
-     */
-    private static String eigenesElement(String block, int start) {
-        int tagEnde = block.indexOf('>', start);
-        if (tagEnde < 0) {
-            return block.substring(start);
+    private static void scanBlock(String pfad, String block, Set<String> zeilenNamen, Set<String> funde) {
+        Matcher km = KNOPF.matcher(block);
+        while (km.find()) {
+            Matcher am = ACTION.matcher(km.group());
+            String action = am.find() ? am.group(1).strip() : "";
+            Matcher sm = SETZT.matcher(element(block, km.start(), km.group(1)));
+            // Ein f:param daneben hilft nicht, wenn die Aktion trotzdem die Zeile liest.
+            if (liestZeile(action, zeilenNamen) || sm.results().anyMatch(m -> liestZeile(m.group(1), zeilenNamen))) {
+                funde.add(kurzPfad(pfad) + " :: " + action);
+            }
         }
-        boolean selbstschliessend = tagEnde > 0 && block.charAt(tagEnde - 1) == '/';
-        if (selbstschliessend) {
-            return block.substring(start, tagEnde + 1);
-        }
-        Matcher zu = Pattern.compile("</p:command(?:Button|Link)>").matcher(block);
-        if (zu.find(tagEnde)) {
-            return block.substring(start, zu.end());
-        }
-        return block.substring(start, tagEnde + 1);
     }
 
-    private static boolean istZeilenbezogen(String action, String element, String zeilenVar) {
-        String arg = "";
-        int klammerAuf = action.indexOf('(');
-        if (klammerAuf >= 0 && action.endsWith(")")) {
-            arg = action.substring(klammerAuf + 1, action.length() - 1).strip();
+    /** Das Element ab {@code start} bis zu seinem schliessenden Tag; gleichnamige darin zählen mit. */
+    private static String element(String text, int start, String name) {
+        Matcher m = Pattern.compile("<(/?)" + Pattern.quote(name) + TAG_REST).matcher(text);
+        int tiefe = 0;
+        int ab = start;
+        while (m.find(ab)) {
+            if (!m.group(1).isEmpty()) {
+                tiefe--;
+            } else if (!m.group().endsWith("/>")) {
+                tiefe++;
+            }
+            if (tiefe <= 0) {
+                return text.substring(start, m.end());
+            }
+            ab = m.end();
         }
-        if (zeilenVar != null && (Pattern.compile("\\b" + Pattern.quote(zeilenVar) + "\\.").matcher(action).find()
-                || Pattern.compile("\\b" + Pattern.quote(zeilenVar) + "\\b\\s*[)\\]]").matcher(action).find())) {
-            return true;
+        return text.substring(start);
+    }
+
+    private static boolean liestZeile(String action, Set<String> zeilenNamen) {
+        return zeilenNamen.stream().anyMatch(n ->
+                Pattern.compile("(?<![\\w.'])" + Pattern.quote(n) + "\\b(?!')").matcher(action).find());
+    }
+
+    @Test
+    @DisplayName("Der Scan erkennt jede Schreibweise einer Zeilenaktion")
+    void scanErkenntDieSchreibweisen() {
+        for (String schlecht : List.of(
+                "<pt:tabelle value='x'><p:commandButton action=\"#{b.edit(row)}\"/></pt:tabelle>",
+                "<pt:tabelle value='x'><pt:deleteButton action=\"#{b.weg(row)}\" update=\"fm\"/></pt:tabelle>",
+                "<p:dataTable var=\"z\" rendered=\"#{a > 1}\"><p:commandLink action=\"#{b.edit(z.id, true)}\"/></p:dataTable>",
+                "<p:dataTable var=\"z\" rowIndexVar=\"i\"><p:commandButton action=\"#{b.weg(i)}\"/></p:dataTable>",
+                "<p:dataTable var=\"z\"><p:commandLink><f:setPropertyActionListener target=\"#{b.selected}\" value=\"#{z}\"/></p:commandLink></p:dataTable>",
+                "<ui:repeat var=\"a\"><ui:repeat var=\"b\"/><h:commandButton action=\"#{x.weg(a)}\"/></ui:repeat>",
+                "<p:dataTable var=\"z\"><p:commandButton action=\"#{b.edit(z)}\"><f:param name=\"n\" value=\"1\"/></p:commandButton></p:dataTable>")) {
+            assertEquals(1, scan("x", schlecht).size(), schlecht);
         }
-        if (arg.equals(zeilenVar)) {
-            return true;
+        for (String gut : List.of(
+                "<pt:tabelle value='x'><pt:zeilenAktion action=\"#{b.editBySchluessel()}\" key=\"#{row.id}\"/></pt:tabelle>",
+                "<p:dataTable var=\"z\"><p:commandButton action=\"#{b.weg(param.z)}\"/></p:dataTable>",
+                "<p:dataTable var=\"z\"/><p:commandButton action=\"#{b.neu(z)}\"/>",
+                "<p:dataTable var=\"z\"><!-- <p:commandButton action=\"#{b.edit(z)}\"/> --></p:dataTable>")) {
+            assertEquals(List.of(), scan("x", gut), gut);
         }
-        return element.contains("f:setPropertyActionListener") && TARGET_SELECTED.matcher(element).find();
     }
 
     /** Pfad ab META-INF, damit Funde lesbar und in der Offenen Liste auffindbar sind. */

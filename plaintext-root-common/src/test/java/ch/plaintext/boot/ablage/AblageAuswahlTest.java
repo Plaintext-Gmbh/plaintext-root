@@ -7,12 +7,16 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.ablagen.AblageEintrag;
 import ch.plaintext.ablagen.DateiAblage;
 import ch.plaintext.ablagen.DateiAblagenRegister;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.MockedStatic;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.file.UploadedFile;
 
@@ -30,6 +34,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
@@ -370,5 +375,41 @@ class AblageAuswahlTest {
             assertThatThrownBy(() -> a.loesche(n, true)).as(n).isInstanceOf(IllegalArgumentException.class);
         }
         assertThat(offen.dateien).containsKeys("wurzel/m1/unter/c.drawio", "wurzel/m1/a.txt", "wurzel/m1/b.exe");
+    }
+
+    // ---------- Karte 3173: Zeilenaktionen über den mitgeschickten Schlüssel ----------
+
+    @Test
+    @DisplayName("Zeilenaktion: trifft den mitgeschickten Eintrag, ein fremder oder gleichnamiger in einem anderen Ordner tut nichts")
+    void zeilenaktionNurFuerDenGezeigtenEintrag() {
+        offen.dateien.put("wurzel/m1/unter/a.txt", "andere".getBytes(StandardCharsets.UTF_8));
+        AblageAuswahl a = auswahl("ADMIN");
+        String obenA = a.schluessel("a.txt");
+
+        klick(obenA, a::herunterladenBySchluessel);
+        assertThat(a.getDownload().getName()).isEqualTo("a.txt");
+        klick("offen:fremd.txt", a::herunterladenBySchluessel);
+        assertThat(a.getDownload()).as("auch nicht die Datei von vorhin").isNull();
+
+        a.oeffneOrdner("unter");
+        klick(obenA, () -> a.markiereBySchluessel(AblageAuswahl.LOESCHEN));
+        assertThat(a.getMarkiert()).as("gleicher Name, anderer Ordner").isNull();
+        klick(obenA, a::oeffneBySchluessel);
+        assertThat(a.getGewaehlt()).isNull();
+
+        klick(a.schluessel("a.txt"), () -> a.markiereBySchluessel(AblageAuswahl.LOESCHEN));
+        assertThat(a.getMarkiert()).isEqualTo("a.txt");
+        assertThat(a.getZiel()).isEqualTo("unter/a.txt");
+    }
+
+    private static void klick(String schluessel, Runnable aktion) {
+        FacesContext faces = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(faces.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, schluessel));
+        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
+            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+            aktion.run();
+        }
     }
 }
