@@ -43,7 +43,9 @@
             <h:outputText value="#{i18n.t('Bitte warten...')}"/>
         </p:blockUI>
 
-        <p:poll interval="10" update="fm:tbl" listener="#{cronBackingBean.refreshCrons()}"/>
+        <!-- Karte 3173: ausserhalb des Dialogs ueberall process="@this". Sonst geht der Dialog mit, und pt:formularEintrag weist die
+             Anfrage ab, sobald ein zweiter Tab einen anderen Cron offen hat. -->
+        <p:poll interval="10" process="@this" update="fm:tbl" listener="#{cronBackingBean.refreshCrons()}"/>
 
         <pt:seitenkopf titel="#{i18n.t('Cron Jobs Liste')}"/>
 
@@ -82,6 +84,7 @@
                     <p:commandButton value="#{row.cronExpression}"
                                      icon="pi pi-calendar"
                                      action="#{cronBackingBean.selectBySchluessel()}"
+                                     process="@this"
                                      oncomplete="if (args &amp;&amp; !args.validationFailed) { PF('bemDlg').show(); }"
                                      update="@form:bem">
                         <f:param name="ptZeilenSchluessel" value="#{row.cronName}|#{row.mandat}"/>
@@ -93,6 +96,7 @@
                         <p:commandButton icon="pi pi-clock"
                                          ajax="true"
                                          action="#{cronBackingBean.triggerBySchluessel()}"
+                                         process="@this"
                                          update="@form"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
@@ -106,7 +110,7 @@
                             <f:convertDateTime locale="de" pattern="dd.MM.yy HH:mm" timeZone="Europe/Zurich"/>
                         </h:outputText>
                     </h:panelGroup>
-                    <p:poll interval="3" update=":fm:tbl" rendered="#{row.getCron().running}"/>
+                    <p:poll interval="3" process="@this" update=":fm:tbl" rendered="#{row.getCron().running}"/>
 
                     <p:progressBar ajax="true"
                                    value="#{row.getPercente()}"
@@ -144,6 +148,7 @@
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
                                          action="#{cronBackingBean.toggleStartupBySchluessel()}"
+                                         process="@this"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
@@ -154,6 +159,7 @@
                         <p:commandButton value="#{i18n.t('Aus')}"
                                          icon="pi pi-times"
                                          action="#{cronBackingBean.toggleStartupBySchluessel()}"
+                                         process="@this"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
@@ -171,6 +177,7 @@
                                          icon="pi pi-check"
                                          styleClass="ui-button-success w-full"
                                          action="#{cronBackingBean.toggleEnabledBySchluessel()}"
+                                         process="@this"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
@@ -182,6 +189,7 @@
                                          icon="pi pi-times"
                                          styleClass="ui-button-danger w-full"
                                          action="#{cronBackingBean.toggleEnabledBySchluessel()}"
+                                         process="@this"
                                          update="fm"
                                          onstart="PF('blockIt').show()"
                                          oncomplete="PF('blockIt').hide()"
@@ -227,6 +235,7 @@
                       showEffect="fade"
                       hideEffect="fade"
                       resizable="false">
+                <pt:formularEintrag key="#{cronBackingBean.selected.cronName}|#{cronBackingBean.selected.mandat}"/>
 
                 <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
 
@@ -242,7 +251,7 @@
                         <p:commandButton value="#{i18n.t('Speichern')}"
                                          icon="pi pi-check"
                                          actionListener="#{cronBackingBean.save()}"
-                                         oncomplete="PF('bemDlg').hide()"
+                                         oncomplete="if (args &amp;&amp; !args.validationFailed) PF('bemDlg').hide()"
                                          update="tbl"/>
                         <p:commandButton value="#{i18n.t('Hilfe')}"
                                          icon="pi pi-question-circle"
@@ -332,6 +341,7 @@
                     <h:panelGroup styleClass="dialog-buttons text-center w-full">
                         <p:commandButton value="#{i18n.t('Schliessen')}"
                                          icon="pi pi-times"
+                                         process="@this"
                                          oncomplete="PF('bemDlg2').hide()"/>
                     </h:panelGroup>
 

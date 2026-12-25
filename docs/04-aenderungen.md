@@ -5,6 +5,8 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3173 | The key of `pt:formularEintrag` includes the tenant; menu configuration, settings and users add the mode, type and password switch to it |
+| 2026-12-25 | 3173 | `pt:formularEintrag` in the other six forms of root with one selection per session: `oidcconfig`, `settings`, `i18n-translations`, `cron`, `mandatemenudetail`, `entityverwaltung`, and in the tag `pt:freigabeLinks` for all modules |
 | 2026-12-25 | 3050 | Contract migrations `V1798062444` and `V1798062445`: remaining plain session ids become their SHA-256. The guard then blocks the automatic way back, as after every contract migration |
 | 2026-12-25 | 3173 | Delete buttons above the list (`settings.xhtml`, `i18n-translations.xhtml`, `mandate.xhtml`, `entityverwaltung.xhtml`) send the key of the entry they show. `ZeilenSchluessel.fehltMeldung()` redraws nothing when the rejected click came from outside a list |
 | 2026-12-25 | 3173 | New `pt:zeilenFeld key=…` for fields in a table row that save at once, checked by `ZeilenFeldPruefung` before JSF writes the value. `ZeileWegListener` reports a row that no longer exists. `pt:dateiAblage`, `pt:freigabeLinks` and the notification bell send the key of the entry; `ZeilenklickAufloesungRegelTest` covers more tags |

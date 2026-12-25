@@ -10,6 +10,7 @@ import ch.plaintext.jpa.model.FieldMetadata;
 import ch.plaintext.jpa.service.EntityRegistryService;
 import ch.plaintext.jpa.service.JpaEntityService;
 import jakarta.faces.context.FacesContext;
+import org.primefaces.model.DefaultStreamedContent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -406,6 +407,19 @@ class RootEntityBackingBeanTest {
     }
 
     @Test
+    void getEntityId_unterscheidetMandateBeiZweiIdFeldern() {
+        descriptor.getField("mandat").setId(true);
+        bean.setSelectedEntityType(descriptor);
+        Object a = new Object(), b = new Object();
+        when(entityService.getFieldValue(any(), eq("id"))).thenReturn("farbe");
+        when(entityService.getFieldValue(a, "mandat")).thenReturn("eins");
+        when(entityService.getFieldValue(b, "mandat")).thenReturn("zwei");
+
+        assertEquals("farbe|eins", bean.getEntityId(a)); // ohne Komma, PrimeFaces trennt die Auswahl daran
+        assertEquals("farbe|zwei", bean.getEntityId(b));
+    }
+
+    @Test
     void getEntityId_delegatesToService() {
         bean.setSelectedEntityType(descriptor);
         Object entity = new Object();
@@ -428,9 +442,12 @@ class RootEntityBackingBeanTest {
     @Test
     void exportEntities_handlesEmptyEntityList() {
         bean.setSelectedEntityType(descriptor);
+        bean.setExportFile(DefaultStreamedContent.builder().name("vorige.json").stream(java.io.InputStream::nullInputStream).build());
         doReturn(new ArrayList<>()).when(entityService).findAll("TestEntity");
 
         bean.exportEntities();
+
+        assertNull(bean.getExportFile());
 
         verify(facesContext).addMessage(isNull(), any());
     }

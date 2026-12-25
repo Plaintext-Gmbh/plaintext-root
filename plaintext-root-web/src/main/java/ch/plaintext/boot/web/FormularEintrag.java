@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import jakarta.faces.component.UIComponentBase;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.ResponseWriter;
@@ -43,8 +44,10 @@ public class FormularEintrag extends UIComponentBase {
         return schluessel().equals(faces.getExternalContext().getRequestParameterMap().get(getClientId(faces)));
     }
 
-    /** Leer bei einem neuen Eintrag ohne Nummer. */
+    /**
+     * Mit Mandat: Ein neuer Eintrag hat noch keine Nummer, sein Schluessel waere sonst in jedem Mandat derselbe.
+     */
     private String schluessel() {
-        return Objects.toString(getAttributes().get("key"), "");
+        return PlaintextSecurityHolder.getMandat() + "|" + Objects.toString(getAttributes().get("key"), "");
     }
 }
