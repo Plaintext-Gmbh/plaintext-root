@@ -3,10 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
-import jakarta.faces.component.ContextCallback;
 import jakarta.faces.component.UICommand;
 import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UIForm;
 import jakarta.faces.component.UIInput;
+import jakarta.faces.component.UIPanel;
 import jakarta.faces.component.UIViewRoot;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
@@ -16,10 +17,15 @@ import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.event.PhaseId;
 import jakarta.faces.event.PreValidateEvent;
 import jakarta.faces.lifecycle.Lifecycle;
+import jakarta.faces.render.RenderKit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.MockedStatic;
+import org.primefaces.component.column.Column;
+import org.primefaces.component.datatable.DataTable;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -51,12 +57,8 @@ class FormularEintragPruefungTest {
     private final List<String> neuZeichnen = new ArrayList<>(List.of("fm:tbl"));
     private final MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class);
 
-    private final FormularEintrag eintrag = new FormularEintrag() {
-        @Override
-        public String getClientId(FacesContext context) {
-            return ID;
-        }
-    };
+    private final UIViewRoot seite = new UIViewRoot();
+    private final FormularEintrag eintrag = new FormularEintrag();
     private final UIInput imDialog = new UIInput();
     private final UIInput ausserhalb = new UIInput();
     private final UICommand knopf = new UICommand();
@@ -70,9 +72,13 @@ class FormularEintragPruefungTest {
         when(ext.getRequestParameterMap()).thenReturn(anfrage);
         when(teil.isPartialRequest()).thenReturn(true);
         when(teil.getRenderIds()).thenReturn(neuZeichnen);
+        when(faces.getRenderKit()).thenReturn(mock(RenderKit.class));
+        when(faces.getViewRoot()).thenReturn(seite);
         eintrag.getAttributes().put("key", 7L);
-        UIInput dialog = mit(eintrag, imDialog, knopf);
-        mit(dialog, ausserhalb, ausserhalbKnopf);
+        UIForm fm = mit("fm", new UIForm(), mit("dialog", new UIPanel(), mit("eintrag", eintrag), mit("feld", imDialog),
+                        mit("knopf", knopf), tabelle("tblInnen")),
+                mit("feldAussen", ausserhalb), mit("knopfAussen", ausserhalbKnopf), tabelle("tblAussen"));
+        seite.getChildren().add(fm);
     }
 
     @AfterEach
@@ -112,16 +118,30 @@ class FormularEintragPruefungTest {
     @Test
     @DisplayName("Knopf ohne Ajax: er steht nur als Name in der Anfrage und wird trotzdem abgewiesen")
     void knopfOhneAjax() {
-        anfrage.put(ID, "8");
-        anfrage.put("quelle", "");
-        pruefeAnfrage(ausserhalbKnopf);
-        nichtAbgewiesen();
-        pruefeAnfrage(imDialog); // ein mitgeschicktes Feld ist kein Klick
-        nichtAbgewiesen();
         when(teil.isPartialRequest()).thenReturn(false);
-        pruefeAnfrage(knopf);
+        anfrage.put(ID, "8");
+        anfrage.put("fm:knopfAussen", "");
+        anfrage.put("fm:feld", "ein mitgeschicktes Feld ist kein Klick");
+        anfrage.put("fm:tblAussen:spalte:filter", "");
+        pruefeAnfrage();
+        nichtAbgewiesen();
+        anfrage.put("fm:knopf", "");
+        pruefeAnfrage();
         verify(faces).validationFailed();
         verify(faces).renderResponse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"kopf", "spalte:filter", "0:zeile"})
+    @DisplayName("Tabellen: Knopf im Kopf, Filterfeld und Knopf in der Zeile, ohne Ausnahme und nur im Dialog abgewiesen")
+    void klickInTabelle(String klick) {
+        anfrage.put(ID, "8");
+        anfrage.put("jakarta.faces.source", "fm:tblAussen:" + klick);
+        pruefeAnfrage();
+        nichtAbgewiesen();
+        anfrage.put("jakarta.faces.source", "fm:tblInnen:" + klick);
+        pruefeAnfrage();
+        verify(faces).validationFailed();
     }
 
     @Test
@@ -159,17 +179,11 @@ class FormularEintragPruefungTest {
     }
 
     private void klickAuf(UIComponent quelle) {
-        anfrage.put("jakarta.faces.source", "quelle");
-        pruefeAnfrage(quelle);
+        anfrage.put("jakarta.faces.source", quelle.getClientId(faces));
+        pruefeAnfrage();
     }
 
-    private void pruefeAnfrage(UIComponent quelle) {
-        UIViewRoot wurzel = mock(UIViewRoot.class);
-        when(faces.getViewRoot()).thenReturn(wurzel);
-        when(wurzel.invokeOnComponent(eq(faces), eq("quelle"), any())).thenAnswer(i -> {
-            i.getArgument(2, ContextCallback.class).invokeContextCallback(faces, quelle);
-            return true;
-        });
+    private void pruefeAnfrage() {
         new FormularEintragPruefung().beforePhase(new PhaseEvent(faces, PhaseId.APPLY_REQUEST_VALUES, mock(Lifecycle.class)));
     }
 
@@ -185,17 +199,16 @@ class FormularEintragPruefungTest {
         assertEquals(List.of("fm:tbl"), neuZeichnen);
     }
 
-    /** getChildren().add() verlangt CDI-Klassen, die dieses Modul nicht hat. */
-    private static UIInput mit(UIComponent... kinder) {
-        UIInput eltern = new UIInput() {
-            @Override
-            public List<UIComponent> getChildren() {
-                return List.of(kinder);
-            }
-        };
-        for (UIComponent kind : kinder) {
-            kind.setParent(eltern);
-        }
+    private static DataTable tabelle(String id) {
+        DataTable tabelle = mit(id, new DataTable(), mit("spalte", new Column(), mit("zeile", new UICommand())));
+        tabelle.setValue(List.of("Zeile"));
+        tabelle.getFacets().put("header", mit("kopfzeile", new UIPanel(), mit("kopf", new UICommand())));
+        return tabelle;
+    }
+
+    private static <T extends UIComponent> T mit(String id, T eltern, UIComponent... kinder) {
+        eltern.setId(id);
+        eltern.getChildren().addAll(List.of(kinder));
         return eltern;
     }
 }

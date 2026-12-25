@@ -5,8 +5,10 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import jakarta.faces.component.ActionSource;
+import jakarta.faces.component.NamingContainer;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
+import jakarta.faces.component.UINamingContainer;
 import jakarta.faces.component.UIViewRoot;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.PartialViewContext;
@@ -16,7 +18,9 @@ import jakarta.faces.event.PhaseListener;
 import jakarta.faces.event.SystemEvent;
 import jakarta.faces.event.SystemEventListener;
 
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Hinter {@code pt:formularEintrag} (Karte 3173): schreibt nichts, wenn die Bean inzwischen einen anderen Eintrag haelt
@@ -49,24 +53,46 @@ public class FormularEintragPruefung implements PhaseListener, SystemEventListen
         }
         Map<String, String> anfrage = faces.getExternalContext().getRequestParameterMap();
         String quelle = anfrage.get(QUELLE);
-        if (quelle != null) {
-            seite.invokeOnComponent(faces, quelle, FormularEintragPruefung::pruefe);
-            return;
-        }
         // Ohne Ajax nennt der Browser keine Quelle, der geklickte Knopf steht als Name unter den Parametern.
-        for (String name : anfrage.keySet()) {
-            seite.invokeOnComponent(faces, name, (f, c) -> {
-                if (c instanceof ActionSource) {
-                    pruefe(f, c);
-                }
-            });
+        if (klickInFremdemBereich(faces, seite, quelle != null ? Set.of(quelle) : anfrage.keySet(), quelle != null)) {
+            abweisen(faces);
         }
     }
 
-    private static void pruefe(FacesContext faces, UIComponent komponente) {
-        if (fremd(faces, komponente)) {
-            abweisen(faces);
+    /** Sucht zuerst das Tag, damit Seiten ohne fremden Eintrag nur einen Durchgang kosten. */
+    private static boolean klickInFremdemBereich(FacesContext faces, UIComponent c, Set<String> namen, boolean ajax) {
+        if (c instanceof FormularEintrag eintrag && eintrag.isRendered() && !eintrag.passt(faces)
+                && enthaelt(faces, c.getParent(), namen, ajax)) {
+            return true;
         }
+        for (Iterator<UIComponent> kinder = c.getFacetsAndChildren(); kinder.hasNext(); ) {
+            if (klickInFremdemBereich(faces, kinder.next(), namen, ajax)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Vergleicht nur Namen. {@code invokeOnComponent} wirft eine Ausnahme, wenn ein Name zu einer Tabelle passt, aber zu
+     * keiner Zeile (Knopf im Tabellenkopf, Filterfeld). Was in einer Tabelle steht, zeigt der Anfang des Namens.
+     */
+    private static boolean enthaelt(FacesContext faces, UIComponent bereich, Set<String> namen, boolean ajax) {
+        for (Iterator<UIComponent> kinder = bereich.getFacetsAndChildren(); kinder.hasNext(); ) {
+            UIComponent c = kinder.next();
+            String id = c.getClientId(faces);
+            if ((ajax || c instanceof ActionSource) && namen.contains(id)) {
+                return true;
+            }
+            String anfang = id + UINamingContainer.getSeparatorChar(faces);
+            if (c instanceof NamingContainer && namen.stream().anyMatch(name -> name.startsWith(anfang))) {
+                return true;
+            }
+            if (enthaelt(faces, c, namen, ajax)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

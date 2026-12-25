@@ -30,8 +30,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Karte 3173, Schritt 2 (Repro, kein Umbau): zwei Tabs in <b>derselben</b> Sitzung, die Liste
@@ -297,6 +299,22 @@ class ZeilenklickZweiTabsPlaywrightIT {
     }
 
     // ------------------------------------------------------------------ Dialog mit Auswahl je Sitzung (pt:formularEintrag)
+
+    @Test
+    @DisplayName("Knopf im Tabellenkopf läuft auch auf einer Seite ohne geschützten Dialog")
+    void knopfImTabellenkopf() {
+        try (BrowserContext ctx = browser.newContext()) {
+            Page seite = anmelden(ctx);
+            seite.navigate(url("/mandate.html"));
+            var antwort = seite.waitForResponse(r -> r.request().postData() != null // nicht die Anfrage der Tabelle selbst
+                            && r.request().postData().contains("jakarta.faces.source=fm%3AusersTable%3A"),
+                    () -> seite.locator("button:has-text('Filter zurücksetzen')").first().click());
+            assertEquals(200, antwort.status());
+            String text = antwort.text();
+            assertFalse(text.contains("<error>"), text);
+            assertTrue(text.contains("usersTable"), text);
+        }
+    }
 
     @Test
     @DisplayName("Benutzerdialog: wählt der zweite Tab einen anderen Benutzer, ändert der erste keinen von beiden")
