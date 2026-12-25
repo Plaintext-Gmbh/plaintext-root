@@ -5,6 +5,7 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import jakarta.faces.component.ActionSource;
+import jakarta.faces.component.EditableValueHolder;
 import jakarta.faces.component.NamingContainer;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
@@ -41,7 +42,7 @@ public class FormularEintragPruefung implements PhaseListener, SystemEventListen
 
     @Override
     public PhaseId getPhaseId() {
-        return PhaseId.APPLY_REQUEST_VALUES;
+        return PhaseId.ANY_PHASE;
     }
 
     @Override
@@ -51,12 +52,37 @@ public class FormularEintragPruefung implements PhaseListener, SystemEventListen
         if (seite == null) {
             return;
         }
+        if (event.getPhaseId() == PhaseId.RENDER_RESPONSE && faces.isPostback()) {
+            verwirfReste(faces, seite);
+        }
+        if (event.getPhaseId() != PhaseId.APPLY_REQUEST_VALUES) {
+            return;
+        }
         Map<String, String> anfrage = faces.getExternalContext().getRequestParameterMap();
         String quelle = anfrage.get(QUELLE);
         // Ohne Ajax nennt der Browser keine Quelle, der geklickte Knopf steht als Name unter den Parametern.
         if (klickInFremdemBereich(faces, seite, quelle != null ? Set.of(quelle) : anfrage.keySet(), quelle != null)) {
             abweisen(faces);
         }
+    }
+
+    /**
+     * Nach einer fehlgeschlagenen Validierung behaelt JSF die getippten Werte. Oeffnet derselbe Tab danach einen anderen
+     * Eintrag, stuenden sie dort, und Speichern schriebe sie in ihn. Darum verfallen sie, sobald der Eintrag wechselt.
+     */
+    private static void verwirfReste(FacesContext faces, UIComponent c) {
+        if (c instanceof FormularEintrag eintrag && !eintrag.passt(faces)) {
+            zuruecksetzen(c.getParent());
+        }
+        c.getFacetsAndChildren().forEachRemaining(kind -> verwirfReste(faces, kind));
+    }
+
+    // ponytail: in einer Tabelle nur die aktuelle Zeile, bei Eingabefeldern je Zeile im Dialog auf visitTree wechseln
+    private static void zuruecksetzen(UIComponent c) {
+        if (c instanceof EditableValueHolder feld) {
+            feld.resetValue();
+        }
+        c.getFacetsAndChildren().forEachRemaining(FormularEintragPruefung::zuruecksetzen);
     }
 
     /** Sucht zuerst das Tag, damit Seiten ohne fremden Eintrag nur einen Durchgang kosten. */

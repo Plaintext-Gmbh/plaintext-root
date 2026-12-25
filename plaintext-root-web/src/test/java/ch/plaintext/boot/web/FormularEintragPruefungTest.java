@@ -159,6 +159,26 @@ class FormularEintragPruefungTest {
     }
 
     @Test
+    @DisplayName("Derselbe Tab öffnet nach einem Eingabefehler einen anderen Eintrag: der alte Text verfällt")
+    void anderenEintragOeffnen() {
+        when(faces.isPostback()).thenReturn(true);
+        imDialog.setValue("getippt");
+        ausserhalb.setValue("Filter");
+        anfrage.put(ID, "7");
+        vorDerAusgabe();
+        assertTrue(imDialog.isLocalValueSet(), "gleicher Eintrag: der getippte Text bleibt für die Korrektur");
+        anfrage.put(ID, "8");
+        vorDerAusgabe();
+        assertFalse(imDialog.isLocalValueSet());
+        assertTrue(ausserhalb.isLocalValueSet());
+        nichtAbgewiesen();
+    }
+
+    private void vorDerAusgabe() {
+        new FormularEintragPruefung().beforePhase(new PhaseEvent(faces, PhaseId.RENDER_RESPONSE, mock(Lifecycle.class)));
+    }
+
+    @Test
     @DisplayName("Seite ohne das Tag bleibt unberührt")
     void ohneTag() {
         eintrag.setRendered(false);

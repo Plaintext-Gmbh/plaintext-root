@@ -384,6 +384,36 @@ class ZeilenklickZweiTabsPlaywrightIT {
     }
 
     @Test
+    @DisplayName("Benutzerdialog: nach einem Eingabefehler zeigt der nächste Benutzer nicht den Text des vorigen")
+    void nachEingabefehlerAnderenOeffnen() {
+        String a = "rest-3173-a@example.org", b = "rest-3173-b@example.org";
+        for (String name : List.of(a, b)) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(name);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat("default");
+            user.setVorname("anfang");
+            userRepository.save(user);
+        }
+        try (BrowserContext ctx = browser.newContext()) {
+            Page seite = anmelden(ctx);
+            oeffneBenutzer(seite, a);
+            seite.fill("#fm\\:vorname", "Text von A");
+            seite.fill("#fm\\:username", "keine Adresse");
+            speichern(seite);
+            seite.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+            seite.locator("#fm\\:dlg .ui-dialog-titlebar-close").click();
+            seite.locator("#fm\\:tbl_data tr").filter(new Locator.FilterOptions().setHasText(b))
+                    .locator("button[title='Bearbeiten']").click();
+            seite.waitForFunction("n => document.getElementById('fm:username')?.value === n", b);
+            assertEquals("anfang", seite.locator("#fm\\:vorname").inputValue());
+        } finally {
+            Stream.of(a, b).map(userRepository::findByUsername).filter(Objects::nonNull).forEach(userRepository::delete);
+        }
+    }
+
+    @Test
     @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft nicht das Mandat des zweiten")
     void formularOhneAjax() {
         String a = "menu-3173-a", b = "menu-3173-b";
