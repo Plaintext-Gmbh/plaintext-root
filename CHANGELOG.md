@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.213.0] - 2026-12-25
+
 ### Added
 - Rule `PlaintextI18nWiderspruchTest`: a module whose new or changed translation differs from the one every other released
   module uses is red in its own pull request, instead of only being logged when an application starts (Karte 3238). It reads the
