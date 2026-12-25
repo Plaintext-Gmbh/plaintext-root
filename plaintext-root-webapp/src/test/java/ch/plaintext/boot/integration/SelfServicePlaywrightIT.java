@@ -161,6 +161,20 @@ class SelfServicePlaywrightIT {
     }
 
     /** Karte 2554: scheitert der Versand, sagt die Seite es, statt auf eine Mail warten zu lassen. */
+    /** Karte 3236: a visitor without an account gets back to the form, not to the sign-in (Sec-Fetch-Site of a real browser). */
+    @Test
+    void sitzungAbgelaufen_fuehrtZurueckZumFormularMitHinweis() {
+        page.setViewportSize(390, 844);
+        page.navigate(url("/register"));
+        page.context().clearCookies();
+        page.fill("input[name=email]", "zu-spaet@example.com");
+        page.click("button[type=submit]");
+        page.waitForURL("**/register?pt-abgelaufen=1");
+        assertTrue(page.locator("[role=alert]").innerText().contains("zu lange offen"));
+        page.screenshot(new Page.ScreenshotOptions().setPath(java.nio.file.Path.of("target/bilder/abgelaufen-register.png")));
+        org.mockito.Mockito.verifyNoInteractions(systemMailSender);
+    }
+
     @Test
     void registration_versandfehlerWirdAngezeigt() {
         SetupConfig cfg = setupConfigService.getOrCreate("default");

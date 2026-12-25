@@ -12,6 +12,9 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Registration and password reset say why the form is empty again after the page was open too long (Karte 3236).
+
 ## [3.212.0] - 2026-12-25
 
 ### Fixed
