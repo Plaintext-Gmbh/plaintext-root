@@ -64,7 +64,7 @@ class ZeilenklickAufloesungRegelTest {
     private static final Pattern KNOPF = Pattern.compile(
             "<([ph]:command(?:Button|Link)|(?!(?:p|h|f|ui|c|cc):)\\w+:\\w+)" + TAG_REST);
     private static final Pattern ACTION = Pattern.compile("\\saction(?:Listener)?=\"#\\{([^\"}]+)\\}\"");
-    private static final Pattern FELD = Pattern.compile("<([ph]:(?:select|input|toggle|password|datePicker|spinner|rating)\\w*)" + TAG_REST);
+    private static final Pattern FELD = Pattern.compile("<([ph]:(?:select|input|toggle|password|datePicker|spinner|rating|autoComplete|triState|chips|slider|knob|colorPicker|textEditor|signature)\\w*)" + TAG_REST);
     private static final Pattern LISTENER = Pattern.compile("<[pf]:ajax\\b[^>]*?\\slistener=\"#\\{([^\"}]+)\\}\"");
     private static final Pattern WERT = Pattern.compile("\\svalue=\"#\\{([^\"}]+)\\}\"");
     private static final Pattern SETZT = Pattern.compile("<f:setPropertyActionListener\\b[^>]*?\\bvalue=\"#\\{([^\"}]+)\\}\"");

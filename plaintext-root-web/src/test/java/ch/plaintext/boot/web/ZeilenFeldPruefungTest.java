@@ -4,6 +4,7 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
+import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
 import jakarta.faces.component.UIParameter;
 import jakarta.faces.context.ExternalContext;
@@ -12,6 +13,7 @@ import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.event.PhaseId;
 import jakarta.faces.event.PreValidateEvent;
 import jakarta.faces.lifecycle.Lifecycle;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
@@ -35,6 +37,16 @@ import static org.mockito.Mockito.when;
 class ZeilenFeldPruefungTest {
 
     private final FacesContext faces = mock(FacesContext.class);
+    private final MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class);
+
+    ZeilenFeldPruefungTest() {
+        statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+    }
+
+    @AfterEach
+    void schliessen() {
+        statisch.close();
+    }
 
     @Test
     @DisplayName("Der gezeigte Eintrag steht noch in der Zeile: das Feld wird angenommen")
@@ -77,16 +89,14 @@ class ZeilenFeldPruefungTest {
         assertEquals(0, meldungen(Map.of(), Map.of()));
     }
 
-    private static int meldungen(Map<String, String> anfrage, Map<Object, Object> attribute) {
+    private int meldungen(Map<String, String> anfrage, Map<Object, Object> attribute) {
         FacesContext faces = mock(FacesContext.class);
         ExternalContext ext = mock(ExternalContext.class);
         when(faces.getExternalContext()).thenReturn(ext);
         when(faces.getAttributes()).thenReturn(attribute);
         when(ext.getRequestParameterMap()).thenReturn(anfrage);
-        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
-            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
-            new ZeileWegListener().beforePhase(new PhaseEvent(faces, PhaseId.RENDER_RESPONSE, mock(Lifecycle.class)));
-        }
+        statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+        new ZeileWegListener().beforePhase(new PhaseEvent(faces, PhaseId.RENDER_RESPONSE, mock(Lifecycle.class)));
         return (int) mockingDetails(faces).getInvocations().stream()
                 .filter(i -> i.getMethod().getName().equals("validationFailed")).count();
     }
@@ -98,13 +108,19 @@ class ZeilenFeldPruefungTest {
         UIParameter schluessel = new UIParameter();
         schluessel.setName(ZeilenSchluessel.PARAM);
         schluessel.setValue(zeile);
-        UIInput feld = new UIInput();
-        feld.getChildren().add(schluessel);
+        UIInput feld = new UIInput() { // getChildren().add() verlangt CDI-Klassen, die dieses Modul nicht hat
+            @Override
+            public List<UIComponent> getChildren() {
+                return List.of(schluessel);
+            }
+
+            @Override
+            public int getChildCount() {
+                return 1;
+            }
+        };
         feld.setSubmittedValue(wert);
-        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
-            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
-            new ZeilenFeldPruefung().processEvent(new PreValidateEvent(faces, feld));
-        }
+        new ZeilenFeldPruefung().processEvent(new PreValidateEvent(faces, feld));
         return feld;
     }
 }
