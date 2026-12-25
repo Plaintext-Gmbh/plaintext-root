@@ -285,8 +285,17 @@ class RootPagesPlaywrightIT {
         warteAufMeldung(page, "In einem anderen Tab");
         assertEquals(List.of(), downloads);
 
-        // Gegenprobe: richtige Art, richtige Datei
+        // Ein Eintrag der Datei hat eine Id, die es nicht gibt: auch der andere wird nicht geschrieben, und die Seite sagt es
         waehleArt(page, "UserMandate");
+        Path halb = Files.createTempFile("halb", ".json");
+        Files.writeString(halb, """
+                [{"id":%d,"username":"pw-3252","mandat":"halb","active":true},
+                 {"id":987654321,"username":"pw-3252","mandat":"halb","active":true}]""".formatted(id));
+        importiere(page, halb);
+        warteAufMeldung(page, "Fehler beim Import");
+        assertEquals("nachher", mandat.get(), "halber Import blieb stehen");
+
+        // Gegenprobe: richtige Datei
         importiere(page, datei);
         warteAufMeldung(page, "Import erfolgreich");
         assertEquals("vorher", mandat.get(), "Import hat nichts geschrieben");

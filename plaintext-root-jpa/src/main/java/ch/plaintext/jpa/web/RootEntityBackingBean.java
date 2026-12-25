@@ -23,9 +23,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -64,6 +65,10 @@ import java.util.Set;
 )
 public class RootEntityBackingBean extends AbstractEntityBackingBean {
     private static final long serialVersionUID = 1L;
+
+    @Autowired
+    @SuppressWarnings("java:S6813") // Bean je Sitzung, siehe AbstractEntityBackingBean
+    private transient TransactionOperations transaktion;
 
     private transient UploadedFile uploadedFile;
     private transient StreamedContent exportFile;
@@ -158,7 +163,6 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
     /**
      * Import entities from JSON file
      */
-    @Transactional
     public void importEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
@@ -190,29 +194,19 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
                 return;
             }
 
-            // Save all entities (will update existing or create new based on ID)
-            int savedCount = 0;
-            for (Object entity : importedEntities) {
-                try {
-                    entityService.save(selectedEntityType.getEntityName(), entity);
-                    savedCount++;
-                } catch (Exception e) {
-                    log.warn("Failed to save entity during import", e);
-                    // Continue with next entity
-                }
-            }
+            // Alles oder nichts. Der Abschluss gehoert in dieses try: auch dort kann die Datenbank noch ablehnen (Karte 3252)
+            transaktion.executeWithoutResult(t ->
+                    importedEntities.forEach(entity -> entityService.save(selectedEntityType.getEntityName(), entity)));
 
             // Reload entities to show updated data
             loadEntities();
 
-            log.info("Successfully imported {} of {} entities", savedCount, importedEntities.size());
-            addInfoMessage("Import erfolgreich",
-                    savedCount + " von " + importedEntities.size() + " Einträgen importiert.");
+            log.info("Successfully imported {} entities", importedEntities.size());
+            addInfoMessage("Import erfolgreich", importedEntities.size() + " Einträge importiert.");
 
         } catch (Exception e) {
             log.error("Error importing entities", e);
             addErrorMessage("Fehler beim Import", "Import fehlgeschlagen: " + FacesMessages.grund(e));
-            // Transaction will rollback automatically due to @Transactional
         } finally {
             uploadedFile = null; // die Bean lebt je Sitzung, der naechste Import braucht seine eigene Datei
         }

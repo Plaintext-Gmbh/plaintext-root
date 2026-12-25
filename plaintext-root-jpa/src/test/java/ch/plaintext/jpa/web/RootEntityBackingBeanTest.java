@@ -20,6 +20,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -499,6 +500,7 @@ class RootEntityBackingBeanTest {
 
     private void importiere(String datei, String json) throws Exception {
         bean.setObjectMapper(RootEntityBackingBean.exportMapper());
+        bean.setTransaktion(TransactionOperations.withoutTransaction());
         bean.setAvailableEntities(List.of(art(Fahrzeug.class), art(Person.class), art(Anhaenger.class)));
         bean.setSelectedEntityType(art(Fahrzeug.class));
         UploadedFile hochgeladen = mock(UploadedFile.class);
@@ -520,6 +522,16 @@ class RootEntityBackingBeanTest {
         importiere("Fahrzeug_export_20261225_120000.json", export);
 
         verify(entityService).save(eq("Fahrzeug"), argThat(e -> ((Fahrzeug) e).id == 7L));
+    }
+
+    @Test
+    void importEntities_meldetKeinenErfolgWennEinEintragScheitert() throws Exception {
+        when(entityService.save(eq("Fahrzeug"), any())).thenReturn(new Object()).thenThrow(new RuntimeException("weg"));
+
+        importiere("daten.json", "[{\"id\":7,\"rufname\":\"TLF\"},{\"id\":8,\"rufname\":\"MTF\"}]");
+
+        verify(facesContext).addMessage(isNull(), argThat(m -> "Fehler beim Import".equals(m.getSummary())));
+        verifyNoMoreInteractions(ignoreStubs(facesContext));
     }
 
     @Test

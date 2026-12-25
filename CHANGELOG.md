@@ -14,8 +14,8 @@ exhaustive.
 
 ### Fixed
 - Data administration (`rootentities`): the JSON import reads the chosen file again. Import and download apply to the type the page
-  shows, also when another tab has chosen a different one. A file whose fields do not match that type exactly is refused as a whole
-  (Karte 3252).
+  shows, also when another tab has chosen a different one. A file whose fields do not match that type exactly is refused as a whole,
+  and if one entry cannot be saved, none is (Karte 3252).
 
 ## [3.215.0] - 2026-12-25
 
