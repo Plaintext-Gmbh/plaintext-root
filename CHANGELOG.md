@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Security
+- Two contract migrations replace plain session ids left in `user_session` and `impersonation_audit` by their SHA-256 (Karte 3050).
+  Roll out only where the release that stores the hash is already running.
+
 ## [3.213.0] - 2026-12-25
 
 ### Added

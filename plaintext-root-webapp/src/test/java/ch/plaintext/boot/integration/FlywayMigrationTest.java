@@ -94,4 +94,42 @@ class FlywayMigrationTest {
             assertTrue(rs.getInt("COLUMN_SIZE") >= 4000, "roles zu kurz: " + rs.getInt("COLUMN_SIZE"));
         }
     }
+
+    /** Karte 3050: the two contract migrations turn old plain session ids into the value the code looks up, and only once. */
+    @Test
+    void alteSitzungsIdsWerdenZumPruefwert() throws Exception {
+        String klartext = "0123456789ABCDEF0123456789ABCDEF";
+        String pruefwert = ch.plaintext.sessions.service.HttpSessionRegistry.hash(klartext);
+        try (Connection conn = dataSource.getConnection(); var st = conn.createStatement()) {
+            conn.setAutoCommit(false);
+            st.execute("INSERT INTO user_session (active, created_date, last_activity_time, login_time, mandat, session_id, user_id, username)"
+                    + " VALUES (true, now(), now(), now(), 'm', '" + klartext + "', 1, 'karte3050')");
+            for (String id : List.of("'" + klartext + "'", "NULL")) {
+                st.execute("INSERT INTO impersonation_audit (admin_user_id, admin_username, target_user_id, target_username, started_at, session_id)"
+                        + " VALUES (1, 'karte3050', 2, 'ziel', now(), " + id + ")");
+            }
+            var dateien = new org.springframework.core.io.support.PathMatchingResourcePatternResolver()
+                    .getResources("classpath*:db/migration/V*__contract_*session_id_als_sha256.sql");
+            assertEquals(2, dateien.length);
+            for (int lauf = 1; lauf <= 2; lauf++) {
+                for (var datei : dateien) {
+                    org.springframework.jdbc.datasource.init.ScriptUtils.executeSqlScript(conn, datei);
+                }
+                assertEquals(List.of(pruefwert), spalte(st, "SELECT session_id FROM user_session WHERE username = 'karte3050'"));
+                assertEquals(java.util.Arrays.asList(pruefwert, null),
+                        spalte(st, "SELECT session_id FROM impersonation_audit WHERE admin_username = 'karte3050' ORDER BY id"));
+            }
+            conn.rollback();
+        }
+    }
+
+    private static List<String> spalte(java.sql.Statement st, String sql) throws java.sql.SQLException {
+        List<String> werte = new ArrayList<>();
+        try (ResultSet rs = st.executeQuery(sql)) {
+            while (rs.next()) {
+                werte.add(rs.getString(1));
+            }
+        }
+        return werte;
+    }
 }
