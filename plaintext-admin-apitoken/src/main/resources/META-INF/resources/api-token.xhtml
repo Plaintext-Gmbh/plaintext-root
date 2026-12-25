@@ -205,6 +205,13 @@
                     </p:outputPanel>
                 </p:panel>
 
+                <!-- Karte 3194: Ablaufdaten im Kalender, ausgewählt wird auf der Seite der Verbindungen -->
+                <p:panel header="#{i18n.t('Ablauf im Kalender')}" rendered="#{apiTokenBean.ablaufVeroeffentlichbar}" styleClass="mb-4">
+                    <p>#{i18n.t('Lassen Sie sich im Kalender an den Ablauf Ihrer Tokens erinnern: Veröffentlichen Sie unter «Verbindungen» den Eintrag «Ablauf meiner API-Tokens» nur für sich und abonnieren Sie ihn in einen Kalender.')}</p>
+                    <p class="pt-leise">#{i18n.t('Die Namen der Tokens stehen dann auch auf Geräten, die mit diesem Kalender verbunden sind. Der Token selbst kommt nie in den Kalender.')}</p>
+                    <p:linkButton value="#{i18n.t('Verbindungen öffnen')}" icon="pi pi-calendar" href="verbindungen.html"/>
+                </p:panel>
+
                 <!-- JWT Info -->
                 <p:panel header="#{i18n.t('Token-Details')}" toggleable="true" collapsed="true" styleClass="mb-4">
                     <h:panelGrid columns="1" styleClass="w-full">

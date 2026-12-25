@@ -9,6 +9,7 @@ package ch.plaintext.apitoken;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
+import ch.plaintext.verbindung.Verbindungen;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import org.springframework.context.annotation.Scope;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Component;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 
@@ -67,6 +69,9 @@ public class ApiTokenBackingBean implements Serializable {
     /** Caps the selectable scope by the user's roles (cards 1363/1365). */
     @Autowired
     private transient ApiTokenScopeDeckel scopeDeckel;
+
+    @Autowired
+    private transient ObjectProvider<Verbindungen> verbindungen;
 
     @Getter
     private List<TokenDisplay> tokens = new ArrayList<>();
@@ -139,6 +144,11 @@ public class ApiTokenBackingBean implements Serializable {
 
     private static final String NICHT_EINGELOGGT = "Nicht eingeloggt - bitte zuerst anmelden.";
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+
+    /** Card 3194: without plaintext-modul-freigabe there is no page to publish the expiry dates on. */
+    public boolean isAblaufVeroeffentlichbar() {
+        return verbindungen.getIfAvailable() != null;
+    }
 
     /**
      * preRenderView listener (session-scoped instead of @ViewScoped): loads the tokens FRESH on

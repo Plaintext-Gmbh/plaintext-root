@@ -179,7 +179,7 @@ public class ApiTokenMcpTools {
                 .anyMatch(t -> tokenId.equals(t.getId()));
         if (!vorhanden) {
             // Deliberately no information about whether the id exists elsewhere.
-            return "FEHLER: Token " + tokenId + " nicht gefunden (oder gehoert nicht dir).";
+            return "FEHLER: Token " + tokenId + " nicht gefunden (oder gehoert nicht Ihnen).";
         }
 
         apiTokenService.invalidateToken(tokenId, aufrufer.userId(), aufrufer.mandat());

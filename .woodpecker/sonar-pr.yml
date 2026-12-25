@@ -1,0 +1,60 @@
+# Sonar findings on the changed lines of a pull request, display only (card 3230). See docs/CI.md.
+#
+# The SonarQube on the NAS is a Community build: it analyses master only. This workflow starts its own throwaway
+# server, so it needs no secret and puts no load on the NAS. Woodpecker removes the containers and volumes at the end.
+# Every step ends green, whatever happens: the gate stays with sonar.yml.
+
+labels:
+  standort: mac
+
+# Only one at a time: the server takes about 2.6 GB of the 12 GB of the Docker VM.
+concurrency: 1
+
+when:
+  - event: pull_request
+    path:
+      include: ["**/*.java", "**/*.xml", ".woodpecker/sonar-pr.*", "scripts/sonar_pr.py"]
+
+clone:
+  git:
+    image: woodpeckerci/plugin-git
+    settings:
+      partial: false
+      depth: 0
+
+services:
+  sonarqube:
+    # Same version as on the NAS, otherwise the rules differ.
+    image: sonarqube:26.12.0.136340-community
+    failure: ignore
+    # Woodpecker starts in the workspace, the image looks for lib/ relative to its own directory.
+    directory: /opt/sonarqube
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+      SONAR_TELEMETRY_ENABLE: "false"
+      # Woodpecker has no memory limit per container, so the three JVMs are limited.
+      SONAR_WEB_JAVAOPTS: "-Xmx512m -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=128m"
+      SONAR_CE_JAVAOPTS: "-Xmx512m -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=96m"
+      SONAR_SEARCH_JAVAOPTS: "-Xms384m -Xmx384m -XX:MaxDirectMemorySize=128m"
+      # The index is thrown away; without this the server refuses to start below 10 % free disk.
+      SONAR_SEARCH_JAVAADDITIONALOPTS: "-Dcluster.routing.allocation.disk.threshold_enabled=false"
+
+steps:
+  scan:
+    image: maven:3.10-eclipse-temurin-25
+    failure: ignore
+    environment:
+      MAVEN_ARGS: "-Dmaven.repo.local=/woodpecker/m2-pipeline -Dmaven.repo.local.tail=/root/.m2/repository -Dmaven.build.cache.enabled=false"
+      MAVEN_OPTS: "-Xmx1g -XX:MaxMetaspaceSize=512m"
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAM=4g -XX:ActiveProcessorCount=2"
+    commands:
+      - . .woodpecker/waechter.sh
+      - timeout -k 10 270 bash .woodpecker/sonar-pr.sh || echo "Sonar-Anzeige nicht fertig (Code $?, 124 = Zeitlimit). Der PR bleibt davon unberuehrt."
+
+  befunde:
+    image: python:3.13-alpine
+    failure: ignore
+    commands:
+      - . .woodpecker/waechter.sh
+      - python3 -I scripts/sonar_pr.py --selbsttest
+      - timeout 20 python3 -I scripts/sonar_pr.py http://sonarqube:9000 target/sonar-pr.diff || echo "Keine Sonar-Anzeige, siehe Schritt scan."

@@ -14,7 +14,8 @@ import java.util.Objects;
  * @param mandat      tenant of the publisher
  * @param person      login name of the publisher
  * @param leserMandat tenant of the subscriber
- * @param leserPerson login name of the subscriber, {@code null} when the whole tenant subscribed
+ * @param leserPerson login name of the subscriber, {@code null} when the whole tenant subscribed; for a change
+ *                    always the person who writes
  */
 @ModulApi(art = ModulApi.Art.DTO)
 public record VerbindungsKontext(String mandat, String person, String leserMandat, String leserPerson) {

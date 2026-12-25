@@ -36,7 +36,7 @@
     <ui:define name="content">
         <pt:seitenkopf titel="#{i18n.t('Anleitung Menüsteuerung')}"/>
         <div class="anl-wrap">
-            <p class="pt-leise"> <c:set var="satz1" value="#{i18n.t('Diese Anleitung ist für %1root').split('%[0-9]')}"/>#{satz1[0]}<b>#{satz1[1]}</b>. <c:set var="satz2" value="#{i18n.t('Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.').split('%[0-9]')}"/>#{satz2[0]}<b>#{satz2[1]}</b>#{satz2[2]}
+            <p class="pt-leise"> <c:set var="satz1" value="#{i18n.t('Diese Anleitung ist für %1root').split('%[0-9]')}"/>#{satz1[0]}<b>#{satz1[1]}</b>. <c:set var="satz2" value="#{i18n.t('Sie erklärt, wie Sie steuern, %1welche Module zu einem Mandanten gehören%2 – und wie Sie herausfinden, warum ein Menüpunkt fehlt.').split('%[0-9]')}"/>#{satz2[0]}<b>#{satz2[1]}</b>#{satz2[2]}
                 <c:set var="satz3" value="#{i18n.t('Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite').split('%[0-9]')}"/>#{satz3[0]}<b>#{satz3[1]}</b>#{satz3[2]}; <c:set var="satz4" value="#{i18n.t('dafür gibt es die Anleitung %1Admin → Anleitung Modul-Rollen').split('%[0-9]')}"/>#{satz4[0]}<b>#{satz4[1]}</b>.
             </p>
 
@@ -69,7 +69,7 @@
                 </tr>
             </table>
             <div class="anl-warn">
-                <b><c:set var="satz6" value="#{i18n.t('Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.').split('%[0-9]')}"/>#{satz6[0]}</b>#{satz6[1]} <c:set var="satz7" value="#{i18n.t('Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.').split('%[0-9]')}"/>#{satz7[0]}<b>#{satz7[1]}</b>#{satz7[2]}<span class="anl-key">#{satz7[3]}</span>#{satz7[4]} #{i18n.t('Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.')}
+                <b><c:set var="satz6" value="#{i18n.t('Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.').split('%[0-9]')}"/>#{satz6[0]}</b>#{satz6[1]} <c:set var="satz7" value="#{i18n.t('Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.').split('%[0-9]')}"/>#{satz7[0]}<b>#{satz7[1]}</b>#{satz7[2]}<span class="anl-key">#{satz7[3]}</span>#{satz7[4]} #{i18n.t('Sonst könnten Sie sich mit einer Whitelist aus der Menüsteuerung aussperren, mit der Sie sie korrigieren müssten – genau das war der Zustand, bevor es diese Ausnahme gab.')}
             </div>
 
             <h2 id="vierfilter">#{i18n.t('2. Die vier Filter')}</h2>
@@ -126,7 +126,7 @@
                 <b><c:set var="satz25" value="#{i18n.t('Nimm für neue Einträge das Modul.%1 Ein Modul-Eintrag überlebt Umbenennungen und deckt neue Untermenüs automatisch mit ab.').split('%[0-9]')}"/>#{satz25[0]}</b>#{satz25[1]} #{i18n.t('Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt der gespeicherte Titel auf nichts mehr – im Whitelist-Modus verschwindet der Punkt dann still.')}
             </div>
             <p>
-                <b><c:set var="satz26" value="#{i18n.t('Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung').split('%[0-9]')}"/>#{satz26[0]}</b>#{satz26[1]}; #{i18n.t('du musst nichts umstellen.')} <c:set var="satz27" value="#{i18n.t('Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.').split('%[0-9]')}"/>#{satz27[0]}<b>#{satz27[1]}</b>#{satz27[2]}<i>#{satz27[3]}</i>#{satz27[4]} </p>
+                <b><c:set var="satz26" value="#{i18n.t('Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung').split('%[0-9]')}"/>#{satz26[0]}</b>#{satz26[1]}; #{i18n.t('Sie müssen nichts umstellen.')} <c:set var="satz27" value="#{i18n.t('Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.').split('%[0-9]')}"/>#{satz27[0]}<b>#{satz27[1]}</b>#{satz27[2]}<i>#{satz27[3]}</i>#{satz27[4]} </p>
 
             <h2 id="tot">#{i18n.t('5. Einträge, die ins Leere zeigen')}</h2>
             <p>
@@ -136,7 +136,7 @@
                 <li><c:set var="satz28" value="#{i18n.t('Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal ausblendeten, ist wieder sichtbar.').split('%[0-9]')}"/>#{satz28[0]}<b>#{satz28[1]}</b>#{satz28[2]}</li>
                 <li><c:set var="satz29" value="#{i18n.t('Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.').split('%[0-9]')}"/>#{satz29[0]}<b>#{satz29[1]}</b>#{satz29[2]}<b>#{satz29[3]}</b>#{satz29[4]}</li>
             </ul>
-            <p> <c:set var="satz30" value="#{i18n.t('Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.').split('%[0-9]')}"/>#{satz30[0]}<b>#{satz30[1]}</b>#{satz30[2]} #{i18n.t('Zum Bereinigen: abwählen und speichern.')} <c:set var="satz31" value="#{i18n.t('Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung').split('%[0-9]')}"/>#{satz31[0]}<span class="anl-key">#{satz31[1]}</span>.
+            <p> <c:set var="satz30" value="#{i18n.t('Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was Sie nicht bewusst abgewählt haben.').split('%[0-9]')}"/>#{satz30[0]}<b>#{satz30[1]}</b>#{satz30[2]} #{i18n.t('Zum Bereinigen: abwählen und speichern.')} <c:set var="satz31" value="#{i18n.t('Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung').split('%[0-9]')}"/>#{satz31[0]}<span class="anl-key">#{satz31[1]}</span>.
             </p>
 
             <h2 id="diagnose">#{i18n.t('6. Die Diagnose-Ansicht lesen')}</h2>
@@ -166,20 +166,20 @@
                     <td>#{i18n.t('root (Root → Menüsteuerung)')}</td>
                 </tr>
             </table>
-            <p> <c:set var="satz37" value="#{i18n.t('Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.').split('%[0-9]')}"/>#{satz37[0]}<b>#{satz37[1]}</b>#{satz37[2]}<b>#{satz37[3]}</b>#{satz37[4]} #{i18n.t('Es können mehrere gleichzeitig Nein sagen.')}
+            <p> <c:set var="satz37" value="#{i18n.t('Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die Sie zuerst beheben müssen.').split('%[0-9]')}"/>#{satz37[0]}<b>#{satz37[1]}</b>#{satz37[2]}<b>#{satz37[3]}</b>#{satz37[4]} #{i18n.t('Es können mehrere gleichzeitig Nein sagen.')}
                 <c:set var="satz38" value="#{i18n.t('Zeigt die Mandanten-Spalte %1«Root-Zweig: für root vom Mandantenfilter ausgenommen»%2, hat die Liste hier bewusst nicht entschieden.').split('%[0-9]')}"/>#{satz38[0]}<i>#{satz38[1]}</i>#{satz38[2]} </p>
             <p> <c:set var="satz39" value="#{i18n.t('Der Schalter %1Nur ausgeblendete Menüpunkte%2 reduziert die Tabelle auf die Fälle, um die es geht.').split('%[0-9]')}"/>#{satz39[0]}<b>#{satz39[1]}</b>#{satz39[2]} <c:set var="satz40" value="#{i18n.t('Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 – eine sehr kleine Zahl ist der Hinweis auf eine ungepflegte Whitelist.').split('%[0-9]')}"/>#{satz40[0]}<i>#{satz40[1]}</i>#{satz40[2]} </p>
 
             <h2 id="impersonate">#{i18n.t('7. Impersonate')}</h2>
-            <p> <c:set var="satz41" value="#{i18n.t('Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers').split('%[0-9]')}"/>#{satz41[0]}<b>#{satz41[1]}</b>. <c:set var="satz42" value="#{i18n.t('Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.').split('%[0-9]')}"/>#{satz42[0]}<b>#{satz42[1]}</b>#{satz42[2]} <c:set var="satz43" value="#{i18n.t('Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.').split('%[0-9]')}"/>#{satz43[0]}<i>#{satz43[1]}</i>#{satz43[2]} </p>
+            <p> <c:set var="satz41" value="#{i18n.t('Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers').split('%[0-9]')}"/>#{satz41[0]}<b>#{satz41[1]}</b>. <c:set var="satz42" value="#{i18n.t('Um zu sehen, was ein bestimmter Benutzer sieht, übernehmen Sie in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnen Sie dann die Diagnose.').split('%[0-9]')}"/>#{satz42[0]}<b>#{satz42[1]}</b>#{satz42[2]} <c:set var="satz43" value="#{i18n.t('Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.').split('%[0-9]')}"/>#{satz43[0]}<i>#{satz43[1]}</i>#{satz43[2]} </p>
             <div class="anl-tip">
                 #{i18n.t('Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht mehr» zur Ursache: impersonieren, Diagnose öffnen, nach dem Menüpunkt filtern, Grund ablesen.')}
             </div>
-            <p> <c:set var="satz44" value="#{i18n.t('Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.').split('%[0-9]')}"/>#{satz44[0]}<b>#{satz44[1]}</b>#{satz44[2]} #{i18n.t('Beende Impersonate, bevor du etwas änderst.')}
+            <p> <c:set var="satz44" value="#{i18n.t('Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.').split('%[0-9]')}"/>#{satz44[0]}<b>#{satz44[1]}</b>#{satz44[2]} #{i18n.t('Beenden Sie Impersonate, bevor Sie etwas ändern.')}
             </p>
 
             <h2 id="mandanten">#{i18n.t('8. Mandanten anlegen und entfernen')}</h2>
-            <p> <c:set var="satz45" value="#{i18n.t('Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.').split('%[0-9]')}"/>#{satz45[0]}<b>#{satz45[1]}</b>#{satz45[2]}
+            <p> <c:set var="satz45" value="#{i18n.t('Unter %1Root → Mandate%2 legen Sie Mandanten an und ordnen Benutzer zu.').split('%[0-9]')}"/>#{satz45[0]}<b>#{satz45[1]}</b>#{satz45[2]}
                 #{i18n.t('Zwei Dinge, die dort regelmässig für Verwirrung sorgen')}:
             </p>
             <h3>#{i18n.t('Mandantenzugehörigkeit gibt es zweimal')}</h3>
@@ -190,7 +190,7 @@
             <p> <c:set var="satz48" value="#{i18n.t('Wer prüfen will, ob einem Mandanten noch jemand zugeordnet ist, muss %1beide%2 ansehen.').split('%[0-9]')}"/>#{satz48[0]}<b>#{satz48[1]}</b>#{satz48[2]} #{i18n.t('Die Prüfung vor dem Entfernen tut das inzwischen.')}
             </p>
             <h3>#{i18n.t('Mandantennamen sind nicht case-konsistent')}</h3>
-            <div class="anl-warn"> <c:set var="satz49" value="#{i18n.t('In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.').split('%[0-9]')}"/>#{satz49[0]}<span class="anl-key">#{satz49[1]}</span>#{satz49[2]}<span class="anl-key">#{satz49[3]}</span>#{satz49[4]}<span class="anl-key">#{satz49[5]}</span>#{satz49[6]}<b>#{satz49[7]}</b>#{satz49[8]} </div>
+            <div class="anl-warn"> <c:set var="satz49" value="#{i18n.t('In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleichen Sie beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst halten Sie einen Mandanten für leer, der es nicht ist.').split('%[0-9]')}"/>#{satz49[0]}<span class="anl-key">#{satz49[1]}</span>#{satz49[2]}<span class="anl-key">#{satz49[3]}</span>#{satz49[4]}<span class="anl-key">#{satz49[5]}</span>#{satz49[6]}<b>#{satz49[7]}</b>#{satz49[8]} </div>
             <h3>#{i18n.t('«Aus Verwaltung entfernen» löscht keine Fachdaten')}</h3>
             <p> <c:set var="satz50" value="#{i18n.t('Der Knopf entfernt genau das, was das Framework besitzt: die %1Menükonfiguration%2 des Mandanten und damit seinen Eintrag in der Auswahlliste.').split('%[0-9]')}"/>#{satz50[0]}<b>#{satz50[1]}</b>#{satz50[2]} <c:set var="satz51" value="#{i18n.t('Die %1Fachdaten der Anwendung%2 – Zeiterfassung, Rechnungen, Cron-Konfiguration und so weiter – bleiben bestehen.').split('%[0-9]')}"/>#{satz51[0]}<b>#{satz51[1]}</b>#{satz51[2]} #{i18n.t('Das Framework kennt diese Tabellen nicht und kann sie nicht löschen.')}
             </p>
@@ -215,7 +215,7 @@
             </div>
             <div class="anl-card">
                 <b>#{i18n.t('«Ich komme selbst nicht mehr in die Menüsteuerung.»')}</b><br/>
-                #{i18n.t('Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.')} <c:set var="satz57" value="#{i18n.t('Falls doch: fehlt dir die Rolle %1ROOT').split('%[0-9]')}"/>#{satz57[0]}<span class="anl-key">#{satz57[1]}</span>.
+                #{i18n.t('Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.')} <c:set var="satz57" value="#{i18n.t('Falls doch: fehlt Ihnen die Rolle %1ROOT').split('%[0-9]')}"/>#{satz57[0]}<span class="anl-key">#{satz57[1]}</span>.
             </div>
         </div>
     </ui:define>
