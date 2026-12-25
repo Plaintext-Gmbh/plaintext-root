@@ -107,6 +107,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
      * Export entities to JSON file
      */
     public void exportEntities() {
+        exportFile = null; // nur die Datei dieses Klicks
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
             addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");

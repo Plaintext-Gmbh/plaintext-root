@@ -250,7 +250,7 @@
 
             <p:dialog styleClass="mobile-safe" header="#{i18n.t('Benutzer Details')}" id="dlg" widgetVar="dlg" modal="true" showEffect="fade" hideEffect="fade" resizable="false" height="700">
                 <!-- Karte 3173: the selected user exists once per session, a second tab can change it -->
-                <pt:formularEintrag key="#{myUserBackingBean.selected.id}"/>
+                <pt:formularEintrag id="eintrag" key="#{myUserBackingBean.selected.id}|#{myUserBackingBean.selected.passwordless}"/>
 
                 <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
 
@@ -284,7 +284,7 @@
                              remain. Absolute ids (leading colon), otherwise PrimeFaces searches
                              relative to the dialog and finds nothing. -->
                         <p:selectBooleanCheckbox id="passwordlessChk" value="#{myUserBackingBean.selected.passwordless}">
-                            <p:ajax process="@this" update=":fm:pwLabelZelle :fm:pwFeldZelle"/>
+                            <p:ajax process="@this" update=":fm:pwLabelZelle :fm:pwFeldZelle :fm:eintrag"/>
                         </p:selectBooleanCheckbox>
                         <h:outputText value=" #{i18n.t('Login nur über OIDC möglich')}" styleClass="pt-klein pt-leise"/>
                     </h:panelGroup>
@@ -411,7 +411,7 @@
             <p:dialog id="rollenEntzugDlg" widgetVar="rollenEntzugDlg" styleClass="mobile-safe"
                       header="#{i18n.t('Rollen-Entzug bestätigen')}"
                       modal="true" resizable="false" closable="false">
-                <pt:formularEintrag key="#{myUserBackingBean.selected.id}"/>
+                <pt:formularEintrag key="#{myUserBackingBean.selected.id}|#{myUserBackingBean.selected.passwordless}"/>
                 <h:panelGroup layout="block" styleClass="mb-3 pt-lesebreite">
                     <i class="pi pi-exclamation-triangle"
                        style="font-size: 1.4rem; color: var(--orange-500); vertical-align: middle; margin-right: 8px;"/>

@@ -15,6 +15,8 @@
     <ui:define name="content">
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <!-- Karte 3173: mit Modus, er bestimmt, was die Haekchen bedeuten -->
+            <pt:formularEintrag key="#{mandateMenuBackingBean.selected.mandateName}|#{mandateMenuBackingBean.selected.whitelistMode}"/>
             <!-- Request from Daniel, 29 August 2026: info button for the guide (no menu entry of its own any more). -->
 
         <pt:seitenkopf titel="#{i18n.t('Mandat-spezifische Menükonfiguration')}">

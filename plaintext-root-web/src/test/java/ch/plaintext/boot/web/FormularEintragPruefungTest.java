@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import jakarta.faces.component.UICommand;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIForm;
@@ -56,6 +57,7 @@ class FormularEintragPruefungTest {
     private final Map<String, String> anfrage = new HashMap<>();
     private final List<String> neuZeichnen = new ArrayList<>(List.of("fm:tbl"));
     private final MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class);
+    private final MockedStatic<PlaintextSecurityHolder> mandat = mockStatic(PlaintextSecurityHolder.class);
 
     private final UIViewRoot seite = new UIViewRoot();
     private final FormularEintrag eintrag = new FormularEintrag();
@@ -66,6 +68,7 @@ class FormularEintragPruefungTest {
 
     FormularEintragPruefungTest() {
         statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+        mandat.when(PlaintextSecurityHolder::getMandat).thenReturn("a");
         when(faces.getExternalContext()).thenReturn(ext);
         when(faces.getAttributes()).thenReturn(new HashMap<>());
         when(faces.getPartialViewContext()).thenReturn(teil);
@@ -84,12 +87,13 @@ class FormularEintragPruefungTest {
     @AfterEach
     void schliessen() {
         statisch.close();
+        mandat.close();
     }
 
     @Test
     @DisplayName("Der gezeigte Eintrag ist noch der gewählte: alles läuft normal")
     void gleicherEintrag() {
-        anfrage.put(ID, "7");
+        anfrage.put(ID, "a|7");
         klickAuf(imDialog);
         assertTrue(abgeschickt(imDialog));
         nichtAbgewiesen();
@@ -99,16 +103,27 @@ class FormularEintragPruefungTest {
     @DisplayName("Neuer Eintrag ohne Nummer: der leere Schlüssel gilt")
     void neuerEintrag() {
         eintrag.getAttributes().remove("key");
-        anfrage.put(ID, "");
+        anfrage.put(ID, "a|");
         klickAuf(imDialog);
         assertTrue(abgeschickt(imDialog));
         nichtAbgewiesen();
     }
 
     @Test
+    @DisplayName("Neuer Eintrag, inzwischen in einem anderen Mandat: abgewiesen")
+    void neuerEintragNachMandatswechsel() {
+        eintrag.getAttributes().remove("key");
+        anfrage.put(ID, "a|");
+        mandat.when(PlaintextSecurityHolder::getMandat).thenReturn("b");
+        klickAuf(imDialog);
+        verify(faces).validationFailed();
+        verify(faces).renderResponse();
+    }
+
+    @Test
     @DisplayName("Anderer Eintrag gewählt: der Klick im Dialog endet, bevor ein Wert gelesen wird")
     void klickImDialog() {
-        anfrage.put(ID, "8");
+        anfrage.put(ID, "a|8");
         klickAuf(imDialog);
         verify(faces).validationFailed();
         verify(faces).renderResponse();
@@ -119,7 +134,7 @@ class FormularEintragPruefungTest {
     @DisplayName("Knopf ohne Ajax: er steht nur als Name in der Anfrage und wird trotzdem abgewiesen")
     void knopfOhneAjax() {
         when(teil.isPartialRequest()).thenReturn(false);
-        anfrage.put(ID, "8");
+        anfrage.put(ID, "a|8");
         anfrage.put("fm:knopfAussen", "");
         anfrage.put("fm:feld", "ein mitgeschicktes Feld ist kein Klick");
         anfrage.put("fm:tblAussen:spalte:filter", "");
@@ -135,7 +150,7 @@ class FormularEintragPruefungTest {
     @ValueSource(strings = {"kopf", "spalte:filter", "0:zeile"})
     @DisplayName("Tabellen: Knopf im Kopf, Filterfeld und Knopf in der Zeile, ohne Ausnahme und nur im Dialog abgewiesen")
     void klickInTabelle(String klick) {
-        anfrage.put(ID, "8");
+        anfrage.put(ID, "a|8");
         anfrage.put("jakarta.faces.source", "fm:tblAussen:" + klick);
         pruefeAnfrage();
         nichtAbgewiesen();
@@ -159,6 +174,26 @@ class FormularEintragPruefungTest {
     }
 
     @Test
+    @DisplayName("Derselbe Tab öffnet nach einem Eingabefehler einen anderen Eintrag: der alte Text verfällt")
+    void anderenEintragOeffnen() {
+        when(faces.isPostback()).thenReturn(true);
+        imDialog.setValue("getippt");
+        ausserhalb.setValue("Filter");
+        anfrage.put(ID, "a|7");
+        vorDerAusgabe();
+        assertTrue(imDialog.isLocalValueSet(), "gleicher Eintrag: der getippte Text bleibt für die Korrektur");
+        anfrage.put(ID, "a|8");
+        vorDerAusgabe();
+        assertFalse(imDialog.isLocalValueSet());
+        assertTrue(ausserhalb.isLocalValueSet());
+        nichtAbgewiesen();
+    }
+
+    private void vorDerAusgabe() {
+        new FormularEintragPruefung().beforePhase(new PhaseEvent(faces, PhaseId.RENDER_RESPONSE, mock(Lifecycle.class)));
+    }
+
+    @Test
     @DisplayName("Seite ohne das Tag bleibt unberührt")
     void ohneTag() {
         eintrag.setRendered(false);
@@ -174,7 +209,7 @@ class FormularEintragPruefungTest {
         when(faces.getResponseWriter()).thenReturn(seite);
         eintrag.encodeBegin(faces);
         verify(seite).writeAttribute(eq("name"), eq(ID), any());
-        verify(seite).writeAttribute(eq("value"), eq("7"), any());
+        verify(seite).writeAttribute(eq("value"), eq("a|7"), any());
         assertEquals("ch.plaintext", eintrag.getFamily());
     }
 

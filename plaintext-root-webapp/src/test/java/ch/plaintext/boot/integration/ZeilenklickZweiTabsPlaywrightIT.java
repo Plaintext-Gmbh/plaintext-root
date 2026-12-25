@@ -5,7 +5,10 @@ package ch.plaintext.boot.integration;
 
 import ch.plaintext.mailtemplate.service.MailTemplateService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
+import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
@@ -13,6 +16,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +33,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -89,8 +96,10 @@ class ZeilenklickZweiTabsPlaywrightIT {
 
     @LocalServerPort int port;
     @Autowired MyUserRepository userRepository;
+    @Autowired UserMandateRepository userMandateRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired MailTemplateService mailTemplateService;
+    @Autowired MandateMenuVisibilityService menuService;
 
     private Playwright playwright;
     private Browser browser;
@@ -377,6 +386,159 @@ class ZeilenklickZweiTabsPlaywrightIT {
                 }
             }
         }
+    }
+
+    @Test
+    @DisplayName("Benutzerdialog: nach einem Eingabefehler bleiben Angaben und Mandate des nächsten Benutzers unverändert")
+    void nachEingabefehlerAnderenOeffnen() {
+        String a = "rest-3173-a@example.org", b = "rest-3173-b@example.org";
+        benutzerMitMandaten(a, "rest-3173-a", "default");
+        benutzerMitMandaten(b, "rest-3173-b", "rest-3173-a");
+        try (BrowserContext ctx = browser.newContext()) {
+            Page seite = anmelden(ctx);
+            oeffneBenutzer(seite, a);
+            seite.fill("#fm\\:vorname", "Text von A");
+            seite.fill("#fm\\:username", "keine Adresse");
+            speichern(seite);
+            seite.locator("#fm\\:dlg .ui-dialog-titlebar-close").click();
+            seite.locator("#fm\\:tbl_data tr").filter(new Locator.FilterOptions().setHasText(b))
+                    .locator("button[title='Bearbeiten']").click();
+            seite.waitForFunction("n => document.getElementById('fm:username')?.value === n", b);
+            assertEquals("anfang", seite.locator("#fm\\:vorname").inputValue());
+            seite.locator("#fm\\:dlg:visible").waitFor();
+            speichern(seite);
+            seite.locator("#fm\\:dlg").waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+
+            MyUserEntity gespeichert = userRepository.findByUsername(b);
+            assertEquals("anfang", gespeichert.getVorname());
+            assertEquals("rest-3173-b", gespeichert.getMandat());
+            assertEquals(List.of("rest-3173-a"), userMandateRepository.findByUsername(b).stream().map(UserMandate::getMandat).toList());
+        } finally {
+            for (String name : List.of(a, b)) {
+                userMandateRepository.deleteAll(userMandateRepository.findByUsername(name));
+                Optional.ofNullable(userRepository.findByUsername(name)).ifPresent(userRepository::delete);
+            }
+        }
+    }
+
+    private void benutzerMitMandaten(String name, String mandat, String zusatz) {
+        MyUserEntity user = new MyUserEntity();
+        user.setUsername(name);
+        user.setPassword(passwordEncoder.encode(PASSWORT));
+        user.addRole("USER");
+        user.setMandat(mandat);
+        user.setVorname("anfang");
+        userRepository.save(user);
+        UserMandate weiteres = new UserMandate();
+        weiteres.setUsername(name);
+        weiteres.setMandat(zusatz);
+        weiteres.setActive(true);
+        userMandateRepository.save(weiteres);
+    }
+
+    @Test
+    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft nicht das Mandat des zweiten")
+    void formularOhneAjax() {
+        String a = "menu-3173-a", b = "menu-3173-b";
+        for (String mandat : List.of(a, b)) {
+            MyUserEntity user = new MyUserEntity(); // die Übersicht zeigt nur Mandate, die ein Benutzer hat
+            user.setUsername(mandat + "@example.org");
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat(mandat);
+            userRepository.save(user);
+        }
+        menuService.saveConfig(a, Set.of("Nur A"), false);
+        menuService.saveConfig(b, Set.of("Nur B"), true);
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            oeffneMenu(tabA, a);
+            oeffneMenu(tabB, b);
+
+            tabA.locator("button:has-text('Speichern')").click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            tabB.navigate(url("/mandatemenu.html"));
+            for (String mandat : List.of(a, b)) {
+                String zeile = tabB.locator("[id$='mandatesTable_data'] tr")
+                        .filter(new Locator.FilterOptions().setHasText(mandat)).innerText();
+                assertTrue(zeile.contains(mandat.equals(a) ? "Nur A" : "Nur B"), zeile);
+                assertFalse(zeile.contains(mandat.equals(a) ? "Nur B" : "Nur A"), zeile);
+            }
+
+            // Gleiches Mandat, aber der zweite Tab schaltet den Modus um
+            oeffneMenu(tabA, a);
+            oeffneMenu(tabB, a);
+            tabB.locator("button:has-text('wechseln')").click();
+            tabB.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+            tabA.locator("button:has-text('Speichern')").click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+
+            oeffneMenu(tabA, a);
+            tabA.locator("button:has-text('Speichern')").click();
+            tabA.waitForURL(u -> u.contains("mandatemenu."));
+        } finally {
+            Stream.of(a, b).map(m -> userRepository.findByUsername(m + "@example.org")).filter(Objects::nonNull)
+                    .forEach(userRepository::delete);
+            Stream.of(a, b).map(menuService::getOrCreateConfig).forEach(menuService::deleteConfig);
+        }
+    }
+
+    @Test
+    @DisplayName("Cron: Der Dialog ist geschützt, und die Liste im ersten Tab bleibt bedienbar")
+    void cronNeuOeffnen() {
+        String ausdruck = "[id='fm:tbl_data'] button:has(.pi-calendar)", feld = "#fm\\:crone";
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            tabA.navigate(url("/cron.html"));
+            tabB.navigate(url("/cron.html"));
+            tabA.locator(ausdruck).nth(0).click();
+            tabA.locator(feld).waitFor();
+            tabB.locator(ausdruck).nth(1).click();
+            tabB.locator(feld).waitFor();
+
+            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+
+            // «Bitte diesen Eintrag neu öffnen» muss ohne Neuladen gehen
+            tabA.locator("#fm\\:bem .ui-dialog-titlebar-close").click();
+            tabA.locator(ABGEWIESEN).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            tabA.locator(ausdruck).nth(0).click();
+            tabA.locator(feld).waitFor();
+            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
+            tabA.locator(feld).waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            assertEquals(0, tabA.locator(ABGEWIESEN).count());
+        }
+    }
+
+    @Test
+    @DisplayName("Freigabe-Links: der erste Tab legt keinen Link für das Objekt des zweiten an")
+    void freigabeLinkFuerAnderesObjekt() {
+        String knopf = "#fm\\:frg-neu", nichtGefunden = ".ui-messages-error:has-text('nicht gefunden')";
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            tabA.navigate(url("/nosec/freigabelinks-probe.xhtml?id=1"));
+            tabB.navigate(url("/nosec/freigabelinks-probe.xhtml?id=2"));
+
+            tabA.locator(knopf).click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            assertEquals(0, tabA.locator(nichtGefunden).count(), "Die Aktion darf nicht laufen");
+
+            // Kein Modul kennt den Typ der Probe: «nicht gefunden» belegt, dass die Aktion im richtigen Tab laeuft.
+            tabB.locator(knopf).click();
+            tabB.locator(nichtGefunden).first().waitFor();
+            assertEquals(0, tabB.locator(ABGEWIESEN).count());
+        }
+    }
+
+    private void oeffneMenu(Page seite, String mandat) {
+        seite.navigate(url("/mandatemenu.html"));
+        seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))
+                .locator("button:has-text('Bearbeiten')").click();
+        seite.waitForURL(u -> u.contains("mandatemenudetail"));
+        seite.locator("button:has-text('Speichern')").waitFor();
     }
 
     private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";

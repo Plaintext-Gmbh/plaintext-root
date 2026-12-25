@@ -3,7 +3,8 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:c="jakarta.tags.core"
-                xmlns:p="http://primefaces.org/ui">
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pt="http://plaintext.ch/ui">
     <!--
       pt:freigabeLinks (Karte 1476): Freigabe-Links ohne Anmeldung zu einem Objekt anlegen, auflisten und
       widerrufen. Recht r oder rw, Ablauf in Tagen (0 = unbefristet), optional ein Teil des Objekts.
@@ -25,6 +26,8 @@
     <c:set var="ptFrgId" value="#{empty freigabeId ? 'frg' : freigabeId}"/>
 
     <h:panelGroup layout="block" id="#{ptFrgId}" styleClass="pt-freigabe">
+        <!-- Karte 3173: objektId kommt oft aus einer Session-Bean, der Link gilt dem gezeigten Objekt. -->
+        <pt:formularEintrag key="#{typ}|#{objektId}|#{teil}"/>
         <p:messages id="#{ptFrgId}-meldungen" showDetail="true" closable="true"/>
 
         <h:panelGroup layout="block" rendered="#{not empty objektId}"

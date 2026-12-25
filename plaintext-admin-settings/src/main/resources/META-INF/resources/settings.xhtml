@@ -118,6 +118,8 @@
                       showEffect="fade" hideEffect="fade" styleClass="mobile-safe" id="settingDialog">
 
                 <h:panelGroup id="dialogContent" rendered="#{settingsBackingBean.selected != null}">
+                    <!-- Karte 3173: mit Typ, er bestimmt das Eingabefeld. Wer den Typ aendert, zeichnet darum «eintrag» mit neu, ebenso Speichern: Es uebernimmt den getippten Schluessel, auch wenn es danach scheitert. -->
+                    <pt:formularEintrag id="eintrag" key="#{settingsBackingBean.selected.key}|#{settingsBackingBean.selected.mandat}|#{settingsBackingBean.selected.valueType}"/>
                     <h:panelGrid columns="2" id="settingPanel" styleClass="pt-formular">
                         <h:outputText value="#{i18n.t('Schlüssel')}:"/>
                         <p:inputText value="#{settingsBackingBean.selected.key}" required="true"
@@ -136,7 +138,7 @@
                         <p:selectOneMenu value="#{settingsBackingBean.selected.valueType}" styleClass="w-30rem max-w-full">
                             <f:selectItems value="#{settingsBackingBean.valueTypes}"
                                          var="t" itemLabel="#{t}" itemValue="#{t}"/>
-                            <p:ajax update="valueInput" process="@this"/>
+                            <p:ajax update="valueInput eintrag" process="@this"/>
                         </p:selectOneMenu>
 
                         <h:outputText value="#{i18n.t('Wert')}:"/>
@@ -176,7 +178,7 @@
 
                     <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{settingsBackingBean.save()}"
-                                     update="fm:tbl fm:loeschen"
+                                     update="fm:tbl fm:loeschen eintrag"
                                      process="settingDialog"
                                      oncomplete="if (args &amp;&amp; !args.validationFailed) PF('dlg').hide()"/>
                 </h:panelGroup>

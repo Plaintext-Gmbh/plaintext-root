@@ -150,11 +150,12 @@
                     <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
                 </h:panelGroup>
                 <ui:fragment rendered="#{exportImport}">
+                    <!-- Karte 3173: actionListener, denn p:fileDownload laeuft vor action -->
                     <p:commandButton value="#{i18n.t('Herunterladen')}"
                                      icon="pi pi-download"
                                      styleClass="ui-button-success"
                                      ajax="false"
-                                     action="#{bean.exportEntities()}">
+                                     actionListener="#{bean.exportEntities()}">
                         <p:fileDownload value="#{bean.exportFile}"/>
                     </p:commandButton>
                     <p:commandButton value="#{i18n.t('Import')}"
@@ -245,6 +246,7 @@
                   hideEffect="fade"
                   height="700"
                   dynamic="true">
+            <pt:formularEintrag key="#{bean.selectedEntityType.entityName}|#{empty bean.selectedEntity ? 'zu' : bean.getEntityId(bean.selectedEntity)}"/>
 
             <h:panelGrid columns="2" styleClass="pt-formular dialog-grid">
                 <c:forEach items="#{bean.editableFields}" var="field">

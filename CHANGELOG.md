@@ -12,6 +12,18 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- `pt:formularEintrag` now also protects the dialogs and forms of OIDC, settings, translations, cron, menu configuration and the
+  generic data administration (Karte 3173).
+- `pt:freigabeLinks` uses `pt:formularEintrag` itself. Nothing to change in the modules that use the tag (Karte 3173).
+
+### Fixed
+- Forms with `pt:formularEintrag`: input kept after a failed validation is dropped when the same tab opens another entry (Karte 3173).
+- The key of `pt:formularEintrag` includes the tenant. Menu configuration, settings and users also include the switch that decides which
+  fields exist (Karte 3173).
+- Generic data administration: the key of a row consists of all id fields, and the export delivers the chosen data on the first click
+  (Karte 3173).
+
 ## [3.214.0] - 2026-12-25
 
 ### Security
