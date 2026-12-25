@@ -149,22 +149,22 @@ class ErrorDispatchChainTest {
     @Test
     @DisplayName("Karte 3236: Browser bekommen die eigene Fehlerseite in ihrer Sprache, Clients weiterhin JSON")
     void browserGetsOwnErrorPageAndClientsKeepJson() {
-        String body = fehlenderParameter("text/html,*/*;q=0.8");
+        String body = fehler(400, "text/html,*/*;q=0.8");
         assertTrue(body.contains("<html lang=\"fr\"") && body.contains("Cela n'a pas fonctionné"), body);
         assertTrue(!body.contains("Whitelabel") && !body.contains("token"), body);
 
-        body = fehlenderParameter("application/json");
-        assertTrue(body.startsWith("{") && body.contains("\"status\":400"), body);
+        body = fehler(406, "application/json");
+        assertTrue(body.startsWith("{") && body.contains("\"status\":406"), body);
     }
 
-    /** 400 on a path that needs no account. */
-    private String fehlenderParameter(String accept) {
+    /** An error on a path that needs no account: a parameter is missing, and the page exists as HTML only. */
+    private String fehler(int status, String accept) {
         HttpHeaders headers = new HttpHeaders();
         headers.set("Accept", accept);
         headers.set("Accept-Language", "fr-CH");
         ResponseEntity<String> r = client().exchange("http://localhost:" + port + "/password-reset/confirm", HttpMethod.GET,
                 new HttpEntity<>(headers), String.class);
-        assertEquals(400, r.getStatusCode().value());
+        assertEquals(status, r.getStatusCode().value());
         return r.getBody();
     }
 }
