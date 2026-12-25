@@ -20,6 +20,9 @@ exhaustive.
 ### Fixed
 - Pasting into a `p:inputNumber` with a decimal point: «1250,50» became 125050 and «1.250,50» became 1.25 (Karte 3208).
 - The message for an ambiguous or unreadable number appeared twice and only in German (Karte 3208).
+### Added
+- Rule `PlaintextVerbindungenTest`: a module that newly implements `ExternalCalendarProvider` is red and is pointed to
+  `VerbindungsQuelle`; time tracking and the calendar itself stay as they are (Karte 3197).
 
 ## [3.210.0] - 2026-12-25
 
