@@ -227,6 +227,11 @@ class RootPagesPlaywrightIT {
         seite.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
     }
 
+    /** Sichtbar im Growl der Seite, nicht in einem Dialog, der sich gerade schliesst. */
+    private static void warteAufMeldung(Page seite, String text) {
+        seite.locator(".ui-growl-item").getByText(text).first().waitFor();
+    }
+
     private void importiere(Page seite, Path datei) {
         seite.evaluate("() => PF('importDialog').show()");
         seite.locator("#importForm input[type=file]").setInputFiles(datei);
@@ -260,12 +265,12 @@ class RootPagesPlaywrightIT {
         tab2.navigate(url("/rootentities.html"));
         waehleArt(tab2, "MyUserEntity");
         importiere(page, datei);
-        page.getByText("In einem anderen Tab").first().waitFor();
+        warteAufMeldung(page, "In einem anderen Tab");
         assertEquals("nachher", mandat.get(), "Import trotz fremder Art");
 
         // Tab 2 zeigt MyUserEntity, die Datei enthaelt aber UserMandate
         importiere(tab2, datei);
-        tab2.getByText("Die Datei passt nicht zur gewählten Art").first().waitFor();
+        warteAufMeldung(tab2, "Die Datei passt nicht zur gewählten Art");
         assertEquals(benutzer, userRepository.count(), "Import hat Benutzer angelegt");
         assertEquals("nachher", mandat.get());
 
@@ -277,13 +282,13 @@ class RootPagesPlaywrightIT {
         List<Download> downloads = new ArrayList<>();
         page.onDownload(downloads::add);
         page.locator("#listForm").getByText("Herunterladen").click();
-        page.getByText("In einem anderen Tab").first().waitFor();
+        warteAufMeldung(page, "In einem anderen Tab");
         assertEquals(List.of(), downloads);
 
         // Gegenprobe: richtige Art, richtige Datei
         waehleArt(page, "UserMandate");
         importiere(page, datei);
-        page.getByText("Import erfolgreich").first().waitFor();
+        warteAufMeldung(page, "Import erfolgreich");
         assertEquals("vorher", mandat.get(), "Import hat nichts geschrieben");
         userMandateRepository.deleteById(id);
     }
