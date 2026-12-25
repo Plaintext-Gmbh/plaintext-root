@@ -177,15 +177,15 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
         }
     }
 
-    /**
-     * Import entities from JSON file
-     */
     /** Karte 3255: Arten mit eigener Verwaltung werden dort gepflegt, ihr Export bleibt. */
     public boolean isImportErlaubt() {
         EntityDescriptor art = getSelectedEntityType();
         return art != null && !isNurLesen() && !EntityRegistryService.isSecuritySensitive(art.getEntityName());
     }
 
+    /**
+     * Import entities from JSON file
+     */
     public void importEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {

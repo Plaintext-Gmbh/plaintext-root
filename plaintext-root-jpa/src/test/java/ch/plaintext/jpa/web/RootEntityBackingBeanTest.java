@@ -601,7 +601,7 @@ class RootEntityBackingBeanTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"ApiToken", "MyRememberMe", "MagicLinkToken", "UserMandate", "MyUserEntity", "DestructiveActionAudit"})
+    @ValueSource(strings = {"ApiToken", "MyRememberMe", "MagicLinkToken", "EmailAnmeldung", "UserMandate", "MyUserEntity", "DestructiveActionAudit"})
     void import_nichtFuerArtenMitEigenerVerwaltung(String name) {
         EntityDescriptor art = art(Fahrzeug.class);
         assertTrue(importErlaubt(art));
