@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.211.0] - 2026-12-25
+
 ### Added
 - Rule `PlaintextVerbindungenTest`: a module that newly implements `ExternalCalendarProvider` is red and is pointed to
   `VerbindungsQuelle`; time tracking, appointment booking and the calendar itself stay as they are (Karte 3197).
