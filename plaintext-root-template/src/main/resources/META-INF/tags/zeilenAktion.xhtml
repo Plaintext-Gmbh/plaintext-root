@@ -1,0 +1,47 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                xmlns:c="jakarta.tags.core"
+                xmlns:p="http://primefaces.org/ui">
+    <!--
+      pt:zeilenAktion — Zeilenaktion in einer Tabelle, die den Eintragsschluessel render-zeitfest
+      mitschickt (Karte 3173).
+
+      Warum: eine Zeilenaktion der Form Aktion-gleich-Bearbeiten-von-Zeile wird beim Klick serverseitig ueber den Zeilenindex
+      gegen die aktuelle Liste aufgeloest. Zwei Tabs und eine geaenderte Liste genuegen, damit der
+      Klick den falschen Eintrag trifft — auch beim Loeschen. Dieses Tag rendert stattdessen ein
+      f:param mit dem Schluessel der Zeile; die Bean-Methode (ohne Argument) liest ihn ueber
+      ch.plaintext.boot.plugins.jsf.ZeilenSchluessel und sucht den Eintrag nur in der Liste, die
+      der Benutzer sehen darf. Nicht gefunden: ZeilenSchluessel.fehltMeldung setzt
+      validationFailed, und nachErfolg laeuft nicht.
+
+      Ablauf wie bei pt:deleteButton (dort der ausfuehrliche Kommentar, Karte 3120/3173): action
+      kommt als Wertausdruck an, das Lesen IST der Aufruf — gebunden an actionListener
+      (attributes.get) liest der Klick sie genau einmal. nachErfolg (JavaScript nach dem Klick) laeuft
+      nur, wenn die Zeile gefunden wurde. Der Name beginnt bewusst nicht mit «on»: das hielten die
+      CSP-Regeln fuer ein Inline-Ereignis. header ist ein Name, den EL selbst aufloest (Faces-Map statt leer), daher der
+      Vergleich — PlaintextTaglibVertragTest prueft beides (Karte 3126).
+
+      REQUIRED: action (Bean-Methode ohne Argument, am Tag mit leeren Klammern uebergeben),
+               key (stabiler Schluessel der Zeile, z.B. deren Id), update
+      OPTIONAL: icon, title, value, btnClass, btnRendered, btnDisabled, nachErfolg,
+                message + header (setzen die Rueckfrage; ohne message kein p:confirm)
+    -->
+    <p:commandButton value="#{value}"
+                     icon="#{empty icon ? 'pi pi-pencil' : icon}"
+                     title="#{empty title ? i18n.t('Bearbeiten') : title}"
+                     actionListener="#{facesContext.attributes.get(action)}"
+                     update="#{update}"
+                     process="@this"
+                     oncomplete="#{empty nachErfolg ? '' : 'if (args &amp;&amp; !args.validationFailed) {'.concat(nachErfolg).concat('}')}"
+                     rendered="#{empty btnRendered ? true : btnRendered}"
+                     disabled="#{empty btnDisabled ? false : btnDisabled}"
+                     styleClass="ui-button-flat #{btnClass}">
+        <f:param name="ptZeilenSchluessel" value="#{key}"/>
+        <c:if test="#{not empty message}">
+            <p:confirm header="#{empty header or header eq facesContext.externalContext.requestHeaderMap ? i18n.t('Bestätigung') : header}"
+                       message="#{message}"
+                       icon="pi pi-exclamation-triangle"/>
+        </c:if>
+    </p:commandButton>
+</ui:composition>

@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -118,6 +119,22 @@ public class MandateBackingBean implements Serializable {
 
     public void selectMandat() {
         log.debug("Selected mandat: {}", selectedMandat);
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante der Zeilenauswahl — der Mandantenname kommt als
+     * render-zeitfester Request-Parameter (f:param in mandate.xhtml). Die Auswahl wird nur
+     * gesetzt, wenn der Schluessel in der Liste steht, die der Benutzer sehen darf; sonst
+     * bleibt alles beim Alten und eine Meldung erscheint.
+     */
+    public void selectMandatBySchluessel() {
+        String schluessel = ZeilenSchluessel.text();
+        if (schluessel != null && mandate.contains(schluessel)) {
+            selectedMandat = schluessel;
+            log.debug("Selected mandat: {}", selectedMandat);
+        } else {
+            ZeilenSchluessel.fehltMeldung();
+        }
     }
 
     public void createMandat() {

@@ -61,6 +61,14 @@
         <source>tags/deleteButton.xhtml</source>
     </tag>
 
+    <!-- Karte 3173: Zeilenaktion mit render-zeitfest mitgeschicktem Eintragsschluessel
+         (f:param ptZeilenSchluessel) — behebt den Zwei-Tabs-Fehler, bei dem ein Klick
+         ueber den Zeilenindex den falschen Eintrag trifft. -->
+    <tag>
+        <tag-name>zeilenAktion</tag-name>
+        <source>tags/zeilenAktion.xhtml</source>
+    </tag>
+
     <!-- Bedienbereich einer Tabelle: Profile, Spaltenwahl, Spaltenbreiten.
          Braucht zusaetzlich plaintext-root-common (ch.plaintext.boot.table.TableSettings samt
          mitgelieferter Ablage UserPreferenceTableStateStore, Karte 1077) — als einziges Tag

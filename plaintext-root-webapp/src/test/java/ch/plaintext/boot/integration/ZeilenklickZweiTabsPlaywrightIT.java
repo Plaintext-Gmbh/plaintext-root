@@ -1,0 +1,286 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://www.mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.integration;
+
+import ch.plaintext.mailtemplate.service.MailTemplateService;
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.testsupport.EmbeddedPg;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Karte 3173, Schritt 2 (Repro, kein Umbau): zwei Tabs in <b>derselben</b> Sitzung, die Liste
+ * aendert sich im zweiten Tab, ein Klick im ersten Tab trifft den falschen Eintrag.
+ *
+ * <p>Fund: «Listenseiten halten ihre Liste je Sitzung und loesen einen Klick
+ * ueber die Zeilennummer auf.» Die Zeilenaktion wird beim Klick serverseitig ueber den
+ * Zeilenindex gegen die <i>aktuelle</i> Liste aufgeloest — der Stift auf Zeile B loescht oder
+ * oeffnet dann den Eintrag, der seit dem Rendern auf B's Position gerutscht ist.</p>
+ *
+ * <p>Zwei Seiten, die beiden Uebergabearten aus der Messung auf 3173:</p>
+ * <ul>
+ *   <li><b>Objekt-Uebergabe</b> (Modul-Seite): mailtemplates.xhtml,
+ *       {@code actionListener="#{mailTemplateBean.edit(t)"} — das Objekt wird beim Decodieren
+ *       ueber den Zeilenindex neu aufgeloest, die Referenz schuetzt nicht.</li>
+ *   <li><b>Selektion / kein Argument</b> (root-Seite): mandate.xhtml,
+ *       {@code p:commandLink} mit {@code f:setPropertyActionListener value="#{mandat}"} und
+ *       {@code action="#{mandateBackingBean.selectMandat()}"} — dasselbe in Gruen.</li>
+ * </ul>
+ *
+ * <p><b>Determinismus.</b> Die Listenreihenfolge von mandate.xhtml kommt aus einem HashSet und
+ * ist nicht vorhersagbar; deshalb liest der Test die tatsaechliche DOM-Reihenfolge im ersten Tab
+ * und loescht im zweiten Tab genau den Vorgaenger W der angeklickten Zeile X. Danach rutscht der
+ * stale dargestellte Nachfolger Y auf X's Platz — erwarteter (falscher) Treffer ist also Y.</p>
+ *
+ * <p>Beide Tests erwarten das <b>KORREKTE</b> Verhalten (Klick auf X trifft X). Sie sind heute
+ * rot — genau das ist der Beleg fuer den Fund; nach der Behebung auf 3173 muessen sie gruen
+ * werden.</p>
+ *
+ * <p>Aufbau wie {@link TabellenstandZweiBenutzerPlaywrightIT}: eingebettetes PostgreSQL,
+ * Chromium headless; ohne installiertes Chromium ueberspringt sich die Klasse.</p>
+ */
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = {
+                "spring.docker.compose.enabled=false",
+                "plaintext.cron.default-enabled=false",
+                "plaintext.cron.default-startup=false"
+        }
+)
+@ActiveProfiles("test")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class ZeilenklickZweiTabsPlaywrightIT {
+
+    private static final String ADMIN = "pw-3173-admin";
+    private static final String PASSWORT = "Playwright-2026!";
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        EmbeddedPg.registrieren(registry, "zeilenklickzweitabsplaywrightit");
+    }
+
+    @LocalServerPort int port;
+    @Autowired MyUserRepository userRepository;
+    @Autowired PasswordEncoder passwordEncoder;
+    @Autowired MailTemplateService mailTemplateService;
+
+    private Playwright playwright;
+    private Browser browser;
+
+    private String url(String path) {
+        return "http://localhost:" + port + path;
+    }
+
+    @BeforeAll
+    void launchBrowserUndBenutzer() {
+        try {
+            playwright = Playwright.create();
+            browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
+        } catch (RuntimeException e) {
+            org.junit.jupiter.api.Assumptions.assumeTrue(false, "Chromium not installed: " + e.getMessage());
+        }
+        if (userRepository.findByUsername(ADMIN) == null) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(ADMIN);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("ADMIN");
+            user.addRole("USER");
+            user.addRole("ROOT");
+            user.setMandat("default");
+            userRepository.save(user);
+        }
+    }
+
+    @AfterAll
+    void closeBrowser() {
+        if (browser != null) browser.close();
+        if (playwright != null) playwright.close();
+    }
+
+    private Page anmelden(BrowserContext kontext) {
+        Page seite = kontext.newPage();
+        seite.navigate(url("/login.html"));
+        seite.fill("#username", ADMIN);
+        seite.fill("#password", PASSWORT);
+        seite.locator("#password").press("Enter");
+        seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
+        return seite;
+    }
+
+    /** Texte der sichtbaren Zeilen, umlaufsicher getrimmt. */
+    private static List<String> zeilenTexte(Locator zeilen) {
+        List<String> texte = new ArrayList<>();
+        for (String roh : zeilen.allInnerTexts()) {
+            texte.add(roh.strip());
+        }
+        return texte;
+    }
+
+    // ------------------------------------------------------------------ Objekt-Uebergabe (Modul-Seite)
+
+    @Test
+    @DisplayName("Objekt-Uebergabe: Stift auf Zeile B laedt nach Loeschung in Tab 2 den falschen Override")
+    void objektUebergabeModulMailtexte() {
+        String a = "mt-3173-a", b = "mt-3173-b", c = "mt-3173-c";
+        mailTemplateService.save("default", a, "Betreff A", "Body A", false);
+        mailTemplateService.save("default", b, "Betreff B", "Body B", false);
+        mailTemplateService.save("default", c, "Betreff C", "Body C", false);
+
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            tabA.navigate(url("/mailtemplates.html"));
+            tabA.locator("#fm\\:tbl").waitFor();
+
+            List<String> reihen = zeilenTexte(tabA.locator("#fm\\:tbl_data tr"));
+            int idxB = indexMitPrefix(reihen, b);
+            String w = prefix(reihen.get(idxB - 1));
+            String erwarteterFalscher = prefix(reihen.get(idxB + 1));
+
+            // Tab 2, dieselbe Sitzung: Vorgaenger W loeschen (frisches DOM = aktuelle Liste)
+            Page tabB = ctx.newPage();
+            tabB.navigate(url("/mailtemplates.html"));
+            tabB.locator("#fm\\:tbl").waitFor();
+            tabB.locator("#fm\\:tbl_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(w))
+                    .locator("button[title*='entfernen']")
+                    .click();
+            tabB.locator(".ui-confirmdialog-yes:visible").click();
+            tabB.locator("#fm\\:tbl_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(w))
+                    .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
+
+            // Tab 1, veraltetes DOM: Stift auf der Zeile, die noch B zeigt
+            tabA.locator("#fm\\:tbl_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(b))
+                    .locator("button[title='Override ändern']")
+                    .click();
+            String geladen = warteAufFeld(tabA, "#fm\\:key");
+
+            // Karte 3173: genau ein Klick = genau ein Durchlauf — die Aktion darf nicht doppelt
+            // laufen (FacesMessage pro Lauf; zwei Laeufe haetten zwei Meldungen geschrieben).
+            assertEquals(1, tabA.locator(".ui-growl-item").count(),
+                    "Die Aktion lief nicht genau einmal — Growl-Meldungen: "
+                            + tabA.locator(".ui-growl-item").allTextContents());
+
+            assertEquals(b, geladen,
+                    "Karte 3173 reproduziert: Stift auf '" + b + "' laedt nach dem Loeschen von '"
+                            + w + "' im zweiten Tab den Eintrag auf dessen Platz ('"
+                            + erwarteterFalscher + "') statt '" + b + "'");
+            assertNotEquals(erwarteterFalscher, geladen);
+        }
+    }
+
+    // ------------------------------------------------------------------ Selektion / kein Argument (root-Seite)
+
+    @Test
+    @DisplayName("Selektion ohne Argument: Klick auf Mandat B waehlt nach Loeschung in Tab 2 das falsche Mandat")
+    void selektionRootMandate() {
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            tabA.navigate(url("/mandate.html"));
+            tabA.locator(".mandat-item").first().waitFor();
+            for (String name : List.of("md-3173-a", "md-3173-b", "md-3173-c")) {
+                tabA.fill("#fm\\:newMandatName", name);
+                tabA.locator("button:has-text('Erstellen')").click();
+                tabA.locator(".mandat-item")
+                        .filter(new Locator.FilterOptions().setHasText(name))
+                        .waitFor();
+            }
+
+            List<String> reihen = zeilenTexte(tabA.locator(".mandat-item"));
+            // Tripel (W, X, Y) direkt hintereinander, W loeschbar (nicht "default"); mit drei
+            // erzeugten Mandaten neben "default" gibt es immer ein solches Tripel.
+            int[] wxy = tripelMitLoeschbaremVorgaenger(reihen);
+            String w = prefix(reihen.get(wxy[0]));
+            String x = prefix(reihen.get(wxy[1]));
+            String erwarteterFalscher = prefix(reihen.get(wxy[2]));
+
+            // Tab 2, dieselbe Sitzung: W auswaehlen und loeschen
+            Page tabB = ctx.newPage();
+            tabB.navigate(url("/mandate.html"));
+            tabB.locator(".mandat-item").first().waitFor();
+            tabB.locator(".mandat-item")
+                    .filter(new Locator.FilterOptions().setHasText(w))
+                    .click();
+            tabB.locator("button:has-text('Aus Verwaltung entfernen')").click();
+            tabB.locator(".ui-confirmdialog-yes:visible").click();
+            tabB.locator(".mandat-item")
+                    .filter(new Locator.FilterOptions().setHasText(w))
+                    .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
+
+            // Tab 1, veraltetes DOM: auf der Zeile klicken, die noch X zeigt
+            tabA.locator(".mandat-item")
+                    .filter(new Locator.FilterOptions().setHasText(x))
+                    .click();
+            tabA.locator(".mandat-item.selected").waitFor();
+            String gewaehlt = prefix(tabA.locator(".mandat-item.selected").innerText());
+
+            assertEquals(x, gewaehlt,
+                    "Karte 3173 reproduziert: Klick auf '" + x + "' waehlt nach dem Loeschen von '"
+                            + w + "' im zweiten Tab den Eintrag auf dessen Platz ('"
+                            + erwarteterFalscher + "') statt '" + x + "'");
+            assertNotEquals(erwarteterFalscher, gewaehlt);
+        }
+    }
+
+    /** Erster whitespace-getrennter Teil des Eintrags (ab " " haengt u.a. " (aktiv)"). */
+    private static String prefix(String zeile) {
+        return zeile.split("\\s+", 2)[0];
+    }
+
+    private static int indexMitPrefix(List<String> reihen, String name) {
+        for (int i = 0; i < reihen.size(); i++) {
+            if (prefix(reihen.get(i)).equals(name)) {
+                return i;
+            }
+        }
+        throw new AssertionError(name + " nicht in " + reihen);
+    }
+
+    private static int[] tripelMitLoeschbaremVorgaenger(List<String> reihen) {
+        for (int i = 0; i + 2 < reihen.size(); i++) {
+            if (!"default".equals(prefix(reihen.get(i)))) {
+                return new int[]{i, i + 1, i + 2};
+            }
+        }
+        throw new AssertionError("kein Tripel mit loeschbarem Vorgaenger in " + reihen);
+    }
+
+    /** Pollt ein Eingabefeld, bis es einen Wert traegt (Ajax-Update nach dem Klick). */
+    private static String warteAufFeld(Page seite, String selector) {
+        String wert = "";
+        for (int i = 0; i < 100; i++) {
+            wert = seite.locator(selector).inputValue();
+            if (!wert.isEmpty()) {
+                return wert;
+            }
+            seite.waitForTimeout(100);
+        }
+        throw new AssertionError("Feld " + selector + " blieb leer");
+    }
+}

@@ -4,6 +4,7 @@
 package ch.plaintext.i18n.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.MenuRegistry;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.table.TableColumn;
@@ -149,6 +150,40 @@ public class I18nBackingBean implements Serializable {
 
     public void select() {
         // Selected in UI
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Zeilenauswahl — die Übersetzungs-Id kommt als render-zeitfester
+     * Request-Parameter (f:param in i18n-translations.xhtml). Der Eintrag wird nur in der
+     * sichtbaren Liste gesucht ({@code translations}); nicht gefunden: {@code selected} bleibt
+     * unverändert und eine Meldung erscheint (Sicherheitsbedingung Entscheid Daniel, 3173).
+     */
+    public void selectBySchluessel() {
+        I18nTranslation treffer = sichtbareUebersetzung();
+        if (treffer == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        selected = treffer;
+    }
+
+    /** Karte 3173: Zwei-Tab-sichere Variante von {@link #delete}, Aufloesung wie {@link #selectBySchluessel}. */
+    public void deleteBySchluessel() {
+        I18nTranslation treffer = sichtbareUebersetzung();
+        if (treffer == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        selected = treffer;
+        delete();
+    }
+
+    private I18nTranslation sichtbareUebersetzung() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null || translations == null) {
+            return null;
+        }
+        return translations.stream().filter(t -> id.equals(t.getId())).findFirst().orElse(null);
     }
 
     public void clearSelection() {

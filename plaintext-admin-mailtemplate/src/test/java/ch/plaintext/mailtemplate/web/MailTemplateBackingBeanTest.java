@@ -3,10 +3,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.mailtemplate.web;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.mailtemplate.entity.MailTemplate;
 import ch.plaintext.mailtemplate.service.MailTemplateService;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +24,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,9 +32,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -195,5 +200,46 @@ class MailTemplateBackingBeanTest {
         bean.edit(override(3, "mahnung"));
 
         verify(facesContext, times(0)).addMessage(any(), any());
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    private void mitSchluessel(String wert) {
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, wert));
+    }
+
+    @Test
+    void editBySchluesselLaedtNurEintragAusDerSichtbarenListe() {
+        bean.setTemplates(List.of(override(1, "rechnung"), override(2, "mahnung")));
+        mitSchluessel("2");
+
+        bean.editBySchluessel();
+
+        assertEquals("mahnung", bean.getTemplateKey());
+        assertEquals(FacesMessage.SEVERITY_INFO, letzteMeldung().getSeverity());
+    }
+
+    @Test
+    void editBySchluesselMitFremderNummerTutNichts() {
+        bean.setTemplates(List.of(override(1, "rechnung")));
+
+        mitSchluessel("999999");
+        bean.editBySchluessel();
+
+        assertNull(bean.getTemplateKey());
+        assertEquals(FacesMessage.SEVERITY_WARN, letzteMeldung().getSeverity());
+    }
+
+    @Test
+    void deleteBySchluesselMitFremderNummerTutNichts() {
+        bean.setTemplates(List.of(override(1, "rechnung")));
+
+        mitSchluessel("999999");
+        bean.deleteBySchluessel();
+
+        verify(service, never()).deleteOverride(anyLong());
+        assertEquals(FacesMessage.SEVERITY_WARN, letzteMeldung().getSeverity());
     }
 }

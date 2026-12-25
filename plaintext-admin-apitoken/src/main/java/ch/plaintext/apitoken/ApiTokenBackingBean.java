@@ -7,6 +7,7 @@
 package ch.plaintext.apitoken;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -24,6 +25,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Map;
 
 /**
@@ -308,6 +310,29 @@ public class ApiTokenBackingBean implements Serializable {
         apiTokenService.invalidateToken(tokenId, userId, mandat);
         addInfo("Token wurde invalidiert.");
         loadTokens();
+    }
+
+    // ---------- Karte 3173: Zwei-Tab-sichere Varianten ----------
+    // Der Schluessel (Token-Id) kommt als render-zeitfester Request-Parameter (pt:zeilenAktion /
+    // pt:deleteButton mit key=...). Der Eintrag wird nur in der sichtbaren Liste gesucht
+    // ({@code tokens}); nicht gefunden: nichts tun und Meldung zeigen (Sicherheitsbedingung
+    // Entscheid Daniel, 3173). Der Service prueft zwar Eigentum und Mandat, getroffen wuerde
+    // trotzdem der falsche eigene Token.
+
+    public void regenerateTokenBySchluessel() {
+        sichtbarerToken().ifPresentOrElse(t -> regenerateToken(t.getId()), ZeilenSchluessel::fehltMeldung);
+    }
+
+    public void invalidateTokenBySchluessel() {
+        sichtbarerToken().ifPresentOrElse(t -> invalidateToken(t.getId()), ZeilenSchluessel::fehltMeldung);
+    }
+
+    private Optional<TokenDisplay> sichtbarerToken() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null) {
+            return Optional.empty();
+        }
+        return tokens.stream().filter(t -> id.equals(t.getId())).findFirst();
     }
 
     /**

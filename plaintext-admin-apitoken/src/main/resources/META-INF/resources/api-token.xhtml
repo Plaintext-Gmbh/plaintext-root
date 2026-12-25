@@ -187,27 +187,17 @@
                             </p:column>
 
                             <p:column headerText="#{i18n.t('Aktionen')}">
-                                <p:commandButton icon="pi pi-refresh"
-                                                 styleClass="ui-button-warning ui-button-rounded"
-                                                 title="#{i18n.t('Token erneuern')}"
-                                                 action="#{apiTokenBean.regenerateToken(t.id)}"
-                                                 update=":fm"
-                                                 process="@this">
-                                    <p:confirm header="#{i18n.t('Token erneuern?')}"
-                                               message="#{i18n.t('Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?')}"
-                                               icon="pi pi-exclamation-triangle"/>
-                                </p:commandButton>
-
-                                <p:commandButton icon="pi pi-ban"
-                                                 styleClass="ui-button-danger ui-button-rounded"
-                                                 title="#{i18n.t('Token invalidieren')}"
-                                                 action="#{apiTokenBean.invalidateToken(t.id)}"
-                                                 update=":fm"
-                                                 process="@this">
-                                    <p:confirm header="#{i18n.t('Token invalidieren?')}"
-                                               message="#{i18n.t('Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (t.tokenName))}"
-                                               icon="pi pi-exclamation-triangle"/>
-                                </p:commandButton>
+                                <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                                <pt:zeilenAktion action="#{apiTokenBean.regenerateTokenBySchluessel()}" key="#{t.id}"
+                                                 update=":fm" title="#{i18n.t('Token erneuern')}" icon="pi pi-refresh"
+                                                 btnClass="ui-button-warning ui-button-rounded"
+                                                 header="#{i18n.t('Token erneuern?')}"
+                                                 message="#{i18n.t('Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?')}"/>
+                                <pt:deleteButton action="#{apiTokenBean.invalidateTokenBySchluessel()}" key="#{t.id}"
+                                                 update=":fm" title="#{i18n.t('Token invalidieren')}" icon="pi pi-ban"
+                                                 btnClass="ui-button-rounded"
+                                                 header="#{i18n.t('Token invalidieren?')}"
+                                                 message="#{i18n.t('Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?').replace('%1', '' += (t.tokenName))}"/>
                             </p:column>
 
                         </p:dataTable>

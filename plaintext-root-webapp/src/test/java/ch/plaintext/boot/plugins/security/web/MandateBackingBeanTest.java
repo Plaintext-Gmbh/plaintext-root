@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -11,6 +12,7 @@ import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -479,5 +482,50 @@ class MandateBackingBeanTest {
         List<MyUserEntity> filtered = new ArrayList<>();
         bean.setFilteredUsers(filtered);
         assertSame(filtered, bean.getFilteredUsers());
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    private void mitSchluessel(String wert) {
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, wert));
+        mockedFaces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+    }
+
+    private MockedStatic<FacesContext> mockedFaces;
+
+    @Test
+    void selectMandatBySchluesselWaehltNurAusDerSichtbarenListe() {
+        mockedFaces = mockStatic(FacesContext.class);
+        bean.reload();
+        mitSchluessel("dev");
+
+        bean.selectMandatBySchluessel();
+
+        assertEquals("dev", bean.getSelectedMandat());
+        mockedFaces.close();
+    }
+
+    @Test
+    void selectMandatBySchluesselMitFremderNummerTutNichts() {
+        mockedFaces = mockStatic(FacesContext.class);
+        bean.setSelectedMandat("default");
+        bean.reload();
+        mitSchluessel("fremd-mandat");
+
+        bean.selectMandatBySchluessel();
+
+        assertEquals("default", bean.getSelectedMandat());
+        assertEquals(FacesMessage.SEVERITY_WARN, letzteMeldung().getSeverity());
+        // Karte 3173: die Weiterleitung per oncomplete bleibt nur aus, wenn validationFailed gesetzt ist
+        verify(facesContext).validationFailed();
+        mockedFaces.close();
+    }
+
+    private FacesMessage letzteMeldung() {
+        ArgumentCaptor<FacesMessage> captor = ArgumentCaptor.forClass(FacesMessage.class);
+        verify(facesContext).addMessage(isNull(), captor.capture());
+        return captor.getValue();
     }
 }

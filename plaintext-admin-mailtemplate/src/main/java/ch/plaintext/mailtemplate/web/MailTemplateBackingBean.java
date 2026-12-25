@@ -4,6 +4,7 @@
 package ch.plaintext.mailtemplate.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.mailtemplate.entity.MailTemplate;
 import ch.plaintext.mailtemplate.service.MailTemplateService;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Backing Bean for {@code mailtemplates.xhtml}: list of the mail text overrides of the current
@@ -104,6 +106,29 @@ public class MailTemplateBackingBean implements Serializable {
         body = entry.getBody();
         html = entry.isHtml();
         info("Override '" + entry.getTemplateKey() + "' geladen — ändern und speichern.");
+    }
+
+    /**
+     * Karte 3173: Zwei-Tab-sichere Variante von {@link #edit} — der Schluessel kommt als
+     * render-zeitfester Request-Parameter ({@code pt:zeilenAktion}). Der Eintrag wird nur in
+     * der Liste gesucht, die der Benutzer sehen darf ({@code templates}, je Mandat), nie
+     * direkt in der Datenbank. Nicht gefunden: nichts tun und Meldung zeigen.
+     */
+    public void editBySchluessel() {
+        findeSichtbarenEintrag().ifPresentOrElse(this::edit, ZeilenSchluessel::fehltMeldung);
+    }
+
+    /** Karte 3173: Zwei-Tab-sichere Variante von {@link #delete}, Aufloesung wie {@link #editBySchluessel}. */
+    public void deleteBySchluessel() {
+        findeSichtbarenEintrag().ifPresentOrElse(this::delete, ZeilenSchluessel::fehltMeldung);
+    }
+
+    private Optional<MailTemplate> findeSichtbarenEintrag() {
+        Long id = ZeilenSchluessel.id();
+        if (id == null || templates == null) {
+            return Optional.empty();
+        }
+        return templates.stream().filter(t -> id.equals(t.getId())).findFirst();
     }
 
     private void resetForm() {

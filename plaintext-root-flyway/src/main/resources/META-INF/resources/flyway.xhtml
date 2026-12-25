@@ -2,6 +2,7 @@
                 xmlns:pt="http://plaintext.ch/ui"
                 xmlns:h="http://xmlns.jcp.org/jsf/html"
                 xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 template="/includes/template.xhtml">
 
     <ui:define name="title">#{i18n.t('Flyway')}</ui:define>
@@ -57,11 +58,13 @@
                 </p:column>
 
                 <p:column headerText="#{i18n.t('Aktionen')}" width="9rem">
+                    <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
                     <p:commandButton value="#{i18n.t('Löschen')}"
-                                     action="#{flywayService.deleteHistoryEntry(row.getInstalledRank())}"
+                                     action="#{flywayService.deleteHistoryEntryBySchluessel()}"
                                      update="fm"
                                      styleClass="ui-button-danger"
                                      icon="pi pi-trash">
+                        <f:param name="ptZeilenSchluessel" value="#{row.installedRank}"/>
                         <p:confirm header="#{i18n.t('Bestätigung')}"
                                    message="#{i18n.t('Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.').replace('%1', '' += (row.getVersion()))}"
                                    icon="pi pi-exclamation-triangle"/>

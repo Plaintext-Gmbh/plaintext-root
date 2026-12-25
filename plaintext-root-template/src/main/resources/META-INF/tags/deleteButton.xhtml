@@ -1,5 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
                 xmlns:p="http://primefaces.org/ui">
     <!--
       pt:deleteButton — delete with a confirmation prompt.
@@ -12,6 +13,11 @@
       process="@this" is set and is not optional: without it the whole form runs through validation
       on the click, and an unfilled required field somewhere else entirely
       prevents the delete without any visible reason.
+
+      Karte 3173, optionales key: gesetzt auf den Schluessel der Zeile (z.B. deren Id) rendert der Knopf ein f:param mit dem
+      Eintragsschluessel; die Bean-Methode (ohne Argument) loest ueber
+      ch.plaintext.boot.plugins.jsf.ZeilenSchluessel auf und sucht den Eintrag nur in der
+      sichtbaren Liste. Ohne key bleibt das bisherige Verhalten.
 
       REQUIRED: action, update
       OPTIONAL: message, header, title, icon, btnClass, btnRendered, btnDisabled, value
@@ -37,6 +43,7 @@
                      rendered="#{empty btnRendered ? true : btnRendered}"
                      disabled="#{empty btnDisabled ? false : btnDisabled}"
                      styleClass="ui-button-flat ui-button-danger #{btnClass}">
+        <f:param name="ptZeilenSchluessel" value="#{key}" disable="#{empty key}"/>
         <p:confirm header="#{empty header or header eq facesContext.externalContext.requestHeaderMap ? i18n.t('Löschen') : header}"
                    message="#{empty message ? i18n.t('Wirklich löschen?') : message}"
                    icon="pi pi-exclamation-triangle"/>

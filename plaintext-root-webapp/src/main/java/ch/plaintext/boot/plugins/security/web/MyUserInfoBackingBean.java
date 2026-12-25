@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.web;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.apitoken.ApiTokenService;
@@ -375,6 +376,12 @@ public class MyUserInfoBackingBean implements Serializable {
         tokensZurPruefung.stream().filter(t -> t.id().equals(tokenId)).findFirst()
                 .ifPresent(t -> apiTokenService.invalidateToken(t.id(), user.getId(), t.mandat()));
         ladeTokensZurPruefung(user.getId());
+    }
+
+    /** {@link #widerrufeToken} for the token whose id the clicked row sent along (Karte 3173). */
+    public void widerrufeTokenBySchluessel() {
+        tokensZurPruefung.stream().filter(t -> ZeilenSchluessel.ist(t.id())).findFirst()
+                .ifPresentOrElse(t -> widerrufeToken(t.id()), ZeilenSchluessel::fehltMeldung);
     }
 
     /** "Keep the remaining tokens": closes the question. */

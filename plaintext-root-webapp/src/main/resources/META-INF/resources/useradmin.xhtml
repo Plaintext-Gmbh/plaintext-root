@@ -215,40 +215,35 @@
 
                 <p:column headerText="#{i18n.t('Bearbeiten')}"
                           width="#{myUserBackingBean.anzeige.breite('bearbeiten')}">
-                    <p:commandButton icon="pi pi-pencil"
-                                     actionListener="#{myUserBackingBean.edit(obj)}"
-                                     oncomplete="PF('dlg').show()"
-                                     update="fm"
-                                     process="@this"
-                                     title="#{i18n.t('Bearbeiten')}"/>
+                    <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                    <pt:zeilenAktion action="#{myUserBackingBean.editBySchluessel()}" key="#{obj.username}"
+                                     update="fm" title="#{i18n.t('Bearbeiten')}"
+                                     nachErfolg="PF('dlg').show()"/>
                 </p:column>
 
                 <p:column headerText="Rem.Me"
                           visible="#{myUserBackingBean.spalteSichtbar('remember')}"
                           width="#{myUserBackingBean.anzeige.breite('remember')}">
-                    <p:commandButton icon="pi pi-trash"
-                                     styleClass="ui-button-danger"
-                                     actionListener="#{myUserBackingBean.deleteRememberMeForUser(obj.username)}"
-                                     update="fm:tbl"
-                                     process="@this"
-                                     disabled="#{!myUserBackingBean.hasRememberMeEntries(obj.username)}"
-                                     title="#{i18n.t('Delete RememberMe')}"/>
+                    <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste.
+                         Bewusst ohne Rueckfrage wie bisher (das bisherige Verhalten bleibt). -->
+                    <pt:zeilenAktion action="#{myUserBackingBean.deleteRememberMeForUserBySchluessel()}" key="#{obj.username}"
+                                     update="fm:tbl" title="#{i18n.t('Delete RememberMe')}" icon="pi pi-trash"
+                                     btnClass="ui-button-danger"
+                                     btnDisabled="#{!myUserBackingBean.hasRememberMeEntries(obj.username)}"/>
                 </p:column>
 
                 <p:column headerText="#{i18n.t('Impersonate')}" rendered="#{myUserBackingBean.root}"
                           visible="#{myUserBackingBean.spalteSichtbar('impersonate')}"
                           width="#{myUserBackingBean.anzeige.breite('impersonate')}">
-                    <p:commandButton icon="pi pi-user-edit"
-                                     styleClass="ui-button-warning"
-                                     actionListener="#{myUserBackingBean.impersonateUser(obj)}"
+                    <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
+                    <pt:zeilenAktion icon="pi pi-user-edit" btnClass="ui-button-warning"
+                                     action="#{myUserBackingBean.impersonateUserBySchluessel()}"
+                                     key="#{obj.username}"
                                      update="@none"
-                                     process="@this"
-                                     disabled="#{obj.id == plaintextSecurity.id}"
-                                     title="#{i18n.t('Als dieser Benutzer anmelden')}">
-                        <p:confirm header="#{i18n.t('Bestätigung')}"
-                                   message="#{i18n.t('Wollen Sie sich wirklich als dieser Benutzer anmelden?')}"
-                                   icon="pi pi-exclamation-triangle"/>
-                    </p:commandButton>
+                                     btnDisabled="#{obj.id == plaintextSecurity.id}"
+                                     title="#{i18n.t('Als dieser Benutzer anmelden')}"
+                                     header="#{i18n.t('Bestätigung')}"
+                                     message="#{i18n.t('Wollen Sie sich wirklich als dieser Benutzer anmelden?')}"/>
                 </p:column>
 
             </p:dataTable>

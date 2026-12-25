@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.flyway;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationInfo;
 import org.flywaydb.core.api.MigrationInfoService;
@@ -11,6 +14,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -22,6 +26,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.List;
+import java.util.Map;
 import java.sql.Timestamp;
 import java.util.List;
 
@@ -29,7 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -168,5 +178,53 @@ class FlywayServiceTest {
         service.setDataSource(null);
         service.deleteHistoryEntry(1);
         verify(preparedStatement, never()).setInt(1, 1);
+    }
+
+    // ---------- Karte 3173: Sicherheitsbedingung «fremde Nummer» ----------
+
+    /** Stellt infoFromDatabase mit einem Eintrag (installed_rank 5) bereit, DB-Anbindung bleibt gemockt. */
+    private FlywayService serviceMitSichtbaremEintrag() {
+        FlywayService sichtbar = new FlywayService() {
+            @Override
+            public List<FlywaySchemaHistory> infoFromDatabase() {
+                FlywaySchemaHistory eintrag = new FlywaySchemaHistory();
+                eintrag.setInstalledRank(5);
+                return List.of(eintrag);
+            }
+        };
+        sichtbar.setDataSource(dataSource);
+        return sichtbar;
+    }
+
+    @Test
+    void deleteBySchluesselMitFremderNummerTutNichts() throws SQLException {
+        FlywayService sichtbar = serviceMitSichtbaremEintrag();
+        FacesContext facesContext = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, "999"));
+
+        try (MockedStatic<FacesContext> facesStatic = mockStatic(FacesContext.class)) {
+            facesStatic.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            sichtbar.deleteHistoryEntryBySchluessel();
+        }
+
+        verify(preparedStatement, never()).setInt(eq(1), anyInt());
+    }
+
+    @Test
+    void deleteBySchluesselMitEigenerNummerLoescht() throws SQLException {
+        FlywayService sichtbar = serviceMitSichtbaremEintrag();
+        FacesContext facesContext = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, "5"));
+
+        try (MockedStatic<FacesContext> facesStatic = mockStatic(FacesContext.class)) {
+            facesStatic.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            sichtbar.deleteHistoryEntryBySchluessel();
+        }
+
+        verify(preparedStatement).setInt(1, 5);
     }
 }

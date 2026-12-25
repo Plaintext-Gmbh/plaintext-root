@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.web;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -496,6 +497,25 @@ class MyUserInfoBackingBeanExtendedTest {
             verify(apiTokenService).invalidateToken(12L, 7L, "b");
             verify(apiTokenService, never()).invalidateToken(eq(99L), any(), any());
             assertEquals(1, bean.getTokensZurPruefung().size());
+        }
+    }
+
+    @Test
+    void widerrufeTokenBySchluessel_nurEinesAusDerListe() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            aenderePasswort();
+            jakarta.faces.context.ExternalContext ext = mock(jakarta.faces.context.ExternalContext.class);
+            when(facesContext.getExternalContext()).thenReturn(ext);
+
+            when(ext.getRequestParameterMap()).thenReturn(java.util.Map.of(ZeilenSchluessel.PARAM, "99"));
+            bean.widerrufeTokenBySchluessel();
+            verify(apiTokenService, never()).invalidateToken(any(), any(), any());
+            verify(facesContext).validationFailed();
+
+            when(ext.getRequestParameterMap()).thenReturn(java.util.Map.of(ZeilenSchluessel.PARAM, "12"));
+            bean.widerrufeTokenBySchluessel();
+            verify(apiTokenService).invalidateToken(12L, 7L, "b");
         }
     }
 
