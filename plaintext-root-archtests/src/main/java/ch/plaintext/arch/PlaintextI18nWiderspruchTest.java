@@ -17,8 +17,11 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -71,6 +74,8 @@ class PlaintextI18nWiderspruchTest {
     private static final Pattern RELEASE = Pattern.compile("<release>([^<]+)</release>");
     private static final Pattern ARTIFACT = Pattern.compile("<artifactId>\\s*([^<\\s]+)\\s*</artifactId>");
     private static final int GLEICHZEITIG = 6;
+
+    private static final Set<String> NICHT_LESEN = Set.of("target", "node_modules", ".git");
 
     record Schluessel(String text, String sprache) {
     }
@@ -143,14 +148,29 @@ class PlaintextI18nWiderspruchTest {
 
     /** Seed files below any {@code src/main} that lie in none of the folders found: moved or nested too deep. */
     static List<String> uebersehen(Path reactor, List<Path> gefunden) {
-        try (Stream<Path> dateien = Files.walk(reactor)) {
-            return dateien.filter(p -> gefunden.stream().noneMatch(p::startsWith))
-                    .map(p -> reactor.relativize(p).toString().replace('\\', '/'))
-                    .filter(p -> p.matches("(.*/)?src/main/(.*/)?i18n/.*\\.csv") && !p.matches("(.*/)?(target|node_modules|\\.git)/.*"))
-                    .sorted().toList();
+        List<String> uebersehen = new ArrayList<>();
+        try {
+            Files.walkFileTree(reactor, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult preVisitDirectory(Path ordner, BasicFileAttributes attribute) {
+                    // not entered at all: a parallel build deletes folders in target while this scan runs
+                    return NICHT_LESEN.contains(String.valueOf(ordner.getFileName())) || gefunden.contains(ordner)
+                            ? FileVisitResult.SKIP_SUBTREE : FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path datei, BasicFileAttributes attribute) {
+                    String name = reactor.relativize(datei).toString().replace('\\', '/');
+                    if (name.matches("(.*/)?src/main/(.*/)?i18n/.*\\.csv")) {
+                        uebersehen.add(name);
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+            });
         } catch (IOException e) {
             throw new UncheckedIOException("Reactor nicht lesbar: " + reactor, e);
         }
+        return uebersehen.stream().sorted().toList();
     }
 
     /** Rows of each artifact that its last release does not contain in the same wording. */

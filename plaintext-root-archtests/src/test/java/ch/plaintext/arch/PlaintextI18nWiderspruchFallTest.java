@@ -12,6 +12,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /** Seed files the scan does not find must be reported, otherwise the comparison is green without having read them (Karte 3238). */
 class PlaintextI18nWiderspruchFallTest {
@@ -39,6 +40,18 @@ class PlaintextI18nWiderspruchFallTest {
         datei("modul-a/src/main/resources/daten/liste.csv");
 
         assertEquals(List.of(), PlaintextI18nWiderspruchTest.uebersehen(reactor, List.of()));
+    }
+
+    /** A folder in {@code target} that cannot be read, or disappears during a parallel build, must not matter. */
+    @Test
+    void liestTargetGarNichtErst() throws IOException {
+        Path gesperrt = datei("modul-a/target/weg/x.csv");
+        assumeTrue(gesperrt.toFile().setReadable(false) && !Files.isReadable(gesperrt), "root reads everything");
+        try {
+            assertEquals(List.of(), PlaintextI18nWiderspruchTest.uebersehen(reactor, List.of()));
+        } finally {
+            gesperrt.toFile().setReadable(true); // so that JUnit can delete it
+        }
     }
 
     private Path datei(String name) throws IOException {
