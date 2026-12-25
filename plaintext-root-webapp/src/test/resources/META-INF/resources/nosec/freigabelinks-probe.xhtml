@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui" xmlns:pt="http://plaintext.ch/ui">
+<!-- Nur Test (Karte 3173): pt:freigabeLinks mit einem Objekt, das je Sitzung nur einmal gewaehlt ist. -->
+<h:head/>
+<h:body>
+    <h:outputText rendered="#{not facesContext.postback}" value="#{sessionScope.freigabeProbe = param.id}"/>
+    <h:form id="fm">
+        <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+        <p:growl id="growl"><p:autoUpdate/></p:growl>
+        <pt:freigabeLinks typ="probe-3173" objektId="#{sessionScope.freigabeProbe}"/>
+    </h:form>
+</h:body>
+</html>

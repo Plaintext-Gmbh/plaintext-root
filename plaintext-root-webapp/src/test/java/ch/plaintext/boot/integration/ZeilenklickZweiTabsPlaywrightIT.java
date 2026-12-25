@@ -453,6 +453,27 @@ class ZeilenklickZweiTabsPlaywrightIT {
         }
     }
 
+    @Test
+    @DisplayName("Freigabe-Links: der erste Tab legt keinen Link für das Objekt des zweiten an")
+    void freigabeLinkFuerAnderesObjekt() {
+        String knopf = "#fm\\:frg-neu", nichtGefunden = ".ui-messages-error:has-text('nicht gefunden')";
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            tabA.navigate(url("/nosec/freigabelinks-probe.xhtml?id=1"));
+            tabB.navigate(url("/nosec/freigabelinks-probe.xhtml?id=2"));
+
+            tabA.locator(knopf).click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            assertEquals(0, tabA.locator(nichtGefunden).count(), "Die Aktion darf nicht laufen");
+
+            // Kein Modul kennt den Typ der Probe: «nicht gefunden» belegt, dass die Aktion im richtigen Tab laeuft.
+            tabB.locator(knopf).click();
+            tabB.locator(nichtGefunden).first().waitFor();
+            assertEquals(0, tabB.locator(ABGEWIESEN).count());
+        }
+    }
+
     private void oeffneMenu(Page seite, String mandat) {
         seite.navigate(url("/mandatemenu.html"));
         seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))

@@ -15,6 +15,8 @@ exhaustive.
 ### Changed
 - `pt:formularEintrag` now also protects the dialogs and forms of OIDC, settings, translations, cron, menu configuration and the
   generic data administration (Karte 3173).
+- `pt:freigabeLinks` creates no link when a second tab has opened another object in the meantime, and says so. Nothing to change in the
+  modules that use the tag (Karte 3173).
 
 ### Fixed
 - Text left over from a failed validation is dropped when the same tab opens another entry in a form with `pt:formularEintrag`; before,
