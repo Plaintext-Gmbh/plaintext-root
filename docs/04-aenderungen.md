@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3173 | Delete buttons above the list (`settings.xhtml`, `i18n-translations.xhtml`, `mandate.xhtml`, `entityverwaltung.xhtml`) send the key of the entry they show. `ZeilenSchluessel.fehltMeldung()` redraws nothing when the rejected click came from outside a list |
 | 2026-12-25 | 3173 | New `pt:zeilenFeld key=…` for fields in a table row that save at once, checked by `ZeilenFeldPruefung` before JSF writes the value. `ZeileWegListener` reports a row that no longer exists. `pt:dateiAblage`, `pt:freigabeLinks` and the notification bell send the key of the entry; `ZeilenklickAufloesungRegelTest` covers more tags |
 | 2026-12-25 | 3197, 3238 | `VerbindungsAngebot.gehoertZu` for offers that are part of another one, the constructor without it stays. [CONNECTIONS.md](CONNECTIONS.md): state of steps 4, 7 and 8. `PlaintextI18nWiderspruchTest` is red instead of skipped when the reactor has seed files the scan does not find |
 | 2026-12-25 | 3236 | The forms of registration and password reset show the reason after a return with `pt-abgelaufen=1` |
