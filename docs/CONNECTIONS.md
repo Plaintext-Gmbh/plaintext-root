@@ -61,10 +61,13 @@ there and could create share links. Targets therefore inject `ObjectProvider<Ver
 
 ### Connecting a new module
 
+Needs root 3.208.0 or newer. Your side can be built and tested today. It appears on the page only from [step 2](#steps) on, until then no
+released `plaintext-modul-freigabe` reads it.
+
 1. Implement `VerbindungsQuelle` or `VerbindungsZiel` as a Spring bean.
 2. Publish `VerbindungGeaendert` after a change (optional, the state is correct without it).
 3. Write one test with a second person and a second tenant.
-4. Nothing else. The module appears on the page by itself.
+4. Nothing else. From step 2 on the module appears on the page by itself.
 
 ## Levels and tenants
 

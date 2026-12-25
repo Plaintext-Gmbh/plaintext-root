@@ -36,13 +36,8 @@ releases and deploys nothing.
 
 ## Build and local start
 
-- PostgreSQL: `docker compose up -d` → port **5434**, database `plaintext_root`, user/password
-  `plaintext`/`plaintext` (volume `~/plaintext-root-db`). Those are the defaults in
-  `plaintext-root-webapp/src/main/resources/application.yml` (`DB_HOST`/`DB_PORT`/`DB_NAME`/
-  `DB_USER`/`DB_PASSWORD` override them).
-- `./build 0` = bring compose up + `mvn spring-boot:run -pl plaintext-root-webapp`
-  (the wrapper sources `~/codeplain/plaintext-scripts`). Without the wrapper: the same two
-  commands.
+- Start by hand: `README.md`. Port 5434 and the other defaults are in `plaintext-root-webapp/src/main/resources/application.yml`.
+- `./build 0` does the same in one command (the wrapper sources `~/codeplain/plaintext-scripts`).
 - `./build 1` = Maven snapshot build. Releases run **only** through CI (see below); do not use
   the local release commands (`./build 3/5/56`) here.
 - The dev profile is active (`spring.profiles.active: dev`): cookie `secure=false`, so that
@@ -50,24 +45,15 @@ releases and deploys nothing.
 
 ## Tests
 
-- JaCoCo gate (armed since 29 August 2026): `mvn verify` fails when a module drops below 40 % line
-  coverage (`jacoco.coverage.minimum` in the parent). A module below that gets tests or — with a
-  stated reason and a date — its own `<jacoco.coverage.minimum>` in its pom, never 0. Tests
-  belong in the module of the class under test, otherwise they do not count there (the lesson
-  from root-web).
-- `mvn clean test` — unit tests + JaCoCo. `mvn clean verify` — additionally the ITs; they boot
-  an **embedded PostgreSQL** (`io.zonky.test:embedded-postgres`, Karte 451), **no** Docker and
-  no Testcontainers. `-DskipITs` skips them.
-- Playwright ITs (`*PlaywrightIT` in `plaintext-root-webapp`): locally they need a Chromium once — commands in
-  `CONTRIBUTING.md` ("Playwright UI tests"). CI runs exactly those listed under `-Dit.test=` in `.woodpecker/playwright.yml`;
-  add a new class there. The image tag in that file must match the Playwright version in `plaintext-root-webapp/pom.xml`. The
-  ITs start the application themselves.
+- Commands and the Chromium for the Playwright ITs: `CONTRIBUTING.md`. All tests use an embedded PostgreSQL, no Docker and no Testcontainers.
+- JaCoCo gate: `mvn verify` fails when a module drops below 40 % line coverage. The remedy is tests, or a minimum of its own with reason and date,
+  never 0. Tests belong in the module of the class under test, otherwise they do not count there.
+- CI runs only the Playwright ITs listed under `-Dit.test=` in `.woodpecker/playwright.yml`; add a new class there. The image tag in that file
+  must match the Playwright version in `plaintext-root-webapp/pom.xml`.
 - Invariant tests that like to go red: `CsrfFormInvariantTest`, `MenuLinkInvariantTest` (every
   link ends in `.html`, every view has a rule), `SeitenrechteInvariantTest` (menu roles against
   `ROOT_ONLY_PAGES`/`ADMIN_PAGES`), `PlaintextMobileFormLinterTest` (`p:dialog` without a fixed
   px width) and the rest of the ArchUnit and linter suite in `plaintext-root-archtests`.
-- Testcontainers ITs of other repositories fail locally without Docker — not relevant here, root
-  uses embedded-postgres.
 
 ## CI and release flow
 
@@ -87,13 +73,10 @@ Woodpecker (`https://ci.plaintext.ch`), files in `.woodpecker/`, explained in `d
   secrets, OIDC, Flyway, modules, tenants, menu diagnostics, …) and `ADMIN_PAGES` (user admin,
   mail texts, `Rollenzuteilung`, sessions, …). A new admin/root page goes in there, not only into
   the menu.
-- Page Access Guard (`plaintext-root-pageguard`): the root application runs in
-  `plaintext.security.page-guard.mode: STRICT` (fail-closed, parent roles inherited). The
-  framework default stays `REPORT`, so that the applications do not lock themselves out of their
-  detail views on an update. A detail page without a menu entry → `aliases`, a genuinely public
-  page → `allowlist`. Docs: `docs/security/PAGE_ACCESS_GUARD.md`, ADR 0004.
-- Module roles: `plaintext.menu.module-roles.<modulKey>=<role>` switches a module per
-  application; `admin`/`root` bypass them (`docs/ROLE_REGISTRY.md`).
+- Page Access Guard: the root application runs in `STRICT` (fail-closed), the framework default stays `REPORT` so that applications do not lock
+  themselves out on an update. A detail page without a menu entry → `aliases`, a genuinely public page → `allowlist`:
+  `docs/security/PAGE_ACCESS_GUARD.md`.
+- Roles for whole modules: `docs/ROLE_REGISTRY.md`.
 - CSRF applies to `.xhtml`/`.html` as well — ViewState is not CSRF protection.
 - Session by cookie only (`tracking-modes: cookie`, `SessionTrackingConfig` in root-web),
   `same-site: lax` deliberately (OIDC returns), `secure` on by default.
