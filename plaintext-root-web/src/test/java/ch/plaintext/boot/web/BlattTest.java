@@ -1,6 +1,5 @@
 package ch.plaintext.boot.web;
 
-import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
