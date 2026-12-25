@@ -9,10 +9,11 @@ git config --global --add safe.directory "$PWD"
 ZIEL=${CI_COMMIT_TARGET_BRANCH:-master}
 git fetch -q origin "+refs/heads/$ZIEL:refs/remotes/origin/$ZIEL"
 mvn -B -q install -DskipTests
-mkdir -p target
-git diff -U0 "origin/$ZIEL...HEAD" > target/sonar-pr.diff
 
-until curl -s "$API/system/status" | grep -q '"UP"'; do sleep 2; done
+until curl -s "$API/system/status" | grep -q '"UP"'; do
+  [ "$SECONDS" -lt 150 ] || { echo "SonarQube ist nach ${SECONDS} s nicht bereit, siehe Dienst sonarqube."; exit 1; }
+  sleep 2
+done
 echo "SonarQube bereit nach ${SECONDS} s"
 for sprache in java xml; do
   sq -X POST "$API/qualityprofiles/set_default" --data-urlencode "language=$sprache" \
@@ -22,4 +23,7 @@ TOKEN=$(sq -X POST "$API/user_tokens/generate" -d name=pr | sed 's/.*"token":"\(
 
 mvn -B -q sonar:sonar -Dsonar.host.url=http://sonarqube:9000 -Dsonar.token="$TOKEN" \
   -Dsonar.projectKey=pr -Dsonar.qualitygate.wait=true
+# Written last: the step befunde takes the file as proof that the scan is complete.
+mkdir -p target
+git diff -U0 "origin/$ZIEL...HEAD" > target/sonar-pr.diff
 echo "Scan fertig nach ${SECONDS} s"

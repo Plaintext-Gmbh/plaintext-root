@@ -27,6 +27,8 @@ services:
     # Same version as on the NAS, otherwise the rules differ.
     image: sonarqube:26.12.0.136340-community
     failure: ignore
+    # Woodpecker starts in the workspace, the image looks for lib/ relative to its own directory.
+    directory: /opt/sonarqube
     environment:
       SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
       SONAR_TELEMETRY_ENABLE: "false"

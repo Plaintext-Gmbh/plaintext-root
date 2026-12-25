@@ -9,6 +9,7 @@ Zeigt die Sonar-Befunde auf den geaenderten Zeilen eines PR (Karte 3230), aufger
 """
 import base64
 import json
+import os
 import re
 import sys
 import urllib.request
@@ -63,6 +64,8 @@ def selbsttest():
 
 
 def main(url, diffdatei):
+    if not os.path.exists(diffdatei):
+        sys.exit("Der Scan ist nicht fertig geworden.")
     with open(diffdatei, encoding="utf-8", errors="replace") as f:
         zeilen = geaenderte_zeilen(f.read())
     befunde = lade(url)
