@@ -7,7 +7,9 @@ META-INF/resources/includes/topbar.xhtml :: userPreferencesBackingBean.setLangua
 #
 # Seiten aus Modulen, die diese Webapp nur als Abhaengigkeit mitbringt. Sie werden im jeweiligen Modul behoben (Stufe 2).
 META-INF/resources/anforderungdetail.xhtml
+META-INF/resources/modulauswahl.xhtml
 META-INF/resources/module.xhtml
+META-INF/resources/muster-liste.xhtml
 META-INF/resources/notifications.xhtml
 META-INF/resources/secrets.xhtml
 META-INF/resources/sidecars.xhtml
