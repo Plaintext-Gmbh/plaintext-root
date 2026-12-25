@@ -699,9 +699,9 @@ Magic-Link;it;Magic-Link
 Magic-Link an meine Adresse senden;en;Send magic link to my address
 Magic-Link an meine Adresse senden;fr;Envoyer le Magic-Link à mon adresse
 Magic-Link an meine Adresse senden;it;Invia il Magic-Link al mio indirizzo
-Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;en;We will send a one-time login link to your e-mail address.
-Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;fr;Nous vous envoyons un lien de connexion à usage unique à votre adresse e-mail.
-Wir senden dir einen einmaligen Anmelde-Link an deine E-Mail-Adresse.;it;Le inviamo un link di accesso monouso al suo indirizzo e-mail.
+Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;en;We will send a one-time login link to your e-mail address.
+Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;fr;Nous vous envoyons un lien de connexion à usage unique à votre adresse e-mail.
+Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;it;Le inviamo un link di accesso monouso al suo indirizzo e-mail.
 #
 # --- topbar.xhtml
 Suchen… (⌘K);en;Search… (⌘K)
@@ -1328,9 +1328,9 @@ Touren;it;Tour
 Geführte Touren anzeigen;en;Show guided tours
 Geführte Touren anzeigen;fr;Afficher les visites guidées
 Geführte Touren anzeigen;it;Mostra i tour guidati
-Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;en;After you finish a tour, tours switch off by themselves. Switch them back on here.
-Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;fr;Après une visite terminée, les visites se désactivent d'elles-mêmes. Réactive-les ici.
-Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schaltest du sie wieder ein.;it;Dopo un tour completato, i tour si disattivano da soli. Riattivali qui.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schalten Sie sie wieder ein.;en;After you finish a tour, tours switch off by themselves. Switch them back on here.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schalten Sie sie wieder ein.;fr;Après une visite terminée, les visites se désactivent d'elles-mêmes. Réactivez-les ici.
+Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schalten Sie sie wieder ein.;it;Dopo un tour completato, i tour si disattivano da soli. Li riattivi qui.
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;en;Audit log is append-only: entries can be read here but not created, changed or deleted.
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;fr;Le journal d'audit est append-only : les entrées peuvent être lues ici mais pas créées, modifiées ou supprimées.
 Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.;it;Il log di audit è append-only: le voci qui sono solo leggibili, non creabili, modificabili o cancellabili.
@@ -1662,9 +1662,9 @@ Aktualisiert;it;Aggiornato
 Aktualisierung fehlgeschlagen;en;Update failed
 Aktualisierung fehlgeschlagen;fr;Échec de l'actualisation
 Aktualisierung fehlgeschlagen;it;Aggiornamento non riuscito
-Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;en;Login link (magic link) sent to your email address.
-Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;fr;Lien de connexion (lien magique) envoyé à votre adresse e-mail.
-Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.;it;Link di accesso (magic link) inviato al Suo indirizzo e-mail.
+Anmelde-Link (Magic-Link) an Ihre E-Mail-Adresse gesendet.;en;Login link (magic link) sent to your email address.
+Anmelde-Link (Magic-Link) an Ihre E-Mail-Adresse gesendet.;fr;Lien de connexion (lien magique) envoyé à votre adresse e-mail.
+Anmelde-Link (Magic-Link) an Ihre E-Mail-Adresse gesendet.;it;Link di accesso (magic link) inviato al Suo indirizzo e-mail.
 Audit-Log ist anhängend;en;Audit log is append-only
 Audit-Log ist anhängend;fr;Le journal d'audit est en ajout seul
 Audit-Log ist anhängend;it;Il log di audit è append-only
