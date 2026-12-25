@@ -81,6 +81,7 @@
             nicht in ein h:panelGrid (waere dort eine Zelle). Geschuetzt ist alles in diesem Element. Hat ein zweiter Tab
             einen anderen Eintrag gewaehlt, wird nichts geschrieben, keine Aktion laeuft und der Benutzer sieht die Meldung.
             Wer die Felder neu zeichnet, muss das Tag mit neu zeichnen, sonst wird auch der richtige Eintrag abgewiesen.
+            Nicht mit partialSubmit="true": das versteckte Feld fehlt dann in der Anfrage, und sie wird abgewiesen.
             Ein Knopf, der danach den Dialog schliesst, fragt vorher args.validationFailed ab.</description>
         <tag-name>formularEintrag</tag-name>
         <component>

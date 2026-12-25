@@ -4,6 +4,7 @@
 package ch.plaintext.boot.web;
 
 import jakarta.faces.component.ContextCallback;
+import jakarta.faces.component.UICommand;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
 import jakarta.faces.component.UIViewRoot;
@@ -58,6 +59,8 @@ class FormularEintragPruefungTest {
     };
     private final UIInput imDialog = new UIInput();
     private final UIInput ausserhalb = new UIInput();
+    private final UICommand knopf = new UICommand();
+    private final UICommand ausserhalbKnopf = new UICommand();
 
     FormularEintragPruefungTest() {
         statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
@@ -68,8 +71,8 @@ class FormularEintragPruefungTest {
         when(teil.isPartialRequest()).thenReturn(true);
         when(teil.getRenderIds()).thenReturn(neuZeichnen);
         eintrag.getAttributes().put("key", 7L);
-        UIInput dialog = mit(eintrag, imDialog);
-        mit(dialog, ausserhalb);
+        UIInput dialog = mit(eintrag, imDialog, knopf);
+        mit(dialog, ausserhalb, ausserhalbKnopf);
     }
 
     @AfterEach
@@ -104,6 +107,21 @@ class FormularEintragPruefungTest {
         verify(faces).validationFailed();
         verify(faces).renderResponse();
         assertTrue(neuZeichnen.isEmpty(), "der getippte Text und der alte Schlüssel bleiben im Browser");
+    }
+
+    @Test
+    @DisplayName("Knopf ohne Ajax: er steht nur als Name in der Anfrage und wird trotzdem abgewiesen")
+    void knopfOhneAjax() {
+        anfrage.put(ID, "8");
+        anfrage.put("quelle", "");
+        pruefeAnfrage(ausserhalbKnopf);
+        nichtAbgewiesen();
+        pruefeAnfrage(imDialog); // ein mitgeschicktes Feld ist kein Klick
+        nichtAbgewiesen();
+        when(teil.isPartialRequest()).thenReturn(false);
+        pruefeAnfrage(knopf);
+        verify(faces).validationFailed();
+        verify(faces).renderResponse();
     }
 
     @Test
@@ -142,6 +160,10 @@ class FormularEintragPruefungTest {
 
     private void klickAuf(UIComponent quelle) {
         anfrage.put("jakarta.faces.source", "quelle");
+        pruefeAnfrage(quelle);
+    }
+
+    private void pruefeAnfrage(UIComponent quelle) {
         UIViewRoot wurzel = mock(UIViewRoot.class);
         when(faces.getViewRoot()).thenReturn(wurzel);
         when(wurzel.invokeOnComponent(eq(faces), eq("quelle"), any())).thenAnswer(i -> {

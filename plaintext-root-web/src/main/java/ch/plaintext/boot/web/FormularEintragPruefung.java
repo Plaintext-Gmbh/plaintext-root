@@ -4,8 +4,10 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import jakarta.faces.component.ActionSource;
 import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
+import jakarta.faces.component.UIViewRoot;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.context.PartialViewContext;
 import jakarta.faces.event.PhaseEvent;
@@ -14,6 +16,8 @@ import jakarta.faces.event.PhaseListener;
 import jakarta.faces.event.SystemEvent;
 import jakarta.faces.event.SystemEventListener;
 
+import java.util.Map;
+
 /**
  * Hinter {@code pt:formularEintrag} (Karte 3173): schreibt nichts, wenn die Bean inzwischen einen anderen Eintrag haelt
  * als den, den der Browser zeigt. JSF schreibt die Werte vor der Aktion in den Eintrag, eine Pruefung in der Aktion
@@ -21,7 +25,8 @@ import jakarta.faces.event.SystemEventListener;
  *
  * <ul>
  *   <li>Kommt der Klick aus dem geschuetzten Bereich, wird die Anfrage abgewiesen, bevor JSF einen Wert liest. Das gilt
- *       auch fuer Knoepfe mit {@code process="@this"} und Felder, die einzeln speichern.</li>
+ *       auch fuer Knoepfe mit {@code process="@this"} und Felder, die einzeln speichern,
+ *       und ohne Ajax.</li>
  *   <li>Kommt er von ausserhalb und schickt den Bereich mit ab ({@code process="@form"}, {@code ajax="false"}), wird
  *       jedes Feld des Bereichs abgelehnt, und die Aktion laeuft nicht.</li>
  * </ul>
@@ -38,13 +43,29 @@ public class FormularEintragPruefung implements PhaseListener, SystemEventListen
     @Override
     public void beforePhase(PhaseEvent event) {
         FacesContext faces = event.getFacesContext();
-        String quelle = faces.getExternalContext().getRequestParameterMap().get(QUELLE);
-        if (quelle != null && faces.getViewRoot() != null) {
-            faces.getViewRoot().invokeOnComponent(faces, quelle, (f, c) -> {
-                if (fremd(f, c)) {
-                    abweisen(f);
+        UIViewRoot seite = faces.getViewRoot();
+        if (seite == null) {
+            return;
+        }
+        Map<String, String> anfrage = faces.getExternalContext().getRequestParameterMap();
+        String quelle = anfrage.get(QUELLE);
+        if (quelle != null) {
+            seite.invokeOnComponent(faces, quelle, FormularEintragPruefung::pruefe);
+            return;
+        }
+        // Ohne Ajax nennt der Browser keine Quelle, der geklickte Knopf steht als Name unter den Parametern.
+        for (String name : anfrage.keySet()) {
+            seite.invokeOnComponent(faces, name, (f, c) -> {
+                if (c instanceof ActionSource) {
+                    pruefe(f, c);
                 }
             });
+        }
+    }
+
+    private static void pruefe(FacesContext faces, UIComponent komponente) {
+        if (fremd(faces, komponente)) {
+            abweisen(faces);
         }
     }
 
