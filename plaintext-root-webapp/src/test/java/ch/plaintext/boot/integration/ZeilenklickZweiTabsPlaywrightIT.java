@@ -368,6 +368,13 @@ class ZeilenklickZweiTabsPlaywrightIT {
             speichern(tabA);
             assertEquals("aus Tab 1", userRepository.findByUsername(a).getVorname());
             assertEquals("aus Tab 2", userRepository.findByUsername(b).getVorname());
+        } finally {
+            for (String name : List.of(a, b)) { // sonst verschieben sie die Listen der anderen Tests
+                MyUserEntity user = userRepository.findByUsername(name);
+                if (user != null) {
+                    userRepository.delete(user);
+                }
+            }
         }
     }
 
