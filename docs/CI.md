@@ -7,6 +7,7 @@ What runs on a pull request, what runs on `master`, and why. The files in `.wood
 graph LR
     PR["pull request"] --> B["build.yml<br/>build, unit tests, rules,<br/>loader probe"]
     B --> P["playwright.yml<br/>browser tests"]
+    PR --> Q["sonar-pr.yml<br/>Sonar findings, display only"]
     P --> M["merge to master"]
     M --> D["deploy.yml<br/>tag, artifacts, next snapshot"]
     W["weekly cron"] --> S["sonar.yml<br/>quality, CVE scan"]
@@ -42,6 +43,11 @@ without the [optional modules](OPTIONAL_MODULES.md).
 `.woodpecker/playwright.yml` runs a fixed list of browser tests on pull requests and manually. They start the whole
 application on a random port and drive it with Chromium. The list is the `-Dit.test=…` argument in that file; a new
 `*PlaywrightIT` has to be added there or it never runs in CI. Integration tests without a browser do not run in CI.
+
+`.woodpecker/sonar-pr.yml` runs when a pull request changes a `.java` or `.xml` file. It scans the project into a throwaway SonarQube and lists
+the findings on the changed lines, with file and line, in the log of the step `befunde`. It is **display only and always green**, also when the
+scan fails or hits its time limit. It does not cover coverage, duplicates, hotspots and findings on unchanged lines; those show up in the
+weekly analysis. Its SonarQube image has to be the version of the permanent server, otherwise the rules differ.
 
 Two gates are **armed here that consuming applications may switch off**:
 
