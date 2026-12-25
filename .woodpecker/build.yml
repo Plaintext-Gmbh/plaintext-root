@@ -40,8 +40,6 @@ when:
   # Nightly. The cron job is NOT defined here but created in the Woodpecker
   # UI under Repo -> Settings -> Crons; `cron:` filters on its NAME. So a cron
   # named `nightly` must exist, otherwise this branch never runs.
-  # See docs/ci/WOODPECKER_SETUP.md, section 3 (wiring a repository
-  # eingerichtet werden muss".
   - event: cron
     cron: nightly
 

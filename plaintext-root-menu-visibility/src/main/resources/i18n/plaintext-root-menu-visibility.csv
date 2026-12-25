@@ -206,9 +206,9 @@ Anleitung Menüsteuerung;it;Guida alla gestione dei menu
 Diese Anleitung ist für %1root;en;This guide is for %1root
 Diese Anleitung ist für %1root;fr;Ce guide s'adresse à %1root
 Diese Anleitung ist für %1root;it;Questa guida è per %1root
-Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;en;It explains how you control %1which modules belong to a tenant%2 – and how to find out why a menu item is missing.
-Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;fr;Il explique comment vous définissez %1quels modules appartiennent à un mandant%2 – et comment découvrir pourquoi une entrée de menu manque.
-Sie erklärt, wie du steuerst, %1welche Module zu einem Mandanten gehören%2 – und wie du herausfindest, warum ein Menüpunkt fehlt.;it;Spiega come controllare %1quali moduli appartengono a un mandante%2 – e come scoprire perché manca una voce di menu.
+Sie erklärt, wie Sie steuern, %1welche Module zu einem Mandanten gehören%2 – und wie Sie herausfinden, warum ein Menüpunkt fehlt.;en;It explains how you control %1which modules belong to a tenant%2 – and how to find out why a menu item is missing.
+Sie erklärt, wie Sie steuern, %1welche Module zu einem Mandanten gehören%2 – und wie Sie herausfinden, warum ein Menüpunkt fehlt.;fr;Il explique comment vous définissez %1quels modules appartiennent à un mandant%2 – et comment découvrir pourquoi une entrée de menu manque.
+Sie erklärt, wie Sie steuern, %1welche Module zu einem Mandanten gehören%2 – und wie Sie herausfinden, warum ein Menüpunkt fehlt.;it;Spiega come controllare %1quali moduli appartengono a un mandante%2 – e come scoprire perché manca una voce di menu.
 Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;en;Assigning roles to users is %1not%2 the topic of this page
 Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;fr;L'attribution de rôles aux utilisateurs n'est %1pas%2 le sujet de cette page
 Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite;it;L'assegnazione di ruoli agli utenti %1non%2 è l'argomento di questa pagina
@@ -272,9 +272,9 @@ Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen
 Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;en;The only exception is the %1root branch%2 (menu %3Root%4 and everything below): for root it is exempt from the tenant filter.
 Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;fr;La seule exception est la %1branche Root%2 (menu %3Root%4 et tout ce qui est en dessous): pour root, elle est exemptée du filtre mandant.
 Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.;it;L'unica eccezione è il %1ramo Root%2 (menu %3Root%4 e tutto ciò che sta sotto): per root è escluso dal filtro mandante.
-Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;en;Otherwise you could lock yourself out of the menu control with a whitelist, which you would need to correct it – exactly the situation before this exception existed.
-Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;fr;Sinon, vous pourriez, avec une liste blanche, vous exclure de la gestion des menus, dont vous auriez besoin pour la corriger – c'était exactement la situation avant que cette exception existe.
-Sonst könntest du dich mit einer Whitelist aus der Menüsteuerung aussperren, mit der du sie korrigieren müsstest – genau das war der Zustand, bevor es diese Ausnahme gab.;it;Altrimenti con una whitelist ci si potrebbe chiudere fuori dalla gestione dei menu, necessaria per correggerla – era proprio la situazione prima che esistesse questa eccezione.
+Sonst könnten Sie sich mit einer Whitelist aus der Menüsteuerung aussperren, mit der Sie sie korrigieren müssten – genau das war der Zustand, bevor es diese Ausnahme gab.;en;Otherwise you could lock yourself out of the menu control with a whitelist, which you would need to correct it – exactly the situation before this exception existed.
+Sonst könnten Sie sich mit einer Whitelist aus der Menüsteuerung aussperren, mit der Sie sie korrigieren müssten – genau das war der Zustand, bevor es diese Ausnahme gab.;fr;Sinon, vous pourriez, avec une liste blanche, vous exclure de la gestion des menus, dont vous auriez besoin pour la corriger – c'était exactement la situation avant que cette exception existe.
+Sonst könnten Sie sich mit einer Whitelist aus der Menüsteuerung aussperren, mit der Sie sie korrigieren müssten – genau das war der Zustand, bevor es diese Ausnahme gab.;it;Altrimenti con una whitelist ci si potrebbe chiudere fuori dalla gestione dei menu, necessaria per correggerla – era proprio la situazione prima che esistesse questa eccezione.
 Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);en;A menu item only appears if %1all four%2 say yes (AND combination)
 Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);fr;Une entrée de menu n'apparaît que si %1les quatre%2 disent oui (combinaison ET)
 Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung);it;Una voce di menu compare solo se %1tutti e quattro%2 dicono sì (collegamento AND)
@@ -383,9 +383,9 @@ Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt de
 Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;en;Existing title entries remain valid%1 and keep their effect
 Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;fr;Les entrées par titre existantes restent valables%1 et conservent leur effet
 Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung;it;Le voci per titolo esistenti restano valide%1 e mantengono il loro effetto
-du musst nichts umstellen.;en;you do not have to change anything.
-du musst nichts umstellen.;fr;vous n'avez rien à modifier.
-du musst nichts umstellen.;it;non occorre modificare nulla.
+Sie müssen nichts umstellen.;en;you do not have to change anything.
+Sie müssen nichts umstellen.;fr;vous n'avez rien à modifier.
+Sie müssen nichts umstellen.;it;non occorre modificare nulla.
 Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;en;The module key is the same one that the module roles use and that %1Root → Modules%2 shows in the column %3Module ID%4.
 Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;fr;La clé de module est la même que celle qu'utilisent les rôles de module et qu'affiche %1Root → Modules%2 dans la colonne %3ID de module%4.
 Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.;it;La chiave del modulo è la stessa usata dai ruoli di modulo e mostrata da %1Root → Moduli%2 nella colonna %3Id modulo%4.
@@ -401,9 +401,9 @@ Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal
 Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;en;In %1whitelist%2 mode they %3hide%4 the renamed item because it is no longer in the list.
 Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;fr;En mode %1liste blanche%2, elles %3masquent%4 l'entrée renommée parce que celle-ci ne figure plus dans la liste.
 Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.;it;In modalità %1whitelist%2 %3nascondono%4 la voce rinominata perché non è più nell'elenco.
-Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;en;They remain %1preselected%2 so that saving does not throw away anything you have not deliberately deselected.
-Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;fr;Elles restent %1présélectionnées%2 afin que l'enregistrement ne supprime rien que vous n'ayez pas désélectionné volontairement.
-Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was du nicht bewusst abgewählt hast.;it;Restano %1preselezionate%2 affinché il salvataggio non elimini nulla che non sia stato deselezionato di proposito.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was Sie nicht bewusst abgewählt haben.;en;They remain %1preselected%2 so that saving does not throw away anything you have not deliberately deselected.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was Sie nicht bewusst abgewählt haben.;fr;Elles restent %1présélectionnées%2 afin que l'enregistrement ne supprime rien que vous n'ayez pas désélectionné volontairement.
+Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was Sie nicht bewusst abgewählt haben.;it;Restano %1preselezionate%2 affinché il salvataggio non elimini nulla che non sia stato deselezionato di proposito.
 Zum Bereinigen: abwählen und speichern.;en;To clean up: deselect and save.
 Zum Bereinigen: abwählen und speichern.;fr;Pour nettoyer: désélectionner et enregistrer.
 Zum Bereinigen: abwählen und speichern.;it;Per ripulire: deselezionare e salvare.
@@ -458,9 +458,9 @@ Der Punkt gehört für diesen Mandanten nicht dazu.;it;La voce non appartiene a 
 root (Root → Menüsteuerung);en;root (Root → Menu control)
 root (Root → Menüsteuerung);fr;root (Root → Gestion des menus)
 root (Root → Menüsteuerung);it;root (Root → Gestione dei menu)
-Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;en;The column %1Visible%2 names the %3first%4 filter that says no – that is the cause you have to fix first.
-Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;fr;La colonne %1Visible%2 indique le %3premier%4 filtre qui dit non – c'est la cause que vous devez corriger en premier.
-Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die du zuerst beheben musst.;it;La colonna %1Visibile%2 indica il %3primo%4 filtro che dice no – è la causa da risolvere per prima.
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die Sie zuerst beheben müssen.;en;The column %1Visible%2 names the %3first%4 filter that says no – that is the cause you have to fix first.
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die Sie zuerst beheben müssen.;fr;La colonne %1Visible%2 indique le %3premier%4 filtre qui dit non – c'est la cause que vous devez corriger en premier.
+Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die Sie zuerst beheben müssen.;it;La colonna %1Visibile%2 indica il %3primo%4 filtro che dice no – è la causa da risolvere per prima.
 Es können mehrere gleichzeitig Nein sagen.;en;Several can say no at the same time.
 Es können mehrere gleichzeitig Nein sagen.;fr;Plusieurs peuvent dire non en même temps.
 Es können mehrere gleichzeitig Nein sagen.;it;Possono dire no anche più filtri contemporaneamente.
@@ -476,9 +476,9 @@ Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 
 Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;en;The diagnostics always show the view %1of the currently logged-in user
 Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;fr;Le diagnostic affiche toujours la vue %1de l'utilisateur actuellement connecté
 Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers;it;La diagnostica mostra sempre la vista %1dell'utente attualmente connesso
-Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;en;To see what a particular user sees, take over their identity (impersonate) in %1user management%2 and then open the diagnostics.
-Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;fr;Pour voir ce qu'un utilisateur donné voit, reprenez son identité (impersonate) dans la %1gestion des utilisateurs%2, puis ouvrez le diagnostic.
-Um zu sehen, was ein bestimmter Benutzer sieht, übernimmst du in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnest dann die Diagnose.;it;Per vedere cosa vede un determinato utente, assumerne l'identità (impersonate) nella %1gestione utenti%2 e poi aprire la diagnostica.
+Um zu sehen, was ein bestimmter Benutzer sieht, übernehmen Sie in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnen Sie dann die Diagnose.;en;To see what a particular user sees, take over their identity (impersonate) in %1user management%2 and then open the diagnostics.
+Um zu sehen, was ein bestimmter Benutzer sieht, übernehmen Sie in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnen Sie dann die Diagnose.;fr;Pour voir ce qu'un utilisateur donné voit, reprenez son identité (impersonate) dans la %1gestion des utilisateurs%2, puis ouvrez le diagnostic.
+Um zu sehen, was ein bestimmter Benutzer sieht, übernehmen Sie in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnen Sie dann die Diagnose.;it;Per vedere cosa vede un determinato utente, assumerne l'identità (impersonate) nella %1gestione utenti%2 e poi aprire la diagnostica.
 Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;en;The yellow notice %1«Impersonation active»%2 in the header line confirms that the table now shows their view – including their tenant.
 Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;fr;L'indication jaune %1«Impersonation active»%2 dans la ligne d'en-tête confirme que le tableau montre désormais sa vue – y compris son mandant.
 Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.;it;L'avviso giallo %1«Impersonificazione attiva»%2 nella riga di intestazione conferma che la tabella mostra ora la sua vista – compreso il suo mandante.
@@ -488,12 +488,12 @@ Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht
 Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;en;While impersonation is active, %1their%2 roles apply – if they are not root, the root branch exception no longer applies either.
 Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;fr;Tant que l'impersonation est active, ce sont %1ses%2 rôles qui s'appliquent – s'il n'est pas root, l'exception de la branche Root ne s'applique plus non plus.
 Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.;it;Finché l'impersonificazione è attiva valgono i %1suoi%2 ruoli – se non è root, non si applica più nemmeno l'eccezione del ramo Root.
-Beende Impersonate, bevor du etwas änderst.;en;End impersonation before you change anything.
-Beende Impersonate, bevor du etwas änderst.;fr;Terminez l'impersonation avant de modifier quoi que ce soit.
-Beende Impersonate, bevor du etwas änderst.;it;Terminare l'impersonificazione prima di modificare qualcosa.
-Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;en;Under %1Root → Tenants%2 you create tenants and assign users.
-Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;fr;Sous %1Root → Mandants%2, vous créez des mandants et y affectez des utilisateurs.
-Unter %1Root → Mandate%2 legst du Mandanten an und ordnest Benutzer zu.;it;In %1Root → Mandanti%2 si creano i mandanti e si assegnano gli utenti.
+Beenden Sie Impersonate, bevor Sie etwas ändern.;en;End impersonation before you change anything.
+Beenden Sie Impersonate, bevor Sie etwas ändern.;fr;Terminez l'impersonation avant de modifier quoi que ce soit.
+Beenden Sie Impersonate, bevor Sie etwas ändern.;it;Terminare l'impersonificazione prima di modificare qualcosa.
+Unter %1Root → Mandate%2 legen Sie Mandanten an und ordnen Benutzer zu.;en;Under %1Root → Tenants%2 you create tenants and assign users.
+Unter %1Root → Mandate%2 legen Sie Mandanten an und ordnen Benutzer zu.;fr;Sous %1Root → Mandants%2, vous créez des mandants et y affectez des utilisateurs.
+Unter %1Root → Mandate%2 legen Sie Mandanten an und ordnen Benutzer zu.;it;In %1Root → Mandanti%2 si creano i mandanti e si assegnano gli utenti.
 Zwei Dinge, die dort regelmässig für Verwirrung sorgen;en;Two things there regularly cause confusion
 Zwei Dinge, die dort regelmässig für Verwirrung sorgen;fr;Deux choses y sèment régulièrement la confusion
 Zwei Dinge, die dort regelmässig für Verwirrung sorgen;it;Due cose lì creano regolarmente confusione
@@ -515,9 +515,9 @@ Die Prüfung vor dem Entfernen tut das inzwischen.;it;Il controllo prima della r
 Mandantennamen sind nicht case-konsistent;en;Tenant names are not case-consistent
 Mandantennamen sind nicht case-konsistent;fr;Les noms de mandant ne sont pas homogènes quant à la casse
 Mandantennamen sind nicht case-konsistent;it;I nomi dei mandanti non sono coerenti nell'uso di maiuscole e minuscole
-In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;en;In the data, tenant names are sometimes lower case, sometimes upper case – in %1user_session%2 for example %3BUTSCHER%4, while the same tenant is called %5butscher%6 everywhere else. %7When searching for tenant data, always compare case-insensitively%8, otherwise you will consider a tenant empty that is not.
-In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;fr;Dans les données, les noms de mandants sont tantôt en minuscules, tantôt en majuscules – dans %1user_session%2, par exemple %3BUTSCHER%4, alors que le même mandant s'appelle %5butscher%6 partout ailleurs. %7En cherchant des données de mandant, comparez toujours sans tenir compte de la casse%8, sinon vous prendrez pour vide un mandant qui ne l'est pas.
-In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleiche beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst hältst du einen Mandanten für leer, der es nicht ist.;it;Nei dati i nomi dei mandanti sono a volte minuscoli, a volte maiuscoli – in %1user_session%2 per esempio %3BUTSCHER%4, mentre lo stesso mandante ovunque altrove si chiama %5butscher%6. %7Nella ricerca di dati dei mandanti confrontare sempre senza distinguere maiuscole e minuscole%8, altrimenti si considera vuoto un mandante che non lo è.
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleichen Sie beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst halten Sie einen Mandanten für leer, der es nicht ist.;en;In the data, tenant names are sometimes lower case, sometimes upper case – in %1user_session%2 for example %3BUTSCHER%4, while the same tenant is called %5butscher%6 everywhere else. %7When searching for tenant data, always compare case-insensitively%8, otherwise you will consider a tenant empty that is not.
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleichen Sie beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst halten Sie einen Mandanten für leer, der es nicht ist.;fr;Dans les données, les noms de mandants sont tantôt en minuscules, tantôt en majuscules – dans %1user_session%2, par exemple %3BUTSCHER%4, alors que le même mandant s'appelle %5butscher%6 partout ailleurs. %7En cherchant des données de mandant, comparez toujours sans tenir compte de la casse%8, sinon vous prendrez pour vide un mandant qui ne l'est pas.
+In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleichen Sie beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst halten Sie einen Mandanten für leer, der es nicht ist.;it;Nei dati i nomi dei mandanti sono a volte minuscoli, a volte maiuscoli – in %1user_session%2 per esempio %3BUTSCHER%4, mentre lo stesso mandante ovunque altrove si chiama %5butscher%6. %7Nella ricerca di dati dei mandanti confrontare sempre senza distinguere maiuscole e minuscole%8, altrimenti si considera vuoto un mandante che non lo è.
 «Aus Verwaltung entfernen» löscht keine Fachdaten;en;«Remove from administration» does not delete any business data
 «Aus Verwaltung entfernen» löscht keine Fachdaten;fr;«Retirer de l'administration» ne supprime aucune donnée métier
 «Aus Verwaltung entfernen» löscht keine Fachdaten;it;«Rimuovi dall'amministrazione» non elimina dati specialistici
@@ -578,6 +578,6 @@ Beheben tut das %1admin;it;Lo risolve l'%1admin
 Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;en;The root branch is exempt from the tenant filter for root – this can no longer happen.
 Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;fr;La branche Root est exemptée du filtre mandant pour root – cela ne peut plus arriver.
 Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.;it;Il ramo Root è escluso dal filtro mandante per root – questo non può più succedere.
-Falls doch: fehlt dir die Rolle %1ROOT;en;If it does after all: you lack the role %1ROOT
-Falls doch: fehlt dir die Rolle %1ROOT;fr;Si cela arrive quand même: il vous manque le rôle %1ROOT
-Falls doch: fehlt dir die Rolle %1ROOT;it;Se succede comunque: manca il ruolo %1ROOT
+Falls doch: fehlt Ihnen die Rolle %1ROOT;en;If it does after all: you lack the role %1ROOT
+Falls doch: fehlt Ihnen die Rolle %1ROOT;fr;Si cela arrive quand même: il vous manque le rôle %1ROOT
+Falls doch: fehlt Ihnen die Rolle %1ROOT;it;Se succede comunque: manca il ruolo %1ROOT

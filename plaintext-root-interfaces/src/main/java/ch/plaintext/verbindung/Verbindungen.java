@@ -9,7 +9,7 @@ import ch.plaintext.modules.ModulApi;
 import java.util.List;
 
 /**
- * Read access of a {@link VerbindungsZiel} to the elements subscribed into it (card 3197). Implemented by
+ * Access of a {@link VerbindungsZiel} to the elements subscribed into it (cards 3197, 3195). Implemented by
  * {@code plaintext-modul-freigabe}; inject it as {@code ObjectProvider<Verbindungen>}, without that module there are no
  * connections and the target runs as before.
  *
@@ -45,6 +45,64 @@ public interface Verbindungen {
      * @throws IllegalStateException if the source is failing; keep what is shown, the elements are not gone
      */
     List<VerbundenesElement> elemente(long aboId, String mandat, String leser);
+
+    /**
+     * May this person change elements of the subscription? For the display; {@link #aendere} checks again.
+     *
+     * @param aboId  {@link Abo#id()}
+     * @param mandat tenant of the object the elements appear in
+     * @param person login name of the person who writes
+     */
+    default boolean aenderbar(long aboId, String mandat, String person) {
+        return false;
+    }
+
+    /**
+     * Changes an element in its source. All access is checked here on every call, a target only checks write access to its
+     * own object. Allowed only within one tenant and if the publisher has opened the offer for changes.
+     *
+     * @param aboId           {@link Abo#id()}
+     * @param elementRef      {@link VerbundenesElement#ref()}
+     * @param aenderung       the new values
+     * @param erwarteterStand {@link VerbundenesElement#stand()} the person has seen
+     * @param mandat          tenant of the object the elements appear in
+     * @param person          login name of the person who writes
+     * @throws AenderungAbgelehnt if it is not allowed or the element has changed meanwhile; nothing has changed then
+     */
+    default void aendere(long aboId, String elementRef, ElementAenderung aenderung, String erwarteterStand,
+                         String mandat, String person) {
+        throw new AenderungAbgelehnt("read-only");
+    }
+
+    /**
+     * Do new entries in this object of a target go to a source? For the display; {@link #anlegen} checks again.
+     *
+     * @param zielTyp {@link VerbindungsZiel#typ()}
+     * @param zielRef {@link VerbindungsZiel.Zielobjekt#ref()}
+     * @param mandat  tenant of the object
+     * @param person  login name of the person who writes
+     */
+    default boolean anlegbar(String zielTyp, String zielRef, String mandat, String person) {
+        return false;
+    }
+
+    /**
+     * Creates an element in the one source whose offer is open for new elements in this object (card 3196). Access is
+     * checked as for {@link #aendere}. If several subscriptions are possible nothing is created, the target must not guess.
+     * A refusal is also reported to the person inside the application, a device often shows none.
+     *
+     * @param zielTyp    {@link VerbindungsZiel#typ()}
+     * @param zielRef    {@link VerbindungsZiel.Zielobjekt#ref()}
+     * @param neu        title and dates of the new element
+     * @param schluessel identifies the entry at the target, see {@link VerbindungsQuelle#anlegen}
+     * @param mandat     tenant of the object
+     * @param person     login name of the person who writes
+     * @throws AenderungAbgelehnt if it is not allowed, not unique or not possible; nothing has been created then
+     */
+    default void anlegen(String zielTyp, String zielRef, ElementAenderung neu, String schluessel, String mandat,
+                         String person) {
+        throw new AenderungAbgelehnt("read-only");
+    }
 
     /**
      * A subscription as the target sees it.

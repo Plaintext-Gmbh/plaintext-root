@@ -65,6 +65,27 @@ class ModulRepoSchalterTest {
         assertEquals(2, ReactorLayout.mindestens(2));
     }
 
+    @Test
+    @DisplayName("Karte 3219: nur ein Modul-Repo mit HTML-Seite und ohne jede .xhtml gilt als Repo ohne JSF")
+    void ohneJsfNurMitHtmlUndOhneXhtml() throws IOException {
+        Path m = modul("plaintext-z-x");
+        assertFalse(ReactorLayout.ohneJsfSeiten(true, reactor), "ohne jede Seite bleibt die Untergrenze");
+
+        Files.createDirectories(m.resolve("src/main/resources/templates"));
+        Files.writeString(m.resolve("src/main/resources/templates/x.html"), "<html/>");
+        // Bauergebnisse und Testseiten sind keine ausgelieferten Seiten
+        Files.createDirectories(m.resolve("target/src/main/resources"));
+        Files.writeString(m.resolve("target/src/main/resources/x.xhtml"), "<x/>");
+        Files.createDirectories(m.resolve("src/test/resources"));
+        Files.writeString(m.resolve("src/test/resources/x.xhtml"), "<x/>");
+        assertTrue(ReactorLayout.ohneJsfSeiten(true, reactor));
+        assertFalse(ReactorLayout.ohneJsfSeiten(false, reactor), "in einer App gilt die Ausnahme nie");
+
+        Path zweites = modul("gruppe/plaintext-z-y");
+        Files.writeString(zweites.resolve("src/main/resources/y.xhtml"), "<x/>");
+        assertFalse(ReactorLayout.ohneJsfSeiten(true, reactor), "eine einzige JSF-Seite im Repo genuegt");
+    }
+
     private Path modul(String name) throws IOException {
         Path m = reactor.resolve(name);
         Files.createDirectories(m.resolve("src/main/resources"));

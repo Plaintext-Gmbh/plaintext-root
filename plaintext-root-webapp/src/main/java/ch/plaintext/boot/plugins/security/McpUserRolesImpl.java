@@ -62,15 +62,17 @@ public class McpUserRolesImpl implements McpUserRoles {
 
     @Override
     public Set<String> rolesForUser(Long userId) {
-        if (userId == null) {
-            return Set.of();
-        }
-        List<String> roh = jdbc.queryForList(
-                "SELECT roles FROM my_user_entity WHERE id = ?", String.class, userId);
-        if (roh.isEmpty() || roh.get(0) == null) {
-            return Set.of();
-        }
-        return zerlege(roh.get(0));
+        return userId == null ? Set.of() : lies("SELECT roles FROM my_user_entity WHERE id = ?", userId);
+    }
+
+    @Override
+    public Set<String> rolesForUsername(String username) {
+        return username == null ? Set.of() : lies("SELECT roles FROM my_user_entity WHERE username = ?", username);
+    }
+
+    private Set<String> lies(String sql, Object wer) {
+        List<String> roh = jdbc.queryForList(sql, String.class, wer);
+        return roh.isEmpty() || roh.get(0) == null ? Set.of() : zerlege(roh.get(0));
     }
 
     /**

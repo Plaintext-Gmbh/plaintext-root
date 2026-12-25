@@ -31,4 +31,14 @@ public interface McpUserRoles {
      *         an empty set if {@code userId} is null or no such user exists
      */
     Set<String> rolesForUser(Long userId);
+
+    /**
+     * Same as {@link #rolesForUser}, for callers that only know the login name, e.g. a CalDAV account.
+     *
+     * @param username exact login name
+     * @return the roles, empty if {@code username} is null or unknown, or the implementation does not support it
+     */
+    default Set<String> rolesForUsername(String username) {
+        return Set.of();
+    }
 }

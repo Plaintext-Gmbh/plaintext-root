@@ -54,4 +54,67 @@ public interface VerbindungsQuelle {
      * @throws RuntimeException if the source cannot answer; never return an empty list then, it means «deleted»
      */
     List<VerbundenesElement> elemente(String ref, VerbindungsKontext kontext);
+
+    /** Can elements be changed by subscribers at all? Without {@code true} every connection to this module is read-only. */
+    default boolean aenderbar() {
+        return false;
+    }
+
+    /**
+     * Changes one element for a subscriber, completely or not at all. Tenant, person, write access and role have been
+     * checked before. The source compares {@code erwarteterStand} with the current {@link VerbundenesElement#stand()} and
+     * writes in the same transaction, and records the change with the person in its own history. Like {@link #elemente}
+     * it runs without a signed-in user. There is no way to delete an element.
+     *
+     * @param ref             {@link VerbindungsAngebot#ref()}
+     * @param elementRef      {@link VerbundenesElement#ref()}
+     * @param aenderung       the new values
+     * @param erwarteterStand the state the person has seen
+     * @param kontext         who published; {@link VerbindungsKontext#leserPerson()} is the person who changes
+     * @throws AenderungAbgelehnt if the element does not belong to the offer, is in another state or cannot take the change
+     */
+    default void aendere(String ref, String elementRef, ElementAenderung aenderung, String erwarteterStand,
+                         VerbindungsKontext kontext) {
+        throw new AenderungAbgelehnt("read-only");
+    }
+
+    /**
+     * Where new elements of an offer may go, for example the columns of a board (card 3196). The publisher picks one when
+     * opening the offer for new elements. Called again before every {@link #anlegen}: a place that is missing here is no
+     * longer allowed.
+     *
+     * @param ref    {@link VerbindungsAngebot#ref()}
+     * @param mandat tenant of the publisher
+     * @return never {@code null}, the suggestion first; empty if the offer takes no new elements
+     */
+    default List<Ort> orteFuerNeue(String ref, String mandat) {
+        return List.of();
+    }
+
+    /**
+     * Creates an element for a subscriber, completely or not at all, so that it is part of the offer afterwards. Checked
+     * before: everything as for {@link #aendere}, and that {@code ort} is one of {@link #orteFuerNeue}. The source records
+     * the person and that the element came from a subscriber.
+     *
+     * @param ref        {@link VerbindungsAngebot#ref()}
+     * @param ort        {@link Ort#ref()}
+     * @param neu        title and dates of the new element
+     * @param schluessel identifies the entry at the subscriber, at most 255 characters. Devices send an entry again if they
+     *                   miss the answer: the same key in the same offer must not create a second element
+     * @param kontext    as for {@link #aendere}
+     * @return {@link VerbundenesElement#ref()} of the new element, or of the one created earlier with this key
+     * @throws AenderungAbgelehnt if the element cannot be created like this
+     */
+    default String anlegen(String ref, String ort, ElementAenderung neu, String schluessel, VerbindungsKontext kontext) {
+        throw new AenderungAbgelehnt("read-only");
+    }
+
+    /**
+     * A place for new elements.
+     *
+     * @param ref  stable reference inside the source
+     * @param name display name
+     */
+    record Ort(String ref, String name) {
+    }
 }
