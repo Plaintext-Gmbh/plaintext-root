@@ -13,30 +13,14 @@ The following files are NOT covered by the MPL 2.0 and remain under the
 license of their respective upstream projects. They are redistributed
 unmodified (or with only path adjustments for JSF resource loading).
 
-1) marked
-   File:    plaintext-admin-requirements/src/main/resources/META-INF/
-            resources/js/marked.min.js
-   Version: 15.0.12
-   License: MIT
-   Copyright (c) 2011-2025, Christopher Jeffrey
-   https://github.com/markedjs/marked
-
-2) DOMPurify
-   File:    plaintext-admin-requirements/src/main/resources/META-INF/
-            resources/js/purify.min.js
-   Version: 3.4.16 (npm dompurify-3.4.16.tgz, integrity sha512-sqo+pNp3qRhC...)
-   License: Apache-2.0 OR MPL-2.0 (dual licensed)
-   Copyright (c) Cure53 and other contributors
-   https://github.com/cure53/DOMPurify
-
-3) PrimeFlex
+1) PrimeFlex
    File:    plaintext-root-template/src/main/resources/META-INF/
             resources/plaintext-layout/css/primeflex.min.css
    License: MIT
    Copyright (c) 2018-2024 PrimeTek
    https://github.com/primefaces/primeflex
 
-4) PrimeIcons
+2) PrimeIcons
    Files:   plaintext-root-template/src/main/resources/META-INF/
             resources/plaintext-layout/css/primeicons.css
             plaintext-root-template/src/main/resources/META-INF/
@@ -49,15 +33,7 @@ unmodified (or with only path adjustments for JSF resource loading).
    the JSF resource mechanism (#{resource[...]}). The adaptation is limited
    to the url() references; the MIT license continues to apply.
 
-5) github-markdown-css (light theme)
-   File:    plaintext-admin-requirements/src/main/resources/META-INF/
-            resources/css/github-markdown-light.min.css
-   Version: 5.5.x (byte-identical with the cdnjs build of 5.5.0/5.5.1)
-   License: MIT
-   Copyright (c) Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)
-   https://github.com/sindresorhus/github-markdown-css
-
-6) htmx
+3) htmx
    File:    plaintext-root-template/src/main/resources/META-INF/
             resources/plaintext-layout/js/htmx.min.js
    Version: 2.0.11 (npm htmx.org-2.0.11.tgz, dist/htmx.min.js, unmodified)
