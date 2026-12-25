@@ -28,8 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Brings the translations of the seed files ({@value I18nService#SEED_PATTERN}) into the table (Karte 3155): the rows
@@ -57,13 +56,10 @@ public class I18nSeedImporter {
     private static final int MAX_TEXT = 500;
     private static final int MAX_LANGUAGE = 10;
 
-    /** Jar of a seed file in its URL, without the version; the file sits in the jar root, exploded classes match nothing. */
-    private static final Pattern JAR = Pattern.compile("([^/!]+?)(?:-\\d[^/!]*)?\\.jar!/i18n/[^/]+$");
-
     private final I18nTranslationRepository repository;
 
     /** What the last import read; {@code null} before it and when a file was not readable (Karte 3190). */
-    private volatile I18nSeedsRead lastRead;
+    private final AtomicReference<I18nSeedsRead> lastRead = new AtomicReference<>();
 
     private record Key(String label, String language) {
     }
@@ -73,7 +69,7 @@ public class I18nSeedImporter {
     }
 
     I18nSeedsRead lastRead() {
-        return lastRead;
+        return lastRead.get();
     }
 
     @Transactional
@@ -134,7 +130,7 @@ public class I18nSeedImporter {
         for (Resource file : files) {
             complete &= readSeed(file, seeds);
         }
-        lastRead = complete ? new I18nSeedsRead(contradictions(seeds)) : null;
+        lastRead.set(complete ? new I18nSeedsRead(contradictions(seeds)) : null);
         for (I18nSeedLinter.SeedRow row : parse(new ClassPathResource(FORMER_SEED)).rows()) {
             SeedText current = seeds.get(new Key(row.defaultLabel(), row.languageCode()));
             if (current != null) {
@@ -152,9 +148,10 @@ public class I18nSeedImporter {
                 .toList();
     }
 
+    /** Jar of a seed file in its URL, without the version; empty for exploded classes. */
     static String module(String url) {
-        Matcher m = JAR.matcher(url);
-        return m.find() ? m.group(1) : "";
+        int end = url.lastIndexOf(".jar!/i18n/");
+        return end < 0 ? "" : url.substring(url.lastIndexOf('/', end) + 1, end).split("-\\d", 2)[0];
     }
 
     /** @return whether the file was readable */

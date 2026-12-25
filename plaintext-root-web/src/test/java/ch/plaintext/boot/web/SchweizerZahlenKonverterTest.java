@@ -89,7 +89,8 @@ class SchweizerZahlenKonverterTest {
     @ParameterizedTest
     @ValueSource(strings = {"1.250", "1,250", "-1.250"})
     void zweideutigeEingabeWirdAbgelehnt(String eingabe) {
-        assertThatThrownBy(() -> konverter.getAsObject(context, eingabe(), eingabe)).isInstanceOf(ConverterException.class)
+        UIComponent feld = eingabe();
+        assertThatThrownBy(() -> konverter.getAsObject(context, feld, eingabe)).isInstanceOf(ConverterException.class)
                 .extracting(e -> ((ConverterException) e).getFacesMessage().getSummary()).asString()
                 .contains("1250 oder").contains("1.25 eingeben");
     }
@@ -98,8 +99,9 @@ class SchweizerZahlenKonverterTest {
     @ParameterizedTest
     @ValueSource(strings = {"1.125", "1,125", "-1.125", "12.005", "999.999", "1.250", "1.200", "1.000", "100.000", "10.010"})
     void vorschlaegeDerMeldungWerdenAngenommen(String eingabe) {
+        UIComponent feld = eingabe();
         String meldung = catchThrowableOfType(ConverterException.class,
-                () -> konverter.getAsObject(context, eingabe(), eingabe)).getFacesMessage().getSummary();
+                () -> konverter.getAsObject(context, feld, eingabe)).getFacesMessage().getSummary();
         var vorschlag = Pattern.compile("Bitte (\\S+) oder (\\S+) eingeben").matcher(meldung);
         assertThat(vorschlag.find()).isTrue();
         BigDecimal dezimal = new BigDecimal(eingabe.replace(',', '.'));
@@ -114,7 +116,8 @@ class SchweizerZahlenKonverterTest {
     @ParameterizedTest
     @ValueSource(strings = {"12abc", "1,2,3", "1.25.000", "-", ".", "1.250,00,5", "CHF 5"})
     void unlesbaresWirdAbgelehnt(String eingabe) {
-        assertThatThrownBy(() -> konverter.getAsObject(context, eingabe(), eingabe)).isInstanceOf(ConverterException.class);
+        UIComponent feld = eingabe();
+        assertThatThrownBy(() -> konverter.getAsObject(context, feld, eingabe)).isInstanceOf(ConverterException.class);
     }
 
     @Test
@@ -126,8 +129,8 @@ class SchweizerZahlenKonverterTest {
     @ParameterizedTest
     @ValueSource(strings = {"0", "0.05", "1.25", "8.1", "999.99", "1000", "1250.5", "-1250", "1234567.89"})
     void angezeigterWertWirdGleichWiederGelesen(String wert) {
-        String anzeige = konverter.getAsString(context, eingabe(), new BigDecimal(wert));
-        Number n = (Number) konverter.getAsObject(context, eingabe(), anzeige);
+        String text = konverter.getAsString(context, eingabe(), new BigDecimal(wert));
+        Number n = (Number) konverter.getAsObject(context, eingabe(), text);
         assertThat(new BigDecimal(n.toString())).isEqualByComparingTo(wert);
     }
 
