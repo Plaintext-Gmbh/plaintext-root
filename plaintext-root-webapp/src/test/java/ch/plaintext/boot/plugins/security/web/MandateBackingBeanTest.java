@@ -528,4 +528,24 @@ class MandateBackingBeanTest {
         verify(facesContext).addMessage(isNull(), captor.capture());
         return captor.getValue();
     }
+
+    /** Karte 3173: Die Auswahl der Sitzung gehört einem anderen Tab, der Knopf nennt den eigenen Eintrag. */
+    @Test
+    void loeschtNurDasAngezeigteMandat() {
+        ExternalContext ext = mock(ExternalContext.class);
+        when(facesContext.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, "anderes"),
+                Map.of(ZeilenSchluessel.PARAM, "dev"));
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            bean.reload();
+            bean.setSelectedMandat("dev");
+
+            bean.deleteMandatBySchluessel();
+            assertTrue(bean.getMandate().contains("dev"));
+
+            bean.deleteMandatBySchluessel();
+            assertFalse(bean.getMandate().contains("dev"));
+        }
+    }
 }

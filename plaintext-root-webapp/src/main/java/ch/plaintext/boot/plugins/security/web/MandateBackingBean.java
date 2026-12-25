@@ -256,6 +256,16 @@ public class MandateBackingBean implements Serializable {
                 entfernt);
     }
 
+    /** Karte 3173: Löscht nur, was dieser Tab anzeigt. Die Auswahl der Sitzung kann ein zweiter Tab geändert haben. */
+    @Transactional // der Aufruf unten geht nicht über den Proxy
+    public void deleteMandatBySchluessel() {
+        if (selectedMandat == null || !ZeilenSchluessel.ist(selectedMandat)) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        deleteMandat();
+    }
+
     /**
      * How many users are assigned to the tenant — in <b>both</b> forms and
      * case-insensitively.

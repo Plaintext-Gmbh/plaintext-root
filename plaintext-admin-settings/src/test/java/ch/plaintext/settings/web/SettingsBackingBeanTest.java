@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.settings.web;
 
+import java.util.Map;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.settings.entity.Setting;
 import ch.plaintext.settings.service.SettingsServiceImpl;
@@ -477,5 +479,32 @@ class SettingsBackingBeanTest {
 
         assertThat(bean.getSelected()).isNotNull();
         assertThat(bean.getSelected().getKey()).isEqualTo("selected.key");
+    }
+
+    /** Karte 3173: Die Auswahl der Sitzung gehört einem anderen Tab, der Knopf nennt den eigenen Eintrag. */
+    @Test
+    void loeschtNurDieAngezeigteEinstellung() {
+        Setting s = new Setting();
+        s.setKey("app.name");
+        s.setMandat("mandatA");
+        bean.setSelected(s);
+
+        klick("mandatA|app.andere", bean::deleteBySchluessel);
+        klick("mandatB|app.name", bean::deleteBySchluessel);
+        verifyNoInteractions(service);
+
+        klick("mandatA|app.name", bean::deleteBySchluessel);
+        verify(service).deleteSetting("app.name", "mandatA");
+    }
+
+    private void klick(String schluessel, Runnable aktion) {
+        ExternalContext ext = mock(ExternalContext.class);
+        FacesContext faces = mock(FacesContext.class);
+        when(faces.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(Map.of(ZeilenSchluessel.PARAM, schluessel));
+        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
+            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+            aktion.run();
+        }
     }
 }

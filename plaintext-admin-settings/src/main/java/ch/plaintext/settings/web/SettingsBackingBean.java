@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.settings.web;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.secrets.SecretWriter;
@@ -211,6 +212,19 @@ public class SettingsBackingBean implements Serializable {
             log.error("Error deleting setting", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Löschen fehlgeschlagen");
         }
+    }
+
+    /** Karte 3173: Löscht nur, was dieser Tab anzeigt. Die Auswahl der Sitzung kann ein zweiter Tab geändert haben. */
+    public void deleteBySchluessel() {
+        if (!ZeilenSchluessel.ist(getLoeschSchluessel())) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        delete();
+    }
+
+    public String getLoeschSchluessel() {
+        return selected == null ? null : selected.getMandat() + "|" + selected.getKey();
     }
 
     public List<Setting> getFilteredSettings() {

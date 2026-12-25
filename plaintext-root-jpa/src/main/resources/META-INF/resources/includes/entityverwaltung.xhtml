@@ -132,10 +132,11 @@
                 <p:commandButton value="#{i18n.t('Löschen')}"
                                  icon="pi pi-trash"
                                  styleClass="ui-button-danger"
-                                 action="#{bean.deleteEntity()}"
+                                 action="#{bean.deleteEntityBySchluessel()}"
                                  update="entityTable actionButtons"
                                  process="@this"
                                  disabled="#{bean.selectedEntity == null or bean.auditLogSelected}">
+                    <f:param name="ptZeilenSchluessel" value="#{bean.loeschSchluessel}"/>
                     <p:confirm header="#{i18n.t('Bestätigung')}"
                                message="#{i18n.t('Möchten Sie diesen Eintrag wirklich löschen?')}"
                                icon="pi pi-exclamation-triangle"/>
