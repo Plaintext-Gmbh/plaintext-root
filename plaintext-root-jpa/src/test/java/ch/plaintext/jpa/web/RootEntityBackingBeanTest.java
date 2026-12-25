@@ -535,6 +535,20 @@ class RootEntityBackingBeanTest {
     }
 
     @Test
+    void importEntities_weistBenutzerkontenAb() {
+        EntityDescriptor konten = art(Fahrzeug.class);
+        konten.setEntityName("MyUserEntity");
+        bean.setSelectedEntityType(konten);
+        bean.setUploadedFile(mock(UploadedFile.class));
+
+        bean.importEntities();
+
+        assertNull(bean.getUploadedFile());
+        verifyNoInteractions(entityService);
+        verify(facesContext).addMessage(isNull(), argThat(m -> m.getSummary().startsWith("Benutzerkonten")));
+    }
+
+    @Test
     void importEntities_weistEineDateiDerFalschenArtAb() throws Exception {
         for (String[] fall : new String[][]{
                 {"daten.json", "[{\"id\":7,\"nachname\":\"Muster\"}]"},

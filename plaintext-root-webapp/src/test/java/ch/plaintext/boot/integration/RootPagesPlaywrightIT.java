@@ -268,7 +268,20 @@ class RootPagesPlaywrightIT {
         warteAufMeldung(page, "In einem anderen Tab");
         assertEquals("nachher", mandat.get(), "Import trotz fremder Art");
 
-        // Tab 2 zeigt MyUserEntity, die Datei enthaelt aber UserMandate
+        // Benutzerkonten: der Export geht, der Import nicht einmal mit der eigenen Datei
+        Download konten = tab2.waitForDownload(() -> tab2.locator("#listForm").getByText("Herunterladen").click());
+        Path kontenDatei = Files.createTempFile("konten", ".json");
+        konten.saveAs(kontenDatei);
+        assertTrue(Files.readString(kontenDatei).contains(ADMIN_USER), "Export ohne Konten");
+        MyUserEntity admin = userRepository.findByUsername(ADMIN_USER);
+        admin.setVorname("nach dem Export");
+        userRepository.save(admin);
+        importiere(tab2, kontenDatei);
+        warteAufMeldung(tab2, "Benutzerkonten lassen sich nicht importieren");
+        assertEquals("nach dem Export", userRepository.findByUsername(ADMIN_USER).getVorname(), "Import hat ein Konto geschrieben");
+
+        // Tab 2 zeigt MailTemplate, die Datei enthaelt aber UserMandate
+        waehleArt(tab2, "MailTemplate");
         importiere(tab2, datei);
         warteAufMeldung(tab2, "Die Datei passt nicht zur gewählten Art");
         assertEquals(benutzer, userRepository.count(), "Import hat Benutzer angelegt");

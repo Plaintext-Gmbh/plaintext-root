@@ -66,6 +66,9 @@ import java.util.Set;
 public class RootEntityBackingBean extends AbstractEntityBackingBean {
     private static final long serialVersionUID = 1L;
 
+    /** Karte 3252: Der Import schriebe an den Pruefungen der Benutzerverwaltung vorbei. Als Text, denn die Klasse liegt im Modul webapp. */
+    private static final String BENUTZERKONTO = "MyUserEntity";
+
     @Autowired
     @SuppressWarnings("java:S6813") // Bean je Sitzung, siehe AbstractEntityBackingBean
     private transient TransactionOperations transaktion;
@@ -167,6 +170,13 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
             addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");
+            return;
+        }
+
+        if (BENUTZERKONTO.equals(selectedEntityType.getEntityName())) {
+            uploadedFile = null;
+            addErrorMessage("Benutzerkonten lassen sich nicht importieren",
+                    "Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.");
             return;
         }
 
