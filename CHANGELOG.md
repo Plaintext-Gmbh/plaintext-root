@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- `FacesMessages.grund(exception)`: own sentences in `UncheckedIOException` and `NoSuchElementException` stay visible as well.
+  The reasons for a refused outgoing address are translated (Karte 3189).
+
 ## [3.207.0] - 2026-12-25
 
 ### Added

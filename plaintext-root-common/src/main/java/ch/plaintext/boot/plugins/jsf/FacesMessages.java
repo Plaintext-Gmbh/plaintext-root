@@ -9,6 +9,8 @@ import jakarta.faces.context.FacesContext;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
@@ -42,7 +44,7 @@ public final class FacesMessages {
     /** General types our own code throws with a sentence for the user. Subclasses (NumberFormatException) are technical. */
     private static final Set<Class<?>> MIT_EIGENEM_SATZ = Set.of(IllegalArgumentException.class, IllegalStateException.class,
             SecurityException.class, UnsupportedOperationException.class, RuntimeException.class, Exception.class,
-            IOException.class);
+            IOException.class, UncheckedIOException.class, NoSuchElementException.class);
 
     private FacesMessages() {
     }
