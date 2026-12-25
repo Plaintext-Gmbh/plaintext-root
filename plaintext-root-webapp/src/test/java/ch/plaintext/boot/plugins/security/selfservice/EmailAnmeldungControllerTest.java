@@ -177,8 +177,8 @@ class EmailAnmeldungControllerTest {
 
     @Test
     void codeSeite() throws Exception {
-        mvc.perform(get("/anmelden/code")).andExpect(redirectedUrl("/anmelden"));
-        mvc.perform(post("/anmelden/code").param("code", "1")).andExpect(redirectedUrl("/anmelden"));
+        mvc.perform(get("/anmelden/code")).andExpect(redirectedUrl("/anmelden?pt-abgelaufen=1"));
+        mvc.perform(post("/anmelden/code").param("code", "1")).andExpect(redirectedUrl("/anmelden?pt-abgelaufen=1"));
         vorgang(Pruefung.OK);
         mvc.perform(mit(get("/anmelden/code?neu=1")))
                 .andExpect(content().string(allOf(containsString(EMAIL), containsString("Neue E-Mail unterwegs"), containsString("tel:0000000000"))));
@@ -203,7 +203,7 @@ class EmailAnmeldungControllerTest {
 
     @Test
     void nochmals_nimmtDieGespeicherteAdresse() throws Exception {
-        mvc.perform(post("/anmelden/nochmals")).andExpect(redirectedUrl("/anmelden"));
+        mvc.perform(post("/anmelden/nochmals")).andExpect(redirectedUrl("/anmelden?pt-abgelaufen=1"));
         vorgang(Pruefung.ABGELAUFEN);
         startErgibt(Start.GESENDET);
         mvc.perform(mit(post("/anmelden/nochmals")).param("email", "fremd@example.org")).andExpect(redirectedUrl("/anmelden/code?neu=1"));

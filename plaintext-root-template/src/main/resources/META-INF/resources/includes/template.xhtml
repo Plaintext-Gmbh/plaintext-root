@@ -109,6 +109,10 @@
                     <f:metadata>
                         <f:event type="preRenderView" listener="#{pageAccessGuardBackingBean.checkPageAccess()}"/>
                     </f:metadata>
+                    <!-- Karte 3236: back from a rejected form with an old token (JsfAjaxAwareAccessDeniedHandler) -->
+                    <ui:fragment rendered="#{param['pt-abgelaufen'] != null}">
+                        <p class="pt-hinweisbox pt-hinweisbox-warnung" role="alert">#{i18n.t('Die Seite war zu lange offen. Ihre letzte Eingabe wurde nicht gespeichert, bitte wiederholen Sie sie.')}</p>
+                    </ui:fragment>
                     <ui:insert name="content"/>
                     <ui:insert name="page"/>
             </div>

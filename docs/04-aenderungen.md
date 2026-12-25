@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3236 | `JsfAjaxAwareAccessDeniedHandler` answers a plain form with an old CSRF token by 303 to the own page it came from (`Sec-Fetch-Site: same-origin`), otherwise to the sign-in page (`pt-abgelaufen=1` shows the reason). `Fehlerseite` (bean `error`) replaces the whitelabel page; JSON for clients unchanged |
 | 2026-12-25 | 3198 | [NEW_MODULE.md](NEW_MODULE.md) corrected after building a module from it, with a source class to copy for connections; `CLAUDE.md`, `CI.md` and `UI_GRUNDLAGE.md` shortened. `NOTICE`: marked, DOMPurify and github-markdown-css removed, they ship with plaintext-modul-requirements; MIT text added |
 | 2026-12-25 | 3219 | archtests: a module repository with pages in plain Thymeleaf only no longer fails the JSF rules (`ReactorLayout.nurMitJsfSeiten()`); without any page they still fail |
 | 2026-12-25 | 3208 | `SchweizerZahlenfeld` (root-web) replaces the component of `p:inputNumber` through `faces-config.xml`. Messages of `SchweizerZahlenKonverter` are translated and no longer repeated; root-web therefore depends on root-common. `ui-grundlage.js` rewrites pasted numbers, AutoNumeric knows the comma only while typing |

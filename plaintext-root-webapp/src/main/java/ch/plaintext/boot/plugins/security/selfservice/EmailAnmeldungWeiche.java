@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.selfservice;
 
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
+import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
 import ch.plaintext.boot.plugins.security.LoginRuecksprung;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -59,6 +60,9 @@ public class EmailAnmeldungWeiche {
         String lang = sprache != null && sprache.matches("de|en|fr|it") ? "lang=" + sprache : "";
         if (fehler != null) {
             return "/anmelden/passwort?fehler=1";
+        }
+        if (request.getParameter(JsfAjaxAwareAccessDeniedHandler.ABGELAUFEN) != null) {
+            return EmailAnmeldungController.ABGELAUFEN;
         }
         if (request.getParameter("logout") != null) {
             return "/anmelden?abgemeldet=1";

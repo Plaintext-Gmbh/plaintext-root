@@ -39,6 +39,9 @@ import java.net.URI;
 @Slf4j
 public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
 
+    /** Request parameter with which a page says that it was open too long (Karte 3236). */
+    public static final String ABGELAUFEN = "pt-abgelaufen";
+
     private final AccessDeniedHandler delegate = new AccessDeniedHandlerImpl();
     private final AuthenticationTrustResolver trustResolver = new AuthenticationTrustResolverImpl();
     private final String loginUrl;
@@ -53,6 +56,13 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
         if (accessDeniedException instanceof CsrfException) {
             // Karte 2965: Ajax and full-page alike; angemeldet=true after a deploy is mostly a stale tab.
             SicherheitsEreignis.melde(request, "csrf_abgewiesen", "angemeldet", String.valueOf(isAuthenticated()));
+        }
+        if (accessDeniedException instanceof CsrfException && isPageRequest(request)) {
+            // Karte 3236: a plain form of a page that was open longer than the session lived. The rejected request is
+            // never repeated, the browser only gets a fresh page (303 = GET) that says why.
+            response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+            response.setHeader("Location", mitHinweis(pageUrl(request)));
+            return;
         }
         if (!JsfAjaxResponses.isJsfAjaxRequest(request)) {
             delegate.handle(request, response, accessDeniedException);
@@ -114,6 +124,30 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
         }
         String uri = request.getRequestURI();
         return uri.endsWith(".xhtml") ? uri.substring(0, uri.length() - ".xhtml".length()) + ".html" : uri;
+    }
+
+    /** A browser that shows the answer as a page; API, MCP and scripts do not ask for {@code text/html}. */
+    private static boolean isPageRequest(HttpServletRequest request) {
+        String accept = request.getHeader("Accept");
+        return accept != null && accept.contains("text/html")
+                && request.getHeader("X-Requested-With") == null && !JsfAjaxResponses.isJsfAjaxRequest(request);
+    }
+
+    /**
+     * The own page the form was sent from, signed in or not: public forms have visitors without an account, and a protected
+     * page leads to the sign-in by itself. Without such a page the start page or, not signed in, the sign-in page. Whether it is
+     * an own page says the browser ({@code Sec-Fetch-Site}, no page can set it), not a comparison with the host of the request
+     * (PlaintextHostAbleitungTest).
+     */
+    private String pageUrl(HttpServletRequest request) {
+        if (request.getHeader("Referer") != null && "same-origin".equals(request.getHeader("Sec-Fetch-Site"))) {
+            return reloadUrl(request);
+        }
+        return request.getContextPath() + (isAuthenticated() ? "/" : loginUrl);
+    }
+
+    private static String mitHinweis(String url) {
+        return url.contains(ABGELAUFEN + "=") ? url : url + (url.contains("?") ? "&" : "?") + ABGELAUFEN + "=1";
     }
 
     private boolean isAuthenticated() {

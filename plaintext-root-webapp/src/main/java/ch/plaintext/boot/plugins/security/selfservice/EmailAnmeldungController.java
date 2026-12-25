@@ -8,6 +8,7 @@ import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
+import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
 import ch.plaintext.boot.plugins.security.oidc.KontoBestaetigen;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService.Geprueft;
@@ -70,6 +71,8 @@ import java.util.stream.Collectors;
 public class EmailAnmeldungController {
 
     static final String PFAD = "/anmelden";
+    /** Start over because the session of the open page is gone (Karte 3236). */
+    static final String ABGELAUFEN = PFAD + "?" + JsfAjaxAwareAccessDeniedHandler.ABGELAUFEN + "=1";
 
     /** Session: secret of the running sign-in, never sent to the browser. */
     static final String VORGANG = "plaintext.email-anmeldung.vorgang";
@@ -124,6 +127,8 @@ public class EmailAnmeldungController {
         String hinweis = "";
         if (request.getParameter("anbieter") != null) {
             hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + anbieterFehler(konto, request) + "</p>";
+        } else if (request.getParameter(JsfAjaxAwareAccessDeniedHandler.ABGELAUFEN) != null) {
+            hinweis = "<p class=\"meldung achtung\" role=\"alert\">{{Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.}}</p>";
         } else if (request.getParameter("abgemeldet") != null) {
             hinweis = meldung("{{Sie sind abgemeldet.}}");
         }
@@ -263,7 +268,7 @@ public class EmailAnmeldungController {
     public ResponseEntity<String> code(HttpServletRequest request) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter(PFAD, request);
+            return weiter(ABGELAUFEN, request);
         }
         if (service.stand(a) != Pruefung.OK) {
             return zustand(service.stand(a), a, request);
@@ -278,7 +283,7 @@ public class EmailAnmeldungController {
                                               HttpServletRequest request, HttpServletResponse response) {
         EmailAnmeldung a = service.vorgang(vorgang(request)).orElse(null);
         if (a == null) {
-            return weiter(PFAD, request);
+            return weiter(ABGELAUFEN, request);
         }
         Geprueft g = service.mitCode(vorgang(request), code);
         if (g.pruefung() == Pruefung.OK) {
@@ -296,7 +301,7 @@ public class EmailAnmeldungController {
         // The address comes from the stored sign-in, never from the form: otherwise it could be shown to a stranger
         return (token == null ? service.vorgang(vorgang(request)) : service.link(token))
                 .map(a -> starten(a.getEmail(), vorhaben() != null ? vorhaben() : gespeichert(a), true, request))
-                .orElseGet(() -> weiter(PFAD, request));
+                .orElseGet(() -> weiter(ABGELAUFEN, request));
     }
 
     private String codeFormular(HttpServletRequest request, String hinweis, EmailAnmeldung a, String fehler) {

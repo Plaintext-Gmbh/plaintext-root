@@ -332,7 +332,7 @@ public class SelfServiceController {
         return s == null ? "" : org.springframework.web.util.HtmlUtils.htmlEscape(s);
     }
 
-    String page(String title, String body) {
+    public String page(String title, String body) {
         StringBuilder css = new StringBuilder();
         StringBuilder links = new StringBuilder();
         String modus = null;

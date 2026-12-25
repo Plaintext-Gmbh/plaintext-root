@@ -32,8 +32,7 @@ import java.util.Set;
  *
  * <p><strong>Deliberately narrow:</strong> the redirect happens exclusively on {@code 404}. Real
  * server errors (5xx) stay visible — redirecting them as well would make malfunctions disappear
- * silently. For them a plain {@code static/error.html} is shipped, so that no whitelabel page
- * reaches the outside there either.</p>
+ * silently. They are shown by {@link Fehlerseite}.</p>
  */
 @Slf4j
 @Component

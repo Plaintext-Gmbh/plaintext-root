@@ -315,6 +315,14 @@
                 : i18n.t('Ungültiger Benutzername oder Passwort')}</span>
         </div>
 
+        <!-- Karte 3236: the form was sent from a page that was open too long -->
+        <h:panelGroup rendered="#{param['pt-abgelaufen'] != null}">
+            <div class="error-message" role="alert">
+                <i class="pi pi-clock"></i>
+                <span>#{i18n.t('Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.')}</span>
+            </div>
+        </h:panelGroup>
+
         <!-- Logout Success Message -->
         <div class="success-message" style="display: #{param.logout != null ? 'flex' : 'none'}">
             <i class="pi pi-check-circle"></i>

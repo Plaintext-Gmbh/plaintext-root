@@ -94,6 +94,73 @@ class JsfAjaxAwareHandlersTest {
         }
     }
 
+    /** Karte 3236: public forms (registration for an event, booking) have visitors without an account. */
+    @Test
+    void staleCsrfOnPlainForm_ownPage_returnsThereWithHint() throws Exception {
+        String seite = "https://app.plaintext.ch/anlass.html?id=7";
+        assertEquals("/anlass.html?id=7&pt-abgelaufen=1", formular(seite, "same-origin"), "not signed in");
+        assertEquals("/anlass.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/anlass.html?pt-abgelaufen=1", "same-origin"));
+        anmelden();
+        try {
+            assertEquals("/anlass.html?id=7&pt-abgelaufen=1", formular(seite, "same-origin"), "signed in");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void staleCsrfOnPlainForm_foreignHost_countsAsNoReferer() throws Exception {
+        for (String herkunft : new String[]{"cross-site", "same-site", null}) {
+            assertEquals("/login.html?pt-abgelaufen=1", formular("https://evil.example/phish.html", herkunft), herkunft);
+        }
+        anmelden();
+        try {
+            assertEquals("/?pt-abgelaufen=1", formular("https://evil.example/phish.html", "cross-site"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void staleCsrfOnPlainForm_withoutReferer_leadsToSignInOrStartPage() throws Exception {
+        assertEquals("/login.html?pt-abgelaufen=1", formular(null, "same-origin"));
+        anmelden();
+        try {
+            assertEquals("/?pt-abgelaufen=1", formular(null, "same-origin"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private static String formular(String referer, String herkunft) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/speichern");
+        request.addHeader("Accept", "text/html,*/*;q=0.8");
+        if (referer != null) {
+            request.addHeader("Referer", referer);
+        }
+        if (herkunft != null) {
+            request.addHeader("Sec-Fetch-Site", herkunft);
+        }
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new JsfAjaxAwareAccessDeniedHandler("/login.html").handle(request, response, new MissingCsrfTokenException("token"));
+        assertEquals(303, response.getStatus());
+        return response.getHeader("Location");
+    }
+
+    @Test
+    void staleCsrfOutsideOfAPage_stays403() throws Exception {
+        MockHttpServletRequest json = new MockHttpServletRequest("POST", "/api/x");
+        json.addHeader("Accept", "application/json");
+        MockHttpServletRequest skript = new MockHttpServletRequest("POST", "/x");
+        skript.addHeader("Accept", "text/html, */*");
+        skript.addHeader("X-Requested-With", "XMLHttpRequest");
+        for (MockHttpServletRequest request : new MockHttpServletRequest[]{json, skript}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            new JsfAjaxAwareAccessDeniedHandler("/login.html").handle(request, response, new MissingCsrfTokenException("token"));
+            assertEquals(403, response.getStatus(), request.getRequestURI());
+        }
+    }
+
     private static void anmelden() {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(

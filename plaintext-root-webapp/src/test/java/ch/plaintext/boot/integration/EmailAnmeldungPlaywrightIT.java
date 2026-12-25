@@ -231,6 +231,27 @@ class EmailAnmeldungPlaywrightIT {
         titel(handy, "Dieser Code wurde schon benutzt");
     }
 
+    /** Karte 3236: phone put away on the code page, session gone, then «Nochmals senden». */
+    @Test
+    void sitzungAbgelaufen_nochmalsSendenFuehrtZurueckZurAdresse() throws Exception {
+        Page p = handy("de-CH", ColorScheme.LIGHT);
+        p.navigate(url("/anmelden"));
+        p.locator("#email").fill("weg@example.com");
+        p.keyboard().press("Enter");
+        titel(p, "Schauen Sie in Ihr Postfach");
+        mail("(token)=");
+        p.context().clearCookies();
+        p.evaluate("document.querySelector('form[action=\"/anmelden/nochmals\"]').submit()");
+        assertThat(p.getByRole(AriaRole.ALERT)).containsText("zu lange offen");
+        titel(p, "Ihre E-Mail");
+        p.screenshot(new Page.ScreenshotOptions().setFullPage(true).setPath(Path.of("target/bilder/abgelaufen.png")));
+        p.navigate(url("/login.html?modus=lokal&pt-abgelaufen=1"));
+        assertThat(p.getByText("zu lange offen")).isVisible();
+        p.screenshot(new Page.ScreenshotOptions().setFullPage(true).setPath(Path.of("target/bilder/abgelaufen-login.png")));
+        p.navigate(url("/password-reset/confirm")); // 400
+        titel(p, "Das hat nicht geklappt");
+    }
+
     @Test
     void sprachenUndDunkel_ohneDeutscheReste() throws Exception {
         for (String[] s : new String[][]{{"en-GB", "Your e-mail", "Check your inbox"}, {"fr-CH", "Votre e-mail", "Consultez votre boîte de réception"},
