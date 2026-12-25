@@ -1,0 +1,96 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.web;
+
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
+import jakarta.faces.component.UIInput;
+import jakarta.faces.component.UIParameter;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.PhaseEvent;
+import jakarta.faces.event.PhaseId;
+import jakarta.faces.lifecycle.Lifecycle;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.mockingDetails;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+/** Karte 3173: ein sofort speicherndes Feld nimmt nur den Klick an, der seinem Eintrag galt. */
+class ZeilenFeldPruefungTest {
+
+    private final FacesContext faces = mock(FacesContext.class);
+
+    @Test
+    @DisplayName("Der gezeigte Eintrag steht noch in der Zeile: das Feld wird angenommen")
+    void gleicherEintrag() {
+        UIInput feld = pruefe("7", Map.of(ZeilenSchluessel.PARAM, "7"));
+        assertTrue(feld.isValid());
+        assertEquals("neu", feld.getSubmittedValue());
+        verify(faces, never()).validationFailed();
+    }
+
+    @Test
+    @DisplayName("Anderer Eintrag in der Zeile oder kein Schlüssel: nichts wird übernommen, mit Meldung")
+    void andererEintragOderKeinSchluessel() {
+        for (Map<String, String> anfrage : List.of(Map.of(ZeilenSchluessel.PARAM, "8"), Map.<String, String>of())) {
+            UIInput feld = pruefe("7", anfrage);
+            assertFalse(feld.isValid());
+            assertNull(feld.getSubmittedValue());
+        }
+        verify(faces, times(2)).validationFailed();
+    }
+
+    @Test
+    @DisplayName("Zeile weg: hat niemand den Schlüssel gelesen, kommt die Meldung, sonst nicht")
+    void zeileWeg() {
+        assertEquals(1, meldungen(Map.of(ZeilenSchluessel.PARAM, "7"), Map.of()));
+        assertEquals(0, meldungen(Map.of(ZeilenSchluessel.PARAM, "7"), Map.of(ZeilenSchluessel.PARAM, true)));
+        assertEquals(0, meldungen(Map.of(), Map.of()));
+    }
+
+    private static int meldungen(Map<String, String> anfrage, Map<Object, Object> attribute) {
+        FacesContext faces = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(faces.getExternalContext()).thenReturn(ext);
+        when(faces.getAttributes()).thenReturn(attribute);
+        when(ext.getRequestParameterMap()).thenReturn(anfrage);
+        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
+            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+            new ZeileWegListener().beforePhase(new PhaseEvent(faces, PhaseId.RENDER_RESPONSE, mock(Lifecycle.class)));
+        }
+        return (int) mockingDetails(faces).getInvocations().stream()
+                .filter(i -> i.getMethod().getName().equals("validationFailed")).count();
+    }
+
+    private UIInput pruefe(String zeile, Map<String, String> anfrage) {
+        ExternalContext ext = mock(ExternalContext.class);
+        when(faces.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(anfrage);
+        UIParameter schluessel = new UIParameter();
+        schluessel.setName(ZeilenSchluessel.PARAM);
+        schluessel.setValue(zeile);
+        UIInput feld = new UIInput();
+        feld.getChildren().add(schluessel);
+        feld.setSubmittedValue("neu");
+        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
+            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+            new ZeilenFeldPruefung().validate(faces, feld, "neu");
+        }
+        return feld;
+    }
+}

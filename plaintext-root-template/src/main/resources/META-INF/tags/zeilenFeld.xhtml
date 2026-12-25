@@ -1,0 +1,16 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core">
+    <!--
+      pt:zeilenFeld (Karte 3173): gehoert IN ein Haekchen oder Auswahlfeld einer Tabellenzeile, das beim Aendern sofort
+      speichert. Der Schluessel der Zeile geht mit. Steht in der Zeile inzwischen ein anderer Eintrag, wird nichts
+      geschrieben und der Benutzer sieht die Meldung (ch.plaintext.boot.web.ZeilenFeldPruefung).
+
+      Braucht p:ajax mit process="@this" am selben Feld. f:ajax schickt den Schluessel nicht mit, und wer das Feld mit
+      dem ganzen Formular abschickt (process="@form"), wird abgewiesen.
+
+      REQUIRED: key (stabiler Schluessel der Zeile, z.B. deren Id)
+    -->
+    <f:param name="ptZeilenSchluessel" value="#{key}"/>
+    <f:validator validatorId="ptZeilenFeld"/>
+</ui:composition>

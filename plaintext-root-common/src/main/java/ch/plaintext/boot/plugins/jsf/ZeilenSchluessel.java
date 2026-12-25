@@ -43,8 +43,14 @@ public final class ZeilenSchluessel {
         if (faces == null) {
             return null;
         }
+        faces.getAttributes().put(PARAM, Boolean.TRUE);
         String wert = faces.getExternalContext().getRequestParameterMap().get(PARAM);
         return wert == null || wert.isBlank() ? null : wert.strip();
+    }
+
+    /** Hat in dieser Anfrage jemand nach dem Schluessel gefragt? Wenn nicht, lief die Zeilenaktion nicht. */
+    public static boolean gelesen(FacesContext faces) {
+        return faces.getAttributes().containsKey(PARAM);
     }
 
     /**

@@ -32,6 +32,15 @@
         <converter-id>jakarta.faces.Number</converter-id>
         <converter-class>ch.plaintext.boot.web.SchweizerZahlenKonverter</converter-class>
     </converter>
+    <!-- Karte 3173: a row action whose row is gone reports it -->
+    <lifecycle>
+        <phase-listener>ch.plaintext.boot.web.ZeileWegListener</phase-listener>
+    </lifecycle>
+    <!-- Karte 3173: behind pt:zeilenFeld -->
+    <validator>
+        <validator-id>ptZeilenFeld</validator-id>
+        <validator-class>ch.plaintext.boot.web.ZeilenFeldPruefung</validator-class>
+    </validator>
     <!-- Karte 3208: the same notation in every p:inputNumber. An entry here wins over the annotation in PrimeFaces -->
     <component>
         <component-type>org.primefaces.component.InputNumber</component-type>

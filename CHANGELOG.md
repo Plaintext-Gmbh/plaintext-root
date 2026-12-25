@@ -12,7 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- `pt:zeilenFeld key=…` for checkboxes and select fields in a table row that save at once: a value sent for another entry than the
+  one now in that row is refused with a message. First use: the tenant of a user on `mandate.xhtml` (Karte 3173).
+
 ### Fixed
+- `pt:zeilenAktion` and `pt:deleteButton key=…` also report a row that no longer exists because the list became shorter. Until now
+  nothing happened, and `nachErfolg` opened the dialog with the previous entry (Karte 3173).
 - Row actions of `pt:dateiAblage`, `pt:freigabeLinks` and the notification bell hit the entry that was clicked, even when a second
   tab changed the list in the meantime. The rule `ZeilenklickAufloesungRegelTest` now also covers `pt:tabelle` without `var`,
   `ui:repeat`, `c:forEach`, the row index and custom tags (Karte 3173).

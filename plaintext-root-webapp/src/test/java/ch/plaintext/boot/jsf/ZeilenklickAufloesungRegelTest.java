@@ -46,9 +46,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * und NICHT in plaintext-root-archtests: sonst liefen Module mit noch offenen Seiten (Stufe 2)
  * bei jedem Root-Bump rot. Mit Stufe 2 wandert er in die geteilten Archtests.</p>
  *
- * <p><b>Was er NICHT misst</b> (dokumentiert in der Offenen Liste): Zeilen-Eingabewerte ueber
- * {@code p:ajax}-Wertbindungen (z.B. {@code p:toggleSwitch}) — dafuer braucht es ein eigenes
- * Muster (Stufe 2).</p>
+ * <p><b>Was er NICHT misst</b>: Eingabefelder in Zeilen, die erst mit dem ganzen Formular gespeichert werden.</p>
  */
 class ZeilenklickAufloesungRegelTest {
 
@@ -66,6 +64,9 @@ class ZeilenklickAufloesungRegelTest {
     private static final Pattern KNOPF = Pattern.compile(
             "<([ph]:command(?:Button|Link)|(?!(?:p|h|f|ui|c|cc):)\\w+:\\w+)" + TAG_REST);
     private static final Pattern ACTION = Pattern.compile("\\saction(?:Listener)?=\"#\\{([^\"}]+)\\}\"");
+    private static final Pattern FELD = Pattern.compile("<([ph]:(?:select|input|toggle|password|datePicker|spinner|rating)\\w*)" + TAG_REST);
+    private static final Pattern LISTENER = Pattern.compile("<[pf]:ajax\\b[^>]*?\\slistener=\"#\\{([^\"}]+)\\}\"");
+    private static final Pattern WERT = Pattern.compile("\\svalue=\"#\\{([^\"}]+)\\}\"");
     private static final Pattern SETZT = Pattern.compile("<f:setPropertyActionListener\\b[^>]*?\\bvalue=\"#\\{([^\"}]+)\\}\"");
 
     @Test
@@ -117,7 +118,9 @@ class ZeilenklickAufloesungRegelTest {
             if (tm.group(1).startsWith("pt:tab") && !tag.contains(" var=\"")) {
                 zeilenNamen.add("row"); // Vorgabe von pt:tabelle
             }
-            scanBlock(pfad, element(text, tm.start(), tm.group(1)), zeilenNamen, funde);
+            String block = element(text, tm.start(), tm.group(1));
+            scanBlock(pfad, block, zeilenNamen, funde);
+            scanFelder(pfad, block, zeilenNamen, funde);
         }
         return List.copyOf(funde);
     }
@@ -131,6 +134,22 @@ class ZeilenklickAufloesungRegelTest {
             // Ein f:param daneben hilft nicht, wenn die Aktion trotzdem die Zeile liest.
             if (liestZeile(action, zeilenNamen) || sm.results().anyMatch(m -> liestZeile(m.group(1), zeilenNamen))) {
                 funde.add(kurzPfad(pfad) + " :: " + action);
+            }
+        }
+    }
+
+    /** Felder, die sofort speichern: der Wert landet vor dem Listener in der Zeile, darum pt:zeilenFeld. */
+    private static void scanFelder(String pfad, String block, Set<String> zeilenNamen, Set<String> funde) {
+        Matcher fm = FELD.matcher(block);
+        while (fm.find()) {
+            String feld = element(block, fm.start(), fm.group(1));
+            Matcher lm = LISTENER.matcher(feld);
+            if (!lm.find() || feld.contains("<pt:zeilenFeld ")) {
+                continue;
+            }
+            Matcher wert = WERT.matcher(fm.group());
+            if (liestZeile(lm.group(1), zeilenNamen) || (wert.find() && liestZeile(wert.group(1), zeilenNamen))) {
+                funde.add(kurzPfad(pfad) + " :: " + lm.group(1).strip());
             }
         }
     }
@@ -168,6 +187,8 @@ class ZeilenklickAufloesungRegelTest {
                 "<p:dataTable var=\"z\" rendered=\"#{a > 1}\"><p:commandLink action=\"#{b.edit(z.id, true)}\"/></p:dataTable>",
                 "<p:dataTable var=\"z\" rowIndexVar=\"i\"><p:commandButton action=\"#{b.weg(i)}\"/></p:dataTable>",
                 "<p:dataTable var=\"z\"><p:commandLink><f:setPropertyActionListener target=\"#{b.selected}\" value=\"#{z}\"/></p:commandLink></p:dataTable>",
+                "<p:dataTable var=\"z\"><h:selectBooleanCheckbox value=\"#{z.an}\"><f:ajax listener=\"#{b.speichern(z)}\"/></h:selectBooleanCheckbox></p:dataTable>",
+                "<p:dataTable var=\"z\"><p:inputText value=\"#{z.name}\"><p:ajax listener=\"#{b.speichern}\"/></p:inputText></p:dataTable>",
                 "<ui:repeat var=\"a\"><ui:repeat var=\"b\"/><h:commandButton action=\"#{x.weg(a)}\"/></ui:repeat>",
                 "<p:dataTable var=\"z\"><p:commandButton action=\"#{b.edit(z)}\"><f:param name=\"n\" value=\"1\"/></p:commandButton></p:dataTable>")) {
             assertEquals(1, scan("x", schlecht).size(), schlecht);
@@ -175,6 +196,7 @@ class ZeilenklickAufloesungRegelTest {
         for (String gut : List.of(
                 "<pt:tabelle value='x'><pt:zeilenAktion action=\"#{b.editBySchluessel()}\" key=\"#{row.id}\"/></pt:tabelle>",
                 "<p:dataTable var=\"z\"><p:commandButton action=\"#{b.weg(param.z)}\"/></p:dataTable>",
+                "<p:dataTable var=\"z\"><p:toggleSwitch value=\"#{z.an}\"><pt:zeilenFeld key=\"#{z.id}\"/><p:ajax listener=\"#{b.speichern(z)}\"/></p:toggleSwitch></p:dataTable>",
                 "<p:dataTable var=\"z\"/><p:commandButton action=\"#{b.neu(z)}\"/>",
                 "<p:dataTable var=\"z\"><!-- <p:commandButton action=\"#{b.edit(z)}\"/> --></p:dataTable>")) {
             assertEquals(List.of(), scan("x", gut), gut);
