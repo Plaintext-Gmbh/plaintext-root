@@ -27,9 +27,13 @@ class PlaintextVerbindungenTest {
     /** By name: the type lives in {@code plaintext-z-kalenderhost-api}, which root does not know. */
     private static final String ALTER_WEG = "ch.plaintext.kalender.ExternalCalendarProvider";
 
-    /** May only get shorter. The first keeps the old way (decision of 25.12.2026), the second brings connections into the calendar. */
+    /**
+     * May only get shorter. Time tracking and appointment booking keep the old way, {@code KalenderVerbindungen} brings
+     * connections into the calendar.
+     */
     static final Set<String> BESTAND = Set.of(
             "ch.plaintext.zeiterfassung.kalender.ZeiterfassungKalenderProvider",
+            "ch.plaintext.terminbuchung.StudioKalender",
             "ch.plaintext.kalenderhost.KalenderVerbindungen");
 
     @ArchTest

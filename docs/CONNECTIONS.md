@@ -122,4 +122,4 @@ migrations only add.
 | 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | built |
 | 7 | Graphical overview, list on phones and for screen readers | open |
 | 8 | Pairs: board and project on the contract (card 3196). Token expiry dates (card 3194) are built, read only | open |
-| 9 | Architecture test `PlaintextVerbindungenTest`: a new `ExternalCalendarProvider` is red, the two of today stay. A direct link through a new contract of its own is not detected | built |
+| 9 | Architecture test `PlaintextVerbindungenTest`: a new `ExternalCalendarProvider` is red, the three of today stay (time tracking, appointment booking, the bridge in the calendar). A direct link through a new contract of its own is not detected | built |

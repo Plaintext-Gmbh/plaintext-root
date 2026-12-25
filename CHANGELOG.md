@@ -14,7 +14,7 @@ exhaustive.
 
 ### Added
 - Rule `PlaintextVerbindungenTest`: a module that newly implements `ExternalCalendarProvider` is red and is pointed to
-  `VerbindungsQuelle`; time tracking and the calendar itself stay as they are (Karte 3197).
+  `VerbindungsQuelle`; time tracking, appointment booking and the calendar itself stay as they are (Karte 3197).
 
 ### Changed
 - `p:inputNumber` on German pages reads 1'250.00 instead of 1.250,00, a typed comma counts as the decimal point (Karte 3208).
