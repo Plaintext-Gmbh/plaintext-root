@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.212.0] - 2026-12-25
+
 ### Fixed
 - A form sent from a page that was open longer than the session lived ended on «Whitelabel Error Page 403». The browser now gets
   the page it came from, otherwise the sign-in page, with a sentence why. The rejected request is not repeated; API, MCP and
