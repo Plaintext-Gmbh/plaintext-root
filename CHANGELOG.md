@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- `I18nProvider.languageOf(username)`: the language of a person who is not signed in, for notifications (Karte 3197).
+- `VerbindungsQuelle.rollen()`: roles the publishing person needs, checked on every read (Karte 3197). Default: none.
+- `FacesMessages.uebersetzteMeldung(…)`: translated message for a `ConverterException` (Karte 3189).
+
+### Changed
+- `FacesMessages.grund(exception)`: the reason shown to the user is translated when our own code wrote it. Texts of
+  libraries and the database only go to the log, the user reads a neutral sentence (Karte 3189).
+
 ## [3.206.0] - 2026-12-25
 
 ## [3.205.0] - 2026-12-25
