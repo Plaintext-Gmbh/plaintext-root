@@ -112,11 +112,11 @@ migrations only add.
 | Step | Content | State |
 |---|---|---|
 | 1 | Contract and level mapping in root, strict delivery on the bus, tests, example source | built |
-| 2 | `plaintext-modul-freigabe`: tables, one service with the access check, page and MCP tools for a person's own connections, levels person and tenant | open |
-| 3 | First pair, read only: project as source, calendar as target (one bridge bean on `ExternalCalendarProvider`) | open |
+| 2 | `plaintext-modul-freigabe`: tables, one service with the access check, page and MCP tools for a person's own connections, levels person and tenant | built |
+| 3 | First pair, read only: project as source, calendar as target (one bridge bean on `ExternalCalendarProvider`) | built |
 | 4 | Way back from the calendar into the project, history of changes, undo (card 3195) | open |
-| 5 | Time tracking on the contract, keeping its provider key so that existing calendar shares stay | open |
-| 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | open |
+| 5 | Time tracking on the contract | not now: the calendar turns every element into a task as well, and the contract always reads everything. It keeps `ExternalCalendarProvider` |
+| 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | built |
 | 7 | Graphical overview, list on phones and for screen readers | open |
 | 8 | Pairs: board and project on the contract (card 3196). Token expiry dates (card 3194) are built, read only | open |
-| 9 | Architecture test: a new direct link between two modules is red, today's links are frozen | open |
+| 9 | Architecture test `PlaintextVerbindungenTest`: a new `ExternalCalendarProvider` is red, the two of today stay. A direct link through a new contract of its own is not detected | built |

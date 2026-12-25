@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3197 | Rule `PlaintextVerbindungenTest`: new sources for the calendar use `VerbindungsQuelle`, a new `ExternalCalendarProvider` is red. State of the steps in [CONNECTIONS.md](CONNECTIONS.md) updated. |
 | 2026-12-25 | 3195, 3196 | Way back for connections: `VerbindungsQuelle.aendere`, `Verbindungen.aendere`, new elements with `orteFuerNeue` and `anlegen`, `ElementAenderung`, `AenderungAbgelehnt`; default not allowed ([CONNECTIONS.md](CONNECTIONS.md)). `McpUserRoles.rolesForUsername`: roles by login name, needed because a CalDAV account only knows the name |
 | 2026-12-25 | 3194 | Expiry dates of the own API tokens as a connection source (`ApiTokenAblaufQuelle`), personal only; hint and link on `api-token.html`, deep link `api-token`. Neither token nor hash is read |
 | 2026-12-25 | 3197 | `I18nProvider.languageOf(username)`: language of a person who is not signed in, for notifications. `VerbindungsQuelle.rollen()`: roles the publisher needs, checked on every read |
