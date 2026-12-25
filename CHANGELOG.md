@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.215.0] - 2026-12-25
+
 ### Changed
 - `pt:formularEintrag` now also protects the dialogs and forms of OIDC, settings, translations, cron, menu configuration and the
   generic data administration (Karte 3173).
