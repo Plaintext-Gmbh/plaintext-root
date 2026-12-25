@@ -75,6 +75,36 @@ public interface Verbindungen {
     }
 
     /**
+     * Do new entries in this object of a target go to a source? For the display; {@link #anlegen} checks again.
+     *
+     * @param zielTyp {@link VerbindungsZiel#typ()}
+     * @param zielRef {@link VerbindungsZiel.Zielobjekt#ref()}
+     * @param mandat  tenant of the object
+     * @param person  login name of the person who writes
+     */
+    default boolean anlegbar(String zielTyp, String zielRef, String mandat, String person) {
+        return false;
+    }
+
+    /**
+     * Creates an element in the one source whose offer is open for new elements in this object (card 3196). Access is
+     * checked as for {@link #aendere}. If several subscriptions are possible nothing is created, the target must not guess.
+     * A refusal is also reported to the person inside the application, a device often shows none.
+     *
+     * @param zielTyp    {@link VerbindungsZiel#typ()}
+     * @param zielRef    {@link VerbindungsZiel.Zielobjekt#ref()}
+     * @param neu        title and dates of the new element
+     * @param schluessel identifies the entry at the target, see {@link VerbindungsQuelle#anlegen}
+     * @param mandat     tenant of the object
+     * @param person     login name of the person who writes
+     * @throws AenderungAbgelehnt if it is not allowed, not unique or not possible; nothing has been created then
+     */
+    default void anlegen(String zielTyp, String zielRef, ElementAenderung neu, String schluessel, String mandat,
+                         String person) {
+        throw new AenderungAbgelehnt("read-only");
+    }
+
+    /**
      * A subscription as the target sees it.
      *
      * @param id        id of the connection

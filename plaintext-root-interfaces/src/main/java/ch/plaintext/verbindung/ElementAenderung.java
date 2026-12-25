@@ -9,7 +9,8 @@ import java.time.Instant;
 
 /**
  * A change to a {@link VerbundenesElement} coming from a subscriber (card 3195). Only what means the same everywhere can
- * change; {@code null} leaves the value as it is, so a date can be moved but not removed.
+ * change; {@code null} leaves the value as it is, so a date can be moved but not removed. For a new element (card 3196) the
+ * same four values, {@code null} = not given.
  *
  * @param titel    new title
  * @param start    new start; for whole days as in {@link VerbundenesElement}

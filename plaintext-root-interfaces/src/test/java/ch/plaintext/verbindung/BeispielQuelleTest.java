@@ -89,6 +89,10 @@ class BeispielQuelleTest {
         assertThrows(AenderungAbgelehnt.class,
                 () -> quelle.aendere("faellig", "1", neu, "x", new VerbindungsKontext("a", "anna", "a", "anna")));
 
+        assertTrue(quelle.orteFuerNeue("faellig", "a").isEmpty());
+        assertThrows(AenderungAbgelehnt.class,
+                () -> quelle.anlegen("faellig", "ort", neu, "uid", new VerbindungsKontext("a", "anna", "a", "anna")));
+
         Verbindungen alt = new Verbindungen() {
             @Override
             public List<Abo> abos(String zielTyp, String zielRef, String mandat, String leser) {
@@ -102,5 +106,7 @@ class BeispielQuelleTest {
         };
         assertFalse(alt.aenderbar(1, "a", "anna"));
         assertThrows(AenderungAbgelehnt.class, () -> alt.aendere(1, "1", neu, "x", "a", "anna"));
+        assertFalse(alt.anlegbar("kalender", "1", "a", "anna"));
+        assertThrows(AenderungAbgelehnt.class, () -> alt.anlegen("kalender", "1", neu, "uid", "a", "anna"));
     }
 }

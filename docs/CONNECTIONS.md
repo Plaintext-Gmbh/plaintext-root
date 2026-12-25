@@ -48,6 +48,10 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
   same tenant, the publisher has opened the offer for changes, and both persons still have membership and role. The source
   compares the expected version and writes in one transaction. If anything does not fit, `AenderungAbgelehnt` is thrown and
   nothing has changed. The source records every change with the person in its own history.
+- **New elements (card 3196), a second switch, off by default.** The source names the places for new elements
+  (`orteFuerNeue`), the publisher picks one. `Verbindungen.anlegen` takes a new entry only if exactly one subscription in
+  that object is open for it, and reports every refusal to the person inside the application. The same key never creates a
+  second element, because devices repeat an entry when they miss the answer.
 - Template to copy: `BeispielQuelleTest` in `plaintext-root-interfaces`.
 
 **Without `plaintext-modul-freigabe` there are no connections and everything else runs as before.** That is a real case, not
