@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.209.0] - 2026-12-25
+
 ### Added
 - `SystemMailSender.sendSystemMail(accountId, SystemMail)`: system mail with attachments, sender name and reply address
   (Karte 3222). Default `false`, the mailbox module implements it.
