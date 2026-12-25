@@ -314,7 +314,7 @@ class UiGrundlagePlaywrightIT {
         Request anfrage = page.waitForRequest(r -> "POST".equals(r.method()), () -> page.locator("[id='fm:speichern']").click());
         assertEquals(200, anfrage.response().status(), fall);
         assertThat(page.locator("[id='fm:gespeichert']")).not().hasClass("alt");
-        String gesendet = anfrage.postData().replaceAll("(?s).*betrag_hinput=([^&]*).*", "$1");
+        String gesendet = anfrage.postData().split("betrag_hinput=")[1].split("&")[0];
         assertEquals(0, new BigDecimal(wert).compareTo(new BigDecimal(gesendet)), fall + ", gesendet: " + gesendet);
         assertEquals(anzeige + "|2026|8.1", zahlenfelder(page), fall);
         String[] gespeichert = page.locator("[id='fm:gespeichert']").innerText().split("\\|");
