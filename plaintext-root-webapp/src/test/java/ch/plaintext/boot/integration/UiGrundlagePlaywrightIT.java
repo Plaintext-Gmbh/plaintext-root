@@ -27,6 +27,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -252,6 +253,57 @@ class UiGrundlagePlaywrightIT {
                 () => [...document.querySelectorAll('.pt-seitenkopf')].map(k => [k.querySelector('h1').innerText,
                   k.querySelector('.pt-seitenkopf-untertitel')?.innerText ?? '',
                   k.querySelectorAll('button.pt-mehr, .pt-mehr button').length].join('|')).join(', ')""");
+    }
+
+    @Test
+    @DisplayName("Zahlenfeld: Betrag 1'250.00, Jahr und Prozent ohne Tausendertrenner, getippt und eingefuegt (Karte 3208)")
+    void zahlenfeldSchweizerisch() {
+        BrowserContext context = browser.newContext();
+        kontexte.add(context);
+        Page page = context.newPage();
+        page.navigate(url("/nosec/zahlenfeld-probe.xhtml"), new Page.NavigateOptions().setTimeout(90_000));
+        assertEquals("1'250.00|2026|8.1", zahlenfelder(page));
+
+        for (String[] fall : new String[][]{{"1250,50", "1'250.50", "1250.5"}, {"1250.50", "1'250.50", "1250.5"},
+                {"8.1", "8.10", "8.1"}, {"0.05", "0.05", "0.05"}, {"1234567.89", "1'234'567.89", "1234567.89"}}) {
+            Locator betrag = page.locator("[id='fm:betrag_input']");
+            betrag.fill("");
+            betrag.pressSequentially(fall[0]);
+            pruefeGespeichert(page, "getippt " + fall[0], fall[1], fall[2]);
+        }
+        for (String[] fall : new String[][]{{"1'250.50", "1'250.50", "1250.5"}, {"1’250.50", "1'250.50", "1250.5"},
+                {"1.250,50", "1'250.50", "1250.5"}, {"1250,50", "1'250.50", "1250.5"},
+                {"1.250.000", "1'250'000.00", "1250000"}, {"-1.250,50", "-1'250.50", "-1250.5"}, {"1.25", "1.25", "1.25"},
+                {"CHF 1250,50", "1'250.50", "1250.5"}, {"1,250.50", "1'250.50", "1250.5"}, {"Fr. 1250.50", "1'250.50", "1250.5"},
+                {"1'250.-", "1'250.00", "1250"}, {"8,1", "8.10", "8.1"}}) {
+            fuegeEin(page, "betrag", fall[0]);
+            pruefeGespeichert(page, "eingefuegt " + fall[0], fall[1], fall[2]);
+        }
+        for (String[] fall : new String[][]{{"1.250", "1250"}, {"1'250", "1250"}, {"2026", "2026"}}) {
+            fuegeEin(page, "jahr", fall[0]);
+            assertEquals("8.10|" + fall[1] + "|8.1", zahlenfelder(page), "ganzzahlig eingefuegt " + fall[0]);
+        }
+    }
+
+    private static void fuegeEin(Page page, String feld, String text) {
+        page.locator("[id='fm:" + feld + "_input']").evaluate("""
+                (feld, text) => { feld.focus(); feld.select(); const d = new DataTransfer(); d.setData('text/plain', text);
+                  feld.dispatchEvent(new ClipboardEvent('paste', {clipboardData: d, bubbles: true, cancelable: true})); }""",
+                text);
+    }
+
+    private static void pruefeGespeichert(Page page, String fall, String anzeige, String wert) {
+        page.locator("[id='fm:speichern']").click();
+        page.waitForFunction("() => window.PrimeFaces && PrimeFaces.ajax.Queue.isEmpty()");
+        assertEquals(anzeige + "|2026|8.1", zahlenfelder(page), fall);
+        String[] gespeichert = page.locator("[id='fm:gespeichert']").innerText().split("\\|");
+        assertEquals(0, new BigDecimal(wert).compareTo(new BigDecimal(gespeichert[0])), fall + ": " + gespeichert[0]);
+        assertEquals(0, new BigDecimal("2026").compareTo(new BigDecimal(gespeichert[1])), fall + ": " + gespeichert[1]);
+    }
+
+    private static String zahlenfelder(Page page) {
+        return (String) page.evaluate("() => ['betrag', 'jahr', 'prozent']"
+                + ".map(n => document.getElementById('fm:' + n + '_input').value).join('|')");
     }
 
     @Test

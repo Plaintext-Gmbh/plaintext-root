@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3208 | `SchweizerZahlenfeld` (root-web) replaces the component of `p:inputNumber` through `faces-config.xml`. Messages of `SchweizerZahlenKonverter` are translated and no longer repeated; root-web therefore depends on root-common. `ui-grundlage.js` rewrites pasted numbers, AutoNumeric knows the comma only while typing |
 | 2026-12-25 | 3197 | `I18nProvider.languageOf(username)`: language of a person who is not signed in, for notifications. `VerbindungsQuelle.rollen()`: roles the publisher needs, checked on every read |
 | 2026-12-25 | 3189 | `FacesMessages.grund(e)`: own sentences stay visible, technical texts only go to the log; `FacesMessages.uebersetzteMeldung` for converters; the reason after a colon is translated too |
 | 2026-12-24 | 3060, 3152 | New Sonar findings fixed, behaviour unchanged; file list with reflow. |

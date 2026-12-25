@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.component.EditableValueHolder;
 import jakarta.faces.component.UIComponent;
@@ -94,6 +95,7 @@ public class SchweizerZahlenKonverter extends NumberConverter {
     }
 
     private static ConverterException fehler(String text) {
-        return new ConverterException(new FacesMessage(FacesMessage.SEVERITY_ERROR, text, null));
+        // Detail "": with null the growl shows the text twice.
+        return new ConverterException(FacesMessages.uebersetzteMeldung(FacesMessage.SEVERITY_ERROR, text, ""));
     }
 }

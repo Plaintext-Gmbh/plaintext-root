@@ -12,6 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- `p:inputNumber` on German pages reads 1'250.00 instead of 1.250,00, a typed comma counts as the decimal point (Karte 3208).
+  Only fields with `decimalPlaces="2"` separate thousands; years, ports, percentages and quantities no longer do (2026, not
+  2.026). Separators set on the field itself win; a quantity with two decimals sets `thousandSeparator=""`.
+
+### Fixed
+- Pasting into a `p:inputNumber` with a decimal point: «1250,50» became 125050 and «1.250,50» became 1.25 (Karte 3208).
+- The message for an ambiguous or unreadable number appeared twice and only in German (Karte 3208).
+
 ## [3.209.0] - 2026-12-25
 
 ### Added
