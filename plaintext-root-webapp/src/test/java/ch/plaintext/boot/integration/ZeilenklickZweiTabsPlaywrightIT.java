@@ -237,10 +237,11 @@ class ZeilenklickZweiTabsPlaywrightIT {
                     .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
 
             // Tab 1, veraltetes DOM: auf der Zeile klicken, die noch X zeigt
-            tabA.locator(".mandat-item")
+            // Ausgewaehlt ist dort schon etwas, darum auf die Antwort warten und nicht auf die Markierung
+            tabA.waitForResponse(r -> r.request().method().equals("POST"), () -> tabA.locator(".mandat-item")
                     .filter(new Locator.FilterOptions().setHasText(x))
-                    .locator("a").click();
-            tabA.locator(".mandat-item.selected").waitFor();
+                    .locator("a").click());
+            tabA.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
             String gewaehlt = prefix(tabA.locator(".mandat-item.selected").innerText());
 
             assertEquals(x, gewaehlt,
