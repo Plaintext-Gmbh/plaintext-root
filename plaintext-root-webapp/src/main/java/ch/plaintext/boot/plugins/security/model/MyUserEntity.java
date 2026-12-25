@@ -40,6 +40,13 @@ public class MyUserEntity {
     private boolean mustChangePassword;
 
     /**
+     * Karte 3243: the account is locked. Read-only here, because the user administration keeps entities in its session and
+     * saving an older one would lift the lock; written only by {@code MyUserRepository.setzeGesperrt}.
+     */
+    @Column(name = "GESPERRT", insertable = false, updatable = false)
+    private boolean gesperrt;
+
+    /**
      * Base32-encoded TOTP secret (RFC 6238). {@code null} as long as 2FA has not been
      * set up. The secret is the shared key between the server and the
      * authenticator app; it is checked exclusively locally and never passed on beyond the

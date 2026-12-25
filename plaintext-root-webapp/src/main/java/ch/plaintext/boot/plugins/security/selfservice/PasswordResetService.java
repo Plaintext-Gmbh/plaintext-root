@@ -73,8 +73,8 @@ public class PasswordResetService {
         }
         String normalised = username.trim().toLowerCase();
         MyUserEntity user = userRepository.findByUsername(normalised);
-        if (user == null) {
-            log.info("Password-reset request for unknown username on mandat={}", mandat);
+        if (user == null || user.isGesperrt()) {
+            log.info("Password-reset request for unknown or locked username on mandat={}", mandat);
             return ResetOutcome.ACCEPTED;
         }
 
@@ -109,6 +109,8 @@ public class PasswordResetService {
         Instant now = Instant.now();
         return tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex(tokenValue))
                 .filter(t -> !t.isConsumed() && t.getExpiresAt() != null && t.getExpiresAt().isAfter(now))
+                .map(t -> userRepository.findByUsername(t.getUsername()))
+                .filter(u -> !u.isGesperrt())
                 .isPresent();
     }
 
@@ -131,7 +133,7 @@ public class PasswordResetService {
             return ResetResult.invalid();
         }
         MyUserEntity user = userRepository.findByUsername(token.getUsername());
-        if (user == null) {
+        if (user == null || user.isGesperrt()) {
             return ResetResult.invalid();
         }
         user.setPassword(passwordEncoder.encode(newPassword));

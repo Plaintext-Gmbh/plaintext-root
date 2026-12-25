@@ -117,6 +117,11 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
             localUser = neuAnlegen(oidcUser, username, usernameAttr, config);
         }
 
+        if (localUser.isGesperrt()) { // Karte 3243: the exception also rolls back a link made above
+            log.warn("OIDC-Anmeldung abgelehnt: Konto id={} ist gesperrt", localUser.getId());
+            throw new OAuth2AuthenticationException(new OAuth2Error("access_denied"), "Anmeldung nicht möglich");
+        }
+
         // Build authorities matching local login format
         List<GrantedAuthority> authorities = buildAuthorities(localUser);
 

@@ -87,8 +87,9 @@ public class ApiTokenRevocationLookupJdbc implements ApiTokenRevocationLookup {
     @Override
     public boolean isUserDeleted(long userId) {
         // Card 1359: same short-lived JDBC access as above, in the auth path of every request.
+        // Karte 3243: the tokens of a locked account are refused like those of a deleted one.
         Integer treffer = jdbc.queryForObject(
-                "SELECT COUNT(*) FROM my_user_entity WHERE id = ?", Integer.class, userId);
+                "SELECT COUNT(*) FROM my_user_entity WHERE id = ? AND NOT gesperrt", Integer.class, userId);
         return treffer == null || treffer == 0;
     }
 

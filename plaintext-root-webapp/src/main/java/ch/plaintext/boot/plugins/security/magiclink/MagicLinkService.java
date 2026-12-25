@@ -127,8 +127,8 @@ public class MagicLinkService {
      */
     public boolean generateAndSend(String username, HttpServletRequest request) {
         MyUserEntity user = userRepository.findByUsername(username);
-        if (user == null || user.getMandat() == null || !setupConfigService.isMagicLinkEnabled(user.getMandat())) {
-            log.debug("MagicLink: generateAndSend abgelehnt fuer '{}' (unbekannter User / kein Mandat / Feature deaktiviert)", Log.mail(username));
+        if (user == null || user.isGesperrt() || user.getMandat() == null || !setupConfigService.isMagicLinkEnabled(user.getMandat())) {
+            log.debug("MagicLink: generateAndSend abgelehnt fuer '{}' (unbekannter User / gesperrt / kein Mandat / Feature deaktiviert)", Log.mail(username));
             return false;
         }
         OneTimeToken ott = oneTimeTokenService.generate(new GenerateOneTimeTokenRequest(username));

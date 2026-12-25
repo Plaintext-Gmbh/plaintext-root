@@ -68,6 +68,9 @@ class EinmalLinkTestkontoIT {
     @Autowired
     private MagicLinkTokenRepository tokenRepository;
 
+    @Autowired
+    private org.springframework.jdbc.core.JdbcTemplate jdbc;
+
     private final HttpClient client = HttpClient.newBuilder()
             .cookieHandler(new CookieManager())
             .followRedirects(HttpClient.Redirect.NEVER)
@@ -117,6 +120,19 @@ class EinmalLinkTestkontoIT {
         tokenRepository.save(token);
 
         assertThat(get(pfad).statusCode()).isEqualTo(403);
+    }
+
+    /** Karte 3243 */
+    @Test
+    void gesperrtesTestkontoBekommtKeinenLink() throws Exception {
+        String vorher = link(SCHLUESSEL).body();
+        jdbc.update("UPDATE my_user_entity SET gesperrt = TRUE WHERE username = ?", BENUTZER);
+        try {
+            assertThat(link(SCHLUESSEL).statusCode()).isEqualTo(403);
+            assertThat(get(vorher).statusCode()).isEqualTo(403);
+        } finally {
+            jdbc.update("UPDATE my_user_entity SET gesperrt = FALSE WHERE username = ?", BENUTZER);
+        }
     }
 
     @Test

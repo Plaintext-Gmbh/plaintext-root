@@ -198,7 +198,7 @@ public class TestkontoService {
 
     /** Nur {@code user}, die eigene Mandatsrolle und erlaubte Modulrollen (Karte 2651), sonst nicht. */
     boolean geeignet(MyUserEntity user) {
-        if (user == null || !mandat().equals(user.getMandat())) {
+        if (user == null || user.isGesperrt() || !mandat().equals(user.getMandat())) {
             return false;
         }
         // Zusatz-Mandate (user_mandate) wuerden dem Konto fremde Mandanten oeffnen.

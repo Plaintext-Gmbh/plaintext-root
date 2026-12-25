@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3243 | Lock an account: column `my_user_entity.gesperrt`, `KontosperreService`, buttons in `useradmin.xhtml`. Every way in checks it, `KontosperreFilter` ends sessions on the next request, `ApiTokenRevocationLookup.isUserDeleted` covers the tokens, `PlaintextSecurity.isKontoGesperrt` is for modules ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md#locked-accounts)) |
 | 2026-12-25 | 3173 | The key of `pt:formularEintrag` includes the tenant; menu configuration, settings and users add the mode, type and password switch to it |
 | 2026-12-25 | 3173 | `pt:formularEintrag` in the other six forms of root with one selection per session: `oidcconfig`, `settings`, `i18n-translations`, `cron`, `mandatemenudetail`, `entityverwaltung`, and in the tag `pt:freigabeLinks` for all modules |
 | 2026-12-25 | 3050 | Contract migrations `V1798062444` and `V1798062445`: remaining plain session ids become their SHA-256. The guard then blocks the automatic way back, as after every contract migration |

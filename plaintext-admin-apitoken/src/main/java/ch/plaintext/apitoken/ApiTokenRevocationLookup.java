@@ -85,7 +85,7 @@ public interface ApiTokenRevocationLookup {
      * apps) keep compiling; the one production implementation {@link ApiTokenRevocationLookupJdbc}
      * overrides it.</p>
      *
-     * @return {@code true} only if no user with this id exists
+     * @return {@code true} if no user with this id exists or the account is locked (Karte 3243)
      */
     default boolean isUserDeleted(long userId) {
         return false;

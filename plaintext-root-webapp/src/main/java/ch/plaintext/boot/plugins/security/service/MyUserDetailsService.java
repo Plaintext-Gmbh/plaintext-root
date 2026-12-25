@@ -46,6 +46,10 @@ public class MyUserDetailsService implements org.springframework.security.core.u
             throw new UsernameNotFoundException("User is OIDC-only, password login disabled");
         }
 
+        if (user.isGesperrt()) { // Karte 3243: answered like an unknown name, the sign-in page must not tell
+            throw new UsernameNotFoundException("Account is locked");
+        }
+
         List<SimpleGrantedAuthority> auth = new ArrayList<>();
         for (String role : user.getRoles()) {
             if (Systemlauf.istSystemrolle(role)) {

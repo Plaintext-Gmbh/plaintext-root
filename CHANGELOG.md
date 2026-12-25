@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- User administration: an account can be locked and unlocked. A locked person cannot sign in on any way, open sessions end and API
+  tokens are refused; the data stays. `ADMIN` within the own tenant, `ROOT` everywhere, never the own account and never the last open
+  `ROOT` account. Adds a column to `my_user_entity` by migration (Karte 3243).
+- `PlaintextSecurity.isKontoGesperrt(username)` for modules with sign-ins of their own that belong to a person (Karte 3243).
+
 ### Changed
 - `pt:formularEintrag` now also protects the dialogs and forms of OIDC, settings, translations, cron, menu configuration and the
   generic data administration (Karte 3173).

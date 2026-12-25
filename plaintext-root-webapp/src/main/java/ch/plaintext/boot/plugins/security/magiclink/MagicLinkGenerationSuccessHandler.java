@@ -38,10 +38,10 @@ public class MagicLinkGenerationSuccessHandler implements OneTimeTokenGeneration
         String username = oneTimeToken.getUsername();
 
         MyUserEntity user = userRepository.findByUsername(username);
-        if (user != null && setupConfigService.isMagicLinkEnabled(user.getMandat())) {
+        if (user != null && !user.isGesperrt() && setupConfigService.isMagicLinkEnabled(user.getMandat())) {
             magicLinkService.sendInBackground(user, oneTimeToken.getTokenValue(), request);
         } else if (user != null) {
-            log.debug("MagicLink: fuer Mandat '{}' deaktiviert, Mail nicht gesendet", user.getMandat());
+            log.debug("MagicLink: fuer Mandat '{}' deaktiviert oder Konto gesperrt, Mail nicht gesendet", user.getMandat());
         } else {
             log.debug("MagicLink: kein User fuer '{}' gefunden, Mail nicht gesendet", Log.mail(username));
         }

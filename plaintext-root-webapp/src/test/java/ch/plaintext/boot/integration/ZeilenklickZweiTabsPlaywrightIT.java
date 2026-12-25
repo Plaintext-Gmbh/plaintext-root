@@ -533,6 +533,47 @@ class ZeilenklickZweiTabsPlaywrightIT {
         }
     }
 
+    /** Karte 3243: with two tabs, because a toggle on the outdated list would unlock again. */
+    @Test
+    @DisplayName("Konto sperren: Rückfrage, sichtbarer Zustand, alter Tab hebt die Sperre nicht auf")
+    void kontoSperrenUndEntsperren() {
+        String name = "sperre-3243@example.com";
+        MyUserEntity u = new MyUserEntity();
+        u.setUsername(name);
+        u.addRole("USER");
+        u.setMandat("default");
+        userRepository.save(u);
+        String sperren = "button[title='Konto sperren']", entsperren = "button[title='Konto entsperren']";
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            tabA.navigate(url("/useradmin.html"));
+            tabB.navigate(url("/useradmin.html"));
+            assertTrue(zeile(tabA, ADMIN).locator(sperren).isDisabled(), "Das eigene Konto ist nicht sperrbar");
+
+            zeile(tabA, name).locator(sperren).click();
+            tabA.locator(".ui-confirm-dialog-message:has-text('CalDAV'), .ui-confirmdialog:has-text('CalDAV')").first().waitFor();
+            assertFalse(userRepository.findByUsername(name).isGesperrt(), "Erst nach der Rückfrage");
+            tabA.locator(".ui-confirmdialog-yes:visible").click();
+            zeile(tabA, name).locator(".ui-tag:has-text('Gesperrt')").waitFor();
+            assertTrue(userRepository.findByUsername(name).isGesperrt());
+
+            zeile(tabB, name).locator(sperren).click();
+            tabB.locator(".ui-confirmdialog-yes:visible").click();
+            tabB.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+            assertTrue(userRepository.findByUsername(name).isGesperrt(), "Der alte Tab darf nicht entsperren");
+
+            zeile(tabA, name).locator(entsperren).click();
+            tabA.locator(".ui-confirmdialog-yes:visible").click();
+            zeile(tabA, name).locator(sperren).waitFor();
+            assertFalse(userRepository.findByUsername(name).isGesperrt());
+        }
+    }
+
+    private static Locator zeile(Page seite, String benutzer) {
+        return seite.locator("#fm\\:tbl_data tr").filter(new Locator.FilterOptions().setHasText(benutzer));
+    }
+
     private void oeffneMenu(Page seite, String mandat) {
         seite.navigate(url("/mandatemenu.html"));
         seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))

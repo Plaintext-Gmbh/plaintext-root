@@ -156,7 +156,8 @@
                           sortBy="#{obj.username}"
                           filterBy="#{obj.username}"
                           filterMatchMode="contains">
-                    <h:outputText value=" #{obj.username}"/>
+                    <h:outputText value=" #{obj.username} "/>
+                    <p:tag value="#{i18n.t('Gesperrt')}" severity="danger" rendered="#{obj.gesperrt}"/>
                 </p:column>
 
                 <p:column headerText="#{i18n.t('Vorname')}"
@@ -219,6 +220,23 @@
                     <pt:zeilenAktion action="#{myUserBackingBean.editBySchluessel()}" key="#{obj.username}"
                                      update="fm" title="#{i18n.t('Bearbeiten')}"
                                      nachErfolg="PF('dlg').show()"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Sperre')}"
+                          visible="#{myUserBackingBean.spalteSichtbar('sperre')}"
+                          width="#{myUserBackingBean.anzeige.breite('sperre')}">
+                    <!-- Karte 3243: zwei Knoepfe statt eines Umschalters, damit eine alte Liste nie das Gegenteil ausloest -->
+                    <pt:zeilenAktion action="#{myUserBackingBean.sperrenBySchluessel()}" key="#{obj.username}"
+                                     update="fm:tbl" title="#{i18n.t('Konto sperren')}" icon="pi pi-lock"
+                                     btnClass="ui-button-danger" btnRendered="#{!obj.gesperrt}"
+                                     btnDisabled="#{myUserBackingBean.istEigenesKonto(obj.id)}"
+                                     header="#{i18n.t('Konto sperren')}"
+                                     message="#{i18n.t('Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Die Daten bleiben erhalten. Eigene Zugänge für Kalender und Kontakte (CalDAV, CardDAV) laufen weiter. Konto sperren?')}"/>
+                    <pt:zeilenAktion action="#{myUserBackingBean.entsperrenBySchluessel()}" key="#{obj.username}"
+                                     update="fm:tbl" title="#{i18n.t('Konto entsperren')}" icon="pi pi-lock-open"
+                                     btnRendered="#{obj.gesperrt}"
+                                     header="#{i18n.t('Konto entsperren')}"
+                                     message="#{i18n.t('Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?')}"/>
                 </p:column>
 
                 <p:column headerText="Rem.Me"

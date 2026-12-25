@@ -11,6 +11,7 @@ import ch.plaintext.boot.plugins.security.magiclink.MagicLinkGenerationSuccessHa
 import ch.plaintext.boot.plugins.security.oidc.JdbcClientRegistrationRepository;
 import ch.plaintext.boot.plugins.security.oidc.LoginLinkAuthorizationRequestResolver;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
+import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.boot.plugins.security.service.MyRememberMeRepositoryRepository;
 import ch.plaintext.boot.plugins.security.totp.TotpAuthenticationService;
 import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
@@ -29,6 +30,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
 import org.springframework.security.web.authentication.rememberme.*;
@@ -259,7 +261,8 @@ public class PlaintextSecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    SecurityContextRepository securityContextRepository,
-                                                   PageAccessGuardService pageAccessGuardService) throws Exception {
+                                                   PageAccessGuardService pageAccessGuardService,
+                                                   KontosperreService kontosperre) throws Exception {
         // CSRF ignore: framework defaults + app-specific paths
         List<String> csrfIgnore = new ArrayList<>(DEFAULT_CSRF_IGNORE);
         csrfIgnore.addAll(securityProperties.getCsrfIgnorePatterns());
@@ -387,6 +390,8 @@ public class PlaintextSecurityConfig {
                             .requestMatchers(ADMIN_PAGES).hasAnyRole(ADMIN, "ROOT")
                             .anyRequest().authenticated();
                 })
+                // Karte 3243: after session and remember-me have signed the person in, before the authorization
+                .addFilterBefore(new KontosperreFilter(kontosperre), AnonymousAuthenticationFilter.class)
                 // SECURITY (card 308, H3): the menu guard used to run only as an
                 // f:event preRenderView (RENDER_RESPONSE, phase 6) — hence AFTER
                 // INVOKE_APPLICATION (phase 5). A postback on a locked page had therefore already

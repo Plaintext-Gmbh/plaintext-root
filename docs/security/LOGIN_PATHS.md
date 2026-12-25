@@ -77,6 +77,20 @@ nobody in. «Andere E-Mail verwenden» deletes it.
 **Appearance.** Mail text: template `auth.anmelde-code`. Colours: CSS variables `--anmeldung-akzent`, `--anmeldung-akzent-text`
 and `--anmeldung-link`. A module that implements `AnmeldeRahmen` supplies the name of the business and a choice beside the form.
 
+## Locked accounts
+
+`ADMIN` (own tenant) and `ROOT` lock and unlock accounts in the user administration. The data stays.
+
+- Every way in refuses a locked account and answers as for an unknown one: password, OIDC, magic link, e-mail code, second factor,
+  password reset, remember-me and the test account. No mail leaves.
+- Open sessions end, at the latest with the next request (`KontosperreFilter`). API tokens are refused, also through MCP. After
+  unlocking they work again.
+- `ADMIN` cannot lock accounts with the `ROOT` or an operator role or with additional tenants elsewhere. Nobody locks the own
+  account, and the last open `ROOT` account stays open.
+- `ROOT` can still impersonate a locked person to look at the data. That is recorded like every impersonation.
+- Locking and unlocking is written to the audit log (`USER_LOCK`, `USER_UNLOCK`).
+- A module with sign-ins of its own that belong to a person asks `PlaintextSecurity.isKontoGesperrt(username)`.
+
 ## No further special path
 
 `GET /token-login?token=` (API token to session) and `GET /autologin?key=` (static key) existed once and were removed. In both, a

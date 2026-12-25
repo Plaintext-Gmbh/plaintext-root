@@ -204,7 +204,7 @@ public class EmailAnmeldungService {
 
     private boolean darfAnmelden(MyUserEntity user) {
         return user == null ? setupConfigService.isSelfRegistrationEnabled(selfServiceProperties.getDefaultMandat())
-                : user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat());
+                : !user.isGesperrt() && user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat());
     }
 
     private RenderedMail mail(Anbieter anbieter, Vorhaben vorhaben, String code, String link, UnaryOperator<String> uebersetzer) {
