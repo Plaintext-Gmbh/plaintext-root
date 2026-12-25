@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- `SystemMailSender.sendSystemMail(accountId, SystemMail)`: system mail with attachments, sender name and reply address
+  (Karte 3222). Default `false`, the mailbox module implements it.
+
 ### Changed
 - `FacesMessages.grund(exception)`: own sentences in `UncheckedIOException` and `NoSuchElementException` stay visible as well.
   The reasons for a refused outgoing address are translated (Karte 3189).

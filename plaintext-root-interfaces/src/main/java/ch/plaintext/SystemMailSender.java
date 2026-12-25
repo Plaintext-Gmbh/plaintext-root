@@ -41,4 +41,13 @@ public interface SystemMailSender {
      * outside)
      */
     boolean sendSystemMail(Long accountId, String to, String subject, String body, boolean html);
+
+    /**
+     * Like {@link #sendSystemMail(Long, String, String, String, boolean)}, with attachments, sender name and reply address.
+     *
+     * @return additionally {@code false} if the implementation is older than this method
+     */
+    default boolean sendSystemMail(Long accountId, SystemMail mail) {
+        return false;
+    }
 }
