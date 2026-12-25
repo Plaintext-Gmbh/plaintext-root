@@ -3,10 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
-import jakarta.faces.context.FacesContext;
 import org.primefaces.component.inputnumber.InputNumber;
-
-import java.util.Locale;
 
 /**
  * Karte 3208: {@code p:inputNumber} on German pages, 1'250.00 instead of 1.250,00; a typed comma counts as the point.
@@ -34,7 +31,7 @@ public class SchweizerZahlenfeld extends InputNumber {
     }
 
     private boolean ohneEigene(PropertyKeys trennzeichen) {
-        FacesContext context = getFacesContext();
-        return Locale.GERMAN.equals(context.getViewRoot().getLocale()) && getStateHelper().eval(trennzeichen) == null;
+        return "de".equals(getFacesContext().getViewRoot().getLocale().getLanguage())
+                && getStateHelper().eval(trennzeichen) == null;
     }
 }

@@ -12,6 +12,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.Request;
 import com.microsoft.playwright.options.Cookie;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
@@ -19,6 +20,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -32,6 +35,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -73,6 +77,8 @@ class UiGrundlagePlaywrightIT {
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         EmbeddedPg.registrieren(registry, "uigrundlageplaywrightit");
+        // WebKit sends no secure cookie over http://localhost, every answer would come from a new session.
+        registry.add("server.servlet.session.cookie.secure", () -> "false");
     }
 
     @LocalServerPort
@@ -255,10 +261,20 @@ class UiGrundlagePlaywrightIT {
                   k.querySelectorAll('button.pt-mehr, .pt-mehr button').length].join('|')).join(', ')""");
     }
 
-    @Test
+    /** WebKit too: the pasted number travels in a ClipboardEvent of our own, and on the iPhone every browser is WebKit. */
+    @ParameterizedTest
+    @CsvSource({"chromium, de-CH", "webkit, de-CH", "chromium, en-US"})
     @DisplayName("Zahlenfeld: Betrag 1'250.00, Jahr und Prozent ohne Tausendertrenner, getippt und eingefuegt (Karte 3208)")
-    void zahlenfeldSchweizerisch() {
-        BrowserContext context = browser.newContext();
+    void zahlenfeldSchweizerisch(String art, String sprache) {
+        Browser b = browser;
+        if ("webkit".equals(art)) {
+            try {
+                b = playwright.webkit().launch();
+            } catch (RuntimeException e) {
+                Assumptions.assumeTrue(false, "WebKit nicht installiert: " + e.getMessage());
+            }
+        }
+        BrowserContext context = b.newContext(new Browser.NewContextOptions().setLocale(sprache));
         kontexte.add(context);
         Page page = context.newPage();
         page.navigate(url("/nosec/zahlenfeld-probe.xhtml"), new Page.NavigateOptions().setTimeout(90_000));
@@ -293,8 +309,13 @@ class UiGrundlagePlaywrightIT {
     }
 
     private static void pruefeGespeichert(Page page, String fall, String anzeige, String wert) {
-        page.locator("[id='fm:speichern']").click();
-        page.waitForFunction("() => window.PrimeFaces && PrimeFaces.ajax.Queue.isEmpty()");
+        // The new form replaces the old one: the mark is gone when the answer has arrived in the page.
+        page.locator("[id='fm:gespeichert']").evaluate("e => e.classList.add('alt')");
+        Request anfrage = page.waitForRequest(r -> "POST".equals(r.method()), () -> page.locator("[id='fm:speichern']").click());
+        assertEquals(200, anfrage.response().status(), fall);
+        assertThat(page.locator("[id='fm:gespeichert']")).not().hasClass("alt");
+        String gesendet = anfrage.postData().replaceAll("(?s).*betrag_hinput=([^&]*).*", "$1");
+        assertEquals(0, new BigDecimal(wert).compareTo(new BigDecimal(gesendet)), fall + ", gesendet: " + gesendet);
         assertEquals(anzeige + "|2026|8.1", zahlenfelder(page), fall);
         String[] gespeichert = page.locator("[id='fm:gespeichert']").innerText().split("\\|");
         assertEquals(0, new BigDecimal(wert).compareTo(new BigDecimal(gespeichert[0])), fall + ": " + gespeichert[0]);

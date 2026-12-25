@@ -77,7 +77,8 @@ public class SchweizerZahlenKonverter extends NumberConverter {
     private boolean giltFuer(FacesContext context, UIComponent component) {
         // An input with a currency or percent sign would need the sign for reading; none exists, it stays as it was.
         boolean mitZeichen = getPattern() == null && !"number".equals(getType());
-        return Locale.GERMAN.equals(context.getViewRoot().getLocale()) && Locale.GERMAN.equals(getLocale())
+        Locale seite = context.getViewRoot().getLocale();
+        return "de".equals(seite.getLanguage()) && seite.equals(getLocale())
                 && !(mitZeichen && component instanceof EditableValueHolder);
     }
 

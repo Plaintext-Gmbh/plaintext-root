@@ -48,8 +48,10 @@ class SchweizerZahlenfeldTest {
         Kontext.setze(null);
     }
 
-    @Test
-    void betragIstSchweizerisch() {
+    @ParameterizedTest
+    @ValueSource(strings = {"de", "de-CH", "de-DE"})
+    void betragIstSchweizerisch(String sprache) {
+        when(seite.getLocale()).thenReturn(Locale.forLanguageTag(sprache));
         feld.setDecimalPlaces("2");
         assertThat(feld.getThousandSeparator()).isEqualTo("'");
         assertThat(feld.getDecimalSeparator()).isEqualTo(".");
