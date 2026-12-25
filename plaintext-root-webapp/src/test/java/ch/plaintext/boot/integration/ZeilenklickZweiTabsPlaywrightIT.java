@@ -28,6 +28,7 @@ import org.springframework.test.context.DynamicPropertySource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -225,7 +226,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
             tabB.locator(".mandat-item").first().waitFor();
             tabB.locator(".mandat-item")
                     .filter(new Locator.FilterOptions().setHasText(w))
-                    .click();
+                    .locator("a").click(); // der Link ist nur so breit wie der Name, die Mitte der Zeile liegt daneben
             tabB.locator("button:has-text('Aus Verwaltung entfernen')").click();
             tabB.locator(".ui-confirmdialog-yes:visible").click();
             tabB.locator(".mandat-item")
@@ -235,7 +236,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
             // Tab 1, veraltetes DOM: auf der Zeile klicken, die noch X zeigt
             tabA.locator(".mandat-item")
                     .filter(new Locator.FilterOptions().setHasText(x))
-                    .click();
+                    .locator("a").click();
             tabA.locator(".mandat-item.selected").waitFor();
             String gewaehlt = prefix(tabA.locator(".mandat-item.selected").innerText());
 
@@ -292,6 +293,9 @@ class ZeilenklickZweiTabsPlaywrightIT {
             String geklickt = gezeigt.get(2);
             waehlen(tabA, geklickt, "default").run();
             warteAufMandat(geklickt, "default");
+        } finally {
+            // sonst steht ihr Mandat «anfang» in der Liste der anderen Tests
+            namen.stream().map(userRepository::findByUsername).filter(Objects::nonNull).forEach(userRepository::delete);
         }
     }
 
