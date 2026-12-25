@@ -46,7 +46,8 @@ application on a random port and drive it with Chromium. The list is the `-Dit.t
 
 `.woodpecker/sonar-pr.yml` runs when a pull request changes a `.java` or `.xml` file. It scans the project into a throwaway SonarQube and lists
 the findings on the changed lines, with file and line, in the log of the step `befunde`. It is **display only and always green**, also when the
-scan fails or hits its time limit. It does not cover coverage, duplicates, hotspots and findings on unchanged lines; those show up in the
+scan fails or hits its time limit. It only runs on the Mac: while that runner is busy or off the check stays pending, and a merge does not
+have to wait for it. Never make it a required check. It does not cover coverage, duplicates, hotspots and findings on unchanged lines; those show up in the
 weekly analysis. Its SonarQube image has to be the version of the permanent server, otherwise the rules differ.
 
 Two gates are **armed here that consuming applications may switch off**:

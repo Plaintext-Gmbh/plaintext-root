@@ -25,5 +25,5 @@ mvn -B -q sonar:sonar -Dsonar.host.url=http://sonarqube:9000 -Dsonar.token="$TOK
   -Dsonar.projectKey=pr -Dsonar.qualitygate.wait=true
 # Written last: the step befunde takes the file as proof that the scan is complete.
 mkdir -p target
-git diff -U0 "origin/$ZIEL...HEAD" > target/sonar-pr.diff
+git -c core.quotePath=false diff -U0 "origin/$ZIEL...HEAD" > target/sonar-pr.diff
 echo "Scan fertig nach ${SECONDS} s"

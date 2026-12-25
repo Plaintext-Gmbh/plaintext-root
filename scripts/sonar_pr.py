@@ -31,7 +31,9 @@ def auf_geaenderten(befunde, zeilen):
     treffer = []
     for b in befunde:
         datei, bereich = b["component"].split(":", 1)[-1], b.get("textRange")
-        if bereich and zeilen.get(datei, set()) & set(range(bereich["startLine"], bereich["endLine"] + 1)):
+        if not bereich and datei in zeilen:   # gilt der ganzen Datei, Zeile 0
+            treffer.append((datei, 0, b["severity"], b["rule"], b["message"]))
+        elif bereich and zeilen.get(datei, set()) & set(range(bereich["startLine"], bereich["endLine"] + 1)):
             treffer.append((datei, bereich["startLine"], b["severity"], b["rule"], b["message"]))
     return sorted(treffer)
 
@@ -59,8 +61,9 @@ def selbsttest():
         return {"component": "pr:" + datei, "textRange": {"startLine": von, "endLine": bis},
                 "severity": "MAJOR", "rule": "java:S1", "message": "m"}
     treffer = auf_geaenderten([befund("a/X.java", 5, 5), befund("a/X.java", 6, 10), befund("a/X.java", 9, 12),
-                               befund("Z.java", 1, 1), {"component": "pr:Y.java"}], zeilen)
-    assert [t[:2] for t in treffer] == [("a/X.java", 5), ("a/X.java", 9)], treffer
+                               befund("Z.java", 1, 1), {**befund("Y.java", 1, 1), "textRange": None},
+                               {**befund("Z.java", 1, 1), "textRange": None}], zeilen)
+    assert [t[:2] for t in treffer] == [("Y.java", 0), ("a/X.java", 5), ("a/X.java", 9)], treffer
 
 
 def main(url, diffdatei):
@@ -75,9 +78,10 @@ def main(url, diffdatei):
     print(f"Sonar: {len(treffer)} Befunde auf {sum(map(len, zeilen.values()))} geaenderten Zeilen "
           f"({len(befunde)} im ganzen Projekt).")
     for datei, zeile, schwere, regel, text in treffer:
-        print(f"{datei}:{zeile}  {schwere}  {regel}  {text}")
+        print(f"{datei}:{zeile or 'ganze Datei'}  {schwere}  {regel}  {text}")
     if treffer:
-        print("Nur Anzeige. Nach dem Merge macht jeder davon das Quality-Gate rot.")
+        print("Nur Anzeige. Nach dem Merge macht jeder davon das Quality-Gate rot, "
+              "ausser ein Befund zur ganzen Datei war schon vorher da.")
 
 
 if __name__ == "__main__":
