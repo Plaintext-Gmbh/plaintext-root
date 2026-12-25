@@ -252,9 +252,15 @@ class KontosperreIT {
                 ergebnisse.add(f.get());
             }
             assertThat(ergebnisse).containsExactlyInAnyOrder(Ergebnis.GEAENDERT, Ergebnis.LETZTES_ROOT);
+            long offen = users.findById(a.getId()).orElseThrow().isGesperrt() ? b.getId() : a.getId();
+            long gesperrt = offen == a.getId() ? b.getId() : a.getId();
+            assertThat(kontosperre.wennNichtLetztesRoot(offen, () -> users.deleteById(offen))).isFalse();
+            assertThat(users.existsById(offen)).isTrue();
+            assertThat(kontosperre.wennNichtLetztesRoot(gesperrt, () -> users.deleteById(gesperrt))).isTrue();
+            assertThat(users.existsById(gesperrt)).isFalse();
         } finally {
             bisher.forEach(id -> jdbc.update("UPDATE my_user_entity SET gesperrt = FALSE WHERE id = ?", id));
-            users.deleteAll(List.of(a, b));
+            users.deleteAllById(java.util.stream.Stream.of(a.getId(), b.getId()).filter(users::existsById).toList());
         }
     }
 

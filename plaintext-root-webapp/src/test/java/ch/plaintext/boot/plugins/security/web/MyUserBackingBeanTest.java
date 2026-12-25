@@ -37,6 +37,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -102,6 +103,11 @@ class MyUserBackingBeanTest {
         // Mock admin role so init() will call repo.findAll()
         lenient().when(plaintextSecurity.ifGranted("ROLE_admin")).thenReturn(true);
         lenient().when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(false);
+        // Karte 3243: another open ROOT account exists, so the action runs
+        lenient().when(kontosperre.wennNichtLetztesRoot(anyLong(), any())).thenAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return true;
+        });
     }
 
     @Test
@@ -832,6 +838,36 @@ class MyUserBackingBeanTest {
     }
 
     // ---- Karte 3243: Konto sperren ----
+
+    /** The account is ROOT in the database; the service refuses, so nothing may be written. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void letztesOffenesRootWirdWederGeloeschtNochEntzogen(boolean loeschen) {
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        MyUserEntity gespeichert = new MyUserEntity();
+        gespeichert.setId(1L);
+        gespeichert.setUsername("test@example.com");
+        gespeichert.setRoles(new HashSet<>(Arrays.asList("root", "user", "PROPERTY_MANDAT_TEST_MANDAT")));
+        when(repo.findById(1L)).thenReturn(Optional.of(gespeichert));
+        doReturn(false).when(kontosperre).wennNichtLetztesRoot(anyLong(), any());
+        testUser.addRole("user");
+        backingBean.setSelected(testUser);
+        backingBean.setSelectedRolesList(new ArrayList<>(List.of("user")));
+        ReflectionTestUtils.setField(backingBean, "myUserPw", testUser.getPassword());
+        ReflectionTestUtils.setField(backingBean, "rollenEntzugBestaetigt", true);
+        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
+            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            if (loeschen) {
+                backingBean.delete();
+            } else {
+                backingBean.save();
+            }
+        }
+        verify(kontosperre).wennNichtLetztesRoot(eq(1L), any());
+        verify(repo, never()).delete(any());
+        verify(repo, never()).save(any());
+        verify(auditService, never()).logDestructiveAction(any(), any(), any(), any(), any());
+    }
 
     /** The click as {@code pt:zeilenAktion} sends it; {@code testUser} is the row and the stored account. */
     private void klickeSperre(boolean sperren) {

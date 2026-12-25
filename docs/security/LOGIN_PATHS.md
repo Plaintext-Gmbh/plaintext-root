@@ -86,7 +86,8 @@ and `--anmeldung-link`. A module that implements `AnmeldeRahmen` supplies the na
 - Open sessions end, at the latest with the next request (`KontosperreFilter`). API tokens are refused, also through MCP. After
   unlocking they work again.
 - `ADMIN` cannot lock accounts with the `ROOT` or an operator role or with additional tenants elsewhere. Nobody locks the own
-  account, and the last open `ROOT` account stays open.
+  account, and the last open `ROOT` account stays open: it can neither be locked nor deleted nor lose the
+  role, neither in the user administration nor through the root user switch in the setup.
 - `ROOT` can still impersonate a locked person to look at the data. That is recorded like every impersonation.
 - Locking and unlocking is written to the audit log (`USER_LOCK`, `USER_UNLOCK`).
 - A module with sign-ins of its own that belong to a person asks `PlaintextSecurity.isKontoGesperrt(username)`.

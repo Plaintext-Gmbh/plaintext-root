@@ -2349,3 +2349,9 @@ Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT sperren oder entsperren.;i
 Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;en;Only ROOT can lock or unlock an account with additional tenants outside your tenant.
 Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;fr;Seul ROOT peut bloquer ou débloquer un compte ayant des mandants supplémentaires hors de votre mandant.
 Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;it;Solo ROOT può bloccare o sbloccare un account con mandanti aggiuntivi al di fuori del Suo mandante.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;en;The last open ROOT account cannot be deleted.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;fr;Le dernier compte ROOT actif ne peut pas être supprimé.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;it;L'ultimo account ROOT attivo non può essere eliminato.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;en;The ROOT role cannot be removed from the last open ROOT account.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;fr;Le rôle ROOT ne peut pas être retiré au dernier compte ROOT actif.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;it;Il ruolo ROOT non può essere tolto all'ultimo account ROOT attivo.

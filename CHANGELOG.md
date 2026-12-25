@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- The last open `ROOT` account can neither be deleted nor lose the `ROOT` role. This also covers the switch for the root user in the
+  setup (Karte 3243).
+
 ### Added
 - User administration: an account can be locked and unlocked. A locked person cannot sign in on any way, open sessions end and API
   tokens are refused; the data stays. `ADMIN` within the own tenant, `ROOT` everywhere, never the own account and never the last open

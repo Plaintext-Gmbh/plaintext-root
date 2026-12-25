@@ -32,9 +32,7 @@ public class KontosperreService {
     /** Locks the rows first: two simultaneous clicks must not lock the last two ROOT accounts. */
     @Transactional
     public Ergebnis setze(long userId, boolean sperren) {
-        List<Konto> konten = jdbc.query("SELECT id, username, roles, gesperrt FROM my_user_entity ORDER BY id FOR UPDATE",
-                (rs, i) -> new Konto(rs.getLong("id"), rs.getString("username"), istRoot(rs.getString("roles")),
-                        rs.getBoolean("gesperrt")));
+        List<Konto> konten = kontenMitZeilensperre();
         Konto konto = konten.stream().filter(k -> k.id() == userId).findFirst().orElse(null);
         if (konto == null) {
             return Ergebnis.UNBEKANNT;
@@ -42,8 +40,7 @@ public class KontosperreService {
         if (konto.gesperrt() == sperren) {
             return Ergebnis.UNVERAENDERT;
         }
-        if (sperren && konto.root()
-                && konten.stream().noneMatch(k -> k.root() && !k.gesperrt() && k.id() != userId)) {
+        if (sperren && istLetztesOffenesRoot(konten, userId)) {
             return Ergebnis.LETZTES_ROOT;
         }
         userRepository.setzeGesperrt(userId, sperren);
@@ -51,6 +48,31 @@ public class KontosperreService {
             anmeldedatenWiderruf.widerrufe(konto.username());
         }
         return Ergebnis.GEAENDERT;
+    }
+
+    /**
+     * Runs an action that takes the ROOT role away from an account or deletes it, in the same transaction as the check.
+     *
+     * @return {@code false} if this is the last open ROOT account; the action did not run
+     */
+    @Transactional
+    public boolean wennNichtLetztesRoot(long userId, Runnable aktion) {
+        if (istLetztesOffenesRoot(kontenMitZeilensperre(), userId)) {
+            return false;
+        }
+        aktion.run();
+        return true;
+    }
+
+    private List<Konto> kontenMitZeilensperre() {
+        return jdbc.query("SELECT id, username, roles, gesperrt FROM my_user_entity ORDER BY id FOR UPDATE",
+                (rs, i) -> new Konto(rs.getLong("id"), rs.getString("username"), istRoot(rs.getString("roles")),
+                        rs.getBoolean("gesperrt")));
+    }
+
+    private static boolean istLetztesOffenesRoot(List<Konto> konten, long userId) {
+        List<Konto> offen = konten.stream().filter(k -> k.root() && !k.gesperrt()).toList();
+        return offen.size() == 1 && offen.get(0).id() == userId;
     }
 
     /** For every request of a signed-in person; JDBC, so no connection stays bound to the request (card 659). */

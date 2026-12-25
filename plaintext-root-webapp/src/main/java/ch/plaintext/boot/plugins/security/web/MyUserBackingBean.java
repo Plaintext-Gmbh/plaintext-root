@@ -556,7 +556,17 @@ public class MyUserBackingBean implements Serializable {
         }
 
         passwortSetzen();
-        repo.save(selected);
+        // Karte 3243: somebody has to be left who can administer everything
+        if (istRootKonto(alt.rollen()) && !istRootKonto(selected.getRoles())) {
+            if (!kontosperre.wennNichtLetztesRoot(selected.getId(), () -> repo.save(selected))) {
+                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.");
+                context.validationFailed();
+                resetRollenEntzug();
+                return;
+            }
+        } else {
+            repo.save(selected);
+        }
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {
             anmeldedatenWiderruf.passwortGeaendert(selected.getId(), alt.username());
@@ -884,7 +894,17 @@ public class MyUserBackingBean implements Serializable {
         String mandat = selected.getMandat();
         Set<String> rollen = selected.getRoles() == null ? new TreeSet<>() : new TreeSet<>(selected.getRoles());
         try {
-            repo.delete(selected);
+            if (!istRootKonto(gespeicherteRollen)) {
+                repo.delete(selected);
+            } else if (!kontosperre.wennNichtLetztesRoot(id, () -> repo.delete(selected))) {
+                log.warn("SECURITY (Karte 3243): '{}' wollte das letzte offene ROOT-Konto id={} loeschen — abgelehnt.",
+                        Log.mail(handelnderBenutzer()), id);
+                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Das letzte offene ROOT-Konto kann nicht gelöscht werden.");
+                selected = null;
+                resetRollenEntzug();
+                init();
+                return;
+            }
             // Karte 3050: user_mandate is keyed by login, a later account of the same name would inherit the rows;
             // open sessions and remember-me tokens would outlive the account.
             String login = gespeichert.map(MyUserEntity::getUsername).orElse(username);
@@ -939,6 +959,10 @@ public class MyUserBackingBean implements Serializable {
                 .filter(r -> !istImDialogAusgeblendet(r))
                 .filter(r -> !r.trim().equalsIgnoreCase("admin") && !r.trim().equalsIgnoreCase("role_admin"))
                 .anyMatch(PrivilegedRoleRules::isPrivileged);
+    }
+
+    private static boolean istRootKonto(Set<String> rollen) {
+        return rollen != null && rollen.stream().anyMatch(r -> r != null && "root".equalsIgnoreCase(r.trim()));
     }
 
     /**
