@@ -6,6 +6,7 @@ package ch.plaintext.verbindung;
 import ch.plaintext.modules.ModulApi;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * A module that publishes its elements so that other modules can subscribe to them (card 3197). The module registers one
@@ -23,6 +24,17 @@ public interface VerbindungsQuelle {
     /** Display name on the page of the connections. */
     default String bezeichnung() {
         return typ();
+    }
+
+    /**
+     * Roles of which the publishing person needs at least one, e.g. the role of the module. The connection checks them
+     * when publishing and on every read, also without a signed-in user; without the role it delivers nothing. ROOT always
+     * passes.
+     *
+     * @return empty if no role is needed
+     */
+    default Set<String> rollen() {
+        return Set.of();
     }
 
     /**

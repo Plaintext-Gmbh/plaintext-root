@@ -39,6 +39,8 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 - An offer names its widest level (`hoechstens`). Token expiry dates stay personal, whatever is chosen on the page.
 - **Empty means deleted, an exception means failing.** A source that cannot answer throws, and the target keeps what it
   shows. Otherwise a short failure would look as if every element were gone.
+- **Not active is not empty.** A subscription that is paused or whose person lost the membership or the role is missing in
+  `Verbindungen.abos()`. The target hides its elements and deletes nothing it stores about them.
 - Methods are added only with a default. The way back (writing into the source) comes that way with card 3195.
 - Template to copy: `BeispielQuelleTest` in `plaintext-root-interfaces`.
 

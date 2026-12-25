@@ -830,7 +830,7 @@ public class MyUserBackingBean implements Serializable {
         } catch (Exception e) {
             log.error("AUDIT Benutzerloeschung FEHLGESCHLAGEN: '{}' (id={}) durch '{}'",
                     Log.mail(username), id, Log.mail(handelnderBenutzer()), e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Löschen des Benutzers: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Fehler beim Löschen des Benutzers: " + FacesMessages.grund(e));
         }
 
         selected = null;
@@ -1209,7 +1209,7 @@ public class MyUserBackingBean implements Serializable {
             FacesContext.getCurrentInstance().getExternalContext().redirect("index.xhtml");
         } catch (Exception e) {
             log.error("Error starting impersonation for user {}", user.getId(), e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Impersonation konnte nicht gestartet werden: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Impersonation konnte nicht gestartet werden: " + FacesMessages.grund(e));
         }
     }
 
@@ -1278,7 +1278,7 @@ public class MyUserBackingBean implements Serializable {
             FacesContext.getCurrentInstance().getExternalContext().redirect("index.xhtml");
         } catch (Exception e) {
             log.error("Error stopping impersonation", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Impersonation konnte nicht beendet werden: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Impersonation konnte nicht beendet werden: " + FacesMessages.grund(e));
         }
     }
 

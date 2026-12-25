@@ -85,7 +85,7 @@ public class MailTemplateBackingBean implements Serializable {
             resetForm();
             refresh();
         } catch (RuntimeException e) {
-            error(e.getMessage());
+            error(FacesMessages.grund(e));
         }
     }
 
@@ -95,7 +95,7 @@ public class MailTemplateBackingBean implements Serializable {
             info("Override '" + entry.getTemplateKey() + "' entfernt — Code-Default gilt wieder.");
             refresh();
         } catch (RuntimeException e) {
-            error(e.getMessage());
+            error(FacesMessages.grund(e));
         }
     }
 

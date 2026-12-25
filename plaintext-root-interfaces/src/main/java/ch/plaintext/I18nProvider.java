@@ -44,6 +44,17 @@ public interface I18nProvider {
     }
 
     /**
+     * The language a person has chosen in their profile, for texts written while somebody else or nobody is signed in,
+     * e.g. an in-app notification.
+     *
+     * @param username login name of the person
+     * @return the ISO language code; {@code "de"} without a choice or for an unknown person
+     */
+    default String languageOf(String username) {
+        return "de";
+    }
+
+    /**
      * Checks if i18n translation is enabled.
      *
      * @return true if translations are active, false to use default labels

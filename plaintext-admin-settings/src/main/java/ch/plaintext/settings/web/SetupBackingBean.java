@@ -220,7 +220,7 @@ public class SetupBackingBean implements Serializable {
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG,
                     (theme.equals(LIGHT) ? "Light" : "Dark") + "-Logo hochgeladen");
         } catch (IllegalArgumentException e) {
-            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, e.getMessage());
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
         } catch (Exception e) {
             log.error("Error uploading logo", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Upload fehlgeschlagen");

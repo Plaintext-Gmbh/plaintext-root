@@ -231,7 +231,7 @@ public class ApiTokenBackingBean implements Serializable {
             newTokenValidityDays = JwtTokenService.DEFAULT_VALIDITY_DAYS;
             loadTokens();
         } catch (IllegalStateException e) {
-            addError(e.getMessage());
+            addError(FacesMessages.grund(e));
         }
     }
 
@@ -292,7 +292,7 @@ public class ApiTokenBackingBean implements Serializable {
             addWarning("Token wurde erneuert. Bitte jetzt kopieren - es wird nicht erneut angezeigt! Der alte Token ist nicht mehr gültig.");
             loadTokens();
         } catch (Exception e) {
-            addError("Fehler beim Erneuern: " + e.getMessage());
+            addError("Fehler beim Erneuern: " + FacesMessages.grund(e));
         }
     }
 

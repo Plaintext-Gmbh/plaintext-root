@@ -21,7 +21,9 @@ import java.util.List;
 public interface Verbindungen {
 
     /**
-     * Active subscriptions into one object of a target.
+     * Active subscriptions into one object of a target. One that is missing here is not active for this reader: paused,
+     * deleted, or a person lost the membership or the role. Hide its elements, but delete nothing you store about them;
+     * it can come back.
      *
      * @param zielTyp {@link VerbindungsZiel#typ()}
      * @param zielRef {@link VerbindungsZiel.Zielobjekt#ref()}
@@ -33,7 +35,8 @@ public interface Verbindungen {
     List<Abo> abos(String zielTyp, String zielRef, String mandat, String leser);
 
     /**
-     * Current elements of a subscription, read live from the source.
+     * Current elements of a subscription, read live from the source. An element that is missing is deleted in the source
+     * only if {@link #abos} still lists the subscription afterwards.
      *
      * @param aboId  {@link Abo#id()}
      * @param mandat tenant of the object the elements appear in

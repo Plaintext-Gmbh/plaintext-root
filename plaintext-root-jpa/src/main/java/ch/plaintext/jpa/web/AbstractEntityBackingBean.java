@@ -187,7 +187,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             log.info("Loaded {} entities", entities.size());
         } catch (Exception e) {
             log.error("Error loading entities", e);
-            addErrorMessage("Fehler beim Laden der Daten", e.getMessage());
+            addErrorMessage("Fehler beim Laden der Daten", FacesMessages.grund(e));
             entities = new ArrayList<>();
         }
     }
@@ -209,7 +209,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             log.debug("Created new entity: {}", selectedEntityType.getEntityName());
         } catch (Exception e) {
             log.error("Error creating new entity", e);
-            addErrorMessage("Fehler beim Erstellen", e.getMessage());
+            addErrorMessage("Fehler beim Erstellen", FacesMessages.grund(e));
         }
     }
 
@@ -270,7 +270,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             clearSelection();
         } catch (Exception e) {
             log.error("Error saving entity", e);
-            addErrorMessage("Fehler beim Speichern", e.getMessage());
+            addErrorMessage("Fehler beim Speichern", FacesMessages.grund(e));
         }
     }
 
@@ -297,7 +297,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             clearSelection();
         } catch (Exception e) {
             log.error("Error deleting entity", e);
-            addErrorMessage("Fehler beim Löschen", e.getMessage());
+            addErrorMessage("Fehler beim Löschen", FacesMessages.grund(e));
         }
     }
 

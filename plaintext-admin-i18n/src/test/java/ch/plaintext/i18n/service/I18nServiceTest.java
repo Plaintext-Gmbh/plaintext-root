@@ -149,7 +149,10 @@ class I18nServiceTest {
                     eintrag("%1 von %2 Zeilen", "en", "%2 rows, %1 of them"),
                     eintrag("%1: %2", "en", "%2 %1"),
                     eintrag("100 % fertig", "en", "100 % done"),
-                    eintrag("Neu: %1", "en", "X_Neu: %1")));
+                    eintrag("Neu: %1", "en", "X_Neu: %1"),
+                    eintrag("Liste «%1» gelöscht", "en", "List «%1» deleted"),
+                    eintrag("Bitte einen Namen angeben.", "en", "Please enter a name."),
+                    eintrag("Höchstens %1 Fotos auf einmal.", "en", "At most %1 photos at once.")));
             service.clearCache();
         }
 
@@ -160,6 +163,17 @@ class I18nServiceTest {
             assertEquals("Error while saving: C:\\neu $1 %2", service.translateMessage("Fehler beim Speichern: C:\\neu $1 %2", "en"));
             assertEquals("Erreur lors de l'enregistrement: x", service.translateMessage("Fehler beim Speichern: x", "fr"));
             assertEquals("Error during Laden", service.translateMessage("Fehler beim Laden", "en"));
+        }
+
+        @Test
+        void uebersetztDenGrundNachDemDoppelpunktAberKeineDaten() {
+            assertEquals("Error while saving: Please enter a name.",
+                    service.translateMessage("Fehler beim Speichern: Bitte einen Namen angeben.", "en"));
+            assertEquals("Error while saving: At most 5 photos at once.",
+                    service.translateMessage("Fehler beim Speichern: Höchstens 5 Fotos auf einmal.", "en"));
+            assertEquals("Error while saving: Gespeichert", service.translateMessage("Fehler beim Speichern: Gespeichert", "en"));
+            assertEquals("List «Bitte einen Namen angeben.» deleted",
+                    service.translateMessage("Liste «Bitte einen Namen angeben.» gelöscht", "en"));
         }
 
         @Test

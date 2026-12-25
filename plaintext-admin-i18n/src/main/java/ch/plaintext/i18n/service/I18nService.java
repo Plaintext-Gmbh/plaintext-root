@@ -6,6 +6,8 @@ package ch.plaintext.i18n.service;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.I18nProvider;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.i18n.entity.I18nTranslation;
 import ch.plaintext.i18n.repository.I18nTranslationRepository;
@@ -47,6 +49,8 @@ public class I18nService implements I18nProvider {
 
     @Autowired(required = false)
     private ISettingsService settingsService;
+
+    private UserPrefsSimpleStorage userPreferences;
 
     /**
      * Cache: key = "defaultLabel::languageCode", value = what the user sees.
@@ -139,6 +143,22 @@ public class I18nService implements I18nProvider {
         return defaultLabel;
     }
 
+    @Autowired(required = false)
+    void setUserPreferences(UserPrefsSimpleStorage userPreferences) {
+        this.userPreferences = userPreferences;
+    }
+
+    @Override
+    public String languageOf(String username) {
+        try {
+            UserPreference p = userPreferences == null || username == null ? null : userPreferences.findByUniqueId(username);
+            return p == null || p.getLanguage() == null || p.getLanguage().isBlank() ? "de" : p.getLanguage();
+        } catch (RuntimeException e) {
+            log.warn("Language of a user not readable: {}", e.toString());
+            return "de";
+        }
+    }
+
     @Override
     public String translateMessage(String message, String targetLanguage) {
         if (message == null || targetLanguage == null || "de".equalsIgnoreCase(targetLanguage)) {
@@ -160,7 +180,7 @@ public class I18nService implements I18nProvider {
             String label = key.substring(0, key.length() - suffix.length());
             int length = PLACEHOLDER.matcher(label).replaceAll("").length();
             if (length > bestLength && length >= 3) {
-                String filled = fill(label, entry.getValue(), message);
+                String filled = fill(label, entry.getValue(), message, targetLanguage);
                 if (filled != null) {
                     best = filled;
                     bestLength = length;
@@ -173,7 +193,7 @@ public class I18nService implements I18nProvider {
     private static final Pattern PLACEHOLDER = Pattern.compile("%[1-9]");
 
     /** Puts the values of {@code message} into {@code translated}, or {@code null} if {@code label} does not fit. */
-    private static String fill(String label, String translated, String message) {
+    private String fill(String label, String translated, String message, String targetLanguage) {
         String[] parts = PLACEHOLDER.split(label, -1);
         List<String> numbers = PLACEHOLDER.matcher(label).results().map(MatchResult::group).toList();
         if (numbers.isEmpty()) {
@@ -187,7 +207,10 @@ public class I18nService implements I18nProvider {
             if (to < from || !message.startsWith(parts[i], to)) {
                 return null;
             }
-            values.put(numbers.get(i - 1), message.substring(from, to));
+            String value = message.substring(from, to);
+            // "Saving failed: <sentence of our own exception>". Only a sentence after a colon: a single word may be user data.
+            boolean reason = parts[i - 1].endsWith(": ") && value.indexOf(' ') > 0;
+            values.put(numbers.get(i - 1), reason ? translateMessage(value, targetLanguage) : value);
             from = to + parts[i].length();
         }
         return PLACEHOLDER.matcher(translated)

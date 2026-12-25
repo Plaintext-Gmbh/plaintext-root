@@ -256,7 +256,7 @@ public class OidcConfigBackingBean implements Serializable {
             fc.responseComplete();
         } catch (Exception e) {
             log.error("Error downloading OIDC config as JSON", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Download fehlgeschlagen: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Download fehlgeschlagen: " + FacesMessages.grund(e));
         }
     }
 
@@ -298,7 +298,7 @@ public class OidcConfigBackingBean implements Serializable {
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "JSON importiert - bitte prüfen und speichern.");
         } catch (Exception e) {
             log.error("Error uploading OIDC config JSON", e);
-            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Import fehlgeschlagen: " + e.getMessage());
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, "Import fehlgeschlagen: " + FacesMessages.grund(e));
         }
     }
 

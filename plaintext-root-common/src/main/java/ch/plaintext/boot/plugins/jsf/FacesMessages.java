@@ -6,7 +6,10 @@ package ch.plaintext.boot.plugins.jsf;
 import ch.plaintext.arch.StabileApi;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
+import lombok.extern.slf4j.Slf4j;
 
+import java.io.IOException;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 
@@ -26,10 +29,20 @@ import java.util.function.UnaryOperator;
  * @author info@plaintext.ch
  * @since 2026
  */
+@Slf4j
 @StabileApi("Benutzermeldungen aus Backing-Beans")
 public final class FacesMessages {
 
     private static final AtomicReference<UnaryOperator<String>> UEBERSETZER = new AtomicReference<>(UnaryOperator.identity());
+
+    /** What the user reads instead of a technical text, see {@link #grund}. */
+    public static final String UNERWARTET =
+            "Unerwarteter Fehler. Versuchen Sie es nochmals oder wenden Sie sich an die Administration.";
+
+    /** General types our own code throws with a sentence for the user. Subclasses (NumberFormatException) are technical. */
+    private static final Set<Class<?>> MIT_EIGENEM_SATZ = Set.of(IllegalArgumentException.class, IllegalStateException.class,
+            SecurityException.class, UnsupportedOperationException.class, RuntimeException.class, Exception.class,
+            IOException.class);
 
     private FacesMessages() {
     }
@@ -48,6 +61,36 @@ public final class FacesMessages {
         } catch (RuntimeException e) {
             return text; // lieber deutsch als keine Meldung
         }
+    }
+
+    /**
+     * Reason of a failure for a message: {@code error("Speichern fehlgeschlagen: " + grund(e))} (Karte 3189).
+     * A sentence our own code wrote stays as it is. Everything else (library, database, a foreign text
+     * wrapped in an exception of ours) becomes {@link #UNERWARTET}; the details go to the log.
+     */
+    public static String grund(Throwable e) {
+        if (istEigenerSatz(e)) {
+            return e.getMessage();
+        }
+        log.error("Unexpected exception, the user sees a neutral text", e);
+        return UNERWARTET;
+    }
+
+    private static boolean istEigenerSatz(Throwable e) {
+        String text = e == null ? null : e.getMessage();
+        if (text == null || text.isBlank()) {
+            return false;
+        }
+        Throwable ursache = e.getCause();
+        if (ursache != null && (text.contains(ursache.getClass().getName())
+                || ursache.getMessage() != null && text.contains(ursache.getMessage()) && !istEigenerSatz(ursache))) {
+            return false;
+        }
+        if (e.getClass().getName().startsWith("ch.plaintext.")) {
+            return true;
+        }
+        StackTraceElement[] weg = e.getStackTrace();
+        return MIT_EIGENEM_SATZ.contains(e.getClass()) && weg.length > 0 && weg[0].getClassName().startsWith("ch.plaintext.");
     }
 
     public static void info(String text) {
@@ -105,8 +148,13 @@ public final class FacesMessages {
     public static void feld(String clientId, FacesMessage.Severity severity, String text, String detail) {
         FacesContext ctx = FacesContext.getCurrentInstance();
         if (ctx != null) {
-            ctx.addMessage(clientId, new FacesMessage(severity, uebersetzt(text), uebersetzt(detail)));
+            ctx.addMessage(clientId, uebersetzteMeldung(severity, text, detail));
         }
+    }
+
+    /** Translated message for places that have to hand one over, e.g. {@code new ConverterException(…)}. */
+    public static FacesMessage uebersetzteMeldung(FacesMessage.Severity severity, String text, String detail) {
+        return new FacesMessage(severity, uebersetzt(text), uebersetzt(detail));
     }
 
     private static void add(FacesMessage.Severity severity, String text, String detail) {
