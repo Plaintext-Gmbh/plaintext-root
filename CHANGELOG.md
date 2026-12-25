@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.210.0] - 2026-12-25
+
 ### Added
 - The expiry dates of the own API tokens can go into a calendar: `plaintext-admin-apitoken` publishes them as a
   connection, personal only, with an entry 30, 14 or 7 days ahead and one on the day (Karte 3194).

@@ -7,7 +7,7 @@
     <parent>
         <groupId>ch.plaintext</groupId>
         <artifactId>plaintext-root-parent</artifactId>
-        <version>3.209.0-SNAPSHOT</version>
+        <version>3.210.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>plaintext-root-katalog</artifactId>
