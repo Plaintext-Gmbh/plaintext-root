@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui">
+<!-- Nur Test (Karte 3208): p:inputNumber ohne eigene Trennzeichen, einmal je Art von Zahl. -->
+<h:head>
+    <h:outputScript name="js/ui-grundlage.js" library="plaintext-layout"/>
+</h:head>
+<h:body>
+    <h:outputText rendered="#{not facesContext.postback}"
+                  value="#{viewScope.betrag = 1250; viewScope.jahr = 2026; viewScope.prozent = 8.1}"/>
+    <h:form id="fm">
+        <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+        <p:inputNumber id="betrag" value="#{viewScope.betrag}" decimalPlaces="2"/>
+        <p:inputNumber id="jahr" value="#{viewScope.jahr}" decimalPlaces="0"/>
+        <p:inputNumber id="prozent" value="#{viewScope.prozent}" decimalPlaces="1"/>
+        <p:commandButton id="speichern" value="Speichern" process="@form" update="@form"/>
+        <h:outputText id="gespeichert" value="#{viewScope.betrag}|#{viewScope.jahr}|#{viewScope.prozent}"/>
+    </h:form>
+</h:body>
+</html>

@@ -32,4 +32,9 @@
         <converter-id>jakarta.faces.Number</converter-id>
         <converter-class>ch.plaintext.boot.web.SchweizerZahlenKonverter</converter-class>
     </converter>
+    <!-- Karte 3208: the same notation in every p:inputNumber. An entry here wins over the annotation in PrimeFaces -->
+    <component>
+        <component-type>org.primefaces.component.InputNumber</component-type>
+        <component-class>ch.plaintext.boot.web.SchweizerZahlenfeld</component-class>
+    </component>
 </faces-config>

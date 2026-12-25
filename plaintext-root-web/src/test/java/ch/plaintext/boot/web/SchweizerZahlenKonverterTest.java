@@ -152,6 +152,14 @@ class SchweizerZahlenKonverterTest {
         assertThat(konverter.getLocale()).isEqualTo(Locale.US);
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"de-CH", "de-DE"})
+    void deutscheSeiteMitLand(String sprache) {
+        when(seite.getLocale()).thenReturn(Locale.forLanguageTag(sprache));
+        assertThat(konverter.getAsString(context, eingabe(), BETRAG)).isEqualTo("1'250.00");
+        assertThat(gelesen("8.1")).isEqualByComparingTo("8.1");
+    }
+
     @Test
     void seiteInAndererSpracheBleibt() {
         when(seite.getLocale()).thenReturn(Locale.ENGLISH);
