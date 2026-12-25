@@ -4,7 +4,12 @@
 package ch.plaintext.boot.plugins.jsf;
 
 import ch.plaintext.arch.StabileApi;
+import com.sun.faces.facelets.component.UIRepeat;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UIData;
 import jakarta.faces.context.FacesContext;
+import jakarta.faces.context.PartialViewContext;
+import org.primefaces.component.api.UITree;
 
 /**
  * Zentraler Auslesepunkt fuer den Zeilenschluessel, den {@code pt:zeilenAktion} und
@@ -81,12 +86,32 @@ public final class ZeilenSchluessel {
      * {@code oncomplete} weiterleiten oder einen Dialog oeffnen, pruefen
      * {@code args.validationFailed} und bleiben sonst auf dem alten Eintrag stehen. Ausserhalb
      * einer JSF-Anfrage bleibt die Meldung ein No-op, der Aufrufer tut in jedem Fall nichts.
+     *
+     * <p>Kam der Klick aus einer Zeile (Tabelle, Baum, {@code ui:repeat}), laedt {@code update} die Liste neu.
+     * Kam er aus einem Dialog oder einer Leiste, wird nichts neu gezeichnet: Dort stuende sonst der Eintrag des
+     * anderen Tabs samt dessen Nummer, und der zweite Klick traefe ihn.</p>
      */
     public static void fehltMeldung() {
         FacesContext faces = FacesContext.getCurrentInstance();
         FacesMessages.warn("Eintrag nicht gefunden, die Liste hat sich geändert. Bitte neu laden.");
         if (faces != null) {
             faces.validationFailed();
+            PartialViewContext teil = faces.getPartialViewContext();
+            if (teil != null && teil.isPartialRequest() && !teil.isRenderAll() && ausserhalbEinerListe(faces)) {
+                teil.getRenderIds().clear(); // die Meldung selbst kommt ueber p:autoUpdate
+            }
         }
+    }
+
+    /** Ohne laufende Komponente ist die Zeile verschwunden (ZeileWegListener), dann soll die Liste neu laden. */
+    private static boolean ausserhalbEinerListe(FacesContext faces) {
+        UIComponent c = UIComponent.getCurrentComponent(faces);
+        if (c == null) {
+            return false;
+        }
+        while (c != null && !(c instanceof UIData) && !(c instanceof UITree) && !(c instanceof UIRepeat)) {
+            c = c.getParent();
+        }
+        return c == null;
     }
 }

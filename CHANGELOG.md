@@ -24,6 +24,8 @@ exhaustive.
   `ui:repeat`, `c:forEach`, the row index and custom tags (Karte 3173).
 - The delete buttons above the list (tenants, settings, translations, data administration) only delete the entry their own page
   shows, even when a second tab changed the selection in the meantime (Karte 3173).
+- A rejected click in a dialog or toolbar no longer redraws it with the entry the other tab selected, so a second click cannot
+  hit that entry. Rejected clicks in a table, tree or repeated list still reload the list (Karte 3173).
 
 ## [3.212.0] - 2026-12-25
 
