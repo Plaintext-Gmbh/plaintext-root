@@ -6,7 +6,6 @@ package ch.plaintext.i18n.service;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
@@ -22,7 +21,7 @@ class I18nServiceLanguageOfTest {
         assertEquals("de", service.languageOf("anna"), "no storage");
 
         UserPrefsSimpleStorage storage = mock(UserPrefsSimpleStorage.class);
-        ReflectionTestUtils.setField(service, "userPreferences", storage);
+        service.setUserPreferences(storage);
         UserPreference french = new UserPreference();
         french.setLanguage("fr");
         when(storage.findByUniqueId("anna")).thenReturn(french);

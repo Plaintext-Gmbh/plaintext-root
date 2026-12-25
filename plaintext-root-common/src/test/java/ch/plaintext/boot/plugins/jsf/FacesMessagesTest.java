@@ -71,11 +71,12 @@ class FacesMessagesTest {
 
     @Test
     void unerwarteteAusnahmeZeigtNurDenNeutralenSatz() {
+        Optional<String> leer = Optional.empty();
         assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(null));
         assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(new IllegalStateException()));
         assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(new NullPointerException("Cannot invoke \"x\"")));
         assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(assertThrows(RuntimeException.class, () -> Integer.valueOf("x"))));
-        assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(assertThrows(NoSuchElementException.class, () -> Optional.empty().get())));
+        assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(assertThrows(NoSuchElementException.class, leer::get)));
         // same general type, but thrown by a library
         assertEquals(FacesMessages.UNERWARTET, FacesMessages.grund(
                 assertThrows(IllegalArgumentException.class, () -> UUID.fromString("x"))));

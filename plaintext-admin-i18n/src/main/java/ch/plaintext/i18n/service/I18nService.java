@@ -50,7 +50,6 @@ public class I18nService implements I18nProvider {
     @Autowired(required = false)
     private ISettingsService settingsService;
 
-    @Autowired(required = false)
     private UserPrefsSimpleStorage userPreferences;
 
     /**
@@ -142,6 +141,11 @@ public class I18nService implements I18nProvider {
 
         cache.put(key, defaultLabel);
         return defaultLabel;
+    }
+
+    @Autowired(required = false)
+    void setUserPreferences(UserPrefsSimpleStorage userPreferences) {
+        this.userPreferences = userPreferences;
     }
 
     @Override
