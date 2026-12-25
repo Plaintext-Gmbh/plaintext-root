@@ -37,7 +37,7 @@ mail. `/login.html` leads there; `?modus=` and `?idp=` still open the former pag
 these pages do not exist.
 
 Keep the session timeout (30 min) above `gueltig`, otherwise the session ends before the code. A form sent after the session has
-ended leads to the sign-in page with `pt-abgelaufen=1`.
+ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another page leads back to that page.
 
 | Setting (`plaintext.email-anmeldung.`) | Default | Meaning |
 |---|---|---|

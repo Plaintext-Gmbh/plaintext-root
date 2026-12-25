@@ -61,7 +61,7 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
             // Karte 3236: a plain form of a page that was open longer than the session lived. The rejected request is
             // never repeated, the browser only gets a fresh page (303 = GET) that says why.
             response.setStatus(HttpServletResponse.SC_SEE_OTHER);
-            response.setHeader("Location", mitHinweis(isAuthenticated() ? pageUrl(request) : request.getContextPath() + loginUrl));
+            response.setHeader("Location", mitHinweis(pageUrl(request)));
             return;
         }
         if (!JsfAjaxResponses.isJsfAjaxRequest(request)) {
@@ -133,10 +133,17 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
                 && request.getHeader("X-Requested-With") == null && !JsfAjaxResponses.isJsfAjaxRequest(request);
     }
 
-    /** As {@link #reloadUrl}; without a page to go back to the start page, since the target of a form often knows no GET. */
-    private static String pageUrl(HttpServletRequest request) {
-        String url = reloadUrl(request);
-        return url.equals(request.getRequestURI()) && !url.endsWith(".html") ? request.getContextPath() + "/" : url;
+    /**
+     * The own page the form was sent from, signed in or not: public forms have visitors without an account, and a protected
+     * page leads to the sign-in by itself. Without such a page the start page or, not signed in, the sign-in page. Whether it is
+     * an own page says the browser ({@code Sec-Fetch-Site}, no page can set it), not a comparison with the host of the request
+     * (PlaintextHostAbleitungTest).
+     */
+    private String pageUrl(HttpServletRequest request) {
+        if (request.getHeader("Referer") != null && "same-origin".equals(request.getHeader("Sec-Fetch-Site"))) {
+            return reloadUrl(request);
+        }
+        return request.getContextPath() + (isAuthenticated() ? "/" : loginUrl);
     }
 
     private static String mitHinweis(String url) {

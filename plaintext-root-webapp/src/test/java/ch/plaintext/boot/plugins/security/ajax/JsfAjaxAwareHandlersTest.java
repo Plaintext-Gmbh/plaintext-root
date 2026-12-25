@@ -94,27 +94,52 @@ class JsfAjaxAwareHandlersTest {
         }
     }
 
-    /** Karte 3236: a plain form with an old token, signed in: back to the own page, never repeated, never to a foreign host. */
+    /** Karte 3236: public forms (registration for an event, booking) have visitors without an account. */
     @Test
-    void staleCsrfOnPlainForm_returnsToOwnPageWithHint() throws Exception {
+    void staleCsrfOnPlainForm_ownPage_returnsThereWithHint() throws Exception {
+        String seite = "https://app.plaintext.ch/anlass.html?id=7";
+        assertEquals("/anlass.html?id=7&pt-abgelaufen=1", formular(seite, "same-origin"), "not signed in");
+        assertEquals("/anlass.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/anlass.html?pt-abgelaufen=1", "same-origin"));
         anmelden();
         try {
-            assertEquals("/wiki.html?id=7&pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html?id=7"));
-            assertEquals("/wiki.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html?pt-abgelaufen=1"));
-            assertEquals("/phish.html?pt-abgelaufen=1", formular("https://evil.example/phish.html"));
-            assertEquals("/?pt-abgelaufen=1", formular("https://app.plaintext.ch//evil.example/x"));
-            assertEquals("/?pt-abgelaufen=1", formular(null), "the target of the form knows no GET");
+            assertEquals("/anlass.html?id=7&pt-abgelaufen=1", formular(seite, "same-origin"), "signed in");
         } finally {
             SecurityContextHolder.clearContext();
         }
-        assertEquals("/login.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html"), "not signed in");
     }
 
-    private static String formular(String referer) throws Exception {
+    @Test
+    void staleCsrfOnPlainForm_foreignHost_countsAsNoReferer() throws Exception {
+        for (String herkunft : new String[]{"cross-site", "same-site", null}) {
+            assertEquals("/login.html?pt-abgelaufen=1", formular("https://evil.example/phish.html", herkunft), herkunft);
+        }
+        anmelden();
+        try {
+            assertEquals("/?pt-abgelaufen=1", formular("https://evil.example/phish.html", "cross-site"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void staleCsrfOnPlainForm_withoutReferer_leadsToSignInOrStartPage() throws Exception {
+        assertEquals("/login.html?pt-abgelaufen=1", formular(null, "same-origin"));
+        anmelden();
+        try {
+            assertEquals("/?pt-abgelaufen=1", formular(null, "same-origin"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    private static String formular(String referer, String herkunft) throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/speichern");
         request.addHeader("Accept", "text/html,*/*;q=0.8");
         if (referer != null) {
             request.addHeader("Referer", referer);
+        }
+        if (herkunft != null) {
+            request.addHeader("Sec-Fetch-Site", herkunft);
         }
         MockHttpServletResponse response = new MockHttpServletResponse();
         new JsfAjaxAwareAccessDeniedHandler("/login.html").handle(request, response, new MissingCsrfTokenException("token"));
