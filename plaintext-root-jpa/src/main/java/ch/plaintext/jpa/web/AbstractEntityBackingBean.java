@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.jpa.web;
 
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.audit.DestructiveActionAudit;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
@@ -299,6 +300,24 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             log.error("Error deleting entity", e);
             addErrorMessage("Fehler beim Löschen", FacesMessages.grund(e));
         }
+    }
+
+    /** Karte 3173: Löscht nur, was dieser Tab anzeigt. Die Auswahl der Sitzung kann ein zweiter Tab geändert haben. */
+    public void deleteEntityBySchluessel() {
+        if (!ZeilenSchluessel.ist(getLoeschSchluessel())) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        deleteEntity();
+    }
+
+    /** Typ und Nummer: dieselbe Nummer gibt es in jeder Tabelle. */
+    public String getLoeschSchluessel() {
+        if (selectedEntity == null || selectedEntityType == null || selectedEntityType.getIdField() == null) {
+            return null;
+        }
+        return selectedEntityType.getEntityName() + "|"
+                + entityService.getFieldValue(selectedEntity, selectedEntityType.getIdField().getFieldName());
     }
 
     public String getFieldValue(Object entity, FieldMetadata field) {
