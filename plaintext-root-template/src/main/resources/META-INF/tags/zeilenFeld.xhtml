@@ -8,6 +8,8 @@
 
       Braucht p:ajax mit process="@this" am selben Feld. f:ajax schickt den Schluessel nicht mit, und wer das Feld mit
       dem ganzen Formular abschickt (process="@form"), wird abgewiesen.
+      Nicht mit immediate="true": dann prueft JSF schon beim Dekodieren, das PreValidateEvent kommt nicht, und der
+      Schutz fehlt.
 
       REQUIRED: key (stabiler Schluessel der Zeile, z.B. deren Id)
     -->
