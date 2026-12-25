@@ -10,6 +10,7 @@ import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.PhaseEvent;
 import jakarta.faces.event.PhaseId;
+import jakarta.faces.event.PreValidateEvent;
 import jakarta.faces.lifecycle.Lifecycle;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class ZeilenFeldPruefungTest {
     @Test
     @DisplayName("Der gezeigte Eintrag steht noch in der Zeile: das Feld wird angenommen")
     void gleicherEintrag() {
-        UIInput feld = pruefe("7", Map.of(ZeilenSchluessel.PARAM, "7"));
+        UIInput feld = pruefe("7", Map.of(ZeilenSchluessel.PARAM, "7"), "neu");
         assertTrue(feld.isValid());
         assertEquals("neu", feld.getSubmittedValue());
         verify(faces, never()).validationFailed();
@@ -48,11 +49,24 @@ class ZeilenFeldPruefungTest {
     @DisplayName("Anderer Eintrag in der Zeile oder kein Schlüssel: nichts wird übernommen, mit Meldung")
     void andererEintragOderKeinSchluessel() {
         for (Map<String, String> anfrage : List.of(Map.of(ZeilenSchluessel.PARAM, "8"), Map.<String, String>of())) {
-            UIInput feld = pruefe("7", anfrage);
-            assertFalse(feld.isValid());
-            assertNull(feld.getSubmittedValue());
+            for (String wert : List.of("neu", "")) { // leer ist «Kein Mandat»
+                UIInput feld = pruefe("7", anfrage, wert);
+                assertFalse(feld.isValid());
+                assertNull(feld.getSubmittedValue());
+            }
         }
-        verify(faces, times(2)).validationFailed();
+        verify(faces, times(4)).validationFailed();
+    }
+
+    @Test
+    @DisplayName("Nicht abgeschickte Felder und Felder ohne pt:zeilenFeld bleiben unberührt")
+    void andereFelder() {
+        assertTrue(pruefe("7", Map.of(), null).isValid());
+        UIInput ohneTag = new UIInput();
+        ohneTag.setSubmittedValue("neu");
+        new ZeilenFeldPruefung().processEvent(new PreValidateEvent(faces, ohneTag));
+        assertEquals("neu", ohneTag.getSubmittedValue());
+        verify(faces, never()).validationFailed();
     }
 
     @Test
@@ -77,7 +91,7 @@ class ZeilenFeldPruefungTest {
                 .filter(i -> i.getMethod().getName().equals("validationFailed")).count();
     }
 
-    private UIInput pruefe(String zeile, Map<String, String> anfrage) {
+    private UIInput pruefe(String zeile, Map<String, String> anfrage, String wert) {
         ExternalContext ext = mock(ExternalContext.class);
         when(faces.getExternalContext()).thenReturn(ext);
         when(ext.getRequestParameterMap()).thenReturn(anfrage);
@@ -86,10 +100,10 @@ class ZeilenFeldPruefungTest {
         schluessel.setValue(zeile);
         UIInput feld = new UIInput();
         feld.getChildren().add(schluessel);
-        feld.setSubmittedValue("neu");
+        feld.setSubmittedValue(wert);
         try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
             statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
-            new ZeilenFeldPruefung().validate(faces, feld, "neu");
+            new ZeilenFeldPruefung().processEvent(new PreValidateEvent(faces, feld));
         }
         return feld;
     }

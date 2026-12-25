@@ -4,29 +4,39 @@
 package ch.plaintext.boot.web;
 
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
-import jakarta.faces.component.UIComponent;
 import jakarta.faces.component.UIInput;
 import jakarta.faces.component.UIParameter;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.validator.Validator;
+import jakarta.faces.event.SystemEvent;
+import jakarta.faces.event.SystemEventListener;
 
 /**
  * Hinter {@code pt:zeilenFeld} (Karte 3173): ein Feld in einer Tabellenzeile, das sofort speichert, gilt nur fuer den
  * Eintrag, den der Browser gezeigt hat. JSF schreibt den Wert schon vor dem Listener in den Eintrag an dieser
  * Zeilennummer, eine Suche im Listener kaeme zu spaet. Steht dort inzwischen ein anderer Eintrag oder fehlt der
  * Schluessel, wird nichts geschrieben, der Listener laeuft nicht und der Benutzer sieht die Meldung.
+ *
+ * <p>Haengt am {@code PreValidateEvent} und nicht an einem Validator: den ruft JSF bei leerem Wert («Kein Mandat») nur
+ * auf, wenn die App Bean Validation mitbringt.</p>
  */
-public class ZeilenFeldPruefung implements Validator<Object> {
+public class ZeilenFeldPruefung implements SystemEventListener {
 
     @Override
-    public void validate(FacesContext context, UIComponent component, Object value) {
-        boolean richtigeZeile = component.getChildren().stream()
-                .filter(UIParameter.class::isInstance).map(UIParameter.class::cast)
-                .anyMatch(p -> ZeilenSchluessel.PARAM.equals(p.getName()) && ZeilenSchluessel.ist(p.getValue()));
-        if (richtigeZeile) {
+    public boolean isListenerForSource(Object source) {
+        return source instanceof UIInput;
+    }
+
+    @Override
+    public void processEvent(SystemEvent event) {
+        UIInput feld = (UIInput) event.getSource();
+        if (feld.getSubmittedValue() == null || feld.getChildCount() == 0) {
             return;
         }
-        UIInput feld = (UIInput) component;
+        UIParameter schluessel = feld.getChildren().stream()
+                .filter(UIParameter.class::isInstance).map(UIParameter.class::cast)
+                .filter(p -> ZeilenSchluessel.PARAM.equals(p.getName())).findFirst().orElse(null);
+        if (schluessel == null || ZeilenSchluessel.ist(schluessel.getValue())) {
+            return;
+        }
         feld.resetValue(); // sonst zeigt die neu gezeichnete Zeile den abgelehnten Wert
         feld.setValid(false);
         ZeilenSchluessel.fehltMeldung();

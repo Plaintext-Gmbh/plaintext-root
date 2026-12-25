@@ -267,32 +267,42 @@ class ZeilenklickZweiTabsPlaywrightIT {
             tabA.locator("#fm\\:usersTable").waitFor();
             List<String> reihen = zeilenTexte(tabA.locator("#fm\\:usersTable_data tr"));
             List<String> gezeigt = reihen.stream().map(ZeilenklickZweiTabsPlaywrightIT::prefix).filter(namen::contains).toList();
-            String weg = gezeigt.get(0);
-            String geklickt = gezeigt.get(1);
-
-            userRepository.delete(userRepository.findByUsername(weg));
             Page tabB = ctx.newPage();
-            tabB.navigate(url("/mandate.html"));
-            tabB.locator("#fm\\:usersTable").waitFor();
 
-            // Tab 1 zeigt noch die alte Liste, alle Zeilen darunter sind um eine gerutscht
-            waehleMandat(tabA, geklickt, "default");
-            tabA.locator(".ui-growl-item:has-text('Eintrag nicht gefunden')").first().waitFor();
-            for (String name : gezeigt.subList(1, gezeigt.size())) {
-                assertEquals("anfang", userRepository.findByUsername(name).getMandat(), name);
+            // Zweimal: auch der leere Wert darf nicht am Schutz vorbei
+            List<String> wahl = List.of("-- Kein Mandat --", "default");
+            for (int i = 0; i < wahl.size(); i++) {
+                userRepository.delete(userRepository.findByUsername(gezeigt.get(i)));
+                tabB.navigate(url("/mandate.html"));
+                tabB.locator("#fm\\:usersTable").waitFor();
+
+                // Tab 1 zeigt noch die alte Liste, alle Zeilen darunter sind um eine gerutscht
+                tabA.waitForResponse(r -> r.request().method().equals("POST"),
+                        waehlen(tabA, gezeigt.get(i + 1), wahl.get(i)));
+                tabA.locator(".ui-growl-item:has-text('Eintrag nicht gefunden')").first().waitFor();
+                for (String name : gezeigt.subList(i + 1, gezeigt.size())) {
+                    assertEquals("anfang", userRepository.findByUsername(name).getMandat(), name + " nach " + wahl.get(i));
+                }
+                tabA.locator("#fm\\:usersTable_data tr")
+                        .filter(new Locator.FilterOptions().setHasText(gezeigt.get(i)))
+                        .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED));
             }
 
             // Die Tabelle ist jetzt frisch, die Wahl geht wieder
-            waehleMandat(tabA, geklickt, "default");
+            String geklickt = gezeigt.get(2);
+            waehlen(tabA, geklickt, "default").run();
             warteAufMandat(geklickt, "default");
         }
     }
 
-    private static void waehleMandat(Page seite, String benutzer, String mandat) {
-        seite.locator("#fm\\:usersTable_data tr")
-                .filter(new Locator.FilterOptions().setHasText(benutzer))
-                .locator(".ui-selectonemenu").click();
-        seite.locator(".ui-selectonemenu-panel:visible li[data-label='" + mandat + "']").click();
+    private static Runnable waehlen(Page seite, String benutzer, String mandat) {
+        return () -> {
+            seite.locator("#fm\\:usersTable_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(benutzer))
+                    .locator(".ui-selectonemenu").click();
+            seite.locator(".ui-selectonemenu-panel:visible li")
+                    .filter(new Locator.FilterOptions().setHasText(mandat)).click();
+        };
     }
 
     private void warteAufMandat(String benutzer, String mandat) {

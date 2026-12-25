@@ -26,6 +26,11 @@
             <default-locale>de</default-locale>
         </locale-config>
         <resource-handler>ch.plaintext.boot.web.resource.StandResourceHandler</resource-handler>
+        <!-- Karte 3173: behind pt:zeilenFeld -->
+        <system-event-listener>
+            <system-event-listener-class>ch.plaintext.boot.web.ZeilenFeldPruefung</system-event-listener-class>
+            <system-event-class>jakarta.faces.event.PreValidateEvent</system-event-class>
+        </system-event-listener>
     </application>
     <!-- Karte 3205: replaces the standard behind f:convertNumber, displays read 1'250.00 -->
     <converter>
@@ -36,11 +41,6 @@
     <lifecycle>
         <phase-listener>ch.plaintext.boot.web.ZeileWegListener</phase-listener>
     </lifecycle>
-    <!-- Karte 3173: behind pt:zeilenFeld -->
-    <validator>
-        <validator-id>ptZeilenFeld</validator-id>
-        <validator-class>ch.plaintext.boot.web.ZeilenFeldPruefung</validator-class>
-    </validator>
     <!-- Karte 3208: the same notation in every p:inputNumber. An entry here wins over the annotation in PrimeFaces -->
     <component>
         <component-type>org.primefaces.component.InputNumber</component-type>
