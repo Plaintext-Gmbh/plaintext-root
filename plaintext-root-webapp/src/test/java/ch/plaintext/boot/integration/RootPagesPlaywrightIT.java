@@ -516,13 +516,13 @@ class RootPagesPlaywrightIT {
         // Karte 1559: LinkToken und LinkTokenAntrag mit dem LinkTokenStore, das Enum LinkRecht fuehrt der Katalog nicht;
         // Karte 2377 ROOT-5: RollenBedarf, das Enum RollenArt fuehrt der Katalog nicht;
         // Karte 2987: McpAufruf; Karte 3117: DateiEintrag entfernt; Karte 3190: I18nSeedsRead;
-        // Karte 3197: VerbindungsAngebot, VerbindungsKontext und VerbundenesElement)
+        // Karte 3197: VerbindungsAngebot, VerbindungsKontext und VerbundenesElement; Karte 3222: SystemMail)
         page.locator("#fm\\:schnittstellenSuche").fill("");
         page.locator("#fm\\:schnittstellenSuche").press("End");
         page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length >= 20");
         ruhig();
         page.locator("#fm\\:schnittstellenArt").getByText("DTOs").click();
-        page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length === 16");
+        page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length === 17");
         ruhig();
         String dtos = tabelle.innerText();
         assertTrue(dtos.contains("MailAccountRef") && dtos.contains("MailAttachment") && dtos.contains("ITokenValidationOutcome")
@@ -530,7 +530,8 @@ class RootPagesPlaywrightIT {
                 && dtos.contains("ClaudeAnfrage") && dtos.contains("ClaudeAntwort")
                 && dtos.contains("LinkToken") && dtos.contains("LinkTokenAntrag")
                 && dtos.contains("RollenBedarf") && dtos.contains("McpAufruf") && dtos.contains("I18nSeedsRead")
-                && dtos.contains("VerbindungsAngebot") && dtos.contains("VerbindungsKontext") && dtos.contains("VerbundenesElement"),
+                && dtos.contains("VerbindungsAngebot") && dtos.contains("VerbindungsKontext") && dtos.contains("VerbundenesElement")
+                && dtos.contains("SystemMail"),
                 "DTO-Filter: " + dtos);
         // Gegenprobe: ein Suchbegriff ohne Treffer leert die Liste
         page.locator("#fm\\:schnittstellenSuche").fill("gibtesnirgends");
