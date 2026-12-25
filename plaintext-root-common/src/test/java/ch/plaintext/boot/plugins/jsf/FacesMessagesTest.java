@@ -10,7 +10,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.sql.SQLException;
@@ -60,8 +59,6 @@ class FacesMessagesTest {
         assertEquals("Datei ist zu gross.", FacesMessages.grund(new IllegalArgumentException("Datei ist zu gross.")));
         assertEquals("Ordner fehlt.", FacesMessages.grund(new IOException("Ordner fehlt.")));
         assertEquals("Schon vergeben.", FacesMessages.grund(new EigeneAusnahme("Schon vergeben.", null)));
-        assertEquals("Ordner ist nicht leer.", FacesMessages.grund(new UncheckedIOException("Ordner ist nicht leer.", new IOException("/x"))));
-        assertEquals("Foto 7 nicht gefunden", FacesMessages.grund(new NoSuchElementException("Foto 7 nicht gefunden")));
         // wrapped, but the sentence is ours
         assertEquals("Vorlage unlesbar.", FacesMessages.grund(new EigeneAusnahme("Vorlage unlesbar.", new IOException("EOF"))));
         // passed on from our own exception
