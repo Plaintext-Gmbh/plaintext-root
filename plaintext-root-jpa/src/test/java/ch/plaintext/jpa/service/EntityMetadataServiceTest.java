@@ -231,6 +231,14 @@ class EntityMetadataServiceTest {
     }
 
     @Test
+    void istVerborgen_kenntAuchBindestriche() {
+        assertTrue(EntityMetadataService.istVerborgen("dienst.api-key"));
+        assertTrue(EntityMetadataService.istVerborgen("dienst.webhook-key"));
+        assertTrue(EntityMetadataService.istVerborgen("apiKey"));
+        assertFalse(EntityMetadataService.istVerborgen("dienst.key-name"));
+    }
+
+    @Test
     void analyzeEntity_blendetGeheimeFelderNachEndungAus() {
         assertEquals(List.of("id", "tokenName", "oidcAutoRedirectConfigId"),
                 service.analyzeEntity(GeheimeFelder.class).getFields().stream().map(FieldMetadata::getFieldName).toList());

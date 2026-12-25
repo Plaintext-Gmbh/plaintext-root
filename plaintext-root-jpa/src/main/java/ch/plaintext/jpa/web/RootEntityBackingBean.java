@@ -7,6 +7,7 @@ import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.menu.MenuAnnotation;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.service.EntityMetadataService;
+import ch.plaintext.jpa.service.EntityRegistryService;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import tools.jackson.core.JacksonException;
@@ -179,6 +180,12 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
     /**
      * Import entities from JSON file
      */
+    /** Karte 3255: Arten mit eigener Verwaltung werden dort gepflegt, ihr Export bleibt. */
+    public boolean isImportErlaubt() {
+        EntityDescriptor art = getSelectedEntityType();
+        return art != null && !isNurLesen() && !EntityRegistryService.isSecuritySensitive(art.getEntityName());
+    }
+
     public void importEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
@@ -190,6 +197,12 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             uploadedFile = null;
             addErrorMessage("Benutzerkonten lassen sich nicht importieren",
                     "Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.");
+            return;
+        }
+
+        if (!isImportErlaubt()) {
+            uploadedFile = null;
+            addErrorMessage("Diese Art lässt sich nicht importieren", "Es wurde nichts importiert.");
             return;
         }
 

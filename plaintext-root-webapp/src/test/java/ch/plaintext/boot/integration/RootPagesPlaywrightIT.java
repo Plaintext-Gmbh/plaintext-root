@@ -6,9 +6,9 @@ package ch.plaintext.boot.integration;
 import ch.plaintext.testsupport.EmbeddedPg;
 
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
-import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
-import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
+import ch.plaintext.mailtemplate.entity.MailTemplate;
+import ch.plaintext.mailtemplate.repository.MailTemplateRepository;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
@@ -48,6 +48,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -87,7 +88,7 @@ class RootPagesPlaywrightIT {
 
     @LocalServerPort int port;
     @Autowired MyUserRepository userRepository;
-    @Autowired UserMandateRepository userMandateRepository;
+    @Autowired MailTemplateRepository mailTemplateRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired ISettingsService settingsService;
     @Autowired SidecarRepository sidecarRepository;
@@ -241,32 +242,35 @@ class RootPagesPlaywrightIT {
     @Test
     @DisplayName("Datenverwaltung: Import und Herunterladen gelten der gezeigten Art, nicht der des anderen Tabs (Karte 3252)")
     void importTrifftDieGezeigteArt() throws Exception {
-        UserMandate zuteilung = new UserMandate();
-        zuteilung.setUsername("pw-3252");
-        zuteilung.setMandat("vorher");
-        Long id = userMandateRepository.save(zuteilung).getId();
-        java.util.function.Supplier<String> mandat = () -> userMandateRepository.findById(id).orElseThrow().getMandat();
+        MailTemplate vorlage = new MailTemplate();
+        vorlage.setMandat("pw-3252");
+        vorlage.setTemplateKey("pw-3252");
+        vorlage.setBetreff("vorher");
+        vorlage.setBody("text");
+        Long id = mailTemplateRepository.save(vorlage).getId();
+        assertEquals(1, mailTemplateRepository.count(), "die Datei soll genau diesen Eintrag enthalten");
+        java.util.function.Supplier<String> betreff = () -> mailTemplateRepository.findById(id).orElseThrow().getBetreff();
         long benutzer = userRepository.count();
 
         anmelden(ROOT_USER);
         page.navigate(url("/rootentities.html"));
-        waehleArt(page, "UserMandate");
+        waehleArt(page, "MailTemplate");
         Download export = page.waitForDownload(() -> page.locator("#listForm").getByText("Herunterladen").click());
-        assertTrue(export.suggestedFilename().startsWith("UserMandate_export_"), export.suggestedFilename());
+        assertTrue(export.suggestedFilename().startsWith("MailTemplate_export_"), export.suggestedFilename());
         // umbenannt: jetzt zaehlt nur noch der Inhalt
         Path datei = Files.createTempFile("daten", ".json");
         export.saveAs(datei);
-        zuteilung = userMandateRepository.findById(id).orElseThrow();
-        zuteilung.setMandat("nachher");
-        userMandateRepository.save(zuteilung);
+        vorlage = mailTemplateRepository.findById(id).orElseThrow();
+        vorlage.setBetreff("nachher");
+        mailTemplateRepository.save(vorlage);
 
-        // Tab 2 wechselt die Art, Tab 1 zeigt noch UserMandate
+        // Tab 2 wechselt die Art, Tab 1 zeigt noch MailTemplate
         Page tab2 = context.newPage();
         tab2.navigate(url("/rootentities.html"));
         waehleArt(tab2, "MyUserEntity");
         importiere(page, datei);
         warteAufMeldung(page, "In einem anderen Tab");
-        assertEquals("nachher", mandat.get(), "Import trotz fremder Art");
+        assertEquals("nachher", betreff.get(), "Import trotz fremder Art");
 
         // Benutzerkonten: der Export geht, der Import nicht einmal mit der eigenen Datei
         Download konten = tab2.waitForDownload(() -> tab2.locator("#listForm").getByText("Herunterladen").click());
@@ -289,16 +293,21 @@ class RootPagesPlaywrightIT {
         warteAufMeldung(tab2, "Benutzerkonten lassen sich nicht importieren");
         assertEquals("nach dem Export", userRepository.findByUsername(ADMIN_USER).getVorname(), "Import hat ein Konto geschrieben");
 
-        // Tab 2 zeigt MailTemplate, die Datei enthaelt aber UserMandate
-        waehleArt(tab2, "MailTemplate");
+        // Auch Arten mit eigener Verwaltung: Herunterladen ja, Import nein
+        waehleArt(tab2, "UserMandate");
+        assertTrue(tab2.locator("#listForm button").getByText("Import", new Locator.GetByTextOptions().setExact(true))
+                .locator("xpath=..").isDisabled(), "Import bei UserMandate");
+
+        // Tab 2 zeigt MandateMenuConfig, die Datei enthaelt aber MailTemplate
+        waehleArt(tab2, "MandateMenuConfig");
         importiere(tab2, datei);
         warteAufMeldung(tab2, "Die Datei passt nicht zur gewählten Art");
         assertEquals(benutzer, userRepository.count(), "Import hat Benutzer angelegt");
-        assertEquals("nachher", mandat.get());
+        assertEquals("nachher", betreff.get());
 
         // Tab 1 laedt nichts herunter, solange Tab 2 eine andere Art zeigt
         page.navigate(url("/rootentities.html"));
-        waehleArt(page, "UserMandate");
+        waehleArt(page, "MailTemplate");
         tab2.navigate(url("/rootentities.html"));
         waehleArt(tab2, "MyUserEntity");
         List<Download> downloads = new ArrayList<>();
@@ -308,20 +317,22 @@ class RootPagesPlaywrightIT {
         assertEquals(List.of(), downloads);
 
         // Ein Eintrag der Datei hat eine Id, die es nicht gibt: auch der andere wird nicht geschrieben, und die Seite sagt es
-        waehleArt(page, "UserMandate");
+        waehleArt(page, "MailTemplate");
         Path halb = Files.createTempFile("halb", ".json");
-        Files.writeString(halb, """
-                [{"id":%d,"username":"pw-3252","mandat":"halb","active":true},
-                 {"id":987654321,"username":"pw-3252","mandat":"halb","active":true}]""".formatted(id));
+        String eintrag = Files.readString(datei).strip().replace("\"vorher\"", "\"halb\"");
+        eintrag = eintrag.substring(1, eintrag.length() - 1);
+        String fremd = eintrag.replaceFirst("(\"id\"\\s*:\\s*)" + id, "$1987654321");
+        assertNotEquals(eintrag, fremd);
+        Files.writeString(halb, "[" + eintrag + "," + fremd + "]");
         importiere(page, halb);
         warteAufMeldung(page, "Fehler beim Import");
-        assertEquals("nachher", mandat.get(), "halber Import blieb stehen");
+        assertEquals("nachher", betreff.get(), "halber Import blieb stehen");
 
         // Gegenprobe: richtige Datei
         importiere(page, datei);
         warteAufMeldung(page, "Import erfolgreich");
-        assertEquals("vorher", mandat.get(), "Import hat nichts geschrieben");
-        userMandateRepository.deleteById(id);
+        assertEquals("vorher", betreff.get(), "Import hat nichts geschrieben");
+        mailTemplateRepository.deleteById(id);
     }
 
     // ------------------------------------------------------------------ 3. Swagger

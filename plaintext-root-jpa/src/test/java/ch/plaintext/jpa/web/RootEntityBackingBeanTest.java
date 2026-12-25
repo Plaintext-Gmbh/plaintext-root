@@ -15,6 +15,9 @@ import org.primefaces.model.file.UploadedFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import jakarta.faces.application.FacesMessage;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -595,6 +598,28 @@ class RootEntityBackingBeanTest {
 
         verifyNoInteractions(entityService);
         verify(facesContext, times(4)).addMessage(isNull(), argThat(m -> m.getSummary().startsWith("Benutzerkonten")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ApiToken", "MyRememberMe", "MagicLinkToken", "UserMandate", "MyUserEntity", "DestructiveActionAudit"})
+    void import_nichtFuerArtenMitEigenerVerwaltung(String name) {
+        EntityDescriptor art = art(Fahrzeug.class);
+        assertTrue(importErlaubt(art));
+        art.setEntityName(name);
+        assertFalse(importErlaubt(art));
+
+        UploadedFile datei = mock(UploadedFile.class);
+        bean.setUploadedFile(datei);
+        bean.importEntities();
+
+        verifyNoInteractions(entityService, datei);
+        assertNull(bean.getUploadedFile());
+        verify(facesContext).addMessage(isNull(), argThat(m -> m.getSeverity() == FacesMessage.SEVERITY_ERROR));
+    }
+
+    private boolean importErlaubt(EntityDescriptor art) {
+        bean.setSelectedEntityType(art);
+        return bean.isImportErlaubt();
     }
 
     @Test

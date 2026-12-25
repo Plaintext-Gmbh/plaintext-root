@@ -160,7 +160,11 @@ public class EntityRegistryService {
         if (d.getEntityClass() == null) {
             return false;
         }
-        return SECURITY_SENSITIVE_ENTITIES.contains(d.getEntityClass().getSimpleName().toLowerCase());
+        return isSecuritySensitive(d.getEntityClass().getSimpleName());
+    }
+
+    public static boolean isSecuritySensitive(String entityName) {
+        return SECURITY_SENSITIVE_ENTITIES.contains(entityName.toLowerCase(java.util.Locale.ROOT));
     }
 
     public EntityDescriptor getEntity(String entityName) {

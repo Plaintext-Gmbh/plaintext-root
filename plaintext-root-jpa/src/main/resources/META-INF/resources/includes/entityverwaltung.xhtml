@@ -166,7 +166,7 @@
                                      icon="pi pi-upload"
                                      styleClass="ui-button-warning"
                                      onclick="PF('importDialog').show()"
-                                     disabled="#{bean.nurLesen}"
+                                     disabled="#{not bean.importErlaubt}"
                                      type="button"/>
                 </ui:fragment>
             </h:panelGroup>
