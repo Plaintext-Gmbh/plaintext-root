@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.207.0] - 2026-12-25
+
 ### Added
 - `I18nProvider.languageOf(username)`: the language of a person who is not signed in, for notifications (Karte 3197).
 - `VerbindungsQuelle.rollen()`: roles the publishing person needs, checked on every read (Karte 3197). Default: none.
