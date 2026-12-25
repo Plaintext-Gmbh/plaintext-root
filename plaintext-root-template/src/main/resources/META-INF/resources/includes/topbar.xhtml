@@ -144,9 +144,10 @@
                                                 <span style="display:block; font-size:0.85rem;">#{n.titel}</span>
                                                 <span style="display:block; font-size:0.72rem; opacity:0.6;">#{n.text}</span>
                                             </a>
-                                            <p:commandLink actionListener="#{notificationTopbarBean.markiereGelesen(n.id)}"
+                                            <p:commandLink actionListener="#{notificationTopbarBean.markiereGelesen(param.ptEintrag)}"
                                                            update="@form" process="@this" rendered="#{n.gelesenAm == null}"
                                                            title="#{i18n.t('Als gelesen markieren')}" style="flex:0 0 auto; padding-top:0.2rem;">
+                                                <f:param name="ptEintrag" value="#{n.id}"/>
                                                 <i class="pi pi-check" style="font-size:0.8rem; opacity:0.5;"/>
                                             </p:commandLink>
                                         </li>

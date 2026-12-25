@@ -28,9 +28,13 @@ import org.springframework.test.context.DynamicPropertySource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Karte 3173, Schritt 2 (Repro, kein Umbau): zwei Tabs in <b>derselben</b> Sitzung, die Liste
@@ -225,7 +229,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
             tabB.locator(".mandat-item").first().waitFor();
             tabB.locator(".mandat-item")
                     .filter(new Locator.FilterOptions().setHasText(w))
-                    .click();
+                    .locator("a").click(); // der Link ist nur so breit wie der Name, die Mitte der Zeile liegt daneben
             tabB.locator("button:has-text('Aus Verwaltung entfernen')").click();
             tabB.locator(".ui-confirmdialog-yes:visible").click();
             tabB.locator(".mandat-item")
@@ -233,10 +237,11 @@ class ZeilenklickZweiTabsPlaywrightIT {
                     .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
 
             // Tab 1, veraltetes DOM: auf der Zeile klicken, die noch X zeigt
-            tabA.locator(".mandat-item")
+            // Ausgewaehlt ist dort schon etwas, darum auf die Antwort warten und nicht auf die Markierung
+            tabA.waitForResponse(r -> r.request().method().equals("POST"), () -> tabA.locator(".mandat-item")
                     .filter(new Locator.FilterOptions().setHasText(x))
-                    .click();
-            tabA.locator(".mandat-item.selected").waitFor();
+                    .locator("a").click());
+            tabA.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
             String gewaehlt = prefix(tabA.locator(".mandat-item.selected").innerText());
 
             assertEquals(x, gewaehlt,
@@ -245,6 +250,174 @@ class ZeilenklickZweiTabsPlaywrightIT {
                             + erwarteterFalscher + "') statt '" + x + "'");
             assertNotEquals(erwarteterFalscher, gewaehlt);
         }
+    }
+
+    // ------------------------------------------------------------------ Feld, das sofort speichert (pt:zeilenFeld)
+
+    @Test
+    @DisplayName("Mandatswahl: nach einer Löschung im zweiten Tab bekommt kein Benutzer das Mandat eines anderen")
+    void sofortSpeicherndesFeld() {
+        List<String> namen = List.of("feld-3173-a", "feld-3173-b", "feld-3173-c", "feld-3173-d");
+        for (String name : namen) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(name);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat("anfang");
+            userRepository.save(user);
+        }
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            tabA.navigate(url("/mandate.html"));
+            tabA.locator("#fm\\:usersTable").waitFor();
+            List<String> reihen = zeilenTexte(tabA.locator("#fm\\:usersTable_data tr"));
+            List<String> gezeigt = reihen.stream().map(ZeilenklickZweiTabsPlaywrightIT::prefix).filter(namen::contains).toList();
+            Page tabB = ctx.newPage();
+
+            // Zweimal: auch der leere Wert darf nicht am Schutz vorbei
+            List<String> wahl = List.of("-- Kein Mandat --", "default");
+            for (int i = 0; i < wahl.size(); i++) {
+                userRepository.delete(userRepository.findByUsername(gezeigt.get(i)));
+                tabB.navigate(url("/mandate.html"));
+                tabB.locator("#fm\\:usersTable").waitFor();
+
+                // Tab 1 zeigt noch die alte Liste, alle Zeilen darunter sind um eine gerutscht
+                tabA.waitForResponse(r -> r.request().method().equals("POST"),
+                        waehlen(tabA, gezeigt.get(i + 1), wahl.get(i)));
+                tabA.locator(".ui-growl-item:has-text('Eintrag nicht gefunden')").first().waitFor();
+                for (String name : gezeigt.subList(i + 1, gezeigt.size())) {
+                    assertEquals("anfang", userRepository.findByUsername(name).getMandat(), name + " nach " + wahl.get(i));
+                }
+                tabA.locator("#fm\\:usersTable_data tr")
+                        .filter(new Locator.FilterOptions().setHasText(gezeigt.get(i)))
+                        .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED));
+            }
+
+            // Die Tabelle ist jetzt frisch, die Wahl geht wieder
+            String geklickt = gezeigt.get(2);
+            waehlen(tabA, geklickt, "default").run();
+            warteAufMandat(geklickt, "default");
+        } finally {
+            // sonst steht ihr Mandat «anfang» in der Liste der anderen Tests
+            namen.stream().map(userRepository::findByUsername).filter(Objects::nonNull).forEach(userRepository::delete);
+        }
+    }
+
+    // ------------------------------------------------------------------ Dialog mit Auswahl je Sitzung (pt:formularEintrag)
+
+    @Test
+    @DisplayName("Knopf im Tabellenkopf läuft auch auf einer Seite ohne geschützten Dialog")
+    void knopfImTabellenkopf() {
+        try (BrowserContext ctx = browser.newContext()) {
+            Page seite = anmelden(ctx);
+            seite.navigate(url("/mandate.html"));
+            var antwort = seite.waitForResponse(r -> r.request().postData() != null // nicht die Anfrage der Tabelle selbst
+                            && r.request().postData().contains("jakarta.faces.source=fm%3AusersTable%3A"),
+                    () -> seite.locator("button:has-text('Filter zurücksetzen')").first().click());
+            assertEquals(200, antwort.status());
+            String text = antwort.text();
+            assertFalse(text.contains("<error>"), text);
+            assertTrue(text.contains("usersTable"), text);
+        }
+    }
+
+    @Test
+    @DisplayName("Benutzerdialog: wählt der zweite Tab einen anderen Benutzer, ändert der erste keinen von beiden")
+    void dialogMitAuswahlJeSitzung() {
+        String a = "dialog-3173-a@example.org", b = "dialog-3173-b@example.org";
+        for (String name : List.of(a, b)) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(name);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat("default");
+            user.setVorname("anfang");
+            userRepository.save(user);
+        }
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            oeffneBenutzer(tabA, a);
+            oeffneBenutzer(tabB, b);
+
+            tabA.fill("#fm\\:vorname", "aus Tab 1");
+            speichern(tabA);
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            assertEquals("aus Tab 1", tabA.locator("#fm\\:vorname").inputValue(), "der getippte Text bleibt stehen");
+            assertEquals(a, tabA.locator("#fm\\:username").inputValue());
+
+            // Auch ein Knopf, der nur sich selbst abschickt, und auch beim zweiten Versuch
+            tabA.locator("#fm\\:dlg button:has-text('Benutzer löschen')").click();
+            tabA.waitForResponse(r -> r.request().method().equals("POST"),
+                    () -> tabA.locator(".ui-confirmdialog-yes:visible").click());
+            speichern(tabA);
+            for (String name : List.of(a, b)) {
+                MyUserEntity user = userRepository.findByUsername(name);
+                assertNotNull(user, name + " wurde gelöscht");
+                assertEquals("anfang", user.getVorname(), name);
+            }
+
+            // Der zweite Tab zeigt noch seinen Eintrag und darf speichern
+            tabB.fill("#fm\\:vorname", "aus Tab 2");
+            speichern(tabB);
+            assertEquals("aus Tab 2", userRepository.findByUsername(b).getVorname());
+
+            // Neu geöffnet geht es auch im ersten wieder
+            oeffneBenutzer(tabA, a);
+            assertEquals("anfang", tabA.locator("#fm\\:vorname").inputValue(), "kein Rest der abgewiesenen Eingabe");
+            tabA.fill("#fm\\:vorname", "aus Tab 1");
+            speichern(tabA);
+            assertEquals("aus Tab 1", userRepository.findByUsername(a).getVorname());
+            assertEquals("aus Tab 2", userRepository.findByUsername(b).getVorname());
+        } finally {
+            for (String name : List.of(a, b)) { // sonst verschieben sie die Listen der anderen Tests
+                MyUserEntity user = userRepository.findByUsername(name);
+                if (user != null) {
+                    userRepository.delete(user);
+                }
+            }
+        }
+    }
+
+    private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";
+
+    private void oeffneBenutzer(Page seite, String benutzer) {
+        seite.navigate(url("/useradmin.html"));
+        seite.locator("#fm\\:tbl_data tr").filter(new Locator.FilterOptions().setHasText(benutzer))
+                .locator("button[title='Bearbeiten']").click();
+        seite.locator("#fm\\:dlg:visible").waitFor();
+        assertEquals(benutzer, warteAufFeld(seite, "#fm\\:username"));
+    }
+
+    private static void speichern(Page seite) {
+        seite.waitForResponse(r -> r.request().method().equals("POST")
+                        && String.valueOf(r.request().postData()).contains("vorname"),
+                () -> seite.locator("#fm\\:dlg button:has-text('Speichern')").click());
+        // Die erste Antwort kann die der Pruefung des Benutzernamens sein, sie schickt das ganze Formular mit
+        seite.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+    }
+
+    private static Runnable waehlen(Page seite, String benutzer, String mandat) {
+        return () -> {
+            seite.locator("#fm\\:usersTable_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(benutzer))
+                    .locator(".ui-selectonemenu").click();
+            seite.locator(".ui-selectonemenu-panel:visible li")
+                    .filter(new Locator.FilterOptions().setHasText(mandat)).click();
+        };
+    }
+
+    private void warteAufMandat(String benutzer, String mandat) {
+        String ist = null;
+        for (int i = 0; i < 100 && !mandat.equals(ist); i++) {
+            ist = userRepository.findByUsername(benutzer).getMandat();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        assertEquals(mandat, ist, benutzer);
     }
 
     /** Erster whitespace-getrennter Teil des Eintrags (ab " " haengt u.a. " (aktiv)"). */

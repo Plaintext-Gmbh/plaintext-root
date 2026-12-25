@@ -84,6 +84,19 @@ class SelfServiceControllerTest {
                 .contains("Neues Passwort wählen").contains("type=\"password\"");
     }
 
+    /** Karte 3236: back from a rejected form with an old token, every form says why it is empty. */
+    @Test
+    void zuLangeOffen_stehtInJedemFormular() {
+        when(registrationService.tokenGueltig("t")).thenReturn(true);
+        when(passwordResetService.tokenGueltig("t")).thenReturn(true);
+        SelfServiceController c = controller("");
+        org.assertj.core.api.Assertions.assertThat(c.registerForm(request).getBody()).doesNotContain("zu lange offen");
+        when(request.getParameter("pt-abgelaufen")).thenReturn("1");
+        for (var seite : java.util.List.of(c.registerForm(request), c.registerVerifyForm("t", request), c.resetForm(request), c.resetConfirmForm("t", request))) {
+            org.assertj.core.api.Assertions.assertThat(seite.getBody()).contains("role=\"alert\"", "zu lange offen");
+        }
+    }
+
     /** Karte 2574: Registrierung zeigt AGB und Datenschutz nur, wenn die Instanz sie setzt; Adressen werden escaped. */
     @Test
     void rechtlicherHinweisNurMitAdressen() {

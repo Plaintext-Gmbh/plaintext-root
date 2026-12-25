@@ -37,6 +37,8 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 - Shared everywhere: title, start, end, done. Everything else lives only in its own module.
 - `VerbindungsKontext` names publisher and reader. Calendar feeds run without a login, so a source uses this value and
   never the security context.
+- An offer that is part of another one (column or label of a board) names it in `gehoertZu`. The page and `list_verbindungen`
+  show parts only after the whole has been chosen. Without it, an offer stands on its own.
 - An offer names its widest level (`hoechstens`). Token expiry dates stay personal, whatever is chosen on the page.
   They come from `ApiTokenAblaufQuelle` in `plaintext-admin-apitoken` (card 3194), the first source inside root.
 - **Empty means deleted, an exception means failing.** A source that cannot answer throws, and the target keeps what it
@@ -117,9 +119,9 @@ migrations only add.
 | 1 | Contract and level mapping in root, strict delivery on the bus, tests, example source | built |
 | 2 | `plaintext-modul-freigabe`: tables, one service with the access check, page and MCP tools for a person's own connections, levels person and tenant | built |
 | 3 | First pair, read only: project as source, calendar as target (one bridge bean on `ExternalCalendarProvider`) | built |
-| 4 | Way back from the calendar into the project, history of changes, undo (card 3195) | open |
+| 4 | Way back from the calendar into project and board (cards 3195, 3196). Project: history with person, old and new values, and undo. Board: a comment on the card with old and new value, no undo of its own | built |
 | 5 | Time tracking on the contract | not now: the calendar turns every element into a task as well, and the contract always reads everything. It keeps `ExternalCalendarProvider` |
 | 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | built |
-| 7 | Graphical overview, list on phones and for screen readers | open |
-| 8 | Pairs: board and project on the contract (card 3196). Token expiry dates (card 3194) are built, read only | open |
+| 7 | Graphical overview, list on phones and for screen readers. Failures and the time of the last read are not stored and therefore not shown | open |
+| 8 | Pairs of board card and project entry: create one from the other, show "connected with" on both sides. A pair never changes dates by itself. Board and project as sources (cards 3195, 3196) and token expiry dates (card 3194, read only) are built | open |
 | 9 | Architecture test `PlaintextVerbindungenTest`: a new `ExternalCalendarProvider` is red, the three of today stay (time tracking, appointment booking, the bridge in the calendar). A direct link through a new contract of its own is not detected | built |

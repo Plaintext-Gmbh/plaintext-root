@@ -21,7 +21,9 @@ Notiz speichern;it;Salva nota
 - **A missing translation** shows the German text and is listed under *Root → Übersetzungen* as `X_…`.
 - **One vocabulary for all modules.** If two files translate a label differently, `plaintext-root.csv` wins, then the file name in
   alphabetical order. The log names both, and the bus carries the list (`I18nSeedsRead`). A label with a meaning of its own needs
-  a German text of its own («Neu beginnen» instead of «Neu»).
+  a German text of its own («Neu beginnen» instead of «Neu»). `PlaintextI18nWiderspruchTest` is red in the pull request when a
+  new or changed line has a wording no other released module uses. To improve a translation everywhere, the first module adds
+  `i18n-widerspruch <Text_with_underscores>::<language>  # <reason>` to its `plaintext-arch-allowlist.txt`, the others follow.
 
 **Messages from Java** (`FacesMessages`, `Meldung`) are translated when they are shown; the caller stays as it is. Values become
 placeholders: `"Mandat '" + name + "' erstellt."` needs the line `Mandat '%1' erstellt.;en;Tenant '%1' created.` The entry with

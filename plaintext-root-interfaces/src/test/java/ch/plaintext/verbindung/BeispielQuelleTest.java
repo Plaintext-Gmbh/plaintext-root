@@ -13,6 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,6 +57,12 @@ class BeispielQuelleTest {
 
     private List<VerbundenesElement> lies(String mandat, String person) {
         return quelle.elemente("faellig", new VerbindungsKontext(mandat, person, mandat, person));
+    }
+
+    @Test
+    void einAngebotStehtFuerSichOderGehoertZuEinemAnderen() {
+        assertNull(quelle.angebote("a", "anna").getFirst().gehoertZu());
+        assertEquals("1", new VerbindungsAngebot("1:spalte:2", "Spalte", FreigabeScope.MANDAT, "1").gehoertZu());
     }
 
     @Test

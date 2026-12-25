@@ -120,11 +120,12 @@
                         <h:panelGroup id="deleteButtonPanel" rendered="#{not empty mandateBackingBean.selectedMandat}">
                             <p:commandButton value="#{i18n.t('Aus Verwaltung entfernen')}"
                                            icon="pi pi-trash"
-                                           action="#{mandateBackingBean.deleteMandat()}"
+                                           action="#{mandateBackingBean.deleteMandatBySchluessel()}"
                                            update="mandateList deleteButtonPanel usersTable"
                                            process="@this"
                                            styleClass="ui-button-danger w-full"
                                            disabled="#{mandateBackingBean.selectedMandat eq 'default'}">
+                                <f:param name="ptZeilenSchluessel" value="#{mandateBackingBean.selectedMandat}"/>
                                 <p:confirm header="#{i18n.t('Bestätigung')}"
                                          message="#{i18n.t('Der Mandant wird aus der Auswahlliste entfernt und seine Menükonfiguration gelöscht. Die Fachdaten der Anwendung (Zeiterfassung, Rechnungen, ...) bleiben bestehen und müssen separat bereinigt werden. Fortfahren?')}"
                                          icon="pi pi-exclamation-triangle"/>
@@ -181,6 +182,7 @@
                                                  var="m"
                                                  itemLabel="#{m}"
                                                  itemValue="#{m}"/>
+                                    <pt:zeilenFeld key="#{user.id}"/>
                                     <p:ajax listener="#{mandateBackingBean.saveUserMandat(user)}"
                                           update=":fm:usersTable"
                                           process="@this"/>
