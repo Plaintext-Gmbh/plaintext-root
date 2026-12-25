@@ -414,7 +414,8 @@ class RootEntityBackingBeanTest {
         when(entityService.getFieldValue(a, "mandat")).thenReturn("eins");
         when(entityService.getFieldValue(b, "mandat")).thenReturn("zwei");
 
-        assertNotEquals(bean.getEntityId(a), bean.getEntityId(b));
+        assertEquals("farbe|eins", bean.getEntityId(a)); // ohne Komma, PrimeFaces trennt die Auswahl daran
+        assertEquals("farbe|zwei", bean.getEntityId(b));
     }
 
     @Test

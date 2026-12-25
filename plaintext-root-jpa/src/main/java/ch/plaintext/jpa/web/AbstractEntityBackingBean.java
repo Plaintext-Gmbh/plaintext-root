@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Common base of the generic data management ({@code rootentities.html} for ROOT across all
@@ -362,7 +363,8 @@ public abstract class AbstractEntityBackingBean implements Serializable {
                 ids.add(entityService.getFieldValue(entity, feld.getFieldName()));
             }
         }
-        return ids.size() == 1 ? ids.get(0) : ids.toString();
+        // Kein Komma: PrimeFaces trennt die ausgewaehlten Zeilen daran, der Klick auf die Zeile schluege fehl.
+        return ids.size() == 1 ? ids.get(0) : ids.stream().map(String::valueOf).collect(Collectors.joining("|"));
     }
 
     protected String getMandat() {
