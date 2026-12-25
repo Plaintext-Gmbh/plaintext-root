@@ -31,6 +31,11 @@
             <system-event-listener-class>ch.plaintext.boot.web.ZeilenFeldPruefung</system-event-listener-class>
             <system-event-class>jakarta.faces.event.PreValidateEvent</system-event-class>
         </system-event-listener>
+        <!-- Karte 3173: behind pt:formularEintrag, together with the phase listener below -->
+        <system-event-listener>
+            <system-event-listener-class>ch.plaintext.boot.web.FormularEintragPruefung</system-event-listener-class>
+            <system-event-class>jakarta.faces.event.PreValidateEvent</system-event-class>
+        </system-event-listener>
     </application>
     <!-- Karte 3205: replaces the standard behind f:convertNumber, displays read 1'250.00 -->
     <converter>
@@ -40,7 +45,12 @@
     <!-- Karte 3173: a row action whose row is gone reports it -->
     <lifecycle>
         <phase-listener>ch.plaintext.boot.web.ZeileWegListener</phase-listener>
+        <phase-listener>ch.plaintext.boot.web.FormularEintragPruefung</phase-listener>
     </lifecycle>
+    <component>
+        <component-type>ch.plaintext.FormularEintrag</component-type>
+        <component-class>ch.plaintext.boot.web.FormularEintrag</component-class>
+    </component>
     <!-- Karte 3208: the same notation in every p:inputNumber. An entry here wins over the annotation in PrimeFaces -->
     <component>
         <component-type>org.primefaces.component.InputNumber</component-type>

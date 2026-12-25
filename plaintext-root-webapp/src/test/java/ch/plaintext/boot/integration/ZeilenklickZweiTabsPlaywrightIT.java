@@ -31,6 +31,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * Karte 3173, Schritt 2 (Repro, kein Umbau): zwei Tabs in <b>derselben</b> Sitzung, die Liste
@@ -293,6 +294,75 @@ class ZeilenklickZweiTabsPlaywrightIT {
             waehlen(tabA, geklickt, "default").run();
             warteAufMandat(geklickt, "default");
         }
+    }
+
+    // ------------------------------------------------------------------ Dialog mit Auswahl je Sitzung (pt:formularEintrag)
+
+    @Test
+    @DisplayName("Benutzerdialog: wählt der zweite Tab einen anderen Benutzer, ändert der erste keinen von beiden")
+    void dialogMitAuswahlJeSitzung() {
+        String a = "dialog-3173-a@example.org", b = "dialog-3173-b@example.org";
+        for (String name : List.of(a, b)) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(name);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat("default");
+            user.setVorname("anfang");
+            userRepository.save(user);
+        }
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            oeffneBenutzer(tabA, a);
+            oeffneBenutzer(tabB, b);
+
+            tabA.fill("#fm\\:vorname", "aus Tab 1");
+            speichern(tabA);
+            tabA.locator(ABGEWIESEN).first().waitFor();
+            assertEquals("aus Tab 1", tabA.locator("#fm\\:vorname").inputValue(), "der getippte Text bleibt stehen");
+            assertEquals(a, tabA.locator("#fm\\:username").inputValue());
+
+            // Auch ein Knopf, der nur sich selbst abschickt, und auch beim zweiten Versuch
+            tabA.locator("#fm\\:dlg button:has-text('Benutzer löschen')").click();
+            tabA.waitForResponse(r -> r.request().method().equals("POST"),
+                    () -> tabA.locator(".ui-confirmdialog-yes:visible").click());
+            speichern(tabA);
+            for (String name : List.of(a, b)) {
+                MyUserEntity user = userRepository.findByUsername(name);
+                assertNotNull(user, name + " wurde gelöscht");
+                assertEquals("anfang", user.getVorname(), name);
+            }
+
+            // Der zweite Tab zeigt noch seinen Eintrag und darf speichern
+            tabB.fill("#fm\\:vorname", "aus Tab 2");
+            speichern(tabB);
+            assertEquals("aus Tab 2", userRepository.findByUsername(b).getVorname());
+
+            // Neu geöffnet geht es auch im ersten wieder
+            oeffneBenutzer(tabA, a);
+            assertEquals("anfang", tabA.locator("#fm\\:vorname").inputValue(), "kein Rest der abgewiesenen Eingabe");
+            tabA.fill("#fm\\:vorname", "aus Tab 1");
+            speichern(tabA);
+            assertEquals("aus Tab 1", userRepository.findByUsername(a).getVorname());
+            assertEquals("aus Tab 2", userRepository.findByUsername(b).getVorname());
+        }
+    }
+
+    private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";
+
+    private void oeffneBenutzer(Page seite, String benutzer) {
+        seite.navigate(url("/useradmin.html"));
+        seite.locator("#fm\\:tbl_data tr").filter(new Locator.FilterOptions().setHasText(benutzer))
+                .locator("button[title='Bearbeiten']").click();
+        seite.locator("#fm\\:dlg:visible").waitFor();
+        assertEquals(benutzer, warteAufFeld(seite, "#fm\\:username"));
+    }
+
+    private static void speichern(Page seite) {
+        seite.waitForResponse(r -> r.request().method().equals("POST")
+                        && String.valueOf(r.request().postData()).contains("vorname"),
+                () -> seite.locator("#fm\\:dlg button:has-text('Speichern')").click());
     }
 
     private static Runnable waehlen(Page seite, String benutzer, String mandat) {
