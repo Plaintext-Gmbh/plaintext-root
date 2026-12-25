@@ -2286,3 +2286,24 @@ Ziel existiert bereits.;it;La destinazione esiste già.
 Ordner nicht gefunden.;en;Folder not found.
 Ordner nicht gefunden.;fr;Dossier introuvable.
 Ordner nicht gefunden.;it;Cartella non trovata.
+Keine URL angegeben.;en;No URL given.
+Keine URL angegeben.;fr;Aucune URL indiquée.
+Keine URL angegeben.;it;Nessun URL indicato.
+Ungültige URL.;en;Invalid URL.
+Ungültige URL.;fr;URL non valable.
+Ungültige URL.;it;URL non valido.
+Nur http- und https-Adressen sind erlaubt.;en;Only http and https addresses are allowed.
+Nur http- und https-Adressen sind erlaubt.;fr;Seules les adresses http et https sont autorisées.
+Nur http- und https-Adressen sind erlaubt.;it;Sono consentiti solo indirizzi http e https.
+Zugangsdaten in der URL sind nicht erlaubt.;en;Credentials in the URL are not allowed.
+Zugangsdaten in der URL sind nicht erlaubt.;fr;Les données d'accès dans l'URL ne sont pas autorisées.
+Zugangsdaten in der URL sind nicht erlaubt.;it;Le credenziali nell'URL non sono consentite.
+Kein Host angegeben.;en;No host given.
+Kein Host angegeben.;fr;Aucun hôte indiqué.
+Kein Host angegeben.;it;Nessun host indicato.
+Host '%1' ist nicht auflösbar.;en;Host '%1' cannot be resolved.
+Host '%1' ist nicht auflösbar.;fr;L'hôte '%1' est introuvable.
+Host '%1' ist nicht auflösbar.;it;L'host '%1' non è risolvibile.
+Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;en;Host '%1' points to an internal address. Internal targets must be allowed in %2.
+Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;fr;L'hôte '%1' pointe vers une adresse interne. Les cibles internes doivent être autorisées dans %2.
+Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;it;L'host '%1' punta a un indirizzo interno. Le destinazioni interne devono essere autorizzate in %2.
