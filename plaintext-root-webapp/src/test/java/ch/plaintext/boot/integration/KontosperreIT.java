@@ -33,6 +33,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.sql.Connection;
+import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
@@ -41,6 +43,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /** Karte 3243: a locked account gets in on no way, through the real filter chain. E-mail code: {@link EmailAnmeldungIT}. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -262,6 +265,44 @@ class KontosperreIT {
             bisher.forEach(id -> jdbc.update("UPDATE my_user_entity SET gesperrt = FALSE WHERE id = ?", id));
             users.deleteAllById(java.util.stream.Stream.of(a.getId(), b.getId()).filter(users::existsById).toList());
         }
+    }
+
+    /** A second connection holds the whole table, as a migration or a backup may do. */
+    @Test
+    void blockierteTabelle_seiteAntwortetUndBekanntGesperrteBleibenDraussen() throws Exception {
+        Browser offen = new Browser();
+        offen.passwort(anlegen("user").getUsername(), PASSWORT);
+        Browser erster = new Browser();
+        Browser zweiter = new Browser();
+        Browser entsperrt = new Browser();
+        MyUserEntity wiederOffen = anlegen("user");
+        erster.passwort(konto.getUsername(), PASSWORT);
+        zweiter.passwort(konto.getUsername(), PASSWORT);
+        nurInDerDatenbankSperren();
+        assertThat(erster.angemeldet()).as("ab hier kennt die Instanz die Sperre").isFalse();
+        kontosperre.setze(wiederOffen.getId(), true);
+        kontosperre.setze(wiederOffen.getId(), false);
+        entsperrt.passwort(wiederOffen.getUsername(), PASSWORT);
+
+        try (Connection blockade = jdbc.getDataSource().getConnection()) {
+            blockade.setAutoCommit(false);
+            blockade.createStatement().execute("LOCK TABLE my_user_entity IN ACCESS EXCLUSIVE MODE");
+            try {
+                // not a .xhtml page: those read the table themselves (tenant switcher in topbar.xhtml)
+                assertThat(statusSchnell(offen, "/nosec/version")).isEqualTo(200);
+                assertThat(statusSchnell(entsperrt, "/nosec/version")).isEqualTo(200);
+                assertThat(statusSchnell(zweiter, "/access-denied.xhtml")).as("weiter zur Anmeldung").isEqualTo(302);
+            } finally {
+                blockade.rollback();
+                blockade.setAutoCommit(true);
+            }
+        }
+        assertThat(offen.angemeldet()).as("die Sitzung lebt noch").isTrue();
+        assertThat(entsperrt.angemeldet()).as("Entsperren wirkt sofort").isTrue();
+    }
+
+    private static int statusSchnell(Browser b, String pfad) {
+        return assertTimeoutPreemptively(Duration.ofSeconds(2), () -> b.get(pfad).statusCode());
     }
 
     @Test
