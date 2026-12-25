@@ -158,3 +158,39 @@ Mandat;it;Mandante
 Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;en;The token «%1» of user %2 (tenant: %3) will be irrevocably invalidated. Continue?
 Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;fr;Le token «%1» de l'utilisateur %2 (mandant: %3) sera invalidé de manière irréversible. Continuer?
 Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?;it;Il token «%1» dell'utente %2 (mandante: %3) viene invalidato in modo irrevocabile. Continuare?
+Unbenannt;en;Unnamed
+Unbenannt;fr;Sans nom
+Unbenannt;it;Senza nome
+Person;en;Person
+Person;fr;Personne
+Person;it;Persona
+unbekannt;en;unknown
+unbekannt;fr;inconnu
+unbekannt;it;sconosciuto
+Noch nie;en;Never
+Noch nie;fr;Jamais
+Noch nie;it;Mai
+Ablauf meiner API-Tokens, Erinnerung %1 Tage vorher;en;Expiry of my API tokens, reminder %1 days before
+Ablauf meiner API-Tokens, Erinnerung %1 Tage vorher;fr;Expiration de mes jetons API, rappel %1 jours avant
+Ablauf meiner API-Tokens, Erinnerung %1 Tage vorher;it;Scadenza dei miei token API, promemoria %1 giorni prima
+API-Token %1 läuft am %2 ab (%3);en;API token %1 expires on %2 (%3)
+API-Token %1 läuft am %2 ab (%3);fr;Le jeton API %1 expire le %2 (%3)
+API-Token %1 läuft am %2 ab (%3);it;Il token API %1 scade il %2 (%3)
+API-Token %1 läuft ab (%2);en;API token %1 expires (%2)
+API-Token %1 läuft ab (%2);fr;Le jeton API %1 expire (%2)
+API-Token %1 läuft ab (%2);it;Il token API %1 scade (%2)
+Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;en;Renew the token, or invalidate it if it is no longer needed.
+Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;fr;Renouvelez le jeton ou invalidez-le s'il n'est plus utilisé.
+Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;it;Rinnovare il token oppure invalidarlo se non serve più.
+Ablauf im Kalender;en;Expiry in the calendar
+Ablauf im Kalender;fr;Expiration dans le calendrier
+Ablauf im Kalender;it;Scadenza nel calendario
+Lassen Sie sich im Kalender an den Ablauf Ihrer Tokens erinnern: Veröffentlichen Sie unter «Verbindungen» den Eintrag «Ablauf meiner API-Tokens» nur für sich und abonnieren Sie ihn in einen Kalender.;en;Get reminded in the calendar when your tokens expire: under «Connections» publish «Expiry of my API tokens» just for yourself and subscribe to it in a calendar.
+Lassen Sie sich im Kalender an den Ablauf Ihrer Tokens erinnern: Veröffentlichen Sie unter «Verbindungen» den Eintrag «Ablauf meiner API-Tokens» nur für sich und abonnieren Sie ihn in einen Kalender.;fr;Recevez un rappel dans le calendrier avant l'expiration de vos jetons : sous «Connexions», publiez «Expiration de mes jetons API» pour vous seul et abonnez-y un calendrier.
+Lassen Sie sich im Kalender an den Ablauf Ihrer Tokens erinnern: Veröffentlichen Sie unter «Verbindungen» den Eintrag «Ablauf meiner API-Tokens» nur für sich und abonnieren Sie ihn in einen Kalender.;it;Si faccia ricordare nel calendario la scadenza dei Suoi token: in «Collegamenti» pubblichi «Scadenza dei miei token API» solo per sé e la abboni a un calendario.
+Die Namen der Tokens stehen dann auch auf Geräten, die mit diesem Kalender verbunden sind. Der Token selbst kommt nie in den Kalender.;en;The names of the tokens then also appear on devices connected to this calendar. The token itself never goes into the calendar.
+Die Namen der Tokens stehen dann auch auf Geräten, die mit diesem Kalender verbunden sind. Der Token selbst kommt nie in den Kalender.;fr;Les noms des jetons apparaissent alors aussi sur les appareils reliés à ce calendrier. Le jeton lui-même n'entre jamais dans le calendrier.
+Die Namen der Tokens stehen dann auch auf Geräten, die mit diesem Kalender verbunden sind. Der Token selbst kommt nie in den Kalender.;it;I nomi dei token compaiono allora anche sui dispositivi collegati a questo calendario. Il token stesso non finisce mai nel calendario.
+Verbindungen öffnen;en;Open connections
+Verbindungen öffnen;fr;Ouvrir les connexions
+Verbindungen öffnen;it;Apri i collegamenti

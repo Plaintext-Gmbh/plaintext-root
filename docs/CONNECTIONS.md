@@ -37,6 +37,7 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 - `VerbindungsKontext` names publisher and reader. Calendar feeds run without a login, so a source uses this value and
   never the security context.
 - An offer names its widest level (`hoechstens`). Token expiry dates stay personal, whatever is chosen on the page.
+  They come from `ApiTokenAblaufQuelle` in `plaintext-admin-apitoken` (card 3194), the first source inside root.
 - **Empty means deleted, an exception means failing.** A source that cannot answer throws, and the target keeps what it
   shows. Otherwise a short failure would look as if every element were gone.
 - **Not active is not empty.** A subscription that is paused or whose person lost the membership or the role is missing in
@@ -107,5 +108,5 @@ migrations only add.
 | 5 | Time tracking on the contract, keeping its provider key so that existing calendar shares stay | open |
 | 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | open |
 | 7 | Graphical overview, list on phones and for screen readers | open |
-| 8 | Pairs: board and project on the contract (card 3196), then token expiry dates (card 3194) | open |
+| 8 | Pairs: board and project on the contract (card 3196). Token expiry dates (card 3194) are built, read only | open |
 | 9 | Architecture test: a new direct link between two modules is red, today's links are frozen | open |
