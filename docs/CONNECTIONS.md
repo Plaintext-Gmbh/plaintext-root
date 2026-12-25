@@ -31,6 +31,7 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 | `VerbindungsZiel` | target module implements | the objects a subscription can go into, and whether they are shared |
 | `Verbindungen` | `plaintext-modul-freigabe` implements, the target calls | subscriptions and their elements, access checked on every call |
 | `VerbundenesElement` | data | reference, title, start, end, all day, done, description, link, version |
+| `ElementAenderung` | data | new title, start, end, done; `null` = unchanged |
 | `VerbindungGeaendert` | bus event of the source | a hint to read again |
 
 - Shared everywhere: title, start, end, done. Everything else lives only in its own module.
@@ -41,7 +42,12 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
   shows. Otherwise a short failure would look as if every element were gone.
 - **Not active is not empty.** A subscription that is paused or whose person lost the membership or the role is missing in
   `Verbindungen.abos()`. The target hides its elements and deletes nothing it stores about them.
-- Methods are added only with a default. The way back (writing into the source) comes that way with card 3195.
+- Methods are added only with a default.
+- **Way back (card 3195), off by default.** A source that returns `aenderbar() == true` takes title, start, end and done
+  through `aendere`, never a deletion. `Verbindungen.aendere` is the only place that checks access, on every call: active,
+  same tenant, the publisher has opened the offer for changes, and both persons still have membership and role. The source
+  compares the expected version and writes in one transaction. If anything does not fit, `AenderungAbgelehnt` is thrown and
+  nothing has changed. The source records every change with the person in its own history.
 - Template to copy: `BeispielQuelleTest` in `plaintext-root-interfaces`.
 
 **Without `plaintext-modul-freigabe` there are no connections and everything else runs as before.** That is a real case, not

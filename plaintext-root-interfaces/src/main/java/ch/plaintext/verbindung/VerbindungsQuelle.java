@@ -54,4 +54,27 @@ public interface VerbindungsQuelle {
      * @throws RuntimeException if the source cannot answer; never return an empty list then, it means «deleted»
      */
     List<VerbundenesElement> elemente(String ref, VerbindungsKontext kontext);
+
+    /** Can elements be changed by subscribers at all? Without {@code true} every connection to this module is read-only. */
+    default boolean aenderbar() {
+        return false;
+    }
+
+    /**
+     * Changes one element for a subscriber, completely or not at all. Tenant, person, write access and role have been
+     * checked before. The source compares {@code erwarteterStand} with the current {@link VerbundenesElement#stand()} and
+     * writes in the same transaction, and records the change with the person in its own history. Like {@link #elemente}
+     * it runs without a signed-in user. There is no way to delete an element.
+     *
+     * @param ref             {@link VerbindungsAngebot#ref()}
+     * @param elementRef      {@link VerbundenesElement#ref()}
+     * @param aenderung       the new values
+     * @param erwarteterStand the state the person has seen
+     * @param kontext         who published; {@link VerbindungsKontext#leserPerson()} is the person who changes
+     * @throws AenderungAbgelehnt if the element does not belong to the offer, is in another state or cannot take the change
+     */
+    default void aendere(String ref, String elementRef, ElementAenderung aenderung, String erwarteterStand,
+                         VerbindungsKontext kontext) {
+        throw new AenderungAbgelehnt("read-only");
+    }
 }

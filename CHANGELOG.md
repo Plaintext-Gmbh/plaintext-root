@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Way back for connections: `VerbindungsQuelle.aendere` and `Verbindungen.aendere` with `ElementAenderung` and
+  `AenderungAbgelehnt` (Karte 3195). Default: not allowed, existing modules stay read-only.
+- `McpUserRoles.rolesForUsername(username)`: roles of a person of whom only the login name is known. Default: none.
+
 ## [3.209.0] - 2026-12-25
 
 ### Added

@@ -11,7 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -78,5 +80,27 @@ class BeispielQuelleTest {
         assertTrue(lies("b", "anna").isEmpty(), "dieselbe Person in einem anderen Mandat");
         assertTrue(lies("a", "beat").isEmpty(), "andere Person im selben Mandat");
         assertTrue(quelle.elemente("unbekannt", new VerbindungsKontext("a", "anna", "a", "anna")).isEmpty());
+    }
+
+    @Test
+    void ohneEigeneUmsetzungIstAllesNurLesbar() {
+        ElementAenderung neu = new ElementAenderung("neu", null, null, null);
+        assertFalse(quelle.aenderbar());
+        assertThrows(AenderungAbgelehnt.class,
+                () -> quelle.aendere("faellig", "1", neu, "x", new VerbindungsKontext("a", "anna", "a", "anna")));
+
+        Verbindungen alt = new Verbindungen() {
+            @Override
+            public List<Abo> abos(String zielTyp, String zielRef, String mandat, String leser) {
+                return List.of();
+            }
+
+            @Override
+            public List<VerbundenesElement> elemente(long aboId, String mandat, String leser) {
+                return List.of();
+            }
+        };
+        assertFalse(alt.aenderbar(1, "a", "anna"));
+        assertThrows(AenderungAbgelehnt.class, () -> alt.aendere(1, "1", neu, "x", "a", "anna"));
     }
 }
