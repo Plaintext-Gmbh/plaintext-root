@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Rule `PlaintextI18nWiderspruchTest`: a module whose new or changed translation differs from the one every other released
+  module uses is red in its own pull request, instead of only being logged when an application starts (Karte 3238). It reads the
+  latest jars from maven.plaintext.ch; exceptions with a reason: `i18n-widerspruch` in `plaintext-arch-allowlist.txt`.
+
 ## [3.212.0] - 2026-12-25
 
 ### Fixed
