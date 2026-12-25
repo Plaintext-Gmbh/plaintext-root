@@ -82,6 +82,8 @@
             und nicht in eine Tabellenzeile oder ein ui:repeat. Geschuetzt ist alles in diesem Element. Hat ein zweiter Tab
             einen anderen Eintrag gewaehlt, wird nichts geschrieben, keine Aktion laeuft und der Benutzer sieht die Meldung.
             Wer die Felder neu zeichnet, muss das Tag mit neu zeichnen, sonst wird auch der richtige Eintrag abgewiesen.
+            Knoepfe und p:poll ausserhalb des Elements im selben Formular brauchen process="@this". Sonst schicken sie die Felder
+            mit und werden auch abgewiesen, selbst der Knopf, der den Eintrag neu oeffnet.
             Nicht mit partialSubmit="true": das versteckte Feld fehlt dann in der Anfrage, und sie wird abgewiesen.
             Ein Knopf, der danach den Dialog schliesst, fragt vorher args.validationFailed ab.</description>
         <tag-name>formularEintrag</tag-name>

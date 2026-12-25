@@ -316,8 +316,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
         if (selectedEntity == null || selectedEntityType == null || selectedEntityType.getIdField() == null) {
             return null;
         }
-        return selectedEntityType.getEntityName() + "|"
-                + entityService.getFieldValue(selectedEntity, selectedEntityType.getIdField().getFieldName());
+        return selectedEntityType.getEntityName() + "|" + getEntityId(selectedEntity);
     }
 
     public String getFieldValue(Object entity, FieldMetadata field) {
@@ -352,11 +351,18 @@ public abstract class AbstractEntityBackingBean implements Serializable {
         return selectedEntityType.getEditableFields();
     }
 
+    /** Alle Id-Felder: eine Einstellung hat Schluessel und Mandat, der Schluessel allein trifft auch das andere Mandat. */
     public Object getEntityId(Object entity) {
         if (entity == null || selectedEntityType == null) {
             return null;
         }
-        return entityService.getFieldValue(entity, selectedEntityType.getIdField().getFieldName());
+        List<Object> ids = new ArrayList<>();
+        for (FieldMetadata feld : selectedEntityType.getFields()) {
+            if (feld.isId()) {
+                ids.add(entityService.getFieldValue(entity, feld.getFieldName()));
+            }
+        }
+        return ids.size() == 1 ? ids.get(0) : ids.toString();
     }
 
     protected String getMandat() {

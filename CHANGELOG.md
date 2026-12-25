@@ -21,6 +21,7 @@ exhaustive.
 ### Fixed
 - Text left over from a failed validation is dropped when the same tab opens another entry in a form with `pt:formularEintrag`; before,
   it was shown there and saved into that entry (Karte 3173).
+- Generic data administration: rows of entities with several id fields are told apart, such as the same setting of two tenants (Karte 3173).
 
 ## [3.213.0] - 2026-12-25
 

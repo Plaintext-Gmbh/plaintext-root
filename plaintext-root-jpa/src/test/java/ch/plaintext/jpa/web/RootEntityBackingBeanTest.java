@@ -406,6 +406,18 @@ class RootEntityBackingBeanTest {
     }
 
     @Test
+    void getEntityId_unterscheidetMandateBeiZweiIdFeldern() {
+        descriptor.getField("mandat").setId(true);
+        bean.setSelectedEntityType(descriptor);
+        Object a = new Object(), b = new Object();
+        when(entityService.getFieldValue(any(), eq("id"))).thenReturn("farbe");
+        when(entityService.getFieldValue(a, "mandat")).thenReturn("eins");
+        when(entityService.getFieldValue(b, "mandat")).thenReturn("zwei");
+
+        assertNotEquals(bean.getEntityId(a), bean.getEntityId(b));
+    }
+
+    @Test
     void getEntityId_delegatesToService() {
         bean.setSelectedEntityType(descriptor);
         Object entity = new Object();

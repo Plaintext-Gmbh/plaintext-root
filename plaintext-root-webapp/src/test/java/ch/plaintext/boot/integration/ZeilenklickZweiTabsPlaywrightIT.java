@@ -14,6 +14,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.WaitForSelectorState;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -450,6 +451,34 @@ class ZeilenklickZweiTabsPlaywrightIT {
             Stream.of(a, b).map(m -> userRepository.findByUsername(m + "@example.org")).filter(Objects::nonNull)
                     .forEach(userRepository::delete);
             Stream.of(a, b).map(menuService::getOrCreateConfig).forEach(menuService::deleteConfig);
+        }
+    }
+
+    @Test
+    @DisplayName("Cron: Der Dialog ist geschützt, und die Liste im ersten Tab bleibt bedienbar")
+    void cronNeuOeffnen() {
+        String ausdruck = "[id='fm:tbl_data'] button:has(.pi-calendar)", feld = "#fm\\:crone";
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            Page tabB = ctx.newPage();
+            tabA.navigate(url("/cron.html"));
+            tabB.navigate(url("/cron.html"));
+            tabA.locator(ausdruck).nth(0).click();
+            tabA.locator(feld).waitFor();
+            tabB.locator(ausdruck).nth(1).click();
+            tabB.locator(feld).waitFor();
+
+            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
+            tabA.locator(ABGEWIESEN).first().waitFor();
+
+            // «Bitte diesen Eintrag neu öffnen» muss ohne Neuladen gehen
+            tabA.locator("#fm\\:bem .ui-dialog-titlebar-close").click();
+            tabA.locator(ABGEWIESEN).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            tabA.locator(ausdruck).nth(0).click();
+            tabA.locator(feld).waitFor();
+            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
+            tabA.locator(feld).waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            assertEquals(0, tabA.locator(ABGEWIESEN).count());
         }
     }
 
