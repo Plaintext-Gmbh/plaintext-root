@@ -58,6 +58,7 @@ class PlaintextMobileFormLinterTest {
      */
     @Test
     void keineMobileAntiPatternsInFrameworkXhtml() throws IOException {
+        ReactorLayout.nurMitJsfSeiten();
         List<Path> resourceRoots = findResourceRoots();
         ReactorLayout.untergrenze(resourceRoots, MINDESTENS_SCANWURZELN, RESOURCES_SUFFIX);
 

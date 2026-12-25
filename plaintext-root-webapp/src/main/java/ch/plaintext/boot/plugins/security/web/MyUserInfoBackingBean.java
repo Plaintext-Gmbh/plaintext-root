@@ -258,7 +258,7 @@ public class MyUserInfoBackingBean implements Serializable {
         HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
         boolean sent = magicLinkService.generateAndSend(username, request);
         if (sent) {
-            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Anmelde-Link (Magic-Link) an deine E-Mail-Adresse gesendet.");
+            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Anmelde-Link (Magic-Link) an Ihre E-Mail-Adresse gesendet.");
         } else {
             FacesMessages.warn("Warnung", "Magic-Link konnte nicht gesendet werden (Feature deaktiviert oder kein System-Mailkonto konfiguriert).");
         }

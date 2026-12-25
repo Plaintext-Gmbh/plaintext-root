@@ -21,6 +21,22 @@ exhaustive.
 - Pasting into a `p:inputNumber` with a decimal point: «1250,50» became 125050 and «1.250,50» became 1.25 (Karte 3208).
 - The message for an ambiguous or unreadable number appeared twice and only in German (Karte 3208).
 
+## [3.210.0] - 2026-12-25
+
+### Added
+- The expiry dates of the own API tokens can go into a calendar: `plaintext-admin-apitoken` publishes them as a
+  connection, personal only, with an entry 30, 14 or 7 days ahead and one on the day (Karte 3194).
+- Way back for connections: `VerbindungsQuelle.aendere` and `Verbindungen.aendere` with `ElementAenderung` and
+  `AenderungAbgelehnt` (Karte 3195). Default: not allowed, existing modules stay read-only.
+- New elements through connections: `VerbindungsQuelle.orteFuerNeue`/`anlegen` and `Verbindungen.anlegbar`/`anlegen`
+  (Karte 3196). Default: not allowed.
+- `McpUserRoles.rolesForUsername(username)`: roles of a person of whom only the login name is known. Default: none.
+
+### Fixed
+- `plaintext-root-archtests`: a module repository with HTML pages (Thymeleaf) and no JSF page no longer fails in
+  `AjaxZielAufloesbarTest`, `PlaintextMobileFormLinterTest` and `XhtmlWohlgeformtVertragTest`; they are skipped there.
+  A single `.xhtml` brings the rules back, and nothing changes for apps. Modules can drop their excludes (Karte 3219).
+
 ## [3.209.0] - 2026-12-25
 
 ### Added

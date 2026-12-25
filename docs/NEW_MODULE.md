@@ -66,7 +66,7 @@ shell the module must run in.
                     <dependenciesToScan>
                         <dependency>ch.plaintext:plaintext-root-archtests</dependency>
                     </dependenciesToScan>
-                    <!-- these three expect at least one JSF page and fail in a module that only has Thymeleaf -->
+                    <!-- only with a parent up to 3.209.0: these three fail without a JSF page, later versions skip them -->
                     <excludes>
                         <exclude>**/AjaxZielAufloesbarTest</exclude>
                         <exclude>**/PlaintextMobileFormLinterTest</exclude>

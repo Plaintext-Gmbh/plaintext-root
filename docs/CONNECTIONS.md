@@ -31,17 +31,28 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 | `VerbindungsZiel` | target module implements | the objects a subscription can go into, and whether they are shared |
 | `Verbindungen` | `plaintext-modul-freigabe` implements, the target calls | subscriptions and their elements, access checked on every call |
 | `VerbundenesElement` | data | reference, title, start, end, all day, done, description, link, version |
+| `ElementAenderung` | data | new title, start, end, done; `null` = unchanged |
 | `VerbindungGeaendert` | bus event of the source | a hint to read again |
 
 - Shared everywhere: title, start, end, done. Everything else lives only in its own module.
 - `VerbindungsKontext` names publisher and reader. Calendar feeds run without a login, so a source uses this value and
   never the security context.
 - An offer names its widest level (`hoechstens`). Token expiry dates stay personal, whatever is chosen on the page.
+  They come from `ApiTokenAblaufQuelle` in `plaintext-admin-apitoken` (card 3194), the first source inside root.
 - **Empty means deleted, an exception means failing.** A source that cannot answer throws, and the target keeps what it
   shows. Otherwise a short failure would look as if every element were gone.
 - **Not active is not empty.** A subscription that is paused or whose person lost the membership or the role is missing in
   `Verbindungen.abos()`. The target hides its elements and deletes nothing it stores about them.
-- Methods are added only with a default. The way back (writing into the source) comes that way with card 3195.
+- Methods are added only with a default.
+- **Way back (card 3195), off by default.** A source that returns `aenderbar() == true` takes title, start, end and done
+  through `aendere`, never a deletion. `Verbindungen.aendere` is the only place that checks access, on every call: active,
+  same tenant, the publisher has opened the offer for changes, and both persons still have membership and role. The source
+  compares the expected version and writes in one transaction. If anything does not fit, `AenderungAbgelehnt` is thrown and
+  nothing has changed. The source records every change with the person in its own history.
+- **New elements (card 3196), a second switch, off by default.** The source names the places for new elements
+  (`orteFuerNeue`), the publisher picks one. `Verbindungen.anlegen` takes a new entry only if exactly one subscription in
+  that object is open for it, and reports every refusal to the person inside the application. The same key never creates a
+  second element, because devices repeat an entry when they miss the answer.
 - Template to copy: `BeispielQuelleTest` in `plaintext-root-interfaces`.
 
 **Without `plaintext-modul-freigabe` there are no connections and everything else runs as before.** That is a real case, not
@@ -107,5 +118,5 @@ migrations only add.
 | 5 | Time tracking on the contract, keeping its provider key so that existing calendar shares stay | open |
 | 6 | Chosen tenants, collecting, ADMIN and ROOT on page and MCP, notifications, audit | open |
 | 7 | Graphical overview, list on phones and for screen readers | open |
-| 8 | Pairs: board and project on the contract (card 3196), then token expiry dates (card 3194) | open |
+| 8 | Pairs: board and project on the contract (card 3196). Token expiry dates (card 3194) are built, read only | open |
 | 9 | Architecture test: a new direct link between two modules is red, today's links are frozen | open |
