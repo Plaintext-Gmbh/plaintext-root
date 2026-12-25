@@ -43,7 +43,7 @@
                                      update="fm" process="@this"
                                      disabled="#{settingsBackingBean.selected == null}"/>
 
-                    <p:commandButton value="#{i18n.t('Löschen')}" icon="pi pi-trash" styleClass="ui-button-danger"
+                    <p:commandButton id="loeschen" value="#{i18n.t('Löschen')}" icon="pi pi-trash" styleClass="ui-button-danger"
                                      actionListener="#{settingsBackingBean.deleteBySchluessel()}"
                                      update="tbl" process="@this"
                                      disabled="#{settingsBackingBean.selected == null}">
@@ -176,7 +176,7 @@
 
                     <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{settingsBackingBean.save()}"
-                                     update="fm:tbl"
+                                     update="fm:tbl fm:loeschen"
                                      process="settingDialog"
                                      oncomplete="if (args &amp;&amp; !args.validationFailed) PF('dlg').hide()"/>
                 </h:panelGroup>
