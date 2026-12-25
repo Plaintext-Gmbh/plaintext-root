@@ -352,6 +352,11 @@ public class NotesSource implements VerbindungsQuelle {
     }
 
     @Override
+    public String bezeichnung() {
+        return "Notizen";
+    }
+
+    @Override
     public Set<String> rollen() {
         return Set.of("NOTES", "ADMIN");
     }

@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
  * jsf-view        plaintext-foo/src/main/resources/META-INF/resources/x.xhtml  # own metadata insert
  * facelets-el     plaintext-foo/src/main/resources/META-INF/resources/y.xhtml  # ...
  * i18n-seed       plaintext-foo/src/main/resources/META-INF/resources/z.xhtml  # legacy code, translation to follow
+ * i18n-widerspruch  Bitte_wählen::it                                     # better wording, the others follow
  * session-bean    FooBackingBean.barService                                # design question, card 915
  * </pre>
  * Column 1 is the rule identifier, column 2 the target (path relative to the reactor root with

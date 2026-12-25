@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.selfservice;
 
 import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
+import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -83,6 +84,13 @@ public class SelfServiceController {
         this.oberflaeche = oberflaeche;
     }
 
+    /** Top of every form here; after a rejected form with an old token it says why the form is empty again (Karte 3236). */
+    private static String hinweisUndCsrf(HttpServletRequest request) {
+        return (request.getParameter(JsfAjaxAwareAccessDeniedHandler.ABGELAUFEN) == null ? ""
+                : "<p class=\"achtung\" role=\"alert\">{{Die Seite war zu lange offen. Ihre letzte Eingabe wurde nicht gespeichert, bitte wiederholen Sie sie.}}</p>")
+                + csrfField(request);
+    }
+
     // ---------- Registration ----------
 
     @GetMapping(value = "/register", produces = MediaType.TEXT_HTML_VALUE)
@@ -98,7 +106,7 @@ public class SelfServiceController {
                   %s
                   <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </form>
-                """.formatted(csrfField(request), rechtlicherHinweis())));
+                """.formatted(hinweisUndCsrf(request), rechtlicherHinweis())));
     }
 
     @PostMapping(value = "/register", produces = MediaType.TEXT_HTML_VALUE)
@@ -144,7 +152,7 @@ public class SelfServiceController {
                   </label>
                   <button type="submit">{{Konto anlegen}}</button>
                 </form>
-                """.formatted(csrfField(request), escape(token))));
+                """.formatted(hinweisUndCsrf(request), escape(token))));
     }
 
     @PostMapping(value = "/register/verify", produces = MediaType.TEXT_HTML_VALUE)
@@ -189,7 +197,7 @@ public class SelfServiceController {
                   <button type="submit">{{Reset-Link senden}}</button>
                   <p class="subtle"><a href="/login.html">{{Zur Anmeldung}}</a></p>
                 </form>
-                """.formatted(csrfField(request))));
+                """.formatted(hinweisUndCsrf(request))));
     }
 
     @PostMapping(value = "/password-reset", produces = MediaType.TEXT_HTML_VALUE)
@@ -223,7 +231,7 @@ public class SelfServiceController {
                   </label>
                   <button type="submit">{{Passwort speichern}}</button>
                 </form>
-                """.formatted(csrfField(request), escape(token))));
+                """.formatted(hinweisUndCsrf(request), escape(token))));
     }
 
     @PostMapping(value = "/password-reset/confirm", produces = MediaType.TEXT_HTML_VALUE)
@@ -479,6 +487,7 @@ public class SelfServiceController {
                                  border-radius: 6px; font-size: 1rem; cursor: pointer; }
                         button:hover { filter: brightness(0.92); }
                         p { margin: 0.75rem 0; line-height: 1.45; }
+                        .achtung { border-left: 4px solid #c77700; padding-left: 0.75rem; }
                         .subtle { color: #6c757d; font-size: 0.9rem; text-align: center; }
                         a { color: #4183c4; text-decoration: none; }
                         a:hover { text-decoration: underline; }
