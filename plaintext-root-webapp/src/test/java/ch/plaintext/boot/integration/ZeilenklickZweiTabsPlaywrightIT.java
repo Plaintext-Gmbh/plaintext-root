@@ -393,6 +393,8 @@ class ZeilenklickZweiTabsPlaywrightIT {
         seite.waitForResponse(r -> r.request().method().equals("POST")
                         && String.valueOf(r.request().postData()).contains("vorname"),
                 () -> seite.locator("#fm\\:dlg button:has-text('Speichern')").click());
+        // Die erste Antwort kann die der Pruefung des Benutzernamens sein, sie schickt das ganze Formular mit
+        seite.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
     }
 
     private static Runnable waehlen(Page seite, String benutzer, String mandat) {
