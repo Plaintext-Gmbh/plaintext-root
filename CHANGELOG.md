@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- A form sent from a page that was open longer than the session lived ended on «Whitelabel Error Page 403». The browser now gets
+  the sign-in page, or signed in the page it came from, with a sentence why. The rejected request is not repeated; API, MCP and
+  Ajax answers are unchanged (Karte 3236).
+- Browsers get a neutral error page in their language instead of the whitelabel page (Karte 3236).
+
 ## [3.211.0] - 2026-12-25
 
 ### Added

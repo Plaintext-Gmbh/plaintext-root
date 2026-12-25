@@ -94,6 +94,48 @@ class JsfAjaxAwareHandlersTest {
         }
     }
 
+    /** Karte 3236: a plain form with an old token, signed in: back to the own page, never repeated, never to a foreign host. */
+    @Test
+    void staleCsrfOnPlainForm_returnsToOwnPageWithHint() throws Exception {
+        anmelden();
+        try {
+            assertEquals("/wiki.html?id=7&pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html?id=7"));
+            assertEquals("/wiki.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html?pt-abgelaufen=1"));
+            assertEquals("/phish.html?pt-abgelaufen=1", formular("https://evil.example/phish.html"));
+            assertEquals("/?pt-abgelaufen=1", formular("https://app.plaintext.ch//evil.example/x"));
+            assertEquals("/?pt-abgelaufen=1", formular(null), "the target of the form knows no GET");
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+        assertEquals("/login.html?pt-abgelaufen=1", formular("https://app.plaintext.ch/wiki.html"), "not signed in");
+    }
+
+    private static String formular(String referer) throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/speichern");
+        request.addHeader("Accept", "text/html,*/*;q=0.8");
+        if (referer != null) {
+            request.addHeader("Referer", referer);
+        }
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        new JsfAjaxAwareAccessDeniedHandler("/login.html").handle(request, response, new MissingCsrfTokenException("token"));
+        assertEquals(303, response.getStatus());
+        return response.getHeader("Location");
+    }
+
+    @Test
+    void staleCsrfOutsideOfAPage_stays403() throws Exception {
+        MockHttpServletRequest json = new MockHttpServletRequest("POST", "/api/x");
+        json.addHeader("Accept", "application/json");
+        MockHttpServletRequest skript = new MockHttpServletRequest("POST", "/x");
+        skript.addHeader("Accept", "text/html, */*");
+        skript.addHeader("X-Requested-With", "XMLHttpRequest");
+        for (MockHttpServletRequest request : new MockHttpServletRequest[]{json, skript}) {
+            MockHttpServletResponse response = new MockHttpServletResponse();
+            new JsfAjaxAwareAccessDeniedHandler("/login.html").handle(request, response, new MissingCsrfTokenException("token"));
+            assertEquals(403, response.getStatus(), request.getRequestURI());
+        }
+    }
+
     private static void anmelden() {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(

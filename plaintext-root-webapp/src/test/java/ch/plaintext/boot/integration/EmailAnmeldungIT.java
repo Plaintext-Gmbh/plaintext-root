@@ -9,6 +9,7 @@ import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungProperties;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungService;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
@@ -16,6 +17,7 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,6 +34,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -92,6 +95,10 @@ class EmailAnmeldungIT {
     PasswordEncoder passwordEncoder;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    EmailAnmeldungProperties anmeldung;
+    @Value("${server.servlet.session.timeout}")
+    Duration sitzungsdauer;
     @MockitoBean
     SystemMailSender sender;
     @MockitoBean
@@ -131,7 +138,8 @@ class EmailAnmeldungIT {
 
     /** One browser: its own cookies, redirects are not followed. */
     private final class Browser {
-        private final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        private final CookieManager cookies = new CookieManager();
+        private final HttpClient http = HttpClient.newBuilder().cookieHandler(cookies).build();
         private String csrf;
 
         HttpResponse<String> get(String pfad) {
@@ -143,6 +151,17 @@ class EmailAnmeldungIT {
                     .collect(Collectors.joining("&")) + "&_csrf=" + csrf;
             return senden(HttpRequest.newBuilder(uri(pfad)).header("Accept-Language", "de")
                     .header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(koerper)));
+        }
+
+        /** As after the timeout or a restart: the server does not know the session of the open page any more. */
+        void sitzungVerlieren() {
+            cookies.getCookieStore().removeAll();
+        }
+
+        /** The form of the open page as a browser sends it. */
+        HttpResponse<String> formular(String pfad) {
+            return senden(HttpRequest.newBuilder(uri(pfad)).header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+                    .header("Content-Type", "application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString("_csrf=" + csrf)));
         }
 
         /** Address entered, mail awaited. */
@@ -226,7 +245,7 @@ class EmailAnmeldungIT {
         Mail mail = new Browser().anfordern("fremd@example.com");
         Browser anderer = new Browser();
         anderer.get("/anmelden");
-        assertThat(ziel(anderer.post("/anmelden/code", Map.of("code", mail.code())))).isEqualTo("/anmelden");
+        assertThat(ziel(anderer.post("/anmelden/code", Map.of("code", mail.code())))).isEqualTo("/anmelden?pt-abgelaufen=1");
         assertThat(anderer.angemeldet()).isFalse();
     }
 
@@ -390,6 +409,41 @@ class EmailAnmeldungIT {
         }
         assertThat(ziel(b.get("/login.html?error=oidc"))).isEqualTo("/anmelden?anbieter=fehler");
         assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("role=\"alert\"", "hat nicht geklappt");
+    }
+
+    /** Karte 3236: the page was open longer than the session lived; a browser asks for text/html. */
+    @Test
+    void sitzungAbgelaufen_fuehrtMitHinweisZurAnmeldungStattZu403() throws Exception {
+        for (String pfad : List.of("/anmelden/nochmals", "/anmelden/code", "/anmelden", "/login")) {
+            Browser b = new Browser();
+            b.anfordern("abgelaufen@example.com");
+            jdbc.update("DELETE FROM EMAIL_ANMELDUNG"); // the limit of mails per address is not the subject here
+            b.sitzungVerlieren();
+            HttpResponse<String> r = b.formular(pfad);
+            assertThat(r.statusCode()).as(pfad).isEqualTo(303);
+            assertThat(ziel(r)).as(pfad).isEqualTo("/login.html?pt-abgelaufen=1");
+            assertThat(ziel(b.get(ziel(r)))).isEqualTo("/anmelden?pt-abgelaufen=1");
+            assertThat(b.get("/anmelden?pt-abgelaufen=1").body()).contains("role=\"alert\"", "zu lange offen", "name=\"_csrf\"");
+        }
+        assertThat(post.poll(500, TimeUnit.MILLISECONDS)).as("die abgewiesene Anfrage wird nicht wiederholt").isNull();
+    }
+
+    @Test
+    void ohneBrowserBleibtDieAbweisung403() {
+        Browser b = new Browser();
+        b.get("/anmelden");
+        b.sitzungVerlieren();
+        assertThat(b.post("/anmelden/nochmals", Map.of()).statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void codeseiteOhneSitzung_sagtWarumDieAnmeldungVonVorneBeginnt() {
+        assertThat(ziel(new Browser().get("/anmelden/code?neu=1"))).isEqualTo("/anmelden?pt-abgelaufen=1");
+    }
+
+    @Test
+    void dieSitzungLebtMindestensSoLangeWieDerCode() {
+        assertThat(sitzungsdauer).isGreaterThanOrEqualTo(anmeldung.getGueltig());
     }
 
     @Test

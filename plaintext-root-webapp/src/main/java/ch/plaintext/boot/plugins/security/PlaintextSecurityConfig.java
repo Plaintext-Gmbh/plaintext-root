@@ -401,7 +401,8 @@ public class PlaintextSecurityConfig {
                 // blue/green deploy as well as after every re-login in another tab.
                 // Instead the handlers deliver a valid partial response with <redirect>
                 // (HTTP 200); PrimeFaces performs the redirect, the user lands on the
-                // login. Non-Ajax requests keep Spring's default behaviour.
+                // login. A plain form with an old token gets a fresh page (Karte 3236), everything else
+                // keeps Spring's default behaviour.
                 .exceptionHandling(ex -> ex
                         .defaultAuthenticationEntryPointFor(
                                 new JsfAjaxAwareAuthenticationEntryPoint(

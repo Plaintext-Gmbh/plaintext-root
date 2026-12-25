@@ -2307,3 +2307,18 @@ Host '%1' ist nicht auflösbar.;it;L'host '%1' non è risolvibile.
 Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;en;Host '%1' points to an internal address. Internal targets must be allowed in %2.
 Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;fr;L'hôte '%1' pointe vers une adresse interne. Les cibles internes doivent être autorisées dans %2.
 Host '%1' zeigt auf eine interne Adresse. Interne Ziele müssen in %2 freigegeben werden.;it;L'host '%1' punta a un indirizzo interno. Le destinazioni interne devono essere autorizzate in %2.
+Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;en;The page was open too long. Please sign in again.
+Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;fr;La page est restée ouverte trop longtemps. Veuillez vous connecter à nouveau.
+Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;it;La pagina è rimasta aperta troppo a lungo. Acceda di nuovo.
+Da ist etwas schiefgelaufen;en;Something went wrong
+Da ist etwas schiefgelaufen;fr;Une erreur s'est produite
+Da ist etwas schiefgelaufen;it;Qualcosa è andato storto
+Das liegt an uns, nicht an Ihnen. Versuchen Sie es in ein paar Minuten nochmals.;en;This is our fault, not yours. Please try again in a few minutes.
+Das liegt an uns, nicht an Ihnen. Versuchen Sie es in ein paar Minuten nochmals.;fr;Le problème vient de nous, pas de vous. Réessayez dans quelques minutes.
+Das liegt an uns, nicht an Ihnen. Versuchen Sie es in ein paar Minuten nochmals.;it;Il problema è nostro, non Suo. Riprovi tra qualche minuto.
+Das hat nicht geklappt;en;That did not work
+Das hat nicht geklappt;fr;Cela n'a pas fonctionné
+Das hat nicht geklappt;it;Non ha funzionato
+Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;en;The page may have been open too long, or your account has no access here. Please start again from the home page.
+Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;fr;La page est peut-être restée ouverte trop longtemps, ou votre compte n'a pas accès ici. Recommencez depuis la page d'accueil.
+Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;it;Forse la pagina è rimasta aperta troppo a lungo o il Suo account non ha accesso qui. Ricominci dalla pagina iniziale.
