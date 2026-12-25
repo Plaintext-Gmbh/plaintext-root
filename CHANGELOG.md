@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.203.0] - 2026-12-25
+
 ### Changed
 - Documentation shortened and rearranged: login links and login paths are one page, audit log and security events are
   `docs/security/LOGS.md`, translations and search have pages of their own, `docs/v2` and `docs/GETTING_STARTED.md` are gone (Karte 3198).
