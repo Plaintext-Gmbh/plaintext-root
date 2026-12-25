@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -64,7 +65,7 @@ class BeispielQuelleTest {
         VerbundenesElement e = lies("a", "anna").getFirst();
         assertEquals("neu", e.titel());
         assertEquals("1", e.ref());
-        assertTrue(!stand.equals(e.stand()), "der Stand wechselt mit jeder Änderung");
+        assertNotEquals(stand, e.stand(), "der Stand wechselt mit jeder Änderung");
 
         quelle.notizen.clear();
         assertTrue(lies("a", "anna").isEmpty(), "gelöscht in der Quelle heisst weg beim Abonnenten");

@@ -10,6 +10,7 @@ import jakarta.faces.context.FacesContext;
 import jakarta.faces.convert.ConverterException;
 import jakarta.faces.convert.NumberConverter;
 
+import java.math.BigDecimal;
 import java.util.Locale;
 import java.util.function.Supplier;
 import java.util.regex.Pattern;
@@ -25,7 +26,7 @@ public class SchweizerZahlenKonverter extends NumberConverter {
     /** Thousands in groups of three with the same separator, then perhaps the other one before the decimals. */
     private static final Pattern GRUPPIERT =
             Pattern.compile("-?\\d{1,3}([.,])\\d{3}(?:\\1\\d{3})*(?:(?!\\1)[.,]\\d*)?");
-    private static final Pattern EINFACH = Pattern.compile("-?(?:\\d+[.,]?\\d*|[.,]\\d+)");
+    private static final Pattern EINFACH = Pattern.compile("-?(?:\\d+(?:[.,]\\d*)?|[.,]\\d+)");
     /** shortcut: a pattern with three decimals would show 1.250 and refuse it on saving; none exists (24.12.2026). */
     private static final Pattern ZWEIDEUTIG = Pattern.compile("-?[1-9]\\d{0,2}[.,]\\d{3}");
 
@@ -47,7 +48,7 @@ public class SchweizerZahlenKonverter extends NumberConverter {
         // symbol or to "CHF ", which already ends in a space.
         return schweizerisch(() -> super.getAsString(context, component, value))
                 .replace('’', '\'')
-                .replaceAll("^\u00a0| (?=\u00a0)", "");
+                .replaceAll("(?:^\u00a0)|(?: (?=\u00a0))", "");
     }
 
     /** Digits with a point before the decimals; refuses what can mean two numbers. */
@@ -55,7 +56,9 @@ public class SchweizerZahlenKonverter extends NumberConverter {
         String s = eingabe.replaceAll("['’\\s\u00a0\u202f]", "");
         if (ZWEIDEUTIG.matcher(s).matches()) {
             // A fourth decimal makes 1.125 unambiguous; the suggestion itself must be accepted.
-            String dezimal = s.endsWith("0") ? s.replace(',', '.').replaceAll("\\.?0+$", "") : s.replace(',', '.') + "0";
+            String dezimal = s.endsWith("0")
+                    ? new BigDecimal(s.replace(',', '.')).stripTrailingZeros().toPlainString()
+                    : s.replace(',', '.') + "0";
             throw fehler("«" + eingabe.strip() + "» ist zweideutig. Bitte " + s.replaceAll("[.,]", "") + " oder " + dezimal
                     + " eingeben.");
         }

@@ -7,6 +7,7 @@ import ch.plaintext.arch.StabileApi;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.UnaryOperator;
 
 /**
@@ -28,14 +29,14 @@ import java.util.function.UnaryOperator;
 @StabileApi("Benutzermeldungen aus Backing-Beans")
 public final class FacesMessages {
 
-    private static volatile UnaryOperator<String> uebersetzer = UnaryOperator.identity();
+    private static final AtomicReference<UnaryOperator<String>> UEBERSETZER = new AtomicReference<>(UnaryOperator.identity());
 
     private FacesMessages() {
     }
 
     /** Karte 3189: plaintext-admin-i18n haengt hier die Uebersetzung ein. Ohne das Modul bleiben Meldungen deutsch. */
     public static void setUebersetzer(UnaryOperator<String> neu) {
-        uebersetzer = neu;
+        UEBERSETZER.set(neu);
     }
 
     private static String uebersetzt(String text) {
@@ -43,7 +44,7 @@ public final class FacesMessages {
             return text;
         }
         try {
-            return uebersetzer.apply(text);
+            return UEBERSETZER.get().apply(text);
         } catch (RuntimeException e) {
             return text; // lieber deutsch als keine Meldung
         }
