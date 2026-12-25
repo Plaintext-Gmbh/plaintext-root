@@ -57,8 +57,9 @@
                      rendered="#{not empty auswahl.ablage}" emptyMessage="#{i18n.t('Der Ordner ist leer.')}"
                      styleClass="mobile-safe">
             <p:column headerText="#{i18n.t('Name')}">
-                <p:commandLink rendered="#{ptAblE.ordner()}" action="#{auswahl.oeffneOrdner(ptAblE.name())}"
+                <p:commandLink rendered="#{ptAblE.ordner()}" action="#{auswahl.oeffneOrdnerBySchluessel()}"
                                process="@this" update="@form" styleClass="pt-ablage-ordner">
+                    <f:param name="ptZeilenSchluessel" value="#{auswahl.schluessel(ptAblE.name())}"/>
                     <i class="pi pi-folder" style="margin-right:6px;"/>#{ptAblE.name()}
                 </p:commandLink>
                 <h:panelGroup rendered="#{not ptAblE.ordner()}" styleClass="pt-ablage-datei">
@@ -72,20 +73,27 @@
             </p:column>
             <p:column style="width:#{ptAblOrdner ? '270px' : '190px'};">
                 <p:commandButton icon="pi pi-download" title="#{i18n.t('Herunterladen')}" ajax="false"
-                                 actionListener="#{auswahl.herunterladen(ptAblE.name())}"
+                                 actionListener="#{auswahl.herunterladenBySchluessel()}"
                                  rendered="#{not ptAblE.ordner()}" styleClass="ui-button-secondary pt-ablage-herunterladen">
+                    <f:param name="ptZeilenSchluessel" value="#{auswahl.schluessel(ptAblE.name())}"/>
                     <p:fileDownload value="#{auswahl.download}"/>
                 </p:commandButton>
                 <p:commandButton value="#{i18n.t('Öffnen')}" icon="pi pi-folder-open" style="margin-left:6px;"
-                                 action="#{auswahl.oeffne(ptAblE.name())}" process="@this"
+                                 action="#{auswahl.oeffneBySchluessel()}" process="@this"
                                  update="@form"
-                                 rendered="#{oeffnen and not ptAblE.ordner()}" styleClass="pt-ablage-oeffnen"/>
+                                 rendered="#{oeffnen and not ptAblE.ordner()}" styleClass="pt-ablage-oeffnen">
+                    <f:param name="ptZeilenSchluessel" value="#{auswahl.schluessel(ptAblE.name())}"/>
+                </p:commandButton>
                 <p:commandButton icon="pi pi-pencil" title="#{i18n.t('Umbenennen oder verschieben')}" style="margin-left:6px;"
-                                 action="#{auswahl.markiere(ptAblE.name(), 'verschieben')}" process="@this" update="@form"
-                                 rendered="#{ptAblOrdner}" styleClass="ui-button-secondary pt-ablage-verschieben"/>
+                                 action="#{auswahl.markiereBySchluessel('verschieben')}" process="@this" update="@form"
+                                 rendered="#{ptAblOrdner}" styleClass="ui-button-secondary pt-ablage-verschieben">
+                    <f:param name="ptZeilenSchluessel" value="#{auswahl.schluessel(ptAblE.name())}"/>
+                </p:commandButton>
                 <p:commandButton icon="pi pi-trash" title="#{i18n.t('Löschen')}" style="margin-left:6px;"
-                                 action="#{auswahl.markiere(ptAblE.name(), 'loeschen')}" process="@this" update="@form"
-                                 rendered="#{ptAblOrdner}" styleClass="ui-button-danger pt-ablage-loeschen"/>
+                                 action="#{auswahl.markiereBySchluessel('loeschen')}" process="@this" update="@form"
+                                 rendered="#{ptAblOrdner}" styleClass="ui-button-danger pt-ablage-loeschen">
+                    <f:param name="ptZeilenSchluessel" value="#{auswahl.schluessel(ptAblE.name())}"/>
+                </p:commandButton>
             </p:column>
         </p:dataTable>
 

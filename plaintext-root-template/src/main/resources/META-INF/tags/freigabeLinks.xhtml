@@ -76,8 +76,10 @@
             </p:column>
             <p:column headerText="">
                 <p:commandButton id="widerrufen" icon="pi pi-ban" title="#{i18n.t('Widerrufen')}"
-                                 action="#{freigabeLinkBean.widerrufe(ptFrgL.id())}" process="@this" update="@form"
+                                 action="#{freigabeLinkBean.widerrufe(facesContext.externalContext.requestParameterMap.ptEintrag)}" process="@this" update="@form"
                                  styleClass="ui-button-danger">
+                    <!-- Karte 3173: die Id geht mit dem Knopf mit; Mandat und Recht prueft FreigabeLinkService.widerrufe wie beim Auflisten. -->
+                    <f:param name="ptEintrag" value="#{ptFrgL.id()}"/>
                     <p:confirm header="#{i18n.t('Widerrufen')}" message="#{i18n.t('Den Link sofort ungültig machen?')}" icon="pi pi-exclamation-triangle"/>
                 </p:commandButton>
             </p:column>

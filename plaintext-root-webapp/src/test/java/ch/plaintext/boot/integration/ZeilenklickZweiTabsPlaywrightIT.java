@@ -247,6 +247,77 @@ class ZeilenklickZweiTabsPlaywrightIT {
         }
     }
 
+    // ------------------------------------------------------------------ Feld, das sofort speichert (pt:zeilenFeld)
+
+    @Test
+    @DisplayName("Mandatswahl: nach einer Löschung im zweiten Tab bekommt kein Benutzer das Mandat eines anderen")
+    void sofortSpeicherndesFeld() {
+        List<String> namen = List.of("feld-3173-a", "feld-3173-b", "feld-3173-c", "feld-3173-d");
+        for (String name : namen) {
+            MyUserEntity user = new MyUserEntity();
+            user.setUsername(name);
+            user.setPassword(passwordEncoder.encode(PASSWORT));
+            user.addRole("USER");
+            user.setMandat("anfang");
+            userRepository.save(user);
+        }
+        try (BrowserContext ctx = browser.newContext()) {
+            Page tabA = anmelden(ctx);
+            tabA.navigate(url("/mandate.html"));
+            tabA.locator("#fm\\:usersTable").waitFor();
+            List<String> reihen = zeilenTexte(tabA.locator("#fm\\:usersTable_data tr"));
+            List<String> gezeigt = reihen.stream().map(ZeilenklickZweiTabsPlaywrightIT::prefix).filter(namen::contains).toList();
+            Page tabB = ctx.newPage();
+
+            // Zweimal: auch der leere Wert darf nicht am Schutz vorbei
+            List<String> wahl = List.of("-- Kein Mandat --", "default");
+            for (int i = 0; i < wahl.size(); i++) {
+                userRepository.delete(userRepository.findByUsername(gezeigt.get(i)));
+                tabB.navigate(url("/mandate.html"));
+                tabB.locator("#fm\\:usersTable").waitFor();
+
+                // Tab 1 zeigt noch die alte Liste, alle Zeilen darunter sind um eine gerutscht
+                tabA.waitForResponse(r -> r.request().method().equals("POST"),
+                        waehlen(tabA, gezeigt.get(i + 1), wahl.get(i)));
+                tabA.locator(".ui-growl-item:has-text('Eintrag nicht gefunden')").first().waitFor();
+                for (String name : gezeigt.subList(i + 1, gezeigt.size())) {
+                    assertEquals("anfang", userRepository.findByUsername(name).getMandat(), name + " nach " + wahl.get(i));
+                }
+                tabA.locator("#fm\\:usersTable_data tr")
+                        .filter(new Locator.FilterOptions().setHasText(gezeigt.get(i)))
+                        .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED));
+            }
+
+            // Die Tabelle ist jetzt frisch, die Wahl geht wieder
+            String geklickt = gezeigt.get(2);
+            waehlen(tabA, geklickt, "default").run();
+            warteAufMandat(geklickt, "default");
+        }
+    }
+
+    private static Runnable waehlen(Page seite, String benutzer, String mandat) {
+        return () -> {
+            seite.locator("#fm\\:usersTable_data tr")
+                    .filter(new Locator.FilterOptions().setHasText(benutzer))
+                    .locator(".ui-selectonemenu").click();
+            seite.locator(".ui-selectonemenu-panel:visible li")
+                    .filter(new Locator.FilterOptions().setHasText(mandat)).click();
+        };
+    }
+
+    private void warteAufMandat(String benutzer, String mandat) {
+        String ist = null;
+        for (int i = 0; i < 100 && !mandat.equals(ist); i++) {
+            ist = userRepository.findByUsername(benutzer).getMandat();
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        assertEquals(mandat, ist, benutzer);
+    }
+
     /** Erster whitespace-getrennter Teil des Eintrags (ab " " haengt u.a. " (aktiv)"). */
     private static String prefix(String zeile) {
         return zeile.split("\\s+", 2)[0];

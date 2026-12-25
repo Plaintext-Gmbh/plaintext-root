@@ -10,6 +10,7 @@ import ch.plaintext.ablagen.AblageEintrag;
 import ch.plaintext.ablagen.DateiAblage;
 import ch.plaintext.ablagen.DateiAblagenRegister;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import lombok.Getter;
 import lombok.Setter;
 import org.primefaces.event.FileUploadEvent;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -417,6 +419,39 @@ public class AblageAuswahl implements Serializable {
         } catch (IOException | RuntimeException e) {
             FacesMessages.error(VERSCHIEBEN.equals(aktion) ? "Verschieben nicht möglich" : "Löschen nicht möglich", FacesMessages.grund(e));
         }
+    }
+
+    // ---------- Zeilenaktionen des Tags (Karte 3173) ----------
+
+    /**
+     * Schlüssel einer Zeile: Ablage, Ordner und Name. Der Name allein genügt nicht, ein zweiter Tab kann
+     * inzwischen in einem anderen Ordner mit einer gleichnamigen Datei stehen.
+     */
+    public String schluessel(String name) {
+        return ablage + ":" + verbinde(ordner, name);
+    }
+
+    public void oeffneOrdnerBySchluessel() {
+        mitZeile(this::oeffneOrdner);
+    }
+
+    /** Ein fremder Schlüssel lädt nichts herunter, auch nicht die Datei von vorhin. */
+    public void herunterladenBySchluessel() {
+        download = null;
+        mitZeile(this::herunterladen);
+    }
+
+    public void oeffneBySchluessel() {
+        mitZeile(this::oeffne);
+    }
+
+    public void markiereBySchluessel(String aktion) {
+        mitZeile(name -> markiere(name, aktion));
+    }
+
+    private void mitZeile(Consumer<String> aktion) {
+        eintraege.stream().map(Eintrag::name).filter(name -> ZeilenSchluessel.ist(schluessel(name))).findFirst()
+                .ifPresentOrElse(aktion, ZeilenSchluessel::fehltMeldung);
     }
 
     // ---------- Angaben für das Tag ----------

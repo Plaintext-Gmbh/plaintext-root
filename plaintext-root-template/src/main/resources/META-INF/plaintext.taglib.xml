@@ -69,6 +69,12 @@
         <source>tags/zeilenAktion.xhtml</source>
     </tag>
 
+    <!-- Karte 3173: sofort speicherndes Feld in einer Tabellenzeile. Braucht plaintext-root-web. -->
+    <tag>
+        <tag-name>zeilenFeld</tag-name>
+        <source>tags/zeilenFeld.xhtml</source>
+    </tag>
+
     <!-- Bedienbereich einer Tabelle: Profile, Spaltenwahl, Spaltenbreiten.
          Braucht zusaetzlich plaintext-root-common (ch.plaintext.boot.table.TableSettings samt
          mitgelieferter Ablage UserPreferenceTableStateStore, Karte 1077) — als einziges Tag

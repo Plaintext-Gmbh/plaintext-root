@@ -18,9 +18,18 @@ exhaustive.
   latest jars from maven.plaintext.ch; exceptions with a reason: `i18n-widerspruch` in `plaintext-arch-allowlist.txt`.
 - `VerbindungsAngebot.gehoertZu`: a source can say that an offer is part of another one, such as a column of a board. The page
   then lists parts only after the whole has been chosen. Existing sources need no change (Karte 3197).
+- `pt:zeilenFeld key=…` for checkboxes and select fields in a table row that save at once: a value sent for another entry than the
+  one now in that row is refused with a message. First use: the tenant of a user on `mandate.xhtml` (Karte 3173).
 
 ### Changed
 - Registration and password reset say why the form is empty again after the page was open too long (Karte 3236).
+
+### Fixed
+- `pt:zeilenAktion` and `pt:deleteButton key=…` also report a row that no longer exists because the list became shorter. Until now
+  nothing happened, and `nachErfolg` opened the dialog with the previous entry (Karte 3173).
+- Row actions of `pt:dateiAblage`, `pt:freigabeLinks` and the notification bell hit the entry that was clicked, even when a second
+  tab changed the list in the meantime. The rule `ZeilenklickAufloesungRegelTest` now also covers `pt:tabelle` without `var`,
+  `ui:repeat`, `c:forEach`, the row index and custom tags (Karte 3173).
 
 ## [3.212.0] - 2026-12-25
 

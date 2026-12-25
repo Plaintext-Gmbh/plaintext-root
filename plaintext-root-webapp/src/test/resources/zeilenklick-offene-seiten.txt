@@ -2,21 +2,16 @@
 # Der Test ZeilenklickAufloesungRegelTest (plaintext-root-webapp) versagt fuer jeden Fund,
 # dessen Dateipfad-Suffix nicht hier steht. Jede behobene Seite faellt aus der Liste.
 #
-# Stand 24.12.2026: Alle root-Seiten sind behoben (Stufe 1). Uebrig:
-#
-# Tag-Bausteine mit Zeilenaktionen ueber einen vom Aufrufer gelieferten Bean. Sie brauchen ein
-# eigenes Schluessel-Muster im Tag-Interface — Stufe 2, gemeinsam mit den Seiten, die diese Tags
-# einsetzen.
-META-INF/tags/dateiAblage.xhtml
-META-INF/tags/freigabeLinks.xhtml
+# Feste Liste der verfuegbaren Sprachen: sie aendert sich nicht zwischen Anzeige und Klick.
+META-INF/resources/includes/topbar.xhtml :: userPreferencesBackingBean.setLanguage(lang)
 #
 # Seiten aus Modulen, die diese Webapp nur als Abhaengigkeit mitbringt. Sie werden im jeweiligen Modul behoben (Stufe 2).
+META-INF/resources/anforderungdetail.xhtml
+META-INF/resources/modulauswahl.xhtml
 META-INF/resources/module.xhtml
+META-INF/resources/muster-liste.xhtml
 META-INF/resources/notifications.xhtml
 META-INF/resources/secrets.xhtml
 META-INF/resources/sidecars.xhtml
+META-INF/resources/styleguide.xhtml
 META-INF/resources/webhooks.xhtml
-#
-# NICHT von diesem Test erfasst, dokumentiert weil gleiche Fehlerklasse:
-# - Zeilen-Eingabewerte ueber p:ajax-Wertbindungen (Muster: p:toggleSwitch mit listener="#{bean.toggle(m)}")
-#   — die Wertbindung in der Zeile braucht ein eigenes Muster (Stufe 2).

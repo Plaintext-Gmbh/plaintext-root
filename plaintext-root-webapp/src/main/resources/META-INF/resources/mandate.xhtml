@@ -181,6 +181,7 @@
                                                  var="m"
                                                  itemLabel="#{m}"
                                                  itemValue="#{m}"/>
+                                    <pt:zeilenFeld key="#{user.id}"/>
                                     <p:ajax listener="#{mandateBackingBean.saveUserMandat(user)}"
                                           update=":fm:usersTable"
                                           process="@this"/>
