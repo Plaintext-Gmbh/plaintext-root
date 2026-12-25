@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.204.0] - 2026-12-25
+
 ### Fixed
 - A click in a table row hit the wrong entry when a second tab changed the list in between — including deletes
   (Karte 3173). Row actions now send the entry key with the button (`pt:zeilenAktion`, `pt:deleteButton key=…`,
