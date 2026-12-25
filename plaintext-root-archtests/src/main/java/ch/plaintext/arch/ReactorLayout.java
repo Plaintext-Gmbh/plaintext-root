@@ -14,6 +14,7 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Path resolution for the shared file linters: where the reactor root is, which modules exist,
@@ -103,6 +104,31 @@ public final class ReactorLayout {
      */
     public static int mindestens(int inDenApps) {
         return modulRepo() ? Math.min(inDenApps, 1) : inDenApps;
+    }
+
+    /**
+     * Skips a rule about JSF pages in a module repository that has none (card 3219): pages in plain HTML
+     * (Thymeleaf), not a single {@code .xhtml}. The HTML page is required as proof that the search reads the
+     * reactor at all; without it, and in every app, the lower bound of the rule stays in force.
+     */
+    static void nurMitJsfSeiten() {
+        assumeFalse(ohneJsfSeiten(modulRepo(), repoRoot()),
+                "Modul-Repo ohne JSF-Seite (nur HTML unter src/main/resources): die Regel hat hier nichts zu pruefen.");
+    }
+
+    static boolean ohneJsfSeiten(boolean modulRepo, Path reactor) {
+        if (!modulRepo || reactor == null) {
+            return false;
+        }
+        try (Stream<Path> dateien = Files.walk(reactor)) {
+            List<String> seiten = dateien.map(p -> "/" + reactor.relativize(p).toString().replace('\\', '/'))
+                    .filter(p -> p.contains("/src/main/") && !p.matches(".*/(target|node_modules|\\.git)/.*"))
+                    .toList();
+            return seiten.stream().noneMatch(p -> p.endsWith(".xhtml"))
+                    && seiten.stream().anyMatch(p -> p.contains("/src/main/resources/") && p.endsWith(".html"));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Reactor nicht lesbar: " + reactor, e);
+        }
     }
 
     /** Working directory of the test run (Surefire sets {@code user.dir} to the module). */

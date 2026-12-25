@@ -136,6 +136,7 @@ class XhtmlWohlgeformtVertragTest {
     @Test
     @DisplayName("die Suche erfasst die XHTML-Dateien dieses Reactors")
     void dieSucheGreift() {
+        ReactorLayout.nurMitJsfSeiten();
         int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_JE_REACTOR, MINDESTENS_SONST);
         assertTrue(xhtmls.size() >= mindestens,
                 "Nur " + xhtmls.size() + " XHTML-Dateien unter " + repoWurzel + " gefunden, festgehalten "

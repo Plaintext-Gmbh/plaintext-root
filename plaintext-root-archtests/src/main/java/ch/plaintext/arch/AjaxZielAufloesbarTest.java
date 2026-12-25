@@ -96,6 +96,7 @@ class AjaxZielAufloesbarTest {
 
     @Test
     void ajaxZieleAusTabellenSindAbsolut() throws IOException {
+        ReactorLayout.nurMitJsfSeiten();
         List<String> verstoesse = new ArrayList<>();
         List<Path> dateien = facelets();
         for (Path datei : dateien) {

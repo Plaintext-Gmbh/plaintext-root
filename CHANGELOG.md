@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- `plaintext-root-archtests`: a module repository with HTML pages (Thymeleaf) and no JSF page no longer fails in
+  `AjaxZielAufloesbarTest`, `PlaintextMobileFormLinterTest` and `XhtmlWohlgeformtVertragTest`; they are skipped there.
+  A single `.xhtml` brings the rules back, and nothing changes for apps. Modules can drop their excludes (Karte 3219).
+
 ## [3.209.0] - 2026-12-25
 
 ### Added
