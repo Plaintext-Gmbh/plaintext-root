@@ -72,7 +72,8 @@ def main(url, diffdatei):
     if not befunde:
         sys.exit("Der Scan hat gar keine Befunde geliefert, das ist kein gueltiges Ergebnis.")
     treffer = auf_geaenderten(befunde, zeilen)
-    print(f"Sonar: {len(treffer)} Befunde auf geaenderten Zeilen ({len(befunde)} im ganzen Projekt).")
+    print(f"Sonar: {len(treffer)} Befunde auf {sum(map(len, zeilen.values()))} geaenderten Zeilen "
+          f"({len(befunde)} im ganzen Projekt).")
     for datei, zeile, schwere, regel, text in treffer:
         print(f"{datei}:{zeile}  {schwere}  {regel}  {text}")
     if treffer:
