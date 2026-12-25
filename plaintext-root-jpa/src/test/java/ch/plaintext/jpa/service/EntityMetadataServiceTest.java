@@ -224,6 +224,8 @@ class EntityMetadataServiceTest {
         private String clientSecret;
         private String handyLinkChiffre;
         private String sessionId;
+        private String webhookTokenSignal;
+        private String ticketCode;
         private String tokenName;
         private Long oidcAutoRedirectConfigId;
     }

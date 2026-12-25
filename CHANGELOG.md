@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Data administration: user accounts are read-only there, they are maintained in the user administration. The JSON export contains the
+  same fields as the page, so types with fields the page does not show can be exported but not imported again (Karte 3255).
+
 ### Fixed
 - Data administration (`rootentities`): the JSON import reads the chosen file again. Import and download apply to the type the page
   shows, also when another tab has chosen a different one. A file whose fields do not match that type exactly is refused as a whole,

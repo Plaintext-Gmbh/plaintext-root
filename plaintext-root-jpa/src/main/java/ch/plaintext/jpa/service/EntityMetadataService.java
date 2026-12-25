@@ -40,8 +40,14 @@ public class EntityMetadataService {
      * modules prefix the names ({@code imapPassword}, {@code publicToken}), an exact list missed those.
      */
     private static final Pattern SENSITIVE_FIELDS = Pattern.compile(
-            ".*(password|passwort|token|secret|hash|encrypted|chiffre|sessionid|recoverycodes)",
+            ".*(password|passwort|token|secret|hash|encrypted|chiffre|sessionid|recoverycodes"
+                    + "|apikey|privatekey|autologinkey|ticketcode|tokensignal)",
             Pattern.CASE_INSENSITIVE);
+
+    /** Karte 3255: ein Feld, das Tabelle, Dialog und Export der Datenverwaltung nicht zeigen. */
+    public static boolean istVerborgen(String feldname) {
+        return SENSITIVE_FIELDS.matcher(feldname).matches();
+    }
 
     public EntityDescriptor analyzeEntity(Class<?> entityClass) {
         EntityDescriptor descriptor = new EntityDescriptor();
@@ -77,7 +83,7 @@ public class EntityMetadataService {
     private boolean shouldIncludeField(Field field) {
         int modifiers = field.getModifiers();
         // SECURITY (Karte 307, MEDIUM): sensitive fields (ciphertexts/secrets/hashes) never reach the data UI.
-        if (SENSITIVE_FIELDS.matcher(field.getName()).matches()) {
+        if (istVerborgen(field.getName())) {
             return false;
         }
         return !Modifier.isStatic(modifiers) &&

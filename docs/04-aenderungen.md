@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-26 | 3255 | `entityverwaltung.xhtml`: user accounts are read-only, they are maintained in the user administration. The JSON export contains the same fields as the page. An import needs all fields of the type |
 | 2026-12-25 | 3252 | `entityverwaltung.xhtml`: the file field of the JSON import is bound to the bean, `pt:formularEintrag` with the type protects import and download. `RootEntityBackingBean` refuses a file whose fields do not match the chosen type |
 | 2026-12-25 | 3173 | The key of `pt:formularEintrag` includes the tenant; menu configuration, settings and users add the mode, type and password switch to it |
 | 2026-12-25 | 3173 | `pt:formularEintrag` in the other six forms of root with one selection per session: `oidcconfig`, `settings`, `i18n-translations`, `cron`, `mandatemenudetail`, `entityverwaltung`, and in the tag `pt:freigabeLinks` for all modules |

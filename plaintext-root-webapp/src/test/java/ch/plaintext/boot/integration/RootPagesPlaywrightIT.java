@@ -272,7 +272,16 @@ class RootPagesPlaywrightIT {
         Download konten = tab2.waitForDownload(() -> tab2.locator("#listForm").getByText("Herunterladen").click());
         Path kontenDatei = Files.createTempFile("konten", ".json");
         konten.saveAs(kontenDatei);
-        assertTrue(Files.readString(kontenDatei).contains(ADMIN_USER), "Export ohne Konten");
+        String kontenJson = Files.readString(kontenDatei);
+        assertTrue(kontenJson.contains(ADMIN_USER), "Export ohne Konten");
+        assertFalse(kontenJson.contains("\"password\""), "Export mit Feldern, welche die Seite nicht zeigt");
+        // Nur lesen: auch mit gewaehlter Zeile bleiben die Knoepfe aus
+        tab2.locator("#listForm\\:entityTable_data tr").first().click();
+        tab2.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+        for (String knopf : List.of("Neu", "Bearbeiten", "Löschen", "Import")) {
+            assertTrue(tab2.locator("#listForm button").getByText(knopf, new Locator.GetByTextOptions().setExact(true))
+                    .locator("xpath=..").isDisabled(), knopf);
+        }
         MyUserEntity admin = userRepository.findByUsername(ADMIN_USER);
         admin.setVorname("nach dem Export");
         userRepository.save(admin);
