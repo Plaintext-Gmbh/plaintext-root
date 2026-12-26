@@ -30,7 +30,9 @@
                             <h:outputText rendered="#{a.status eq 'AKTIV'}" styleClass="pt-chip pt-chip-ok" value="#{i18n.t('Aktiv')}"/>
                             <h:outputText rendered="#{a.status eq 'WARTET'}" styleClass="pt-chip pt-chip-warnung" value="#{i18n.t('Wartet auf die Prüfung')}"/>
                             <h:outputText rendered="#{a.status eq 'STILLGELEGT'}" styleClass="pt-chip pt-chip-warnung" value="#{i18n.t('Stillgelegt, führt nicht mehr hierher')}"/>
+                            <h:outputText rendered="#{a.status eq 'ENTFERNT'}" styleClass="pt-chip" value="#{i18n.t('Entfernt, der Name bleibt für Sie reserviert')}"/>
                             <p:commandButton value="#{i18n.t('Jetzt prüfen')}" icon="pi pi-refresh" styleClass="ui-button-outlined"
+                                             rendered="#{a.status ne 'ENTFERNT'}"
                                              action="#{mandatAdressenBackingBean.pruefen()}" process="@this" update="@form">
                                 <f:param name="ptZeilenSchluessel" value="#{a.adresse}"/>
                             </p:commandButton>
@@ -40,10 +42,18 @@
                                 <f:param name="ptZeilenSchluessel" value="#{a.adresse}"/>
                             </p:commandButton>
                             <p:commandButton value="#{i18n.t('Entfernen')}" icon="pi pi-times" styleClass="ui-button-outlined ui-button-danger"
+                                             rendered="#{a.status ne 'ENTFERNT'}"
                                              action="#{mandatAdressenBackingBean.entfernen()}" process="@this" update="@form">
                                 <f:param name="ptZeilenSchluessel" value="#{a.adresse}"/>
                                 <p:confirm header="#{i18n.t('Bestätigung')}" icon="pi pi-exclamation-triangle"
                                            message="#{i18n.t('Die Adresse zeigt danach nichts mehr, auch Links in schon gesendeten Mails nicht. Entfernen?')}"/>
+                            </p:commandButton>
+                            <p:commandButton value="#{i18n.t('Reservierung aufheben')}" icon="pi pi-times" styleClass="ui-button-outlined ui-button-danger"
+                                             rendered="#{a.status eq 'ENTFERNT' and mandatAdressenBackingBean.darfFreigeben}"
+                                             action="#{mandatAdressenBackingBean.freigeben()}" process="@this" update="@form">
+                                <f:param name="ptZeilenSchluessel" value="#{a.adresse}"/>
+                                <p:confirm header="#{i18n.t('Bestätigung')}" icon="pi pi-exclamation-triangle"
+                                           message="#{i18n.t('Danach kann jeder Mandant diesen Namen eintragen, und alte Links führen zu ihm. Aufheben?')}"/>
                             </p:commandButton>
                         </li>
                     </ui:repeat>

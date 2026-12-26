@@ -382,8 +382,38 @@ class AdressenIT {
         assertThat(service.ort(zweite).mandat()).isEqualTo("studio-a");
         service.allePruefen();
         assertThat(service.ort(zweite)).isEqualTo(AdressenService.Ort.UNBEKANNT);
-        service.entfernen(zweite);
-        assertThat(service.adressen()).extracting(MandatAdresse::getAdresse).containsExactly(A);
+        service.entfernen(service.hinzufuegen("dritte").getAdresse());
+        assertThat(service.adressen()).as("nie aktiv, ganz weg").extracting(MandatAdresse::getAdresse).containsExactly(A, zweite);
+    }
+
+    @Test
+    void einmalAktiveAdresse_bleibtFuerIhrMandatReserviert_bisRootSieFreigibt() {
+        when(pruefung.fuehrtHierher(anyString(), anyString())).thenReturn(true); // DNS still leads here
+        alsAdmin("STUDIO-A");
+        service.entfernen(A);
+        service.allePruefen();
+        assertThat(service.jetztPruefen(A)).isEqualTo(Status.ENTFERNT);
+        assertThat(service.ort(A)).isEqualTo(AdressenService.Ort.UNBEKANNT);
+        assertThatThrownBy(() -> service.freigeben(A)).isInstanceOf(AccessDeniedException.class);
+
+        alsAdmin("STUDIO-B");
+        assertThatThrownBy(() -> service.hinzufuegen(A)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.freigeben(A)).isInstanceOf(IllegalArgumentException.class);
+
+        alsAdmin("STUDIO-A");
+        service.hinzufuegen(A);
+        service.entfernen(A);
+        assertThat(service.adressen()).as("erneut entfernt, weiter reserviert").extracting(MandatAdresse::getStatus).containsExactly(Status.ENTFERNT);
+        service.hinzufuegen(A);
+        assertThat(service.jetztPruefen(A)).isEqualTo(Status.AKTIV);
+        assertThat(service.ort(A).mandat()).isEqualTo("studio-a");
+
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("root", "", "ROLE_ROOT", "PROPERTY_MANDAT_STUDIO-A"));
+        assertThatThrownBy(() -> service.freigeben(A)).as("noch aktiv").isInstanceOf(IllegalArgumentException.class);
+        service.entfernen(A);
+        service.freigeben(A);
+        alsAdmin("STUDIO-B");
+        assertThat(service.hinzufuegen(A).getMandat()).isEqualTo("studio-b");
     }
 
     @Test

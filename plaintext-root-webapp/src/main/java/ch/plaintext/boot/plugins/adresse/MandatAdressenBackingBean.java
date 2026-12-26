@@ -64,6 +64,17 @@ public class MandatAdressenBackingBean {
         });
     }
 
+    public void freigeben() {
+        ausfuehren(() -> {
+            service.freigeben(ZeilenSchluessel.text());
+            FacesMessages.info("Die Adresse ist wieder frei für alle.");
+        });
+    }
+
+    public boolean isDarfFreigeben() {
+        return service.isDarfFreigeben();
+    }
+
     private void ausfuehren(Runnable aktion) {
         try {
             aktion.run();

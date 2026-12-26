@@ -3,7 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.adresse;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -16,7 +18,11 @@ public interface MandatAdresseRepository extends JpaRepository<MandatAdresse, Lo
 
     Optional<MandatAdresse> findByAdresseAndMandat(String adresse, String mandat);
 
-    boolean existsByAdresse(String adresse);
+    Optional<MandatAdresse> findByAdresse(String adresse);
+
+    /** For every change of the status: the hourly check must not bring back an address that is being removed. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<MandatAdresse> findWithLockById(Long id);
 
     /** One statement, so that the partial unique index never sees two main addresses of a tenant. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)

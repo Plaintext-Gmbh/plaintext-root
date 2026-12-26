@@ -47,13 +47,17 @@ graph LR
 ## Administration
 
 `ADMIN` and `ROOT` enter addresses of the active tenant under *Admin → Addresses* or through MCP (`list_mandat_adressen`,
-`add_mandat_adresse`, `check_mandat_adresse`, `set_mandat_hauptadresse`, `delete_mandat_adresse`). At most five per tenant.
+`add_mandat_adresse`, `check_mandat_adresse`, `set_mandat_hauptadresse`, `delete_mandat_adresse`, `release_mandat_adresse`). At most five per tenant.
+
+**An address that was active once stays with its tenant.** Removing it only takes it out of service (`ENTFERNT`): DNS still leads here, so another
+tenant entering the name would get the visitors of old links at once. The tenant itself can enter it again; only `ROOT` releases it.
 
 An address counts only after the check: the application calls it from outside and expects the value it stored for it. That proves DNS,
 proxy and certificate in one go. `AdressenCron` repeats it every hour, switches waiting addresses on and suspends one after 24 failures
 in a row. The first active address becomes the main address. A change reaches the second slot within 15 seconds.
 
-**Per tenant, outside the application:** the DNS record and the route to the proxy. **Once per instance:** the proxy passes on the requested
+**Per tenant, outside the application:** the DNS record and the route to the proxy, but only after the right tenant has entered the address.
+A name that already leads here becomes active for whoever enters it first. **Once per instance:** the proxy passes on the requested
 host and replaces `X-Forwarded-Host` sent by a client; without access to the internet it also forwards the check to names with this ending.
 
 Domains of customers are not possible yet: `endung` is fixed, and `AdressPruefung` must go through `AusgehendesZiel` first.

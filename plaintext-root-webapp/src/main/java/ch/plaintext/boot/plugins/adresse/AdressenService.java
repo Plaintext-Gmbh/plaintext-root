@@ -177,7 +177,7 @@ public class AdressenService implements MandatAdressen {
     }
 
     boolean hatAdresse(String mandat) {
-        return isAn() && tabelle().values().stream().anyMatch(a -> a.getMandat().equalsIgnoreCase(mandat));
+        return isAn() && tabelle().values().stream().anyMatch(a -> a.getStatus() != Status.ENTFERNT && a.getMandat().equalsIgnoreCase(mandat));
     }
 
     /** A database that does not answer keeps the last state; without any state the request fails instead of guessing a tenant. */
@@ -233,8 +233,15 @@ public class AdressenService implements MandatAdressen {
     public MandatAdresse hinzufuegen(String eingabe) {
         String mandat = verwaltetesMandat();
         String adresse = pruefeName(eingabe);
-        if (repository.findByMandatOrderByAdresse(mandat).size() >= MAX_JE_MANDAT) {
+        if (repository.findByMandatOrderByAdresse(mandat).stream().filter(a -> a.getStatus() != Status.ENTFERNT).count() >= MAX_JE_MANDAT) {
             throw new IllegalArgumentException("Mehr Adressen sind nicht möglich. Entfernen Sie zuerst eine.");
+        }
+        MandatAdresse schon = repository.findByAdresse(adresse).orElse(null);
+        if (schon != null && (schon.getStatus() != Status.ENTFERNT || !schon.getMandat().equalsIgnoreCase(mandat))) {
+            throw new IllegalArgumentException("Diese Adresse ist schon vergeben.");
+        }
+        if (schon != null) {
+            return wiederEintragen(schon);
         }
         MandatAdresse a = new MandatAdresse();
         a.setAdresse(adresse);
@@ -242,9 +249,6 @@ public class AdressenService implements MandatAdressen {
         a.setPruefwert(UUID.randomUUID().toString());
         a.setErstelltVon(PlaintextSecurityHolder.getUser());
         try {
-            if (repository.existsByAdresse(adresse)) {
-                throw new IllegalArgumentException("Diese Adresse ist schon vergeben.");
-            }
             a = repository.saveAndFlush(a);
         } catch (DataIntegrityViolationException e) { // two at the same time
             throw new IllegalArgumentException("Diese Adresse ist schon vergeben.", e);
@@ -268,10 +272,46 @@ public class AdressenService implements MandatAdressen {
         return name + endung;
     }
 
+    /** The name stays reserved if it was ever active: DNS still leads here, so another tenant would get the visitors at once. */
     public void entfernen(String adresse) {
         MandatAdresse a = eigene(adresse);
-        repository.delete(a);
+        transaktion.executeWithoutResult(t -> repository.findWithLockById(a.getId()).ifPresent(b -> {
+            if (b.getStatus() == Status.WARTET) {
+                repository.delete(b);
+            } else {
+                b.setStatus(Status.ENTFERNT);
+                b.setHaupt(false);
+            }
+        }));
         geaendert("entfernt", a);
+    }
+
+    /** Gives the name of a removed address back to everybody. */
+    public void freigeben(String adresse) {
+        MandatAdresse a = eigene(adresse);
+        if (!isDarfFreigeben()) {
+            throw new AccessDeniedException("Eine reservierte Adresse gibt nur ROOT frei");
+        }
+        if (a.getStatus() != Status.ENTFERNT) {
+            throw new IllegalArgumentException("Entfernen Sie die Adresse zuerst.");
+        }
+        repository.delete(a);
+        geaendert("freigegeben", a);
+    }
+
+    public boolean isDarfFreigeben() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.getAuthorities().stream().anyMatch(r -> "ROLE_ROOT".equals(r.getAuthority()));
+    }
+
+    private MandatAdresse wiederEintragen(MandatAdresse a) {
+        MandatAdresse neu = transaktion.execute(t -> repository.findWithLockById(a.getId()).map(b -> {
+            b.setStatus(Status.STILLGELEGT); // not WARTET, or removing it once more would lose the reservation
+            b.setFehlversuche(0);
+            return b;
+        }).orElseThrow(() -> new IllegalArgumentException("Diese Adresse gibt es hier nicht.")));
+        geaendert("wieder eingetragen", neu);
+        return neu;
     }
 
     public void alsHauptadresse(String adresse) {
@@ -286,7 +326,7 @@ public class AdressenService implements MandatAdressen {
     private void hauptadresseSetzen(MandatAdresse a) {
         transaktion.executeWithoutResult(t -> {
             repository.ohneHauptadresse(a.getMandat());
-            repository.findById(a.getId()).ifPresent(neu -> neu.setHaupt(true));
+            repository.findWithLockById(a.getId()).filter(neu -> neu.getStatus() == Status.AKTIV).ifPresent(neu -> neu.setHaupt(true));
         });
     }
 
@@ -318,13 +358,13 @@ public class AdressenService implements MandatAdressen {
     /** Hourly: activates waiting addresses, takes those out of service that no longer lead here, and brings them back. */
     void allePruefen() {
         if (isAn()) {
-            repository.findAll().forEach(this::pruefen);
+            repository.findAll().stream().filter(a -> a.getStatus() != Status.ENTFERNT).forEach(this::pruefen);
         }
     }
 
     private Status pruefen(MandatAdresse a) {
         boolean ok = pruefung.fuehrtHierher(a.getAdresse(), a.getPruefwert()); // outside the transaction, it may take seconds
-        MandatAdresse neu = transaktion.execute(t -> repository.findById(a.getId()).map(b -> ergebnis(b, ok)).orElse(null));
+        MandatAdresse neu = transaktion.execute(t -> repository.findWithLockById(a.getId()).map(b -> ergebnis(b, ok)).orElse(null));
         if (neu == null) { // removed meanwhile
             return Status.WARTET;
         }
@@ -336,6 +376,9 @@ public class AdressenService implements MandatAdressen {
     }
 
     private MandatAdresse ergebnis(MandatAdresse a, boolean ok) {
+        if (a.getStatus() == Status.ENTFERNT) { // meanwhile, or asked for by hand
+            return a;
+        }
         a.setGeprueftAm(Instant.now());
         a.setFehlversuche(ok ? 0 : a.getFehlversuche() + 1);
         if (ok) {

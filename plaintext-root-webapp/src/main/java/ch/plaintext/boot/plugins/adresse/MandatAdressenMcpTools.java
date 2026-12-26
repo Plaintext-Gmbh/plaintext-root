@@ -28,7 +28,7 @@ public class MandatAdressenMcpTools {
     private final AdressenService service;
 
     @McpTool(name = "list_mandat_adressen", description = "Listet die eigenen Adressen des aktuellen Mandanten mit Stand (WARTET, AKTIV, "
-            + "STILLGELEGT) und Hauptadresse. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
+            + "STILLGELEGT, ENTFERNT = nur noch reserviert) und Hauptadresse. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public String listMandatAdressen() {
         return antwort(() -> {
@@ -65,13 +65,23 @@ public class MandatAdressenMcpTools {
         });
     }
 
-    @McpTool(name = "delete_mandat_adresse", description = "Entfernt eine Adresse des aktuellen Mandanten. Sie zeigt danach nichts mehr und kann "
-            + "neu vergeben werden, Links in schon gesendeten Mails gehen nicht mehr. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
+    @McpTool(name = "delete_mandat_adresse", description = "Entfernt eine Adresse des aktuellen Mandanten. Sie zeigt danach nichts mehr. War sie "
+            + "einmal aktiv, bleibt der Name für diesen Mandanten reserviert. Links in schon gesendeten Mails gehen nicht mehr. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public String deleteMandatAdresse(@McpToolParam(description = "ganze Adresse aus list_mandat_adressen") String adresse) {
         return antwort(() -> {
             service.entfernen(adresse);
             return adresse + " ist entfernt.";
+        });
+    }
+
+    @McpTool(name = "release_mandat_adresse", description = "Gibt den reservierten Namen einer entfernten Adresse frei, danach kann ihn jeder "
+            + "Mandant eintragen. Alte Links führen dann zu ihm. Erfordert Scope ADMIN sowie die Rolle ROOT.")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public String releaseMandatAdresse(@McpToolParam(description = "ganze Adresse aus list_mandat_adressen") String adresse) {
+        return antwort(() -> {
+            service.freigeben(adresse);
+            return adresse + " ist wieder frei.";
         });
     }
 

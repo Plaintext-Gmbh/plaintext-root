@@ -21,7 +21,8 @@ import java.time.Instant;
 @Data
 public class MandatAdresse {
 
-    public enum Status { WARTET, AKTIV, STILLGELEGT }
+    /** Whatever was {@link #AKTIV} once stays with its tenant: old links must never lead to another one. {@link #ENTFERNT} keeps the name. */
+    public enum Status { WARTET, AKTIV, STILLGELEGT, ENTFERNT }
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
