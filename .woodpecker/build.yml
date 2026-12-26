@@ -438,3 +438,18 @@ steps:
     commands:
       - . .woodpecker/waechter.sh
       - sh .woodpecker/allure-bericht.sh
+
+  # Karte 3262: a red nightly run must be noticed, there is no pull request that shows it.
+  nacht-meldung:
+    image: maven:3.10-eclipse-temurin-25
+    when:
+      - event: cron
+        status: [failure]
+    environment:
+      PUSHOVER_APP_TOKEN:
+        from_secret: pushover_app_token
+      PUSHOVER_USER_KEY:
+        from_secret: pushover_user_key
+    commands:
+      - . .woodpecker/waechter.sh
+      - sh .woodpecker/nacht-meldung.sh
