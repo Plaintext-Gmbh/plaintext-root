@@ -64,9 +64,20 @@ class LogTest {
             "/nosec/files/upload/Ab3dEf6hIj9kLmNoPqRsTuVwXyZ01234/00112233445566778899aabbccddeeff, /nosec/files/upload/Ab3d***/0011***",
             "/nosec/khost/01234567-89ab-cdef-0123-456789abcdef, /nosec/khost/0123***",
             "/x/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwcm9iZSJ9.c2lnbmF0dXI, /x/eyJh***",
-            "/x/0123456789abcdef0123;jsessionid=***/y, /x/0123***;jsessionid=***/y"})
+            "/x/0123456789abcdef0123;jsessionid=***/y, /x/0123***;jsessionid=***/y",
+            "/index.html;jsessionid=0123456789ABCDEF0123456789ABCDEF, /index.html;jsessionid=0123***",
+            "/x/AbcDefGhiJklMnoPqrStuVwx, /x/AbcD***",
+            "/ticket/AB12CD34EF56, /ticket/AB12***",
+            "/ticket/AB12CD34EF56.pdf, /ticket/AB12***.pdf"})
     void kuerztSchluesselImPfad(String pfad, String erwartet) {
         assertEquals(erwartet, Log.pfad(pfad));
+    }
+
+    /** A link at the end of a sentence: the mail program takes the character along, the key is still valid. */
+    @ParameterizedTest
+    @ValueSource(strings = {".", "...", ",", ")", " ", ":", "@", "!", ".ics."})
+    void satzzeichenNachDemSchluessel(String danach) {
+        assertEquals("/x/Ab3d***" + danach, Log.pfad("/x/Ab3dEf6hIj9kLmNoPqRsTuVwXyZ01234" + danach));
     }
 
     @ParameterizedTest

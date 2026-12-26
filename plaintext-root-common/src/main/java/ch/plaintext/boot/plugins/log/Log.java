@@ -31,11 +31,13 @@ public final class Log {
 
     private static final String MASK = "***";
     /**
-     * A path segment of 20 or more characters with a digit: the shape of keys in links. One file extension stays
-     * ({@code .ics}), further long parts belong to the key (JWT). The same rule is in the nginx access log format.
+     * The shape of keys in links: 20 or more characters with a digit or three capitals, after a slash or as the value of a
+     * path parameter. Shorter only the ticket codes after {@code /ticket/}. One file extension stays ({@code .ics}), further
+     * long parts belong to the key (JWT). The same rule is in the nginx access log format.
      */
-    private static final Pattern SCHLUESSEL_IM_PFAD = Pattern.compile("(?<=/)(?=[a-zA-Z_%~=+-]*[0-9])([\\w%~=+-]{4})"
-            + "[\\w%~=+-]{16,}+(?:\\.[\\w-]{6,}+)*+(?=(?:\\.[A-Za-z0-9]{1,5})?(?:[/;]|$))");
+    private static final Pattern SCHLUESSEL_IM_PFAD = Pattern.compile("(?:(?<=/ticket/)|(?<=[/=])(?=[\\w%~=+-]{20})"
+            + "(?=[a-zA-Z_%~=+-]*[0-9]|(?:[a-z_%~=+-]*[A-Z]){3}))([\\w%~=+-]{4})[\\w%~=+-]{4,}+(?:\\.[\\w-]{6,}+)*+"
+            + "(?=(?:\\.[A-Za-z0-9]{1,5})?\\.*(?:[^\\w.%~=+-]|$))");
 
     private Log() {
     }
