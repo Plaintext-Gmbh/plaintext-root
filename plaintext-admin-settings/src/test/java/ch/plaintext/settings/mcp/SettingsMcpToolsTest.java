@@ -291,6 +291,19 @@ class SettingsMcpToolsTest {
     }
 
     @Test
+    @DisplayName("Obere Leiste: Admin im eigenen Mandanten ja, für alle Mandanten nur ROOT (Karte 3282)")
+    void obereLeisteJeMandat() {
+        alsGlobalerAdmin();
+        assertThat(tools.setSetting("oberflaeche.topbar ", "false", "BOOLEAN", null)).contains("erfordern die Rolle ROOT");
+        assertThat(tools.deleteSetting("oberflaeche.topbar")).contains("erfordern die Rolle ROOT");
+        verify(settingsService, never()).setSetting(anyString(), anyString(), anyString(), anyString(), any());
+
+        alsAdmin();
+        assertThat(tools.setSetting("oberflaeche.topbar", "false", "BOOLEAN", null)).contains("angelegt");
+        verify(settingsService).setSetting("oberflaeche.topbar", "plaintext", "false", "BOOLEAN", null);
+    }
+
+    @Test
     @DisplayName("Globaler Admin-Token darf Modul-Zugriffsschlüssel nicht löschen")
     void globalerAdminDarfZugriffNichtLoeschen() {
         alsGlobalerAdmin();

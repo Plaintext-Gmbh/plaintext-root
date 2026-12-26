@@ -63,6 +63,7 @@ class SeitenHuelleTest {
     void andereEndungIstEinFehler() {
         anfrage("/app/seite");
         assertThrows(IllegalStateException.class, huelle::menue);
+        assertThrows(IllegalStateException.class, huelle::pfad, "auch ohne Menü, siehe huelle/seite.html");
     }
 
     @Test

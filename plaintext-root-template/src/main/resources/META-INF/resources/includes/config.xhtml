@@ -109,6 +109,19 @@
                 </a>
             </div>
 
+            <!-- Karte 3282: for the whole tenant, the server checks the role again (KopfzeileController) -->
+            <ui:fragment rendered="#{topbarAnzeige != null and topbarAnzeige.setzbar}">
+                <hr/>
+                <h5>#{i18n.t('Obere Leiste')}</h5>
+                <label class="pt-topbar-schalter">
+                    <input type="checkbox" data-pt-topbar="" checked="#{topbarAnzeige.eingeschaltet ? 'checked' : null}"
+                           data-ok="#{i18n.t('Gespeichert, gilt für alle ab der nächsten Seite.')}" data-fehler="#{i18n.t('Nicht gespeichert, bitte die Seite neu laden.')}"/>
+                    <span>#{i18n.t('Obere Leiste für alle anzeigen')}</span>
+                </label>
+                <small class="pt-topbar-hinweis">#{i18n.t('Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.')}</small>
+                <small id="pt-topbar-meldung" class="pt-topbar-hinweis" role="status"></small>
+            </ui:fragment>
+
             <script src="#{request.contextPath}/plaintext-layout/js/config.js"></script>
         </h:form>
     </div>

@@ -39,17 +39,9 @@ public class SeitenHuelle {
     public record Punkt(String titel, String icon, String url, List<Punkt> kinder, boolean aktiv) {
     }
 
-    /**
-     * Menu of the logged-in user with the open page marked.
-     *
-     * @throws IllegalStateException if the address does not end in .html: the page access guard checks page
-     *                               extensions only, any other address would be open to every logged-in user
-     */
+    /** Menu of the logged-in user with the open page marked. */
     public List<Punkt> menue() {
         String pfad = pfad();
-        if (!pfad.endsWith(".html")) {
-            throw new IllegalStateException("Adresse einer Seite muss auf .html enden (Seitenschutz): " + pfad);
-        }
         MenuModel model = menue.getObject().buildMenuModel();
         MenuSeitenAlias a = alias.getIfAvailable();
         Map<String, String> parameter = anfrage().getParameterMap().entrySet().stream()
@@ -58,9 +50,19 @@ public class SeitenHuelle {
         return punkte(model.getElements());
     }
 
-    /** Address of the page within the application, e.g. {@code /vertraege.html}. */
+    /**
+     * Address of the page within the application, e.g. {@code /vertraege.html}. The frame asks for it on every page, also
+     * without the menu (Karte 3282).
+     *
+     * @throws IllegalStateException if the address does not end in .html: the page access guard checks page
+     *                               extensions only, any other address would be open to every logged-in user
+     */
     public String pfad() {
-        return UrlPathHelper.defaultInstance.getPathWithinApplication(anfrage());
+        String pfad = UrlPathHelper.defaultInstance.getPathWithinApplication(anfrage());
+        if (!pfad.endsWith(".html")) {
+            throw new IllegalStateException("Adresse einer Seite muss auf .html enden (Seitenschutz): " + pfad);
+        }
+        return pfad;
     }
 
     public String kontext() {
