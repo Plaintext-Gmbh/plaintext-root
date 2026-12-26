@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -152,6 +153,29 @@ public class AdressenService implements MandatAdressen {
                 .max(Comparator.comparing(MandatAdresse::isHaupt).thenComparing(MandatAdresse::getAdresse)).map(a -> "https://" + a.getAdresse()).orElse(vorgabe);
     }
 
+    @Override
+    public boolean istZuBesuch() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        Long id = isAn() && auth != null ? PlaintextSecurityHolder.getId() : null;
+        return id != null && id > 0 && istKundschaft(rechte(auth))
+                && !PlaintextSecurityHolder.getMandat().equalsIgnoreCase(PlaintextSecurityHolder.getMandatForUser(id));
+    }
+
+    /** Under the address of a tenant, and for customers anywhere, the address alone decides; there is nothing to switch. */
+    public boolean mandatIstFest() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return isAn() && (mandatDesRequests() != null || auth != null && istKundschaft(rechte(auth)));
+    }
+
+    private static List<String> rechte(Authentication auth) {
+        return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
+    }
+
+    /** Customers of other tenants are welcome where anybody may register. */
+    boolean nimmtKundschaftAuf(String mandat) {
+        return setup.isSelfRegistrationEnabled(mandat);
+    }
+
     boolean hatAdresse(String mandat) {
         return isAn() && tabelle().values().stream().anyMatch(a -> a.getMandat().equalsIgnoreCase(mandat));
     }
@@ -183,7 +207,7 @@ public class AdressenService implements MandatAdressen {
      */
     public boolean darfZu(MyUserEntity konto, Collection<String> rechte, String mandat) {
         return konto != null && (mandat.equalsIgnoreCase(konto.getMandat()) || rechte.stream().map(AdressenService::rolle).anyMatch("root"::equals)
-                || istKundschaft(konto.getRoles()) && istKundschaft(rechte) && setup.isSelfRegistrationEnabled(mandat));
+                || istKundschaft(konto.getRoles()) && istKundschaft(rechte) && nimmtKundschaftAuf(mandat));
     }
 
     /** Only the roles every new account gets. Takes role names as well as authorities. */

@@ -213,6 +213,11 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         return a == null ? null : a.mandatDesRequests();
     }
 
+    private boolean mandatIstFest() {
+        AdressenService a = adressen == null ? null : adressen.getIfAvailable();
+        return a != null && a.mandatIstFest();
+    }
+
     /** Card 3280, only for {@code AdressFilter}, which has checked the access: for this session, not stored. */
     public void arbeiteInMandat(String mandat) {
         applyMandatAuthority(mandat);
@@ -344,8 +349,8 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
 
     @Override
     public Set<String> getAllowedMandate() {
-        // Card 3280: under the address of a tenant there is no other one to switch to, not even for ROOT.
-        if (mandatDerAdresse() != null) {
+        // Card 3280: the address decides, for ROOT under the address of a tenant and for customers everywhere
+        if (mandatIstFest()) {
             return Set.of(getMandat().toLowerCase(Locale.ROOT));
         }
         // ROOT may switch between all tenants (as before).
@@ -396,7 +401,8 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
 
     @Override
     public void switchActiveMandat(String mandat) {
-        if (mandat == null || mandat.trim().isEmpty()) {
+        // Card 3280: a tenant that comes from the address must never be stored, not even by switching to the same one
+        if (mandat == null || mandat.trim().isEmpty() || mandatIstFest()) {
             return;
         }
         String target = mandat.toLowerCase();

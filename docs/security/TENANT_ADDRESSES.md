@@ -27,10 +27,14 @@ graph LR
   Roles belong to the account and not to the tenant, therefore nobody with any further role gets into a second tenant this way.
 - A customer keeps one account and one home tenant. The other tenant applies to the session only, nothing is stored. Each tenant sees only
   its own data, as everywhere.
-- Under the address of a tenant there is no other tenant to switch to, not even for `ROOT`.
+- Under the address of a tenant there is no other tenant to switch to, not even for `ROOT`; for customers that holds everywhere. The switch in
+  the header then stores nothing.
+- While a customer works in a tenant that is not the own one (`MandatAdressen.istZuBesuch()`), nothing is issued that outlives the session. API
+  tokens check that; a module with credentials of its own must do the same.
+- `plaintext.selfservice.standard-rollen` count as customer roles in every tenant, so never put an administrative role there.
 - A session used under the address of another tenant ends.
 - **The instance's own address** works as before. Only customers of a tenant with an address of its own work there in
-  `plaintext.selfservice.default-mandat`, the tenant whose public pages that address shows.
+  `plaintext.selfservice.default-mandat`, the tenant whose public pages that address shows, if self-registration is on there.
 - New accounts (e-mail code, registration, OIDC) belong to the tenant of the address.
 
 ## Links

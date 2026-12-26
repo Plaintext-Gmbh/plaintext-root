@@ -19,4 +19,10 @@ public interface MandatAdressen {
      * @param vorgabe applies when the tenant has no active main address
      */
     String basis(String mandat, String vorgabe);
+
+    /**
+     * Does a customer work in a tenant right now that is not the own one? That holds for the session only. Nothing may be
+     * issued then that outlives it, such as an API token: roles are read again later, and the account may have more by then.
+     */
+    boolean istZuBesuch();
 }

@@ -105,7 +105,8 @@ public class AdressFilter extends OncePerRequestFilter {
         String aktuell = security.getMandat();
         if (ort.mandat() == null) {
             String offen = adressen.oeffentlichesMandat();
-            if (!offen.equalsIgnoreCase(aktuell) && adressen.hatAdresse(aktuell) && adressen.istKundschaft(rechte)) {
+            if (!offen.equalsIgnoreCase(aktuell) && adressen.hatAdresse(aktuell) && adressen.istKundschaft(rechte)
+                    && adressen.nimmtKundschaftAuf(offen)) {
                 security.arbeiteInMandat(offen);
             }
             return true;

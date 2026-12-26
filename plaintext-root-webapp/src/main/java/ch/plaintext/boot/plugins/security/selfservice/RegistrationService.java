@@ -206,7 +206,7 @@ public class RegistrationService {
 
         // Karte 2596: der eigene Mandant traegt die Adresse im Namen, darum nicht ins Log
         log.info("Self-registration completed for {} on mandat={}", Log.mail(token.getEmail()),
-                token.isEinladung() || !properties.isMandantJeRegistrierung() ? mandat : "(eigener)");
+                token.isEinladung() || !mandantJeRegistrierung() ? mandat : "(eigener)");
         return RegistrationResult.success(token.getEmail());
     }
 
@@ -223,6 +223,12 @@ public class RegistrationService {
     }
 
     /** @return tenant of the new account, or {@code null} if the account exists by now (Karte 3184) */
+    /** Karte 3280: under the address of another tenant the new account belongs to that one. */
+    private boolean mandantJeRegistrierung() {
+        return properties.isMandantJeRegistrierung()
+                && (adressen == null || properties.getDefaultMandat().equalsIgnoreCase(adressen.oeffentlichesMandat()));
+    }
+
     private String kontoAnlegen(String email, String mandatVorgabe, String password, boolean einladung) {
         MyUserEntity user = userRepository.neuesKonto(email); // before the tenant, or the slower one fails there
         if (user == null) {
@@ -234,7 +240,7 @@ public class RegistrationService {
         // "ROLE_ROLE_USER" (ineffective). Correct is "user" (card 306, existing data migrated via Flyway).
         user.addRole("user");
         // Karte 2560: eine Einladung bleibt im Mandanten des Einladenden.
-        String mandat = !einladung && properties.isMandantJeRegistrierung()
+        String mandat = !einladung && mandantJeRegistrierung()
                 ? neuerMandant(email) : mandatVorgabe.toLowerCase();
         user.addRole("PROPERTY_MANDAT_" + mandat);
         properties.getStandardRollen().stream()
@@ -253,7 +259,7 @@ public class RegistrationService {
      */
     @Transactional
     public java.util.Set<String> rollenFuerNeuesKonto(String email) {
-        if (!properties.isMandantJeRegistrierung()) {
+        if (!mandantJeRegistrierung()) {
             return java.util.Set.of();
         }
         java.util.Set<String> rollen = new java.util.LinkedHashSet<>();

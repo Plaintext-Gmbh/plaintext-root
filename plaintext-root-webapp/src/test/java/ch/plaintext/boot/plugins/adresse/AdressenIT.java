@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.adresse;
 
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.SystemMailSender;
+import ch.plaintext.apitoken.IApiTokenService;
 import ch.plaintext.boot.plugins.adresse.MandatAdresse.Status;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -105,6 +106,8 @@ class AdressenIT {
     @Autowired
     EigeneAdresse eigeneAdresse;
     @Autowired
+    IApiTokenService tokens;
+    @Autowired
     JdbcTemplate jdbc;
     @MockitoBean
     AdressPruefung pruefung;
@@ -117,6 +120,7 @@ class AdressenIT {
     void zweiStudios() {
         jdbc.update("DELETE FROM EMAIL_ANMELDUNG");
         jdbc.update("DELETE FROM mandat_adresse");
+        jdbc.update("DELETE FROM user_mandate WHERE username LIKE '%@example.com'");
         users.deleteAll(users.findAll().stream().filter(u -> u.getUsername().endsWith("@example.com")).toList());
         for (String mandat : List.of("default", "studio-a", "studio-b")) {
             SetupConfig c = setup.getOrCreate(mandat);
@@ -395,5 +399,75 @@ class AdressenIT {
         } finally {
             jdbc.execute("ALTER TABLE mandat_adresse_weg RENAME TO mandat_adresse");
         }
+    }
+
+    private int wechseln(Browser b, String mandat) {
+        b.get("/myuser.html"); // for the CSRF token
+        return b.post("/api/kopfzeile/mandat", Map.of("mandat", mandat)).statusCode();
+    }
+
+    private void nichtsGespeichert(String heimat) {
+        assertThat(users.findByUsername(KUNDIN).getMandat()).isEqualTo(heimat);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_mandate WHERE username = ?", Integer.class, KUNDIN)).isZero();
+    }
+
+    @Test
+    void mandatwechsel_speichertFuerKundschaftNichts_auchNichtNachEinemRollenwechsel() {
+        konto(KUNDIN, "studio-a");
+        Browser b = new Browser(B);
+        b.mitPasswort(KUNDIN);
+        assertThat(b.mandat()).isEqualTo("studio-b [studio-b]");
+        assertThat(wechseln(b, "studio-b")).isEqualTo(204);
+        nichtsGespeichert("studio-a");
+
+        Browser h = new Browser(HAUPT);
+        h.mitPasswort(KUNDIN);
+        assertThat(h.mandat()).isEqualTo("default [default]");
+        assertThat(wechseln(h, "studio-a")).isEqualTo(204);
+        assertThat(wechseln(h, "default")).isEqualTo(204);
+        nichtsGespeichert("studio-a");
+
+        MyUserEntity u = users.findByUsername(KUNDIN);
+        u.addRole("admin");
+        users.save(u);
+        Browser admin = new Browser(HAUPT);
+        admin.mitPasswort(KUNDIN);
+        wechseln(admin, "default");
+        wechseln(admin, "studio-b");
+        assertThat(admin.mandat()).isEqualTo("studio-a [studio-a]");
+    }
+
+    @Test
+    void rootUnterDerAdresseEinesStudios_behaeltSeinHeimatmandat() {
+        konto("chef@example.com", "default", "root");
+        Browser b = new Browser(B);
+        b.mitPasswort("chef@example.com");
+        assertThat(b.mandat()).isEqualTo("studio-b [studio-b]");
+        wechseln(b, "studio-b");
+        assertThat(users.findByUsername("chef@example.com").getMandat()).isEqualTo("default");
+    }
+
+    @Test
+    void apiToken_nurImEigenenMandat() {
+        konto(KUNDIN, "studio-a");
+        Long id = users.findByUsername(KUNDIN).getId();
+        for (String mandat : List.of("studio-a", "studio-b")) {
+            SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(KUNDIN, "",
+                    "ROLE_USER", "PROPERTY_MYUSERID_" + id, "PROPERTY_MANDAT_" + mandat));
+            assertThat(service.istZuBesuch()).as(mandat).isEqualTo("studio-b".equals(mandat));
+        }
+        assertThatThrownBy(() -> tokens.createToken(id, "studio-b", "t", KUNDIN, 30)).isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("nur unter der Adresse");
+    }
+
+    @Test
+    void hauptAdresseOhneSelbstregistrierung_kundschaftBleibtImEigenenMandat() {
+        SetupConfig c = setup.getOrCreate("default");
+        c.setSelfRegistrationEnabled(false);
+        setup.save(c);
+        konto(KUNDIN, "studio-a");
+        Browser h = new Browser(HAUPT);
+        h.mitPasswort(KUNDIN);
+        assertThat(h.mandat()).isEqualTo("studio-a [studio-a]");
     }
 }
