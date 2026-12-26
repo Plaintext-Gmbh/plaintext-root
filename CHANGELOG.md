@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- A request of a signed-in person no longer waits for a database connection to read the switch for session recording. The switch is now
+  read where the recording is written, beside the request, and still takes effect at once (Karte 3258).
+
 ## [3.215.0] - 2026-12-25
 
 ### Changed

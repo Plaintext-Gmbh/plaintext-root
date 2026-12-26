@@ -760,6 +760,29 @@ class SecurityTest {
         assertAnmeldungVerlangt(session);
     }
 
+    // --- Karte 3258: recording the session never holds up the request -----------------------
+
+    @Autowired
+    private javax.sql.DataSource dataSource;
+
+    @Test
+    void ohneFreieVerbindungWartetDieAnfrageNichtAufDieSitzungsaufzeichnung() throws Exception {
+        AngemeldeteSession session = meldeTestUserAn();
+        var pool = dataSource.unwrap(com.zaxxer.hikari.HikariDataSource.class);
+        var alle = new java.util.ArrayList<java.sql.Connection>();
+        try {
+            while (alle.size() < pool.getMaximumPoolSize()) {
+                alle.add(pool.getConnection());
+            }
+            assertTimeoutPreemptively(java.time.Duration.ofSeconds(2), () ->
+                    assertEquals(HttpStatus.OK, hole(session.cookie(), "/nosec/version").getStatusCode()));
+        } finally {
+            for (java.sql.Connection c : alle) {
+                c.close();
+            }
+        }
+    }
+
     // --- Karte 3050: Rest des Audits --------------------------------------------------------
 
     @Autowired
