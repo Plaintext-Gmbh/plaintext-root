@@ -5,18 +5,23 @@ package ch.plaintext.boot.plugins.security.service;
 
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.sql.ResultSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -32,16 +37,26 @@ public class KontosperreService {
     private record Konto(long id, String username, boolean root, boolean gesperrt) {
     }
 
-    private static final long WARNUNG_ABSTAND = TimeUnit.MINUTES.toNanos(1);
+    /** One running query; everybody who asks for the same account meanwhile waits for its answer. */
+    private record Abfrage(CompletableFuture<Boolean> antwort, long beginn) {
+        long alter() {
+            return System.nanoTime() - beginn;
+        }
+    }
+
+    private static final long WARTEN = TimeUnit.SECONDS.toNanos(1);
+    private static final long EINE_MINUTE = TimeUnit.MINUTES.toNanos(1);
 
     private final JdbcTemplate jdbc;
-    /** For the query on every request: a blocked table must not hold up every page. */
+    /** For the query on every request: gives its connection back when the table is blocked. */
     private final JdbcTemplate jdbcMitZeitgrenze;
     private final MyUserRepository userRepository;
     private final AnmeldedatenWiderruf anmeldedatenWiderruf;
     /** Accounts last seen as locked on this instance; only asked when the database does not answer. */
     private final Set<Long> gesperrtGesehen = ConcurrentHashMap.newKeySet();
-    private final AtomicLong letzteWarnung = new AtomicLong(System.nanoTime() - WARNUNG_ABSTAND);
+    /** Changes to one account's entry and to {@link #gesperrtGesehen} happen together, inside {@code compute}. */
+    private final Map<Long, Abfrage> laufend = new ConcurrentHashMap<>();
+    private final AtomicLong letzteWarnung = new AtomicLong(System.nanoTime() - EINE_MINUTE);
 
     public KontosperreService(JdbcTemplate jdbc, MyUserRepository userRepository, AnmeldedatenWiderruf anmeldedatenWiderruf) {
         this.jdbc = jdbc;
@@ -69,7 +84,10 @@ public class KontosperreService {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
             @Override
             public void afterCommit() {
-                merke(userId, sperren);
+                laufend.compute(userId, (id, veraltet) -> { // a query from before must not bring back the old state
+                    merke(id, sperren);
+                    return null;
+                });
             }
         });
         if (sperren) {
@@ -104,22 +122,55 @@ public class KontosperreService {
     }
 
     /**
-     * For every request of a signed-in person; JDBC, so no connection stays bound to the request (card 659). Without an answer
-     * from the database within a second, whoever this instance has seen as locked stays out and everybody else gets through.
+     * For every request of a signed-in person; JDBC, so no connection stays bound to the request (card 659). Waits a second at
+     * most, also for a free connection. Without an answer, whoever this instance has seen as locked stays out and everybody
+     * else gets through.
      */
     public boolean istGesperrt(long userId) {
-        try {
-            boolean gesperrt = !jdbcMitZeitgrenze.queryForList("SELECT id FROM my_user_entity WHERE id = ? AND gesperrt",
-                    Long.class, userId).isEmpty();
-            merke(userId, gesperrt);
-            return gesperrt;
-        } catch (DataAccessException e) {
-            long jetzt = System.nanoTime();
-            long zuletzt = letzteWarnung.get();
-            if (jetzt - zuletzt >= WARNUNG_ABSTAND && letzteWarnung.compareAndSet(zuletzt, jetzt)) {
-                log.warn("Kontosperre nicht abfragbar, es gilt der letzte bekannte Stand (Meldung hoechstens einmal je Minute)", e);
+        Abfrage abfrage = laufend.compute(userId, (id, laeuft) -> {
+            if (laeuft != null && laeuft.alter() < EINE_MINUTE) { // older: the connection is dead, ask again
+                return laeuft;
             }
-            return gesperrtGesehen.contains(userId);
+            Abfrage neu = new Abfrage(new CompletableFuture<>(), System.nanoTime());
+            Thread.startVirtualThread(() -> frage(id, neu));
+            return neu;
+        });
+        try {
+            return abfrage.antwort().get(Math.max(0, WARTEN - abfrage.alter()), TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException | TimeoutException e) {
+            warne(e);
+        }
+        return gesperrtGesehen.contains(userId);
+    }
+
+    private void frage(long userId, Abfrage abfrage) {
+        Boolean[] gesperrt = {null};
+        try {
+            gesperrt[0] = jdbcMitZeitgrenze.query("SELECT 1 FROM my_user_entity WHERE id = ? AND gesperrt",
+                    (ResultSetExtractor<Boolean>) ResultSet::next, userId);
+        } catch (RuntimeException e) {
+            warne(e);
+        } finally {
+            laufend.computeIfPresent(userId, (id, aktuell) -> {
+                if (aktuell != abfrage) {
+                    return aktuell;
+                }
+                if (gesperrt[0] != null) {
+                    merke(id, gesperrt[0]);
+                }
+                return null;
+            });
+            abfrage.antwort().complete(gesperrtGesehen.contains(userId));
+        }
+    }
+
+    private void warne(Exception e) {
+        long jetzt = System.nanoTime();
+        long zuletzt = letzteWarnung.get();
+        if (jetzt - zuletzt >= EINE_MINUTE && letzteWarnung.compareAndSet(zuletzt, jetzt)) {
+            log.warn("Kontosperre nicht abfragbar, es gilt der letzte bekannte Stand (Meldung hoechstens einmal je Minute)", e);
         }
     }
 

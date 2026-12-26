@@ -8,23 +8,32 @@ import ch.plaintext.apitoken.ApiTokenRevocationLookup;
 import ch.plaintext.boot.plugins.security.magiclink.HashedOneTimeTokenService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
 import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.boot.plugins.security.service.KontosperreService.Ergebnis;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
 import ch.plaintext.testsupport.EmbeddedPg;
+import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.support.TransactionTemplate;
 
+import javax.sql.DataSource;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.net.CookieManager;
 import java.net.HttpCookie;
 import java.net.URI;
@@ -34,11 +43,18 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -77,6 +93,10 @@ class KontosperreIT {
     PlaintextSecurity security;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    AnmeldedatenWiderruf widerruf;
+    @Autowired
+    TransactionTemplate transaktion;
 
     private MyUserEntity konto;
 
@@ -299,6 +319,113 @@ class KontosperreIT {
         }
         assertThat(offen.angemeldet()).as("die Sitzung lebt noch").isTrue();
         assertThat(entsperrt.angemeldet()).as("Entsperren wirkt sofort").isTrue();
+    }
+
+    @Test
+    void leererPool_hoechstensEineSekundeUndBekanntGesperrteBleibenDraussen() throws Exception {
+        MyUserEntity offen = anlegen("user");
+        kontosperre.setze(konto.getId(), true);
+        HikariDataSource pool = jdbc.getDataSource().unwrap(HikariDataSource.class);
+        List<Connection> alle = new ArrayList<>();
+        try {
+            while (alle.size() < pool.getMaximumPoolSize()) {
+                alle.add(pool.getConnection());
+            }
+            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> assertThat(kontosperre.istGesperrt(konto.getId())).isTrue());
+            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> assertThat(kontosperre.istGesperrt(offen.getId())).isFalse());
+        } finally {
+            for (Connection c : alle) {
+                c.close();
+            }
+        }
+    }
+
+    /** The database for the query of the check only: it can keep back an answer that was already read, or be gone. */
+    private static final class Traege extends DelegatingDataSource {
+        private final AtomicInteger abfragen = new AtomicInteger();
+        private final CountDownLatch gelesen = new CountDownLatch(1);
+        private final CountDownLatch weiter = new CountDownLatch(1);
+        private final CountDownLatch weiterMitDenSpaeteren = new CountDownLatch(1);
+        private volatile boolean haelt = true;
+        private volatile boolean weg;
+        private volatile Thread erste;
+
+        Traege(DataSource ziel) {
+            super(ziel);
+        }
+
+        @Override
+        public Connection getConnection() throws SQLException {
+            Connection echt = super.getConnection();
+            if (!Thread.currentThread().isVirtual()) {
+                return echt;
+            }
+            CountDownLatch meins = abfragen.incrementAndGet() == 1 ? weiter : weiterMitDenSpaeteren;
+            if (weg) {
+                echt.close();
+                throw new SQLException("weg");
+            }
+            if (!haelt) {
+                return echt;
+            }
+            if (meins == weiter) {
+                erste = Thread.currentThread();
+            }
+            return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Connection.class}, (p, m, args) -> {
+                if (m.getName().equals("close")) { // after the row was read, before the caller gets it
+                    gelesen.countDown();
+                    meins.await();
+                }
+                try {
+                    return m.invoke(echt, args);
+                } catch (InvocationTargetException e) {
+                    throw e.getCause();
+                }
+            });
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true,false", "false,false", "true,true", "false,true"})
+    void verspaeteteAlteAntwortUeberschreibtDenNeuerenStandNicht(boolean sperren, boolean neueAbfrageLaeuftNoch) throws Exception {
+        kontosperre.setze(konto.getId(), !sperren);
+        Traege traege = new Traege(jdbc.getDataSource());
+        KontosperreService service = new KontosperreService(new JdbcTemplate(traege), users, widerruf);
+        try {
+            CompletableFuture<Boolean> alteAnfrage = CompletableFuture.supplyAsync(() -> service.istGesperrt(konto.getId()));
+            assertThat(traege.gelesen.await(5, TimeUnit.SECONDS)).isTrue();
+
+            transaktion.executeWithoutResult(t -> service.setze(konto.getId(), sperren));
+            traege.haelt = neueAbfrageLaeuftNoch;
+            assertThat(service.istGesperrt(konto.getId())).as("wirkt sofort").isEqualTo(sperren);
+            assertThat(traege.abfragen).as("fragt neu, statt auf die alte Abfrage zu warten").hasValue(2);
+
+            traege.weiter.countDown();
+            alteAnfrage.join();
+            traege.erste.join();
+            traege.weg = true;
+            assertThat(service.istGesperrt(konto.getId())).as("gemerkter Stand").isEqualTo(sperren);
+        } finally {
+            traege.weiter.countDown();
+            traege.weiterMitDenSpaeteren.countDown();
+        }
+    }
+
+    @Test
+    void vieleAnfragenEinesKontosLoesenEineAbfrageAus() throws Exception {
+        Traege traege = new Traege(jdbc.getDataSource());
+        KontosperreService service = new KontosperreService(new JdbcTemplate(traege), users, widerruf);
+        try (ExecutorService viele = Executors.newFixedThreadPool(30)) {
+            List<Callable<Boolean>> anfragen = Collections.nCopies(30, () -> service.istGesperrt(konto.getId()));
+            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
+                for (var f : viele.invokeAll(anfragen)) {
+                    assertThat(f.get()).isFalse();
+                }
+            });
+            assertThat(traege.abfragen).hasValue(1);
+        } finally {
+            traege.weiter.countDown();
+        }
     }
 
     private static int statusSchnell(Browser b, String pfad) {

@@ -88,7 +88,7 @@ and `--anmeldung-link`. A module that implements `AnmeldeRahmen` supplies the na
 - `ADMIN` cannot lock accounts with the `ROOT` or an operator role or with additional tenants elsewhere. Nobody locks the own
   account, and the last open `ROOT` account stays open: it can neither be locked nor deleted nor lose the
   role, neither in the user administration nor through the root user switch in the setup.
-- **Database without an answer:** the check on every request waits one second at most for the query. After that, whoever this
+- **Database without an answer:** the check on every request waits one second at most, also for a free connection. After that, whoever this
   instance has seen as locked stays out and everybody else gets through, with a warning in the log at most once a minute.
 - `ROOT` can still impersonate a locked person to look at the data. That is recorded like every impersonation.
 - Locking and unlocking is written to the audit log (`USER_LOCK`, `USER_UNLOCK`).
