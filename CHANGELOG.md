@@ -18,6 +18,8 @@ exhaustive.
   have an administration of their own (sessions, tokens, tenants of a user) are not imported either (Karte 3255).
 
 ### Fixed
+- A request of a signed-in person no longer waits for a database connection to read the switch for session recording. The switch is now
+  read where the recording is written, beside the request, and still takes effect at once (Karte 3258).
 - Data administration (`rootentities`): the JSON import reads the chosen file again. Import and download apply to the type the page
   shows, also when another tab has chosen a different one. A file whose fields do not match that type exactly is refused as a whole,
   and if one entry cannot be saved, none is. User accounts cannot be imported, their export stays
