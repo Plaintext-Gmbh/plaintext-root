@@ -12,6 +12,9 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Rule `PlaintextI18nWiderspruchTest` also compares with the released `plaintext-guild-…` modules (Karte 3277).
+
 ## [3.221.0] - 2026-12-26
 
 ### Added
