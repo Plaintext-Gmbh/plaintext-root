@@ -222,13 +222,13 @@ public class RegistrationService {
         }
     }
 
-    /** @return tenant of the new account, or {@code null} if the account exists by now (Karte 3184) */
     /** Karte 3280: under the address of another tenant the new account belongs to that one. */
     private boolean mandantJeRegistrierung() {
         return properties.isMandantJeRegistrierung()
                 && (adressen == null || properties.getDefaultMandat().equalsIgnoreCase(adressen.oeffentlichesMandat()));
     }
 
+    /** @return tenant of the new account, or {@code null} if the account exists by now (Karte 3184) */
     private String kontoAnlegen(String email, String mandatVorgabe, String password, boolean einladung) {
         MyUserEntity user = userRepository.neuesKonto(email); // before the tenant, or the slower one fails there
         if (user == null) {

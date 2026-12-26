@@ -30,7 +30,8 @@ graph LR
 - Under the address of a tenant there is no other tenant to switch to, not even for `ROOT`; for customers that holds everywhere. The switch in
   the header then stores nothing.
 - While a customer works in a tenant that is not the own one (`MandatAdressen.istZuBesuch()`), nothing is issued that outlives the session. API
-  tokens check that; a module with credentials of its own must do the same.
+  tokens check that; a module with credentials of its own must do the same, while the person is still signed in. An OAuth module asks when
+  consent is given, not at the token endpoint. Check this before setting `plaintext.adressen.endung` on an instance with such a module.
 - `plaintext.selfservice.standard-rollen` count as customer roles in every tenant, so never put an administrative role there.
 - A session used under the address of another tenant ends.
 - **The instance's own address** works as before. Only customers of a tenant with an address of its own work there in
