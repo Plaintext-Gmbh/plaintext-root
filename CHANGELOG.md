@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.216.0] - 2026-12-26
+
 ### Added
 - User administration: an account can be locked and unlocked. A locked person cannot sign in on any way, open sessions end and API
   tokens are refused; the data stays. `ADMIN` within the own tenant, `ROOT` everywhere, never the own account and never the last open
