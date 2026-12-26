@@ -102,6 +102,10 @@ when:
   # the run with "filtered out all steps" (as happened in the schuetu trial run on
   # 30.08.2026). It is the counterpart of GitHub's `workflow_dispatch`.
   - event: manual
+  # Karte 3262: at night only DialogeOeffnenPlaywrightIT, eight minutes are too long for every pull request.
+  # The same cron as in build.yml, 03:45.
+  - event: cron
+    cron: nightly
 
 # ── WHY SEQUENTIALLY AND NOT IN PARALLEL ──────────────────────────────────────
 # Without these lines Woodpecker starts build.yml and this workflow together —
@@ -243,9 +247,13 @@ steps:
       # root menu gone, three tests red. The preceding `install` has already compiled the
       # test classes (-DskipTests only skips running them), test-compile is superfluous here.
       - >-
+        if [ "$CI_PIPELINE_EVENT" = "cron" ]; then
+          KLASSEN=DialogeOeffnenPlaywrightIT;
+        else
+          KLASSEN=AllPagesSmokePlaywrightIT,SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,ZeilenklickZweiTabsPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT,MusterBilderPlaywrightIT;
+        fi;
         mvn -B -pl plaintext-root-webapp -Dmaven.build.cache.enabled=false
-        failsafe:integration-test failsafe:verify
-        -Dit.test=SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,ZeilenklickZweiTabsPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT,MusterBilderPlaywrightIT
+        failsafe:integration-test failsafe:verify "-Dit.test=$KLASSEN"
 
   berichte-bei-fehlschlag:
     image: mcr.microsoft.com/playwright/java:v1.66.1-noble
@@ -276,3 +284,18 @@ steps:
           cat "$f";
         done;
         [ "$gefunden" = "1" ] || echo "Keine Testberichte vorhanden — der Lauf ist vor den Tests abgebrochen."'
+
+  # Karte 3262: a red nightly run must be noticed, there is no pull request that shows it.
+  nacht-meldung:
+    image: maven:3.10-eclipse-temurin-25
+    when:
+      - event: cron
+        status: [failure]
+    environment:
+      PUSHOVER_APP_TOKEN:
+        from_secret: pushover_app_token
+      PUSHOVER_USER_KEY:
+        from_secret: pushover_user_key
+    commands:
+      - . .woodpecker/waechter.sh
+      - sh .woodpecker/nacht-meldung.sh
