@@ -9,5 +9,6 @@ curl -sS -f -o /dev/null --max-time 20 https://api.pushover.net/1/messages.json 
   --form-string "user=$PUSHOVER_USER_KEY" \
   --form-string "title=Nachtlauf rot: plaintext-root ($CI_WORKFLOW_NAME)" \
   --form-string "message=Der Nachtlauf auf master ist im Workflow $CI_WORKFLOW_NAME fehlgeschlagen." \
+  --form-string "priority=-1" \
   --form-string "url=$CI_PIPELINE_URL" \
   --form-string "url_title=Lauf ansehen"

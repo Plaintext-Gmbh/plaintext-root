@@ -254,13 +254,8 @@ steps:
         echo "  (WOODPECKER_BACKEND_DOCKER_NETWORK / Agent-Konfiguration pruefen)." >&2;
         exit 1'
 
-      # Word for word the ci job of the GitHub pipeline, including the case distinction at
-      # the quality gate guard:
-      #   * scheduled runs (here: cron)  -> the guard RUNS ALONG and colours a
-      #     red gate state visibly red. Until 29.08.2026 it was excluded everywhere,
-      #     so a red gate was visible in NO CI run at all.
-      #   * PR and manual runs -> excluded, so that a hotfix gets through despite a red
-      #     gate. The guard reads the static weekly state, not the PR code.
+      # The quality gate guard is excluded: a hotfix gets through despite a red gate, and the guard reads the static
+      # weekly state, not the code. At night it runs in quality-gate.yml (Karte 3262).
       # -DskipITs: the integration tests run in the next command, those with a browser in playwright.yml.
       #
       # TWO GATES THAT ARE ARMED HERE AND NOT IN THE CONSUMERS:
@@ -278,14 +273,7 @@ steps:
       # exec classifier, and no `-Droot.dual.publish=false`. The dual publish lives in
       # .mvn/maven.config and applies to both CI engines; here in the install run it costs
       # nothing, because the deploy phase is never reached at all.
-      - >-
-        if [ "$CI_PIPELINE_EVENT" = "cron" ]; then
-          echo "Cron-Lauf: Quality-Gate-Waechter laeuft MIT.";
-          mvn clean install -B -DskipITs;
-        else
-          echo "Ereignis $CI_PIPELINE_EVENT: Quality-Gate-Waechter ausgeschlossen.";
-          mvn clean install -B -DskipITs -DexcludedGroups=quality-gate;
-        fi
+      - mvn clean install -B -DskipITs -DexcludedGroups=quality-gate
 
       # Karte 3262: the integration tests without a browser. A pattern, not a list: a new class runs by itself.
       - >-

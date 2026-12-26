@@ -1,0 +1,22 @@
+# Karte 3262: the quality gate guard in the nightly run, in a workflow of its own. It judges the state of the weekly
+# analysis and not the build. Inside build.yml a single new Sonar finding turned the nightly build red for days and with it
+# stopped everything that depends on the build. A red gate stays visible as a red workflow of the nightly run.
+labels:
+  pool: extern
+
+when:
+  - event: cron
+    cron: nightly
+
+steps:
+  quality-gate:
+    image: maven:3.10-eclipse-temurin-25
+    environment:
+      MAVEN_ARGS: "-Dmaven.repo.local=/woodpecker/m2-pipeline -Dmaven.repo.local.tail=/root/.m2/repository -Dmaven.build.cache.enabled=false"
+      MAVEN_OPTS: "-Xmx2g -XX:MaxMetaspaceSize=512m"
+      JAVA_TOOL_OPTIONS: "-XX:MaxRAM=4g -XX:ActiveProcessorCount=2"
+    commands:
+      - . .woodpecker/waechter.sh
+      - mvn -B -q -DskipTests install
+      # default-test only: the second execution needs a database. Without the class this command is red, not silently green.
+      - mvn -B -pl plaintext-root-webapp surefire:test@default-test -Dtest=QualityGateTest

@@ -46,6 +46,9 @@ application on a random port and drive it with Chromium. The list is `KLASSEN` i
 `*PlaywrightIT` has to be added there or it never runs in CI. On the cron `nightly` the file runs `DialogeOeffnenPlaywrightIT` instead,
 which takes eight minutes. If that run is red, a Pushover message goes out as well.
 
+`.woodpecker/quality-gate.yml` runs on the cron `nightly` only and is red while the last weekly analysis reports a violated gate or is too old.
+It stands alone, so that a red gate does not stop the build and the browser test of that night. It sends no message.
+
 `.woodpecker/sonar-pr.yml` runs when a pull request changes a `.java` or `.xml` file. It scans the project into a throwaway SonarQube and lists
 the findings on the changed lines, with file and line, in the log of the step `befunde`. It is **display only and always green**, also when the
 scan fails or hits its time limit. It only runs on the Mac: while that runner is busy or off the check stays pending, and a merge does not
