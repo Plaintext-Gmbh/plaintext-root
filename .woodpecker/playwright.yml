@@ -250,7 +250,7 @@ steps:
         if [ "$CI_PIPELINE_EVENT" = "cron" ]; then
           KLASSEN=DialogeOeffnenPlaywrightIT;
         else
-          KLASSEN=AllPagesSmokePlaywrightIT,SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,ZeilenklickZweiTabsPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT,MusterBilderPlaywrightIT;
+          KLASSEN=AllPagesSmokePlaywrightIT,TopbarJeMandatPlaywrightIT,SelfServicePlaywrightIT,RootPagesPlaywrightIT,WatchHandyLinkPlaywrightIT,WatchMusterPlaywrightIT,RessourcenMarkePlaywrightIT,TabellenstandZweiBenutzerPlaywrightIT,TabellenSortierungZweiBenutzerPlaywrightIT,GlobaleSucheMenuPlaywrightIT,StartseiteAnpassenPlaywrightIT,StartseiteSetupPlaywrightIT,ZeilenklickZweiTabsPlaywrightIT,MenuMarkierungPlaywrightIT,PasswortwechselPlaywrightIT,MobilSeitePlaywrightIT,AblageAusprobierenPlaywrightIT,UiGrundlagePlaywrightIT,FarbwahlPlaywrightIT,ThymeleafSeitePlaywrightIT,EmailAnmeldungPlaywrightIT,MusterBilderPlaywrightIT;
         fi;
         mvn -B -pl plaintext-root-webapp -Dmaven.build.cache.enabled=false
         failsafe:integration-test failsafe:verify "-Dit.test=$KLASSEN"

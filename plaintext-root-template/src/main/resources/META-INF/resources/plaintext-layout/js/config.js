@@ -521,3 +521,27 @@ document.addEventListener('mouseout', function (e) {
         kreuz.style.opacity = '0.5';
     }
 });
+
+// Karte 3282: obere Leiste des ganzen Mandanten. Kein Teil der eigenen Einstellungen, darum sofort und an eine eigene Adresse.
+document.addEventListener('change', function (e) {
+    var schalter = e.target instanceof Element ? e.target.closest('[data-pt-topbar]') : null;
+    if (!schalter) {
+        return;
+    }
+    var meldung = document.getElementById('pt-topbar-meldung');
+    var csrf = document.querySelector('#config-form input[name="_csrf"]');
+    schalter.disabled = true;
+    fetch('/api/kopfzeile/topbar', {
+        method: 'POST',
+        body: new URLSearchParams({eingeschaltet: schalter.checked, _csrf: csrf ? csrf.value : ''}),
+        credentials: 'same-origin'
+    }).then(function (r) {
+        // Eine abgelaufene Sitzung endet per Umleitung mit 200 auf der Anmeldeseite.
+        if (r.status !== 204) { throw new Error('HTTP ' + r.status); }
+        meldung.textContent = schalter.dataset.ok;
+    }).catch(function (fehler) {
+        console.error('Obere Leiste:', fehler);
+        schalter.checked = !schalter.checked;
+        meldung.textContent = schalter.dataset.fehler;
+    }).finally(function () { schalter.disabled = false; });
+});

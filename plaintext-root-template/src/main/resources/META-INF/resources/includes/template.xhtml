@@ -94,15 +94,18 @@
 </h:head>
 
 <h:body styleClass="#{userPreferencesBackingBean.inputStyleClass}">
-    <div class="layout-wrapper layout-topbar-#{userPreferencesBackingBean.topbarTheme} layout-menu-#{userPreferencesBackingBean.menuTheme} #{userPreferencesBackingBean.menuMode} #{userPreferencesBackingBean.menuStaticClass}">
-        <ui:include src="/includes/topbar.xhtml"/>
+    <div class="layout-wrapper layout-topbar-#{userPreferencesBackingBean.topbarTheme} layout-menu-#{userPreferencesBackingBean.menuTheme} #{userPreferencesBackingBean.menuMode} #{userPreferencesBackingBean.menuStaticClass}#{topbarAnzeige == null or topbarAnzeige.sichtbar ? '' : ' pt-ohne-topbar'}">
+        <!-- Karte 3282: hidden per tenant; menu, settings and colour choice go with it, account and sign-out move to the footer. -->
+        <ui:fragment rendered="#{topbarAnzeige == null or topbarAnzeige.sichtbar}">
+            <ui:include src="/includes/topbar.xhtml"/>
+            <ui:include src="/includes/config.xhtml"/>
+            <ui:include src="/includes/farbwahl.xhtml"/>
+        </ui:fragment>
         <!-- App hook (phase 1, item 4): where needed, apps put their OWN small
              /includes/app-template-extra.xhtml on the classpath (e.g. schuetu's language
              switcher); the default here is empty. That way no app needs a
              complete fork of this template any more. -->
         <ui:include src="/includes/app-template-extra.xhtml"/>
-        <ui:include src="/includes/config.xhtml"/>
-        <ui:include src="/includes/farbwahl.xhtml"/>
 
         <div class="layout-main">
             <div class="layout-content">

@@ -152,9 +152,9 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/table-settings.css",
                 "48160571a98591d0fdb371e19b025f0abc19b4c7d7713f0cf0408c1147633bc1");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
-                "6bd6db71a83893493ea5e12e476783e7ee37de21d3c99f711056666b71474335");
+                "2843b2c0d4b64bf64270096d3c19df00020b064a6dc8636e5b8e75f2ad929048");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
-                "66a179b767f54ff3f04608f5741abf75c45a9475404a9c4221633bfc33a8d4dd");
+                "4b3e4ba27a7e610f470c8c550878246045fd4e3899409c241888c458b0f75ac3");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
                 "e3093936dfc1cb009364665cc97a5db21ae85f018b6d9f6ec9c3aacdbe3ea57e");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/colors/color-avocado.css",
@@ -190,7 +190,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/images/favicon.ico",
                 "07836b4eebb662f33d1e889673dd9589b7f7ef77af73d59359c518b805c259b9");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/config.js",
-                "5f0af5fd8f925908ae1ce22041e9eead577c9fdaadd6717ef9209036d499441d");
+                "6c5be97120a2740160d5655338769016f37588bea4d2a8befe79ca052251ada0");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/global-search.js",
                 "020d5379125f0285ca9220f638f29c5ae92837a87f1dafae11ff30469671e4d3");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/menu.js",

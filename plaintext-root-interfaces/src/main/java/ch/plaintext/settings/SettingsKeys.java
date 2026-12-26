@@ -76,6 +76,12 @@ public final class SettingsKeys {
     public static final String STARTSEITE_PREFIX = "startseite.";
 
     /**
+     * Top bar shown ({@code true}, default) or hidden, per tenant (Karte 3282). ADMIN sets it for the own tenant, the
+     * value for all tenants only ROOT. Who keeps the bar anyway: {@code ch.plaintext.TopbarAnzeige}.
+     */
+    public static final String OBERFLAECHE_TOPBAR = "oberflaeche.topbar";
+
+    /**
      * Reservierter Mandant-Wert fuer eine Einstellung, die <b>fuer alle Mandanten</b> gilt
      * (Karte 1063, Auftrag Daniel 05.09.2026: „fuer Settings braucht es somit noch einen neuen
      * scope global, gleich wie bei Cron, welcher fuer alle mandate gelten kann").

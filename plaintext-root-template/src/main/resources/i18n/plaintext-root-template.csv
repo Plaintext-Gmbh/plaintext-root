@@ -289,3 +289,22 @@ Keine Einträge vorhanden;it;Nessuna voce presente
 Die Seite war zu lange offen. Ihre letzte Eingabe wurde nicht gespeichert, bitte wiederholen Sie sie.;en;The page was open too long. Your last entry was not saved, please repeat it.
 Die Seite war zu lange offen. Ihre letzte Eingabe wurde nicht gespeichert, bitte wiederholen Sie sie.;fr;La page est restée ouverte trop longtemps. Votre dernière saisie n'a pas été enregistrée, veuillez la répéter.
 Die Seite war zu lange offen. Ihre letzte Eingabe wurde nicht gespeichert, bitte wiederholen Sie sie.;it;La pagina è rimasta aperta troppo a lungo. L'ultimo inserimento non è stato salvato, lo ripeta.
+# Karte 3282: obere Leiste je Mandat
+Obere Leiste;en;Top bar
+Obere Leiste;fr;Barre supérieure
+Obere Leiste;it;Barra superiore
+Obere Leiste für alle anzeigen;en;Show the top bar to everyone
+Obere Leiste für alle anzeigen;fr;Afficher la barre supérieure pour tous
+Obere Leiste für alle anzeigen;it;Mostra la barra superiore a tutti
+Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.;en;Switched off, everyone except the administrators loses menu, search, bell and colour choice. Profile, language and sign-out are then in the footer.
+Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.;fr;Désactivée, tous sauf l'administration perdent le menu, la recherche, la cloche et le choix de couleur. Le profil, la langue et la déconnexion se trouvent alors dans le pied de page.
+Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.;it;Se disattivata, tutti tranne l'amministrazione perdono menu, ricerca, campanella e scelta del colore. Profilo, lingua e uscita si trovano allora nel piè di pagina.
+Gespeichert, gilt für alle ab der nächsten Seite.;en;Saved, applies to everyone from the next page.
+Gespeichert, gilt für alle ab der nächsten Seite.;fr;Enregistré, valable pour tous dès la page suivante.
+Gespeichert, gilt für alle ab der nächsten Seite.;it;Salvato, vale per tutti dalla prossima pagina.
+Nicht gespeichert, bitte die Seite neu laden.;en;Not saved, please reload the page.
+Nicht gespeichert, bitte die Seite neu laden.;fr;Non enregistré, veuillez recharger la page.
+Nicht gespeichert, bitte die Seite neu laden.;it;Non salvato, ricarichi la pagina.
+Konto;en;Account
+Konto;fr;Compte
+Konto;it;Account

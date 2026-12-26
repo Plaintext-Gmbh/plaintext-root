@@ -1,8 +1,37 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="http://java.sun.com/jsf/html"
-                xmlns:ui="http://java.sun.com/jsf/facelets">
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui">
 
     <footer class="layout-footer" role="contentinfo">
+        <!-- Karte 3282: what a person still needs where the tenant hides the top bar. -->
+        <ui:fragment rendered="#{topbarAnzeige != null and !topbarAnzeige.sichtbar and request.userPrincipal != null}">
+            <nav class="pt-konto" aria-label="#{i18n.t('Konto')}">
+                <a href="myuser.html">#{i18n.t('Mein Profil')}</a>
+                <ui:repeat value="#{oberflaeche.benutzermenue}" var="b" rendered="#{oberflaeche != null}">
+                    <a href="#{b.url}">#{i18n.t(b.text)}</a>
+                </ui:repeat>
+                <ui:fragment rendered="#{oberflaeche == null or oberflaeche.topbarApiToken}">
+                    <a href="api-token.html">#{i18n.t('API Token')}</a>
+                </ui:fragment>
+                <ui:fragment rendered="#{i18nService != null and i18nService.i18nEnabled}">
+                    <h:form id="kontoSpracheFm" styleClass="pt-konto-sprache">
+                        <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+                        <ui:repeat value="#{i18nService.availableLanguages}" var="sprache">
+                            <p:commandLink value="#{sprache}" title="#{i18n.t('Sprache wechseln')}"
+                                           styleClass="#{sprache == userPreferencesBackingBean.language ? 'pt-aktiv' : ''}"
+                                           actionListener="#{userPreferencesBackingBean.setLanguage(sprache)}"
+                                           update="@none" process="@this" oncomplete="window.location.reload();"/>
+                        </ui:repeat>
+                    </h:form>
+                </ui:fragment>
+                <form id="logoutForm" method="post" action="#{request.contextPath}/logout">
+                    <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+                    <button type="submit" data-pt-logout-form="logoutForm">#{i18n.t('Abmelden')}</button>
+                </form>
+            </nav>
+            <h:outputScript name="js/topbar.js" library="plaintext-layout"/>
+        </ui:fragment>
         <div class="grid">
             <div class="col-12">
                 <p style="margin:0; color:var(--pt-text-secondary, #6c757d); font-size:0.8rem;">
