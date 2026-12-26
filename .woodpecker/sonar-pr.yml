@@ -52,7 +52,7 @@ steps:
       - timeout -k 10 270 bash .woodpecker/sonar-pr.sh || echo "Sonar-Anzeige nicht fertig (Code $?, 124 = Zeitlimit). Der PR bleibt davon unberuehrt."
 
   befunde:
-    image: python:3.13-alpine
+    image: python:3.15-alpine
     failure: ignore
     commands:
       - . .woodpecker/waechter.sh
