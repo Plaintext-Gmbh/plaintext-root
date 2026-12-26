@@ -77,3 +77,15 @@ Speichern;it;Salva
 %1 (Root);en;%1 (Root)
 %1 (Root);fr;%1 (Root)
 %1 (Root);it;%1 (Root)
+Falsche Datei;en;Wrong file
+Falsche Datei;fr;Mauvais fichier
+Falsche Datei;it;File errato
+Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;en;The file does not match the selected type. Nothing was imported.
+Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;fr;Le fichier ne correspond pas au type sélectionné. Rien n'a été importé.
+Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;it;Il file non corrisponde al tipo selezionato. Non è stato importato nulla.
+Benutzerkonten lassen sich nicht importieren;en;User accounts cannot be imported
+Benutzerkonten lassen sich nicht importieren;fr;Les comptes utilisateur ne peuvent pas être importés
+Benutzerkonten lassen sich nicht importieren;it;Gli account utente non possono essere importati
+Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;en;Please use the user administration. Nothing was imported.
+Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;fr;Veuillez utiliser la gestion des utilisateurs. Rien n'a été importé.
+Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;it;Utilizzi la gestione utenti. Non è stato importato nulla.
