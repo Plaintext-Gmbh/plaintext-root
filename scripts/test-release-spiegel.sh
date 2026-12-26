@@ -16,11 +16,12 @@ trap 'rm -rf "$T"' EXIT
 
 export HOME="$T/home" MAVEN_LOCAL_REPO="$T/lauf" GITHUB_TOKEN=attrappe NEU=9.9.9
 export GIT_CONFIG_NOSYSTEM=1
-unset XDG_CONFIG_HOME
+unset XDG_CONFIG_HOME GIT_CONFIG_GLOBAL
 mkdir -p "$HOME" "$T/bin"
-# plaintext-mvn liegt im Attrappen-Ordner, und https ist gesperrt: nie eine Verbindung nach aussen.
+# plaintext-mvn liegt im Attrappen-Ordner, alles ausser file:// ist gesperrt: nie eine Verbindung nach aussen.
 git config --global "url.file://$T/.insteadOf" "https://x-access-token:attrappe@github.com/Plaintext-Gmbh/"
-git config --global protocol.https.allow never
+git config --global protocol.allow never
+git config --global protocol.file.allow always
 git init -q --bare "$T/plaintext-mvn.git"
 git -C "$T/plaintext-mvn.git" symbolic-ref HEAD refs/heads/master
 git init -q "$T/start"
@@ -43,6 +44,7 @@ export PATH="$T/bin:$PATH"
 
 sag() { echo "release: $*"; }
 ABSCHNITT="$(sed -n '/^# ── 2b\. /,/^# ── 2c\. /p' scripts/release.sh)"
+case "$ABSCHNITT" in *$'\n# ── 2c. '*) ;; *) echo "FEHLER: Ende von Abschnitt 2b in scripts/release.sh nicht gefunden." >&2; exit 1;; esac
 eval "$ABSCHNITT"
 
 SOLL="$(printf 'ch/plaintext/%s\n' "root-interfaces-$NEU.jar" "root-parent-$NEU.pom")"
