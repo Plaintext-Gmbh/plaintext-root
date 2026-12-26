@@ -75,7 +75,11 @@ class PlaintextI18nWiderspruchTest {
     private static final Pattern ARTIFACT = Pattern.compile("<artifactId>\\s*([^<\\s]+)\\s*</artifactId>");
     private static final int GLEICHZEITIG = 6;
 
-    private static final Set<String> NICHT_LESEN = Set.of("target", "node_modules", ".git");
+    /**
+     * {@code externe-module}: applications unpack the sources of the modules they pin there, with or without a pom.xml.
+     * Those are no modules of the reactor, and a wording can only be corrected in the module's own repository (Karte 3145).
+     */
+    private static final Set<String> NICHT_LESEN = Set.of("target", "node_modules", ".git", "externe-module");
 
     record Schluessel(String text, String sprache) {
     }
@@ -84,7 +88,7 @@ class PlaintextI18nWiderspruchTest {
 
     @Test
     void neueUebersetzungenWidersprechenKeinemAnderenModul() throws InterruptedException {
-        List<Path> seedOrdner = ReactorLayout.sourceRoots(SEED_SUFFIX);
+        List<Path> seedOrdner = eigene(ReactorLayout.repoRoot(), ReactorLayout.sourceRoots(SEED_SUFFIX));
         ReactorLayout.untergrenze(seedOrdner, 0, SEED_SUFFIX); // app, guild and iot have no seed files, but always a reactor
         assertEquals(List.of(), uebersehen(ReactorLayout.repoRoot(), seedOrdner),
                 "i18n-Dateien im Reactor, die der Scan nach '" + SEED_SUFFIX + "' nicht findet und darum nicht prueft");
@@ -144,6 +148,18 @@ class PlaintextI18nWiderspruchTest {
                     + " («Neu beginnen» statt «Neu»).\nBegruendete Ausnahme: '" + ALLOWLIST_REGEL
                     + " <Text_mit_Unterstrichen>::<sprache>  # <Grund>' in " + ArchAllowlist.DATEINAME + ".\n");
         }
+    }
+
+    /** Without the folders in {@link #NICHT_LESEN}; no reactor at all is left to {@link ReactorLayout#untergrenze}. */
+    static List<Path> eigene(Path reactor, List<Path> ordner) {
+        return reactor == null ? ordner : ordner.stream().filter(o -> {
+            for (Path teil : reactor.relativize(o)) {
+                if (NICHT_LESEN.contains(teil.toString())) {
+                    return false;
+                }
+            }
+            return true;
+        }).toList();
     }
 
     /** Seed files below any {@code src/main} that lie in none of the folders found: moved or nested too deep. */

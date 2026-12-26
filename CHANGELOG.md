@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- `PlaintextI18nWiderspruchTest` no longer counts modules unpacked to `externe-module/` as part of the reactor. Applications that check their
+  pinned modules this way failed on a missing `pom.xml`, or were blamed for a wording only the module itself can change (Karte 3145).
+
 ## [3.220.0] - 2026-12-26
 
 ### Changed
