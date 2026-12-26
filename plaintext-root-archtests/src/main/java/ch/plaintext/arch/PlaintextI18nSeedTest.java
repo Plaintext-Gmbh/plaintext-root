@@ -182,7 +182,7 @@ class PlaintextI18nSeedTest {
     }
 
     /** All {@code <modul>/src/main/resources/i18n/*.csv} of the reactor, parsed. */
-    private static Map<Path, Seed> reactorSeeds() {
+    static Map<Path, Seed> reactorSeeds() {
         Map<Path, Seed> seeds = new LinkedHashMap<>();
         for (Path dir : ReactorLayout.sourceRoots(SEED_SUFFIX)) {
             try (Stream<Path> files = Files.list(dir)) {
@@ -200,7 +200,7 @@ class PlaintextI18nSeedTest {
      * {@code i18n/*.csv} from jars on the test classpath (dependencies such as plaintext-admin-i18n),
      * without files that lie below the reactor root or that have the same name as a reactor seed.
      */
-    private static Map<String, Seed> foreignSeeds(Set<String> reactorSeedNames) {
+    static Map<String, Seed> foreignSeeds(Set<String> reactorSeedNames) {
         Map<String, Seed> seeds = new LinkedHashMap<>();
         Path repoRoot = ReactorLayout.repoRoot();
         try {

@@ -1632,9 +1632,12 @@ Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem C
 %1 im Secret-Store, Verweis %2-secret in settings;en;%1 in the secret store, reference %2-secret in settings
 %1 im Secret-Store, Verweis %2-secret in settings;fr;%1 dans le Secret Store, référence %2-secret dans settings
 %1 im Secret-Store, Verweis %2-secret in settings;it;%1 nel Secret Store, riferimento %2-secret in settings
-%1-Logo hochgeladen;en;%1 logo uploaded
-%1-Logo hochgeladen;fr;Logo %1 téléversé
-%1-Logo hochgeladen;it;Logo %1 caricato
+Light-Logo hochgeladen;en;Light logo uploaded
+Light-Logo hochgeladen;fr;Logo clair téléversé
+Light-Logo hochgeladen;it;Logo chiaro caricato
+Dark-Logo hochgeladen;en;Dark logo uploaded
+Dark-Logo hochgeladen;fr;Logo sombre téléversé
+Dark-Logo hochgeladen;it;Logo scuro caricato
 Verschieben nicht möglich;en;Cannot move
 Verschieben nicht möglich;fr;Déplacement impossible
 Verschieben nicht möglich;it;Impossibile spostare
