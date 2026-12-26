@@ -20,6 +20,8 @@ SICHERHEIT ereignis=<type> ip=<client-ip> pfad=<uri> [key=value …]
 - `ip` comes from the trusted proxy chain (`ClientIpResolver`), not from the freely chosen first element of `X-Forwarded-For`.
   Without one it is the peer address; `-` means unknown.
 - Characters outside `A-Za-z0-9._:/@*+-` become `_`, at most 200 characters: one line cannot fake a second one.
+- `pfad` has no query. A segment of 20 or more characters with a digit is shortened to four characters and `***` (`Log.pfad`),
+  because links carry their key in the path.
 - User names are masked (`d***@example.ch`). Tokens, passwords and session ids never appear.
 - Wrong passwords at an external identity provider never reach the application; they have to be watched there.
 

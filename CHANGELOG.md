@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Security
+- Log lines with a request path shorten segments that look like an access key to four characters and `***`, and no longer contain the
+  query. New: `Log.pfad(…)`, also for modules. The format of the security events is unchanged (Karte 3264).
+
 ## [3.215.0] - 2026-12-25
 
 ### Changed

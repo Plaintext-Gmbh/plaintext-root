@@ -21,8 +21,11 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Karte 2965: the line format is the contract with Wazuh — keep it stable. */
 class SicherheitsEreignisTest {
@@ -64,6 +67,18 @@ class SicherheitsEreignisTest {
         request.setRemoteAddr("198.51.100.1");
         assertEquals("SICHERHEIT ereignis=a ip=198.51.100.1 pfad=/x", SicherheitsEreignis.zeile(request, "a"));
         assertEquals("SICHERHEIT ereignis=a ip=- pfad=- k=-", SicherheitsEreignis.zeile(null, "a", "k", null));
+    }
+
+    /** Karte 3264: the regex is the one of the Wazuh decoder. */
+    @Test
+    void schluesselImPfadGekuerztUndWeiterLesbar() {
+        MockHttpServletRequest request = new MockHttpServletRequest("PROPFIND", "/carddav/Ab3dEf6hIj9kLmNoPqRsTuVwXyZ0123456789_-abcd/principals/");
+        request.setRemoteAddr("198.51.100.1");
+        String zeile = SicherheitsEreignis.zeile(request, "csrf_abgewiesen", "angemeldet", "false");
+        assertEquals("SICHERHEIT ereignis=csrf_abgewiesen ip=198.51.100.1 pfad=/carddav/Ab3d***/principals/ angemeldet=false", zeile);
+        Matcher wazuh = Pattern.compile("SICHERHEIT ereignis=(\\w+) ip=([^\\s\\\\\"]+) pfad=([^\\s\\\\\"]*)").matcher(zeile);
+        assertTrue(wazuh.find());
+        assertEquals("/carddav/Ab3d***/principals/", wazuh.group(3));
     }
 
     @Test
