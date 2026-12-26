@@ -3,6 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.oidc;
 
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import org.springframework.test.util.ReflectionTestUtils;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -81,5 +85,34 @@ class PlaintextOidcUserServiceLinkingTest {
     @Test
     void canBeDisabledViaProperty() {
         assertDoesNotThrow(() -> requireVerifiedEmail(serviceWith(false), userWithClaim(null)));
+    }
+
+    /** A parallel first login created the account between the search by subject and the one by address. */
+    @Test
+    void schonMitDerselbenKennungVerknuepft_brauchtKeinenCode() throws Exception {
+        MyUserEntity konto = new MyUserEntity();
+        konto.setOidcSubject("sub-1");
+
+        assertSame(konto, verknuepfeBestehenden(konto));
+    }
+
+    @Test
+    void mitAndererOderOhneKennung_verlangtDenCode() {
+        for (String kennung : new String[]{null, "sub-2"}) {
+            MyUserEntity konto = new MyUserEntity();
+            konto.setOidcSubject(kennung);
+
+            assertThrows(KontoBestaetigen.class, () -> verknuepfeBestehenden(konto));
+        }
+    }
+
+    private Object verknuepfeBestehenden(MyUserEntity konto) throws Exception {
+        MyUserRepository repo = mock(MyUserRepository.class);
+        when(repo.findByUsername("a@example.invalid")).thenReturn(konto);
+        PlaintextOidcUserService service = new PlaintextOidcUserService(repo, null, new PlaintextSecurityProperties());
+        ReflectionTestUtils.setField(service, "verknuepfenNurMitCode", true);
+        OidcUser user = userWithClaim(true);
+        when(user.getSubject()).thenReturn("sub-1");
+        return ReflectionTestUtils.invokeMethod(service, "verknuepfeBestehenden", user, "a@example.invalid", "email");
     }
 }

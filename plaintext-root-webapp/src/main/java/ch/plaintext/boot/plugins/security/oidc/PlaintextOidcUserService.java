@@ -149,7 +149,8 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     private MyUserEntity verknuepfeBestehenden(OidcUser oidcUser, String username, String usernameAttr) {
         String oidcSubject = oidcUser.getSubject();
         MyUserEntity localUser = userRepository.findByUsername(username);
-        if (localUser != null) {
+        // A second first login of the same provider account created it since the search by subject.
+        if (localUser != null && !oidcSubject.equals(localUser.getOidcSubject())) {
             // SECURITY (card 314, item 12): account takeover protection when linking.
             // Here an EXISTING local account is bound to an IdP 'sub' solely on the basis of
             // the mail address delivered by the IdP. If the IdP permits
