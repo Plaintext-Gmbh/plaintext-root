@@ -19,6 +19,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -40,6 +41,9 @@ class PlaintextInitLoaderTest {
      */
     @org.mockito.Spy
     private BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Mock
+    private ch.plaintext.boot.plugins.security.service.KontosperreService kontosperre;
 
     @InjectMocks
     private PlaintextInitLoader initLoader;
@@ -125,12 +129,30 @@ class PlaintextInitLoaderTest {
     @Test
     void onRootUserToggle_shouldDeleteRootUser_whenDisabled() {
         MyUserEntity existing = new MyUserEntity();
+        existing.setId(7L);
         existing.setUsername("root@root.root");
         when(userRepository.findByUsername("root@root.root")).thenReturn(existing);
+        when(kontosperre.wennNichtLetztesRoot(eq(7L), any())).thenAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return true;
+        });
 
         initLoader.onRootUserToggle(new RootUserToggleEvent(this, false));
 
         verify(userRepository).delete(existing);
+    }
+
+    /** Karte 3243 */
+    @Test
+    void onRootUserToggle_lehntAbWennEsDasLetzteOffeneRootIst() {
+        MyUserEntity existing = new MyUserEntity();
+        existing.setId(7L);
+        when(userRepository.findByUsername("root@root.root")).thenReturn(existing);
+
+        RootUserToggleEvent aus = new RootUserToggleEvent(this, false);
+        assertThrows(IllegalStateException.class, () -> initLoader.onRootUserToggle(aus));
+
+        verify(userRepository, never()).delete(any());
     }
 
     /**

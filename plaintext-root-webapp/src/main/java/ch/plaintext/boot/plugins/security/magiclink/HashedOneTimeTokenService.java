@@ -55,8 +55,8 @@ public class HashedOneTimeTokenService implements OneTimeTokenService {
         String rawToken = generateRawToken();
 
         MyUserEntity user = userRepository.findByUsername(username);
-        if (user == null) {
-            log.debug("MagicLink: unbekannter Username '{}', gebe Dummy-Token zurueck", Log.mail(username));
+        if (user == null || user.isGesperrt()) {
+            log.debug("MagicLink: unbekannter oder gesperrter Username '{}', gebe Dummy-Token zurueck", Log.mail(username));
             return new DefaultOneTimeToken(rawToken, username, expiresAt);
         }
 

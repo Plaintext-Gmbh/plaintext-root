@@ -608,3 +608,21 @@ Fortfahren;it;Continua
 Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;en;The page was open too long. Please sign in again.
 Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;fr;La page est restée ouverte trop longtemps. Veuillez vous connecter à nouveau.
 Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.;it;La pagina è rimasta aperta troppo a lungo. Acceda di nuovo.
+Sperre;en;Lock
+Sperre;fr;Blocage
+Sperre;it;Blocco
+Gesperrt;en;Locked
+Gesperrt;fr;Bloqué
+Gesperrt;it;Bloccato
+Konto sperren;en;Lock account
+Konto sperren;fr;Bloquer le compte
+Konto sperren;it;Blocca account
+Konto entsperren;en;Unlock account
+Konto entsperren;fr;Débloquer le compte
+Konto entsperren;it;Sblocca account
+Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Die Daten bleiben erhalten. Eigene Zugänge für Kalender und Kontakte (CalDAV, CardDAV) laufen weiter. Konto sperren?;en;This person can no longer sign in, their sessions end and their API tokens stop working. The data is kept. Separate access for calendars and contacts (CalDAV, CardDAV) keeps working. Lock account?
+Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Die Daten bleiben erhalten. Eigene Zugänge für Kalender und Kontakte (CalDAV, CardDAV) laufen weiter. Konto sperren?;fr;Cette personne ne peut plus se connecter, ses sessions prennent fin et ses jetons API ne sont plus valables. Les données sont conservées. Les accès propres aux calendriers et aux contacts (CalDAV, CardDAV) restent actifs. Bloquer le compte?
+Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Die Daten bleiben erhalten. Eigene Zugänge für Kalender und Kontakte (CalDAV, CardDAV) laufen weiter. Konto sperren?;it;Questa persona non può più accedere, le sue sessioni terminano e i suoi token API non sono più validi. I dati restano conservati. Gli accessi propri a calendari e contatti (CalDAV, CardDAV) restano attivi. Bloccare l'account?
+Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;en;This person can sign in again, and their API tokens work again. Unlock account?
+Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;fr;Cette personne peut de nouveau se connecter et ses jetons API sont de nouveau valables. Débloquer le compte?
+Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;it;Questa persona può accedere di nuovo e anche i suoi token API tornano validi. Sbloccare l'account?

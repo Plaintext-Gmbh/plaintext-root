@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security;
 
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.settings.ISetupConfigService;
 import ch.plaintext.settings.RootUserToggleEvent;
 import lombok.extern.slf4j.Slf4j;
@@ -35,12 +36,14 @@ public class PlaintextInitLoader {
      * cost factors would therefore have drifted apart depending on the code path.
      */
     private final PasswordEncoder passwordEncoder;
+    private final KontosperreService kontosperre;
 
     public PlaintextInitLoader(MyUserRepository userRepository, ISetupConfigService setupConfigService,
-                               PasswordEncoder passwordEncoder) {
+                               PasswordEncoder passwordEncoder, KontosperreService kontosperre) {
         this.userRepository = userRepository;
         this.setupConfigService = setupConfigService;
         this.passwordEncoder = passwordEncoder;
+        this.kontosperre = kontosperre;
     }
 
     @Async
@@ -71,7 +74,11 @@ public class PlaintextInitLoader {
         } else {
             MyUserEntity existingRoot = userRepository.findByUsername(ROOT_USERNAME);
             if (existingRoot != null) {
-                userRepository.delete(existingRoot);
+                // Karte 3243: the exception reaches the setup page, which then saves nothing
+                if (!kontosperre.wennNichtLetztesRoot(existingRoot.getId(), () -> userRepository.delete(existingRoot))) {
+                    log.warn("SECURITY (Karte 3243): Root-User ist das letzte offene ROOT-Konto, nicht geloescht");
+                    throw new IllegalStateException("Das letzte offene ROOT-Konto kann nicht gelöscht werden.");
+                }
                 log.info("Root user '{}' deleted", ROOT_USERNAME);
             }
         }

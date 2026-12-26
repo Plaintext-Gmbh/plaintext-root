@@ -11,6 +11,7 @@ import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
+import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
@@ -36,6 +37,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
@@ -81,6 +83,9 @@ class MyUserBackingBeanTest {
     @Mock
     private ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf anmeldedatenWiderruf;
 
+    @Mock
+    private ch.plaintext.boot.plugins.security.service.KontosperreService kontosperre;
+
     @InjectMocks
     private MyUserBackingBean backingBean;
 
@@ -98,6 +103,11 @@ class MyUserBackingBeanTest {
         // Mock admin role so init() will call repo.findAll()
         lenient().when(plaintextSecurity.ifGranted("ROLE_admin")).thenReturn(true);
         lenient().when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(false);
+        // Karte 3243: another open ROOT account exists, so the action runs
+        lenient().when(kontosperre.wennNichtLetztesRoot(anyLong(), any())).thenAnswer(i -> {
+            i.getArgument(1, Runnable.class).run();
+            return true;
+        });
     }
 
     @Test
@@ -825,6 +835,116 @@ class MyUserBackingBeanTest {
 
         verify(userMandateRepo).deleteByUsername("test@example.com");
         verify(anmeldedatenWiderruf).widerrufe("test@example.com");
+    }
+
+    // ---- Karte 3243: Konto sperren ----
+
+    /** The account is ROOT in the database; the service refuses, so nothing may be written. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void letztesOffenesRootWirdWederGeloeschtNochEntzogen(boolean loeschen) {
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        MyUserEntity gespeichert = new MyUserEntity();
+        gespeichert.setId(1L);
+        gespeichert.setUsername("test@example.com");
+        gespeichert.setRoles(new HashSet<>(Arrays.asList("root", "user", "PROPERTY_MANDAT_TEST_MANDAT")));
+        when(repo.findById(1L)).thenReturn(Optional.of(gespeichert));
+        doReturn(false).when(kontosperre).wennNichtLetztesRoot(anyLong(), any());
+        testUser.addRole("user");
+        backingBean.setSelected(testUser);
+        backingBean.setSelectedRolesList(new ArrayList<>(List.of("user")));
+        ReflectionTestUtils.setField(backingBean, "myUserPw", testUser.getPassword());
+        ReflectionTestUtils.setField(backingBean, "rollenEntzugBestaetigt", true);
+        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class)) {
+            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            if (loeschen) {
+                backingBean.delete();
+            } else {
+                backingBean.save();
+            }
+        }
+        verify(kontosperre).wennNichtLetztesRoot(eq(1L), any());
+        verify(repo, never()).delete(any());
+        verify(repo, never()).save(any());
+        verify(auditService, never()).logDestructiveAction(any(), any(), any(), any(), any());
+    }
+
+    /** The click as {@code pt:zeilenAktion} sends it; {@code testUser} is the row and the stored account. */
+    private void klickeSperre(boolean sperren) {
+        lenient().when(repo.findById(1L)).thenReturn(Optional.of(testUser));
+        backingBean.getUsers().add(testUser);
+        try (MockedStatic<FacesContext> faces = mockStatic(FacesContext.class);
+             MockedStatic<ZeilenSchluessel> schluessel = mockStatic(ZeilenSchluessel.class)) {
+            faces.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            schluessel.when(ZeilenSchluessel::text).thenReturn("test@example.com");
+            if (sperren) {
+                backingBean.sperrenBySchluessel();
+            } else {
+                backingBean.entsperrenBySchluessel();
+            }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void sperre_imEigenenMandatMitAudit(boolean sperren) {
+        when(kontosperre.setze(1L, sperren)).thenReturn(KontosperreService.Ergebnis.GEAENDERT);
+        klickeSperre(sperren);
+        verify(kontosperre).setze(1L, sperren);
+        verify(auditService).logDestructiveAction(eq("UI"), eq(sperren ? "USER_LOCK" : "USER_UNLOCK"), eq("MyUserEntity"),
+                eq("1"), contains("test@example.com"));
+    }
+
+    @Test
+    void sperre_letztesRootKontoOhneAudit() {
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        testUser.addRole("root");
+        when(kontosperre.setze(1L, true)).thenReturn(KontosperreService.Ergebnis.LETZTES_ROOT);
+        klickeSperre(true);
+        verify(auditService, never()).logDestructiveAction(any(), any(), any(), any(), any());
+    }
+
+    @Test
+    void sperre_adminNichtFuerRootKonto() {
+        testUser.addRole("root");
+        klickeSperre(true);
+        klickeSperre(false);
+        verifyNoInteractions(kontosperre);
+    }
+
+    @Test
+    void sperre_adminNichtImFremdenMandat() {
+        testUser.setMandat("fremd");
+        klickeSperre(true);
+        klickeSperre(false);
+        verifyNoInteractions(kontosperre);
+    }
+
+    @Test
+    void sperre_adminNichtFuerMehrmandantenKonto() {
+        ch.plaintext.boot.plugins.security.model.UserMandate zusatz = new ch.plaintext.boot.plugins.security.model.UserMandate();
+        zusatz.setMandat("fremd");
+        when(userMandateRepo.findByUsernameAndActiveTrue("test@example.com")).thenReturn(List.of(zusatz));
+        klickeSperre(true);
+        verifyNoInteractions(kontosperre);
+    }
+
+    @Test
+    void sperre_ohneVerwalterrolle() {
+        when(plaintextSecurity.ifGranted("ROLE_admin")).thenReturn(false);
+        klickeSperre(true);
+        verifyNoInteractions(kontosperre);
+    }
+
+    /** Signed in as somebody else, the own account is still the original one. */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void sperre_nieDasEigeneKonto(boolean alsAnderePerson) {
+        lenient().when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        when(plaintextSecurity.getId()).thenReturn(alsAnderePerson ? 99L : 1L);
+        lenient().when(plaintextSecurity.getOriginalUserId()).thenReturn(alsAnderePerson ? 1L : null);
+        klickeSperre(true);
+        verifyNoInteractions(kontosperre);
     }
 
     @Test

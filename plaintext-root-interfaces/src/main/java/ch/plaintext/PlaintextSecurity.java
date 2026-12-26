@@ -101,6 +101,17 @@ public interface PlaintextSecurity {
     }
 
     /**
+     * Whether an account is locked (Karte 3243). For modules with sign-ins of their own that belong to a person, such as
+     * calendar access: they must refuse as long as the account is locked. The usual sign-ins and API tokens do so already.
+     *
+     * @param username login name
+     * @return {@code true} if the account exists and is locked
+     */
+    default boolean isKontoGesperrt(String username) {
+        return false;
+    }
+
+    /**
      * Checks if the current user has been granted the specified role.
      *
      * @param role the role name to check

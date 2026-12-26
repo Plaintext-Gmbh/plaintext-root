@@ -95,6 +95,23 @@ class PasswordResetServiceTest {
         verify(tokenRepository, never()).save(any());
     }
 
+    /** Karte 3243 */
+    @Test
+    void gesperrtesKonto_gleicheAntwortAberKeinTokenUndKeinNeuesPasswort() {
+        MyUserEntity konto = new MyUserEntity();
+        konto.setGesperrt(true);
+        when(setupConfigService.isPasswordResetLinkEnabled("default")).thenReturn(true);
+        when(userRepository.findByUsername("u@x")).thenReturn(konto);
+        assertEquals(PasswordResetService.ResetOutcome.ACCEPTED, service.startReset("u@x", "default", "https://example.com"));
+        verify(tokenRepository, never()).save(any());
+
+        when(tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex("alt")))
+                .thenReturn(Optional.of(newToken("u@x", "default", Duration.ofHours(1))));
+        when(tokenRepository.consumeToken(anyString(), any(Instant.class))).thenReturn(1);
+        service.completeReset("alt", "ein-neues-passwort");
+        verify(userRepository, never()).save(any());
+    }
+
     @Test
     void startReset_persistsTokenAndQueuesEmail() {
         when(setupConfigService.isPasswordResetLinkEnabled("default")).thenReturn(true);
@@ -237,7 +254,13 @@ class PasswordResetServiceTest {
         when(tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex("verbraucht"))).thenReturn(Optional.of(verbraucht));
         when(tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex("unbekannt"))).thenReturn(Optional.empty());
 
+        MyUserEntity konto = new MyUserEntity();
+        when(userRepository.findByUsername("u@x")).thenReturn(konto);
+
         assertTrue(service.tokenGueltig("frisch"));
+        konto.setGesperrt(true); // Karte 3243
+        assertFalse(service.tokenGueltig("frisch"));
+        konto.setGesperrt(false);
         assertFalse(service.tokenGueltig("alt"));
         assertFalse(service.tokenGueltig("verbraucht"));
         assertFalse(service.tokenGueltig("unbekannt"));

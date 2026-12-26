@@ -90,7 +90,7 @@ public class TotpAuthenticationService {
             return false;
         }
         MyUserEntity user = userRepository.findByUsername(username);
-        if (user == null || !user.isTotpEnabled() || user.getTotpSecret() == null) {
+        if (user == null || user.isGesperrt() || !user.isTotpEnabled() || user.getTotpSecret() == null) {
             return false;
         }
         String trimmed = input.trim();

@@ -2325,3 +2325,33 @@ Das hat nicht geklappt;it;Non ha funzionato
 Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;en;The page may have been open too long, or your account has no access here. Please start again from the home page.
 Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;fr;La page est peut-être restée ouverte trop longtemps, ou votre compte n'a pas accès ici. Recommencez depuis la page d'accueil.
 Vielleicht war die Seite zu lange offen, oder Ihr Konto hat hier keinen Zugriff. Beginnen Sie auf der Startseite neu.;it;Forse la pagina è rimasta aperta troppo a lungo o il Suo account non ha accesso qui. Ricominci dalla pagina iniziale.
+Konto gesperrt.;en;Account locked.
+Konto gesperrt.;fr;Compte bloqué.
+Konto gesperrt.;it;Account bloccato.
+Konto entsperrt.;en;Account unlocked.
+Konto entsperrt.;fr;Compte débloqué.
+Konto entsperrt.;it;Account sbloccato.
+Der Benutzer existiert nicht mehr.;en;The user no longer exists.
+Der Benutzer existiert nicht mehr.;fr;L'utilisateur n'existe plus.
+Der Benutzer existiert nicht mehr.;it;L'utente non esiste più.
+Das eigene Konto kann nicht gesperrt werden.;en;You cannot lock your own account.
+Das eigene Konto kann nicht gesperrt werden.;fr;Vous ne pouvez pas bloquer votre propre compte.
+Das eigene Konto kann nicht gesperrt werden.;it;Non può bloccare il proprio account.
+Das letzte offene ROOT-Konto kann nicht gesperrt werden.;en;The last open ROOT account cannot be locked.
+Das letzte offene ROOT-Konto kann nicht gesperrt werden.;fr;Le dernier compte ROOT actif ne peut pas être bloqué.
+Das letzte offene ROOT-Konto kann nicht gesperrt werden.;it;L'ultimo account ROOT attivo non può essere bloccato.
+Dieses Konto gehört nicht zu Ihrem Mandanten.;en;This account does not belong to your tenant.
+Dieses Konto gehört nicht zu Ihrem Mandanten.;fr;Ce compte n'appartient pas à votre mandant.
+Dieses Konto gehört nicht zu Ihrem Mandanten.;it;Questo account non appartiene al Suo mandante.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT sperren oder entsperren.;en;Only ROOT can lock or unlock an account with the ROOT or operator role.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT sperren oder entsperren.;fr;Seul ROOT peut bloquer ou débloquer un compte avec le rôle ROOT ou exploitant.
+Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT sperren oder entsperren.;it;Solo ROOT può bloccare o sbloccare un account con il ruolo ROOT o gestore.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;en;Only ROOT can lock or unlock an account with additional tenants outside your tenant.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;fr;Seul ROOT peut bloquer ou débloquer un compte ayant des mandants supplémentaires hors de votre mandant.
+Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.;it;Solo ROOT può bloccare o sbloccare un account con mandanti aggiuntivi al di fuori del Suo mandante.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;en;The last open ROOT account cannot be deleted.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;fr;Le dernier compte ROOT actif ne peut pas être supprimé.
+Das letzte offene ROOT-Konto kann nicht gelöscht werden.;it;L'ultimo account ROOT attivo non può essere eliminato.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;en;The ROOT role cannot be removed from the last open ROOT account.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;fr;Le rôle ROOT ne peut pas être retiré au dernier compte ROOT actif.
+Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;it;Il ruolo ROOT non può essere tolto all'ultimo account ROOT attivo.

@@ -39,5 +39,11 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     @Modifying
     @Query(value = "INSERT INTO my_user_entity (username) VALUES (:username) ON CONFLICT DO NOTHING", nativeQuery = true)
     int anlegenFallsNeu(@Param("username") String username);
+
+    /** Karte 3243: only for {@code KontosperreService}. Clears the context, so that the list shows the new state. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query(value = "UPDATE my_user_entity SET gesperrt = :gesperrt WHERE id = :id", nativeQuery = true)
+    int setzeGesperrt(@Param("id") long id, @Param("gesperrt") boolean gesperrt);
 }
 

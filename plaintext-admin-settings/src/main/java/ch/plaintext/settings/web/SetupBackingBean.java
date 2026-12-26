@@ -310,7 +310,10 @@ public class SetupBackingBean implements Serializable {
         try {
             String mandat = security.getMandat();
             SetupConfig config = setupConfigService.getOrCreate(mandat);
-            boolean rootUserChanged = config.isRootUserEnabled() != rootUserEnabled;
+            if (config.isRootUserEnabled() != rootUserEnabled && !schalteRootUser()) {
+                rootUserEnabled = config.isRootUserEnabled();
+                return;
+            }
             config.setOidcAutoRedirectEnabled(oidcAutoRedirectEnabled);
             config.setOidcAutoRedirectConfigId(oidcAutoRedirectConfigId);
             config.setPasswordManagementEnabled(passwordManagementEnabled);
@@ -321,13 +324,21 @@ public class SetupBackingBean implements Serializable {
             config.setTotpEnabled(totpEnabled);
             config.setSystemMailAccountId(systemMailAccountId);
             setupConfigService.save(config);
-            if (rootUserChanged) {
-                applicationContext.publishEvent(new RootUserToggleEvent(this, rootUserEnabled));
-            }
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving login settings", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
+        }
+    }
+
+    /** Karte 3243: before anything is changed, because deleting the last open ROOT account is refused. */
+    private boolean schalteRootUser() {
+        try {
+            applicationContext.publishEvent(new RootUserToggleEvent(this, rootUserEnabled));
+            return true;
+        } catch (IllegalStateException e) {
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
+            return false;
         }
     }
 

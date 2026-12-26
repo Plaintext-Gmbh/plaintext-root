@@ -20,6 +20,7 @@ import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
+import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.framework.PlaintextRole;
 import ch.plaintext.framework.PlaintextRoleRegistry;
 import ch.plaintext.framework.PrivilegedRoleRules;
@@ -112,6 +113,8 @@ public class MyUserBackingBean implements Serializable {
     /** Card 1495 (S-5): ends remember-me logins and sessions after a password change; optional like the audit. */
     private transient AnmeldedatenWiderruf anmeldedatenWiderruf;
 
+    private transient KontosperreService kontosperre;
+
     /**
      * SECURITY (forensics 23.08.2026): the confirmation prompt shown when privileged roles are
      * revoked by a root actor. {@code null} = no prompt pending.
@@ -139,6 +142,7 @@ public class MyUserBackingBean implements Serializable {
      * @param auditService    audit log for role changes/deletions; optional, may be {@code null}
      * @param tableStateStore storage of the column selection (Karte 1077); optional, may be {@code null}
      * @param anmeldedatenWiderruf ends logins after a password change (Karte 1495); optional, may be {@code null}
+     * @param kontosperre     locks and unlocks accounts (Karte 3243)
      */
     @Autowired
     public MyUserBackingBean(PasswordEncoder passwordEncoder,
@@ -150,7 +154,8 @@ public class MyUserBackingBean implements Serializable {
                              MagicLinkService magicLinkService,
                              @Nullable DestructiveActionAuditService auditService,
                              @Nullable TableStateStore tableStateStore,
-                             @Nullable AnmeldedatenWiderruf anmeldedatenWiderruf) {
+                             @Nullable AnmeldedatenWiderruf anmeldedatenWiderruf,
+                             KontosperreService kontosperre) {
         this.passwordEncoder = passwordEncoder;
         this.repo = repo;
         this.roleRegistry = roleRegistry;
@@ -161,6 +166,7 @@ public class MyUserBackingBean implements Serializable {
         this.auditService = auditService;
         this.tableStateStore = tableStateStore;
         this.anmeldedatenWiderruf = anmeldedatenWiderruf;
+        this.kontosperre = kontosperre;
     }
 
     /** Additional tenants of the selected user (multi-tenant), editable in the dialog. */
@@ -201,11 +207,12 @@ public class MyUserBackingBean implements Serializable {
     private static final List<TableColumn> SPALTEN = List.of(
             new TableColumn("id", "ID", 50),
             new TableColumn("username", "Benutzername", 200),
-            new TableColumn("vorname", "Vorname", 110),
-            new TableColumn("nachname", "Nachname", 110),
+            new TableColumn("vorname", "Vorname", 100),
+            new TableColumn("nachname", "Nachname", 100),
             new TableColumn(SPALTE_MANDAT, "Mandat", 100),
-            new TableColumn("startpage", "Startseite", 140),
+            new TableColumn("startpage", "Startseite", 100),
             new TableColumn("bearbeiten", "Bearbeiten", 80, true, true),
+            new TableColumn("sperre", "Sperre", 60),
             new TableColumn("remember", "Rem.Me", 70),
             new TableColumn("impersonate", "Impersonate", 90));
 
@@ -398,6 +405,73 @@ public class MyUserBackingBean implements Serializable {
         }
     }
 
+    /** Karte 3243: two actions instead of a toggle, a click on an outdated list must not do the opposite. */
+    public void sperrenBySchluessel() {
+        setzeSperre(true);
+    }
+
+    public void entsperrenBySchluessel() {
+        setzeSperre(false);
+    }
+
+    private void setzeSperre(boolean sperren) {
+        MyUserEntity zeile = sichtbarerBenutzer();
+        if (zeile == null) {
+            return;
+        }
+        // Rights are checked against the stored state, the list can be old.
+        MyUserEntity konto = repo.findById(zeile.getId()).orElse(null);
+        String grund = konto == null ? "Der Benutzer existiert nicht mehr." : sperreAbgelehnt(konto, sperren);
+        if (grund == null) {
+            grund = switch (kontosperre.setze(konto.getId(), sperren)) {
+                case LETZTES_ROOT -> "Das letzte offene ROOT-Konto kann nicht gesperrt werden.";
+                case UNBEKANNT -> "Der Benutzer existiert nicht mehr.";
+                case UNVERAENDERT -> null;
+                case GEAENDERT -> {
+                    protokolliereSperre(konto, sperren);
+                    yield null;
+                }
+            };
+        }
+        if (grund == null) {
+            FacesMessages.info(FacesMessages.TITEL_ERFOLG, sperren ? "Konto gesperrt." : "Konto entsperrt.");
+        } else {
+            log.warn("SECURITY (Karte 3243): '{}' wollte Konto id={} {} — abgelehnt: {}", Log.mail(handelnderBenutzer()),
+                    zeile.getId(), sperren ? "sperren" : "entsperren", grund);
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, grund);
+        }
+        init();
+    }
+
+    /** Same limits as for deleting; nobody locks themselves, not even while impersonating. */
+    private String sperreAbgelehnt(MyUserEntity konto, boolean sperren) {
+        if (!isRoot() && (!isAdmin() || konto.getMandat() == null || !konto.getMandat().equals(plaintextSecurity.getMandat()))) {
+            return "Dieses Konto gehört nicht zu Ihrem Mandanten.";
+        }
+        if (!isRoot() && istRootOderBetreiberKonto(konto.getRoles())) {
+            return "Ein Konto mit ROOT- oder Betreiberrolle kann nur ROOT sperren oder entsperren.";
+        }
+        if (!isRoot() && hatFremdesZusatzmandat(konto.getUsername())) {
+            return "Ein Konto mit Zusatzmandanten ausserhalb Ihres Mandanten kann nur ROOT sperren oder entsperren.";
+        }
+        return sperren && istEigenesKonto(konto.getId()) ? "Das eigene Konto kann nicht gesperrt werden." : null;
+    }
+
+    public boolean istEigenesKonto(Long id) {
+        return id != null && (id.equals(plaintextSecurity.getId()) || id.equals(plaintextSecurity.getOriginalUserId()));
+    }
+
+    private void protokolliereSperre(MyUserEntity konto, boolean sperren) {
+        String was = sperren ? "gesperrt" : "entsperrt";
+        log.warn("AUDIT Kontosperre: '{}' (id={}) {} durch '{}'.", Log.mail(konto.getUsername()), konto.getId(), was,
+                Log.mail(handelnderBenutzer()));
+        if (auditService != null) {
+            auditService.logDestructiveAction("UI", sperren ? "USER_LOCK" : "USER_UNLOCK", AUDIT_ENTITAET,
+                    String.valueOf(konto.getId()),
+                    kuerze("Konto '" + konto.getUsername() + "' " + was + AUDIT_DURCH + handelnderBenutzer()));
+        }
+    }
+
     public void clearSelection() {
         log.debug("CLEAR SELECTION called");
         selected = null;
@@ -482,7 +556,17 @@ public class MyUserBackingBean implements Serializable {
         }
 
         passwortSetzen();
-        repo.save(selected);
+        // Karte 3243: somebody has to be left who can administer everything
+        if (istRootKonto(alt.rollen()) && !istRootKonto(selected.getRoles())) {
+            if (!kontosperre.wennNichtLetztesRoot(selected.getId(), () -> repo.save(selected))) {
+                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.");
+                context.validationFailed();
+                resetRollenEntzug();
+                return;
+            }
+        } else {
+            repo.save(selected);
+        }
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {
             anmeldedatenWiderruf.passwortGeaendert(selected.getId(), alt.username());
@@ -810,7 +894,17 @@ public class MyUserBackingBean implements Serializable {
         String mandat = selected.getMandat();
         Set<String> rollen = selected.getRoles() == null ? new TreeSet<>() : new TreeSet<>(selected.getRoles());
         try {
-            repo.delete(selected);
+            if (!istRootKonto(gespeicherteRollen)) {
+                repo.delete(selected);
+            } else if (!kontosperre.wennNichtLetztesRoot(id, () -> repo.delete(selected))) {
+                log.warn("SECURITY (Karte 3243): '{}' wollte das letzte offene ROOT-Konto id={} loeschen — abgelehnt.",
+                        Log.mail(handelnderBenutzer()), id);
+                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Das letzte offene ROOT-Konto kann nicht gelöscht werden.");
+                selected = null;
+                resetRollenEntzug();
+                init();
+                return;
+            }
             // Karte 3050: user_mandate is keyed by login, a later account of the same name would inherit the rows;
             // open sessions and remember-me tokens would outlive the account.
             String login = gespeichert.map(MyUserEntity::getUsername).orElse(username);
@@ -865,6 +959,10 @@ public class MyUserBackingBean implements Serializable {
                 .filter(r -> !istImDialogAusgeblendet(r))
                 .filter(r -> !r.trim().equalsIgnoreCase("admin") && !r.trim().equalsIgnoreCase("role_admin"))
                 .anyMatch(PrivilegedRoleRules::isPrivileged);
+    }
+
+    private static boolean istRootKonto(Set<String> rollen) {
+        return rollen != null && rollen.stream().anyMatch(r -> r != null && "root".equalsIgnoreCase(r.trim()));
     }
 
     /**

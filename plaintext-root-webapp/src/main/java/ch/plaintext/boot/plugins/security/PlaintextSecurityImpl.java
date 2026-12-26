@@ -60,12 +60,12 @@ import java.util.Set;
         beispiele = {"getMandat() -> active tenant of the session"})
 public class PlaintextSecurityImpl implements PlaintextSecurity {
 
-    private static final String SESSION_ORIGINAL_USER_ID = "impersonation.originalUserId";
+    static final String SESSION_ORIGINAL_USER_ID = "impersonation.originalUserId";
     private static final String SESSION_ORIGINAL_AUTH = "impersonation.originalAuth";
     private static final String SYSTEM_USER = Systemlauf.SYSTEM_USER;
     /** The one authority that names the session tenant (card 1451). */
     private static final String MANDAT_PREFIX = Systemlauf.MANDAT_PREFIX;
-    private static final String USER_ID_PREFIX = "PROPERTY_MYUSERID_";
+    static final String USER_ID_PREFIX = "PROPERTY_MYUSERID_";
     private static final String STARTPAGE_PREFIX = "PROPERTY_STARTPAGE_";
     private static final String ROLE_PREFIX = "ROLE_";
     private static final String STANDARD_MANDAT = "default";
@@ -549,6 +549,12 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             log.error("Error getting username for user {}", userId, e);
             return null;
         }
+    }
+
+    @Override
+    public boolean isKontoGesperrt(String username) {
+        MyUserEntity user = username == null ? null : userRepository.findByUsername(username);
+        return user != null && user.isGesperrt();
     }
 
     @Override

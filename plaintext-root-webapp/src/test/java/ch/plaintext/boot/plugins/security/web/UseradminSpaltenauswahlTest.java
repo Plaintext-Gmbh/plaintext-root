@@ -66,7 +66,7 @@ class UseradminSpaltenauswahlTest {
     /** A stored state in which exactly the named columns are visible and all others hidden. */
     private static TableState stand(List<String> sichtbar) {
         TableState state = new TableState();
-        for (String key : List.of("id", "username", "vorname", "nachname", "mandat", "startpage", "remember", "impersonate")) {
+        for (String key : List.of("id", "username", "vorname", "nachname", "mandat", "startpage", "sperre", "remember", "impersonate")) {
             state.getColumnVisible().put(key, sichtbar.contains(key));
         }
         return state;
@@ -82,7 +82,7 @@ class UseradminSpaltenauswahlTest {
                 user(4L, "ohne@x.ch", null)));
         when(store.load(anyString(), anyList())).thenReturn(new TableState());
         bean = new MyUserBackingBean(null, repo, null, rememberMeRepo, plaintextSecurity,
-                null, null, null, store, null);
+                null, null, null, store, null, null);
     }
 
     // ------------------------------------------------------------- Default setting / loading
@@ -182,7 +182,7 @@ class UseradminSpaltenauswahlTest {
     @DisplayName("Ohne Ablage wird nichts gespeichert und nichts geworfen")
     void ohneAblageKeinFehler() {
         MyUserBackingBean ohne = new MyUserBackingBean(null, repo, null, rememberMeRepo, plaintextSecurity,
-                null, null, null, null, null);
+                null, null, null, null, null, null);
         ohne.init();
 
         ohne.getAnzeige().onSichtbarkeitGeaendert();
@@ -197,7 +197,7 @@ class UseradminSpaltenauswahlTest {
         bean.init();
 
         assertThat(bean.getAnzeige().getSpaltenReihenfolge()).containsExactly("id", "username", "vorname",
-                "nachname", "mandat", "startpage", "bearbeiten", "remember", "impersonate");
+                "nachname", "mandat", "startpage", "bearbeiten", "sperre", "remember", "impersonate");
         assertThat(bean.getAnzeige().columnLabel("username")).isEqualTo("Benutzername");
         // Kopftext = Label: Breite und Reihenfolge werden ueber den Kopftext zugeordnet.
         assertThat(bean.getAnzeige().keyFromHeader("Rem.Me")).isEqualTo("remember");

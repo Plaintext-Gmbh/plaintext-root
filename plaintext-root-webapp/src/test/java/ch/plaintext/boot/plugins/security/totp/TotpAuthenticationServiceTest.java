@@ -71,6 +71,18 @@ class TotpAuthenticationServiceTest {
 
     // === isTotpRequired: the gate condition relevant for the bypass ===
 
+    /** Karte 3243: locked between password and code. */
+    @Test
+    void verifySecondFactor_gesperrtesKontoTrotzRichtigemCode() throws Exception {
+        String secret = totpService.generateSecret();
+        MyUserEntity alice = userWithTotp(secret, null);
+        alice.setGesperrt(true);
+        when(userRepository.findByUsername("alice")).thenReturn(alice);
+        assertFalse(service.verifySecondFactor("alice", validCode(secret)));
+        alice.setGesperrt(false);
+        assertTrue(service.verifySecondFactor("alice", validCode(secret)));
+    }
+
     @Test
     void isTotpRequired_falseWennFeatureGlobalAus() {
         securityProperties.getTotp().setEnabled(false);

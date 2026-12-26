@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserRequest;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
@@ -31,6 +32,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
@@ -44,7 +46,12 @@ class PlaintextOidcUserServiceSitzungsnameTest {
 
     /** Real {@code loadUser} for an account linked by its subject; without a userinfo endpoint nothing is fetched. */
     private static OidcUser anmelden(String adresseBeimAnbieter) {
+        return anmelden(adresseBeimAnbieter, false);
+    }
+
+    private static OidcUser anmelden(String adresseBeimAnbieter, boolean gesperrt) {
         MyUserEntity konto = new MyUserEntity();
+        konto.setGesperrt(gesperrt);
         konto.setId(77L);
         konto.setUsername(LOKAL);
         konto.setRoles(Set.of("user"));
@@ -73,6 +80,12 @@ class PlaintextOidcUserServiceSitzungsnameTest {
 
         assertEquals(LOKAL, user.getName());
         assertEquals("anderes-konto@example.org", user.getEmail());
+    }
+
+    /** Karte 3243 */
+    @Test
+    void gesperrtesKontoWirdAbgelehnt() {
+        assertThrows(OAuth2AuthenticationException.class, () -> anmelden(LOKAL, true));
     }
 
     @Test

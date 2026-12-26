@@ -240,6 +240,27 @@ class EmailAnmeldungIT {
         assertThat(dritter.angemeldet()).isFalse();
     }
 
+    /** Karte 3243: locked after the mail left; a new request gets the same page but no mail. */
+    @Test
+    void gesperrtesKonto_wederCodeNochLinkNochNeueMail() throws Exception {
+        MyUserEntity konto = konto("gesperrt@example.com");
+        Browser b = new Browser();
+        Mail mail = b.anfordern("gesperrt@example.com");
+        jdbc.update("UPDATE my_user_entity SET gesperrt = TRUE WHERE id = ?", konto.getId());
+
+        b.post("/anmelden/code", Map.of("code", mail.code()));
+        assertThat(b.angemeldet()).isFalse();
+        Browser anderer = new Browser();
+        anderer.get("/anmelden");
+        anderer.post("/anmelden/link", Map.of("token", mail.token()));
+        assertThat(anderer.angemeldet()).isFalse();
+
+        Browser neu = new Browser();
+        neu.get("/anmelden");
+        assertThat(ziel(neu.post("/anmelden", Map.of("email", "gesperrt@example.com")))).isEqualTo("/anmelden/code");
+        assertThat(post.poll(2, TimeUnit.SECONDS)).isNull();
+    }
+
     @Test
     void codeGiltNurImBrowserDerIhnAngefordertHat() throws Exception {
         Mail mail = new Browser().anfordern("fremd@example.com");
