@@ -23,6 +23,7 @@ import java.util.List;
  *   stylesheets: [/stil/presenter.css]
  *   topbar-benachrichtigungen: false
  *   topbar-api-token: false
+ *   topbar-rollen: [KASSE]
  *   benutzermenue: [{text: KI-Verbindung, url: /ki-verbindung.html}]
  *   standard-modus: dark
  *   modus-umschalter: true
@@ -49,6 +50,9 @@ public class Oberflaeche {
 
     /** «API Token» in the user menu of the top bar (a module may offer its own page instead). */
     private boolean topbarApiToken = true;
+
+    /** Karte 3282: roles besides ADMIN and ROOT that keep the top bar, hence the menu, where a tenant hides it. */
+    private List<String> topbarRollen = new ArrayList<>();
 
     /**
      * Karte 2583: extra entries in the user menu of the top bar, below «Mein Profil». A module page that belongs to

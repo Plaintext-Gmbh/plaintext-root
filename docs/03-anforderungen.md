@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-26 | 3282 | Admins shall be able to hide the whole top bar for their tenant, also by MCP | The bar holds the menu, so whoever needs it keeps it (administration, several tenants, signed in as somebody else, roles named by the instance). Account, language and sign-out move to the footer; links between pages are up to the module | in review |
 | 2026-12-26 | 3258 | Recording the session must not hold up a request when no database connection is free | The switch per tenant is read by the writer, which already runs beside the request; the tenant still comes from the request. No cache, so switching takes effect at once | implemented |
 | 2026-12-25 | 3243 | Administrators can lock an account: the person no longer gets in, the data stays, in all applications | One column and a check on every way in, answered like an unknown account. Same limits as for deleting. Rights are checked on the server against the stored state | in review |
 | 2026-12-25 | 3236 | After an expired page or code no bare error page, but a way on | The CSRF check stays as it is, only its answer to browsers changes. Session (30 min) outlives the code (10 min), a test holds that | implemented |

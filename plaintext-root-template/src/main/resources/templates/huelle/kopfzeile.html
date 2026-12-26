@@ -114,8 +114,27 @@
             </div>
             <div id="restoreColorsLink" th:style="${p.hasHiddenColors ? '' : 'display:none'}"><a href="#" data-pt-config-aktion="farben-wiederherstellen" th:text="${i18n.text('Alle Farben anzeigen')}"></a></div>
         </fieldset>
+        <fieldset th:if="${@topbarAnzeige.setzbar}">
+            <legend th:text="${i18n.text('Obere Leiste')}"></legend>
+            <label class="pt-topbar-schalter"><input type="checkbox" data-pt-topbar="" th:checked="${@topbarAnzeige.eingeschaltet}"
+                th:attr="data-ok=${i18n.text('Gespeichert, gilt für alle ab der nächsten Seite.')},data-fehler=${i18n.text('Nicht gespeichert, bitte die Seite neu laden.')}"/>
+                <span th:text="${i18n.text('Obere Leiste für alle anzeigen')}"></span></label>
+            <small class="pt-topbar-hinweis" th:text="${i18n.text('Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.')}"></small>
+            <small id="pt-topbar-meldung" class="pt-topbar-hinweis" role="status"></small>
+        </fieldset>
     </form>
 </div>
+
+<!--/* Karte 3282: in der Fusszeile, wo der Mandant die obere Leiste ausblendet; Gegenstück in includes/footer.xhtml. */-->
+<nav th:fragment="konto(p)" class="pt-konto" th:aria-label="${i18n.text('Benutzerkonto')}" th:hx-headers='|{"X-CSRF-TOKEN":"${_csrf.token}"}|' hx-swap="none">
+    <a th:href="@{/myuser.html}" th:text="${i18n.text('Mein Profil')}"></a>
+    <a th:each="e : ${@oberflaeche.benutzermenue}" th:href="${e.url}" th:text="${i18n.text(e.text)}"></a>
+    <a th:if="${@oberflaeche.topbarApiToken}" th:href="@{/api-token.html}" th:text="${i18n.text('API Token')}"></a>
+    <span th:if="${@i18nService.i18nEnabled}" class="pt-konto-sprache">
+        <button type="button" th:each="l : ${@i18nService.availableLanguages}" th:lang="${l}" th:text="${l}" th:title="${i18n.text('Sprache wechseln')}"
+                th:classappend="${l == p.language} ? 'pt-aktiv'" th:hx-post="@{/api/kopfzeile/sprache}" th:hx-vals='|{"sprache":"${l}"}|'></button></span>
+    <form id="logoutForm" method="post" th:action="@{/logout}"><button type="submit" data-pt-logout-form="logoutForm" th:text="${i18n.text('Abmelden')}"></button></form>
+</nav>
 
 <section th:fragment="farbwahl(p)" th:if="${p.farbwahlOffen and !@plaintextSecurity.impersonating and @oberflaeche.farbwahl}"
          id="pt-farbwahl" class="pt-farbwahl" role="dialog" aria-labelledby="pt-farbwahl-titel" aria-describedby="pt-farbwahl-hinweis">

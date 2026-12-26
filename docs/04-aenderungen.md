@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-26 | 3282 | Top bar per tenant: `TopbarJeMandat` (root-common) decides once per request for both page frames, contract `TopbarAnzeige` in root-interfaces, switch `POST /api/kopfzeile/topbar`, account row `pt-konto` in the footer |
 | 2026-12-26 | 3269 | `PlaintextOidcUserService`: an account that already carries the same OIDC subject is no longer treated as a foreign one when two first sign-ins arrive at once |
 | 2026-12-26 | 3264 | `Log.pfad` shortens keys in logged request paths and drops the query. Used by `SicherheitsEreignis`, `RateLimitFilter`, `PathParameterConfig` and the Ajax handlers for rejected requests |
 | 2026-12-26 | 3258 | `SessionAuditWriter` reads the switch for session recording instead of `SessionTrackingFilter`; requests no longer wait for a free connection there |

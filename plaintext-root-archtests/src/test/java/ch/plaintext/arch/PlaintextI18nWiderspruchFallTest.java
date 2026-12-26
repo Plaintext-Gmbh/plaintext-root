@@ -9,6 +9,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +41,22 @@ class PlaintextI18nWiderspruchFallTest {
         datei("modul-a/src/main/resources/daten/liste.csv");
 
         assertEquals(List.of(), PlaintextI18nWiderspruchTest.uebersehen(reactor, List.of()));
+    }
+
+    /** The app unpacks its modules without, guild with a pom.xml: neither is a module of the reactor (Karte 3145). */
+    @Test
+    void entpacktesFremdmodulZaehltNichtAlsEigenes() throws IOException {
+        Path eigenes = datei("modul-a/" + SEED + "/a.csv");
+        datei("externe-module/ohne-pom/" + SEED + "/b.csv");
+        datei("externe-module/mit-pom/" + SEED + "/c.csv");
+        Files.writeString(reactor.resolve("externe-module/mit-pom/pom.xml"), "<project/>");
+        List<Path> gefunden = new ArrayList<>();
+        ReactorLayout.collect(reactor, SEED, gefunden, 0);
+        assertEquals(3, gefunden.size());
+
+        List<Path> eigene = PlaintextI18nWiderspruchTest.eigene(reactor, gefunden);
+        assertEquals(List.of(eigenes), eigene);
+        assertEquals(List.of(), PlaintextI18nWiderspruchTest.uebersehen(reactor, eigene));
     }
 
     /** A folder in {@code target} that cannot be read, or disappears during a parallel build, must not matter. */

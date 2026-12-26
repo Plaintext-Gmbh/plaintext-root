@@ -1,0 +1,233 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.integration;
+
+import beispiel.BeispielSeite;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
+import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.settings.ISettingsService;
+import ch.plaintext.testsupport.EmbeddedPg;
+import com.microsoft.playwright.Browser;
+import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.FormData;
+import com.microsoft.playwright.options.RequestOptions;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Karte 3282: the top bar hidden per tenant, on a JSF page and on a page without JSF, wide and on the phone. The person
+ * still reaches account, language and sign-out; the other tenant and the administration keep the bar.
+ * Screenshots: {@code target/topbar-je-mandat/}.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "spring.docker.compose.enabled=false", "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false",
+        "plaintext.menu.scan-package=ch.plaintext,beispiel", "plaintext.oberflaeche.topbar-rollen=KASSE",
+        "plaintext.oberflaeche.farbwahl=false"})
+@ActiveProfiles("test")
+@Import(BeispielSeite.class)
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class TopbarJeMandatPlaywrightIT {
+
+    private static final String PASSWORT = "Playwright-2026!";
+    private static final String KEY = "oberflaeche.topbar";
+
+    @DynamicPropertySource
+    static void configureProperties(DynamicPropertyRegistry registry) {
+        EmbeddedPg.registrieren(registry, "topbarjemandatplaywrightit");
+    }
+
+    @LocalServerPort int port;
+    @Autowired MyUserRepository userRepository;
+    @Autowired PasswordEncoder passwordEncoder;
+    @Autowired UserPrefsSimpleStorage einstellungen;
+    @Autowired ISettingsService settings;
+
+    private Playwright playwright;
+    private Browser browser;
+    private final List<String> jsFehler = new ArrayList<>();
+
+    @BeforeAll
+    void start() {
+        try {
+            playwright = Playwright.create();
+            browser = playwright.chromium().launch(new BrowserType.LaunchOptions().setHeadless(true));
+        } catch (RuntimeException e) {
+            Assumptions.assumeTrue(false, "Chromium not installed: " + e.getMessage());
+        }
+    }
+
+    @AfterAll
+    void ende() {
+        if (browser != null) browser.close();
+        if (playwright != null) playwright.close();
+    }
+
+    @BeforeEach
+    void leisteAusInAlpha() {
+        settings.setSetting(KEY, "alpha", "false", "BOOLEAN", null);
+        settings.deleteSetting(KEY, "beta");
+    }
+
+    @ParameterizedTest(name = "{0} {1}px {2}")
+    @CsvSource({"/myuser.html, 1440, light", "/myuser.html, 390, dark", "/beispiel.html, 1440, dark", "/beispiel.html, 390, light"})
+    void ausgeblendetOhneStreifenMitKontoInDerFusszeile(String adresse, int breite, String modus) {
+        String name = "tb-kunde-" + modus + breite;
+        Page seite = angemeldet(name, "alpha", modus, breite, "USER", "BEISPIEL");
+        seite.navigate(url(adresse));
+
+        assertThat(seite.locator(".layout-topbar, .menu-wrapper, #layout-config")).hasCount(0);
+        assertEquals("0px 0px", seite.locator(".layout-main").evaluate("e => getComputedStyle(e).paddingTop + ' ' + getComputedStyle(e).marginLeft"));
+        assertEquals(0, ((Number) seite.locator(".layout-main").evaluate("e => e.getBoundingClientRect().top + scrollY")).intValue());
+        assertEquals(true, seite.evaluate("document.documentElement.scrollWidth <= innerWidth"), "kein Querscrollen");
+        assertEquals(true, seite.locator(".pt-konto").evaluate("k => [...k.querySelectorAll('a, button')].every(e => {"
+                + " const r = e.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= innerWidth; })"), "antippbar");
+        assertThat(seite.locator(".pt-konto a[href*='myuser.html']")).hasCount(1);
+        bild(seite, adresse.substring(1).replace(".html", ""), modus, breite);
+        seite.locator(".pt-konto").scrollIntoViewIfNeeded();
+        bild(seite, adresse.substring(1).replace(".html", "") + "-fuss", modus, breite);
+
+        seite.locator(".pt-konto-sprache").getByText("fr").click();
+        assertThat(seite.locator(".pt-konto [data-pt-logout-form]")).not().hasText("Abmelden");
+        assertThat(seite.locator(".pt-konto-sprache .pt-aktiv")).hasText("fr");
+        seite.locator(".pt-konto [data-pt-logout-form]").click();
+        seite.waitForURL("**/login.html**");
+        seite.navigate(url(adresse));
+        assertTrue(seite.url().contains("login"), "abgemeldet: " + seite.url());
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @ParameterizedTest(name = "{0} in {1}")
+    @CsvSource({"BEISPIEL, beta", "ADMIN, alpha", "ROOT, alpha", "KASSE, alpha"})
+    void andereBehaltenDieLeiste(String rolle, String mandat) {
+        Page seite = angemeldet("tb-" + rolle.toLowerCase() + "-" + mandat, mandat, "light", 1440, "USER", "BEISPIEL", rolle);
+        for (String adresse : List.of("/myuser.html", "/beispiel.html")) {
+            seite.navigate(url(adresse));
+            assertThat(seite.locator(".layout-topbar")).isVisible();
+            assertThat(seite.locator(".layout-menu")).hasCount(1);
+            assertThat(seite.locator(".pt-konto")).hasCount(0);
+            assertThat(seite.locator("[data-pt-topbar]")).hasCount("ADMIN".equals(rolle) || "ROOT".equals(rolle) ? 1 : 0);
+        }
+        seite.context().close();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"/myuser.html", "/beispiel.html"})
+    void adminSchaltetNurDenEigenenMandanten(String adresse) {
+        Page seite = angemeldet("tb-chef", "beta", "light", 1440, "USER", "ADMIN", "BEISPIEL");
+        seite.navigate(url(adresse));
+        seite.click("#layout-config-button");
+        Locator schalter = seite.locator("[data-pt-topbar]");
+        assertThat(schalter).isChecked();
+        schalter.uncheck();
+        assertThat(seite.locator("#pt-topbar-meldung")).not().isEmpty();
+        assertThat(schalter).not().isChecked();
+        assertEquals("false", settings.getString(KEY, "beta"));
+        schalter.scrollIntoViewIfNeeded();
+        bild(seite, "schalter" + adresse.substring(1).replace(".html", ""), "light", 1440);
+
+        seite.navigate(url(adresse));
+        assertThat(seite.locator(".layout-topbar")).isVisible();
+        seite.click("#layout-config-button");
+        assertThat(schalter).not().isChecked();
+        schalter.check();
+        assertThat(seite.locator("#pt-topbar-meldung")).not().isEmpty();
+        assertEquals("true", settings.getString(KEY, "beta"));
+        assertEquals("false", settings.getString(KEY, "alpha"), "fremder Mandant unberührt");
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"BEISPIEL", "KASSE"})
+    void ohneRechtUndOhneTokenAbgelehnt(String rolle) {
+        Page seite = angemeldet("tb-fremd-" + rolle.toLowerCase(), "alpha", "light", 1440, "USER", "BEISPIEL", rolle);
+        seite.navigate(url("/beispiel.html"));
+        String token = (String) seite.evaluate("document.querySelector('input[name=_csrf]').value");
+        var http = seite.context().request();
+        assertEquals(403, http.post(url("/api/kopfzeile/topbar"), formular("eingeschaltet", "true", "_csrf", token)).status());
+        assertEquals(403, http.post(url("/api/kopfzeile/topbar"), formular("eingeschaltet", "true")).status());
+        assertEquals("false", settings.getString(KEY, "alpha"));
+        seite.context().close();
+    }
+
+    private static RequestOptions formular(String... paare) {
+        FormData daten = FormData.create();
+        for (int i = 0; i < paare.length; i += 2) {
+            daten.set(paare[i], paare[i + 1]);
+        }
+        return RequestOptions.create().setForm(daten);
+    }
+
+    private static void bild(Page seite, String name, String modus, int breite) {
+        seite.waitForTimeout(400);
+        seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/topbar-je-mandat", name + "-" + modus + "-" + breite + ".png")));
+    }
+
+    private void benutzer(String name, String mandat, String modus, String... rollen) {
+        if (userRepository.findByUsername(name) != null) {
+            return;
+        }
+        MyUserEntity user = new MyUserEntity();
+        user.setUsername(name);
+        user.setPassword(passwordEncoder.encode(PASSWORT));
+        user.setMandat(mandat);
+        List.of(rollen).forEach(user::addRole);
+        userRepository.save(user);
+        UserPreference wahl = new UserPreference();
+        wahl.setUniqueId(name);
+        wahl.setDarkMode(modus);
+        einstellungen.save(wahl);
+    }
+
+    private Page angemeldet(String name, String mandat, String modus, int breite, String... rollen) {
+        benutzer(name, mandat, modus, rollen);
+        Page seite = browser.newContext(new Browser.NewContextOptions().setViewportSize(breite, 900).setLocale("en-US")).newPage();
+        seite.navigate(url("/login.html"));
+        seite.fill("#username", name);
+        seite.fill("#password", PASSWORT);
+        seite.locator("#password").press("Enter");
+        seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
+        seite.waitForLoadState();
+        jsFehler.clear();
+        seite.onConsoleMessage(m -> {
+            if ("error".equals(m.type())) {
+                jsFehler.add(m.text());
+            }
+        });
+        seite.onPageError(jsFehler::add);
+        return seite;
+    }
+
+    private String url(String pfad) {
+        return "http://localhost:" + port + pfad;
+    }
+}
