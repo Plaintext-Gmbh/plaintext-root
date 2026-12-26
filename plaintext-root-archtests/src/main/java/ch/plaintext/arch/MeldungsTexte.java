@@ -67,7 +67,9 @@ final class MeldungsTexte {
             long anzahl = 0;
             for (Path d : dateien.filter(p -> p.toString().endsWith(".java")).toList()) {
                 if (!d.endsWith("FacesMessages.java") && !d.endsWith("Meldung.java")) {
-                    anzahl += einfach.matcher(ohneKommentare(Files.readString(d))).results().count();
+                    String quelle = Files.readString(d);
+                    String s = ohneKommentare(quelle);
+                    anzahl += einfach.matcher(s).results().filter(m -> !ausgenommen(quelle, zeile(s, m.start()))).count();
                 }
             }
             return anzahl;
@@ -86,8 +88,8 @@ final class MeldungsTexte {
         weiterreichende(s).forEach(m -> aufrufe.append("|(?<![\\w.])(?:this\\.)?").append(m));
         Matcher m = Pattern.compile("(?<!void )(?:" + aufrufe + ")\\s*(?=\\()").matcher(s);
         while (m.find()) {
-            int zeile = (int) s.substring(0, m.start()).chars().filter(c -> c == '\n').count() + 1;
-            if (quelle.lines().skip(zeile - 1L).findFirst().orElse("").contains("i18n-seed-ok")) {
+            int zeile = zeile(s, m.start());
+            if (ausgenommen(quelle, zeile)) {
                 continue;
             }
             List<String> argumente = teile(s, m.end() + 1, ",");
@@ -97,6 +99,14 @@ final class MeldungsTexte {
             schluessel.forEach(k -> texte.add(new Text(datei, zeile, k)));
         }
         return texte;
+    }
+
+    private static int zeile(String s, int position) {
+        return (int) s.substring(0, position).chars().filter(c -> c == '\n').count() + 1;
+    }
+
+    private static boolean ausgenommen(String quelle, int zeile) {
+        return quelle.lines().skip(zeile - 1L).findFirst().orElse("").contains("i18n-seed-ok");
     }
 
     /** Methods of the file that hand a String parameter to a message, e.g. {@code addMessage(severity, text)}. */

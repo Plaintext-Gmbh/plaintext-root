@@ -28,6 +28,8 @@ class MeldungstexteUebersetztTest {
     @Test
     void zaehltAufrufeMitTextUnabhaengigVonDerSuche(@TempDir Path ordner) throws Exception {
         assertEquals(0, MeldungsTexte.aufrufeMitText(ordner), "ein Modul ohne Meldungen bleibt grün");
+        Files.writeString(ordner.resolve("B.java"), "class B { void a() {\n FacesMessages.warn(\"Technisch\"); // i18n-seed-ok\n} }");
+        assertEquals(0, MeldungsTexte.aufrufeMitText(ordner), "nur ausgenommene Meldungen, das Modul bleibt grün");
         Files.writeString(ordner.resolve("A.java"), """
                 class A { void a() {
                     // FacesMessages.info("Kommentar");
