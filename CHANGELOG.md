@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.220.0] - 2026-12-26
+
 ### Changed
 - Sign-in by e-mail: the link in the mail signs in without a second click in the browser that asked for it. Opening it alone still does not use it
   up; the button stays in any other browser and without JavaScript. The code field accepts a code pasted with spaces around it (Karte 3276).
