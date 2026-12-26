@@ -97,7 +97,8 @@ class JpaEntityServiceTest {
 
     @Test
     void benutzerkonten_werdenHierNichtGeschrieben() {
-        assertThrows(IllegalStateException.class, () -> service.save("MyUserEntity", new Object()));
+        Object konto = new Object();
+        assertThrows(IllegalStateException.class, () -> service.save("MyUserEntity", konto));
         assertThrows(IllegalStateException.class, () -> service.delete("MyUserEntity", 1L));
     }
 

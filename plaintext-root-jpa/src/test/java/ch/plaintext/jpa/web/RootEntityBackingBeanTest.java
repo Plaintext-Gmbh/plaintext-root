@@ -582,7 +582,7 @@ class RootEntityBackingBeanTest {
     }
 
     @Test
-    void benutzerkonten_nurLesen() throws Exception {
+    void benutzerkonten_nurLesen() {
         EntityDescriptor konten = art(Fahrzeug.class);
         konten.setEntityName("MyUserEntity");
         bean.setSelectedEntityType(konten);
