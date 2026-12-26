@@ -8,7 +8,9 @@ import ch.plaintext.boot.menu.MenuAnnotation;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -21,16 +23,21 @@ import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Root Entity Management Backing Bean
@@ -58,6 +65,13 @@ import java.util.List;
 )
 public class RootEntityBackingBean extends AbstractEntityBackingBean {
     private static final long serialVersionUID = 1L;
+
+    /** Karte 3252: Der Import schriebe an den Pruefungen der Benutzerverwaltung vorbei. Als Text, denn die Klasse liegt im Modul webapp. */
+    private static final String BENUTZERKONTO = "MyUserEntity";
+
+    @Autowired
+    @SuppressWarnings("java:S6813") // Bean je Sitzung, siehe AbstractEntityBackingBean
+    private transient TransactionOperations transaktion;
 
     private transient UploadedFile uploadedFile;
     private transient StreamedContent exportFile;
@@ -152,11 +166,17 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
     /**
      * Import entities from JSON file
      */
-    @Transactional
     public void importEntities() {
         EntityDescriptor selectedEntityType = getSelectedEntityType();
         if (selectedEntityType == null) {
             addErrorMessage(FacesMessages.TITEL_FEHLER, "Bitte wählen Sie zuerst einen Entitätstyp aus.");
+            return;
+        }
+
+        if (BENUTZERKONTO.equals(selectedEntityType.getEntityName())) {
+            uploadedFile = null;
+            addErrorMessage("Benutzerkonten lassen sich nicht importieren",
+                    "Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.");
             return;
         }
 
@@ -172,43 +192,66 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             InputStream inputStream = uploadedFile.getInputStream();
             String jsonContent = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
-            // Get entity class
-            Class<?> entityClass = selectedEntityType.getEntityClass();
-
-            // Deserialize JSON to entity list
-            List<?> importedEntities = objectMapper.readValue(
-                    jsonContent,
-                    objectMapper.getTypeFactory().constructCollectionType(List.class, entityClass)
-            );
+            Optional<List<Object>> gelesen = lies(jsonContent, selectedEntityType);
+            if (gelesen.isEmpty()) {
+                addErrorMessage("Falsche Datei", "Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.");
+                return;
+            }
+            List<Object> importedEntities = gelesen.get();
 
             if (importedEntities.isEmpty()) {
                 addErrorMessage(FacesMessages.TITEL_FEHLER, "Die importierte Datei enthält keine Daten.");
                 return;
             }
 
-            // Save all entities (will update existing or create new based on ID)
-            int savedCount = 0;
-            for (Object entity : importedEntities) {
-                try {
-                    entityService.save(selectedEntityType.getEntityName(), entity);
-                    savedCount++;
-                } catch (Exception e) {
-                    log.warn("Failed to save entity during import", e);
-                    // Continue with next entity
-                }
-            }
+            // Alles oder nichts. Der Abschluss gehoert in dieses try: auch dort kann die Datenbank noch ablehnen (Karte 3252)
+            transaktion.executeWithoutResult(t ->
+                    importedEntities.forEach(entity -> entityService.save(selectedEntityType.getEntityName(), entity)));
 
             // Reload entities to show updated data
             loadEntities();
 
-            log.info("Successfully imported {} of {} entities", savedCount, importedEntities.size());
-            addInfoMessage("Import erfolgreich",
-                    savedCount + " von " + importedEntities.size() + " Einträgen importiert.");
+            log.info("Successfully imported {} entities", importedEntities.size());
+            addInfoMessage("Import erfolgreich", importedEntities.size() + " Einträge importiert.");
 
         } catch (Exception e) {
             log.error("Error importing entities", e);
             addErrorMessage("Fehler beim Import", "Import fehlgeschlagen: " + FacesMessages.grund(e));
-            // Transaction will rollback automatically due to @Transactional
+        } finally {
+            uploadedFile = null; // die Bean lebt je Sitzung, der naechste Import braucht seine eigene Datei
+        }
+    }
+
+    /**
+     * Karte 3252: Eine Exportdatei nennt ihre Art nicht, und unbekannte Felder uebergeht der Mapper still. Darum muss jeder
+     * Eintrag genau die Felder der gewaehlten Art haben. Zwei Arten mit gleichen Feldern trennt nur der Dateiname des Exports.
+     *
+     * @return leer, wenn die Datei nicht zur Art passt
+     */
+    private Optional<List<Object>> lies(String json, EntityDescriptor art) {
+        String datei = uploadedFile.getFileName();
+        if (datei != null && getAvailableEntities().stream().map(EntityDescriptor::getEntityName)
+                .anyMatch(name -> !name.equals(art.getEntityName()) && datei.startsWith(name + "_export_"))) {
+            return Optional.empty();
+        }
+        try {
+            JsonNode zeilen = objectMapper.readTree(json);
+            if (!zeilen.isArray()) {
+                return Optional.empty();
+            }
+            List<Object> eintraege = new ArrayList<>();
+            for (JsonNode zeile : zeilen) {
+                Object eintrag = objectMapper.treeToValue(zeile, art.getEntityClass());
+                Set<String> felder = new HashSet<>(objectMapper.valueToTree(eintrag).propertyNames());
+                if (!felder.equals(new HashSet<>(zeile.propertyNames()))) {
+                    return Optional.empty();
+                }
+                eintraege.add(eintrag);
+            }
+            return Optional.of(eintraege);
+        } catch (JacksonException e) {
+            log.warn("Import file does not match entity type {}: {}", art.getEntityName(), e.getClass().getSimpleName());
+            return Optional.empty();
         }
     }
 }

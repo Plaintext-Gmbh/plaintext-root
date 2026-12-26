@@ -11,6 +11,7 @@ import ch.plaintext.jpa.service.EntityRegistryService;
 import ch.plaintext.jpa.service.JpaEntityService;
 import jakarta.faces.context.FacesContext;
 import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.file.UploadedFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.support.TransactionOperations;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -469,6 +473,96 @@ class RootEntityBackingBeanTest {
         bean.importEntities();
 
         verify(facesContext).addMessage(isNull(), any());
+    }
+
+    static class Fahrzeug {
+        Long id;
+        String rufname;
+    }
+
+    static class Person {
+        Long id;
+        String nachname;
+    }
+
+    /** Gleiche Felder wie {@link Fahrzeug}: nur der Dateiname verraet die Art. */
+    static class Anhaenger {
+        Long id;
+        String rufname;
+    }
+
+    private static EntityDescriptor art(Class<?> klasse) {
+        EntityDescriptor d = new EntityDescriptor();
+        d.setEntityName(klasse.getSimpleName());
+        d.setEntityClass(klasse);
+        return d;
+    }
+
+    private void importiere(String datei, String json) throws Exception {
+        bean.setObjectMapper(RootEntityBackingBean.exportMapper());
+        bean.setTransaktion(TransactionOperations.withoutTransaction());
+        bean.setAvailableEntities(List.of(art(Fahrzeug.class), art(Person.class), art(Anhaenger.class)));
+        bean.setSelectedEntityType(art(Fahrzeug.class));
+        UploadedFile hochgeladen = mock(UploadedFile.class);
+        lenient().when(hochgeladen.getFileName()).thenReturn(datei);
+        when(hochgeladen.getInputStream()).thenReturn(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        bean.setUploadedFile(hochgeladen);
+
+        bean.importEntities();
+
+        assertNull(bean.getUploadedFile(), "Datei bleibt fuer den naechsten Import liegen");
+    }
+
+    @Test
+    void importEntities_speichertEinenEigenenExport() throws Exception {
+        Fahrzeug tlf = new Fahrzeug();
+        tlf.id = 7L; // rufname bleibt leer: der Export schreibt auch leere Felder
+        String export = RootEntityBackingBean.exportMapper().writeValueAsString(List.of(tlf));
+
+        importiere("Fahrzeug_export_20261225_120000.json", export);
+
+        verify(entityService).save(eq("Fahrzeug"), argThat(e -> ((Fahrzeug) e).id == 7L));
+    }
+
+    @Test
+    void importEntities_meldetKeinenErfolgWennEinEintragScheitert() throws Exception {
+        when(entityService.save(eq("Fahrzeug"), any())).thenReturn(new Object()).thenThrow(new RuntimeException("weg"));
+
+        importiere("daten.json", "[{\"id\":7,\"rufname\":\"TLF\"},{\"id\":8,\"rufname\":\"MTF\"}]");
+
+        verify(facesContext).addMessage(isNull(), argThat(m -> "Fehler beim Import".equals(m.getSummary())));
+        verifyNoMoreInteractions(ignoreStubs(facesContext));
+    }
+
+    @Test
+    void importEntities_weistBenutzerkontenAb() {
+        EntityDescriptor konten = art(Fahrzeug.class);
+        konten.setEntityName("MyUserEntity");
+        bean.setSelectedEntityType(konten);
+        bean.setUploadedFile(mock(UploadedFile.class));
+
+        bean.importEntities();
+
+        assertNull(bean.getUploadedFile());
+        verifyNoInteractions(entityService);
+        verify(facesContext).addMessage(isNull(), argThat(m -> m.getSummary().startsWith("Benutzerkonten")));
+    }
+
+    @Test
+    void importEntities_weistEineDateiDerFalschenArtAb() throws Exception {
+        for (String[] fall : new String[][]{
+                {"daten.json", "[{\"id\":7,\"nachname\":\"Muster\"}]"},
+                {"daten.json", "[{\"id\":7,\"rufname\":\"TLF\"},{\"id\":8,\"nachname\":\"Muster\"}]"},
+                {"daten.json", "[{\"id\":7}]"},
+                {"daten.json", "[{\"id\":\"x\",\"rufname\":\"TLF\"}]"},
+                {"daten.json", "{\"id\":7,\"rufname\":\"TLF\"}"},
+                {"daten.json", "kein JSON"},
+                {"Anhaenger_export_20261225_120000.json", "[{\"id\":7,\"rufname\":\"TLF\"}]"}}) {
+            importiere(fall[0], fall[1]);
+        }
+
+        verify(entityService, never()).save(any(), any());
+        verify(facesContext, times(7)).addMessage(isNull(), argThat(m -> "Falsche Datei".equals(m.getSummary())));
     }
 
     @Test

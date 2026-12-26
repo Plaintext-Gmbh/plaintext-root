@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-25 | 3252 | `entityverwaltung.xhtml`: the file field of the JSON import is bound to the bean, `pt:formularEintrag` with the type protects import and download. `RootEntityBackingBean` refuses a file whose fields do not match the chosen type |
 | 2026-12-25 | 3243 | The last open `ROOT` account can neither be deleted nor lose the role, neither in the user administration nor through the root user switch in the setup (`KontosperreService.wennNichtLetztesRoot`, check and write in one transaction) |
 | 2026-12-25 | 3243 | Lock an account: column `my_user_entity.gesperrt`, `KontosperreService`, buttons in `useradmin.xhtml`. Every way in checks it, `KontosperreFilter` ends sessions on the next request, `ApiTokenRevocationLookup.isUserDeleted` covers the tokens, `PlaintextSecurity.isKontoGesperrt` is for modules ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md#locked-accounts)) |
 | 2026-12-25 | 3173 | The key of `pt:formularEintrag` includes the tenant; menu configuration, settings and users add the mode, type and password switch to it |

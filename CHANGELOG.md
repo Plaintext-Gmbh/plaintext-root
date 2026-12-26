@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Data administration (`rootentities`): the JSON import reads the chosen file again. Import and download apply to the type the page
+  shows, also when another tab has chosen a different one. A file whose fields do not match that type exactly is refused as a whole,
+  and if one entry cannot be saved, none is. User accounts cannot be imported, their export stays
+  (Karte 3252).
+
 ## [3.216.0] - 2026-12-26
 
 ### Added

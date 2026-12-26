@@ -6,10 +6,13 @@ package ch.plaintext.boot.integration;
 import ch.plaintext.testsupport.EmbeddedPg;
 
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
@@ -38,6 +41,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,6 +87,7 @@ class RootPagesPlaywrightIT {
 
     @LocalServerPort int port;
     @Autowired MyUserRepository userRepository;
+    @Autowired UserMandateRepository userMandateRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired ISettingsService settingsService;
     @Autowired SidecarRepository sidecarRepository;
@@ -211,6 +217,102 @@ class RootPagesPlaywrightIT {
         assertTrue(tabelle.isVisible(), "Tabelle erschien nach der Auswahl nicht");
         String kopf = page.locator("#listForm .ui-panel-title").first().innerText().trim();
         assertEquals(erwartet, kopf, "Panel zeigt nicht den gewaehlten Typ");
+    }
+
+    /** Waehlt in der Datenverwaltung eine Art und wartet, bis die Liste sie zeigt. */
+    private void waehleArt(Page seite, String art) {
+        seite.locator("#selectorForm\\:entityType_label").click();
+        seite.locator("#selectorForm\\:entityType_panel li.ui-selectonemenu-item[data-label='" + art + "']").click();
+        seite.locator("#listForm .ui-panel-title").getByText(art, new Locator.GetByTextOptions().setExact(true)).waitFor();
+        seite.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
+    }
+
+    /** Sichtbar im Growl der Seite, nicht in einem Dialog, der sich gerade schliesst. */
+    private static void warteAufMeldung(Page seite, String text) {
+        seite.locator(".ui-growl-item").getByText(text).first().waitFor();
+    }
+
+    private void importiere(Page seite, Path datei) {
+        seite.evaluate("() => PF('importDialog').show()");
+        seite.locator("#importForm input[type=file]").setInputFiles(datei);
+        seite.locator("#importForm button").getByText("Importieren").click();
+    }
+
+    @Test
+    @DisplayName("Datenverwaltung: Import und Herunterladen gelten der gezeigten Art, nicht der des anderen Tabs (Karte 3252)")
+    void importTrifftDieGezeigteArt() throws Exception {
+        UserMandate zuteilung = new UserMandate();
+        zuteilung.setUsername("pw-3252");
+        zuteilung.setMandat("vorher");
+        Long id = userMandateRepository.save(zuteilung).getId();
+        java.util.function.Supplier<String> mandat = () -> userMandateRepository.findById(id).orElseThrow().getMandat();
+        long benutzer = userRepository.count();
+
+        anmelden(ROOT_USER);
+        page.navigate(url("/rootentities.html"));
+        waehleArt(page, "UserMandate");
+        Download export = page.waitForDownload(() -> page.locator("#listForm").getByText("Herunterladen").click());
+        assertTrue(export.suggestedFilename().startsWith("UserMandate_export_"), export.suggestedFilename());
+        // umbenannt: jetzt zaehlt nur noch der Inhalt
+        Path datei = Files.createTempFile("daten", ".json");
+        export.saveAs(datei);
+        zuteilung = userMandateRepository.findById(id).orElseThrow();
+        zuteilung.setMandat("nachher");
+        userMandateRepository.save(zuteilung);
+
+        // Tab 2 wechselt die Art, Tab 1 zeigt noch UserMandate
+        Page tab2 = context.newPage();
+        tab2.navigate(url("/rootentities.html"));
+        waehleArt(tab2, "MyUserEntity");
+        importiere(page, datei);
+        warteAufMeldung(page, "In einem anderen Tab");
+        assertEquals("nachher", mandat.get(), "Import trotz fremder Art");
+
+        // Benutzerkonten: der Export geht, der Import nicht einmal mit der eigenen Datei
+        Download konten = tab2.waitForDownload(() -> tab2.locator("#listForm").getByText("Herunterladen").click());
+        Path kontenDatei = Files.createTempFile("konten", ".json");
+        konten.saveAs(kontenDatei);
+        assertTrue(Files.readString(kontenDatei).contains(ADMIN_USER), "Export ohne Konten");
+        MyUserEntity admin = userRepository.findByUsername(ADMIN_USER);
+        admin.setVorname("nach dem Export");
+        userRepository.save(admin);
+        importiere(tab2, kontenDatei);
+        warteAufMeldung(tab2, "Benutzerkonten lassen sich nicht importieren");
+        assertEquals("nach dem Export", userRepository.findByUsername(ADMIN_USER).getVorname(), "Import hat ein Konto geschrieben");
+
+        // Tab 2 zeigt MailTemplate, die Datei enthaelt aber UserMandate
+        waehleArt(tab2, "MailTemplate");
+        importiere(tab2, datei);
+        warteAufMeldung(tab2, "Die Datei passt nicht zur gewählten Art");
+        assertEquals(benutzer, userRepository.count(), "Import hat Benutzer angelegt");
+        assertEquals("nachher", mandat.get());
+
+        // Tab 1 laedt nichts herunter, solange Tab 2 eine andere Art zeigt
+        page.navigate(url("/rootentities.html"));
+        waehleArt(page, "UserMandate");
+        tab2.navigate(url("/rootentities.html"));
+        waehleArt(tab2, "MyUserEntity");
+        List<Download> downloads = new ArrayList<>();
+        page.onDownload(downloads::add);
+        page.locator("#listForm").getByText("Herunterladen").click();
+        warteAufMeldung(page, "In einem anderen Tab");
+        assertEquals(List.of(), downloads);
+
+        // Ein Eintrag der Datei hat eine Id, die es nicht gibt: auch der andere wird nicht geschrieben, und die Seite sagt es
+        waehleArt(page, "UserMandate");
+        Path halb = Files.createTempFile("halb", ".json");
+        Files.writeString(halb, """
+                [{"id":%d,"username":"pw-3252","mandat":"halb","active":true},
+                 {"id":987654321,"username":"pw-3252","mandat":"halb","active":true}]""".formatted(id));
+        importiere(page, halb);
+        warteAufMeldung(page, "Fehler beim Import");
+        assertEquals("nachher", mandat.get(), "halber Import blieb stehen");
+
+        // Gegenprobe: richtige Datei
+        importiere(page, datei);
+        warteAufMeldung(page, "Import erfolgreich");
+        assertEquals("vorher", mandat.get(), "Import hat nichts geschrieben");
+        userMandateRepository.deleteById(id);
     }
 
     // ------------------------------------------------------------------ 3. Swagger

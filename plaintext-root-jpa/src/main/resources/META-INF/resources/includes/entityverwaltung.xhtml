@@ -96,7 +96,7 @@
                                      converter="entityDescriptorConverter">
                         <f:attribute name="backingBean" value="#{bean}"/>
                         <p:ajax listener="#{bean.entityTypeChanged}"
-                                update=":listForm" process="@this"/>
+                                update=":listForm :importForm" process="@this"/>
                         <f:selectItem itemLabel="-- #{i18n.t('Bitte wählen')} --" itemValue="#{null}" noSelectionOption="true"/>
                         <f:selectItems value="#{bean.availableEntities}"
                                        var="entity"
@@ -150,6 +150,7 @@
                     <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
                 </h:panelGroup>
                 <ui:fragment rendered="#{exportImport}">
+                    <pt:formularEintrag key="#{bean.selectedEntityType.entityName}"/>
                     <!-- Karte 3173: actionListener, denn p:fileDownload laeuft vor action -->
                     <p:commandButton value="#{i18n.t('Herunterladen')}"
                                      icon="pi pi-download"
@@ -204,10 +205,12 @@
                       showEffect="fade"
                       hideEffect="fade"
                       styleClass="mobile-safe">
-                <p:messages id="importMessages" showDetail="true"/>
+                <!-- Karte 3252: ein anderer Tab kann die Art gewechselt haben, der Import schriebe sonst in diese -->
+                <pt:formularEintrag key="#{bean.selectedEntityType.entityName}"/>
 
                 <div class="p-fluid">
                     <p:fileUpload id="fileUpload"
+                                  value="#{bean.uploadedFile}"
                                   mode="simple"
                                   skinSimple="true"
                                   label="#{i18n.t('JSON-Datei auswählen')}"
