@@ -1,0 +1,399 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.plugins.adresse;
+
+import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.SystemMailSender;
+import ch.plaintext.boot.plugins.adresse.MandatAdresse.Status;
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.framework.EigeneAdresse;
+import ch.plaintext.settings.entity.SetupConfig;
+import ch.plaintext.settings.service.SetupConfigService;
+import ch.plaintext.testsupport.EmbeddedPg;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.net.CookieManager;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.when;
+
+/** Card 3280 through the real filter chain: two studios on one instance and a customer both of them know. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "spring.docker.compose.enabled=false", "plaintext.login.art=email-code", "plaintext.baseurl=http://haupt.example",
+        "plaintext.adressen.endung=-studio.example", "plaintext.adressen.gesperrt=reserviert",
+        "plaintext.selfservice.public-base-url=http://haupt.example", "plaintext.selfservice.default-mandat=default",
+        "plaintext.rate-limit.login.max-requests=1000", "server.forward-headers-strategy=framework",
+        "PLAINTEXT_COOKIE_SECURE=false"})
+@ActiveProfiles("test")
+class AdressenIT {
+
+    private static final String A = "a-studio.example";
+    private static final String B = "b-studio.example";
+    private static final String HAUPT = "haupt.example";
+    private static final String KUNDIN = "kundin@example.com";
+
+    /** Found by the component scan; the condition keeps it out of every other test. */
+    @RestController
+    @ConditionalOnProperty("plaintext.adressen.endung")
+    static class MandatProbe {
+        @Autowired
+        PlaintextSecurity security;
+
+        @GetMapping("/nosec/probe-mandat")
+        String mandat() {
+            return security.getMandat() + " " + security.getAllowedMandate();
+        }
+    }
+
+    @DynamicPropertySource
+    static void datenbank(DynamicPropertyRegistry registry) {
+        EmbeddedPg.registrieren(registry, "adressenit");
+    }
+
+    @LocalServerPort
+    int port;
+    @Autowired
+    AdressenService service;
+    @Autowired
+    MandatAdresseRepository repository;
+    @Autowired
+    SetupConfigService setup;
+    @Autowired
+    MyUserRepository users;
+    @Autowired
+    PasswordEncoder passwordEncoder;
+    @Autowired
+    EigeneAdresse eigeneAdresse;
+    @Autowired
+    JdbcTemplate jdbc;
+    @MockitoBean
+    AdressPruefung pruefung;
+    @MockitoBean
+    SystemMailSender sender;
+
+    private final BlockingQueue<String> post = new LinkedBlockingQueue<>();
+
+    @BeforeEach
+    void zweiStudios() {
+        jdbc.update("DELETE FROM EMAIL_ANMELDUNG");
+        jdbc.update("DELETE FROM mandat_adresse");
+        users.deleteAll(users.findAll().stream().filter(u -> u.getUsername().endsWith("@example.com")).toList());
+        for (String mandat : List.of("default", "studio-a", "studio-b")) {
+            SetupConfig c = setup.getOrCreate(mandat);
+            c.setSelfRegistrationEnabled(true);
+            c.setMagicLinkEnabled(true);
+            c.setSystemMailAccountId(1L);
+            setup.save(c);
+        }
+        when(sender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean())).thenAnswer(a -> post.add(a.getArgument(3)));
+        adresse(A, "studio-a", Status.AKTIV);
+        adresse(B, "studio-b", Status.AKTIV);
+    }
+
+    @AfterEach
+    void abmelden() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private void adresse(String adresse, String mandat, Status status) {
+        MandatAdresse a = new MandatAdresse();
+        a.setAdresse(adresse);
+        a.setMandat(mandat);
+        a.setStatus(status);
+        a.setHaupt(status == Status.AKTIV);
+        a.setPruefwert("wert-" + adresse);
+        repository.save(a);
+        ReflectionTestUtils.setField(service, "tabelle", null);
+    }
+
+    private void konto(String email, String mandat, String... rollen) {
+        MyUserEntity u = new MyUserEntity();
+        u.setUsername(email);
+        u.setPassword(passwordEncoder.encode("ein-passwort"));
+        u.addRole("user");
+        List.of(rollen).forEach(u::addRole);
+        u.addRole("PROPERTY_MANDAT_" + mandat);
+        users.save(u);
+    }
+
+    /** One browser under one address; the host arrives as the proxy passes it on. */
+    private final class Browser {
+        private final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
+        private String host;
+        private String csrf;
+
+        Browser(String host) {
+            this.host = host;
+        }
+
+        HttpResponse<String> get(String pfad) {
+            return senden(anfrage(pfad).GET());
+        }
+
+        HttpResponse<String> post(String pfad, Map<String, String> felder) {
+            String koerper = felder.entrySet().stream().map(e -> e.getKey() + "=" + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8))
+                    .collect(Collectors.joining("&")) + "&_csrf=" + csrf;
+            return senden(anfrage(pfad).header("Content-Type", "application/x-www-form-urlencoded")
+                    .POST(HttpRequest.BodyPublishers.ofString(koerper)));
+        }
+
+        private HttpRequest.Builder anfrage(String pfad) {
+            HttpRequest.Builder b = HttpRequest.newBuilder(URI.create("http://localhost:" + port + pfad)).header("Accept-Language", "de");
+            return host == null ? b : b.header("X-Forwarded-Host", host);
+        }
+
+        /** @return the mail with the code, {@code null} if none was sent */
+        String anfordern(String email) throws InterruptedException {
+            get("/anmelden");
+            assertThat(post("/anmelden", Map.of("email", email)).statusCode()).isEqualTo(303);
+            get("/anmelden/code");
+            return post.poll(2, TimeUnit.SECONDS);
+        }
+
+        String mitCode(String email) throws InterruptedException {
+            String mail = anfordern(email);
+            assertThat(mail).as("Mail an " + email).isNotNull();
+            Matcher m = Pattern.compile("([0-9]{3} [0-9]{3})</p>").matcher(mail);
+            assertThat(m.find()).isTrue();
+            post("/anmelden/code", Map.of("code", m.group(1)));
+            return mail;
+        }
+
+        void mitPasswort(String email) {
+            get("/anmelden/passwort");
+            post("/login", Map.of("username", email, "password", "ein-passwort"));
+        }
+
+        boolean angemeldet() {
+            return get("/myuser.html").statusCode() == 200;
+        }
+
+        String mandat() {
+            return get("/nosec/probe-mandat").body();
+        }
+
+        private HttpResponse<String> senden(HttpRequest.Builder b) {
+            try {
+                HttpResponse<String> r = http.send(b.build(), HttpResponse.BodyHandlers.ofString());
+                Matcher m = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(r.body());
+                csrf = m.find() ? m.group(1) : csrf;
+                return r;
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        }
+    }
+
+    @Test
+    void eineKundinInZweiStudios_jedesMalImMandatDerAdresse() throws Exception {
+        Browser a = new Browser(A);
+        assertThat(a.mandat()).as("schon vor der Anmeldung").isEqualTo("studio-a [studio-a]");
+        assertThat(a.mitCode(KUNDIN)).contains("https://" + A + "/anmelden/link?token=").doesNotContain(HAUPT, B);
+        assertThat(a.angemeldet()).isTrue();
+        assertThat(a.mandat()).isEqualTo("studio-a [studio-a]");
+        assertThat(users.findByUsername(KUNDIN).getMandat()).isEqualTo("studio-a");
+
+        Browser b = new Browser(B);
+        assertThat(b.mitCode(KUNDIN)).contains("https://" + B + "/anmelden/link?token=").doesNotContain(HAUPT, A);
+        assertThat(b.angemeldet()).isTrue();
+        assertThat(b.mandat()).isEqualTo("studio-b [studio-b]");
+
+        assertThat(a.mandat()).as("die andere Sitzung bleibt, wo sie ist").isEqualTo("studio-a [studio-a]");
+        assertThat(users.findByUsername(KUNDIN).getMandat()).as("nichts gespeichert").isEqualTo("studio-a");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_mandate WHERE username = ?", Integer.class, KUNDIN)).isZero();
+    }
+
+    @Test
+    void personalVonA_kommtBeiBNichtHinein_auchNichtMitPasswort() throws Exception {
+        konto("personal@example.com", "studio-a", "studio");
+        Browser a = new Browser(A);
+        a.mitPasswort("personal@example.com");
+        assertThat(a.angemeldet()).isTrue();
+
+        Browser b = new Browser(B);
+        assertThat(b.anfordern("personal@example.com")).as("keine Mail").isNull();
+        b.mitPasswort("personal@example.com");
+        HttpResponse<String> r = b.get("/myuser.html");
+        assertThat(r.statusCode()).isEqualTo(302);
+        assertThat(r.headers().firstValue("Location").orElse("")).endsWith("/login.html?error=adresse");
+        assertThat(b.get("/anmelden?fremd=1").body()).contains("Dieses Konto gehört nicht zu dieser Adresse");
+        assertThat(b.angemeldet()).isFalse();
+        assertThat(b.mandat()).isEqualTo("studio-b [studio-b]");
+    }
+
+    @Test
+    void werZumPersonalWird_verliertDenZugangZumAnderenStudio() throws Exception {
+        konto(KUNDIN, "studio-a");
+        new Browser(B).mitCode(KUNDIN);
+        MyUserEntity u = users.findByUsername(KUNDIN);
+        u.addRole("studio");
+        users.save(u);
+        assertThat(new Browser(B).anfordern(KUNDIN)).isNull();
+        assertThat(new Browser(A).anfordern(KUNDIN)).isNotNull();
+    }
+
+    @Test
+    void ohneSelbstregistrierung_nurDieEigenenKonten() throws Exception {
+        konto(KUNDIN, "studio-a");
+        SetupConfig c = setup.getOrCreate("studio-b");
+        c.setSelfRegistrationEnabled(false);
+        setup.save(c);
+        assertThat(new Browser(B).anfordern(KUNDIN)).isNull();
+    }
+
+    @Test
+    void unbekannteWartendeUndStillgelegteAdresse_zeigenNichts() {
+        adresse("neu-studio.example", "studio-a", Status.WARTET);
+        adresse("alt-studio.example", "studio-a", Status.STILLGELEGT);
+        for (String host : List.of("gibtsnicht-studio.example", "neu-studio.example", "alt-studio.example", "boese.example")) {
+            Browser x = new Browser(host);
+            HttpResponse<String> r = x.get("/anmelden");
+            assertThat(r.statusCode()).as(host).isEqualTo(404);
+            assertThat(r.body()).contains("Diese Adresse gibt es nicht").doesNotContain("studio-a");
+        }
+        assertThat(new Browser("neu-studio.example").get(AdressPruefung.PFAD).body()).isEqualTo("wert-neu-studio.example");
+        assertThat(new Browser("boese.example").get(AdressPruefung.PFAD).statusCode()).isEqualTo(404);
+        assertThat(new Browser(HAUPT).get("/anmelden").statusCode()).isEqualTo(200);
+        assertThat(new Browser(null).get("/anmelden").statusCode()).as("Prüfungen über localhost").isEqualTo(200);
+    }
+
+    @Test
+    void sitzungUnterFremderAdresse_endet() throws Exception {
+        Browser a = new Browser(A);
+        a.mitCode(KUNDIN);
+        assertThat(a.angemeldet()).isTrue();
+        a.host = B;
+        assertThat(a.angemeldet()).isFalse();
+        a.host = A;
+        assertThat(a.angemeldet()).isFalse();
+    }
+
+    @Test
+    void hauptAdresse_personalWieBisher_kundschaftImMandatDerSeite() {
+        konto("personal@example.com", "studio-a", "studio");
+        konto(KUNDIN, "studio-a");
+        konto("ohneadresse@example.com", "studio-c");
+        for (Map.Entry<String, String> e : Map.of("personal@example.com", "studio-a", KUNDIN, "default", "ohneadresse@example.com", "studio-c").entrySet()) {
+            Browser h = new Browser(HAUPT);
+            h.mitPasswort(e.getKey());
+            assertThat(h.angemeldet()).as(e.getKey()).isTrue();
+            assertThat(h.mandat()).as(e.getKey()).startsWith(e.getValue() + " ");
+        }
+    }
+
+    @Test
+    void seite_zeigtDemAdminNurDieEigenenAdressen_undDerKundinNichts() {
+        konto("chefin@example.com", "studio-a", "admin");
+        konto(KUNDIN, "studio-a");
+        Browser a = new Browser(A);
+        a.mitPasswort("chefin@example.com");
+        HttpResponse<String> r = a.get("/mandat-adressen.html");
+        assertThat(r.statusCode()).isEqualTo(200);
+        assertThat(r.body()).contains(A, "-studio.example", "Hauptadresse", "Aktiv").doesNotContain(B);
+        Browser k = new Browser(A);
+        k.mitPasswort(KUNDIN);
+        assertThat(k.angemeldet()).isTrue();
+        assertThat(k.get("/mandat-adressen.html").body()).doesNotContain("Hauptadresse");
+    }
+
+    private void alsAdmin(String mandat) {
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("admin", "",
+                "ROLE_USER", "ROLE_ADMIN", "PROPERTY_MANDAT_" + mandat));
+    }
+
+    @Test
+    void verwaltung_nurFreieNamenMitDerEndungUndNurImEigenenMandat() {
+        alsAdmin("STUDIO-A");
+        for (String name : List.of("", "a.b", "-a", "a-", "a--b", "ü", "www", "Reserviert", "a", A, "boese.example", "x".repeat(41))) {
+            assertThatThrownBy(() -> service.hinzufuegen(name)).as(name).isInstanceOf(IllegalArgumentException.class);
+        }
+        MandatAdresse neu = service.hinzufuegen(" Zweite ");
+        assertThat(neu.getAdresse()).isEqualTo("zweite-studio.example");
+        assertThat(neu.getMandat()).isEqualTo("studio-a");
+        assertThat(service.adressen()).extracting(MandatAdresse::getAdresse).containsExactly(A, "zweite-studio.example");
+        assertThatThrownBy(() -> service.entfernen(B)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.alsHauptadresse(B)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.alsHauptadresse("zweite-studio.example")).as("wartet noch").isInstanceOf(IllegalArgumentException.class);
+
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("kundin", "", "ROLE_USER", "PROPERTY_MANDAT_STUDIO-A"));
+        assertThatThrownBy(() -> service.adressen()).isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    void pruefung_schaltetEin_undLegtErstNachEinemTagStill() {
+        alsAdmin("STUDIO-A");
+        service.hinzufuegen("zweite");
+        String zweite = "zweite-studio.example";
+        assertThat(service.jetztPruefen(zweite)).isEqualTo(Status.WARTET);
+        when(pruefung.fuehrtHierher(eq(zweite), anyString())).thenReturn(true);
+        assertThat(service.jetztPruefen(zweite)).isEqualTo(Status.AKTIV);
+        assertThat(eigeneAdresse.basis("x")).as("Hauptadresse bleibt die erste").isEqualTo("https://" + A);
+        service.alsHauptadresse(zweite);
+        assertThat(eigeneAdresse.basis("x")).isEqualTo("https://" + zweite);
+
+        when(pruefung.fuehrtHierher(eq(zweite), anyString())).thenReturn(false);
+        for (int i = 1; i < AdressenService.MAX_FEHLVERSUCHE; i++) {
+            service.allePruefen();
+        }
+        assertThat(service.ort(zweite).mandat()).isEqualTo("studio-a");
+        service.allePruefen();
+        assertThat(service.ort(zweite)).isEqualTo(AdressenService.Ort.UNBEKANNT);
+        service.entfernen(zweite);
+        assertThat(service.adressen()).extracting(MandatAdresse::getAdresse).containsExactly(A);
+    }
+
+    @Test
+    void datenbankWeg_letzterStandGiltWeiter_nieEinAnderesMandat() {
+        assertThat(service.ort(A).mandat()).isEqualTo("studio-a");
+        AdressenService.Tabelle stand = (AdressenService.Tabelle) ReflectionTestUtils.getField(service, "tabelle");
+        ReflectionTestUtils.setField(service, "tabelle", new AdressenService.Tabelle(stand.jeAdresse(), Instant.EPOCH));
+        jdbc.execute("ALTER TABLE mandat_adresse RENAME TO mandat_adresse_weg");
+        try {
+            assertThat(service.ort(A).mandat()).isEqualTo("studio-a");
+            ReflectionTestUtils.setField(service, "tabelle", null);
+            assertThatThrownBy(() -> service.ort(A)).isInstanceOf(RuntimeException.class);
+        } finally {
+            jdbc.execute("ALTER TABLE mandat_adresse_weg RENAME TO mandat_adresse");
+        }
+    }
+}

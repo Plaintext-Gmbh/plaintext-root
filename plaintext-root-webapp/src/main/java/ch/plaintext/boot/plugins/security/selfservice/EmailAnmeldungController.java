@@ -130,6 +130,8 @@ public class EmailAnmeldungController {
             hinweis = "<p class=\"meldung achtung\" role=\"alert\">" + anbieterFehler(konto, request) + "</p>";
         } else if (request.getParameter(JsfAjaxAwareAccessDeniedHandler.ABGELAUFEN) != null) {
             hinweis = "<p class=\"meldung achtung\" role=\"alert\">{{Die Seite war zu lange offen. Bitte melden Sie sich nochmals an.}}</p>";
+        } else if (request.getParameter("fremd") != null) {
+            hinweis = "<p class=\"meldung achtung\" role=\"alert\">{{Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.}}</p>";
         } else if (request.getParameter("abgemeldet") != null) {
             hinweis = meldung("{{Sie sind abgemeldet.}}");
         }

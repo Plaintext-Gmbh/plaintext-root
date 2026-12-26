@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.oidc;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.boot.plugins.adresse.AdressenService;
 import ch.plaintext.framework.PrivilegedRoleRules;
 import ch.plaintext.security.Systemlauf;
 import ch.plaintext.boot.plugins.log.Log;
@@ -38,6 +41,10 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     private final OidcConfigService oidcConfigService;
     private final ch.plaintext.boot.plugins.security.PlaintextSecurityProperties securityProperties;
     private final OidcUserService delegate = new OidcUserService();
+
+    /** Karte 3280, absent in tests that build the service by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private AdressenService adressen;
 
     /** Karte 3156: with the sign-in by e-mail code an existing account is linked only after such a code ({@link KontoBestaetigen}). */
     @org.springframework.beans.factory.annotation.Value("#{'${plaintext.login.art:}' == 'email-code'}")
@@ -251,7 +258,8 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
 
         // Set default mandate
         String mandat = config.getDefaultMandat() != null ? config.getDefaultMandat() : "default";
-        roles.add("PROPERTY_MANDAT_" + mandat.toUpperCase());
+        String derAdresse = adressen == null ? null : adressen.mandatDesRequests(); // Karte 3280
+        roles.add("PROPERTY_MANDAT_" + (derAdresse == null ? mandat : derAdresse).toUpperCase());
 
         user.setRoles(roles);
         return userRepository.save(user);

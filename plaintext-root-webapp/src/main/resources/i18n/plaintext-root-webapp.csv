@@ -626,3 +626,66 @@ Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Toke
 Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;en;This person can sign in again, and their API tokens work again. Unlock account?
 Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;fr;Cette personne peut de nouveau se connecter et ses jetons API sont de nouveau valables. Débloquer le compte?
 Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?;it;Questa persona può accedere di nuovo e anche i suoi token API tornano validi. Sbloccare l'account?
+Unter dieser Adresse sehen Ihre Kundinnen und Kunden nur Ihre Seiten. Die Links in Mails führen auf die Hauptadresse.;en;Under this address your customers see only your pages. The links in mails lead to the main address.
+Unter dieser Adresse sehen Ihre Kundinnen und Kunden nur Ihre Seiten. Die Links in Mails führen auf die Hauptadresse.;fr;À cette adresse, votre clientèle ne voit que vos pages. Les liens dans les e-mails mènent à l’adresse principale.
+Unter dieser Adresse sehen Ihre Kundinnen und Kunden nur Ihre Seiten. Die Links in Mails führen auf die Hauptadresse.;it;A questo indirizzo la sua clientela vede solo le sue pagine. I link nelle e-mail portano all’indirizzo principale.
+Sie haben noch keine eigene Adresse.;en;You do not have an address of your own yet.
+Sie haben noch keine eigene Adresse.;fr;Vous n’avez pas encore d’adresse propre.
+Sie haben noch keine eigene Adresse.;it;Non ha ancora un indirizzo proprio.
+Hauptadresse;en;Main address
+Hauptadresse;fr;Adresse principale
+Hauptadresse;it;Indirizzo principale
+Als Hauptadresse;en;Make main address
+Als Hauptadresse;fr;Définir comme principale
+Als Hauptadresse;it;Imposta come principale
+Wartet auf die Prüfung;en;Waiting for the check
+Wartet auf die Prüfung;fr;En attente de vérification
+Wartet auf die Prüfung;it;In attesa di verifica
+Stillgelegt, führt nicht mehr hierher;en;Suspended, no longer leads here
+Stillgelegt, führt nicht mehr hierher;fr;Désactivée, ne mène plus ici
+Stillgelegt, führt nicht mehr hierher;it;Disattivato, non porta più qui
+Jetzt prüfen;en;Check now
+Jetzt prüfen;fr;Vérifier maintenant
+Jetzt prüfen;it;Verifica ora
+Neue Adresse;en;New address
+Neue Adresse;fr;Nouvelle adresse
+Neue Adresse;it;Nuovo indirizzo
+Hinzufügen;en;Add
+Hinzufügen;fr;Ajouter
+Hinzufügen;it;Aggiungi
+Die Adresse zeigt danach nichts mehr, auch Links in schon gesendeten Mails nicht. Entfernen?;en;The address will then show nothing, and links in mails already sent stop working. Remove it?
+Die Adresse zeigt danach nichts mehr, auch Links in schon gesendeten Mails nicht. Entfernen?;fr;L’adresse n’affichera plus rien, et les liens des e-mails déjà envoyés ne fonctionneront plus. La supprimer?
+Die Adresse zeigt danach nichts mehr, auch Links in schon gesendeten Mails nicht. Entfernen?;it;L’indirizzo non mostrerà più nulla e i link nelle e-mail già inviate non funzioneranno più. Rimuoverlo?
+Die Links in Mails führen jetzt auf diese Adresse.;en;The links in mails now lead to this address.
+Die Links in Mails führen jetzt auf diese Adresse.;fr;Les liens dans les e-mails mènent désormais à cette adresse.
+Die Links in Mails führen jetzt auf diese Adresse.;it;I link nelle e-mail portano ora a questo indirizzo.
+Die Adresse ist entfernt.;en;The address has been removed.
+Die Adresse ist entfernt.;fr;L’adresse a été supprimée.
+Die Adresse ist entfernt.;it;L’indirizzo è stato rimosso.
+Die Adresse ist aktiv.;en;The address is active.
+Die Adresse ist aktiv.;fr;L’adresse est active.
+Die Adresse ist aktiv.;it;L’indirizzo è attivo.
+Die Adresse führt noch nicht hierher. Wir prüfen sie jede Stunde und schalten sie dann ein.;en;The address does not lead here yet. We check it every hour and then switch it on.
+Die Adresse führt noch nicht hierher. Wir prüfen sie jede Stunde und schalten sie dann ein.;fr;L’adresse ne mène pas encore ici. Nous la vérifions chaque heure et l’activerons ensuite.
+Die Adresse führt noch nicht hierher. Wir prüfen sie jede Stunde und schalten sie dann ein.;it;L’indirizzo non porta ancora qui. Lo verifichiamo ogni ora e poi lo attiviamo.
+Mehr Adressen sind nicht möglich. Entfernen Sie zuerst eine.;en;No more addresses are possible. Remove one first.
+Mehr Adressen sind nicht möglich. Entfernen Sie zuerst eine.;fr;Impossible d’ajouter d’autres adresses. Supprimez-en d’abord une.
+Mehr Adressen sind nicht möglich. Entfernen Sie zuerst eine.;it;Non sono possibili altri indirizzi. Ne rimuova prima uno.
+Diese Adresse ist schon vergeben.;en;This address is already taken.
+Diese Adresse ist schon vergeben.;fr;Cette adresse est déjà prise.
+Diese Adresse ist schon vergeben.;it;Questo indirizzo è già occupato.
+Diese Adresse gibt es hier nicht.;en;This address does not exist here.
+Diese Adresse gibt es hier nicht.;fr;Cette adresse n’existe pas ici.
+Diese Adresse gibt es hier nicht.;it;Questo indirizzo qui non esiste.
+Nur eine aktive Adresse kann Hauptadresse sein.;en;Only an active address can be the main address.
+Nur eine aktive Adresse kann Hauptadresse sein.;fr;Seule une adresse active peut être l’adresse principale.
+Nur eine aktive Adresse kann Hauptadresse sein.;it;Solo un indirizzo attivo può essere quello principale.
+Dieser Name ist gesperrt. Bitte wählen Sie einen anderen.;en;This name is reserved. Please choose another one.
+Dieser Name ist gesperrt. Bitte wählen Sie einen anderen.;fr;Ce nom est réservé. Veuillez en choisir un autre.
+Dieser Name ist gesperrt. Bitte wählen Sie einen anderen.;it;Questo nome è riservato. Ne scelga un altro.
+Erlaubt sind Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 40 Zeichen.;en;Lower-case letters, digits and single hyphens are allowed, at most 40 characters.
+Erlaubt sind Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 40 Zeichen.;fr;Lettres minuscules, chiffres et traits d’union simples autorisés, 40 caractères au plus.
+Erlaubt sind Kleinbuchstaben, Ziffern und einzelne Bindestriche, höchstens 40 Zeichen.;it;Sono ammessi lettere minuscole, cifre e trattini singoli, al massimo 40 caratteri.
+Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.;en;This account does not belong to this address. Please use another e-mail.
+Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.;fr;Ce compte n’appartient pas à cette adresse. Veuillez utiliser un autre e-mail.
+Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.;it;Questo account non appartiene a questo indirizzo. Usi un’altra e-mail.

@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.framework;
 
+import ch.plaintext.adresse.MandatAdressen;
+import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 import ch.plaintext.arch.StabileApi;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.settings.ISettingsService;
@@ -26,6 +29,7 @@ import org.springframework.stereotype.Component;
  *
  * <h2>Die Rangfolge</h2>
  * <ol>
+ *   <li>die aktive Hauptadresse des Mandanten ({@link MandatAdressen}, Karte 3280)</li>
  *   <li>{@code app.ownhost} aus dem Settings-Modul, zuerst mandantenspezifisch, sonst global —
  *       zur Laufzeit aenderbar, ohne Deployment</li>
  *   <li>{@code plaintext.app.ownhost} aus der Konfiguration</li>
@@ -61,6 +65,10 @@ public class EigeneAdresse {
     @Value("${plaintext.app.ownhost:}")
     private String ausKonfiguration;
 
+    /** Karte 3280; fehlt in Anwendungen ohne die Hülle. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
+
     public EigeneAdresse(ObjectProvider<ISettingsService> settingsService) {
         this.settingsService = settingsService;
     }
@@ -73,7 +81,16 @@ public class EigeneAdresse {
      * @return die Adresse; nie {@code null}, solange die Vorgabe nicht {@code null} ist
      */
     public String basis(String vorgabe) {
-        String url = ausSettings();
+        String mandat = null;
+        try {
+            mandat = PlaintextSecurityHolder.getMandat();
+        } catch (RuntimeException e) {
+            log.debug("Kein Mandant im Kontext, nehme die globale Einstellung", e);
+        }
+        String url = adressen == null ? null : adressen.basis(mandat, null);
+        if (istLeer(url)) {
+            url = ausSettings(mandat);
+        }
         if (istLeer(url)) {
             url = ausKonfiguration;
         }
@@ -93,16 +110,10 @@ public class EigeneAdresse {
      * dieser Fehler ist am 01.09.2026 bei {@code PaperlessClient} aufgetreten und dort von einem
      * Test gefangen worden; hier steht er von Anfang an richtig.
      */
-    private String ausSettings() {
+    private String ausSettings(String mandat) {
         ISettingsService service = settingsService == null ? null : settingsService.getIfAvailable();
         if (service == null) {
             return null;
-        }
-        String mandat = null;
-        try {
-            mandat = PlaintextSecurityHolder.getMandat();
-        } catch (RuntimeException e) {
-            log.debug("Kein Mandant im Kontext, nehme die globale Einstellung", e);
         }
         try {
             // Karte 1063: Der Rueckfall auf den globalen Eintrag steckt seit dem Geltungsbereich

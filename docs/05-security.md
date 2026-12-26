@@ -16,6 +16,7 @@
   checked beforehand to apply to customer tenants only.
 - Sign-in by e-mail code (card 3156): `email_anmeldung` holds the address, what the visitor had chosen and only hashes of code
   and link; rows are removed about a day after they expire, the limit per day needs them that long ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
+- With one address per tenant, the host decides the tenant by comparison with a table; unknown hosts get 404 ([security/TENANT_ADDRESSES.md](security/TENANT_ADDRESSES.md)).
 - The audit log is append-only ([security/LOGS.md](security/LOGS.md#audit-log-of-destructive-actions)).
 
 ## Trust boundaries

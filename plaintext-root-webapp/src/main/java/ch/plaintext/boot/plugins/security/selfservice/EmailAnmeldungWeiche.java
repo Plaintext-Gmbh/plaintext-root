@@ -56,6 +56,9 @@ public class EmailAnmeldungWeiche {
         if ("oidc".equals(fehler)) {
             return "/anmelden?anbieter=fehler";
         }
+        if ("adresse".equals(fehler)) {
+            return "/anmelden?fremd=1";
+        }
         String sprache = request.getParameter("lang");
         String lang = sprache != null && sprache.matches("de|en|fr|it") ? "lang=" + sprache : "";
         if (fehler != null) {

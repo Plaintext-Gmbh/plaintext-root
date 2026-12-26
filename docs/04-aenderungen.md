@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-26 | 3280 | One address per tenant: table `mandat_adresse`, `AdressenService`, `AdressFilter` in the security chain, hourly `AdressenCron`, page `mandat-adressen.xhtml` and five MCP tools. Interface `MandatAdressen` for modules; `EigeneAdresse` and the links of registration, password reset and magic link use the main address of the tenant first. Off without `plaintext.adressen.endung` ([security/TENANT_ADDRESSES.md](security/TENANT_ADDRESSES.md)) |
 | 2026-12-26 | 3269 | `PlaintextOidcUserService`: an account that already carries the same OIDC subject is no longer treated as a foreign one when two first sign-ins arrive at once |
 | 2026-12-26 | 3264 | `Log.pfad` shortens keys in logged request paths and drops the query. Used by `SicherheitsEreignis`, `RateLimitFilter`, `PathParameterConfig` and the Ajax handlers for rejected requests |
 | 2026-12-26 | 3258 | `SessionAuditWriter` reads the switch for session recording instead of `SessionTrackingFilter`; requests no longer wait for a free connection there |

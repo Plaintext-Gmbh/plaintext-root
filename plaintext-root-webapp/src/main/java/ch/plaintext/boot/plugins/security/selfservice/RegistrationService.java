@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -55,6 +58,10 @@ public class RegistrationService {
     private final IMailTemplateProvider mailTemplateProvider;
     private final MandateMenuConfigRepository mandateMenuConfigRepository;
 
+    /** Karte 3280, absent in tests that build the service by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
+
     /** Karte 2612: Mails in der Sprache der Seite; ohne i18n bleibt es Deutsch. */
     private ch.plaintext.I18nProvider i18n;
 
@@ -97,7 +104,7 @@ public class RegistrationService {
         token.setExpiresAt(now.plus(properties.getRegistrationTokenTtl()));
         tokenRepository.save(token);
 
-        String link = buildLink(publicBaseUrl, "/register/verify", rawToken);
+        String link = buildLink(mandat, publicBaseUrl, "/register/verify", rawToken);
         // Karte 2554: a failed send is reported, otherwise the customer waits for a mail that never comes.
         // Karte 3083: existing accounts go through the same mail path above, so it does not reveal accounts.
         return versandErgebnis(sendVerificationEmail(mandat, normalised, link));
@@ -134,7 +141,7 @@ public class RegistrationService {
         token.setIssuedAt(now);
         token.setExpiresAt(now.plus(properties.getEinladungTtl()));
         tokenRepository.save(token);
-        String link = buildLink(publicBaseUrl, "/register/verify", rawToken);
+        String link = buildLink(mandat, publicBaseUrl, "/register/verify", rawToken);
         RenderedMail mail = mailTemplateProvider.render(mandat, "auth.einladung", "Einladung zu Plaintext",
                 """
                 Hallo,
@@ -353,7 +360,7 @@ public class RegistrationService {
                 """;
         RenderedMail mail = mailTemplateProvider.render(mandat, "auth.registration-konto", MailSprache.uebersetze(i18n, defaultBetreff, sprache),
                 MailSprache.uebersetze(i18n, defaultBody, sprache),
-                Map.of("anmelden", adresse(publicBaseUrl, "/login.html"), "passwort", adresse(publicBaseUrl, "/password-reset")));
+                Map.of("anmelden", adresse(mandat, publicBaseUrl, "/login.html"), "passwort", adresse(mandat, publicBaseUrl, "/password-reset")));
         return sende(mandat, to, mail);
     }
 
@@ -377,14 +384,16 @@ public class RegistrationService {
         }
     }
 
-    private String buildLink(String requestBaseUrl, String path, String token) {
-        return adresse(requestBaseUrl, path) + "?token=" + token;
+    private String buildLink(String mandat, String requestBaseUrl, String path, String token) {
+        return adresse(mandat, requestBaseUrl, path) + "?token=" + token;
     }
 
-    private String adresse(String requestBaseUrl, String path) {
+    private String adresse(String mandat, String requestBaseUrl, String path) {
         String base = properties.getPublicBaseUrl().isBlank()
                 ? requestBaseUrl
                 : properties.getPublicBaseUrl();
+        // Karte 3280: the main address of the tenant comes first, the instance has only one public-base-url
+        base = adressen == null ? base : adressen.basis(mandat, base);
         if (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }

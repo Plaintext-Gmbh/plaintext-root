@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.boot.plugins.adresse.AdressenService;
+import ch.plaintext.boot.plugins.adresse.AdressFilter;
 import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
 import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAuthenticationEntryPoint;
 import ch.plaintext.boot.plugins.security.ajax.JsfAjaxResponses;
@@ -173,6 +176,7 @@ public class PlaintextSecurityConfig {
             "/mailtemplates.*",
             "/adminentities.*",
             "/admin-api-token.*",
+            "/mandat-adressen.*",
             "/i18n-translations.*",
             "/rollenzuteilung.*",
             "/modulrollen-anleitung.*",
@@ -262,7 +266,10 @@ public class PlaintextSecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    SecurityContextRepository securityContextRepository,
                                                    PageAccessGuardService pageAccessGuardService,
-                                                   KontosperreService kontosperre) throws Exception {
+                                                   KontosperreService kontosperre,
+                                                   AdressenService adressen,
+                                                   PlaintextSecurityImpl security,
+                                                   MyUserRepository konten) throws Exception {
         // CSRF ignore: framework defaults + app-specific paths
         List<String> csrfIgnore = new ArrayList<>(DEFAULT_CSRF_IGNORE);
         csrfIgnore.addAll(securityProperties.getCsrfIgnorePatterns());
@@ -392,6 +399,8 @@ public class PlaintextSecurityConfig {
                 })
                 // Karte 3243: after session and remember-me have signed the person in, before the authorization
                 .addFilterBefore(new KontosperreFilter(kontosperre), AnonymousAuthenticationFilter.class)
+                // Karte 3280: the address decides the tenant; same place, after the lock
+                .addFilterBefore(new AdressFilter(adressen, security, konten), AnonymousAuthenticationFilter.class)
                 // SECURITY (card 308, H3): the menu guard used to run only as an
                 // f:event preRenderView (RENDER_RESPONSE, phase 6) — hence AFTER
                 // INVOKE_APPLICATION (phase 5). A postback on a locked page had therefore already

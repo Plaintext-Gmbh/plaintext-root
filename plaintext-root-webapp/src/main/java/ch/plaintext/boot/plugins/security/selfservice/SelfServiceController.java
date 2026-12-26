@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
 import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
@@ -75,6 +78,10 @@ public class SelfServiceController {
         this.eigeneAdresse = eigeneAdresse;
         this.plaintextBaseurl = plaintextBaseurl == null ? "" : plaintextBaseurl;
     }
+
+    /** Karte 3280: the address decides the tenant; absent in tests that build the controller by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
 
     /** Karte 2566: Links und Stylesheets der Instanz; fehlt die Bean (andere App), bleibt die Seite wie bisher. */
     private Oberflaeche oberflaeche;
@@ -306,7 +313,7 @@ public class SelfServiceController {
     }
 
     private String mandat() {
-        return properties.getDefaultMandat();
+        return adressen == null ? properties.getDefaultMandat() : adressen.oeffentlichesMandat();
     }
 
     /**

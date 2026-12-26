@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import lombok.Setter;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import ch.plaintext.boot.plugins.adresse.AdressenService;
 import ch.plaintext.security.Systemlauf;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
@@ -85,6 +88,10 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
      * application context) can still build the bean.
      */
     private final ObjectProvider<ConfigurableListableBeanFactory> beanFactory;
+
+    /** Card 3280, a provider because the addresses need beans that need this one; absent in lean contexts. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private ObjectProvider<AdressenService> adressen;
 
     public PlaintextSecurityImpl(MyUserRepository userRepository,
                                   MandateMenuConfigRepository mandateMenuConfigRepository,
@@ -174,6 +181,12 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         }
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null || auth instanceof AnonymousAuthenticationToken) {
+                String derAdresse = mandatDerAdresse(); // card 3280: name and logo of the tenant before the sign-in
+                if (derAdresse != null) {
+                    return derAdresse;
+                }
+            }
             if (auth == null) {
                 return "NO_AUTH";
             }
@@ -192,6 +205,17 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             log.error("Error getting mandat", e);
             return "ERROR";
         }
+    }
+
+    /** Tenant the address of the current request belongs to (card 3280), otherwise {@code null}. */
+    private String mandatDerAdresse() {
+        AdressenService a = adressen == null ? null : adressen.getIfAvailable();
+        return a == null ? null : a.mandatDesRequests();
+    }
+
+    /** Card 3280, only for {@code AdressFilter}, which has checked the access: for this session, not stored. */
+    public void arbeiteInMandat(String mandat) {
+        applyMandatAuthority(mandat);
     }
 
     @Override
@@ -320,6 +344,10 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
 
     @Override
     public Set<String> getAllowedMandate() {
+        // Card 3280: under the address of a tenant there is no other one to switch to, not even for ROOT.
+        if (mandatDerAdresse() != null) {
+            return Set.of(getMandat().toLowerCase(Locale.ROOT));
+        }
         // ROOT may switch between all tenants (as before).
         if (ifGranted("ROOT")) {
             return getAllMandate();

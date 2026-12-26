@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- One address per tenant on a shared instance, off without `plaintext.adressen.endung`. The address decides the tenant before and after the
+  sign-in; a plain customer uses one account with several tenants, anybody else only the own one. Administrators enter addresses on the page
+  «Adressen» or through MCP, they count after an automatic check ([docs/security/TENANT_ADDRESSES.md](docs/security/TENANT_ADDRESSES.md)).
+  New for modules: `ch.plaintext.adresse.MandatAdressen` (Karte 3280).
+
 ## [3.220.0] - 2026-12-26
 
 ### Changed
