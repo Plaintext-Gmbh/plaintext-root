@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.221.0] - 2026-12-26
+
 ### Added
 - The top bar can be hidden per tenant (setting `oberflaeche.topbar`, default shown). ADMIN and ROOT switch it in the settings panel or with the
   MCP tool `set_setting`; the value for all tenants only ROOT. The menu goes with the bar; profile, language and sign-out move to the footer.
