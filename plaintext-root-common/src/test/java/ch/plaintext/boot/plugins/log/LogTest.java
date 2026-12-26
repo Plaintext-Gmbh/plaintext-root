@@ -8,8 +8,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Duration;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 class LogTest {
 
@@ -86,6 +89,13 @@ class LogTest {
             "/jakarta.faces.resource/components.js.html", "/api/version"})
     void lesbarePfadeBleiben(String pfad) {
         assertEquals(pfad, Log.pfad(pfad));
+    }
+
+    /** Everybody can send such paths, the time must not grow with the square of the length. */
+    @ParameterizedTest
+    @ValueSource(strings = {"=", "/", "a=", "A", "aB", "/ticket/", "/Ab3dEf6hIj9kLmNoPqRsTu.a", ".abcdef", ";a="})
+    void langePfadeKostenKeineZeit(String stueck) {
+        assertTimeoutPreemptively(Duration.ofSeconds(2), () -> Log.pfad("/" + stueck.repeat(200_000 / stueck.length()) + "!"));
     }
 
     @Test
