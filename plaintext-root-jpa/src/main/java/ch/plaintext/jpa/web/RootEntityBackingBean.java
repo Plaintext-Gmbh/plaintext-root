@@ -6,6 +6,8 @@ package ch.plaintext.jpa.web;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.menu.MenuAnnotation;
 import ch.plaintext.jpa.model.EntityDescriptor;
+import ch.plaintext.jpa.service.EntityMetadataService;
+import ch.plaintext.jpa.service.EntityRegistryService;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.PropertyAccessor;
 import tools.jackson.core.JacksonException;
@@ -13,6 +15,9 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.cfg.MapperConfig;
+import tools.jackson.databind.introspect.AnnotatedMember;
+import tools.jackson.databind.introspect.JacksonAnnotationIntrospector;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.SerializationFeature;
 import jakarta.annotation.PostConstruct;
@@ -37,7 +42,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
+import java.util.stream.IntStream;
 
 /**
  * Root Entity Management Backing Bean
@@ -65,9 +70,6 @@ import java.util.Set;
 )
 public class RootEntityBackingBean extends AbstractEntityBackingBean {
     private static final long serialVersionUID = 1L;
-
-    /** Karte 3252: Der Import schriebe an den Pruefungen der Benutzerverwaltung vorbei. Als Text, denn die Klasse liegt im Modul webapp. */
-    private static final String BENUTZERKONTO = "MyUserEntity";
 
     @Autowired
     @SuppressWarnings("java:S6813") // Bean je Sitzung, siehe AbstractEntityBackingBean
@@ -104,7 +106,18 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
         // Karte 1423: Jackson 3 mit den Vorgaben von Jackson 2; das Exportformat ist ein Vertrag
         // (RootEntityExportVertragTest). java.time ist in Jackson 3 eingebaut.
         // Hibernate module disabled (not yet compatible with Hibernate 7/SB4)
+        return mapper(new JacksonAnnotationIntrospector() {
+            @Override
+            public boolean hasIgnoreMarker(MapperConfig<?> config, AnnotatedMember feld) {
+                return EntityMetadataService.istVerborgen(feld.getName()) || super.hasIgnoreMarker(config, feld);
+            }
+        });
+    }
+
+    /** Ohne {@link JacksonAnnotationIntrospector} mit Feldliste liest der Import alle Felder und merkt so, wenn welche fehlen. */
+    private static ObjectMapper mapper(JacksonAnnotationIntrospector annotationen) {
         return JsonMapper.builderWithJackson2Defaults()
+                .annotationIntrospector(annotationen)
                 .enable(SerializationFeature.INDENT_OUTPUT)
                 .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
@@ -132,7 +145,8 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             log.info("Exporting entities for type: {}", selectedEntityType.getEntityName());
 
             // Load all entities for the selected type
-            List<?> entitiesToExport = entityService.findAll(selectedEntityType.getEntityName());
+            List<?> entitiesToExport = entityService.findAll(selectedEntityType.getEntityName()).stream()
+                    .filter(entity -> !istVerborgeneEinstellung(entity)).toList();
 
             if (entitiesToExport.isEmpty()) {
                 addErrorMessage(FacesMessages.TITEL_FEHLER, "Keine Daten zum Exportieren vorhanden.");
@@ -163,6 +177,12 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
         }
     }
 
+    /** Karte 3255: Arten mit eigener Verwaltung werden dort gepflegt, ihr Export bleibt. */
+    public boolean isImportErlaubt() {
+        EntityDescriptor art = getSelectedEntityType();
+        return art != null && !isNurLesen() && !EntityRegistryService.isSecuritySensitive(art.getEntityName());
+    }
+
     /**
      * Import entities from JSON file
      */
@@ -173,10 +193,16 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             return;
         }
 
-        if (BENUTZERKONTO.equals(selectedEntityType.getEntityName())) {
+        if (isKontoSelected()) {
             uploadedFile = null;
             addErrorMessage("Benutzerkonten lassen sich nicht importieren",
                     "Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.");
+            return;
+        }
+
+        if (!isImportErlaubt()) {
+            uploadedFile = null;
+            addErrorMessage("Diese Art lässt sich nicht importieren", "Es wurde nichts importiert.");
             return;
         }
 
@@ -194,7 +220,7 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
 
             Optional<List<Object>> gelesen = lies(jsonContent, selectedEntityType);
             if (gelesen.isEmpty()) {
-                addErrorMessage("Falsche Datei", "Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.");
+                addErrorMessage("Falsche Datei", "Die Datei passt nicht zur gewählten Art oder enthält nicht alle Felder. Es wurde nichts importiert.");
                 return;
             }
             List<Object> importedEntities = gelesen.get();
@@ -235,15 +261,15 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             return Optional.empty();
         }
         try {
-            JsonNode zeilen = objectMapper.readTree(json);
+            ObjectMapper alleFelder = mapper(new JacksonAnnotationIntrospector());
+            JsonNode zeilen = alleFelder.readTree(json);
             if (!zeilen.isArray()) {
                 return Optional.empty();
             }
             List<Object> eintraege = new ArrayList<>();
             for (JsonNode zeile : zeilen) {
-                Object eintrag = objectMapper.treeToValue(zeile, art.getEntityClass());
-                Set<String> felder = new HashSet<>(objectMapper.valueToTree(eintrag).propertyNames());
-                if (!felder.equals(new HashSet<>(zeile.propertyNames()))) {
+                Object eintrag = alleFelder.treeToValue(zeile, art.getEntityClass());
+                if (!gleicheFelder(alleFelder.valueToTree(eintrag), zeile)) {
                     return Optional.empty();
                 }
                 eintraege.add(eintrag);
@@ -253,5 +279,17 @@ public class RootEntityBackingBean extends AbstractEntityBackingBean {
             log.warn("Import file does not match entity type {}: {}", art.getEntityName(), e.getClass().getSimpleName());
             return Optional.empty();
         }
+    }
+
+    /** Auch in eingebetteten Objekten: ein fehlendes Feld wuerde beim Speichern geleert. */
+    private static boolean gleicheFelder(JsonNode a, JsonNode b) {
+        if (a.isObject() && b.isObject()) {
+            return new HashSet<>(a.propertyNames()).equals(new HashSet<>(b.propertyNames()))
+                    && a.propertyNames().stream().allMatch(name -> gleicheFelder(a.get(name), b.get(name)));
+        }
+        if (a.isArray() && b.isArray()) {
+            return a.size() == b.size() && IntStream.range(0, a.size()).allMatch(i -> gleicheFelder(a.get(i), b.get(i)));
+        }
+        return true;
     }
 }

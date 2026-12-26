@@ -80,12 +80,30 @@ Speichern;it;Salva
 Falsche Datei;en;Wrong file
 Falsche Datei;fr;Mauvais fichier
 Falsche Datei;it;File errato
-Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;en;The file does not match the selected type. Nothing was imported.
-Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;fr;Le fichier ne correspond pas au type sélectionné. Rien n'a été importé.
-Die Datei passt nicht zur gewählten Art. Es wurde nichts importiert.;it;Il file non corrisponde al tipo selezionato. Non è stato importato nulla.
 Benutzerkonten lassen sich nicht importieren;en;User accounts cannot be imported
 Benutzerkonten lassen sich nicht importieren;fr;Les comptes utilisateur ne peuvent pas être importés
 Benutzerkonten lassen sich nicht importieren;it;Gli account utente non possono essere importati
 Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;en;Please use the user administration. Nothing was imported.
 Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;fr;Veuillez utiliser la gestion des utilisateurs. Rien n'a été importé.
 Bitte die Benutzerverwaltung verwenden. Es wurde nichts importiert.;it;Utilizzi la gestione utenti. Non è stato importato nulla.
+Die Datei passt nicht zur gewählten Art oder enthält nicht alle Felder. Es wurde nichts importiert.;en;The file does not match the selected type or does not contain all fields. Nothing was imported.
+Die Datei passt nicht zur gewählten Art oder enthält nicht alle Felder. Es wurde nichts importiert.;fr;Le fichier ne correspond pas au type sélectionné ou ne contient pas tous les champs. Rien n'a été importé.
+Die Datei passt nicht zur gewählten Art oder enthält nicht alle Felder. Es wurde nichts importiert.;it;Il file non corrisponde al tipo selezionato o non contiene tutti i campi. Non è stato importato nulla.
+Benutzerkonten lassen sich hier nur lesen;en;User accounts are read-only here
+Benutzerkonten lassen sich hier nur lesen;fr;Les comptes utilisateur sont ici en lecture seule
+Benutzerkonten lassen sich hier nur lesen;it;Gli account utente qui sono di sola lettura
+Bitte die Benutzerverwaltung verwenden.;en;Please use the user administration.
+Bitte die Benutzerverwaltung verwenden.;fr;Veuillez utiliser la gestion des utilisateurs.
+Bitte die Benutzerverwaltung verwenden.;it;Utilizzi la gestione utenti.
+Dieser Wert ist geschützt;en;This value is protected
+Dieser Wert ist geschützt;fr;Cette valeur est protégée
+Dieser Wert ist geschützt;it;Questo valore è protetto
+Bitte auf der Seite Einstellungen pflegen.;en;Please maintain it on the settings page.
+Bitte auf der Seite Einstellungen pflegen.;fr;Veuillez la modifier sur la page des paramètres.
+Bitte auf der Seite Einstellungen pflegen.;it;Lo modifichi nella pagina delle impostazioni.
+Diese Art lässt sich nicht importieren;en;This type cannot be imported
+Diese Art lässt sich nicht importieren;fr;Ce type ne peut pas être importé
+Diese Art lässt sich nicht importieren;it;Questo tipo non può essere importato
+Es wurde nichts importiert.;en;Nothing was imported.
+Es wurde nichts importiert.;fr;Rien n'a été importé.
+Es wurde nichts importiert.;it;Non è stato importato nulla.

@@ -136,7 +136,7 @@ public class EntityRegistryService {
      * cross-tenant dump. Matched case-insensitively against the simple class name.
      */
     private static final java.util.Set<String> SECURITY_SENSITIVE_ENTITIES = java.util.Set.of(
-            "passwordresettoken", "registrationtoken", "magiclinktoken", "notification",
+            "passwordresettoken", "registrationtoken", "magiclinktoken", "emailanmeldung", "notification",
             "apitoken", "myrememberme", "myuserentity", "impersonationaudit", "usermandate",
             "secretentry", "totprecoverycode",
             // Karte 3050: sessions have their own page; SetupConfig switches logins for the whole instance (ROOT page /setup)
@@ -160,7 +160,11 @@ public class EntityRegistryService {
         if (d.getEntityClass() == null) {
             return false;
         }
-        return SECURITY_SENSITIVE_ENTITIES.contains(d.getEntityClass().getSimpleName().toLowerCase());
+        return isSecuritySensitive(d.getEntityClass().getSimpleName());
+    }
+
+    public static boolean isSecuritySensitive(String entityName) {
+        return SECURITY_SENSITIVE_ENTITIES.contains(entityName.toLowerCase(java.util.Locale.ROOT));
     }
 
     public EntityDescriptor getEntity(String entityName) {

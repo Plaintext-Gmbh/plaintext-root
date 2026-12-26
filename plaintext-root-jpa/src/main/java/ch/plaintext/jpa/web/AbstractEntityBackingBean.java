@@ -9,6 +9,7 @@ import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.model.FieldMetadata;
+import ch.plaintext.jpa.service.EntityMetadataService;
 import ch.plaintext.jpa.service.EntityRegistryService;
 import ch.plaintext.jpa.service.JpaEntityService;
 import jakarta.annotation.PostConstruct;
@@ -116,7 +117,42 @@ public abstract class AbstractEntityBackingBean implements Serializable {
                 && DestructiveActionAudit.class.getSimpleName().equals(getSelectedEntityType().getEntityName());
     }
 
-    private boolean abweisenWennAuditLog() {
+    /** Karte 3255: Benutzerkonten werden nur in der Benutzerverwaltung gepflegt. */
+    public boolean isKontoSelected() {
+        return selectedEntityType != null && JpaEntityService.BENUTZERKONTO.equals(selectedEntityType.getEntityName());
+    }
+
+    /** Zum Deaktivieren der Knoepfe; abgewiesen wird in den Aktionen und im {@link JpaEntityService}. */
+    public boolean isNurLesen() {
+        return isAuditLogSelected() || isKontoSelected();
+    }
+
+    /** Bei einer Einstellung zeigt erst der Schluessel, ob ihr Wert verborgen bleibt. «…-secret» ist nur ein Verweis (Karte 2425). */
+    protected boolean istVerborgeneEinstellung(Object entity) {
+        if (entity == null || selectedEntityType == null || !"Setting".equals(selectedEntityType.getEntityName())) {
+            return false;
+        }
+        return entityService.getFieldValue(entity, "key") instanceof String key
+                && EntityMetadataService.istVerborgen(key) && !key.endsWith("-secret");
+    }
+
+    public boolean isAuswahlVerborgen() {
+        return istVerborgeneEinstellung(selectedEntity);
+    }
+
+    private boolean abweisenWennVerborgen() {
+        if (isAuswahlVerborgen()) {
+            addErrorMessage("Dieser Wert ist geschützt", "Bitte auf der Seite Einstellungen pflegen.");
+            return true;
+        }
+        return false;
+    }
+
+    private boolean abweisenWennNurLesen() {
+        if (isKontoSelected()) {
+            addErrorMessage("Benutzerkonten lassen sich hier nur lesen", "Bitte die Benutzerverwaltung verwenden.");
+            return true;
+        }
         if (isAuditLogSelected()) {
             addErrorMessage("Audit-Log ist anhängend",
                     "Einträge des Audit-Logs können hier nicht erstellt, geändert oder gelöscht "
@@ -200,7 +236,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             return;
         }
 
-        if (abweisenWennAuditLog()) {
+        if (abweisenWennNurLesen()) {
             return;
         }
 
@@ -216,10 +252,13 @@ public abstract class AbstractEntityBackingBean implements Serializable {
     }
 
     public void selectEntity() {
+        if (abweisenWennNurLesen() || abweisenWennVerborgen()) {
+            return;
+        }
         if (selectedEntity != null) {
             editMode = true;
             initializeFieldValues();
-            log.debug("Selected entity for editing: {}", selectedEntity);
+            log.debug("Selected entity for editing: {}", selectedEntityType == null ? null : selectedEntityType.getEntityName());
         }
     }
 
@@ -252,7 +291,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             return;
         }
 
-        if (abweisenWennAuditLog()) {
+        if (abweisenWennNurLesen() || abweisenWennVerborgen()) {
             return;
         }
 
@@ -282,7 +321,7 @@ public abstract class AbstractEntityBackingBean implements Serializable {
             return;
         }
 
-        if (abweisenWennAuditLog()) {
+        if (abweisenWennNurLesen()) {
             return;
         }
 
@@ -321,6 +360,9 @@ public abstract class AbstractEntityBackingBean implements Serializable {
     }
 
     public String getFieldValue(Object entity, FieldMetadata field) {
+        if ("value".equals(field.getFieldName()) && istVerborgeneEinstellung(entity)) {
+            return "•••";
+        }
         return entityService.getFieldValueAsString(entity, field);
     }
 

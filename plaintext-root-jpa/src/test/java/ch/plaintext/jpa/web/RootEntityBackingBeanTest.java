@@ -15,6 +15,9 @@ import org.primefaces.model.file.UploadedFile;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import jakarta.faces.application.FacesMessage;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -546,6 +549,105 @@ class RootEntityBackingBeanTest {
         assertNull(bean.getUploadedFile());
         verifyNoInteractions(entityService);
         verify(facesContext).addMessage(isNull(), argThat(m -> m.getSummary().startsWith("Benutzerkonten")));
+    }
+
+    static class Zugang {
+        Long id;
+        String name;
+        String apiToken;
+        Fahrzeug fahrzeug;
+    }
+
+    @Test
+    void exportUndImport_nurVollstaendigeEintraege() throws Exception {
+        Zugang z = new Zugang();
+        z.name = "Tor";
+        z.apiToken = "beispiel";
+        String export = RootEntityBackingBean.exportMapper().writeValueAsString(List.of(z));
+        assertTrue(export.contains("Tor"));
+        assertFalse(export.contains("beispiel"), export);
+
+        bean.setAvailableEntities(List.of());
+        bean.setTransaktion(TransactionOperations.withoutTransaction());
+        for (String json : List.of(export, "[{\"id\":1,\"name\":\"Tor\",\"apiToken\":\"b\",\"fahrzeug\":{\"id\":7}}]")) {
+            bean.setSelectedEntityType(art(Zugang.class));
+            UploadedFile datei = mock(UploadedFile.class);
+            when(datei.getInputStream()).thenReturn(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+            bean.setUploadedFile(datei);
+            bean.importEntities();
+        }
+
+        verify(entityService, never()).save(any(), any());
+        verify(facesContext, times(2)).addMessage(isNull(), argThat(m -> "Falsche Datei".equals(m.getSummary())));
+    }
+
+    @Test
+    void benutzerkonten_nurLesen() throws Exception {
+        EntityDescriptor konten = art(Fahrzeug.class);
+        konten.setEntityName("MyUserEntity");
+        bean.setSelectedEntityType(konten);
+        assertTrue(bean.isNurLesen());
+
+        bean.newEntity();
+        assertNull(bean.getSelectedEntity());
+        bean.setSelectedEntity(new Fahrzeug());
+        bean.selectEntity();
+        assertFalse(bean.isEditMode());
+        bean.saveEntity();
+        bean.deleteEntity();
+
+        verifyNoInteractions(entityService);
+        verify(facesContext, times(4)).addMessage(isNull(), argThat(m -> m.getSummary().startsWith("Benutzerkonten")));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"ApiToken", "MyRememberMe", "MagicLinkToken", "EmailAnmeldung", "UserMandate", "MyUserEntity", "DestructiveActionAudit"})
+    void import_nichtFuerArtenMitEigenerVerwaltung(String name) {
+        EntityDescriptor art = art(Fahrzeug.class);
+        assertTrue(importErlaubt(art));
+        art.setEntityName(name);
+        assertFalse(importErlaubt(art));
+
+        UploadedFile datei = mock(UploadedFile.class);
+        bean.setUploadedFile(datei);
+        bean.importEntities();
+
+        verifyNoInteractions(entityService, datei);
+        assertNull(bean.getUploadedFile());
+        verify(facesContext).addMessage(isNull(), argThat(m -> m.getSeverity() == FacesMessage.SEVERITY_ERROR));
+    }
+
+    private boolean importErlaubt(EntityDescriptor art) {
+        bean.setSelectedEntityType(art);
+        return bean.isImportErlaubt();
+    }
+
+    @Test
+    void einstellung_wertNurWoDerSchluesselEsErlaubt() {
+        EntityDescriptor einstellungen = art(Fahrzeug.class);
+        einstellungen.setEntityName("Setting");
+        bean.setSelectedEntityType(einstellungen);
+        FieldMetadata wert = new FieldMetadata();
+        wert.setFieldName("value");
+        Object offen = new Object();
+        Object verborgen = new Object();
+        Object verweis = new Object();
+        when(entityService.getFieldValue(offen, "key")).thenReturn("mail.host");
+        when(entityService.getFieldValue(verborgen, "key")).thenReturn("mail.passwort");
+        when(entityService.getFieldValue(verweis, "key")).thenReturn("speicher.files.passwort-secret");
+        when(entityService.getFieldValueAsString(any(), eq(wert))).thenReturn("wert");
+
+        assertEquals("wert", bean.getFieldValue(offen, wert));
+        assertEquals("wert", bean.getFieldValue(verweis, wert));
+        assertEquals("•••", bean.getFieldValue(verborgen, wert));
+        bean.setSelectedEntity(offen);
+        assertFalse(bean.isAuswahlVerborgen());
+        bean.setSelectedEntity(verborgen);
+        assertTrue(bean.isAuswahlVerborgen());
+        bean.selectEntity();
+        bean.saveEntity();
+        assertFalse(bean.isEditMode());
+        verify(entityService, never()).save(any(), any());
     }
 
     @Test

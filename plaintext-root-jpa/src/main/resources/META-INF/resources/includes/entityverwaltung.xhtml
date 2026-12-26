@@ -121,21 +121,21 @@
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
                                  process="@this"
-                                 disabled="#{bean.auditLogSelected}"/>
+                                 disabled="#{bean.nurLesen}"/>
                 <p:commandButton value="#{i18n.t('Bearbeiten')}"
                                  icon="pi pi-pencil"
                                  action="#{bean.selectEntity()}"
                                  update="@(#editForm)"
                                  oncomplete="PF('editDialog').show()"
                                  process="@this"
-                                 disabled="#{bean.selectedEntity == null or bean.auditLogSelected}"/>
+                                 disabled="#{bean.selectedEntity == null or bean.nurLesen or bean.auswahlVerborgen}"/>
                 <p:commandButton value="#{i18n.t('Löschen')}"
                                  icon="pi pi-trash"
                                  styleClass="ui-button-danger"
                                  action="#{bean.deleteEntityBySchluessel()}"
                                  update="entityTable actionButtons"
                                  process="@this"
-                                 disabled="#{bean.selectedEntity == null or bean.auditLogSelected}">
+                                 disabled="#{bean.selectedEntity == null or bean.nurLesen}">
                     <f:param name="ptZeilenSchluessel" value="#{bean.loeschSchluessel}"/>
                     <p:confirm header="#{i18n.t('Bestätigung')}"
                                message="#{i18n.t('Möchten Sie diesen Eintrag wirklich löschen?')}"
@@ -146,6 +146,9 @@
                                  action="#{bean.loadEntities()}"
                                  update="entityTable,actionButtons"
                                  process="@this"/>
+                <h:panelGroup rendered="#{bean.kontoSelected}" layout="block" styleClass="audit-log-hinweis">
+                    <em>#{i18n.t('Benutzerkonten lassen sich hier nur lesen')}. #{i18n.t('Bitte die Benutzerverwaltung verwenden.')}</em>
+                </h:panelGroup>
                 <h:panelGroup rendered="#{bean.auditLogSelected}" layout="block" styleClass="audit-log-hinweis">
                     <em>#{i18n.t('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}</em>
                 </h:panelGroup>
@@ -163,6 +166,7 @@
                                      icon="pi pi-upload"
                                      styleClass="ui-button-warning"
                                      onclick="PF('importDialog').show()"
+                                     disabled="#{not bean.importErlaubt}"
                                      type="button"/>
                 </ui:fragment>
             </h:panelGroup>

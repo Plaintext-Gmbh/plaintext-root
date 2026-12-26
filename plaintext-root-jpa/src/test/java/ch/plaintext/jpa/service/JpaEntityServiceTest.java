@@ -96,6 +96,12 @@ class JpaEntityServiceTest {
     }
 
     @Test
+    void benutzerkonten_werdenHierNichtGeschrieben() {
+        assertThrows(IllegalStateException.class, () -> service.save("MyUserEntity", new Object()));
+        assertThrows(IllegalStateException.class, () -> service.delete("MyUserEntity", 1L));
+    }
+
+    @Test
     void delete_rejectedForDestructiveActionAudit() {
         // SECURITY (Karte 2888): Admin- (und Root-) Loeschversuch muss abgewiesen werden.
         assertThrows(IllegalStateException.class, () -> service.delete("DestructiveActionAudit", 1L));

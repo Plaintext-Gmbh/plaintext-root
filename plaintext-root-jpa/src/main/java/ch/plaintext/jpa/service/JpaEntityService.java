@@ -35,6 +35,9 @@ import java.util.List;
 @Transactional
 public class JpaEntityService {
 
+    /** Als Text, denn die Klasse liegt im Modul webapp. */
+    public static final String BENUTZERKONTO = "MyUserEntity";
+
     private final EntityRegistryService registryService;
     private final PlaintextSecurity security;
 
@@ -86,12 +89,14 @@ public class JpaEntityService {
 
     public Object save(String entityName, Object entity) {
         verbieteAuditMutation(entityName, "Speichern");
+        verbieteKontoMutation(entityName);
         JpaRepository repository = getRepository(entityName);
         return repository.save(entity);
     }
 
     public void delete(String entityName, Long id) {
         verbieteAuditMutation(entityName, "Löschen");
+        verbieteKontoMutation(entityName);
         JpaRepository repository = getRepository(entityName);
         repository.deleteById(id);
     }
@@ -111,6 +116,13 @@ public class JpaEntityService {
             throw new IllegalStateException(
                     "Das Audit-Log (DestructiveActionAudit) ist anhängend: " + aktion
                             + " ist nicht erlaubt (Karte 2888).");
+        }
+    }
+
+    /** Karte 3255: Konten werden nur in der Benutzerverwaltung gepflegt, dort laufen die Pruefungen. */
+    private static void verbieteKontoMutation(String entityName) {
+        if (BENUTZERKONTO.equals(entityName)) {
+            throw new IllegalStateException("Benutzerkonten lassen sich hier nur lesen.");
         }
     }
 
