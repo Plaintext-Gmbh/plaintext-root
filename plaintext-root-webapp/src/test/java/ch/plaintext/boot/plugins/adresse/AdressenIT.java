@@ -64,7 +64,8 @@ import static org.mockito.Mockito.when;
         "plaintext.adressen.endung=-studio.example", "plaintext.adressen.gesperrt=reserviert",
         "plaintext.selfservice.public-base-url=http://haupt.example", "plaintext.selfservice.default-mandat=default",
         "plaintext.rate-limit.login.max-requests=1000", "server.forward-headers-strategy=framework",
-        "PLAINTEXT_COOKIE_SECURE=false"})
+        "PLAINTEXT_COOKIE_SECURE=false",
+        "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false"}) // AdressenCron would count failures of its own
 @ActiveProfiles("test")
 class AdressenIT {
 
