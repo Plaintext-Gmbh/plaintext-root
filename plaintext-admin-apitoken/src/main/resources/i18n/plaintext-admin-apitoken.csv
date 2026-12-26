@@ -182,6 +182,9 @@ API-Token %1 läuft ab (%2);it;Il token API %1 scade (%2)
 Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;en;Renew the token, or invalidate it if it is no longer needed.
 Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;fr;Renouvelez le jeton ou invalidez-le s'il n'est plus utilisé.
 Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.;it;Rinnovare il token oppure invalidarlo se non serve più.
+Diese KI-Verbindung kann sich nicht mehr selbst erneuern. Bitte neu anmelden.;en;This AI connection can no longer renew itself. Please sign in again.
+Diese KI-Verbindung kann sich nicht mehr selbst erneuern. Bitte neu anmelden.;fr;Cette connexion IA ne peut plus se renouveler elle-même. Veuillez vous reconnecter.
+Diese KI-Verbindung kann sich nicht mehr selbst erneuern. Bitte neu anmelden.;it;Questa connessione IA non può più rinnovarsi da sola. Effettuare di nuovo l'accesso.
 Ablauf im Kalender;en;Expiry in the calendar
 Ablauf im Kalender;fr;Expiration dans le calendrier
 Ablauf im Kalender;it;Scadenza nel calendario

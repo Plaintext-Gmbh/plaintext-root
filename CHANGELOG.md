@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- The calendar no longer warns about tokens of AI connections that renew themselves. If the right to renew ends first, the entry asks to
+  sign in again (Karte 3338).
+
 ## [3.222.0] - 2026-12-27
 
 ### Added

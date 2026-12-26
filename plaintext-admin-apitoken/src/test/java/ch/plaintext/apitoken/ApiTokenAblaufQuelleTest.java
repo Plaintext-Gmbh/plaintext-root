@@ -65,6 +65,7 @@ class ApiTokenAblaufQuelleTest {
     @BeforeEach
     void leer() {
         jdbc.update("DELETE FROM api_token");
+        jdbc.execute("DROP TABLE IF EXISTS ki_oauth_refresh");
         when(i18n.languageOf(any())).thenReturn("de");
         when(i18n.translate(anyString(), anyString())).thenAnswer(a -> a.getArgument(0));
         DeepLinkService links = mock(DeepLinkService.class);
@@ -161,6 +162,53 @@ class ApiTokenAblaufQuelleTest {
         assertEquals("API token Preis %2 expires (Meine App)", e.titel());
         assertTrue(e.beschreibung().contains("Person: beat@x.ch"), "ohne Namen der Login");
         assertTrue(e.beschreibung().contains("Zugriff: unbekannt") && e.beschreibung().contains("Erstellt: unbekannt"));
+    }
+
+    /** Columns as in plaintext-modul-mcp-oauth. */
+    private static void kiTabelle() {
+        jdbc.execute("CREATE TABLE ki_oauth_refresh (token_hash TEXT PRIMARY KEY, verbindung TEXT NOT NULL, user_id BIGINT NOT NULL, "
+                + "mandat TEXT NOT NULL, scope TEXT NOT NULL, ablauf TIMESTAMP WITH TIME ZONE NOT NULL, widerrufen BOOLEAN NOT NULL DEFAULT FALSE)");
+    }
+
+    private static void recht(String hash, String verbindung, long person, String mandat, int tage, boolean widerrufen) {
+        jdbc.update("INSERT INTO ki_oauth_refresh VALUES (?,?,?,?,'WRITE',now() + make_interval(days => ?),?)", hash, verbindung, person, mandat, tage, widerrufen);
+    }
+
+    @Test
+    void kiVerbindungMitGueltigemRechtFehlt_vonHandAngelegteBleiben() {
+        kiTabelle();
+        token(1, 1, "a", "KI-Verbindung abc", inTagen(5));
+        token(2, 1, "a", "Backup", inTagen(5));
+        token(3, 1, "a", "KI-Verbindung von Hand", inTagen(5));
+        recht("alt", "abc", 1, "a", 80, true); // used up by the last renewal
+        recht("neu", "abc", 1, "a", 85, false);
+
+        List<VerbundenesElement> e = lies("a", "anna@x.ch");
+
+        assertEquals(List.of("2", "3"), e.stream().map(VerbundenesElement::ref).toList());
+        assertTrue(e.stream().allMatch(x -> x.beschreibung().contains("Token erneuern")), "unverändert");
+    }
+
+    @Test
+    void kiVerbindungOhneRechtOderKurzDavor_sollNeuAnmelden() {
+        kiTabelle();
+        token(1, 1, "a", "KI-Verbindung widerrufen", inTagen(5));
+        token(2, 1, "a", "KI-Verbindung endet", inTagen(5));
+        token(3, 1, "a", "KI-Verbindung fremd", inTagen(5));
+        jdbc.update("UPDATE api_token SET scope = NULL");
+        recht("r1", "widerrufen", 1, "a", 85, true);
+        recht("r2", "endet", 1, "a", 3, false); // before the token does
+        recht("r3", "fremd", 2, "a", 85, false);
+        recht("r4", "fremd", 1, "b", 85, false);
+
+        List<VerbundenesElement> e = lies("a", "anna@x.ch");
+
+        assertEquals(List.of("1", "2", "3"), e.stream().map(VerbundenesElement::ref).toList());
+        for (VerbundenesElement ki : e.subList(0, 2)) {
+            assertTrue(ki.beschreibung().contains("Zugriff: WRITE") && ki.beschreibung().contains("Bitte neu anmelden"), ki.beschreibung());
+            assertFalse(ki.beschreibung().contains("Token erneuern"));
+        }
+        assertTrue(e.get(2).beschreibung().contains("Token erneuern"), "das Recht einer anderen Person oder eines anderen Mandats zählt nicht");
     }
 
     @Test
