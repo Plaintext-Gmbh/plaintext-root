@@ -3,49 +3,61 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.arch;
 
-import ch.plaintext.boot.utils.I18nSeedLinter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Karte 3189: every message text in root's Java code has a row in a seed file for en, fr and it. */
+/** What {@link MeldungsTexte} reads, and what {@link PlaintextMeldungenUebersetztTest} reports. */
 class MeldungstexteUebersetztTest {
 
     @Test
-    void jedeMeldungInRootIstUebersetzt() throws Exception {
-        Set<String> zeilen = new TreeSet<>();
-        for (Path ordner : ReactorLayout.sourceRoots("src/main/resources/i18n")) {
-            try (Stream<Path> csv = Files.list(ordner)) {
-                csv.filter(p -> p.toString().endsWith(".csv")).forEach(p -> I18nSeedLinter.parse(p).rows()
-                        .forEach(r -> zeilen.add(r.defaultLabel() + "::" + r.languageCode())));
-            }
-        }
-        int gefunden = 0;
-        Map<String, String> fehlend = new TreeMap<>();
-        for (Path wurzel : ReactorLayout.sourceRoots("src/main/java")) {
-            for (MeldungsTexte.Text t : MeldungsTexte.suche(wurzel)) {
-                gefunden++;
-                for (String sprache : List.of("en", "fr", "it")) {
-                    if (!zeilen.contains(t.schluessel() + "::" + sprache)) {
-                        fehlend.put(t.schluessel() + ";" + sprache, ReactorLayout.relativ(t.datei()) + ":" + t.zeile());
+    void meldetJedeFehlendeSpracheEinmal() {
+        List<MeldungsTexte.Text> texte = MeldungsTexte.suche(Path.of("A.java"),
+                "class A { void a() { FacesMessages.info(\"Mandat \" + n + \" erstellt\"); FacesMessages.info(\"Mandat \" + n + \" erstellt\"); } }");
+        Set<String> zeilen = Set.of("Mandat %1 erstellt;en", "Mandat %1 erstellt;it");
+        assertEquals(Set.of("Mandat %1 erstellt;fr"), PlaintextMeldungenUebersetztTest.fehlend(texte, zeilen).keySet());
+        assertEquals(3, PlaintextMeldungenUebersetztTest.fehlend(texte, Set.of()).size());
+    }
+
+    @Test
+    void zaehltAufrufeMitTextUnabhaengigVonDerSuche(@TempDir Path ordner) throws Exception {
+        assertEquals(0, MeldungsTexte.aufrufeMitText(ordner), "ein Modul ohne Meldungen bleibt grün");
+        Files.writeString(ordner.resolve("A.java"), """
+                class A { void a() {
+                    // FacesMessages.info("Kommentar");
+                    FacesMessages.warn(e.getMessage());
+                    FacesMessages.neuerName("Gespeichert");
+                } }
+                """);
+        assertEquals(1, MeldungsTexte.aufrufeMitText(ordner));
+        assertEquals(List.of(), MeldungsTexte.suche(ordner), "die Suche kennt den Namen nicht, der Test wird damit rot");
+    }
+
+    @Test
+    void auswahlImSatzGibtJeZweigEinenText() {
+        String quelle = """
+                class A {
+                    private static final String SPIEL = "Spiel ";
+                    void a(String n, int z) {
+                        FacesMessages.info("Lager «" + n + "» angelegt" + (z > 0 ? ", " + z + " neu" : ""));
+                        FacesMessages.info(SPIEL + n + " wurde " + (z > 0 ? "bestätigt" : "gelöscht") + ".");
+                        FacesMessages.info(Texte.t("Gespeichert"));
+                        FacesMessages.warn(t("Fehlgeschlagen:") + " " + n);
+                        FacesMessages.info("Termin «" + (n == null ? "" : n) + "» erstellt");
+                        throw new ConverterException(FacesMessages.uebersetzteMeldung(ERNST, "Kein Datum", ""));
                     }
                 }
-            }
-        }
-        assertTrue(gefunden > 200, "nur " + gefunden + " Meldungen gefunden, die Suche greift nicht mehr");
-        assertEquals("", fehlend.entrySet().stream().map(e -> e.getKey() + "  <- " + e.getValue()).collect(Collectors.joining("\n")),
-                "Zeile in src/main/resources/i18n/*.csv ergänzen, Werte als %1, %2 (docs/MODULE_REFERENCE.md)");
+                """;
+        assertEquals(List.of("Lager «%1» angelegt, %2 neu", "Lager «%1» angelegt", "Spiel %1 wurde bestätigt.",
+                        "Spiel %1 wurde gelöscht.", "Gespeichert", "Fehlgeschlagen:", "Termin «%1» erstellt",
+                        "Kein Datum"),
+                MeldungsTexte.suche(Path.of("A.java"), quelle).stream().map(MeldungsTexte.Text::schluessel).toList());
     }
 
     @Test

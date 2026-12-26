@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 /**
  * Finds the texts of user messages in Java sources (Karte 3189): arguments of {@code FacesMessages.*} and
  * {@code Meldung.*}, and of the methods of the same file that pass them on. {@code "Mandat " + name + " erstellt."}
- * becomes {@code Mandat %1 erstellt.}, the key of the seed file.
+ * becomes {@code Mandat %1 erstellt.}, the key of the seed file. A choice inside the text gives one key per branch.
  *
  * <p>Reads the source, not the types: a text that arrives through another class (exception, service) is not seen.
  * A line with {@code i18n-seed-ok} is skipped.
@@ -29,10 +29,14 @@ final class MeldungsTexte {
     record Text(Path datei, int zeile, String schluessel) {
     }
 
-    private static final String AUFRUF = "\\b(?:FacesMessages\\.(?:info|warn|error|meldung|feld)|new\\s+FacesMessage|Meldung\\.(?:info|fehler))";
+    private static final String AUFRUF = "\\b(?:FacesMessages\\.(?:info|warn|error|meldung|feld|uebersetzteMeldung)|new\\s+FacesMessage|Meldung\\.(?:info|fehler))";
     private static final Pattern METHODE = Pattern.compile("\\bvoid\\s+(\\w+)\\s*\\(([^)]*\\bString\\b[^)]*)\\)[^{;]*\\{");
     private static final Pattern LITERAL = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
     private static final Pattern NAME = Pattern.compile("[A-Za-z_]\\w*");
+    /** {@code t("…")} of a module: translated by the caller, the text needs a line of its own. */
+    private static final Pattern UEBERSETZT = Pattern.compile("(?:\\w+\\.)?t\\(");
+    /** Stands for a value known only at runtime. */
+    private static final String WERT = "\u0001";
 
     /** Fixed titles of FacesMessages. */
     private static final Map<String, String> TITEL = Map.of("FacesMessages.TITEL_FEHLER", "Fehler",
@@ -51,6 +55,25 @@ final class MeldungsTexte {
             throw new UncheckedIOException(e);
         }
         return texte;
+    }
+
+    /**
+     * Calls with a text in quotes, found without the search above: if there are some and {@link #suche(Path)} finds
+     * nothing, the search no longer works.
+     */
+    static long aufrufeMitText(Path javaRoot) {
+        Pattern einfach = Pattern.compile("\\b(?:(?:FacesMessages|Meldung)\\.\\w+|new\\s+FacesMessage)\\s*\\([^;\"]*\"[^\"]*\\p{L}{2}");
+        try (Stream<Path> dateien = Files.walk(javaRoot)) {
+            long anzahl = 0;
+            for (Path d : dateien.filter(p -> p.toString().endsWith(".java")).toList()) {
+                if (!d.endsWith("FacesMessages.java") && !d.endsWith("Meldung.java")) {
+                    anzahl += einfach.matcher(ohneKommentare(Files.readString(d))).results().count();
+                }
+            }
+            return anzahl;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     static List<Text> suche(Path datei, String quelle) {
@@ -118,26 +141,60 @@ final class MeldungsTexte {
             }
             return;
         }
-        StringBuilder text = new StringBuilder();
-        int nummer = 0;
-        boolean wert = false;
-        for (String t : teile(a, 0, "+")) {
-            String teil = t.strip();
-            Matcher l = LITERAL.matcher(teil);
-            String fest = TITEL.get(teil);
-            if (l.matches()) {
-                fest = l.group(1).translateEscapes();
+        for (String fassung : fassungen(a, s, schluessel, tiefe)) {
+            StringBuilder text = new StringBuilder();
+            int nummer = 0;
+            for (String fest : fassung.split("(?<=" + WERT + ")(?!" + WERT + ")|(?<!" + WERT + ")(?=" + WERT + ")")) {
+                text.append(fest.startsWith(WERT) ? "%" + ++nummer : fest); // two values side by side are one placeholder
             }
-            if (fest != null) {
-                text.append(fest);
-            } else if (!wert) { // two values side by side are one placeholder
-                text.append('%').append(++nummer);
+            if (text.toString().replaceAll("%[1-9]", "").chars().filter(Character::isLetter).count() >= 2) {
+                schluessel.add(text.toString().strip());
             }
-            wert = fest == null;
         }
-        if (text.toString().replaceAll("%[1-9]", "").chars().filter(Character::isLetter).count() >= 2) {
-            schluessel.add(text.toString().strip());
+    }
+
+    /**
+     * Every wording of a concatenation: a choice inside it ({@code "Angelegt" + (n > 0 ? ", " + n + " neu" : "")}) gives one
+     * per branch, a constant of the file its text, anything else {@link #WERT}.
+     */
+    private static List<String> fassungen(String ausdruck, String s, Set<String> schluessel, int tiefe) {
+        String a = ausdruck.strip();
+        while (a.startsWith("(") && ende(a, 1) == a.length() - 1) {
+            a = a.substring(1, a.length() - 1).strip();
         }
+        List<String> wahl = teile(a, 0, "?");
+        if (wahl.size() > 1) {
+            List<String> zweige = teile(a.substring(wahl.get(0).length() + 1), 0, ":").stream()
+                    .flatMap(z -> fassungen(z, s, schluessel, tiefe).stream()).distinct().toList();
+            return zweige.contains(WERT) ? zweige.stream().filter(z -> !z.isEmpty()).toList() : zweige; // a value may be empty
+        }
+        List<String> summanden = teile(a, 0, "+");
+        if (summanden.size() > 1) {
+            List<String> bisher = List.of("");
+            for (String t : summanden) {
+                List<String> neu = fassungen(t, s, schluessel, tiefe);
+                bisher = bisher.stream().flatMap(b -> neu.stream().map(n -> b + n)).toList();
+            }
+            return bisher;
+        }
+        if (LITERAL.matcher(a).matches()) {
+            return List.of(a.substring(1, a.length() - 1).translateEscapes());
+        }
+        if (TITEL.containsKey(a)) {
+            return List.of(TITEL.get(a));
+        }
+        Matcher t = UEBERSETZT.matcher(a);
+        if (t.lookingAt() && ende(a, t.end()) == a.length() - 1) {
+            sammle(teile(a, t.end(), ",").get(0), s, schluessel, tiefe); // a text of its own, translated before it gets here
+            return List.of(WERT);
+        }
+        if (NAME.matcher(a).matches() && tiefe < 3) {
+            Matcher k = Pattern.compile("\\bstatic\\s+final\\s+String\\s+" + a + "\\s*=").matcher(s);
+            if (k.find()) {
+                return fassungen(teile(s, k.end(), ";").get(0), s, schluessel, tiefe + 1);
+            }
+        }
+        return List.of(WERT);
     }
 
     /** Parts of {@code s} from {@code von} to the closing bracket of the level, cut at {@code trenner}. */

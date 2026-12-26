@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- `PlaintextMeldungenUebersetztTest` in the shared rules: a message from Java without a line for en, fr or it turns the build red, in every
+  repository that runs `plaintext-root-archtests`. A repository without messages stays green (Karte 3286).
+
+### Fixed
+- «Light-Logo hochgeladen» and «Dark-Logo hochgeladen» are translated completely (Karte 3286).
+
 ## [3.221.0] - 2026-12-26
 
 ### Added
