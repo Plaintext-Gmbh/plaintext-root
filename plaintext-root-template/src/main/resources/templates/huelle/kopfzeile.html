@@ -126,7 +126,7 @@
 </div>
 
 <!--/* Karte 3282: in der Fusszeile, wo der Mandant die obere Leiste ausblendet; Gegenstück in includes/footer.xhtml. */-->
-<nav th:fragment="konto(p)" class="pt-konto" th:aria-label="${i18n.text('Konto')}" th:hx-headers='|{"X-CSRF-TOKEN":"${_csrf.token}"}|' hx-swap="none">
+<nav th:fragment="konto(p)" class="pt-konto" th:aria-label="${i18n.text('Benutzerkonto')}" th:hx-headers='|{"X-CSRF-TOKEN":"${_csrf.token}"}|' hx-swap="none">
     <a th:href="@{/myuser.html}" th:text="${i18n.text('Mein Profil')}"></a>
     <a th:each="e : ${@oberflaeche.benutzermenue}" th:href="${e.url}" th:text="${i18n.text(e.text)}"></a>
     <a th:if="${@oberflaeche.topbarApiToken}" th:href="@{/api-token.html}" th:text="${i18n.text('API Token')}"></a>

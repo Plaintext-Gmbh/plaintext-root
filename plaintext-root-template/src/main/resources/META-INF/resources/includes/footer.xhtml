@@ -6,7 +6,7 @@
     <footer class="layout-footer" role="contentinfo">
         <!-- Karte 3282: what a person still needs where the tenant hides the top bar. -->
         <ui:fragment rendered="#{topbarAnzeige != null and !topbarAnzeige.sichtbar and request.userPrincipal != null}">
-            <nav class="pt-konto" aria-label="#{i18n.t('Konto')}">
+            <nav class="pt-konto" aria-label="#{i18n.t('Benutzerkonto')}">
                 <a href="myuser.html">#{i18n.t('Mein Profil')}</a>
                 <ui:repeat value="#{oberflaeche.benutzermenue}" var="b" rendered="#{oberflaeche != null}">
                     <a href="#{b.url}">#{i18n.t(b.text)}</a>

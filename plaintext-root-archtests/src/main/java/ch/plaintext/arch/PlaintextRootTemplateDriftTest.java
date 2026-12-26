@@ -154,7 +154,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
                 "2843b2c0d4b64bf64270096d3c19df00020b064a6dc8636e5b8e75f2ad929048");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
-                "4b3e4ba27a7e610f470c8c550878246045fd4e3899409c241888c458b0f75ac3");
+                "2ffd4d0f0b7fcd351c81d48293981695ae528c82d2425ca03ab36e10845c8da2");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
                 "e3093936dfc1cb009364665cc97a5db21ae85f018b6d9f6ec9c3aacdbe3ea57e");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/colors/color-avocado.css",
