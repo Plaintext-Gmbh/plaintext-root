@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Two simultaneous first sign-ins of the same person through an OIDC provider: the second one no longer asks for an e-mail code. Any other
+  existing account still requires it (Karte 3269).
+
 ## [3.217.0] - 2026-12-26
 
 ### Security
