@@ -98,8 +98,7 @@ class SessionTrackingFilterRegistrierungTest {
         SessionTrackingFilter filter = new SessionTrackingFilter(
                 mock(ch.plaintext.sessions.service.SessionAuditWriter.class),
                 mock(ch.plaintext.PlaintextSecurity.class),
-                mock(ch.plaintext.sessions.service.HttpSessionRegistry.class),
-                mock(org.springframework.beans.factory.ObjectProvider.class));
+                mock(ch.plaintext.sessions.service.HttpSessionRegistry.class));
 
         HttpServletRequest request = mock(HttpServletRequest.class);
         HttpServletResponse response = mock(HttpServletResponse.class);

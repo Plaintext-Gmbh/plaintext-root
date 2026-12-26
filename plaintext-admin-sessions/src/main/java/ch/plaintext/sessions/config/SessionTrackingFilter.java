@@ -7,12 +7,10 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.sessions.service.HttpSessionRegistry;
 import ch.plaintext.sessions.service.SessionAuditServiceImpl;
 import ch.plaintext.sessions.service.SessionAuditWriter;
-import ch.plaintext.settings.ISetupConfigService;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -47,21 +45,13 @@ public class SessionTrackingFilter implements Filter {
     private final SessionAuditWriter sessionAuditWriter;
     private final PlaintextSecurity security;
     private final HttpSessionRegistry sessionRegistry;
-    /**
-     * Optional: the module {@code plaintext-admin-settings} is not wired into every application
-     * (this module does not depend on it). Without the bean, recording happens as before card 627 —
-     * a missing switch must not keep an application from starting, nor silently turn it off.
-     */
-    private final ObjectProvider<ISetupConfigService> setupConfigService;
 
     public SessionTrackingFilter(SessionAuditWriter sessionAuditWriter,
                                 PlaintextSecurity security,
-                                HttpSessionRegistry sessionRegistry,
-                                ObjectProvider<ISetupConfigService> setupConfigService) {
+                                HttpSessionRegistry sessionRegistry) {
         this.sessionAuditWriter = sessionAuditWriter;
         this.security = security;
         this.sessionRegistry = sessionRegistry;
-        this.setupConfigService = setupConfigService;
     }
 
     @Override
@@ -94,8 +84,8 @@ public class SessionTrackingFilter implements Filter {
      * more dangerous than the 71 remaining S6809 sites, where the outer method already brings
      * the same wrapper along.
      *
-     * <p>{@link #aufzeichnungAktiv()} is deliberately evaluated here as well: it queries
-     * {@code security.getMandat()}.
+     * <p>The tenant is thread-bound as well. The switch of card 627 for that tenant is read by the
+     * writer: it is in the database, and no request may wait for a free connection (Karte 3258).
      */
     private void sammleUndUebergib(HttpServletRequest request) {
         try {
@@ -120,33 +110,10 @@ public class SessionTrackingFilter implements Filter {
             // terminating a session. It must not lag behind.
             sessionRegistry.registerSession(sessionId, session);
 
-            // Card 627: exactly one evaluation of the switch, immediately before the single
-            // write path - not spread across several call sites.
-            if (aufzeichnungAktiv()) {
-                sessionAuditWriter.schreibe(userId, sessionId, authentication, userAgent);
-            }
+            sessionAuditWriter.schreibe(userId, sessionId, authentication, userAgent, security.getMandat());
         } catch (Exception e) {
             // Log but don't fail the request
             log.debug("Session tracking error (non-critical): {}", e.getMessage());
-        }
-    }
-
-    /**
-     * Card 627: switch from Root→Setup, read per request (flipping it takes effect at once, without
-     * a restart). <b>true</b> when in doubt — a missing settings module, a missing configuration or
-     * an error while reading must not silently end the recording; that would be a data loss nobody
-     * notices.
-     */
-    private boolean aufzeichnungAktiv() {
-        ISetupConfigService service = setupConfigService.getIfAvailable();
-        if (service == null) {
-            return true;
-        }
-        try {
-            return service.isSessionTrackingEnabled(security.getMandat());
-        } catch (Exception e) {
-            log.debug("Session-Tracking-Schalter nicht lesbar, zeichne auf: {}", e.getMessage());
-            return true;
         }
     }
 }

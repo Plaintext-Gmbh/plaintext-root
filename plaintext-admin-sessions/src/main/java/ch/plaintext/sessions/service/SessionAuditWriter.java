@@ -3,8 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.sessions.service;
 
+import ch.plaintext.settings.ISetupConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -33,19 +35,47 @@ import org.springframework.stereotype.Component;
 public class SessionAuditWriter {
 
     private final SessionAuditServiceImpl sessionAuditService;
+    /**
+     * Optional: the module {@code plaintext-admin-settings} is not wired into every application
+     * (this module does not depend on it). Without the bean, recording happens as before card 627 —
+     * a missing switch must not keep an application from starting, nor silently turn it off.
+     */
+    private final ObjectProvider<ISetupConfigService> setupConfigService;
 
     /**
      * @param authentication collected on the request thread — the
      *                       {@code SecurityContextHolder} is deliberately NOT queried here
+     * @param mandat         active tenant, also from the request thread; its switch decides
      */
     @Async
-    public void schreibe(Long userId, String sessionId, Authentication authentication, String userAgent) {
+    public void schreibe(Long userId, String sessionId, Authentication authentication, String userAgent, String mandat) {
         try {
-            sessionAuditService.updateOrCreate(userId, sessionId, authentication, userAgent);
+            if (aufzeichnungAktiv(mandat)) {
+                sessionAuditService.updateOrCreate(userId, sessionId, authentication, userAgent);
+            }
         } catch (Exception e) {
             // A failed recording must not affect the request - by this point it has long since
             // been answered anyway.
             log.debug("Session tracking error (non-critical): {}", e.getMessage());
+        }
+    }
+
+    /**
+     * Card 627: switch from Root→Setup, read before every write (flipping it takes effect at once, without
+     * a restart). <b>true</b> when in doubt — a missing settings module, a missing configuration or
+     * an error while reading must not silently end the recording; that would be a data loss nobody
+     * notices.
+     */
+    private boolean aufzeichnungAktiv(String mandat) {
+        ISetupConfigService service = setupConfigService.getIfAvailable();
+        if (service == null) {
+            return true;
+        }
+        try {
+            return service.isSessionTrackingEnabled(mandat);
+        } catch (Exception e) {
+            log.debug("Session-Tracking-Schalter nicht lesbar, zeichne auf: {}", e.getMessage());
+            return true;
         }
     }
 }
