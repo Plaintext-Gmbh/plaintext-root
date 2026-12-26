@@ -222,13 +222,62 @@ class EmailAnmeldungPlaywrightIT {
         when(rahmen.vorhaben()).thenReturn(Optional.empty());
         Page handy = handy("de-CH", ColorScheme.LIGHT);
         handy.navigate(url("/anmelden/link?token=" + token));
-        titel(handy, "Willkommen");
-        assertThat(handy.locator("aside")).containsText("Schneiden und Föhnen");
-        handy.locator(".haupt").click();
-        handy.waitForURL("**/myuser.html?wahl=7");
+        handy.waitForURL("**/myuser.html?wahl=7"); // Karte 3276: no second click
         handy.context().clearCookies();
         handy.navigate(url("/anmelden/link?token=" + token));
         titel(handy, "Dieser Code wurde schon benutzt");
+    }
+
+    /** Karte 3276: without JavaScript, or signed in with another account, the button of the page decides. */
+    @Test
+    void linkOhneSelbstAbsenden_knopfMeldetAn() throws Exception {
+        String ohneJs = linkAnfordern("ohne-js@example.com");
+        try (BrowserContext c = browser.newContext(new Browser.NewContextOptions().setLocale("de-CH").setJavaScriptEnabled(false))) {
+            Page p = c.newPage();
+            p.navigate(url("/anmelden/link?token=" + ohneJs));
+            titel(p, "Willkommen");
+            p.locator(".haupt").click();
+            assertThat(p).not().hasURL(Pattern.compile("/anmelden"));
+        }
+        Page p = handy("de-CH", ColorScheme.LIGHT);
+        p.navigate(url("/anmelden/link?token=" + linkAnfordern("erste@example.com")));
+        assertThat(p).not().hasURL(Pattern.compile("/anmelden"));
+        p.navigate(url("/anmelden/link?token=" + linkAnfordern("zweite@example.com")));
+        titel(p, "Willkommen");
+        p.waitForTimeout(500);
+        assertThat(p.locator(".adresse")).hasText("zweite@example.com");
+        assertThat(p).hasURL(Pattern.compile("/anmelden/link"));
+    }
+
+    /** Karte 3276: pasted with the spaces around it, or filled in by the phone, the code signs in without «Weiter». */
+    @Test
+    void codeEingefuegtOderAusgefuellt_meldetDirektAn() throws Exception {
+        Page p = codeAnfordern("einfuegen@example.com");
+        p.locator("#code").focus();
+        p.keyboard().insertText("  " + mail("([0-9]{3} [0-9]{3})</p>") + " ");
+        p.waitForURL("**/myuser.html?wahl=7");
+        for (String ereignis : List.of("input", "change")) {
+            p = codeAnfordern(ereignis + "@example.com");
+            p.locator("#code").evaluate("(e, w) => { e.value = w[0]; e.dispatchEvent(new Event(w[1], {bubbles: true})); }",
+                    List.of(mail("([0-9]{3} [0-9]{3})</p>").replace(" ", ""), ereignis));
+            p.waitForURL("**/myuser.html?wahl=7");
+        }
+    }
+
+    private Page codeAnfordern(String email) {
+        Page p = handy("de-CH", ColorScheme.LIGHT);
+        p.navigate(url("/anmelden"));
+        p.locator("#email").fill(email);
+        p.keyboard().press("Enter");
+        titel(p, "Schauen Sie in Ihr Postfach");
+        return p;
+    }
+
+    private String linkAnfordern(String email) throws Exception {
+        Page p = codeAnfordern(email);
+        String token = mail("token=([A-Za-z0-9_-]+)");
+        p.context().close();
+        return token;
     }
 
     /** Karte 3236: phone put away on the code page, session gone, then «Nochmals senden». */

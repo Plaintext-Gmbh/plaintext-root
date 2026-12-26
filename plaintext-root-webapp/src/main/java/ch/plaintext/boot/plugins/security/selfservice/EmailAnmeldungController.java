@@ -312,7 +312,7 @@ public class EmailAnmeldungController {
                 <p class="text">{{Die E-Mail geht an}} <span class="adresse">%s</span>. {{Geben Sie den Code daraus hier ein oder tippen Sie in der E-Mail auf «Anmelden».}}</p>
                 <form method="post" action="/anmelden/code" novalidate>%s
                 <div><label for="code">{{Code aus der E-Mail}}</label>
-                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus%s>%s</div>
+                <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus%s>%s</div>
                 <button class="haupt">{{Weiter}}</button></form>
                 <div class="neben"><a class="link" href="/anmelden">{{Adresse ändern}}</a>
                 <form method="post" action="/anmelden/nochmals">%s<button class="link" id="nochmals" data-warten="{{Nochmals senden in Sekunden:}}">{{Nochmals senden}}</button></form>
@@ -325,7 +325,10 @@ public class EmailAnmeldungController {
 
     // ---------- The button of the mail ----------
 
-    /** Shows only; mail programs and scanners open links on their own and must not use them up. */
+    /**
+     * Shows only; mail programs and scanners open links on their own and must not use them up. anmeldung.js submits the form
+     * (Karte 3276), the button remains without JavaScript and for whoever is signed in with another account.
+     */
     @GetMapping("/link")
     public ResponseEntity<String> link(@RequestParam(name = "token", defaultValue = "") String token, HttpServletRequest request) {
         EmailAnmeldung a = service.link(token).orElse(null);
@@ -333,12 +336,14 @@ public class EmailAnmeldungController {
             return zustand(a == null ? Pruefung.ABGELAUFEN : service.stand(a), a, token, request);
         }
         Vorhaben v = gespeichert(a);
+        boolean anderesKonto = request.getUserPrincipal() != null && !a.getEmail().equalsIgnoreCase(request.getUserPrincipal().getName());
         return seite(request, HttpStatus.OK, v, """
                 %s<h1>{{Willkommen}}</h1>
                 <p class="text">{{Sie melden sich an als}} <span class="adresse">%s</span>.</p>
-                <form method="post" action="/anmelden/link">%s<input type="hidden" name="token" value="%s">
+                <form method="post" action="/anmelden/link"%s>%s<input type="hidden" name="token" value="%s">
                 <button class="haupt">%s</button></form>
-                """.formatted(schritt("{{Schritt 2 von 3}}", v), text(a.getEmail()), csrf(request), text(token), v == null ? "{{Anmelden}}" : "{{Weiter}}"));
+                """.formatted(schritt("{{Schritt 2 von 3}}", v), text(a.getEmail()), anderesKonto ? "" : " data-sofort",
+                csrf(request), text(token), v == null ? "{{Anmelden}}" : "{{Weiter}}"));
     }
 
     @PostMapping("/link")
