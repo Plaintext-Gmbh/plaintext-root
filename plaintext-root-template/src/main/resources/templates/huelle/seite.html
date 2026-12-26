@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="htmx-config" content='{"historyCacheSize":0,"defaultSettleDelay":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false,"allowEval":false}'/>
     <meta name="pt-tour" th:content="${p.tourAus} ? 'aus' : 'an'"/>
+    <!--/* pfad() lehnt Adressen ohne .html ab, zweite Sperre neben dem Seitenschutz: muss auf jeder Seite laufen, auch ohne Leiste. */-->
     <meta name="pt-tour-schritt" th:each="s : ${@tourKonfiguration.schritte(@seitenHuelle.pfad())}"
           th:attr="data-tour=${i18n.text(s.text)},data-tour-nr=${s.nr},data-tour-ziel=${s.ziel}"/>
     <title th:text="${titel}">Titel</title>
