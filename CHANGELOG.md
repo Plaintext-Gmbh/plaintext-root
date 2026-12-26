@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Shared rule `modul-daten` (`PlaintextModulDatenTest`): every entity of a module is listed in `ModuleDescriptor.entities()` or excepted
+  with a reason in `plaintext-arch-allowlist.txt`. **Consumers on the bump:** add a missing entity, or a line
+  `modul-daten <entity>  # <reason>` if its table is meant to stay out of export and clearing. The line can be added before the bump
+  (Karte 3259).
+
 ## [3.219.0] - 2026-12-26
 
 ## [3.218.0] - 2026-12-26
