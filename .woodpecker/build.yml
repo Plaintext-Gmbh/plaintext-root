@@ -261,7 +261,7 @@ steps:
       #     so a red gate was visible in NO CI run at all.
       #   * PR and manual runs -> excluded, so that a hotfix gets through despite a red
       #     gate. The guard reads the static weekly state, not the PR code.
-      # -DskipITs: integration tests need a running app resp. Playwright browsers.
+      # -DskipITs: the integration tests run in the next command, those with a browser in playwright.yml.
       #
       # TWO GATES THAT ARE ARMED HERE AND NOT IN THE CONSUMERS:
       #   1. JaCoCo. root sets <jacoco.halt-on-failure>true</jacoco.halt-on-failure> with
@@ -286,6 +286,11 @@ steps:
           echo "Ereignis $CI_PIPELINE_EVENT: Quality-Gate-Waechter ausgeschlossen.";
           mvn clean install -B -DskipITs -DexcludedGroups=quality-gate;
         fi
+
+      # Karte 3262: the integration tests without a browser. A pattern, not a list: a new class runs by itself.
+      - >-
+        mvn -B -pl plaintext-root-webapp failsafe:integration-test failsafe:verify
+        '-Dit.test=*IT,!*Playwright*'
 
       # Karte 3054: die Demo fuehrt roots Migrationen auf H2 aus. Ihr Waechter laeuft hier gegen den eben gebauten
       # Stand, sonst faellt PostgreSQL-Syntax, die H2 nicht kennt, erst beim Rollout der Demo auf. Braucht eine

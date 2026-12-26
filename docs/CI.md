@@ -32,7 +32,7 @@ repositories of the family, on pull requests and daily) and `renovate.yml` (depe
 | `koordinaten` | syntax check of the release scripts; refuses the retired groupId `ch.plaintext.v2` |
 | `purge-tests` | tests of the clean-up script for old releases |
 | `flyway-dubletten` | duplicate or incompatible Flyway migrations, also against `master` |
-| `build-und-test` | `mvn clean install -DskipITs`: all modules, unit tests, coverage gate, ArchUnit |
+| `build-und-test` | `mvn clean install -DskipITs`: all modules, unit tests, coverage gate, ArchUnit. Then every `*IT` of `plaintext-root-webapp` without a browser, chosen by pattern |
 | `lader-probe`, `lader-probe-flyway` | starts the built shell with the module loader and one released module against an empty PostgreSQL, then checks that the module's migrations were applied |
 | `coverage-uebersicht` | JaCoCo summary, also on failure |
 | `testbericht` | Allure report, also on failure, see [Test reports](#test-reports) |
@@ -42,7 +42,7 @@ without the [optional modules](OPTIONAL_MODULES.md).
 
 `.woodpecker/playwright.yml` runs a fixed list of browser tests on pull requests and manually. They start the whole
 application on a random port and drive it with Chromium. The list is the `-Dit.test=…` argument in that file; a new
-`*PlaywrightIT` has to be added there or it never runs in CI. Integration tests without a browser do not run in CI.
+`*PlaywrightIT` has to be added there or it never runs in CI.
 
 `.woodpecker/sonar-pr.yml` runs when a pull request changes a `.java` or `.xml` file. It scans the project into a throwaway SonarQube and lists
 the findings on the changed lines, with file and line, in the log of the step `befunde`. It is **display only and always green**, also when the

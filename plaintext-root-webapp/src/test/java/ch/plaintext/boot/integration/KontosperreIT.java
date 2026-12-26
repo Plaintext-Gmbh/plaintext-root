@@ -17,6 +17,7 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import com.zaxxer.hikari.HikariDataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,7 +67,11 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
         "plaintext.rate-limit.login.max-requests=1000",
         "PLAINTEXT_COOKIE_SECURE=false"}) // the Java client sends no secure cookie over http
 @ActiveProfiles("test")
+@Timeout(60) // without the limit of one second a test would wait for ever instead of failing
 class KontosperreIT {
+
+    /** The answer takes a second. Generous for a slow CI run, well below the 30 seconds without the limit. */
+    private static final Duration ZEITGRENZE = Duration.ofSeconds(10);
 
     private static final String PASSWORT = "ein-test-passwort";
 
@@ -331,8 +336,8 @@ class KontosperreIT {
             while (alle.size() < pool.getMaximumPoolSize()) {
                 alle.add(pool.getConnection());
             }
-            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> assertThat(kontosperre.istGesperrt(konto.getId())).isTrue());
-            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> assertThat(kontosperre.istGesperrt(offen.getId())).isFalse());
+            assertTimeoutPreemptively(ZEITGRENZE, () -> assertThat(kontosperre.istGesperrt(konto.getId())).isTrue());
+            assertTimeoutPreemptively(ZEITGRENZE, () -> assertThat(kontosperre.istGesperrt(offen.getId())).isFalse());
         } finally {
             for (Connection c : alle) {
                 c.close();
@@ -417,7 +422,7 @@ class KontosperreIT {
         KontosperreService service = new KontosperreService(new JdbcTemplate(traege), users, widerruf);
         try (ExecutorService viele = Executors.newFixedThreadPool(30)) {
             List<Callable<Boolean>> anfragen = Collections.nCopies(30, () -> service.istGesperrt(konto.getId()));
-            assertTimeoutPreemptively(Duration.ofSeconds(2), () -> {
+            assertTimeoutPreemptively(ZEITGRENZE, () -> {
                 for (var f : viele.invokeAll(anfragen)) {
                     assertThat(f.get()).isFalse();
                 }
@@ -429,7 +434,7 @@ class KontosperreIT {
     }
 
     private static int statusSchnell(Browser b, String pfad) {
-        return assertTimeoutPreemptively(Duration.ofSeconds(2), () -> b.get(pfad).statusCode());
+        return assertTimeoutPreemptively(ZEITGRENZE, () -> b.get(pfad).statusCode());
     }
 
     @Test
