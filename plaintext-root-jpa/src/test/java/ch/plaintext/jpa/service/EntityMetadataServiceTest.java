@@ -224,8 +224,18 @@ class EntityMetadataServiceTest {
         private String clientSecret;
         private String handyLinkChiffre;
         private String sessionId;
+        private String webhookTokenSignal;
+        private String ticketCode;
         private String tokenName;
         private Long oidcAutoRedirectConfigId;
+    }
+
+    @Test
+    void istVerborgen_kenntAuchBindestriche() {
+        assertTrue(EntityMetadataService.istVerborgen("dienst.api-key"));
+        assertTrue(EntityMetadataService.istVerborgen("dienst.webhook-key"));
+        assertTrue(EntityMetadataService.istVerborgen("apiKey"));
+        assertFalse(EntityMetadataService.istVerborgen("dienst.key-name"));
     }
 
     @Test
