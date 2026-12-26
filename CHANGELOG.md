@@ -20,6 +20,8 @@ exhaustive.
 
 ### Fixed
 - Refused actions of the page header answer with 403, 404 or 400 instead of 500 (Karte 3282).
+- `PlaintextI18nWiderspruchTest` no longer counts modules unpacked to `externe-module/` as part of the reactor. Applications that check their
+  pinned modules this way failed on a missing `pom.xml`, or were blamed for a wording only the module itself can change (Karte 3145).
 
 ## [3.220.0] - 2026-12-26
 
