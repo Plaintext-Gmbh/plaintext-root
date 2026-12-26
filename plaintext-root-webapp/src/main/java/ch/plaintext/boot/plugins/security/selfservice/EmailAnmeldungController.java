@@ -55,6 +55,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -326,8 +327,9 @@ public class EmailAnmeldungController {
     // ---------- The button of the mail ----------
 
     /**
-     * Shows only; mail programs and scanners open links on their own and must not use them up. anmeldung.js submits the form
-     * (Karte 3276), the button remains without JavaScript and for whoever is signed in with another account.
+     * Shows only; mail programs and scanners open links on their own and must not use them up. In the browser that asked for
+     * the mail, anmeldung.js submits the form (Karte 3276). Everywhere else the button remains: a scanner may run JavaScript,
+     * and a forwarded link must not sign anybody in to a foreign account without a click.
      */
     @GetMapping("/link")
     public ResponseEntity<String> link(@RequestParam(name = "token", defaultValue = "") String token, HttpServletRequest request) {
@@ -336,13 +338,13 @@ public class EmailAnmeldungController {
             return zustand(a == null ? Pruefung.ABGELAUFEN : service.stand(a), a, token, request);
         }
         Vorhaben v = gespeichert(a);
-        boolean anderesKonto = request.getUserPrincipal() != null && !a.getEmail().equalsIgnoreCase(request.getUserPrincipal().getName());
+        boolean gleicherBrowser = service.vorgang(vorgang(request)).filter(e -> Objects.equals(e.getId(), a.getId())).isPresent();
         return seite(request, HttpStatus.OK, v, """
                 %s<h1>{{Willkommen}}</h1>
                 <p class="text">{{Sie melden sich an als}} <span class="adresse">%s</span>.</p>
                 <form method="post" action="/anmelden/link"%s>%s<input type="hidden" name="token" value="%s">
                 <button class="haupt">%s</button></form>
-                """.formatted(schritt("{{Schritt 2 von 3}}", v), text(a.getEmail()), anderesKonto ? "" : " data-sofort",
+                """.formatted(schritt("{{Schritt 2 von 3}}", v), text(a.getEmail()), gleicherBrowser ? " data-sofort" : "",
                 csrf(request), text(token), v == null ? "{{Anmelden}}" : "{{Weiter}}"));
     }
 

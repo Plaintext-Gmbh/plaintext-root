@@ -13,8 +13,8 @@ exhaustive.
 ## [Unreleased]
 
 ### Changed
-- Sign-in by e-mail: the link in the mail signs in without a second click. Opening it alone still does not use it up; the button stays without
-  JavaScript and when another account is signed in. The code field accepts a code pasted with spaces around it (Karte 3276).
+- Sign-in by e-mail: the link in the mail signs in without a second click in the browser that asked for it. Opening it alone still does not use it
+  up; the button stays in any other browser and without JavaScript. The code field accepts a code pasted with spaces around it (Karte 3276).
 
 ## [3.219.0] - 2026-12-26
 

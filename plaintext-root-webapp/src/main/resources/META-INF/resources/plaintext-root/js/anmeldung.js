@@ -2,7 +2,7 @@
  * Copyright (C) plaintext.ch, 2026.
  *
  * Karte 3156: Anmeldung per E-Mail. Ohne JavaScript funktionieren alle Formulare, hier kommt nur Bequemlichkeit dazu:
- * sechs Ziffern senden den Code ab, der Link aus der E-Mail meldet direkt an, und «Nochmals senden» wartet 30 Sekunden.
+ * sechs Ziffern senden den Code ab, der Link aus der E-Mail meldet im selben Browser direkt an, und «Nochmals senden» wartet 30 Sekunden.
  */
 (function () {
     'use strict';
@@ -38,8 +38,8 @@
         e.target.dataset.unterwegs = '1';
     });
     window.addEventListener('pageshow', function (e) {
-        document.querySelectorAll('form').forEach(function (f) { delete f.dataset.unterwegs; });
-        var sofort = document.querySelector('form[data-sofort]');
-        if (sofort && !e.persisted) { sofort.requestSubmit(); }
+        if (e.persisted) { document.querySelectorAll('form').forEach(function (f) { delete f.dataset.unterwegs; }); }
     });
+    var sofort = document.querySelector('form[data-sofort]');
+    if (sofort) { sofort.requestSubmit(); }
 }());
