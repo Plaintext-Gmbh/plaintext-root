@@ -3,6 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.adresse;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityManagerFactory;
+import org.springframework.orm.jpa.EntityManagerHolder;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.apitoken.IApiTokenService;
@@ -110,6 +114,8 @@ class AdressenIT {
     IApiTokenService tokens;
     @Autowired
     JdbcTemplate jdbc;
+    @Autowired
+    EntityManagerFactory emf;
     @MockitoBean
     AdressPruefung pruefung;
     @MockitoBean
@@ -415,6 +421,40 @@ class AdressenIT {
         service.freigeben(A);
         alsAdmin("STUDIO-B");
         assertThat(service.hinzufuegen(A).getMandat()).isEqualTo("studio-b");
+    }
+
+    /** As in a page request: open-in-view keeps one EntityManager, and with it every object loaded before. */
+    private void wieInEinemSeitenaufruf(Runnable aktion) {
+        EntityManager em = emf.createEntityManager();
+        TransactionSynchronizationManager.bindResource(emf, new EntityManagerHolder(em));
+        try {
+            aktion.run();
+        } finally {
+            TransactionSynchronizationManager.unbindResource(emf);
+            em.close();
+        }
+    }
+
+    @Test
+    void entferntWaehrendDerPruefung_bleibtEntfernt() {
+        alsAdmin("STUDIO-A");
+        when(pruefung.fuehrtHierher(eq(A), anyString())).thenAnswer(x -> {
+            jdbc.update("UPDATE mandat_adresse SET status = 'ENTFERNT', haupt = FALSE WHERE adresse = ?", A); // the second administrator
+            return true;
+        });
+        wieInEinemSeitenaufruf(() -> assertThat(service.jetztPruefen(A)).isEqualTo(Status.ENTFERNT));
+        assertThat(jdbc.queryForObject("SELECT status FROM mandat_adresse WHERE adresse = ?", String.class, A)).isEqualTo("ENTFERNT");
+        assertThat(service.ort(A)).isEqualTo(AdressenService.Ort.UNBEKANNT);
+    }
+
+    @Test
+    void jetztPruefen_giltImSeitenaufrufSofort() {
+        alsAdmin("STUDIO-A");
+        String zweite = service.hinzufuegen("zweite").getAdresse();
+        assertThat(service.ort(zweite)).isEqualTo(AdressenService.Ort.UNBEKANNT); // fills the cache
+        when(pruefung.fuehrtHierher(eq(zweite), anyString())).thenReturn(true);
+        wieInEinemSeitenaufruf(() -> assertThat(service.jetztPruefen(zweite)).isEqualTo(Status.AKTIV));
+        assertThat(service.ort(zweite).mandat()).isEqualTo("studio-a");
     }
 
     @Test

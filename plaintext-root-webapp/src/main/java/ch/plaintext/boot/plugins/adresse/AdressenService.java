@@ -10,6 +10,7 @@ import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.selfservice.SelfServiceProperties;
 import ch.plaintext.settings.ISetupConfigService;
+import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,6 +33,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
@@ -73,13 +75,14 @@ public class AdressenService implements MandatAdressen {
     private final SelfServiceProperties selfService;
     private final AdressPruefung pruefung;
     private final TransactionTemplate transaktion;
+    private final EntityManager entityManager;
     private final String endung;
     private final Set<String> gesperrt = new HashSet<>(GESPERRT);
     private final String eigenerHost;
     private volatile Tabelle tabelle;
 
     public AdressenService(MandatAdresseRepository repository, ISetupConfigService setup, SelfServiceProperties selfService,
-                           AdressPruefung pruefung, TransactionTemplate transaktion,
+                           AdressPruefung pruefung, TransactionTemplate transaktion, EntityManager entityManager,
                            @Value("${plaintext.adressen.endung:}") String endung,
                            @Value("${plaintext.adressen.gesperrt:}") List<String> gesperrt,
                            @Value("${plaintext.baseurl:}") String baseurl) {
@@ -88,6 +91,7 @@ public class AdressenService implements MandatAdressen {
         this.selfService = selfService;
         this.pruefung = pruefung;
         this.transaktion = transaktion;
+        this.entityManager = entityManager;
         this.endung = endung.strip().toLowerCase(Locale.ROOT);
         gesperrt.forEach(g -> this.gesperrt.add(g.strip().toLowerCase(Locale.ROOT)));
         this.eigenerHost = baseurl.isBlank() ? null : URI.create(baseurl.strip()).getHost();
@@ -275,7 +279,7 @@ public class AdressenService implements MandatAdressen {
     /** The name stays reserved if it was ever active: DNS still leads here, so another tenant would get the visitors at once. */
     public void entfernen(String adresse) {
         MandatAdresse a = eigene(adresse);
-        transaktion.executeWithoutResult(t -> repository.findWithLockById(a.getId()).ifPresent(b -> {
+        transaktion.executeWithoutResult(t -> gesperrt(a).ifPresent(b -> {
             if (b.getStatus() == Status.WARTET) {
                 repository.delete(b);
             } else {
@@ -292,10 +296,8 @@ public class AdressenService implements MandatAdressen {
         if (!isDarfFreigeben()) {
             throw new AccessDeniedException("Eine reservierte Adresse gibt nur ROOT frei");
         }
-        if (a.getStatus() != Status.ENTFERNT) {
-            throw new IllegalArgumentException("Entfernen Sie die Adresse zuerst.");
-        }
-        repository.delete(a);
+        transaktion.executeWithoutResult(t -> repository.delete(gesperrt(a).filter(b -> b.getStatus() == Status.ENTFERNT)
+                .orElseThrow(() -> new IllegalArgumentException("Entfernen Sie die Adresse zuerst."))));
         geaendert("freigegeben", a);
     }
 
@@ -305,7 +307,7 @@ public class AdressenService implements MandatAdressen {
     }
 
     private MandatAdresse wiederEintragen(MandatAdresse a) {
-        MandatAdresse neu = transaktion.execute(t -> repository.findWithLockById(a.getId()).map(b -> {
+        MandatAdresse neu = transaktion.execute(t -> gesperrt(a).map(b -> {
             b.setStatus(Status.STILLGELEGT); // not WARTET, or removing it once more would lose the reservation
             b.setFehlversuche(0);
             return b;
@@ -326,12 +328,19 @@ public class AdressenService implements MandatAdressen {
     private void hauptadresseSetzen(MandatAdresse a) {
         transaktion.executeWithoutResult(t -> {
             repository.ohneHauptadresse(a.getMandat());
-            repository.findWithLockById(a.getId()).filter(neu -> neu.getStatus() == Status.AKTIV).ifPresent(neu -> neu.setHaupt(true));
+            gesperrt(a).filter(neu -> neu.getStatus() == Status.AKTIV).ifPresent(neu -> neu.setHaupt(true));
         });
     }
 
     public Status jetztPruefen(String adresse) {
         return pruefen(eigene(adresse));
+    }
+
+    /** Locked and read again: during a page request (open-in-view) the query alone returns the object loaded before, with its old status. */
+    private Optional<MandatAdresse> gesperrt(MandatAdresse a) {
+        Optional<MandatAdresse> b = repository.findWithLockById(a.getId());
+        b.ifPresent(entityManager::refresh);
+        return b;
     }
 
     private MandatAdresse eigene(String adresse) {
@@ -363,12 +372,13 @@ public class AdressenService implements MandatAdressen {
     }
 
     private Status pruefen(MandatAdresse a) {
+        Status vorher = a.getStatus(); // during a page request the object below is the same one
         boolean ok = pruefung.fuehrtHierher(a.getAdresse(), a.getPruefwert()); // outside the transaction, it may take seconds
-        MandatAdresse neu = transaktion.execute(t -> repository.findWithLockById(a.getId()).map(b -> ergebnis(b, ok)).orElse(null));
+        MandatAdresse neu = transaktion.execute(t -> gesperrt(a).map(b -> ergebnis(b, ok)).orElse(null));
         if (neu == null) { // removed meanwhile
             return Status.WARTET;
         }
-        if (neu.getStatus() != a.getStatus()) {
+        if (neu.getStatus() != vorher) {
             tabelle = null;
             log.info("Adresse {} ist jetzt {} (Mandat {})", neu.getAdresse(), neu.getStatus(), neu.getMandat());
         }
