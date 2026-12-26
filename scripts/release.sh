@@ -184,14 +184,10 @@ fi
 # nimmt die eben veroeffentlichten Dateien aus ~/.m2 und wiederholt keinen Bau. Fehlschlag wie
 # in root nur als Warnung: Das Release ist gueltig, `mirror_to_plaintext_mvn` liesse sich nachholen.
 RED=""; YELLOW=""; BLUE=""; GREEN=""; NC=""
-SPIEGEL="$(sed -n '/^mirror_to_plaintext_mvn() {/,/^}/p' build)"
-if grep -q '/repository/ch/plaintext"' <<<"$SPIEGEL"; then
-    eval "$SPIEGEL"
-    mirror_to_plaintext_mvn "$NEU" && sag "plaintext-mvn: $NEU (ch/plaintext) gespiegelt." \
-        || sag "WARNUNG: Spiegelung ch/plaintext nach plaintext-mvn fehlgeschlagen, Release bleibt gueltig."
-else
-    sag "WARNUNG: mirror_to_plaintext_mvn in ./build nicht gefunden oder Pfad geaendert, Spiegelung entfaellt."
-fi
+# Karte 3267: ob das zusammenpasst, prueft scripts/test-release-spiegel.sh auf jedem PR.
+eval "$(sed -n '/^mirror_to_plaintext_mvn() {/,/^}/p' build)"
+mirror_to_plaintext_mvn "$NEU" && sag "plaintext-mvn: $NEU (ch/plaintext) gespiegelt." \
+    || sag "WARNUNG: Spiegelung ch/plaintext nach plaintext-mvn fehlgeschlagen, Release bleibt gueltig."
 
 # ── 2c. Nextcloud-Ablage maven-konform (Karte 2302) ─────────────────────────
 # Statisches Maven-Repo-Layout auf Nextcloud (WebDAV), Release-only; SNAPSHOTs bleiben auf

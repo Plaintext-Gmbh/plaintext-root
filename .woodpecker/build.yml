@@ -97,6 +97,7 @@ steps:
       - . .woodpecker/waechter.sh
       - bash -n scripts/release.sh && bash -n scripts/lader-probe.sh && bash -n scripts/test-lader-probe-auswahl.sh && bash -n scripts/release-vollstaendig.sh && bash -n scripts/maven-dav-sync.sh
       - bash scripts/test-lader-probe-auswahl.sh
+      - bash scripts/test-release-spiegel.sh
       - >-
         if grep -rlq --include=pom.xml -F 'ch.plaintext.v2' -- .; then
           grep -rl --include=pom.xml -F 'ch.plaintext.v2' -- . | sed 's/^/ch.plaintext.v2 in /' >&2;

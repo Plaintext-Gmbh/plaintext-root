@@ -224,11 +224,65 @@ class EmailAnmeldungPlaywrightIT {
         handy.navigate(url("/anmelden/link?token=" + token));
         titel(handy, "Willkommen");
         assertThat(handy.locator("aside")).containsText("Schneiden und Föhnen");
+        handy.waitForTimeout(500);
+        assertThat(handy).hasURL(Pattern.compile("/anmelden/link")); // Karte 3276: another browser never submits by itself
         handy.locator(".haupt").click();
         handy.waitForURL("**/myuser.html?wahl=7");
         handy.context().clearCookies();
         handy.navigate(url("/anmelden/link?token=" + token));
         titel(handy, "Dieser Code wurde schon benutzt");
+    }
+
+    /** Karte 3276: in the browser that asked for the mail the link needs no second click. */
+    @Test
+    void linkImGleichenBrowser_meldetDirektAn() throws Exception {
+        Page p = codeAnfordern("gleich@example.com");
+        String token = mail("token=([A-Za-z0-9_-]+)");
+        codeAnfordern("fremd@example.com");
+        p.navigate(url("/anmelden/link?token=" + mail("token=([A-Za-z0-9_-]+)"))); // somebody else's link
+        titel(p, "Willkommen");
+        p.waitForTimeout(500);
+        assertThat(p.locator(".adresse")).hasText("fremd@example.com");
+        p.navigate(url("/anmelden/link?token=" + token));
+        p.waitForURL("**/myuser.html?wahl=7");
+    }
+
+    @Test
+    void linkOhneJavaScript_knopfMeldetAn() throws Exception {
+        try (BrowserContext c = browser.newContext(new Browser.NewContextOptions().setLocale("de-CH").setJavaScriptEnabled(false))) {
+            Page p = c.newPage();
+            p.navigate(url("/anmelden"));
+            p.locator("#email").fill("ohne-js@example.com");
+            p.locator("form[action='/anmelden'] .haupt").click();
+            p.navigate(url("/anmelden/link?token=" + mail("token=([A-Za-z0-9_-]+)")));
+            assertThat(p.getByRole(AriaRole.HEADING)).hasText("Willkommen");
+            p.locator(".haupt").click();
+            p.waitForURL("**/myuser.html?wahl=7");
+        }
+    }
+
+    /** Karte 3276: pasted with the spaces around it, or filled in by the phone, the code signs in without «Weiter». */
+    @Test
+    void codeEingefuegtOderAusgefuellt_meldetDirektAn() throws Exception {
+        Page p = codeAnfordern("einfuegen@example.com");
+        p.locator("#code").focus();
+        p.keyboard().insertText("  " + mail("([0-9]{3} [0-9]{3})</p>") + " ");
+        p.waitForURL("**/myuser.html?wahl=7");
+        for (String ereignis : List.of("input", "change")) {
+            p = codeAnfordern(ereignis + "@example.com");
+            p.locator("#code").evaluate("(e, w) => { e.value = w[0]; e.dispatchEvent(new Event(w[1], {bubbles: true})); }",
+                    List.of(mail("([0-9]{3} [0-9]{3})</p>").replace(" ", ""), ereignis));
+            p.waitForURL("**/myuser.html?wahl=7");
+        }
+    }
+
+    private Page codeAnfordern(String email) {
+        Page p = handy("de-CH", ColorScheme.LIGHT);
+        p.navigate(url("/anmelden"));
+        p.locator("#email").fill(email);
+        p.keyboard().press("Enter");
+        titel(p, "Schauen Sie in Ihr Postfach");
+        return p;
     }
 
     /** Karte 3236: phone put away on the code page, session gone, then «Nochmals senden». */
