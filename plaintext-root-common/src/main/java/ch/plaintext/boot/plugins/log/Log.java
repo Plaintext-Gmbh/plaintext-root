@@ -5,8 +5,10 @@ package ch.plaintext.boot.plugins.log;
 
 import ch.plaintext.arch.StabileApi;
 
+import java.util.regex.Pattern;
+
 /**
- * Helper to mask third-party e-mail addresses before they reach a log line (S-08, security/
+ * Helper to mask third-party e-mail addresses and access keys in paths before they reach a log line (S-08, security/
  * architecture analysis 05.09.2026, card 1104).
  *
  * <p>Log lines that carry a real person's e-mail address in plain text turn every log sink
@@ -28,6 +30,14 @@ import ch.plaintext.arch.StabileApi;
 public final class Log {
 
     private static final String MASK = "***";
+    /**
+     * The shape of keys in links: 20 or more characters with a digit or three capitals, after a slash or as the value of a
+     * path parameter. Shorter only the ticket codes after {@code /ticket/}. One file extension stays ({@code .ics}), further
+     * long parts belong to the key (JWT). No {@code =} in the classes, or a path of only {@code =} costs quadratic time. The same rule is in the nginx access log format.
+     */
+    private static final Pattern SCHLUESSEL_IM_PFAD = Pattern.compile("(?:(?<=/ticket/)|(?<=[/=])(?=[\\w%~+-]{20})"
+            + "(?=[a-zA-Z_%~+-]*[0-9]|(?:[a-z_%~+-]*[A-Z]){3}))([\\w%~+-]{4})[\\w%~+-]{4,}+(?:\\.[\\w-]{6,}+)*+"
+            + "(?=(?:\\.[A-Za-z0-9]{1,5})?\\.*(?:[^\\w.%~+-]|$))");
 
     private Log() {
     }
@@ -60,5 +70,20 @@ public final class Log {
         String local = adresse.substring(0, at);
         String domain = adresse.substring(at); // includes '@'
         return local.charAt(0) + MASK + domain;
+    }
+
+    /**
+     * Shortens a request path for logging: drops the query and replaces every segment that looks like an access key
+     * by its first four characters and {@code "***"}. Page names and version numbers stay readable.
+     *
+     * @param pfad path or relative URL, may be {@code null}
+     * @return the shortened path, {@code null} if {@code pfad} was {@code null}
+     */
+    public static String pfad(String pfad) {
+        if (pfad == null) {
+            return null;
+        }
+        int frage = pfad.indexOf('?');
+        return SCHLUESSEL_IM_PFAD.matcher(frage < 0 ? pfad : pfad.substring(0, frage)).replaceAll("$1" + MASK);
     }
 }

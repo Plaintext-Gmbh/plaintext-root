@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-26 | 3264 | `Log.pfad` shortens keys in logged request paths and drops the query. Used by `SicherheitsEreignis`, `RateLimitFilter`, `PathParameterConfig` and the Ajax handlers for rejected requests |
 | 2026-12-26 | 3258 | `SessionAuditWriter` reads the switch for session recording instead of `SessionTrackingFilter`; requests no longer wait for a free connection there |
 | 2026-12-26 | 3255 | `entityverwaltung.xhtml`: user accounts are read-only, they are maintained in the user administration. The JSON export contains the same fields as the page. An import needs all fields of the type |
 | 2026-12-25 | 3252 | `entityverwaltung.xhtml`: the file field of the JSON import is bound to the bean, `pt:formularEintrag` with the type protects import and download. `RootEntityBackingBean` refuses a file whose fields do not match the chosen type |
