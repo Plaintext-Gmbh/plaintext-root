@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.config;
 
+import ch.plaintext.boot.plugins.log.Log;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
@@ -106,7 +107,7 @@ public class PathParameterConfig {
                 // every visitor and never comes back. A permanently cached 301 for such an
                 // address is worthless and next to impossible to evict from browser caches.
                 log.warn("Pfad-Parameter in der URL entfernt und umgeleitet: {} -> {} ({})",
-                        maskParameterValues(uri), target, method);
+                        Log.pfad(maskParameterValues(uri)), Log.pfad(target), method);
                 httpResponse.sendRedirect(target);
                 return;
             }
@@ -114,7 +115,7 @@ public class PathParameterConfig {
             // Other methods (POST, plus PROPFIND/REPORT for CalDAV/CardDAV) are NOT redirected:
             // a 302 would lose the body. They continue with the cleaned-up path.
             log.warn("Pfad-Parameter im Pfad entfernt (kein Redirect wegen Methode {}): {} -> {}",
-                    method, maskParameterValues(uri), cleanedPath);
+                    method, Log.pfad(maskParameterValues(uri)), Log.pfad(cleanedPath));
             chain.doFilter(new StrippedPathRequest(httpRequest, cleanedPath), response);
         }
 

@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Security
+- Log lines with a request path shorten segments that look like an access key to four characters and `***`, and no longer contain the
+  query. New: `Log.pfad(…)`, also for modules. The format of the security events is unchanged (Karte 3264).
+
 ### Changed
 - Data administration: user accounts are read-only there, they are maintained in the user administration. The JSON export contains the
   same fields as the page, so types with fields the page does not show can be exported but not imported again. Types that

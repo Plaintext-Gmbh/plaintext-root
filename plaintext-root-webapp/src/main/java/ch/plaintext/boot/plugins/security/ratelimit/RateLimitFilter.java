@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.security.ratelimit;
 
 import ch.plaintext.NosecTokenSchluessel;
 import ch.plaintext.arch.AllowRawScheduled;
+import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import jakarta.servlet.*;
 import jakarta.servlet.http.HttpServletRequest;
@@ -265,7 +266,7 @@ public class RateLimitFilter implements Filter {
         if (path.startsWith("/nosec/schiri-mobile") || path.startsWith("/nosec/watch")) {
             String clientIp = getClientIp(request);
             if (!nosecTokenLimiter.tryConsume(clientIp)) {
-                log.warn("Rate limit exceeded for nosec-token endpoint {} from IP: {}", path, clientIp);
+                log.warn("Rate limit exceeded for nosec-token endpoint {} from IP: {}", Log.pfad(path), clientIp);
                 rejectJson(request, response);
                 return true;
             }
@@ -293,7 +294,7 @@ public class RateLimitFilter implements Filter {
             // the ClientIpResolver evaluates X-Forwarded-For correctly.
             String clientIp = getClientIp(request);
             if (!davLimiter.tryConsume(clientIp)) {
-                log.warn("Rate limit exceeded for CalDAV/CardDAV endpoint {} from IP: {}", path, clientIp);
+                log.warn("Rate limit exceeded for CalDAV/CardDAV endpoint {} from IP: {}", Log.pfad(path), clientIp);
                 rejectJson(request, response);
                 return true;
             }
@@ -301,7 +302,7 @@ public class RateLimitFilter implements Filter {
             // Karte 2933: a valid module token (audience or screen link of a running presentation) gets its own,
             // larger bucket. Invented tokens yield no key and fall through to the IP bucket below.
             if (!nosecSaalLimiter.tryConsume(saal)) {
-                log.warn("Rate limit exceeded for nosec token bucket {} on {}", saal, path);
+                log.warn("Rate limit exceeded for nosec token bucket {} on {}", saal, Log.pfad(path));
                 rejectJson(request, response);
                 return true;
             }
@@ -320,7 +321,7 @@ public class RateLimitFilter implements Filter {
             // to the token-guessing paths above.
             String clientIp = getClientIp(request);
             if (!nosecPublicLimiter.tryConsume(clientIp)) {
-                log.warn("Rate limit exceeded for public nosec endpoint {} from IP: {}", path, clientIp);
+                log.warn("Rate limit exceeded for public nosec endpoint {} from IP: {}", Log.pfad(path), clientIp);
                 rejectJson(request, response);
                 return true;
             }
@@ -345,7 +346,7 @@ public class RateLimitFilter implements Filter {
                     return "saal:" + k;
                 }
             } catch (RuntimeException e) { // NOSONAR - a broken module must not open or block /nosec; IP bucket then
-                log.warn("NosecTokenSchluessel {} failed on {}: {}", q.getClass().getName(), path, e.toString());
+                log.warn("NosecTokenSchluessel {} failed on {}: {}", q.getClass().getName(), Log.pfad(path), e.toString());
             }
         }
         return null;
@@ -418,7 +419,7 @@ public class RateLimitFilter implements Filter {
      */
     private void rejectLogin(HttpServletRequest request, HttpServletResponse response, String path, String clientIp) throws IOException {
         SicherheitsEreignis.melde(request, "rate_limit", "bucket", "login");
-        log.warn("Rate limit exceeded for login path {} from IP: {}", path, clientIp);
+        log.warn("Rate limit exceeded for login path {} from IP: {}", Log.pfad(path), clientIp);
         response.setStatus(429);
         response.setContentType("text/html;charset=UTF-8");
         response.setHeader("Retry-After", "60");

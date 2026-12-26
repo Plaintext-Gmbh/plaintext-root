@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.boot.plugins.log.Log;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,8 @@ import java.util.regex.Pattern;
  * <p>Logger {@code plaintext.sicherheit}, level WARN. The IP is the spoof-safe one the
  * {@code RateLimitFilter} resolved first in the chain (request attribute {@link #IP_ATTRIBUT});
  * without it the peer address. Every value is reduced to a safe character set (no log injection,
- * no spaces that break the key=value format). Never log tokens, passwords or session ids here.
+ * no spaces that break the key=value format). Keys in the path are shortened
+ * ({@link Log#pfad}). Never log tokens, passwords or session ids here.
  */
 public final class SicherheitsEreignis {
 
@@ -53,7 +55,7 @@ public final class SicherheitsEreignis {
     static String zeile(HttpServletRequest request, String ereignis, String... detail) {
         StringBuilder sb = new StringBuilder("SICHERHEIT ereignis=").append(sauber(ereignis))
                 .append(" ip=").append(sauber(ip(request)))
-                .append(" pfad=").append(sauber(request == null ? null : request.getRequestURI()));
+                .append(" pfad=").append(sauber(request == null ? null : Log.pfad(request.getRequestURI())));
         for (int i = 0; i + 1 < detail.length; i += 2) {
             sb.append(' ').append(sauber(detail[i])).append('=').append(sauber(detail[i + 1]));
         }

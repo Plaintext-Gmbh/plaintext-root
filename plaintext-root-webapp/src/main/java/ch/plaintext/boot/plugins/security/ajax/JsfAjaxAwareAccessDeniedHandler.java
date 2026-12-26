@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.ajax;
 
+import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.SicherheitsEreignis;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -80,27 +81,27 @@ public class JsfAjaxAwareAccessDeniedHandler implements AccessDeniedHandler {
             String reload = reloadUrl(request);
             log.warn("Ajax-Request abgewiesen (CSRF-Token veraltet, Anmeldung gueltig): {} {} "
                             + "— beantwortet mit JSF-partial-response, Seite neu laden: {}",
-                    request.getMethod(), request.getRequestURI(), reload);
+                    request.getMethod(), Log.pfad(request.getRequestURI()), Log.pfad(reload));
             JsfAjaxResponses.sendPartialRedirect(response, reload);
             return;
         }
         if (accessDeniedException instanceof CsrfException) {
             log.warn("Ajax-Request abgewiesen (CSRF-Token fehlt oder ist ungueltig): {} {} "
                             + "— beantwortet mit JSF-partial-response, Redirect auf {}",
-                    request.getMethod(), request.getRequestURI(), loginUrl);
+                    request.getMethod(), Log.pfad(request.getRequestURI()), loginUrl);
             JsfAjaxResponses.sendPartialRedirect(response, request.getContextPath() + loginUrl);
             return;
         }
         if (!isAuthenticated()) {
             log.warn("Ajax-Request abgewiesen (keine gueltige Anmeldung, Session abgelaufen): {} {} "
                             + "— beantwortet mit JSF-partial-response, Redirect auf {}",
-                    request.getMethod(), request.getRequestURI(), loginUrl);
+                    request.getMethod(), Log.pfad(request.getRequestURI()), loginUrl);
             JsfAjaxResponses.sendPartialRedirect(response, request.getContextPath() + loginUrl);
             return;
         }
         log.warn("Ajax-Request abgewiesen (Autorisierung verweigert): {} {} "
                         + "— beantwortet mit JSF-partial-response mit <error>",
-                request.getMethod(), request.getRequestURI());
+                request.getMethod(), Log.pfad(request.getRequestURI()));
         JsfAjaxResponses.sendPartialError(response, "AccessDenied",
                 "Keine Berechtigung fuer diese Aktion.");
     }

@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.ajax;
 
+import ch.plaintext.boot.plugins.log.Log;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,7 +46,7 @@ public class JsfAjaxAwareAuthenticationEntryPoint implements AuthenticationEntry
             // Deliberately NOT logged: token, session id, user name, request parameters.
             log.info("Ajax-Request ohne gueltige Authentifizierung (Session abgelaufen): {} {} "
                             + "— beantwortet mit JSF-partial-response, Redirect auf {}",
-                    request.getMethod(), request.getRequestURI(), loginUrl);
+                    request.getMethod(), Log.pfad(request.getRequestURI()), loginUrl);
             JsfAjaxResponses.sendPartialRedirect(response, request.getContextPath() + loginUrl);
             return;
         }
