@@ -108,7 +108,7 @@ steps:
   # ── Purge-Tests (Karte 1563): scripts/purge.py raeumt alte Releases beider Paket-Repos auf
   # (Trockenlauf ist der Standard, --scharf loescht). Die Tests laufen auf jedem PR.
   purge-tests:
-    image: python:3.13-alpine
+    image: python:3.15-alpine
     commands:
       - . .woodpecker/waechter.sh
       - python3 -I scripts/test_purge.py
