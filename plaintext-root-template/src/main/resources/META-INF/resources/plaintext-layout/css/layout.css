@@ -694,3 +694,18 @@ html[data-theme] .fc .fc-daygrid-week-number {
     background-color: var(--pt-flaeche-leise);
     color: var(--pt-text-leise);
 }
+
+/* Karte 3282: obere Leiste je Mandat. Ausgeblendet bleibt weder ihre Höhe noch der Platz des Menüs stehen. */
+.layout-wrapper.pt-ohne-topbar { --pt-topbar-height: 0px; --pt-sidebar-width: 0px; }
+.layout-wrapper.pt-ohne-topbar .layout-main { margin-left: 0; padding-top: 0; }
+.pt-konto { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem; margin-bottom: .5rem; }
+.pt-konto form { display: flex; margin: 0; }
+.pt-konto-sprache { display: flex; }
+.pt-konto a, .pt-konto button {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 .5rem;
+    border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer;
+}
+.pt-konto-sprache a, .pt-konto-sprache button { text-transform: uppercase; text-decoration: none; }
+.pt-konto .pt-aktiv { font-weight: 700; text-decoration: underline; }
+.pt-topbar-schalter { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.pt-topbar-hinweis { display: block; color: var(--pt-text-color-secondary); }

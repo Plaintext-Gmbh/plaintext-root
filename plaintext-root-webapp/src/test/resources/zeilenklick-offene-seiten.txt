@@ -4,6 +4,7 @@
 #
 # Feste Liste der verfuegbaren Sprachen: sie aendert sich nicht zwischen Anzeige und Klick.
 META-INF/resources/includes/topbar.xhtml :: userPreferencesBackingBean.setLanguage(lang)
+META-INF/resources/includes/footer.xhtml :: userPreferencesBackingBean.setLanguage(sprache)
 #
 # Seiten aus Modulen, die diese Webapp nur als Abhaengigkeit mitbringt. Sie werden im jeweiligen Modul behoben (Stufe 2).
 META-INF/resources/anforderungdetail.xhtml

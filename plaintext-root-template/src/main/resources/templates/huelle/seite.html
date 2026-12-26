@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="htmx-config" content='{"historyCacheSize":0,"defaultSettleDelay":0,"refreshOnHistoryMiss":true,"includeIndicatorStyles":false,"allowEval":false}'/>
     <meta name="pt-tour" th:content="${p.tourAus} ? 'aus' : 'an'"/>
+    <!--/* pfad() lehnt Adressen ohne .html ab, zweite Sperre neben dem Seitenschutz: muss auf jeder Seite laufen, auch ohne Leiste. */-->
     <meta name="pt-tour-schritt" th:each="s : ${@tourKonfiguration.schritte(@seitenHuelle.pfad())}"
           th:attr="data-tour=${i18n.text(s.text)},data-tour-nr=${s.nr},data-tour-ziel=${s.ziel}"/>
     <title th:text="${titel}">Titel</title>
@@ -26,10 +27,12 @@
     <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'global-search', 'config', 'farbwahl', 'tour', 'htmx.min', 'pt-seite'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
 </head>
 <body th:class="${p.inputStyleClass}" th:attr="data-pt-fehler=${i18n.text('Nicht ausgeführt. Bitte die Seite neu laden.')},data-pt-offline=${i18n.text('Keine Verbindung zum Server.')},data-pt-keine-treffer=${i18n.text('Keine Treffer')}">
-<div class="layout-wrapper" th:classappend="|layout-topbar-${p.topbarTheme} layout-menu-${p.menuTheme} ${p.menuMode} ${p.menuStaticClass}|">
+<div class="layout-wrapper" th:classappend="|layout-topbar-${p.topbarTheme} layout-menu-${p.menuTheme} ${p.menuMode} ${p.menuStaticClass}${sichtbar ? '' : ' pt-ohne-topbar'}|" th:with="sichtbar=${@topbarAnzeige.sichtbar}">
+    <th:block th:if="${sichtbar}">
     <header th:replace="~{huelle/kopfzeile :: kopfzeile(${p}, ~{:: menue})}"></header>
     <div th:replace="~{huelle/kopfzeile :: einstellungen(${p}, ${f})}"></div>
     <section th:replace="~{huelle/kopfzeile :: farbwahl(${p})}"></section>
+    </th:block>
     <div class="layout-main">
         <main id="inhalt" class="layout-content" hx-boost="true" hx-target="#inhalt" hx-select="#inhalt"
               hx-swap="outerHTML show:none" hx-sync="this:drop" hx-indicator="#pt-laden">
@@ -40,6 +43,7 @@
             <th:block th:replace="${inhalt}"/>
         </main>
         <footer class="layout-footer" th:with="b=${@brandingBean}">
+            <th:block th:unless="${sichtbar}"><nav th:replace="~{huelle/kopfzeile :: konto(${p})}"></nav></th:block>
             <small><span th:text="${b.effectiveFooterText}"></span>
                 <span th:if="${b.showVersion}" th:text="'| Version ' + ${@versionBean.version}"></span>
                 <span th:if="${b.showRootVersion}" th:text="'| Root ' + ${@versionBean.rootVersion}"></span>

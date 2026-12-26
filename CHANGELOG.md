@@ -17,6 +17,15 @@ exhaustive.
   sign-in; a plain customer uses one account with several tenants, anybody else only the own one. Administrators enter addresses on the page
   «Adressen» or through MCP, they count after an automatic check ([docs/security/TENANT_ADDRESSES.md](docs/security/TENANT_ADDRESSES.md)).
   New for modules: `ch.plaintext.adresse.MandatAdressen` (Karte 3280).
+- The top bar can be hidden per tenant (setting `oberflaeche.topbar`, default shown). ADMIN and ROOT switch it in the settings panel or with the
+  MCP tool `set_setting`; the value for all tenants only ROOT. The menu goes with the bar; profile, language and sign-out move to the footer.
+  ADMIN, ROOT, people with several tenants, people signed in as somebody else and the roles in `plaintext.oberflaeche.topbar-rollen` keep the
+  bar. Modules ask `ch.plaintext.TopbarAnzeige` and offer their own links between pages (Karte 3282).
+
+### Fixed
+- Refused actions of the page header answer with 403, 404 or 400 instead of 500 (Karte 3282).
+- `PlaintextI18nWiderspruchTest` no longer counts modules unpacked to `externe-module/` as part of the reactor. Applications that check their
+  pinned modules this way failed on a missing `pom.xml`, or were blamed for a wording only the module itself can change (Karte 3145).
 
 ## [3.220.0] - 2026-12-26
 

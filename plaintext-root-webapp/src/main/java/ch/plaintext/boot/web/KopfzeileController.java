@@ -5,6 +5,7 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.I18nProvider;
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.plugins.jsf.oberflaeche.TopbarJeMandat;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,8 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * Karte 3159: actions of the header on pages without JSF ({@code templates/huelle/kopfzeile.html}), the counterpart of
  * the listeners in {@code includes/topbar.xhtml}. Every logged-in user may call them: each one only touches the
- * caller's own settings and session, and the called services check tenant and recipient themselves.
+ * caller's own settings and session, and the called services check tenant and recipient themselves. Exception:
+ * {@code /topbar} changes the tenant and checks the role.
  */
 @Controller
 @RequestMapping("/api/kopfzeile")
@@ -36,6 +38,7 @@ public class KopfzeileController {
     private final UserPreferencesBackingBean einstellungen;
     private final ObjectProvider<I18nProvider> i18n;
     private final SeitenHuelle huelle;
+    private final TopbarJeMandat topbar;
 
     @PostMapping("/sprache")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -60,6 +63,16 @@ public class KopfzeileController {
     void impersonationBeenden(HttpServletResponse antwort) {
         security.stopImpersonation();
         antwort.setHeader("HX-Refresh", "true");
+    }
+
+    /** Karte 3282: switch in the settings panel; ADMIN and ROOT only, for the active tenant. */
+    @PostMapping("/topbar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void topbar(@RequestParam boolean eingeschaltet) {
+        if (!topbar.isSetzbar()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        topbar.setze(eingeschaltet);
     }
 
     @GetMapping("/glocke")

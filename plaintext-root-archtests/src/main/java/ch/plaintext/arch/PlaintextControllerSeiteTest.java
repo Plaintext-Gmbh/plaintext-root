@@ -34,7 +34,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
  * </ul>
  * Checked are controllers with a menu entry, with an address ending in {@code .html} or with the building blocks of root
  * ({@code Blatt}, {@code Formular}, {@code Meldung}). A page that has none of them fails when it is opened: the frame
- * ({@code SeitenHuelle.menue()}) refuses any other address. Methods that write the answer themselves ({@code void}, {@code ResponseEntity}, {@code @ResponseBody},
+ * ({@code SeitenHuelle.pfad()}) refuses any other address. Methods that write the answer themselves ({@code void}, {@code ResponseEntity}, {@code @ResponseBody},
  * {@code @RestController}) are no pages. Exceptions with a reason: rule {@value #REGEL} in
  * {@code plaintext-arch-allowlist.txt}, target {@code Class.method}.
  */
