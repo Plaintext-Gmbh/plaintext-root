@@ -52,7 +52,7 @@ the roles; a row without a known scope yields a token that can only read. By def
 
 | Module | Purpose |
 |---|---|
-| `plaintext-root-archtests` | ArchUnit and lint rules as a normal jar, so that applications run the same checks. The class names in `ch.plaintext.arch` are the documentation |
+| `plaintext-root-archtests` | ArchUnit and lint rules as a normal jar, so that applications run the same checks. The class names in `ch.plaintext.arch` are the documentation. Messages from Java need a translation, see [TRANSLATIONS.md](TRANSLATIONS.md) |
 | `plaintext-root-testsupport` | `EmbeddedPg` (PostgreSQL for tests, no Docker), `ModulManifestTest` |
 
 Further modules live in repositories of their own, see [Optional modules](OPTIONAL_MODULES.md).

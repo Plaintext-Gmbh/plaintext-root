@@ -89,7 +89,7 @@ class PlaintextOidcUserServiceLinkingTest {
 
     /** A parallel first login created the account between the search by subject and the one by address. */
     @Test
-    void schonMitDerselbenKennungVerknuepft_brauchtKeinenCode() throws Exception {
+    void schonMitDerselbenKennungVerknuepft_brauchtKeinenCode() {
         MyUserEntity konto = new MyUserEntity();
         konto.setOidcSubject("sub-1");
 
@@ -106,7 +106,7 @@ class PlaintextOidcUserServiceLinkingTest {
         }
     }
 
-    private Object verknuepfeBestehenden(MyUserEntity konto) throws Exception {
+    private Object verknuepfeBestehenden(MyUserEntity konto) {
         MyUserRepository repo = mock(MyUserRepository.class);
         when(repo.findByUsername("a@example.invalid")).thenReturn(konto);
         PlaintextOidcUserService service = new PlaintextOidcUserService(repo, null, new PlaintextSecurityProperties());

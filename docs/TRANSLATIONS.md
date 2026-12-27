@@ -28,6 +28,10 @@ Notiz speichern;it;Salva nota
 **Messages from Java** (`FacesMessages`, `Meldung`) are translated when they are shown; the caller stays as it is. Values become
 placeholders: `"Mandat '" + name + "' erstellt."` needs the line `Mandat '%1' erstellt.;en;Tenant '%1' created.` The entry with
 the longest fixed text wins. An unknown message stays German and is not listed as a gap, because it may contain names.
+`PlaintextMeldungenUebersetztTest` (in `plaintext-root-archtests`) is red in every repository that runs the shared rules when a message has
+no line for en, fr or it. Lines from jars on the test classpath count, so root's own texts need no copy. It reads the source: a text that
+arrives through another class is not seen. A choice inside the text (`"Angelegt" + (n > 0 ? ", " + n + " neu" : "")`) needs one line per branch. Exceptions: `// i18n-seed-ok` on the line of the call, or `i18n-meldung <path>  # <reason>` in
+`plaintext-arch-allowlist.txt`.
 
 **Reason of an exception:** use `FacesMessages.grund(e)`, never `e.getMessage()`. A sentence our own code wrote stays visible,
 anything else becomes «Unerwarteter Fehler. …» and the details go to the log. The sentence needs its own line in the seed file;

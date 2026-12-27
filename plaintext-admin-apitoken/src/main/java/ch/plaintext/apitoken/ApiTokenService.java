@@ -6,6 +6,9 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.adresse.MandatAdressen;
+import lombok.Setter;
+import org.springframework.beans.factory.annotation.Autowired;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import lombok.RequiredArgsConstructor;
@@ -56,6 +59,10 @@ public class ApiTokenService implements IApiTokenService {
      */
     private final ApiTokenRevocationLookup revocationLookup;
 
+    /** Karte 3280, absent without the shell. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
+
     private static final int MAX_TOKENS_PER_USER = 20;
 
     /**
@@ -90,6 +97,13 @@ public class ApiTokenService implements IApiTokenService {
         return erzeugeToken(userId, mandat, tokenName, email, validityDays, scope);
     }
 
+    /** Karte 3280: a token lives for months and reads the roles again on every call; a tenant only visited must not get into it. */
+    private void nurImEigenenMandat() {
+        if (adressen != null && adressen.istZuBesuch()) {
+            throw new IllegalStateException("Ein API-Token gibt es nur unter der Adresse, zu der Ihr Konto gehört.");
+        }
+    }
+
     /**
      * The actual issuing, <b>private</b> on purpose (java:S6809/S2229, card 1273).
      *
@@ -103,6 +117,7 @@ public class ApiTokenService implements IApiTokenService {
      */
     private String erzeugeToken(Long userId, String mandat, String tokenName, String email, int validityDays,
                                 String scope) {
+        nurImEigenenMandat();
         // Check max tokens limit
         long existingCount = apiTokenRepository.countByUserIdAndMandatAndDeleted(userId, mandat, false);
         if (existingCount >= MAX_TOKENS_PER_USER) {
@@ -188,6 +203,7 @@ public class ApiTokenService implements IApiTokenService {
     @Transactional
     public String createServiceToken(Long userId, String mandat, String tokenName, String email,
                                      int validityDays, String scope) {
+        nurImEigenenMandat();
         if (validityDays < JwtTokenService.MIN_VALIDITY_DAYS) {
             validityDays = JwtTokenService.MIN_VALIDITY_DAYS;
         }

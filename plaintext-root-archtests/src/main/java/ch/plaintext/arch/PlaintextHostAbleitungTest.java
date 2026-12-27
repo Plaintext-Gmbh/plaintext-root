@@ -43,6 +43,10 @@ public class PlaintextHostAbleitungTest {
     static final Set<String> BEKANNTE_ALTFAELLE = Set.of(
             // root: request wrapper that only rewrites the path part of getRequestURL()
             "PathParameterConfig",
+            // root (Karte 3280): look the host up in the table of addresses and never build a link from it
+            "AdressenService",
+            "AdressController",
+            "AdressFilter",
             // app (Karte 1069 A-01)
             "CarddavKontoBackingBean",
             "CarddavSecurityConfig",

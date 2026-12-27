@@ -15,7 +15,7 @@ page. The entry points:
 |-------------|-----------|
 | understand it | [Architecture](ARCHITECTURE.md) · [Module reference](MODULE_REFERENCE.md) · [Decisions](adr/README.md) |
 | build on it | [New module](NEW_MODULE.md) · [Connections](CONNECTIONS.md) · [Menu and pages](MENU_SYSTEM.md) · [Roles](ROLE_REGISTRY.md) · [UI foundation](ui/UI_GRUNDLAGE.md) |
-| run it | [Sign-in](security/LOGIN_PATHS.md) · [Logs](security/LOGS.md) · [Prometheus](operator/PROMETHEUS.md) |
+| run it | [Sign-in](security/LOGIN_PATHS.md) · [One address per tenant](security/TENANT_ADDRESSES.md) · [Logs](security/LOGS.md) · [Prometheus](operator/PROMETHEUS.md) |
 | contribute | [Contributing](https://github.com/Plaintext-Gmbh/plaintext-root/blob/master/CONTRIBUTING.md) · [CI pipeline](CI.md) |
 
 Licensed under the [Mozilla Public License 2.0](https://github.com/Plaintext-Gmbh/plaintext-root/blob/master/LICENSE).

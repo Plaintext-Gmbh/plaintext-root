@@ -129,6 +129,11 @@ public class I18nEL {
         return i18nProvider.translateMessage(message, resolveUserLanguage());
     }
 
+    /** Language code the texts of this page are shown in, for {@code <html lang>} (Karte 3339). */
+    public String getLanguage() {
+        return i18nProvider == null || !i18nProvider.isI18nEnabled() ? DEFAULT_LANGUAGE : resolveUserLanguage();
+    }
+
     /** Same as {@link #t(String)} since Karte 3155, which itself shows the original text when there is no translation. */
     public String tOrKey(String label) {
         return t(label);

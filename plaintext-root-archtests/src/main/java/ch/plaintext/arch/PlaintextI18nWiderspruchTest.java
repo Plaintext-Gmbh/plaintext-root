@@ -69,7 +69,7 @@ class PlaintextI18nWiderspruchTest {
      * Artifacts that can carry seed files.
      * ponytail: fwtool is left out, its only jar is 130 MB; include it once it publishes its pages as a module.
      */
-    private static final Pattern MODUL = Pattern.compile("plaintext-(?:(?:modul|root|admin)-.+(?<!-api|-parent)|z-schuetu)");
+    private static final Pattern MODUL = Pattern.compile("plaintext-(?:(?:modul|root|admin|guild)-.+(?<!-api|-parent)|z-schuetu)");
     private static final Pattern NAME = Pattern.compile("\"name\":\"([^\"]+)\"");
     private static final Pattern RELEASE = Pattern.compile("<release>([^<]+)</release>");
     private static final Pattern ARTIFACT = Pattern.compile("<artifactId>\\s*([^<\\s]+)\\s*</artifactId>");
@@ -111,17 +111,11 @@ class PlaintextI18nWiderspruchTest {
             if (geaendert.values().stream().allMatch(List::isEmpty)) {
                 return;
             }
-            Set<String> fremde = new TreeSet<>();
             byte[] liste = hole(MODULLISTE);
             if (liste == null) {
                 throw new IOException("HTTP 404 von " + MODULLISTE);
             }
-            Matcher m = NAME.matcher(new String(liste, StandardCharsets.UTF_8));
-            while (m.find()) {
-                if (MODUL.matcher(m.group(1)).matches() && !eigeneArtefakte.contains(m.group(1))) {
-                    fremde.add(m.group(1));
-                }
-            }
+            Set<String> fremde = fremde(new String(liste, StandardCharsets.UTF_8), eigeneArtefakte);
             Map<String, List<SeedRow>> alle = new TreeMap<>(lade(fremde));
             if (alle.isEmpty()) {
                 throw new IOException("keine i18n-Dateien in " + fremde.size() + " Artefakten gefunden");
@@ -148,6 +142,18 @@ class PlaintextI18nWiderspruchTest {
                     + " («Neu beginnen» statt «Neu»).\nBegruendete Ausnahme: '" + ALLOWLIST_REGEL
                     + " <Text_mit_Unterstrichen>::<sprache>  # <Grund>' in " + ArchAllowlist.DATEINAME + ".\n");
         }
+    }
+
+    /** Artifacts of the repository listing that can carry seed files, without the own ones. */
+    static Set<String> fremde(String liste, Set<String> eigene) {
+        Set<String> fremde = new TreeSet<>();
+        Matcher m = NAME.matcher(liste);
+        while (m.find()) {
+            if (MODUL.matcher(m.group(1)).matches() && !eigene.contains(m.group(1))) {
+                fremde.add(m.group(1));
+            }
+        }
+        return fremde;
     }
 
     /** Without the folders in {@link #NICHT_LESEN}; no reactor at all is left to {@link ReactorLayout#untergrenze}. */
@@ -310,5 +316,19 @@ class PlaintextI18nWiderspruchTest {
 
         alle.put("dritter", List.of(new SeedRow("Aus", "en", "From module", 9)));
         assertEquals(List.of(), widersprueche(geaendert, alle), "Fassung eines anderen Moduls uebernommen");
+    }
+
+    @Test
+    void auchGuildModuleWerdenVerglichen() {
+        String liste = Stream.of("plaintext-guild-member", "plaintext-guild-member-api", "plaintext-guild-parent",
+                "plaintext-modul-wiki", "plaintext-modul-ich", "plaintext-webapp").map(n -> "{\"name\":\"" + n + "\"}").toList().toString();
+        Set<String> fremde = fremde(liste, Set.of("plaintext-modul-ich"));
+        assertEquals(Set.of("plaintext-guild-member", "plaintext-modul-wiki"), fremde);
+
+        Map<String, List<SeedRow>> ich = Map.of("plaintext-modul-ich", List.of(new SeedRow("Mitglied", "en", "Fellow", 2)));
+        Map<String, List<SeedRow>> alle = new HashMap<>(ich);
+        fremde.forEach(a -> alle.put(a, a.contains("-guild-") ? List.of(new SeedRow("Mitglied", "en", "Member", 5)) : List.of()));
+        assertEquals(List.of("Mitglied::en -> plaintext-modul-ich (Zeile 2) sagt «Fellow», anders: {Member=[plaintext-guild-member]}"),
+                widersprueche(ich, alle));
     }
 }
