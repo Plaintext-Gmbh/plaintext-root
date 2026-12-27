@@ -20,7 +20,7 @@ import java.util.Optional;
 @Named("setupConfigService")
 @Slf4j
 @RequiredArgsConstructor
-@ModulApiUmsetzung(beschreibung = "Reads the login and security settings that ROOT maintains per tenant under \"Root → Setup\".",
+@ModulApiUmsetzung(beschreibung = "Reads the login and security settings that ROOT maintains under \"Root → Einstellungen\".",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
         hinweise = {"Without an entry for the tenant: password management and session tracking on; OIDC redirect, root user, self-registration, reset link and magic link off"},
         beispiele = {})
@@ -131,6 +131,37 @@ public class SetupConfigService implements ISetupConfigService {
         log.info("SetupConfig saved: id={}, mandat={}, oidcRedirect={}, rootUser={}, totp={}",
                 saved.getId(), saved.getMandat(), saved.isOidcAutoRedirectEnabled(), saved.isRootUserEnabled(), saved.isTotpEnabled());
         return saved;
+    }
+
+    /** The start of the application reads the root user from this row. */
+    private static final String DEFAULT = "default";
+
+    /**
+     * What counts for the whole application, as it takes effect (Karte 3340): the readers look for one row of any tenant
+     * that has the switch set, so the page must not show only the row of the active tenant. A detached copy.
+     */
+    public SetupConfig appweit() {
+        SetupConfig app = new SetupConfig();
+        findFirstWithOidcAutoRedirect().ifPresent(c -> {
+            app.setOidcAutoRedirectEnabled(true);
+            app.setOidcAutoRedirectConfigId(c.getOidcAutoRedirectConfigId());
+        });
+        app.setPasswordManagementEnabled(!isPasswordManagementDisabledAnywhere());
+        app.setRootUserEnabled(isRootUserEnabled(DEFAULT));
+        app.setTotpEnabled(isTotpEnabledAnywhere());
+        app.setSystemMailAccountId(getSystemMailAccountId());
+        return app;
+    }
+
+    /** Writes the same value into every row, otherwise a row of another tenant would keep a switch on that shows «off». */
+    @Transactional
+    public void speichereAppweit(String mandat, java.util.function.Consumer<SetupConfig> werte) {
+        getOrCreate(mandat);
+        getOrCreate(DEFAULT);
+        repository.findAll().forEach(config -> {
+            werte.accept(config);
+            save(config);
+        });
     }
 
     @Transactional

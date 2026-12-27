@@ -27,7 +27,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
  * stays without consequence thanks to its {@code allow-bean-definition-overriding}.
  * <p>
  * What consumers still have to do themselves: the module's menu classes
- * ({@code SettingsSubmenu}, {@code SetupSubmenu}) are found via
+ * ({@code AdminEinstellungenMenu}, {@code SetupSubmenu}) are found via
  * {@code plaintext.menu.scan-package} - add
  * {@code ch.plaintext.settings} there (comma-separated list).
  *

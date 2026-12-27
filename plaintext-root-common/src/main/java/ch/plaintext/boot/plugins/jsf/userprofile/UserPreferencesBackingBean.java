@@ -2,6 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.jsf.userprofile;
+import ch.plaintext.boot.plugins.jsf.oberflaeche.FarbeJeMandat;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.startseite.StartseitenLayout;
 import ch.plaintext.boot.table.TableState;
@@ -63,12 +64,17 @@ public class UserPreferencesBackingBean implements Serializable {
     static final String ANONYM = "anonymousUser";
 
     private static final String LIGHT = "light";
+    private static final FarbeJeMandat.Stand OHNE_MANDAT = new FarbeJeMandat.Stand(null, true);
     private static final String LAYOUT_MENU = "layout-menu";
     private static final String LAYOUT_TOPBAR = "layout-topbar";
     private static final String LAYOUT_HORIZONTAL = "layout-horizontal";
 
     @Autowired
     private transient UserPrefsSimpleStorage storage;
+
+    /** Karte 3340; missing where an application does not scan the package. */
+    @Autowired(required = false)
+    private transient FarbeJeMandat farbeJeMandat;
 
     /** Sprache vor der Anmeldung und fuer neue Benutzer (Karte 2042: die oeffentliche Demo spricht Englisch). */
     @Value("${plaintext.i18n.default-language:de}")
@@ -183,7 +189,7 @@ public class UserPreferencesBackingBean implements Serializable {
             }
             // Karte 3086: die Datenbank gilt, nicht das Cookie. Vorher schrieb ein altes Cookie eines zweiten Geräts
             // (oder eines anderen Benutzers) seine Farbe zurück. Das Cookie zieht nach, für die Anmeldeseite.
-            if (isFarbeGewaehlt()) {
+            if (isEigeneFarbeErlaubt() && gewaehlt(prefs)) {
                 saveCookie("plaintext-color", prefs.getComponentTheme());
                 saveCookie("plaintext-custom-color", prefs.getCustomColor() == null ? "" : prefs.getCustomColor());
             }
@@ -576,14 +582,32 @@ public class UserPreferencesBackingBean implements Serializable {
 
     // ==================== Farbwahl (Karte 3086) ====================
 
-    /** Der Benutzer hat selbst eine Farbe gewählt; nur dann geht sie vor die Farbe der Instanz. */
+    /** Eine Farbe des Benutzers oder seines Mandats (Karte 3340); nur dann geht sie vor die Farbe der Instanz. */
     public boolean isFarbeGewaehlt() {
-        return UserPreference.FARBE_GEWAEHLT.equals(prefs().getFarbwahl());
+        return isEigeneFarbeErlaubt() && gewaehlt(prefs()) || mandat().farbe() != null;
+    }
+
+    private static boolean gewaehlt(UserPreference prefs) {
+        return UserPreference.FARBE_GEWAEHLT.equals(prefs.getFarbwahl());
+    }
+
+    /** Karte 3340: das Mandat kann die eigene Farbe abstellen; die gespeicherte Wahl bleibt und gilt danach wieder. */
+    public boolean isEigeneFarbeErlaubt() {
+        return mandat().eigeneErlaubt();
+    }
+
+    private FarbeJeMandat.Stand mandat() {
+        return farbeJeMandat == null || angemeldeterBenutzer() == null ? OHNE_MANDAT : farbeJeMandat.stand();
+    }
+
+    /** Farbe des Mandats, wo keine eigene gilt; {@code null}, wenn die eigene oder die Vorgabe gilt. */
+    private String mandatsfarbe() {
+        return isEigeneFarbeErlaubt() && gewaehlt(prefs()) ? null : mandat().farbe();
     }
 
     /** Auswahl beim ersten Anmelden zeigen: angemeldet und noch nie gefragt. */
     public boolean isFarbwahlOffen() {
-        return prefs().getFarbwahl() == null && angemeldeterBenutzer() != null;
+        return prefs().getFarbwahl() == null && angemeldeterBenutzer() != null && isEigeneFarbeErlaubt();
     }
 
     /** «Überspringen»: es bleibt bei der Farbe der Instanz, gefragt wird nicht mehr. */
@@ -597,7 +621,11 @@ public class UserPreferencesBackingBean implements Serializable {
     // ==================== Custom Color ====================
 
     public String getCustomColor() {
-        return prefs().getCustomColor();
+        String farbe = mandatsfarbe();
+        if (farbe != null) {
+            return farbe.startsWith("#") ? farbe : null;
+        }
+        return isEigeneFarbeErlaubt() ? prefs().getCustomColor() : null;
     }
 
     public void setCustomColor(String customColor) {
@@ -665,7 +693,11 @@ public class UserPreferencesBackingBean implements Serializable {
     public String getComponentTheme() {
         // Karte 1548: auch ein Stand, der noch nicht neu geladen wurde (Session von vor dem
         // Update), zeigt nie eine gestrichene Variante als ausgewaehlt.
-        return ThemeColorProvider.variante(prefs().getComponentTheme());
+        String farbe = mandatsfarbe();
+        if (farbe != null) {
+            return farbe.startsWith("#") ? "custom" : farbe;
+        }
+        return ThemeColorProvider.variante((isEigeneFarbeErlaubt() ? prefs() : new UserPreference()).getComponentTheme());
     }
 
     public String getMenuTheme() {

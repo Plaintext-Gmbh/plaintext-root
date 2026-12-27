@@ -103,6 +103,9 @@ public class PageAccessGuardService implements MenuSeitenAlias {
             // ROOT detail page of the menu configuration. Additionally hard-wired in
             // PlaintextSecurityConfig.
             "mandatemenudetail", "mandatemenu",
+            // Karte 3340: old addresses, they only lead on to «Einstellungen».
+            "settings", "setup",
+            "startseite-setup", "setup",
             "anforderungdetail", "anforderungen",
             "claudesummary", "anforderungen",
             "howtodetail", "howtos"

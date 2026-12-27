@@ -5,7 +5,6 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.I18nProvider;
 import ch.plaintext.PlaintextSecurity;
-import ch.plaintext.boot.plugins.jsf.oberflaeche.TopbarJeMandat;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -38,7 +37,6 @@ public class KopfzeileController {
     private final UserPreferencesBackingBean einstellungen;
     private final ObjectProvider<I18nProvider> i18n;
     private final SeitenHuelle huelle;
-    private final TopbarJeMandat topbar;
 
     @PostMapping("/sprache")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -63,16 +61,6 @@ public class KopfzeileController {
     void impersonationBeenden(HttpServletResponse antwort) {
         security.stopImpersonation();
         antwort.setHeader("HX-Refresh", "true");
-    }
-
-    /** Karte 3282: switch in the settings panel; ADMIN and ROOT only, for the active tenant. */
-    @PostMapping("/topbar")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void topbar(@RequestParam boolean eingeschaltet) {
-        if (!topbar.isSetzbar()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
-        topbar.setze(eingeschaltet);
     }
 
     @GetMapping("/glocke")

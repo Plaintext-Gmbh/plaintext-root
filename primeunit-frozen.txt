@@ -27,7 +27,6 @@
 6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel
 1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | h:outputText value
 3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
-1 fester-text plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | h:outputText value
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
 1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | h:outputText value
@@ -41,8 +40,6 @@
 0 kein-style *
 1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | h:outputText style
 1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:column style
-2 kein-style plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | div style
-2 kein-style plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | img style
 6 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | a style
 4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | div style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | h5 style
@@ -102,7 +99,6 @@
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style
 0 keine-media-query *
 1 keine-media-query plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | style
-1 keine-media-query plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | style
 1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | style
 1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
@@ -130,7 +126,5 @@
 0 wohlgeformt *
 0 wortliste *
 1 wortliste plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:commandButton
-3 wortliste plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml | p:commandButton
 1 wortliste plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton
 1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:commandButton
-1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/startseite-setup.xhtml | p:commandButton

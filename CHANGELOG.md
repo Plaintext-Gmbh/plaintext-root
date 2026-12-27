@@ -32,6 +32,22 @@ exhaustive.
 ### Fixed
 - Deleting a tenant no longer frees its addresses: a name that was ever active stays reserved, without tenant and person, and only `ROOT`
   releases it (Karte 3280).
+- Page «Einstellungen» under Admin (`admin-einstellungen.html`) for the own tenant: top bar, colour of the tenant and whether users may choose
+  their own. Without a setting everything looks as before (Karte 3340).
+- «Home» can be switched off like the dashboard; the logo and the address then lead to the start page (Karte 3334).
+
+### Changed
+- «Setup», «Settings» and «Startseite» under Root are one page «Einstellungen» (`setup.html`) for the whole application. The old addresses lead
+  there. Logo, footer, language switch, registration and sessions belong to the tenant and moved to the page under Admin, visible to ROOT only.
+  All stored values stay valid (Karten 3340, 3334).
+- Root user, password management, two-factor, OIDC redirect and system mail account show what is in effect for the application, whichever tenant
+  is active, and are saved for all (Karte 3340).
+
+### Removed
+- The switch «Obere Leiste» in the gear menu and `POST /api/kopfzeile/topbar`; it is on the page under Admin (Karte 3340).
+
+### Security
+- The save actions of the former setup page check the role ROOT themselves, not only the page (Karte 3340).
 
 ## [3.223.0] - 2026-12-27
 

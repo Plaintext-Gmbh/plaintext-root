@@ -97,7 +97,9 @@ class MenuLinkInvariantTest {
             "mandatemenudetail", "mandatemenu",
             "anforderungdetail", "anforderungen",
             "claudesummary", "anforderungen",
-            "howtodetail", "howtos"
+            "howtodetail", "howtos",
+            "settings", "setup",
+            "startseite-setup", "setup"
     );
 
     // ------------------------------------------------------------------ Test 1

@@ -233,7 +233,7 @@ class StartseitenSchleifeChainTest {
     void gespeicherteStartseite_wirktSofort() {
         String name = benutzer("");
         try {
-            homeSeite.speichern("home.html", true, java.util.Map.of("de", "<h1>Aus dem Setup</h1><script>boese()</script>"));
+            homeSeite.speichern("home.html", true, true, java.util.Map.of("de", "<h1>Aus dem Setup</h1><script>boese()</script>"));
             String session = login(name);
             assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("home.html"));
             String seite = get("/home.html", session, MediaType.TEXT_HTML_VALUE).getBody();
@@ -243,7 +243,7 @@ class StartseitenSchleifeChainTest {
 
             // Gespeichert, aber weg (Modul entfernt) oder fuer den Benutzer gesperrt: Dashboard.
             for (String zu : java.util.List.of("gibtesnicht.html", "setup.html")) {
-                homeSeite.speichern(zu, true, java.util.Map.of());
+                homeSeite.speichern(zu, true, true, java.util.Map.of());
                 assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("index.html"), zu);
                 assertEquals("/index.html", pfad(location(get("/home.html", session, MediaType.TEXT_HTML_VALUE))), zu);
             }
@@ -259,10 +259,10 @@ class StartseitenSchleifeChainTest {
         String session = login(benutzer(""));
         String root = login(benutzer("", "root"));
         try {
-            homeSeite.speichern("home.html", true, java.util.Map.of("de", "<h1>Eigene</h1>"));
+            homeSeite.speichern("home.html", true, true, java.util.Map.of("de", "<h1>Eigene</h1>"));
             assertTrue(menueLinks(get("/home.html", session, MediaType.TEXT_HTML_VALUE).getBody()).contains("index.html"), "Vorgabe: sichtbar");
 
-            homeSeite.speichern("home.html", false, java.util.Map.of("de", "<h1>Eigene</h1>"));
+            homeSeite.speichern("home.html", true, false, java.util.Map.of("de", "<h1>Eigene</h1>"));
             for (String adresse : java.util.List.of("/index.html", "/index.xhtml", "/index.html?a=1")) {
                 String ziel = pfad(location(get(adresse, session, MediaType.TEXT_HTML_VALUE)));
                 if (ziel.equals("/index.html")) {
@@ -275,7 +275,7 @@ class StartseitenSchleifeChainTest {
             assertTrue(!menueLinks(seite.getBody()).contains("index.html"));
 
             // Startseite nur fuer ROOT: der Benutzer kommt nicht hinein und bleibt auf dem Dashboard, ohne Schleife.
-            homeSeite.speichern("setup.html", false, java.util.Map.of());
+            homeSeite.speichern("setup.html", true, false, java.util.Map.of());
             assertEquals(200, get("/index.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
             assertNotEquals(200, get("/setup.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
             assertEquals("/setup.html", pfad(location(get("/index.html", root, MediaType.TEXT_HTML_VALUE))));
@@ -286,21 +286,57 @@ class StartseitenSchleifeChainTest {
     }
 
     @Test
+    @DisplayName("Karte 3334: ohne Home kein Menuepunkt, die Adresse fuehrt zur Startseite, nie in eine Schleife")
+    void ohneHome() {
+        String session = login(benutzer(""));
+        try {
+            assertTrue(get("/index.html", session, MediaType.TEXT_HTML_VALUE).getBody().contains("pi pi-home"));
+            homeSeite.speichern("myuser.html", false, true, java.util.Map.of());
+            String dashboard = get("/index.html", session, MediaType.TEXT_HTML_VALUE).getBody();
+            assertTrue(!dashboard.contains("pi pi-home"));
+            assertEquals("/myuser.html", pfad(location(get("/home.html", session, MediaType.TEXT_HTML_VALUE))));
+            assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("myuser.html"));
+
+            // Eigene Wahl «Home» ohne Home: es gilt die Startseite der Instanz.
+            String eigene = login(benutzer("home.html"));
+            assertEquals("/myuser.html", pfad(location(get("/home.html", eigene, MediaType.TEXT_HTML_VALUE))));
+        } finally {
+            homeSeite.zuruecksetzen();
+        }
+    }
+
+    @Test
+    @DisplayName("Karte 3340: alte Adressen fuehren ROOT zu den Einstellungen, alle anderen kommen nicht hinein")
+    void alteAdressen() {
+        String root = login(benutzer("", "root"));
+        String admin = login(benutzer("", "admin"));
+        for (String alt : java.util.List.of("/settings.html", "/startseite-setup.html")) {
+            assertEquals("/setup.html", pfad(location(get(alt, root, MediaType.TEXT_HTML_VALUE))), alt);
+            assertEquals(403, get(alt, admin, MediaType.TEXT_HTML_VALUE).getStatusCode().value(), alt);
+        }
+        assertEquals(403, get("/admin-einstellungen.html", login(benutzer("")), MediaType.TEXT_HTML_VALUE).getStatusCode().value());
+        String seite = get("/admin-einstellungen.html", admin, MediaType.TEXT_HTML_VALUE).getBody();
+        assertNotNull(seite);
+        assertTrue(seite.contains("fm:farbe") && !seite.contains("nurRoot"), "ADMIN sieht die Bereiche von ROOT nicht");
+        assertTrue(get("/admin-einstellungen.html", login(benutzer("", "root")), MediaType.TEXT_HTML_VALUE).getBody().contains("nurRoot:footerText"));
+    }
+
+    @Test
     @DisplayName("Karte 3042: die Maske oeffnet nur ROOT, USER und ADMIN sehen sie nicht im Menue")
     void maske_nurFuerRoot() {
         for (String rolle : java.util.List.of("user", "admin")) {
             String session = login(benutzer("", rolle));
-            assertNotEquals(200, get("/startseite-setup.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value(), rolle);
+            assertNotEquals(200, get("/setup.html", session, MediaType.TEXT_HTML_VALUE).getStatusCode().value(), rolle);
             String dashboard = get("/index.html", session, MediaType.TEXT_HTML_VALUE).getBody();
             assertNotNull(dashboard);
-            assertTrue(!dashboard.contains("startseite-setup.html"), rolle);
+            assertTrue(!menueLinks(dashboard).contains("setup.html"), rolle);
         }
         String root = login(benutzer("", "root"));
-        ResponseEntity<String> maske = get("/startseite-setup.html", root, MediaType.TEXT_HTML_VALUE);
+        ResponseEntity<String> maske = get("/setup.html", root, MediaType.TEXT_HTML_VALUE);
         assertEquals(200, maske.getStatusCode().value());
         assertNotNull(maske.getBody());
         assertTrue(maske.getBody().contains("fm:sprachen:text_it"), "Textfeld je Sprache");
-        assertTrue(menueLinks(maske.getBody()).contains("startseite-setup.html"));
+        assertTrue(menueLinks(maske.getBody()).contains("setup.html"));
     }
 
     // ---------------------------------------------------------------------------------------

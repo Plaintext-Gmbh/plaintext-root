@@ -39,9 +39,9 @@
   takes the roles from the menu, so a build rule demands `.html` and a menu entry with `moduleId` for every view of a
   page controller, and the frame refuses any other address. The guard compares the decoded address. Forms take
   only listed fields (`Formular.binde`). The actions of the header (`/api/kopfzeile/**`) need a login and the CSRF token
-  and touch only the caller's own settings, session and notifications. Exception: `/api/kopfzeile/topbar` (card 3282) changes
-  the active tenant and requires ADMIN, for the value of all tenants ROOT. Hiding the bar is appearance, not access: the page
-  guard decides about pages as before.
+  and touch only the caller's own settings, session and notifications. The top bar and the colour of a tenant
+  (cards 3282, 3340) are set on `admin-einstellungen.html` by ADMIN, the values of all tenants by ROOT. Hiding the bar is appearance,
+  not access: the page guard decides about pages as before.
 
 ## Secrets
 

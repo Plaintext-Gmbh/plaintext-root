@@ -175,6 +175,8 @@ public class PlaintextSecurityConfig {
             // moved here from ROOT_ONLY_PAGES, menu entry now under "Admin".
             "/mailtemplates.*",
             "/adminentities.*",
+            // Karte 3340: settings of the tenant; the sections of ROOT are checked again in SetupBackingBean.
+            "/admin-einstellungen.*",
             "/admin-api-token.*",
             "/mandat-adressen.*",
             "/i18n-translations.*",

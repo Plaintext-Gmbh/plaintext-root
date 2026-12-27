@@ -11,10 +11,10 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     // hangs in the rendered menu only below the ROOT parent menu. Does not change how the menu
     // is rendered: for non-ROOT the parent menu was already not rendered before.
 @MenuAnnotation(
-    title = "Setup",
+    title = "Einstellungen",
     link = "setup.html",
     parent = "Root",
-    order = 2,
+    order = 1,
     icon = "pi pi-cog",
     roles = {"ROOT"},
     moduleId = "settings",

@@ -14,10 +14,10 @@ class SetupSubmenuTest {
     void classHasMenuAnnotation() {
         MenuAnnotation annotation = SetupSubmenu.class.getAnnotation(MenuAnnotation.class);
         assertThat(annotation).isNotNull();
-        assertThat(annotation.title()).isEqualTo("Setup");
+        assertThat(annotation.title()).isEqualTo("Einstellungen");
         assertThat(annotation.link()).isEqualTo("setup.html");
         assertThat(annotation.parent()).isEqualTo("Root");
-        assertThat(annotation.order()).isEqualTo(2);
+        assertThat(annotation.order()).isEqualTo(1);
         assertThat(annotation.icon()).isEqualTo("pi pi-cog");
     }
 }

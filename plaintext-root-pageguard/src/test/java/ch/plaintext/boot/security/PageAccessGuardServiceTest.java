@@ -271,25 +271,25 @@ class PageAccessGuardServiceTest {
         /** "Root" (roles=ROOT) with a child without roles of its own — the settings.html case. */
         private PageAccessGuardService guardFuer(Set<String> benutzerRollen, PageGuardMode mode) {
             MenuItemImpl root = menu("Root", "", "index.html", benutzerRollen, "ROOT");
-            MenuItemImpl settings = menu("Settings", "Root", "settings.html", benutzerRollen);
+            MenuItemImpl settings = menu("Settings", "Root", "detail.html", benutzerRollen);
             return guard(mode, true, root, settings);
         }
 
         @Test
         void kindOhneEigeneRollenErbtDieRolleDesElternmenues() {
-            assertFalse(guardFuer(NUR_USER, PageGuardMode.STRICT).hasAccessToView("/settings.xhtml"),
-                    "settings.html hing unter dem ROOT-Menue, hatte aber keine eigenen roles "
+            assertFalse(guardFuer(NUR_USER, PageGuardMode.STRICT).hasAccessToView("/detail.xhtml"),
+                    "detail.html hing unter dem ROOT-Menue, hatte aber keine eigenen roles "
                             + "-> war per Direkt-URL fuer jeden USER offen");
         }
 
         @Test
         void rootDarfWeiterhinZugreifen() {
-            assertTrue(guardFuer(ROOT_USER, PageGuardMode.STRICT).hasAccessToView("/settings.xhtml"));
+            assertTrue(guardFuer(ROOT_USER, PageGuardMode.STRICT).hasAccessToView("/detail.xhtml"));
         }
 
         @Test
         void imReportModusGiltDieVererbungNichtUndDasVerhaltenBleibtWieBisher() {
-            assertTrue(guardFuer(NUR_USER, PageGuardMode.REPORT).hasAccessToView("/settings.xhtml"),
+            assertTrue(guardFuer(NUR_USER, PageGuardMode.REPORT).hasAccessToView("/detail.xhtml"),
                     "REPORT darf das Verhalten der Consumer-Apps nicht aendern");
         }
 

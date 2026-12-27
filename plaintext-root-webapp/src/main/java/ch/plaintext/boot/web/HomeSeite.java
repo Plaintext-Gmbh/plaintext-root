@@ -58,6 +58,8 @@ public class HomeSeite implements MenuLinkZiel {
     private static final String KEY_SEITE = SettingsKeys.STARTSEITE_PREFIX + "seite";
     /** {@code false} = the instance shows no dashboard; not stored while it does (Karte 3087). */
     private static final String KEY_DASHBOARD = SettingsKeys.STARTSEITE_PREFIX + "dashboard";
+    /** {@code false} = no menu entry «Home»; not stored while it is shown (Karte 3334). */
+    private static final String KEY_HOME = SettingsKeys.STARTSEITE_PREFIX + "home";
     private static final String KEY_INHALT = SettingsKeys.STARTSEITE_PREFIX + "inhalt.";
 
     /** Only for jsoup: relative links need a base to be checked, they are written out unchanged. */
@@ -111,12 +113,21 @@ public class HomeSeite implements MenuLinkZiel {
         if (!seite.matches("home\\.x?html(\\?.*)?")) {
             return gesperrt(seite) ? StartpageResolver.DEFAULT_PAGE : seite;
         }
+        if (!isHomeSichtbar()) {
+            // Karte 3334: an own start page «Home» gives way as well.
+            return rechte == null ? StartpageResolver.DEFAULT_PAGE : offeneSeite(null);
+        }
         return inhalt(null).isEmpty() ? StartpageResolver.DEFAULT_PAGE : HOME;
     }
 
     /** Karte 3087: ROOT can switch the dashboard of the instance off on the page «Startseite». */
     public boolean isDashboardSichtbar() {
         return !gespeichert(KEY_DASHBOARD).filter("false"::equals).isPresent();
+    }
+
+    /** Karte 3334: the same for the page «Home»; the logo then leads to the start page. */
+    public boolean isHomeSichtbar() {
+        return !gespeichert(KEY_HOME).filter("false"::equals).isPresent();
     }
 
     static boolean istDashboard(String seite) {
@@ -194,22 +205,24 @@ public class HomeSeite implements MenuLinkZiel {
     }
 
     /**
-     * Saves page, dashboard switch and contents (key = language). An empty value and a content equal to the file are not stored, so a
+     * Saves page, switches of Home and dashboard and contents (key = language). An empty value and a content equal to the file are not stored, so a
      * later change of the file still counts.
      */
-    public void speichern(String seite, boolean dashboard, Map<String, String> inhalte) {
-        setzen(KEY_SEITE, seite == null ? "" : seite.trim(), "Startseite der Instanz (Root, Startseite)");
-        setzen(KEY_DASHBOARD, dashboard ? "" : "false", "Dashboard anzeigen (Root, Startseite)");
+    public void speichern(String seite, boolean home, boolean dashboard, Map<String, String> inhalte) {
+        setzen(KEY_SEITE, seite == null ? "" : seite.trim(), "Startseite der Instanz (Root, Einstellungen)");
+        setzen(KEY_HOME, home ? "" : "false", "Home anzeigen (Root, Einstellungen)");
+        setzen(KEY_DASHBOARD, dashboard ? "" : "false", "Dashboard anzeigen (Root, Einstellungen)");
         inhalte.forEach((sprache, html) -> {
             String sauber = bereinigt(html);
             boolean wieDatei = dateiInhalt(sprache).map(HomeSeite::bereinigt).filter(sauber::equals).isPresent();
-            setzen(KEY_INHALT + sprache, wieDatei ? "" : sauber, "Inhalt der Startseite (Root, Startseite)");
+            setzen(KEY_INHALT + sprache, wieDatei ? "" : sauber, "Inhalt der Startseite (Root, Einstellungen)");
         });
     }
 
     /** Deletes everything saved: {@code application.yml} and files apply again. */
     public void zuruecksetzen() {
         setzen(KEY_SEITE, "", null);
+        setzen(KEY_HOME, "", null);
         setzen(KEY_DASHBOARD, "", null);
         SPRACHEN.forEach(sprache -> setzen(KEY_INHALT + sprache, "", null));
     }

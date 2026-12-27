@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Karte 3042: page «Startseite» (startseite-setup.xhtml), ROOT only. Storage and sanitizing lie in {@link HomeSeite}. */
+/** Karte 3042: start page on the page «Einstellungen» of ROOT (setup.xhtml). Storage and sanitizing lie in {@link HomeSeite}. */
 @Component("startseiteSetupBean")
 @Scope("session")
 @SuppressWarnings("java:S6813") // field injection: session-scoped and serializable (Karte 1273)
@@ -42,6 +42,11 @@ public class StartseiteSetupBean implements Serializable {
     @Getter
     @Setter
     private String seite = "";
+
+    /** Karte 3334: show the menu entry «Home». */
+    @Getter
+    @Setter
+    private boolean home = true;
 
     /** Karte 3087: show the dashboard at all. */
     @Getter
@@ -66,6 +71,7 @@ public class StartseiteSetupBean implements Serializable {
 
     void laden() {
         seite = homeSeite.gespeicherteSeite();
+        home = homeSeite.isHomeSichtbar();
         dashboard = homeSeite.isDashboardSichtbar();
         getSprachen().forEach(sprache -> texte.put(sprache, homeSeite.inhaltFuerMaske(sprache)));
     }
@@ -129,7 +135,11 @@ public class StartseiteSetupBean implements Serializable {
             FacesMessages.error(i18n.t("Ohne Dashboard braucht es eine andere Startseite. Zuerst oben eine Seite wählen."));
             return;
         }
-        homeSeite.speichern(seite, dashboard, texte);
+        if (!home && StartpageResolver.safe(wirksam).matches("home\\.x?html(\\?.*)?")) {
+            FacesMessages.error(i18n.t("Ohne Home braucht es eine andere Startseite. Zuerst oben eine Seite wählen."));
+            return;
+        }
+        homeSeite.speichern(seite, home, dashboard, texte);
         laden();
         FacesMessages.info(i18n.t("Startseite gespeichert, sie gilt sofort."));
     }

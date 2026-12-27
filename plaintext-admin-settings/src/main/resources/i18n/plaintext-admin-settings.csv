@@ -257,3 +257,97 @@ Version %1;it;Versione %1
 Root %1;en;Root %1
 Root %1;fr;Root %1
 Root %1;it;Root %1
+# --- Karten 3340 und 3334: Einstellungen des Mandats und der ganzen App
+Gilt für das Mandat %1 und alle seine Benutzer.;en;Applies to the tenant %1 and all its users.
+Gilt für das Mandat %1 und alle seine Benutzer.;fr;S’applique au mandant %1 et à tous ses utilisateurs.
+Gilt für das Mandat %1 und alle seine Benutzer.;it;Vale per il mandante %1 e tutti i suoi utenti.
+Gilt für die ganze App, alle Mandate.;en;Applies to the whole app, all tenants.
+Gilt für die ganze App, alle Mandate.;fr;S’applique à toute l’application, à tous les mandants.
+Gilt für die ganze App, alle Mandate.;it;Vale per tutta l’app, per tutti i mandanti.
+Obere Leiste für Kunden anzeigen;en;Show the top bar to customers
+Obere Leiste für Kunden anzeigen;fr;Afficher la barre supérieure aux clients
+Obere Leiste für Kunden anzeigen;it;Mostra la barra superiore ai clienti
+Admin und Root sehen sie immer. Ohne Leiste stehen Profil, Sprache und Abmelden in der Fusszeile.;en;Admin and Root always see it. Without the bar, profile, language and sign-out are in the footer.
+Admin und Root sehen sie immer. Ohne Leiste stehen Profil, Sprache und Abmelden in der Fusszeile.;fr;Admin et Root la voient toujours. Sans la barre, le profil, la langue et la déconnexion se trouvent dans le pied de page.
+Admin und Root sehen sie immer. Ohne Leiste stehen Profil, Sprache und Abmelden in der Fusszeile.;it;Admin e Root la vedono sempre. Senza barra, profilo, lingua e uscita si trovano nel piè di pagina.
+Farbe;en;Color
+Farbe;fr;Couleur
+Farbe;it;Colore
+Farbe des Mandats;en;Colour of the tenant
+Farbe des Mandats;fr;Couleur du mandant
+Farbe des Mandats;it;Colore del mandante
+Für Knöpfe, Links und Markierungen, hell und dunkel.;en;For buttons, links and highlights, light and dark.
+Für Knöpfe, Links und Markierungen, hell und dunkel.;fr;Pour les boutons, les liens et les repères, en clair et en sombre.
+Für Knöpfe, Links und Markierungen, hell und dunkel.;it;Per pulsanti, link ed evidenziazioni, chiaro e scuro.
+Vorgabe der App;en;Default of the app
+Vorgabe der App;fr;Valeur par défaut de l’application
+Vorgabe der App;it;Predefinito dell’app
+Eigene …;en;Custom …
+Eigene …;fr;Personnalisée …
+Eigene …;it;Personalizzato …
+Benutzer dürfen eine eigene Farbe wählen;en;Users may choose their own colour
+Benutzer dürfen eine eigene Farbe wählen;fr;Les utilisateurs peuvent choisir leur propre couleur
+Benutzer dürfen eine eigene Farbe wählen;it;Gli utenti possono scegliere un proprio colore
+Aus: Alle sehen die Farbe des Mandats, auch wer früher eine eigene gewählt hat.;en;Off: everyone sees the colour of the tenant, even those who chose their own before.
+Aus: Alle sehen die Farbe des Mandats, auch wer früher eine eigene gewählt hat.;fr;Désactivé : tout le monde voit la couleur du mandant, même ceux qui en avaient choisi une.
+Aus: Alle sehen die Farbe des Mandats, auch wer früher eine eigene gewählt hat.;it;Disattivato: tutti vedono il colore del mandante, anche chi prima ne aveva scelto uno proprio.
+Diese Abschnitte sieht nur ROOT, Admins sehen sie nicht.;en;Only ROOT sees these sections, admins do not.
+Diese Abschnitte sieht nur ROOT, Admins sehen sie nicht.;fr;Seul ROOT voit ces sections, les admins ne les voient pas.
+Diese Abschnitte sieht nur ROOT, Admins sehen sie nicht.;it;Solo ROOT vede queste sezioni, gli admin no.
+Erscheinungsbild;en;Appearance
+Erscheinungsbild;fr;Apparence
+Erscheinungsbild;it;Aspetto
+Logo hell und dunkel, Fusszeile, Sprachwechsel;en;Logo light and dark, footer, language switch
+Logo hell und dunkel, Fusszeile, Sprachwechsel;fr;Logo clair et sombre, pied de page, changement de langue
+Logo hell und dunkel, Fusszeile, Sprachwechsel;it;Logo chiaro e scuro, piè di pagina, cambio lingua
+Zugang;en;Access
+Zugang;fr;Accès
+Zugang;it;Accesso
+Selbst-Registrierung, Passwort-Link, Login-Link, Sitzungen;en;Self-registration, password link, login link, sessions
+Selbst-Registrierung, Passwort-Link, Login-Link, Sitzungen;fr;Auto-inscription, lien de mot de passe, lien de connexion, sessions
+Selbst-Registrierung, Passwort-Link, Login-Link, Sitzungen;it;Autoregistrazione, link per la password, link di accesso, sessioni
+Home und Dashboard;en;Home and dashboard
+Home und Dashboard;fr;Accueil et tableau de bord
+Home und Dashboard;it;Home e dashboard
+Home anzeigen;en;Show Home
+Home anzeigen;fr;Afficher l’accueil
+Home anzeigen;it;Mostra Home
+Aus: kein Menüpunkt, das Logo führt zur Startseite.;en;Off: no menu entry, the logo leads to the start page.
+Aus: kein Menüpunkt, das Logo führt zur Startseite.;fr;Désactivé : pas d’entrée de menu, le logo mène à la page d’accueil.
+Aus: kein Menüpunkt, das Logo führt zur Startseite.;it;Disattivato: nessuna voce di menu, il logo porta alla pagina iniziale.
+Aus: kein Menüpunkt, die Adresse führt zur Startseite.;en;Off: no menu entry, the address leads to the start page.
+Aus: kein Menüpunkt, die Adresse führt zur Startseite.;fr;Désactivé : pas d’entrée de menu, l’adresse mène à la page d’accueil.
+Aus: kein Menüpunkt, die Adresse führt zur Startseite.;it;Disattivato: nessuna voce di menu, l’indirizzo porta alla pagina iniziale.
+Gilt für alle, die keine eigene gewählt haben. Sind Home und Dashboard aus, muss hier eine andere Seite stehen.;en;Applies to everyone who has not chosen their own. If Home and dashboard are off, another page must be set here.
+Gilt für alle, die keine eigene gewählt haben. Sind Home und Dashboard aus, muss hier eine andere Seite stehen.;fr;S’applique à tous ceux qui n’ont pas choisi la leur. Si l’accueil et le tableau de bord sont désactivés, une autre page doit figurer ici.
+Gilt für alle, die keine eigene gewählt haben. Sind Home und Dashboard aus, muss hier eine andere Seite stehen.;it;Vale per chi non ne ha scelta una propria. Se Home e dashboard sono disattivati, qui deve esserci un’altra pagina.
+Ohne Home braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;en;Without Home another start page is needed. First choose a page above.
+Ohne Home braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;fr;Sans l’accueil, il faut une autre page d’accueil. Choisissez d’abord une page ci-dessus.
+Ohne Home braucht es eine andere Startseite. Zuerst oben eine Seite wählen.;it;Senza Home serve un’altra pagina iniziale. Scegliere prima una pagina qui sopra.
+Root-Benutzer, Passwort-Verwaltung, Zwei-Faktor, OIDC-Redirect, System-Mailkonto;en;Root user, password management, two-factor, OIDC redirect, system mail account
+Root-Benutzer, Passwort-Verwaltung, Zwei-Faktor, OIDC-Redirect, System-Mailkonto;fr;Utilisateur root, gestion des mots de passe, deux facteurs, redirection OIDC, compte e-mail système
+Root-Benutzer, Passwort-Verwaltung, Zwei-Faktor, OIDC-Redirect, System-Mailkonto;it;Utente root, gestione password, due fattori, reindirizzamento OIDC, account e-mail di sistema
+Inhalt der eigenen Startseite;en;Content of your own start page
+Inhalt der eigenen Startseite;fr;Contenu de la page d’accueil personnalisée
+Inhalt der eigenen Startseite;it;Contenuto della pagina iniziale propria
+Text je Sprache mit Vorschau;en;Text per language with preview
+Text je Sprache mit Vorschau;fr;Texte par langue avec aperçu
+Text je Sprache mit Vorschau;it;Testo per lingua con anteprima
+Erweitert;en;Advanced
+Erweitert;fr;Avancé
+Erweitert;it;Avanzate
+Alle Schlüssel mit Suche, Geheimnis eines Speichers setzen;en;All keys with search, set the secret of a store
+Alle Schlüssel mit Suche, Geheimnis eines Speichers setzen;fr;Toutes les clés avec recherche, définir le secret d’un stockage
+Alle Schlüssel mit Suche, Geheimnis eines Speichers setzen;it;Tutte le chiavi con ricerca, impostare il segreto di un archivio
+Nur ROOT darf das ändern;en;Only ROOT may change this
+Nur ROOT darf das ändern;fr;Seul ROOT peut modifier cela
+Nur ROOT darf das ändern;it;Solo ROOT può modificarlo
+Farbe des Mandats: nur ADMIN und ROOT;en;Colour of the tenant: only ADMIN and ROOT
+Farbe des Mandats: nur ADMIN und ROOT;fr;Couleur du mandant : seulement ADMIN et ROOT
+Farbe des Mandats: nur ADMIN und ROOT;it;Colore del mandante: solo ADMIN e ROOT
+Diese Farbe gibt es nicht;en;This colour does not exist
+Diese Farbe gibt es nicht;fr;Cette couleur n’existe pas
+Diese Farbe gibt es nicht;it;Questo colore non esiste
+Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;en;Logo, footer, language switch and access of the tenant
+Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;fr;Logo, pied de page, changement de langue et accès du mandant
+Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;it;Logo, piè di pagina, cambio lingua e accesso del mandante

@@ -16,7 +16,7 @@ lives with the IdP.
 plaintext.security.totp.enabled=true          # PLAINTEXT_SECURITY_TOTP_ENABLED
 ```
 
-Alternatively ROOT switches it on in the application under *Root → Setup*. The feature is active as soon as the property
+Alternatively ROOT switches it on in the application under *Root → Einstellungen → Anmeldung*. The feature is active as soon as the property
 **or** the setup of any tenant enables it.
 
 Optional fine-tuning (with defaults):

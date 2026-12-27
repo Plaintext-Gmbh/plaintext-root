@@ -18,14 +18,13 @@ If the page has disappeared or someone may not open it, the dashboard appears.
 
 ## In the form
 
-*Root → Startseite* (role `ROOT`) takes effect at once:
+*Root → Einstellungen* (role `ROOT`) takes effect at once:
 
 - **Page and content.** The own page has one text per language (de, en, fr, it), at most 5000 characters, with a preview. German is mandatory
   and applies to every language without a text.
+- **«Home anzeigen» off** removes the menu entry, and the logo and `home.html` lead to the start page.
 - **«Dashboard anzeigen» off** removes the menu entry, and `index.html` leads to the start page.
 - **The form wins over the files**, language by language. An emptied field hands the language back to the file, «Zurücksetzen» everything.
-
-![Form, light](3042/hell-1440.png)
 
 ## By file
 

@@ -86,6 +86,7 @@ random password is shown nowhere. On a local development database:
 | [Sign-in](docs/security/LOGIN_PATHS.md), [two-factor](docs/security/TOTP_2FA.md) | Ways to sign in, login links, second factor |
 | [Logs](docs/security/LOGS.md) | Security events for monitoring, audit log |
 | [Start page](docs/ui/STARTSEITE.md) | What «Home» opens |
+| [Settings pages](docs/ui/SETTINGS_PAGES.md) | What ADMIN and ROOT set where |
 | [Prometheus and Grafana](docs/operator/PROMETHEUS.md) | Metrics and a starter dashboard |
 
 **Work on it**
