@@ -220,7 +220,7 @@ public class EmailAnmeldungController {
 
     private static String anbieterFehler(KontoBestaetigen konto, HttpServletRequest request) {
         if (konto != null) {
-            return "{{Mit dieser E-Mail gibt es schon ein Konto. Bestätigen Sie es einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}";
+            return "{{Bestätigen Sie Ihre E-Mail einmal mit einem Code, danach melden Sie sich direkt über den Anbieter an.}}";
         }
         if (nichtBestaetigt(request)) {
             return "{{Der Anbieter hat Ihre Adresse nicht bestätigt. Geben Sie hier Ihre E-Mail ein, dann schicken wir Ihnen einen Code.}}";

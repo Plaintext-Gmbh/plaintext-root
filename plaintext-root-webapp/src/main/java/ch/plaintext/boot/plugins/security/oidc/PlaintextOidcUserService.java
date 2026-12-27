@@ -46,7 +46,7 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
     @Setter(onMethod_ = @Autowired(required = false))
     private AdressenService adressen;
 
-    /** Karte 3156: with the sign-in by e-mail code an existing account is linked only after such a code ({@link KontoBestaetigen}). */
+    /** Karte 3156: with the sign-in by e-mail code an account is linked or created only after such a code ({@link KontoBestaetigen}). */
     @org.springframework.beans.factory.annotation.Value("#{'${plaintext.login.art:}' == 'email-code'}")
     private boolean verknuepfenNurMitCode;
 
@@ -202,6 +202,9 @@ public class PlaintextOidcUserService implements OAuth2UserService<OidcUserReque
         // Karte 3156: a new account needs the proven address too. Otherwise somebody occupies the address of a stranger, who
         // later signs in by e-mail code and shares the account with them.
         requireVerifiedEmail(oidcUser, username, usernameAttr);
+        if (verknuepfenNurMitCode) {
+            throw new KontoBestaetigen(username, oidcSubject); // the code creates the account, verknuepfeBestaetigt links it
+        }
         MyUserEntity neu = userRepository.neuesKonto(username);
         if (neu == null) {
             // Karte 3184: a second first login was faster. The same provider account goes on with it, any other

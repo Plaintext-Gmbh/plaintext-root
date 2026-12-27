@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- With the sign-in by e-mail code, the first sign-in with a provider asks for one code for new addresses as well. New addresses therefore need
+  self-registration and get the roles of `plaintext.selfservice.standard-rollen`. Applications with the ordinary login page are unchanged (Karte 3156).
+
 ## [3.223.0] - 2026-12-27
 
 ### Fixed

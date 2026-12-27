@@ -33,6 +33,8 @@ import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.AopTestUtils;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -123,6 +125,8 @@ class KontoEntstehtNurEinmalIT {
     @ValueSource(booleans = {false, true})
     void zweiOidcAnmeldungen(boolean eigenerMandant) throws Exception {
         properties.setMandantJeRegistrierung(eigenerMandant);
+        // with the code this service creates no account; the race exists in applications without it
+        ReflectionTestUtils.setField(AopTestUtils.<Object>getUltimateTargetObject(oidc), "verknuepfenNurMitCode", false);
         oidcEinrichten();
         for (int i = 0; i < RUNDEN; i++) {
             String mail = "oidc" + eigenerMandant + i + "@example.invalid";
