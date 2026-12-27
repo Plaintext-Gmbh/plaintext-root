@@ -1,9 +1,7 @@
 /*
  * Copyright (C) plaintext.ch, 2026.
  *
- * Zwei globale PrimeFaces-Korrekturen, die auf JEDER Seite JEDER Anwendung gebraucht werden:
- * Auto-Close des Datum-only-p:datePicker und das Loesen des Fokus, bevor ein Dialog
- * aria-hidden bekommt.
+ * Globale PrimeFaces-Korrekturen, die auf JEDER Seite JEDER Anwendung gebraucht werden.
  *
  * WARUM ALS EIGENE DATEI (Welle 4, CSP ohne 'unsafe-inline'):
  * Der Code stand als Inline-<script> im <h:head> von includes/template.xhtml. Solange auch nur
@@ -121,3 +119,17 @@ $(document).ready(function() {
         // Ohne PrimeFaces (Fehlerseite) gibt es nichts zu korrigieren.
     }
 })();
+
+// Karte 3243: every confirmation opens with «No» focused, so that the Enter key does not confirm by accident.
+// PrimeFaces focuses the first button, which is «Yes». Patched on the widget, so dialogs a module brings along follow too.
+if (window.$) {
+    $(document).ready(function() {
+        var dialog = window.PrimeFaces && PrimeFaces.widget && PrimeFaces.widget.ConfirmDialog;
+        if (!dialog) return;
+        var original = dialog.prototype.applyFocus;
+        dialog.prototype.applyFocus = function() {
+            var nein = this.jq.find('.ui-confirmdialog-no:visible:enabled').first();
+            if (nein.length) { nein.trigger('focus'); } else { original.call(this); }
+        };
+    });
+}
