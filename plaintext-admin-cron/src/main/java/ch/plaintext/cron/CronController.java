@@ -70,16 +70,6 @@ public class CronController {
         return verwaiste == null ? List.of() : verwaiste;
     }
 
-    /** Karte 3369: Wartezeit vor den Start-Anstoesse, damit die ersten Requests nach dem Start nicht
-     * gegen die Start-Crons konkurrieren (auf PROD 8-30 s fuer den ersten Aufruf, gemessen am
-     * Rauchtest, waehrend der ReposiliteEinlesenCron ca. 21 s CPU/IO frass). Konfigurierbar, 0 schaltet ab. */
-    private long startAnstossVerzoegerungMs = 60_000;
-
-    @org.springframework.beans.factory.annotation.Value("${plaintext.cron.startanstoss-verzoegerung-ms:60000}")
-    public void setStartAnstossVerzoegerungMs(long startAnstossVerzoegerungMs) {
-        this.startAnstossVerzoegerungMs = startAnstossVerzoegerungMs;
-    }
-
     @EventListener(ApplicationReadyEvent.class)
     void init() {
         cronsMap = createCronsMap();
@@ -88,16 +78,20 @@ public class CronController {
         // Anstoss 500 ms; im ApplicationReadyEvent hielt das die Readiness (health UP) beim
         // app-Start um 48 s auf (94 Anstoesse, Lauf 2779 07.12.2026).
         List<CronConfigEntity> start = planeAlle();
+        // Karte 3369: Erst warten (Vorgabe 60 s), dann erst anstossen — die ersten Requests nach dem
+        // Start konkurrieren sonst mit den Start-Crons (8-30 s fuer den ersten Aufruf, PR 310).
+        long verzoegerung = cronProperties.getStartanstossVerzoegerungMs();
         Thread.ofVirtual().name("cron-startanstoss").start(() -> {
-            long bis = System.currentTimeMillis() + startAnstossVerzoegerungMs;
-            boolean aktiv = !(ctx instanceof org.springframework.context.ConfigurableApplicationContext c) || c.isActive();
-            while (System.currentTimeMillis() < bis && aktiv) {
-                try {
-                    Thread.sleep(Math.min(1000, bis - System.currentTimeMillis()));
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    return;
-                }
+            try {
+                Thread.sleep(verzoegerung);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.info("Start-Anstoesse abgebrochen: unterbrochen");
+                return;
+            }
+            if (ctx instanceof org.springframework.context.ConfigurableApplicationContext c && !c.isActive()) {
+                log.info("Start-Anstoesse abgebrochen: Kontext geschlossen");
+                return;
             }
             stosseAn(start);
         });
