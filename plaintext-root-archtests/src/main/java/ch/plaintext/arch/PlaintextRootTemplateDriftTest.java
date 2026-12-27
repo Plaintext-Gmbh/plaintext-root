@@ -196,7 +196,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/menu.js",
                 "2726010d8ea0c0abf1adbdc86fbfba826ecb6604f8971b36f2578259dc841145");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/primefaces-fixes.js",
-                "143b426b4e0227355e80836849f6d63ad8a1cd34826de3e30dfe3a51939da845");
+                "fd87ec78f8d3760ef7fce25d41e7bed5bdac1052ef72e4d139e127789b5d6b79");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/pushstate.js",
                 "ff84eff15a1bfa8ccec5234e3b965c9db65e5042241fe46915bd77a5b366b5d5");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/topbar.js",
