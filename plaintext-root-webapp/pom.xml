@@ -409,7 +409,7 @@
         </dependency>
 
         <!-- Karte 2621, Option 1: die Huellen-Tests (u.a. FreigabeLinkKetteTest, KryptoHaertungVertragTest,
-             MenuClassesTest, RootPagesPlaywrightIT, PlaywrightPageIT, GlobaleSucheMenuPlaywrightIT,
+             MenuClassesTest, RootPagesPlaywrightIT, PasswortAnmeldungPlaywrightIT, GlobaleSucheMenuPlaywrightIT,
              RessourcenMarkePlaywrightIT) pruefen das Zusammenspiel mit den herausgeloesten Modulen; alle 13
              kommen nur als test-Abhaengigkeit, damit der Test-Classpath derselbe bleibt wie vorher.
              Folgepunkt (Option 2): Huellen-Testeinrichtung in den Modul-Repos, dann faellt das weg. -->
