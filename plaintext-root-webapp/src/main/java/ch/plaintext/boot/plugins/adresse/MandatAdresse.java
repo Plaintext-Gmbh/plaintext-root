@@ -11,7 +11,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
 import lombok.Data;
+import lombok.Getter;
 
 import java.time.Instant;
 
@@ -39,8 +41,9 @@ public class MandatAdresse {
     /** What {@link AdressController} answers under this address; proves that it leads to this installation. */
     private String pruefwert;
 
-    /** Used for links in mails. */
-    private boolean haupt;
+    /** Used for links in mails. TRUE or null, never FALSE: the unique constraint allows one TRUE per tenant and ignores null. */
+    @Getter(AccessLevel.NONE)
+    private Boolean haupt;
 
     private int fehlversuche;
 
@@ -52,4 +55,12 @@ public class MandatAdresse {
 
     @Column(name = "erstellt_von")
     private String erstelltVon;
+
+    public boolean isHaupt() {
+        return Boolean.TRUE.equals(haupt);
+    }
+
+    public void setHaupt(boolean haupt) {
+        this.haupt = haupt ? Boolean.TRUE : null;
+    }
 }

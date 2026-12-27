@@ -373,6 +373,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- The public demos run on H2: MigrationenAufH2Test (Karte 3280). -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Playwright (Browser-basierte Integration Tests) -->
         <dependency>
             <groupId>com.microsoft.playwright</groupId>

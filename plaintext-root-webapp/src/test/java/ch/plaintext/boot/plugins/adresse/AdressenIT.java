@@ -439,7 +439,7 @@ class AdressenIT {
     void entferntWaehrendDerPruefung_bleibtEntfernt() {
         alsAdmin("STUDIO-A");
         when(pruefung.fuehrtHierher(eq(A), anyString())).thenAnswer(x -> {
-            jdbc.update("UPDATE mandat_adresse SET status = 'ENTFERNT', haupt = FALSE WHERE adresse = ?", A); // the second administrator
+            jdbc.update("UPDATE mandat_adresse SET status = 'ENTFERNT', haupt = NULL WHERE adresse = ?", A); // the second administrator
             return true;
         });
         wieInEinemSeitenaufruf(() -> assertThat(service.jetztPruefen(A)).isEqualTo(Status.ENTFERNT));

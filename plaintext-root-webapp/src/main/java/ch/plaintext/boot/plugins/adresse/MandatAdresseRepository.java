@@ -24,8 +24,8 @@ public interface MandatAdresseRepository extends JpaRepository<MandatAdresse, Lo
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<MandatAdresse> findWithLockById(Long id);
 
-    /** One statement, so that the partial unique index never sees two main addresses of a tenant. */
+    /** One statement, so that the unique constraint never sees two main addresses of a tenant. */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("UPDATE MandatAdresse a SET a.haupt = FALSE WHERE a.mandat = ?1 AND a.haupt = TRUE")
+    @Query("UPDATE MandatAdresse a SET a.haupt = NULL WHERE a.mandat = ?1 AND a.haupt = TRUE")
     void ohneHauptadresse(String mandat);
 }

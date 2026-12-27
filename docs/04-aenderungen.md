@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-27 | 3280 | `V1798286010__mandat_adresse.sql` runs on H2 too: `haupt` is TRUE or NULL with `UNIQUE (mandat, haupt)` instead of a partial index. `MigrationenAufH2Test` runs all migrations of root on H2, so the CI turns red the next time |
 | 2026-12-27 | 3339 | `template.xhtml`: `<html lang>` carries the language the texts are shown in (`I18nEL.getLanguage`) instead of always `de`. Screen readers and `tour.js` read it, so the buttons of the tour appear in the language of the user. The locale for dates and numbers is unchanged |
 | 2026-12-26 | 3280 | One address per tenant: table `mandat_adresse`, `AdressenService`, `AdressFilter` in the security chain, hourly `AdressenCron`, page `mandat-adressen.xhtml` and six MCP tools. Interface `MandatAdressen` for modules; `EigeneAdresse` and the links of registration, password reset and magic link use the main address of the tenant first. Off without `plaintext.adressen.endung` ([security/TENANT_ADDRESSES.md](security/TENANT_ADDRESSES.md)) |
 | 2026-12-26 | 3277 | archtests: `PlaintextI18nWiderspruchTest` also compares with the released `plaintext-guild-…` modules. Only new or changed translations count, as before |
