@@ -142,6 +142,9 @@ public class SetupConfigService implements ISetupConfigService {
      */
     public SetupConfig appweit() {
         SetupConfig app = new SetupConfig();
+        // Switched off, the provider chosen last stays remembered for the next time.
+        repository.findAll().stream().map(SetupConfig::getOidcAutoRedirectConfigId).filter(java.util.Objects::nonNull)
+                .findFirst().ifPresent(app::setOidcAutoRedirectConfigId);
         findFirstWithOidcAutoRedirect().ifPresent(c -> {
             app.setOidcAutoRedirectEnabled(true);
             app.setOidcAutoRedirectConfigId(c.getOidcAutoRedirectConfigId());

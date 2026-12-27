@@ -47,7 +47,7 @@ exhaustive.
 - The switch «Obere Leiste» in the gear menu and `POST /api/kopfzeile/topbar`; it is on the page under Admin (Karte 3340).
 
 ### Security
-- The save actions of the former setup page check the role ROOT themselves, not only the page (Karte 3340).
+- The save and delete actions of the former pages «Setup» and «Settings» check the role ROOT themselves, not only the page (Karte 3340).
 
 ## [3.223.0] - 2026-12-27
 

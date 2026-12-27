@@ -40,6 +40,22 @@ class SettingsBackingBeanTest {
         bean = new SettingsBackingBean();
         bean.setService(service);
         bean.setSecurity(security);
+        org.mockito.Mockito.lenient().when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+    }
+
+    @Test
+    void ohneRootWirdWederGespeichertNochGeloescht() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(false);
+        Setting eintrag = new Setting();
+        eintrag.setKey("a.b");
+        eintrag.setMandat("alpha");
+        bean.setSelected(eintrag);
+        try (var meldungen = org.mockito.Mockito.mockStatic(ch.plaintext.boot.plugins.jsf.FacesMessages.class)) {
+            bean.save();
+            bean.delete();
+        }
+        org.mockito.Mockito.verifyNoInteractions(service);
+        assertThat(bean.getSelected()).isSameAs(eintrag);
     }
 
     // --- onLoad ---

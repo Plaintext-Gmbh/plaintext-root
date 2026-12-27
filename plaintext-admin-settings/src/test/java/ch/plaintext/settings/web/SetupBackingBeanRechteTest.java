@@ -82,6 +82,20 @@ class SetupBackingBeanRechteTest {
     }
 
     @Test
+    void ausgeschalteterRedirectBehaeltDenGewaehltenAnbieter() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        standard.setOidcAutoRedirectConfigId(7L);
+        bean.loadData();
+        assertFalse(bean.isOidcAutoRedirectEnabled());
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.saveLoginSettings();
+        }
+        assertEquals(7L, standard.getOidcAutoRedirectConfigId());
+        assertEquals(7L, alpha.getOidcAutoRedirectConfigId());
+        verify(repository, atLeastOnce()).save(any());
+    }
+
+    @Test
     void alteWerteEinesAnderenMandatsWerdenGezeigt() {
         when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
         standard.setTotpEnabled(true);
