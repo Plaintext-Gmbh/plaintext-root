@@ -11,8 +11,8 @@ import java.time.Duration;
 import java.time.Instant;
 
 /**
- * Karte 3156: the provider vouches for the address, but there is an account with it already. Whoever signs in has to prove the
- * mailbox to this application, in the same browser, before the two are linked. The failed sign-in leaves this exception in the
+ * Karte 3156: first sign-in with a provider account. Whoever signs in has to prove the mailbox to this application, in the
+ * same browser, before an account is linked or created. The failed sign-in leaves this exception in the
  * session ({@code WebAttributes.AUTHENTICATION_EXCEPTION}), which is what binds it to the browser.
  */
 @Getter
@@ -25,7 +25,7 @@ public class KontoBestaetigen extends OAuth2AuthenticationException {
     private final Instant seit = Instant.now();
 
     KontoBestaetigen(String benutzername, String oidcSubject) {
-        super(new OAuth2Error("konto_bestaetigen"), "Bestehendes Konto: zuerst mit einem Code per E-Mail bestätigen");
+        super(new OAuth2Error("konto_bestaetigen"), "Zuerst mit einem Code per E-Mail bestätigen");
         this.benutzername = benutzername;
         this.oidcSubject = oidcSubject;
     }

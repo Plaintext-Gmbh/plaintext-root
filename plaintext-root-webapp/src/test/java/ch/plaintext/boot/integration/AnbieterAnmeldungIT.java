@@ -62,7 +62,7 @@ import static org.mockito.Mockito.when;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.docker.compose.enabled=false", "plaintext.login.art=email-code", "plaintext.email-anmeldung.anbieter=google",
         "plaintext.baseurl=http://eigene.example", "plaintext.rate-limit.login.max-requests=1000",
-        "plaintext.selfservice.default-mandat=default", "PLAINTEXT_COOKIE_SECURE=false"})
+        "plaintext.selfservice.default-mandat=default", "plaintext.selfservice.standard-rollen=terminbuchung", "PLAINTEXT_COOKIE_SECURE=false"})
 @ActiveProfiles("test")
 class AnbieterAnmeldungIT {
 
@@ -176,13 +176,19 @@ class AnbieterAnmeldungIT {
         }
 
         String mitCode(String email) throws Exception {
+            String code = mail(email, "([0-9]{3} [0-9]{3})</p>");
+            get("/anmelden/code");
+            return ziel(post("/anmelden/code", "code", code));
+        }
+
+        /** Asks for the mail in this browser; returns what the pattern finds in it. */
+        String mail(String email, String muster) throws Exception {
             AnbieterAnmeldungIT.this.post.clear();
             get("/anmelden");
             post("/anmelden", "email", email);
-            get("/anmelden/code");
-            Matcher m = Pattern.compile("([0-9]{3} [0-9]{3})</p>").matcher(AnbieterAnmeldungIT.this.post.poll(5, TimeUnit.SECONDS));
+            Matcher m = Pattern.compile(muster).matcher(AnbieterAnmeldungIT.this.post.poll(5, TimeUnit.SECONDS));
             assertThat(m.find()).isTrue();
-            return ziel(post("/anmelden/code", "code", m.group(1)));
+            return m.group(1);
         }
 
         boolean angemeldet() throws Exception {
@@ -212,9 +218,46 @@ class AnbieterAnmeldungIT {
     @Test
     void neueKundin_kontoMitDenRollenDerInstanz_undZurueckZurAuswahl() throws Exception {
         Browser b = new Browser();
-        assertThat(b.weiterMitGoogle("sub-neu", "neu@example.com", true)).isEqualTo("/myuser.html?wahl=7");
-        assertThat(b.angemeldet()).isTrue();
-        assertThat(users.findByUsername("neu@example.com").getRoles()).containsExactlyInAnyOrder("user", "terminbuchung", "PROPERTY_MANDAT_DEFAULT");
+        assertThat(b.weiterMitGoogle("sub-neu", "neu@example.com", true)).isEqualTo("/anmelden?anbieter=fehler");
+        assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("einmal mit einem Code", "value=\"neu@example.com\"");
+        assertThat(b.angemeldet()).isFalse();
+        assertThat(users.findByUsername("neu@example.com")).isNull();
+
+        assertThat(b.mitCode("neu@example.com")).isEqualTo("/myuser.html?wahl=7");
+        assertThat(users.findByUsername("neu@example.com").getOidcSubject()).isEqualTo("sub-neu");
+        assertThat(users.findByUsername("neu@example.com").getRoles()).containsExactlyInAnyOrder("user", "terminbuchung", "PROPERTY_MANDAT_default");
+        Browser spaeter = new Browser();
+        assertThat(spaeter.weiterMitGoogle("sub-neu", "neu@example.com", true)).isEqualTo("/myuser.html?wahl=7");
+        assertThat(spaeter.angemeldet()).isTrue();
+    }
+
+    /** The code counts in the browser of the provider sign-in only, whatever happens in any other one. */
+    @Test
+    void neueAdresse_mailInAnderemBrowserEingeloest_verknuepftNichts() throws Exception {
+        String email = "frei@example.com";
+        Browser erster = new Browser();
+        assertThat(erster.weiterMitGoogle("sub-a", email, true)).isEqualTo("/anmelden?anbieter=fehler");
+        String token = erster.mail(email, "/anmelden/link\\?token=([A-Za-z0-9_-]+)");
+        assertThat(users.findByUsername(email)).isNull();
+
+        Browser anderer = new Browser();
+        anderer.get("/anmelden/link?token=" + token);
+        anderer.post("/anmelden/link", "token", token);
+        assertThat(anderer.angemeldet()).isTrue();
+        assertThat(users.findByUsername(email).getOidcSubject()).isNull();
+        assertThat(erster.angemeldet()).isFalse();
+
+        assertThat(erster.weiterMitGoogle("sub-a", email, true)).isEqualTo("/anmelden?anbieter=fehler");
+        assertThat(new Browser().mitCode(email)).isEqualTo("/myuser.html?wahl=7");
+        assertThat(erster.angemeldet()).isFalse();
+        assertThat(users.findByUsername(email).getOidcSubject()).isNull();
+
+        Browser eigener = new Browser();
+        eigener.weiterMitGoogle("sub-b", email, true);
+        eigener.mitCode(email);
+        assertThat(users.findByUsername(email).getOidcSubject()).isEqualTo("sub-b");
+        assertThat(erster.weiterMitGoogle("sub-a", email, true)).isEqualTo("/anmelden?anbieter=fehler");
+        assertThat(erster.angemeldet()).isFalse();
     }
 
     @Test
@@ -251,7 +294,7 @@ class AnbieterAnmeldungIT {
 
         Browser b = new Browser();
         b.weiterMitGoogle("sub-kundin", "kundin@example.com", true);
-        assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("gibt es schon ein Konto", "value=\"kundin@example.com\"");
+        assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("einmal mit einem Code", "value=\"kundin@example.com\"");
         assertThat(b.mitCode("kundin@example.com")).isEqualTo("/myuser.html?wahl=7");
         assertThat(users.findByUsername("kundin@example.com").getOidcSubject()).isEqualTo("sub-kundin");
         Browser spaeter = new Browser();

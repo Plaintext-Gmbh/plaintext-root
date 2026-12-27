@@ -164,7 +164,7 @@ class EmailAnmeldungControllerTest {
         mvc.perform(mit(get("/anmelden?anbieter=fehler"))).andExpect(content().string(containsString("nicht bestätigt")));
         wartendesKonto(true);
         mvc.perform(mit(get("/anmelden?anbieter=fehler")))
-                .andExpect(content().string(allOf(containsString("schon ein Konto"), containsString("value=\"" + EMAIL + "\""))));
+                .andExpect(content().string(allOf(containsString("einmal mit einem Code"), containsString("value=\"" + EMAIL + "\""))));
     }
 
     private KontoBestaetigen wartendesKonto(boolean gilt) {
