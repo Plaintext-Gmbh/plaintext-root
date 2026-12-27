@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Every confirmation dialog opens with "No" focused, so the Enter key no longer confirms by accident. Applies to all applications and to
+  dialogs of modules (Karte 3243).
+
 ## [3.221.0] - 2026-12-26
 
 ### Added

@@ -554,6 +554,13 @@ class ZeilenklickZweiTabsPlaywrightIT {
             zeile(tabA, name).locator(sperren).click();
             tabA.locator(".ui-confirm-dialog-message:has-text('CalDAV'), .ui-confirmdialog:has-text('CalDAV')").first().waitFor();
             assertFalse(userRepository.findByUsername(name).isGesperrt(), "Erst nach der Rückfrage");
+            Locator nein = tabA.locator(".ui-confirmdialog-no:visible");
+            tabA.waitForCondition(() -> (Boolean) nein.evaluate("e => e === document.activeElement"));
+            tabA.keyboard().press("Enter");
+            nein.waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
+            assertFalse(userRepository.findByUsername(name).isGesperrt(), "«Nein» ist vorgewählt, die Eingabetaste sperrt nicht");
+
+            zeile(tabA, name).locator(sperren).click();
             tabA.locator(".ui-confirmdialog-yes:visible").click();
             zeile(tabA, name).locator(".ui-tag:has-text('Gesperrt')").waitFor();
             assertTrue(userRepository.findByUsername(name).isGesperrt());
