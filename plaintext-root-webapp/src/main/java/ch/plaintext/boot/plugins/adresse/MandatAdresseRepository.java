@@ -28,4 +28,12 @@ public interface MandatAdresseRepository extends JpaRepository<MandatAdresse, Lo
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE MandatAdresse a SET a.haupt = FALSE WHERE a.mandat = ?1 AND a.haupt = TRUE")
     void ohneHauptadresse(String mandat);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM MandatAdresse a WHERE LOWER(a.mandat) = ?1 AND a.status = WARTET")
+    int loescheWartende(String mandat);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE MandatAdresse a SET a.mandat = '', a.status = ENTFERNT, a.haupt = FALSE, a.erstelltVon = NULL WHERE LOWER(a.mandat) = ?1")
+    int sperreOhneMandat(String mandat);
 }

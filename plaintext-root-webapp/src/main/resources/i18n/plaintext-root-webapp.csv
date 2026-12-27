@@ -692,6 +692,9 @@ Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-
 Entfernt, der Name bleibt für Sie reserviert;en;Removed, the name stays reserved for you
 Entfernt, der Name bleibt für Sie reserviert;fr;Supprimée, le nom vous reste réservé
 Entfernt, der Name bleibt für Sie reserviert;it;Rimosso, il nome resta riservato a voi
+Gesperrt, der Mandant ist gelöscht;en;Reserved, the tenant was deleted
+Gesperrt, der Mandant ist gelöscht;fr;Réservé, le mandant est supprimé
+Gesperrt, der Mandant ist gelöscht;it;Riservato, il mandante è stato eliminato
 Reservierung aufheben;en;Release reservation
 Reservierung aufheben;fr;Lever la réservation
 Reservierung aufheben;it;Annulla la riserva

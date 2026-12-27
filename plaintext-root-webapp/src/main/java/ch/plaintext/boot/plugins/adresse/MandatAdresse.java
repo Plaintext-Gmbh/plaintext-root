@@ -24,6 +24,9 @@ public class MandatAdresse {
     /** Whatever was {@link #AKTIV} once stays with its tenant: old links must never lead to another one. {@link #ENTFERNT} keeps the name. */
     public enum Status { WARTET, AKTIV, STILLGELEGT, ENTFERNT }
 
+    /** Tenant of a name that stays reserved after its tenant was deleted. */
+    static final String OHNE_MANDAT = "";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -52,4 +55,8 @@ public class MandatAdresse {
 
     @Column(name = "erstellt_von")
     private String erstelltVon;
+
+    public boolean isOhneMandat() {
+        return OHNE_MANDAT.equals(mandat);
+    }
 }
