@@ -180,6 +180,42 @@ class EinstellungenPlaywrightIT {
         assertEquals(List.of(), jsFehler);
     }
 
+    @Test
+    void erweitertAnlegenAendernLoeschen() {
+        Page seite = angemeldet("ei-root-erweitert", "alpha", "light", 1440, "USER", "ROOT");
+        seite.navigate(url("/setup.html"));
+        seite.locator("summary", new Page.LocatorOptions().setHasText("Erweitert")).click();
+        Locator dialog = seite.locator("#erweitert\\:settingDialog");
+        Locator zeile = seite.locator("#erweitert\\:tbl tbody tr", new Page.LocatorOptions().setHasText("probe.karte3340"));
+
+        knopf(seite, "Neue Einstellung").click();
+        dialog.locator("input[type=text]").first().fill("probe.karte3340");
+        dialog.locator("textarea").first().fill("eins");
+        dialog.locator("button", new Locator.LocatorOptions().setHasText("Speichern")).click();
+        assertThat(dialog).isHidden();
+        assertThat(zeile).containsText("eins");
+        assertEquals("eins", settings.getString("probe.karte3340", "alpha"));
+
+        zeile.click();
+        assertThat(knopf(seite, "Bearbeiten")).isEnabled();
+        knopf(seite, "Bearbeiten").click();
+        dialog.locator("textarea").first().fill("zwei");
+        dialog.locator("button", new Locator.LocatorOptions().setHasText("Speichern")).click();
+        assertThat(dialog).isHidden();
+        assertThat(zeile).containsText("zwei");
+        assertEquals("zwei", settings.getString("probe.karte3340", "alpha"));
+
+        knopf(seite, "Löschen").click();
+        seite.locator(".ui-confirmdialog-yes").first().click();
+        assertThat(zeile).hasCount(0);
+        assertNull(settings.getString("probe.karte3340", "alpha"));
+        assertEquals(List.of(), jsFehler);
+    }
+
+    private static Locator knopf(Page seite, String text) {
+        return seite.locator("#erweitert button", new Page.LocatorOptions().setHasText(text)).first();
+    }
+
     private void waehleFarbe(Page seite) {
         UserPreference wahl = einstellungen.findByUniqueId("ei-kundin");
         wahl.setFarbwahl(UserPreference.FARBE_GEWAEHLT);

@@ -170,7 +170,19 @@ public class SettingsBackingBean implements Serializable {
         }
     }
 
+    /** Karte 3340: checked on the action itself, the bean lives in the session and outlasts a change of roles. */
+    private boolean verweigert() {
+        if (security.ifGranted("ROLE_ROOT")) {
+            return false;
+        }
+        addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Nur ROOT darf das ändern");
+        return true;
+    }
+
     public void save() {
+        if (verweigert()) {
+            return;
+        }
         if (selected == null) {
             addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Einstellung ausgewählt");
             return;
@@ -198,6 +210,9 @@ public class SettingsBackingBean implements Serializable {
     }
 
     public void delete() {
+        if (verweigert()) {
+            return;
+        }
         if (selected == null) {
             addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Einstellung ausgewählt");
             return;

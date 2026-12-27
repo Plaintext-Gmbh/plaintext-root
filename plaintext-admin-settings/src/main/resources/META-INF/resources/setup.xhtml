@@ -322,7 +322,7 @@
 
                     <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      action="#{settingsBackingBean.save()}"
-                                     update="fm:tbl fm:loeschen eintrag"
+                                     update="tbl loeschen eintrag"
                                      process="settingDialog"
                                      oncomplete="if (args &amp;&amp; !args.validationFailed) PF('dlg').hide()"/>
                 </h:panelGroup>
