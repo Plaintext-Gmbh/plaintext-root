@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Shared rule `modul-daten` (`PlaintextModulDatenTest`): every entity of a module is listed in `ModuleDescriptor.entities()` or excepted
+  with a reason in `plaintext-arch-allowlist.txt`. **Consumers on the bump:** add a missing entity, or a line
+  `modul-daten <entity>  # <reason>` if its table is meant to stay out of export and clearing. The line can be added before the bump
+  (Karte 3259).
+- root checks its own tables: `TabellenSichernUndLeerenTest` turns red when a migration adds a table that is neither registered nor listed
+  there with a reason. `mandat_adresse` stays out on purpose (Karte 3346).
+
 ## [3.222.0] - 2026-12-27
 
 ### Added
