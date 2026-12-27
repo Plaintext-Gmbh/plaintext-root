@@ -40,7 +40,7 @@ public class FeldgrenzeConfig {
     /** Vorgabe aus Karte 3377; die app-Konfiguration (Karte 3375) nennt denselben Wert. */
     public static final int MAX_PARAMETER_VORGABE = 5000;
 
-    /** Tomcat-11-Default (Haertung seit 10.1.16, CVE-2024-50379). */
+    /** Tomcat-11-Default; gemessen antwortet Tomcat ab 1001 Feldern mit HTTP 400 (Karte 3375). */
     static final int TOMCAT_DEFAULT = 1000;
 
     @Bean
