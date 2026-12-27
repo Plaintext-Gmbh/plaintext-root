@@ -25,6 +25,9 @@ exhaustive.
   (Karte 3259).
 - root checks its own tables: `TabellenSichernUndLeerenTest` turns red when a migration adds a table that is neither registered nor listed
   there with a reason. `mandat_adresse` stays out on purpose (Karte 3346).
+### Changed
+- User list: the buttons of a row follow user name and tenant and are visible at 1280 px without scrolling sideways. Columns arranged by a person
+  stay as they are.
 
 ## [3.222.0] - 2026-12-27
 

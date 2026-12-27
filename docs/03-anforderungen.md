@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-27 | 3348 | In the user list all buttons of a row shall be visible at 1280 px without scrolling sideways, no column may be lost | The table is about 310 px wider than the page. Holding four columns at the right edge needs fixed offsets, but the widths belong to each person; so the button columns move next to the name and the tenant | implemented |
 | 2026-12-27 | 3339 | Pages shall name the language they are shown in, and the tour shall speak it too | The page frame knew only the locale of the view, which is always German. Same source as the texts, applications with their own `languageBean` keep theirs | implemented |
 | 2026-12-26 | 3282 | Admins shall be able to hide the whole top bar for their tenant, also by MCP | The bar holds the menu, so whoever needs it keeps it (administration, several tenants, signed in as somebody else, roles named by the instance). Account, language and sign-out move to the footer; links between pages are up to the module | in review |
 | 2026-12-26 | 3258 | Recording the session must not hold up a request when no database connection is free | The switch per tenant is read by the writer, which already runs beside the request; the tenant still comes from the request. No cache, so switching takes effect at once | implemented |
