@@ -34,6 +34,7 @@ exhaustive.
   dialogs of modules (Karte 3243).
 
 ### Fixed
+- The colour choice after the first sign-in no longer covers dialogs: it lies below them, above the page (Karte 3354).
 - «Light-Logo hochgeladen» and «Dark-Logo hochgeladen» are translated completely (Karte 3286).
 
 ## [3.221.0] - 2026-12-26
