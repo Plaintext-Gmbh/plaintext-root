@@ -231,7 +231,7 @@
                                      btnClass="ui-button-danger" btnRendered="#{!obj.gesperrt}"
                                      btnDisabled="#{myUserBackingBean.istEigenesKonto(obj.id)}"
                                      header="#{i18n.t('Konto sperren')}"
-                                     message="#{i18n.t('Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Die Daten bleiben erhalten. Eigene Zugänge für Kalender und Kontakte (CalDAV, CardDAV) laufen weiter. Konto sperren?')}"/>
+                                     message="#{i18n.t('Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Auch ihre Zugänge für Kalender und Kontakte (CalDAV, CardDAV) enden. Die Daten bleiben erhalten. Konto sperren?')}"/>
                     <pt:zeilenAktion action="#{myUserBackingBean.entsperrenBySchluessel()}" key="#{obj.username}"
                                      update="fm:tbl" title="#{i18n.t('Konto entsperren')}" icon="pi pi-lock-open"
                                      btnRendered="#{obj.gesperrt}"

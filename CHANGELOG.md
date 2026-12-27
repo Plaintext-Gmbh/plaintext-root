@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- The question before locking an account says that CalDAV and CardDAV access ends too. This needs `plaintext-modul-kalenderhost` 3.3.2 and
+  `plaintext-modul-kontakte` 3.2.14 or newer; with older modules that access keeps working (Karte 3243).
+
 ## [3.221.0] - 2026-12-26
 
 ### Added
