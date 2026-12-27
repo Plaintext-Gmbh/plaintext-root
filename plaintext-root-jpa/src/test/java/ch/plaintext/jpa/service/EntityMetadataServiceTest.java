@@ -8,8 +8,11 @@ import ch.plaintext.jpa.model.FieldMetadata;
 import jakarta.persistence.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -228,6 +231,17 @@ class EntityMetadataServiceTest {
         private String ticketCode;
         private String tokenName;
         private Long oidcAutoRedirectConfigId;
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"password", "passwort", "token", "secret", "hash", "encrypted", "chiffre", "session-id", "recovery-codes",
+            "api-key", "private-key", "webhook-key", "autologin-key", "ticket-code", "token-signal"})
+    void istVerborgen_kenntJedeEndung(String endung) {
+        String ohneStrich = endung.replace("-", "");
+        for (String name : List.of(endung, ohneStrich, "dienst." + endung, "dienst" + ohneStrich.toUpperCase(Locale.ROOT))) {
+            assertTrue(EntityMetadataService.istVerborgen(name), name);
+            assertFalse(EntityMetadataService.istVerborgen(name + "Art"), name + "Art");
+        }
     }
 
     @Test

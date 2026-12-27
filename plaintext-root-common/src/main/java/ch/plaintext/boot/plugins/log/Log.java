@@ -36,7 +36,7 @@ public final class Log {
      * long parts belong to the key (JWT). No {@code =} in the classes, or a path of only {@code =} costs quadratic time. The same rule is in the nginx access log format.
      */
     private static final Pattern SCHLUESSEL_IM_PFAD = Pattern.compile("(?:(?<=/ticket/)|(?<=[/=])(?=[\\w%~+-]{20})"
-            + "(?=[a-zA-Z_%~+-]*[0-9]|(?:[a-z_%~+-]*[A-Z]){3}))([\\w%~+-]{4})[\\w%~+-]{4,}+(?:\\.[\\w-]{6,}+)*+"
+            + "(?=[a-zA-Z_%~+-]*\\d|(?:[a-z_%~+-]*[A-Z]){3}))([\\w%~+-]{4})[\\w%~+-]{4,}+(?:\\.[\\w-]{6,}+)*+"
             + "(?=(?:\\.[A-Za-z0-9]{1,5})?\\.*(?:[^\\w.%~+-]|$))");
 
     private Log() {

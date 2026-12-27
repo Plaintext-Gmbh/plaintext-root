@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /**
  * Service to analyze JPA entities using reflection
@@ -37,16 +37,15 @@ public class EntityMetadataService {
      * the generic data management — ciphertexts/secrets/hashes (e.g. {@code SecretEntry.wertEncrypted},
      * documented in the code as "NIE im UI anzeigen (one-way)"). Defense in depth on top of the
      * entity exclusion list in EntityRegistryService. Matched case-insensitively by suffix (Karte 3050):
-     * modules prefix the names ({@code imapPassword}, {@code publicToken}), an exact list missed those.
+     * modules prefix the names ({@code imapPassword}, {@code publicToken}), an exact list missed those. Hyphens are ignored.
      */
-    private static final Pattern SENSITIVE_FIELDS = Pattern.compile(
-            ".*(password|passwort|token|secret|hash|encrypted|chiffre|session-?id|recovery-?codes"
-                    + "|api-?key|private-?key|webhook-?key|autologin-?key|ticket-?code|token-?signal)",
-            Pattern.CASE_INSENSITIVE);
+    private static final List<String> SENSITIVE_SUFFIXES = List.of("password", "passwort", "token", "secret", "hash", "encrypted",
+            "chiffre", "sessionid", "recoverycodes", "apikey", "privatekey", "webhookkey", "autologinkey", "ticketcode", "tokensignal");
 
     /** Karte 3255: ein Feld, das Tabelle, Dialog und Export der Datenverwaltung nicht zeigen. */
     public static boolean istVerborgen(String feldname) {
-        return SENSITIVE_FIELDS.matcher(feldname).matches();
+        String name = feldname.replace("-", "").toLowerCase(Locale.ROOT);
+        return SENSITIVE_SUFFIXES.stream().anyMatch(name::endsWith);
     }
 
     public EntityDescriptor analyzeEntity(Class<?> entityClass) {
