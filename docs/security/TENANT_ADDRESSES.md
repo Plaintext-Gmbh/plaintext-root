@@ -51,6 +51,7 @@ graph LR
 
 **An address that was active once stays with its tenant.** Removing it only takes it out of service (`ENTFERNT`): DNS still leads here, so another
 tenant entering the name would get the visitors of old links at once. The tenant itself can enter it again; only `ROOT` releases it.
+That outlives the tenant: when it is deleted, the name stays reserved without tenant and person, and only `ROOT` sees and releases it.
 
 An address counts only after the check: the application calls it from outside and expects the value it stored for it. That proves DNS,
 proxy and certificate in one go. `AdressenCron` repeats it every hour, switches waiting addresses on and suspends one after 24 failures

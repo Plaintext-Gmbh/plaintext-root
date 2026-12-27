@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Deleting a tenant no longer frees its addresses: a name that was ever active stays reserved, without tenant and person, and only `ROOT`
+  releases it (Karte 3280).
+
 ## [3.222.0] - 2026-12-27
 
 ### Added

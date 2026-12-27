@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.adresse;
 
+import ch.plaintext.MandantDaten;
 import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.boot.plugins.adresse.MandatAdresse.Status;
 import ch.plaintext.boot.plugins.log.Log;
@@ -38,6 +39,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Card 3280: which tenant belongs to which address, and who may change that.
@@ -49,7 +51,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @Slf4j
-public class AdressenService implements MandatAdressen {
+public class AdressenService implements MandatAdressen, MandantDaten {
 
     /** An address that failed this many hourly checks in a row is taken out of service; a short outage must not do that. */
     static final int MAX_FEHLVERSUCHE = 24;
@@ -229,8 +231,10 @@ public class AdressenService implements MandatAdressen {
 
     // ------------------------------------------------------------------ Administration, always in the active tenant
 
+    /** ROOT also sees the names left over from deleted tenants, nobody else could release them. */
     public List<MandatAdresse> adressen() {
-        return repository.findByMandatOrderByAdresse(verwaltetesMandat());
+        List<MandatAdresse> eigene = repository.findByMandatOrderByAdresse(verwaltetesMandat());
+        return isDarfFreigeben() ? Stream.concat(eigene.stream(), repository.findByMandatOrderByAdresse(MandatAdresse.OHNE_MANDAT).stream()).toList() : eigene;
     }
 
     /** @param eingabe the first part ({@code studio-a}) or the whole address */
@@ -292,13 +296,32 @@ public class AdressenService implements MandatAdressen {
 
     /** Gives the name of a removed address back to everybody. */
     public void freigeben(String adresse) {
-        MandatAdresse a = eigene(adresse);
+        String name = adresse == null ? "" : adresse.strip();
+        MandatAdresse a = adressen().stream().filter(x -> x.getAdresse().equalsIgnoreCase(name)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Diese Adresse gibt es hier nicht."));
         if (!isDarfFreigeben()) {
             throw new AccessDeniedException("Eine reservierte Adresse gibt nur ROOT frei");
         }
         transaktion.executeWithoutResult(t -> repository.delete(gesperrt(a).filter(b -> b.getStatus() == Status.ENTFERNT)
                 .orElseThrow(() -> new IllegalArgumentException("Entfernen Sie die Adresse zuerst."))));
         geaendert("freigegeben", a);
+    }
+
+    @Override
+    public String modul() {
+        return "adressen";
+    }
+
+    /**
+     * The tenant is being deleted. A name that was ever active stays reserved, without tenant and person: DNS still leads here, so the
+     * next one to enter it would get the visitors. Runs before the deletion takes every row with the name of the tenant.
+     */
+    @Override
+    public int loesche(String mandat) {
+        String m = mandat.toLowerCase(Locale.ROOT);
+        Integer n = transaktion.execute(t -> repository.loescheWartende(m) + repository.sperreOhneMandat(m));
+        tabelle = null;
+        return n;
     }
 
     public boolean isDarfFreigeben() {
@@ -354,7 +377,11 @@ public class AdressenService implements MandatAdressen {
         if (!isAn() || auth == null || auth.getAuthorities().stream().noneMatch(r -> "ROLE_ADMIN".equals(r.getAuthority()) || "ROLE_ROOT".equals(r.getAuthority()))) {
             throw new AccessDeniedException("Adressen verwaltet nur ein Administrator");
         }
-        return PlaintextSecurityHolder.getMandat().toLowerCase(Locale.ROOT);
+        String mandat = PlaintextSecurityHolder.getMandat().toLowerCase(Locale.ROOT);
+        if (mandat.isBlank()) { // would match the names left over from deleted tenants
+            throw new AccessDeniedException("Adressen verwaltet nur ein Administrator");
+        }
+        return mandat;
     }
 
     private void geaendert(String was, MandatAdresse a) {
