@@ -12,16 +12,6 @@ exhaustive.
 
 ## [Unreleased]
 
-### Changed
-- With the sign-in by e-mail code, the first sign-in with a provider asks for one code for new addresses as well. New addresses therefore need
-  self-registration and get the roles of `plaintext.selfservice.standard-rollen`. Applications with the ordinary login page are unchanged (Karte 3156).
-
-## [3.223.0] - 2026-12-27
-
-### Fixed
-- The calendar no longer warns about tokens of AI connections that renew themselves. If the right to renew ends first, the entry asks to
-  sign in again (Karte 3338).
-- The colour choice after the first sign-in no longer covers dialogs: it lies below them, above the page (Karte 3354).
 ### Added
 - Shared rule `modul-daten` (`PlaintextModulDatenTest`): every entity of a module is listed in `ModuleDescriptor.entities()` or excepted
   with a reason in `plaintext-arch-allowlist.txt`. **Consumers on the bump:** add a missing entity, or a line
@@ -29,12 +19,26 @@ exhaustive.
   (Karte 3259).
 - root checks its own tables: `TabellenSichernUndLeerenTest` turns red when a migration adds a table that is neither registered nor listed
   there with a reason. `mandat_adresse` stays out on purpose (Karte 3346).
+
 ### Changed
+- With the sign-in by e-mail code, the first sign-in with a provider asks for one code for new addresses as well. New addresses therefore need
+  self-registration and get the roles of `plaintext.selfservice.standard-rollen`. Applications with the ordinary login page are unchanged (Karte 3156).
 - User list: the buttons of a row follow user name and tenant and are visible at 1280 px without scrolling sideways. Columns arranged by a person
   stay as they are.
+- The CI signs in through `login.html` with a wrong and with the right password (`PasswortAnmeldungPlaywrightIT`). It replaces
+  `PlaywrightPageIT`, which never ran in the CI and whose pages `AllPagesSmokePlaywrightIT` already loads. Tests only, nothing changes
+  for consumers (Karte 3360).
+
 ### Fixed
 - Deleting a tenant no longer frees its addresses: a name that was ever active stays reserved, without tenant and person, and only `ROOT`
   releases it (Karte 3280).
+
+## [3.223.0] - 2026-12-27
+
+### Fixed
+- The calendar no longer warns about tokens of AI connections that renew themselves. If the right to renew ends first, the entry asks to
+  sign in again (Karte 3338).
+- The colour choice after the first sign-in no longer covers dialogs: it lies below them, above the page (Karte 3354).
 
 ## [3.222.0] - 2026-12-27
 
