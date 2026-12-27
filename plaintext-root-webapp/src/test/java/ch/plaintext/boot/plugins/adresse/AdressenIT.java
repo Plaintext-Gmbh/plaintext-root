@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.adresse;
 
+import ch.plaintext.admin.loeschung.MandantLoescher;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import org.springframework.orm.jpa.EntityManagerHolder;
@@ -116,6 +117,8 @@ class AdressenIT {
     JdbcTemplate jdbc;
     @Autowired
     EntityManagerFactory emf;
+    @Autowired
+    MandantLoescher loescher;
     @MockitoBean
     AdressPruefung pruefung;
     @MockitoBean
@@ -418,6 +421,37 @@ class AdressenIT {
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("root", "", "ROLE_ROOT", "PROPERTY_MANDAT_STUDIO-A"));
         assertThatThrownBy(() -> service.freigeben(A)).as("noch aktiv").isInstanceOf(IllegalArgumentException.class);
         service.entfernen(A);
+        service.freigeben(A);
+        alsAdmin("STUDIO-B");
+        assertThat(service.hinzufuegen(A).getMandat()).isEqualTo("studio-b");
+    }
+
+    @Test
+    void geloeschtesMandat_gibtSeineAdresseNichtFrei_nurRoot() {
+        adresse("wartet-studio.example", "studio-a", Status.WARTET);
+        adresse("still-studio.example", "studio-a", Status.STILLGELEGT);
+        jdbc.update("UPDATE mandat_adresse SET erstellt_von = 'inhaberin@example.com'");
+        when(pruefung.fuehrtHierher(anyString(), anyString())).thenReturn(true); // DNS still leads here
+
+        loescher.loesche("STUDIO-A", List.of());
+
+        assertThat(jdbc.queryForList("SELECT adresse || '|' || mandat || '|' || status || '|' || COALESCE(erstellt_von, '') FROM mandat_adresse "
+                + "WHERE adresse <> ? ORDER BY adresse", String.class, B)).containsExactly(A + "||ENTFERNT|", "still-studio.example||ENTFERNT|");
+        assertThat(jdbc.queryForObject("SELECT mandat FROM mandat_adresse WHERE adresse = ? AND haupt", String.class, B)).isEqualTo("studio-b");
+        service.allePruefen();
+        assertThat(service.ort(A)).isEqualTo(AdressenService.Ort.UNBEKANNT);
+
+        for (String admin : List.of("STUDIO-B", "STUDIO-A")) { // also a new tenant with the same name
+            alsAdmin(admin);
+            assertThatThrownBy(() -> service.hinzufuegen(A)).isInstanceOf(IllegalArgumentException.class);
+            assertThatThrownBy(() -> service.freigeben(A)).isInstanceOf(IllegalArgumentException.class);
+            assertThat(service.adressen()).extracting(MandatAdresse::getAdresse).doesNotContain(A);
+        }
+        alsAdmin("");
+        assertThatThrownBy(() -> service.hinzufuegen(A)).as("Konto ohne Mandat").isInstanceOf(AccessDeniedException.class);
+
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("root", "", "ROLE_ROOT", "PROPERTY_MANDAT_STUDIO-B"));
+        assertThat(service.adressen()).extracting(MandatAdresse::getAdresse).containsExactly(B, A, "still-studio.example");
         service.freigeben(A);
         alsAdmin("STUDIO-B");
         assertThat(service.hinzufuegen(A).getMandat()).isEqualTo("studio-b");

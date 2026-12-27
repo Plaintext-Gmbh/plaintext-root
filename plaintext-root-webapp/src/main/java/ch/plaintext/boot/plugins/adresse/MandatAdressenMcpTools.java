@@ -28,11 +28,11 @@ public class MandatAdressenMcpTools {
     private final AdressenService service;
 
     @McpTool(name = "list_mandat_adressen", description = "Listet die eigenen Adressen des aktuellen Mandanten mit Stand (WARTET, AKTIV, "
-            + "STILLGELEGT, ENTFERNT = nur noch reserviert) und Hauptadresse. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
+            + "STILLGELEGT, ENTFERNT = nur noch reserviert) und Hauptadresse. ROOT sieht auch die gesperrten Namen gelöschter Mandanten. Erfordert Scope ADMIN sowie die Rolle ADMIN oder ROOT.")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public String listMandatAdressen() {
         return antwort(() -> {
-            String liste = service.adressen().stream().map(a -> "- " + a.getAdresse() + " " + a.getStatus() + (a.isHaupt() ? " Hauptadresse" : ""))
+            String liste = service.adressen().stream().map(a -> "- " + a.getAdresse() + " " + a.getStatus() + (a.isHaupt() ? " Hauptadresse" : "") + (a.isOhneMandat() ? " (Mandant gelöscht)" : ""))
                     .collect(Collectors.joining("\n"));
             return liste.isEmpty() ? "Keine eigene Adresse. Möglich sind Namen mit der Endung " + service.getEndung() : liste;
         });

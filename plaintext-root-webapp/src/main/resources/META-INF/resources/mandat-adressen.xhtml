@@ -30,7 +30,8 @@
                             <h:outputText rendered="#{a.status eq 'AKTIV'}" styleClass="pt-chip pt-chip-ok" value="#{i18n.t('Aktiv')}"/>
                             <h:outputText rendered="#{a.status eq 'WARTET'}" styleClass="pt-chip pt-chip-warnung" value="#{i18n.t('Wartet auf die Prüfung')}"/>
                             <h:outputText rendered="#{a.status eq 'STILLGELEGT'}" styleClass="pt-chip pt-chip-warnung" value="#{i18n.t('Stillgelegt, führt nicht mehr hierher')}"/>
-                            <h:outputText rendered="#{a.status eq 'ENTFERNT'}" styleClass="pt-chip" value="#{i18n.t('Entfernt, der Name bleibt für Sie reserviert')}"/>
+                            <h:outputText rendered="#{a.status eq 'ENTFERNT' and not a.ohneMandat}" styleClass="pt-chip" value="#{i18n.t('Entfernt, der Name bleibt für Sie reserviert')}"/>
+                            <h:outputText rendered="#{a.ohneMandat}" styleClass="pt-chip" value="#{i18n.t('Gesperrt, der Mandant ist gelöscht')}"/>
                             <p:commandButton value="#{i18n.t('Jetzt prüfen')}" icon="pi pi-refresh" styleClass="ui-button-outlined"
                                              rendered="#{a.status ne 'ENTFERNT'}"
                                              action="#{mandatAdressenBackingBean.pruefen()}" process="@this" update="@form">
