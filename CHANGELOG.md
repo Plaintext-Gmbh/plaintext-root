@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- User list: the buttons of a row follow user name and tenant and are visible at 1280 px without scrolling sideways. Columns arranged by a person
+  stay as they are.
+
 ## [3.222.0] - 2026-12-27
 
 ### Added

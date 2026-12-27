@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-27 | 3348 | `useradmin.xhtml`: the columns with the buttons (edit, lock, remember-me, impersonate) follow user name and tenant, so they are visible at 1280 px with the menu open. No column is dropped. Whoever has arranged the columns keeps that order |
 | 2026-12-27 | 3339 | `template.xhtml`: `<html lang>` carries the language the texts are shown in (`I18nEL.getLanguage`) instead of always `de`. Screen readers and `tour.js` read it, so the buttons of the tour appear in the language of the user. The locale for dates and numbers is unchanged |
 | 2026-12-26 | 3280 | One address per tenant: table `mandat_adresse`, `AdressenService`, `AdressFilter` in the security chain, hourly `AdressenCron`, page `mandat-adressen.xhtml` and six MCP tools. Interface `MandatAdressen` for modules; `EigeneAdresse` and the links of registration, password reset and magic link use the main address of the tenant first. Off without `plaintext.adressen.endung` ([security/TENANT_ADDRESSES.md](security/TENANT_ADDRESSES.md)) |
 | 2026-12-26 | 3277 | archtests: `PlaintextI18nWiderspruchTest` also compares with the released `plaintext-guild-…` modules. Only new or changed translations count, as before |

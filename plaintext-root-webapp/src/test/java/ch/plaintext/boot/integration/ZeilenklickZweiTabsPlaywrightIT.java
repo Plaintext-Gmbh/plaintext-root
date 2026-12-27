@@ -22,6 +22,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -574,6 +576,29 @@ class ZeilenklickZweiTabsPlaywrightIT {
             tabA.locator(".ui-confirmdialog-yes:visible").click();
             zeile(tabA, name).locator(sperren).waitFor();
             assertFalse(userRepository.findByUsername(name).isGesperrt());
+        }
+    }
+
+    /** Karte 3348: at 1280 px with the menu open, and as cards on the phone, nobody has to scroll sideways for a button. */
+    @ParameterizedTest
+    @ValueSource(ints = {1280, 390})
+    @DisplayName("Benutzerliste: alle vier Knöpfe ohne seitliches Schieben sichtbar, jede Spalte noch da")
+    void knoepfeDerBenutzerlisteSichtbar(int breite) {
+        try (BrowserContext ctx = browser.newContext(new Browser.NewContextOptions().setViewportSize(breite, 844))) {
+            Page seite = anmelden(ctx);
+            seite.navigate(url("/useradmin.html"));
+            zeile(seite, ADMIN).waitFor();
+            assertEquals(10, seite.locator("#fm\\:tbl_head th").count(), "Keine Spalte geht verloren");
+            assertEquals(List.of(), zeile(seite, ADMIN).evaluate("""
+                    tr => {
+                        const rahmen = tr.closest('.ui-datatable-tablewrapper').getBoundingClientRect();
+                        const knoepfe = [...tr.querySelectorAll('button')].filter(b => b.offsetWidth);
+                        const draussen = knoepfe.filter(b => {
+                            const r = b.getBoundingClientRect();
+                            return r.left < rahmen.left || r.right > Math.min(rahmen.right, innerWidth);
+                        }).map(b => b.title);
+                        return knoepfe.length === 4 ? draussen : ['Knöpfe: ' + knoepfe.length];
+                    }"""));
         }
     }
 

@@ -224,8 +224,13 @@ class TabellenSortierungZweiBenutzerPlaywrightIT {
     /** Die Nachnamen in Zeilenreihenfolge (4. Spalte; reflow stellt jeder Zelle den Titel voran). */
     @SuppressWarnings("unchecked")
     private static List<String> nachnamen(Page seite) {
-        return (List<String>) seite.evaluate("() => Array.from(document.querySelectorAll('[id=\"fm:tbl_data\"] > tr'))"
-                + ".map(tr => tr.children[3] ? tr.children[3].lastChild.textContent.trim() : '')");
+        return (List<String>) seite.evaluate("""
+                () => {
+                    const spalte = Array.from(document.querySelectorAll('[id="fm:tbl_head"] th'))
+                        .findIndex(th => th.innerText.trim().startsWith('Nachname'));
+                    return Array.from(document.querySelectorAll('[id="fm:tbl_data"] > tr'))
+                        .map(tr => tr.children[spalte] ? tr.children[spalte].lastChild.textContent.trim() : '');
+                }""");
     }
 
     /** Das Speichern laeuft per Ajax; bis zu 15 s warten, bis die Sortierung in der Datenbank steht. */
