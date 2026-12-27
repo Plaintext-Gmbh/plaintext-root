@@ -36,6 +36,7 @@ exhaustive.
   All stored values stay valid (Karten 3340, 3334).
 - Root user, password management, two-factor, OIDC redirect and system mail account show what is in effect for the application, whichever tenant
   is active, and are saved for all (Karte 3340).
+- PrimeFaces 16.0.6 and springdoc-openapi 3.3.1 (Karte 3367).
 
 ### Removed
 - The switch «Obere Leiste» in the gear menu and `POST /api/kopfzeile/topbar`; it is on the page under Admin (Karte 3340).
@@ -46,6 +47,8 @@ exhaustive.
 
 ### Security
 - The save and delete actions of the former pages «Setup» and «Settings» check the role ROOT themselves, not only the page (Karte 3340).
+- Spring Boot 4.1.4 instead of 4.1.2. It closes CVE-2026-59414: access rules built with `EndpointRequest` or `PathRequest` missed addresses
+  with a trailing slash. None of our repositories uses these classes, every consumer gets the version through this parent (Karte 3367).
 
 ## [3.223.0] - 2026-12-27
 
