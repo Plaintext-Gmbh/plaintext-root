@@ -133,3 +133,25 @@ if (window.$) {
         };
     });
 }
+
+// Karte 3377: abgewiesene Ajax-Anfragen dem Benutzer melden, statt nichts zu zeigen.
+// Befund (Karte 3375): reicht ein Formular mehr als 1000 Felder, antwortet Tomcat mit HTTP 400
+// — ohne Koerper, ohne PrimeFaces-XML. Der Benutzer sieht nichts, die Aenderung ist verloren.
+// pfAjaxError ist das jQuery-Ereignis, das PrimeFaces fuer genau diesen Fall ausloest
+// (Beschreibung in config.js, Karte 430). 401 laesst der Session-Timeout-Mechanismus aus.
+if (window.$) {
+    $(document).on('pfAjaxError', function(event, xhr) {
+        var status = xhr && xhr.status;
+        if (status !== 400 && status !== 403 && status !== 500) return;
+        var meldung = 'Die Anfrage wurde vom Server abgewiesen (HTTP ' + status + '). '
+                + 'Die letzte Aenderung ist moeglicherweise nicht gespeichert. '
+                + 'Seite neu laden und erneut versuchen.';
+        var growl = window.PrimeFaces && window.PF && PF('globalGrowl');
+        if (growl && growl.renderMessage) {
+            growl.renderMessage({summary: 'Anfrage abgewiesen', detail: meldung, severity: 'error'});
+        } else {
+            // Fallback ohne Growl: sichtbar machen statt schweigen (Meldung statt nichts).
+            window.alert(meldung);
+        }
+    });
+}

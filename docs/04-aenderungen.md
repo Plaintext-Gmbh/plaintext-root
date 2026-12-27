@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-27 | 3377 | Form-field limit 5000 as a default in every instance: a Tomcat connector customizer (`FeldgrenzeConfig`, plaintext-root-web) raises the Tomcat-11 default of 1000 only where the application has not set its own value; rejected Ajax requests (HTTP 400, 403, 500) now show a message through the global growl instead of nothing (`primefaces-fixes.js`) |
 | 2026-12-27 | 3346 | `TabellenSichernUndLeerenTest` compares all tables from root's migrations with `ModuleDescriptor.entities()`; every other table is listed there with a reason |
 | 2026-12-26 | 3259 | New shared rule `PlaintextModulDatenTest`: an entity missing in `ModuleDescriptor.entities()` turns the build red, unless it is excepted with a reason. Maven modules without a `ModuleDescriptor` are not checked |
 | 2026-12-27 | 3348 | `useradmin.xhtml`: the columns with the buttons (edit, lock, remember-me, impersonate) follow user name and tenant, so they are visible at 1280 px with the menu open. No column is dropped. Whoever has arranged the columns keeps that order |
