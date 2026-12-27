@@ -19,6 +19,9 @@ exhaustive.
   (Karte 3259).
 - root checks its own tables: `TabellenSichernUndLeerenTest` turns red when a migration adds a table that is neither registered nor listed
   there with a reason. `mandat_adresse` stays out on purpose (Karte 3346).
+- Page «Einstellungen» under Admin (`admin-einstellungen.html`) for the own tenant: top bar, colour of the tenant and whether users may choose
+  their own. Without a setting everything looks as before (Karte 3340).
+- «Home» can be switched off like the dashboard; the logo and the address then lead to the start page (Karte 3334).
 
 ### Changed
 - With the sign-in by e-mail code, the first sign-in with a provider asks for one code for new addresses as well. New addresses therefore need
@@ -28,15 +31,6 @@ exhaustive.
 - The CI signs in through `login.html` with a wrong and with the right password (`PasswortAnmeldungPlaywrightIT`). It replaces
   `PlaywrightPageIT`, which never ran in the CI and whose pages `AllPagesSmokePlaywrightIT` already loads. Tests only, nothing changes
   for consumers (Karte 3360).
-
-### Fixed
-- Deleting a tenant no longer frees its addresses: a name that was ever active stays reserved, without tenant and person, and only `ROOT`
-  releases it (Karte 3280).
-- Page «Einstellungen» under Admin (`admin-einstellungen.html`) for the own tenant: top bar, colour of the tenant and whether users may choose
-  their own. Without a setting everything looks as before (Karte 3340).
-- «Home» can be switched off like the dashboard; the logo and the address then lead to the start page (Karte 3334).
-
-### Changed
 - «Setup», «Settings» and «Startseite» under Root are one page «Einstellungen» (`setup.html`) for the whole application. The old addresses lead
   there. Logo, footer, language switch, registration and sessions belong to the tenant and moved to the page under Admin, visible to ROOT only.
   All stored values stay valid (Karten 3340, 3334).
@@ -45,6 +39,10 @@ exhaustive.
 
 ### Removed
 - The switch «Obere Leiste» in the gear menu and `POST /api/kopfzeile/topbar`; it is on the page under Admin (Karte 3340).
+
+### Fixed
+- Deleting a tenant no longer frees its addresses: a name that was ever active stays reserved, without tenant and person, and only `ROOT`
+  releases it (Karte 3280).
 
 ### Security
 - The save and delete actions of the former pages «Setup» and «Settings» check the role ROOT themselves, not only the page (Karte 3340).
