@@ -14,6 +14,7 @@ import ch.plaintext.verbindung.VerbundenesElement;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.stereotype.Component;
 
 import java.sql.ResultSet;
@@ -24,7 +25,9 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -54,6 +57,20 @@ public class ApiTokenAblaufQuelle implements VerbindungsQuelle {
                AND COALESCE(t.description, '') NOT LIKE 'Service-Token%'
              ORDER BY t.id""";
 
+    /** Table of the optional plaintext-modul-mcp-oauth. */
+    private static final String KI_VORHANDEN = "SELECT to_regclass('ki_oauth_refresh') IS NOT NULL";
+
+    /**
+     * Karte 3338: the tokens of an AI connection carry its key in their name and are replaced by the connection itself, as
+     * long as it has a right to renew. {@code gueltig_bis} is empty when every right is revoked.
+     */
+    private static final String KI_SQL = """
+            SELECT t.id, MAX(r.scope) AS scope, MAX(r.ablauf) FILTER (WHERE NOT r.widerrufen) AS gueltig_bis
+              FROM api_token t JOIN my_user_entity u ON u.id = t.user_id
+              JOIN ki_oauth_refresh r ON r.user_id = t.user_id AND r.mandat = t.mandat AND t.token_name = 'KI-Verbindung ' || r.verbindung
+             WHERE u.username = ? AND t.mandat = ?
+             GROUP BY t.id""";
+
     private final JdbcTemplate jdbc;
     private final DeepLinkService links;
     private final ObjectProvider<I18nProvider> i18n;
@@ -72,6 +89,14 @@ public class ApiTokenAblaufQuelle implements VerbindungsQuelle {
 
     private record Token(long id, String name, String zugriff, ZonedDateTime ablauf, ZonedDateTime erstellt,
                          ZonedDateTime verwendet, String person) {
+    }
+
+    /** The right of an AI connection to renew its token. */
+    private record Erneuerung(String zugriff, ZonedDateTime gueltigBis) {
+
+        boolean ueberdauert(ZonedDateTime ablauf) {
+            return gueltigBis != null && gueltigBis.isAfter(ablauf) && gueltigBis.isAfter(ZonedDateTime.now(ZONE));
+        }
     }
 
     @Override
@@ -102,13 +127,15 @@ public class ApiTokenAblaufQuelle implements VerbindungsQuelle {
         String app = app(k.mandat());
         LocalDate heute = LocalDate.now(ZONE);
         List<VerbundenesElement> elemente = new ArrayList<>();
+        Map<Long, Erneuerung> erneuerungen = erneuerungen(k);
         for (Token t : jdbc.query(SQL, (rs, zeile) -> token(rs, k.person()), k.person(), k.mandat())) {
             LocalDate ablauf = t.ablauf().toLocalDate();
-            if (ablauf.isBefore(heute)) {
+            Erneuerung ki = erneuerungen.get(t.id());
+            if (ablauf.isBefore(heute) || ki != null && ki.ueberdauert(t.ablauf())) {
                 continue;
             }
             String name = t.name() == null ? text("Unbenannt", sprache) : t.name();
-            String beschreibung = beschreibung(t, name, app, k.mandat(), sprache);
+            String beschreibung = beschreibung(t, ki, name, app, k.mandat(), sprache);
             String link = links.buildRelativeLink(TYP, k.mandat(), String.valueOf(t.id()));
             LocalDate vorher = ablauf.minusDays(tage);
             if (t.erstellt() == null || vorher.isAfter(t.erstellt().toLocalDate())) {
@@ -121,25 +148,36 @@ public class ApiTokenAblaufQuelle implements VerbindungsQuelle {
         return elemente;
     }
 
+    private Map<Long, Erneuerung> erneuerungen(VerbindungsKontext k) {
+        Map<Long, Erneuerung> erneuerungen = new HashMap<>();
+        if (Boolean.TRUE.equals(jdbc.queryForObject(KI_VORHANDEN, Boolean.class))) {
+            jdbc.query(KI_SQL, (RowCallbackHandler) rs -> erneuerungen.put(rs.getLong("id"),
+                    new Erneuerung(rs.getString("scope"), zeit(rs.getTimestamp("gueltig_bis")))), k.person(), k.mandat());
+        }
+        return erneuerungen;
+    }
+
     private static VerbundenesElement element(String ref, LocalDate tag, String titel, String beschreibung, String link) {
         return new VerbundenesElement(ref, titel, tag.atStartOfDay(ZONE).toInstant(),
                 tag.plusDays(1).atStartOfDay(ZONE).toInstant(), true, false, beschreibung, link,
                 Integer.toHexString((titel + tag + beschreibung).hashCode()));
     }
 
-    private String beschreibung(Token t, String name, String app, String mandat, String sprache) {
+    private String beschreibung(Token t, Erneuerung ki, String name, String app, String mandat, String sprache) {
+        String zugriff = t.zugriff() == null && ki != null ? ki.zugriff() : t.zugriff();
         return String.join("\n",
                 "Token: " + name,
                 "App: " + app,
                 text("Mandat", sprache) + ": " + mandat,
                 text("Person", sprache) + ": " + t.person(),
                 text("Gültig bis", sprache) + ": " + ZEIT.format(t.ablauf()),
-                text("Zugriff", sprache) + ": " + (t.zugriff() == null ? text("unbekannt", sprache) : t.zugriff()),
+                text("Zugriff", sprache) + ": " + (zugriff == null ? text("unbekannt", sprache) : zugriff),
                 text("Erstellt", sprache) + ": " + (t.erstellt() == null ? text("unbekannt", sprache) : DATUM.format(t.erstellt())),
                 // the day is enough: with the time every use would change the entry
                 text("Zuletzt verwendet", sprache) + ": " + (t.verwendet() == null ? text("Noch nie", sprache) : DATUM.format(t.verwendet())),
                 "",
-                text("Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.", sprache));
+                ki == null ? text("Token erneuern oder, wenn er nicht mehr gebraucht wird, invalidieren.", sprache)
+                        : text("Diese KI-Verbindung kann sich nicht mehr selbst erneuern. Bitte neu anmelden.", sprache));
     }
 
     private static Token token(ResultSet rs, String person) throws SQLException {

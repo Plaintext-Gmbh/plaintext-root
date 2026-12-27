@@ -40,7 +40,8 @@ Package `ch.plaintext.verbindung` in `plaintext-root-interfaces`:
 - An offer that is part of another one (column or label of a board) names it in `gehoertZu`. The page and `list_verbindungen`
   show parts only after the whole has been chosen. Without it, an offer stands on its own.
 - An offer names its widest level (`hoechstens`). Token expiry dates stay personal, whatever is chosen on the page.
-  They come from `ApiTokenAblaufQuelle` in `plaintext-admin-apitoken` (card 3194), the first source inside root.
+  They come from `ApiTokenAblaufQuelle` in `plaintext-admin-apitoken` (card 3194), the first source inside root. Tokens of an AI connection
+  are left out while it can renew them itself, that is while its right in `ki_oauth_refresh` outlasts the token (Karte 3338).
 - **Empty means deleted, an exception means failing.** A source that cannot answer throws, and the target keeps what it
   shows. Otherwise a short failure would look as if every element were gone.
 - **Not active is not empty.** A subscription that is paused or whose person lost the membership or the role is missing in
