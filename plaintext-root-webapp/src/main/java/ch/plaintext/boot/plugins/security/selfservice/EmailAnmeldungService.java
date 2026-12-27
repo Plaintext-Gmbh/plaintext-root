@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.boot.plugins.adresse.AdressenService;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
@@ -63,6 +66,10 @@ public class EmailAnmeldungService {
     private final ISetupConfigService setupConfigService;
     private final IMailTemplateProvider mailTemplateProvider;
     private final ObjectProvider<SystemMailSender> systemMailSenderProvider;
+
+    /** Karte 3280, absent in tests that build the service by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private AdressenService adressen;
 
     public enum Start { GESENDET, ZU_VIELE, TAGESGRENZE, VERSAND_GESTOERT }
 
@@ -197,14 +204,21 @@ public class EmailAnmeldungService {
             return Geprueft.nur(Pruefung.BENUTZT);
         }
         if (userRepository.findByUsername(a.getEmail()) == null) {
-            registrationService.kontoOhnePasswort(a.getEmail(), selfServiceProperties.getDefaultMandat());
+            registrationService.kontoOhnePasswort(a.getEmail(), mandat());
         }
         return new Geprueft(Pruefung.OK, a.getEmail(), a.getZiel(), 0);
     }
 
     private boolean darfAnmelden(MyUserEntity user) {
-        return user == null ? setupConfigService.isSelfRegistrationEnabled(selfServiceProperties.getDefaultMandat())
-                : !user.isGesperrt() && user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat());
+        String derAdresse = adressen == null ? null : adressen.mandatDesRequests();
+        return user == null ? setupConfigService.isSelfRegistrationEnabled(mandat())
+                : !user.isGesperrt() && user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat())
+                && (derAdresse == null || adressen.darfZu(user, user.getRoles(), derAdresse));
+    }
+
+    /** Tenant of the page: new accounts belong to it, and the mail carries its name. */
+    private String mandat() {
+        return adressen == null ? selfServiceProperties.getDefaultMandat() : adressen.oeffentlichesMandat();
     }
 
     private RenderedMail mail(Anbieter anbieter, Vorhaben vorhaben, String code, String link, UnaryOperator<String> uebersetzer) {
@@ -213,7 +227,7 @@ public class EmailAnmeldungService {
         String absender = String.join(", ", Stream.of(anbieter.name(), anbieter.adresse(), anbieter.telefon())
                 .filter(s -> s != null && !s.isBlank()).map(EmailAnmeldungService::text).toList());
         // Entscheid Daniel (Karte 3156): the code is not in the subject, a locked phone shows subjects
-        RenderedMail roh = mailTemplateProvider.render(selfServiceProperties.getDefaultMandat(), VORLAGE,
+        RenderedMail roh = mailTemplateProvider.render(mandat(), VORLAGE,
                 uebersetzer.apply("{{Ihre Anmeldung bei}}") + " " + ANBIETER, uebersetzer.apply(MAIL),
                 Map.of("anbieter", ANBIETER, "code", code.substring(0, 3) + " " + code.substring(3), "link", text(link),
                         "minuten", String.valueOf(properties.getGueltig().toMinutes()), "auswahl", auswahl,

@@ -312,6 +312,7 @@
             <i class="pi pi-exclamation-circle"></i>
             <span>#{param.error == 'oidc' ? i18n.t('OIDC-Anmeldung fehlgeschlagen')
                 : param.error == 'magic_link' ? i18n.t('Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.')
+                : param.error == 'adresse' ? i18n.t('Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.')
                 : i18n.t('Ungültiger Benutzername oder Passwort')}</span>
         </div>
 

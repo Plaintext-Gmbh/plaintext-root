@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.magiclink;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -40,6 +43,10 @@ public class MagicLinkService {
     private final MagicLinkProperties properties;
     private final IMailTemplateProvider mailTemplateProvider;
     private final EigeneAdresse eigeneAdresse;
+
+    /** Karte 3280, absent in tests that build the service by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
 
     /** Last fallback of {@link EigeneAdresse}, the same one {@code SelfServiceController.basisUrl} passes. */
     @Value("${plaintext.baseurl:}")
@@ -111,7 +118,7 @@ public class MagicLinkService {
     }
 
     private boolean sende(MyUserEntity user, String rawToken, String contextPath) {
-        String base = basisUrl();
+        String base = basisUrl(user.getMandat());
         if (base.isBlank()) {
             log.warn("MagicLink: Mail nicht gesendet, keine eigene Adresse konfiguriert "
                     + "(plaintext.magiclink.public-base-url, app.ownhost, plaintext.app.ownhost oder plaintext.baseurl). "
@@ -140,11 +147,12 @@ public class MagicLinkService {
      * {@code ForwardedHeaderFilter} the request host is whatever {@code X-Forwarded-Host} says.
      * {@code public-base-url} stays the first choice, then the address every other outgoing link uses.
      */
-    private String basisUrl() {
+    private String basisUrl(String mandat) {
         String base = properties.getPublicBaseUrl();
         if (base == null || base.isBlank()) {
             base = eigeneAdresse.basis(plaintextBaseurl == null ? "" : plaintextBaseurl);
         }
+        base = adressen == null ? base : adressen.basis(mandat, base); // Karte 3280
         return base == null ? "" : EigeneAdresse.ohneEndSlash(base);
     }
 }

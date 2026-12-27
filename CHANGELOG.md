@@ -12,6 +12,20 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- One address per tenant on a shared instance, off without `plaintext.adressen.endung`. The address decides the tenant before and after the
+  sign-in; a plain customer uses one account with several tenants, anybody else only the own one. Administrators enter addresses on the page
+  «Adressen» or through MCP, they count after an automatic check ([docs/security/TENANT_ADDRESSES.md](docs/security/TENANT_ADDRESSES.md)).
+  New for modules: `ch.plaintext.adresse.MandatAdressen` (Karte 3280).
+- `PlaintextMeldungenUebersetztTest` in the shared rules: a message from Java without a line for en, fr or it turns the build red, in every
+  repository that runs `plaintext-root-archtests`. A repository without messages stays green (Karte 3286).
+
+### Changed
+- Rule `PlaintextI18nWiderspruchTest` also compares with the released `plaintext-guild-…` modules (Karte 3277).
+
+### Fixed
+- «Light-Logo hochgeladen» and «Dark-Logo hochgeladen» are translated completely (Karte 3286).
+
 ## [3.221.0] - 2026-12-26
 
 ### Added

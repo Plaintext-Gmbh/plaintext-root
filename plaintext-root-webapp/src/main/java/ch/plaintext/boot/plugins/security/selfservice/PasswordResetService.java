@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
+import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -63,6 +66,10 @@ public class PasswordResetService {
     /** Card 1495: remember-me tokens and sessions end in one place for every credential change. */
     private final AnmeldedatenWiderruf anmeldedatenWiderruf;
 
+    /** Karte 3280, absent in tests that build the service by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private MandatAdressen adressen;
+
     @Transactional
     public ResetOutcome startReset(String username, String mandat, String publicBaseUrl) {
         if (username == null || username.isBlank() || mandat == null || mandat.isBlank()) {
@@ -89,7 +96,7 @@ public class PasswordResetService {
         token.setExpiresAt(now.plus(properties.getPasswordResetTokenTtl()));
         tokenRepository.save(token);
 
-        String link = buildLink(publicBaseUrl, "/password-reset/confirm", rawToken);
+        String link = buildLink(mandat, publicBaseUrl, "/password-reset/confirm", rawToken);
         // Karte 3083: in the background, otherwise the time the mail server takes tells that the account exists.
         // The language comes from the request, so it is read here.
         String sprache = SelfServiceController.sprache();
@@ -182,10 +189,12 @@ public class PasswordResetService {
         }
     }
 
-    private String buildLink(String requestBaseUrl, String path, String token) {
+    private String buildLink(String mandat, String requestBaseUrl, String path, String token) {
         String base = properties.getPublicBaseUrl().isBlank()
                 ? requestBaseUrl
                 : properties.getPublicBaseUrl();
+        // Karte 3280: the main address of the tenant comes first, the instance has only one public-base-url
+        base = adressen == null ? base : adressen.basis(mandat, base);
         if (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }
