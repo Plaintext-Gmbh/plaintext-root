@@ -15,6 +15,7 @@ exhaustive.
 ### Fixed
 - The calendar no longer warns about tokens of AI connections that renew themselves. If the right to renew ends first, the entry asks to
   sign in again (Karte 3338).
+- The colour choice after the first sign-in no longer covers dialogs: it lies below them, above the page (Karte 3354).
 
 ## [3.222.0] - 2026-12-27
 
@@ -34,7 +35,6 @@ exhaustive.
   dialogs of modules (Karte 3243).
 
 ### Fixed
-- The colour choice after the first sign-in no longer covers dialogs: it lies below them, above the page (Karte 3354).
 - «Light-Logo hochgeladen» and «Dark-Logo hochgeladen» are translated completely (Karte 3286).
 
 ## [3.221.0] - 2026-12-26
