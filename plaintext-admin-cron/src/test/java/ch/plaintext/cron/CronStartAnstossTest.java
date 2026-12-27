@@ -89,6 +89,7 @@ class CronStartAnstossTest {
         when(cronConfigStore.findByCronNameAndMandat("ZweiterCron", "global")).thenReturn(Optional.of(b));
         when(cronConfigStore.save(any(CronConfigEntity.class))).thenAnswer(i -> i.getArgument(0));
 
+        cronController.setStartAnstossVerzoegerungMs(0);   // Karte 3369: ohne Verzoegerung, sonst warten die Anstoesse 60 s
         long t0 = System.nanoTime();
         cronController.init();
         long ms = (System.nanoTime() - t0) / 1_000_000;
