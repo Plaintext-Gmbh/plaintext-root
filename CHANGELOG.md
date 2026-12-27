@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.222.0] - 2026-12-27
+
 ### Added
 - One address per tenant on a shared instance, off without `plaintext.adressen.endung`. The address decides the tenant before and after the
   sign-in; a plain customer uses one account with several tenants, anybody else only the own one. Administrators enter addresses on the page
