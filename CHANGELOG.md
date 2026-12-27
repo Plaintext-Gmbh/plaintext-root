@@ -22,6 +22,10 @@ exhaustive.
 
 ### Changed
 - Rule `PlaintextI18nWiderspruchTest` also compares with the released `plaintext-guild-…` modules (Karte 3277).
+- The question before locking an account says that CalDAV and CardDAV access ends too. This needs `plaintext-modul-kalenderhost` 3.3.2 and
+  `plaintext-modul-kontakte` 3.2.14 or newer; with older modules that access keeps working (Karte 3243).
+- Every confirmation dialog opens with "No" focused, so the Enter key no longer confirms by accident. Applies to all applications and to
+  dialogs of modules (Karte 3243).
 
 ### Fixed
 - «Light-Logo hochgeladen» and «Dark-Logo hochgeladen» are translated completely (Karte 3286).
