@@ -1,0 +1,47 @@
+/* Karte 3340: Seiten «Einstellungen» unter Admin (Mandat) und Root (ganze App). */
+.pt-einst { max-width: 860px; margin: 0 auto; }
+.pt-einst .pt-karte h2 { margin: 0; font-size: 1.1rem; }
+.pt-einst small { display: block; font-size: .85rem; color: var(--pt-text-color-secondary); }
+.pt-einst label { font-weight: 600; }
+.pt-einst h3 { margin: 1.5rem 0 .5rem; font-size: 1rem; }
+.pt-einst-zeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; padding: 1rem 0; }
+.pt-einst-zeile + .pt-einst-zeile, .pt-einst-vorschau + .pt-einst-zeile { border-top: 1px solid var(--pt-flaeche-rand); }
+.pt-einst-zeile > div:first-child { flex: 1 1 16rem; }
+.pt-einst-zeile > .ui-selectonemenu { flex: 0 1 20rem; min-width: 0; }
+.pt-einst .pt-karte > h2 + label { display: block; margin-top: 1rem; }
+.pt-einst summary { position: relative; min-height: 44px; padding-right: 2rem; cursor: pointer; list-style: none; }
+.pt-einst summary::-webkit-details-marker { display: none; }
+.pt-einst summary::after { content: ""; position: absolute; top: .5rem; right: .5rem; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pt-einst details[open] > summary { margin-bottom: 1rem; }
+.pt-einst details[open] > summary::after { transform: rotate(225deg); }
+.pt-einst-root { margin: 1.5rem 0 .5rem; color: var(--pt-text-color-secondary); }
+/* Auswahl als Pillen: die Farbe steht im Kreis des Knopfs, die gewählte hat einen Rand in der Farbe der Seite. */
+.pt-einst .pt-einst-farben { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.pt-einst .pt-einst-farben > div { display: flex; align-items: center; min-height: 44px; padding: 0 .9rem 0 .6rem; border: 2px solid var(--pt-flaeche-rand); border-radius: 22px; }
+.pt-einst .pt-einst-farben > div:has(input:checked) { border-color: var(--pt-primary-color); }
+.pt-einst .pt-einst-farben > div label { margin: 0; padding: .6rem 0 .6rem .4rem; font-weight: 400; cursor: pointer; }
+.pt-einst .pt-einst-farben > div:has(input:checked) label { font-weight: 600; }
+.pt-einst .pt-einst-farben .ui-radiobutton .ui-radiobutton-box { border-color: transparent; background: var(--pt-einst-kreis, var(--pt-primary-color)); }
+.pt-einst .pt-einst-farben .ui-radiobutton-icon { visibility: hidden; }
+/* Ist die Seite selbst schon anders gefärbt, kennt sie die Vorgabe der App nicht: neutral statt falsch. */
+.pt-einst .pt-einst-andere > div { --pt-einst-kreis: var(--pt-flaeche-rand); }
+.pt-einst .pt-einst-farben > div:has(input[value=green]) { --pt-einst-kreis: #2E7D32; }
+.pt-einst .pt-einst-farben > div:has(input[value=blue]) { --pt-einst-kreis: #2196F3; }
+.pt-einst .pt-einst-farben > div:has(input[value=orange]) { --pt-einst-kreis: #FF9800; }
+.pt-einst .pt-einst-farben > div:has(input[value=eigene]) { --pt-einst-kreis: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }
+.pt-einst-vorschau { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding: .75rem 0; }
+.pt-einst-vorschau input[type=color] { width: 44px; height: 44px; margin-left: .5rem; padding: 0; border: 0; background: none; vertical-align: middle; cursor: pointer; }
+.pt-einst-muster { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.pt-einst-knopf { padding: .4rem .9rem; border-radius: 6px; background: var(--pt-primary-color); color: var(--pt-primary-color-text); font-weight: 600; }
+.pt-einst-link { color: var(--pt-primary-color); }
+.pt-einst-hell, .pt-einst-dunkel { display: inline-block; padding: 15px; border-radius: 8px; }
+.pt-einst-hell { background: #f8f9fa; }
+.pt-einst-dunkel { background: #1e1e2f; }
+.pt-einst-logo { max-width: 100%; object-fit: contain; }
+/* Beschriftung und Feld nebeneinander, auf dem Handy untereinander (Wunsch Daniel, 29.08.2026). */
+.setup-grid.ui-panelgrid-blank .ui-panelgrid-cell { padding: 6px 8px; }
+.setup-grid .setup-label, .setup-grid .setup-field { display: flex; align-items: center; }
+@media screen and (max-width: 767px) {
+    .setup-grid .setup-label { padding-bottom: 0; }
+    .setup-grid .setup-field { padding-top: 2px; padding-bottom: 12px; }
+}

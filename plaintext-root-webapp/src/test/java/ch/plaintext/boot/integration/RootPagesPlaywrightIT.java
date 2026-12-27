@@ -416,11 +416,11 @@ class RootPagesPlaywrightIT {
     @DisplayName("Setup-Seite rendert mit den responsiven Zeilen")
     void setupSeiteRendert() {
         anmelden(ROOT_USER);
-        page.navigate(url("/setup.html"));
+        page.navigate(url("/admin-einstellungen.html"));
         page.waitForLoadState();
-        assertTrue(page.url().contains("setup"), "umgeleitet nach " + page.url());
+        assertTrue(page.url().contains("admin-einstellungen"), "umgeleitet nach " + page.url());
         assertTrue(page.locator(".setup-grid").count() >= 6, "responsive Setup-Zeilen fehlen");
-        assertTrue(page.locator("#fm\\:i18nEnabled").count() > 0, "Sprachwechsel-Schalter fehlt");
+        assertTrue(page.locator("#nurRoot\\:i18nEnabled").count() > 0, "Sprachwechsel-Schalter fehlt");
     }
 
     // ------------------------------------------------------------------ 5. mail texts

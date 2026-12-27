@@ -1,0 +1,323 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns="http://www.w3.org/1999/xhtml"
+                template="/includes/template.xhtml">
+
+    <!-- Karte 3340: Einstellungen des eigenen Mandats für ADMIN und ROOT, die unteren Bereiche nur für ROOT (die Beans prüfen es nochmals). -->
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{adminEinstellungenBean.onLoad()}"/>
+    </f:metadata>
+
+    <ui:define name="title">#{i18n.t('Einstellungen')}</ui:define>
+
+    <ui:define name="content">
+        <h:outputStylesheet library="plaintext-root" name="css/einstellungen.css"/>
+        <div class="pt-einst">
+            <pt:seitenkopf titel="#{i18n.t('Einstellungen')}"/>
+            <p>#{i18n.t('Gilt für das Mandat %1 und alle seine Benutzer.').replace('%1', adminEinstellungenBean.mandat)}</p>
+
+            <h:form id="fm">
+                <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+                <div class="pt-karte">
+                    <h2>#{i18n.t('Obere Leiste')}</h2>
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Obere Leiste für Kunden anzeigen')}"/>
+                            <small>#{i18n.t('Admin und Root sehen sie immer. Ohne Leiste stehen Profil, Sprache und Abmelden in der Fusszeile.')}</small>
+                        </div>
+                        <p:toggleSwitch id="topbar" value="#{adminEinstellungenBean.topbar}"/>
+                    </div>
+                </div>
+
+                <div class="pt-karte">
+                    <h2>#{i18n.t('Farbe')}</h2>
+                    <p:outputLabel for="farbe" value="#{i18n.t('Farbe des Mandats')}"/>
+                    <small>#{i18n.t('Für Knöpfe, Links und Markierungen, hell und dunkel.')}</small>
+                    <p:selectOneRadio id="farbe" value="#{adminEinstellungenBean.farbe}" layout="lineDirection" styleClass="pt-einst-farben #{userPreferencesBackingBean.farbeGewaehlt ? 'pt-einst-andere' : ''}">
+                        <f:selectItem itemValue="" itemLabel="#{i18n.t('Vorgabe der App')}"/>
+                        <f:selectItem itemValue="green" itemLabel="#{i18n.t('Grün')}"/>
+                        <f:selectItem itemValue="blue" itemLabel="#{i18n.t('Blau')}"/>
+                        <f:selectItem itemValue="orange" itemLabel="#{i18n.t('Orange')}"/>
+                        <f:selectItem itemValue="eigene" itemLabel="#{i18n.t('Eigene …')}"/>
+                        <p:ajax update="farbdetail"/>
+                    </p:selectOneRadio>
+                    <h:panelGroup id="farbdetail" layout="block" styleClass="pt-einst-vorschau">
+                        <h:panelGroup rendered="#{adminEinstellungenBean.farbe eq 'eigene'}">
+                            <p:outputLabel for="hex" value="#{i18n.t('Neue Farbe')}"/>
+                            <h:inputText id="hex" value="#{adminEinstellungenBean.hex}" a:type="color">
+                                <p:ajax event="change" update="farbdetail"/>
+                            </h:inputText>
+                        </h:panelGroup>
+                        <ui:fragment rendered="#{not empty adminEinstellungenBean.farbe}">
+                            <style>.pt-einst-muster { #{adminEinstellungenBean.vorschau} }</style>
+                            <span class="pt-einst-muster" aria-hidden="true"><small>#{i18n.t('Vorschau')}</small>
+                                <span class="pt-einst-knopf">#{i18n.t('Speichern')}</span> <span class="pt-einst-link">#{i18n.t('Mein Profil')}</span></span>
+                        </ui:fragment>
+                    </h:panelGroup>
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Benutzer dürfen eine eigene Farbe wählen')}"/>
+                            <small>#{i18n.t('Aus: Alle sehen die Farbe des Mandats, auch wer früher eine eigene gewählt hat.')}</small>
+                        </div>
+                        <p:toggleSwitch id="eigeneErlaubt" value="#{adminEinstellungenBean.eigeneErlaubt}"/>
+                    </div>
+                </div>
+                <p:commandButton id="speichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                 action="#{adminEinstellungenBean.speichern()}" process="@form"/>
+            </h:form>
+
+            <h:form id="nurRoot" enctype="multipart/form-data" rendered="#{setupBackingBean.root}">
+                <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+                <p class="pt-einst-root">#{i18n.t('Diese Abschnitte sieht nur ROOT, Admins sehen sie nicht.')}</p>
+            <details class="pt-karte">
+                <summary><h2>#{i18n.t('Erscheinungsbild')}</h2><small>#{i18n.t('Logo hell und dunkel, Fusszeile, Sprachwechsel')}</small></summary>
+                <h3>#{i18n.t('Logo (Light Mode)')}</h3>
+                <h:panelGroup id="logoHell" layout="block">
+                <div class="grid">
+                    <div class="col-12 md:col-6">
+                        <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <p:outputLabel for="lightWidth" value="#{i18n.t('Breite')} (px):" styleClass="font-bold"/>
+                            <p:inputNumber id="lightWidth" value="#{setupBackingBean.lightLogoWidth}"
+                                           minValue="20" maxValue="500" decimalPlaces="0" styleClass="w-9rem max-w-full"/>
+
+                            <p:outputLabel for="lightHeight" value="#{i18n.t('Höhe')} (px):" styleClass="font-bold"/>
+                            <p:inputNumber id="lightHeight" value="#{setupBackingBean.lightLogoHeight}"
+                                           minValue="10" maxValue="200" decimalPlaces="0" styleClass="w-9rem max-w-full"/>
+                        </p:panelGrid>
+
+                        <div class="mt-2">
+                            <p:fileUpload listener="#{setupBackingBean.handleLightLogoUpload}"
+                                          mode="advanced" auto="true"
+                                          update="lightPreviewPanel"
+                                          label="#{i18n.t('Light-Logo hochladen')}" uploadLabel="#{i18n.t('Upload')}"
+                                          cancelLabel="#{i18n.t('Abbrechen')}" styleClass="mb-2">
+                                <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
+                            </p:fileUpload>
+                        </div>
+
+                        <h:panelGroup rendered="#{setupBackingBean.hasLightLogo}">
+                            <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                             actionListener="#{setupBackingBean.saveLightLogoDimensions()}"
+                                             process="lightWidth lightHeight @this"/>
+                            <p:commandButton value="#{i18n.t('Entfernen')}" icon="pi pi-times"
+                                             styleClass="ui-button-danger"
+                                             actionListener="#{setupBackingBean.deleteLightLogo()}"
+                                             update="logoHell"
+                                             process="@this">
+                                <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Light-Logo wirklich löschen?')}"
+                                           icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="col-12 md:col-6">
+                        <h:panelGroup id="lightPreviewPanel">
+                            <h:panelGroup rendered="#{setupBackingBean.hasLightLogo}">
+                                <p class="font-bold mb-1">#{i18n.t('Vorschau')}:</p>
+                                <div class="pt-einst-hell">
+                                    <img src="#{request.contextPath}/api/branding/logo?theme=light&amp;t=#{System.currentTimeMillis()}"
+                                         width="#{setupBackingBean.lightLogoWidth}"
+                                         height="#{setupBackingBean.lightLogoHeight}"
+                                         alt="#{i18n.t('Light Logo Preview')}"
+                                         class="pt-einst-logo"/>
+                                </div>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{!setupBackingBean.hasLightLogo}">
+                                <p class="pt-leise font-italic">
+                                    #{i18n.t('Kein Light-Logo hochgeladen')}
+                                </p>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </div>
+                </div>
+                </h:panelGroup>
+                <h3>#{i18n.t('Logo (Dark Mode)')}</h3>
+                <h:panelGroup id="logoDunkel" layout="block">
+                <div class="grid">
+                    <div class="col-12 md:col-6">
+                        <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <p:outputLabel for="darkWidth" value="#{i18n.t('Breite')} (px):" styleClass="font-bold"/>
+                            <p:inputNumber id="darkWidth" value="#{setupBackingBean.darkLogoWidth}"
+                                           minValue="20" maxValue="500" decimalPlaces="0" styleClass="w-9rem max-w-full"/>
+
+                            <p:outputLabel for="darkHeight" value="#{i18n.t('Höhe')} (px):" styleClass="font-bold"/>
+                            <p:inputNumber id="darkHeight" value="#{setupBackingBean.darkLogoHeight}"
+                                           minValue="10" maxValue="200" decimalPlaces="0" styleClass="w-9rem max-w-full"/>
+                        </p:panelGrid>
+
+                        <div class="mt-2">
+                            <p:fileUpload listener="#{setupBackingBean.handleDarkLogoUpload}"
+                                          mode="advanced" auto="true"
+                                          update="darkPreviewPanel"
+                                          label="#{i18n.t('Dark-Logo hochladen')}" uploadLabel="#{i18n.t('Upload')}"
+                                          cancelLabel="#{i18n.t('Abbrechen')}" styleClass="mb-2">
+                                <p:validateFile allowTypes="/(\.|\/)(png|webp|jpg|jpeg)$/i" sizeLimit="2097152"/>
+                            </p:fileUpload>
+                        </div>
+
+                        <h:panelGroup rendered="#{setupBackingBean.hasDarkLogo}">
+                            <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                             actionListener="#{setupBackingBean.saveDarkLogoDimensions()}"
+                                             process="darkWidth darkHeight @this"/>
+                            <p:commandButton value="#{i18n.t('Entfernen')}" icon="pi pi-times"
+                                             styleClass="ui-button-danger"
+                                             actionListener="#{setupBackingBean.deleteDarkLogo()}"
+                                             update="logoDunkel"
+                                             process="@this">
+                                <p:confirm header="#{i18n.t('Bestätigung')}" message="#{i18n.t('Dark-Logo wirklich löschen?')}"
+                                           icon="pi pi-exclamation-triangle"/>
+                            </p:commandButton>
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="col-12 md:col-6">
+                        <h:panelGroup id="darkPreviewPanel">
+                            <h:panelGroup rendered="#{setupBackingBean.hasDarkLogo}">
+                                <p class="font-bold mb-1">#{i18n.t('Vorschau')}:</p>
+                                <div class="pt-einst-dunkel">
+                                    <img src="#{request.contextPath}/api/branding/logo?theme=dark&amp;t=#{System.currentTimeMillis()}"
+                                         width="#{setupBackingBean.darkLogoWidth}"
+                                         height="#{setupBackingBean.darkLogoHeight}"
+                                         alt="#{i18n.t('Dark Logo Preview')}"
+                                         class="pt-einst-logo"/>
+                                </div>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{!setupBackingBean.hasDarkLogo}">
+                                <p class="pt-leise font-italic">
+                                    #{i18n.t('Kein Dark-Logo hochgeladen')}
+                                </p>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </div>
+                </div>
+                </h:panelGroup>
+                <h3>#{i18n.t('Sprachwechsel (Topbar)')}</h3>
+                <div class="grid">
+                    <div class="col-12 md:col-8">
+                        <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <h:outputText value="#{i18n.t('Sprachwechsel anzeigen')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="i18nEnabled" value="#{setupBackingBean.i18nEnabled}"/>
+
+                            <h:outputText value="#{i18n.t('Icon')}:" styleClass="font-bold"/>
+                            <h:panelGroup>
+                                <p:selectOneMenu id="i18nIcon" value="#{setupBackingBean.i18nIcon}" styleClass="w-20rem max-w-full">
+                                    <f:selectItem itemLabel="#{i18n.t('Globe (pi-globe)')}" itemValue="pi pi-globe"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Language (pi-language)')}" itemValue="pi pi-language"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Flag (pi-flag)')}" itemValue="pi pi-flag"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Comments (pi-comments)')}" itemValue="pi pi-comments"/>
+                                    <f:selectItem itemLabel="#{i18n.t('Bookmark (pi-bookmark)')}" itemValue="pi pi-bookmark"/>
+                                    <p:ajax update="i18nIconPreview"/>
+                                </p:selectOneMenu>
+                            </h:panelGroup>
+                        </p:panelGrid>
+
+                        <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                         actionListener="#{setupBackingBean.saveI18nSettings()}"
+                                         process="i18nEnabled i18nIcon @this"/>
+                    </div>
+
+                    <div class="col-12 md:col-4">
+                        <p class="font-bold mb-1">#{i18n.t('Vorschau')}:</p>
+                        <h:panelGroup id="i18nIconPreview">
+                            <div class="inline-flex align-items-center gap-2 p-3">
+                                <i class="#{setupBackingBean.i18nIcon} text-primary"/>
+                                <span class="pt-leise">#{i18n.t('Sprache wechseln')}</span>
+                            </div>
+                        </h:panelGroup>
+                    </div>
+                </div>
+                <h3>#{i18n.t('Footer')}</h3>
+                <div class="grid">
+                    <div class="col-12 md:col-8">
+                        <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <h:outputText value="#{i18n.t('Footer-Text')}:" styleClass="font-bold"/>
+                            <p:inputText id="footerText" value="#{setupBackingBean.footerText}"
+                                         placeholder="#{i18n.t('z.B. Copyright © Meine Firma')}" styleClass="w-full"/>
+
+                            <h:outputText value="#{i18n.t('Version anzeigen')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="showVersion" value="#{setupBackingBean.showVersion}"/>
+
+                            <h:outputText value="#{i18n.t('Root-Version anzeigen')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="showRootVersion" value="#{setupBackingBean.showRootVersion}"/>
+
+                            <h:outputText value="#{i18n.t('Build-Zeitpunkt anzeigen')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="showBuildTimestamp" value="#{setupBackingBean.showBuildTimestamp}"/>
+                        </p:panelGrid>
+
+                        <p:commandButton value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                         actionListener="#{setupBackingBean.saveFooterSettings()}"
+                                         process="footerText showVersion showRootVersion showBuildTimestamp @this"/>
+                    </div>
+
+                    <div class="col-12 md:col-4">
+                        <p class="font-bold mb-1">#{i18n.t('Vorschau')}:</p>
+                        <div class="pt-klein pt-leise">
+                            <h:outputText value="#{empty setupBackingBean.footerText ? 'Copyright © Plaintext.ch' : setupBackingBean.footerText}"/>
+                            <h:outputText value=" | #{i18n.t('Version %1').replace('%1', '' += (versionBean.version))}"
+                                          rendered="#{setupBackingBean.showVersion}"/>
+                            <h:outputText value=" | #{i18n.t('Root %1').replace('%1', '' += (versionBean.rootVersion))}"
+                                          rendered="#{setupBackingBean.showRootVersion}"/>
+                            <h:outputText value=" | #{versionBean.buildTimestamp}"
+                                          rendered="#{setupBackingBean.showBuildTimestamp}"/>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <details class="pt-karte">
+                <summary><h2>#{i18n.t('Zugang')}</h2><small>#{i18n.t('Selbst-Registrierung, Passwort-Link, Login-Link, Sitzungen')}</small></summary>
+                <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <h:outputText value="#{i18n.t('Selbst-Registrierung erlauben')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="selfRegistrationEnabled" value="#{setupBackingBean.selfRegistrationEnabled}"/>
+                            <h:outputText value="#{i18n.t('Passwort-Reset per Link')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="passwordResetLinkEnabled" value="#{setupBackingBean.passwordResetLinkEnabled}"/>
+                            <h:outputText value="#{i18n.t('Login-Link (Magic-Link)')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="magicLinkEnabled" value="#{setupBackingBean.magicLinkEnabled}"/>
+                        </p:panelGrid>
+                        <p:commandButton id="zugangSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                         actionListener="#{setupBackingBean.saveAccessSettings()}"
+                                         process="selfRegistrationEnabled passwordResetLinkEnabled magicLinkEnabled @this"/>
+                            <p class="pt-leise">
+                                <i class="pi pi-info-circle mr-1"/>
+                                #{i18n.t('Auto-Login Link: Wenn deaktiviert, funktionieren bestehende Login-Links nicht mehr und die Option verschwindet aus den Benutzereinstellungen.')}
+                            </p>
+                            <p class="pt-leise">
+                                <i class="pi pi-info-circle mr-1"/>
+                                #{i18n.t('Selbst-Registrierung: Erlaubt Anonymen das Anlegen eines Kontos via E-Mail-Verifikation auf /register.')}
+                            </p>
+                            <p class="pt-leise">
+                                <i class="pi pi-info-circle mr-1"/>
+                                #{i18n.t('Passwort-Reset per Link: Erlaubt Benutzern, ihr Passwort über einen einmaligen E-Mail-Link auf /password-reset zurückzusetzen.')}
+                            </p>
+                <h3>#{i18n.t('Sitzungen')}</h3>
+                <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
+                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
+                            <h:outputText value="#{i18n.t('Sitzungs-Informationen aufzeichnen')}:" styleClass="font-bold"/>
+                            <p:toggleSwitch id="sessionTrackingEnabled" value="#{setupBackingBean.sessionTrackingEnabled}"/>
+                        </p:panelGrid>
+                        <p:commandButton id="sitzungenSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                         actionListener="#{setupBackingBean.saveSessionSettings()}"
+                                         process="sessionTrackingEnabled @this"/>
+                            <p class="pt-leise">
+                                <i class="pi pi-info-circle mr-1"/>
+                                #{i18n.t('Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.')}
+                            </p>
+                            
+                            <p class="pt-leise">
+                                <i class="pi pi-info-circle mr-1"/>
+                                #{i18n.t('Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.')}
+                            </p>
+            </details>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -12,11 +12,8 @@ import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
-import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
-import com.microsoft.playwright.options.FormData;
-import com.microsoft.playwright.options.RequestOptions;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -24,7 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -134,57 +130,8 @@ class TopbarJeMandatPlaywrightIT {
             assertThat(seite.locator(".layout-topbar")).isVisible();
             assertThat(seite.locator(".layout-menu")).hasCount(1);
             assertThat(seite.locator(".pt-konto")).hasCount(0);
-            assertThat(seite.locator("[data-pt-topbar]")).hasCount("ADMIN".equals(rolle) || "ROOT".equals(rolle) ? 1 : 0);
         }
         seite.context().close();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"/myuser.html", "/beispiel.html"})
-    void adminSchaltetNurDenEigenenMandanten(String adresse) {
-        Page seite = angemeldet("tb-chef", "beta", "light", 1440, "USER", "ADMIN", "BEISPIEL");
-        seite.navigate(url(adresse));
-        seite.click("#layout-config-button");
-        Locator schalter = seite.locator("[data-pt-topbar]");
-        assertThat(schalter).isChecked();
-        schalter.uncheck();
-        assertThat(seite.locator("#pt-topbar-meldung")).not().isEmpty();
-        assertThat(schalter).not().isChecked();
-        assertEquals("false", settings.getString(KEY, "beta"));
-        schalter.scrollIntoViewIfNeeded();
-        bild(seite, "schalter" + adresse.substring(1).replace(".html", ""), "light", 1440);
-
-        seite.navigate(url(adresse));
-        assertThat(seite.locator(".layout-topbar")).isVisible();
-        seite.click("#layout-config-button");
-        assertThat(schalter).not().isChecked();
-        schalter.check();
-        assertThat(seite.locator("#pt-topbar-meldung")).not().isEmpty();
-        assertEquals("true", settings.getString(KEY, "beta"));
-        assertEquals("false", settings.getString(KEY, "alpha"), "fremder Mandant unberührt");
-        assertEquals(List.of(), jsFehler);
-        seite.context().close();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"BEISPIEL", "KASSE"})
-    void ohneRechtUndOhneTokenAbgelehnt(String rolle) {
-        Page seite = angemeldet("tb-fremd-" + rolle.toLowerCase(), "alpha", "light", 1440, "USER", "BEISPIEL", rolle);
-        seite.navigate(url("/beispiel.html"));
-        String token = (String) seite.evaluate("document.querySelector('input[name=_csrf]').value");
-        var http = seite.context().request();
-        assertEquals(403, http.post(url("/api/kopfzeile/topbar"), formular("eingeschaltet", "true", "_csrf", token)).status());
-        assertEquals(403, http.post(url("/api/kopfzeile/topbar"), formular("eingeschaltet", "true")).status());
-        assertEquals("false", settings.getString(KEY, "alpha"));
-        seite.context().close();
-    }
-
-    private static RequestOptions formular(String... paare) {
-        FormData daten = FormData.create();
-        for (int i = 0; i < paare.length; i += 2) {
-            daten.set(paare[i], paare[i + 1]);
-        }
-        return RequestOptions.create().setForm(daten);
     }
 
     private static void bild(Page seite, String name, String modus, int breite) {

@@ -97,6 +97,21 @@ class StartseiteSetupBeanTest {
     }
 
     @Test
+    void ohneHome_nurMitAndererStartseite() {
+        bean.setHome(false);
+        bean.setSeite("home.html");
+        bean.getTexte().put("de", "<h1>x</h1>");
+        bean.speichern();
+        assertEquals(Map.of(), gespeichert, "Home aus und zugleich Startseite");
+        bean.getTexte().put("de", "");
+        bean.setSeite("shorts.html");
+        bean.speichern();
+        assertEquals(Map.of("startseite.seite", "shorts.html", "startseite.home", "false"), gespeichert);
+        bean.zuruecksetzen();
+        assertTrue(bean.isHome());
+    }
+
+    @Test
     void auswahl_nenntSeitenDesMenues_undDieGespeicherteAuchWennSieFehlt() {
         assertEquals(List.of(Map.entry("shorts.html", "Shorts (shorts.html)")), bean.getSeiten());
         bean.setSeite("weg.html");

@@ -93,7 +93,7 @@
             <legend th:text="${i18n.text(g[1])}"></legend>
             <label th:each="i : ${ {3, 5} }"><input type="radio" th:name="${g[0]}" th:value="${g[i]}" th:checked="${g[i] == g[2]}"/> <span th:text="${i18n.text(g[i + 1])}"></span></label>
         </fieldset>
-        <fieldset>
+        <fieldset th:if="${p.eigeneFarbeErlaubt}">
             <legend th:text="${i18n.text('Farben')}"></legend>
             <div id="themeColorGrid">
                 <a href="#" th:each="k : ${p.visibleComponentThemes}" class="theme-color-item" th:with="an=${p.farbeGewaehlt and p.componentTheme == k.file}"
@@ -113,14 +113,6 @@
                 <a href="#" data-pt-config-aktion="farbe-hinzufuegen-abbrechen" th:aria-label="${i18n.text('Abbrechen')}">✕</a>
             </div>
             <div id="restoreColorsLink" th:style="${p.hasHiddenColors ? '' : 'display:none'}"><a href="#" data-pt-config-aktion="farben-wiederherstellen" th:text="${i18n.text('Alle Farben anzeigen')}"></a></div>
-        </fieldset>
-        <fieldset th:if="${@topbarAnzeige.setzbar}">
-            <legend th:text="${i18n.text('Obere Leiste')}"></legend>
-            <label class="pt-topbar-schalter"><input type="checkbox" data-pt-topbar="" th:checked="${@topbarAnzeige.eingeschaltet}"
-                th:attr="data-ok=${i18n.text('Gespeichert, gilt für alle ab der nächsten Seite.')},data-fehler=${i18n.text('Nicht gespeichert, bitte die Seite neu laden.')}"/>
-                <span th:text="${i18n.text('Obere Leiste für alle anzeigen')}"></span></label>
-            <small class="pt-topbar-hinweis" th:text="${i18n.text('Ausgeschaltet fehlen allen ausser der Verwaltung Menü, Suche, Glocke und Farbwahl. Profil, Sprache und Abmelden stehen dann in der Fusszeile.')}"></small>
-            <small id="pt-topbar-meldung" class="pt-topbar-hinweis" role="status"></small>
         </fieldset>
     </form>
 </div>

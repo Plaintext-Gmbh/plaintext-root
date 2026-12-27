@@ -6,7 +6,7 @@ package ch.plaintext.settings;
 import ch.plaintext.modules.ModulApi;
 
 /**
- * Reads the per-tenant login and security setup that ROOT maintains under <i>Root → Setup</i>
+ * Reads the per-tenant login and security setup that ROOT maintains under <i>Root → Einstellungen</i>
  * (module {@code plaintext-admin-settings}): which login paths are on (OIDC auto-redirect, password,
  * magic link, self-registration, password reset, root user), whether sessions are tracked, whether
  * TOTP is enabled somewhere, and which system mail account sends auth mails. Callers outside the
@@ -38,7 +38,7 @@ public interface ISetupConfigService {
 
     /**
      * Whether the TOTP/2FA feature has been enabled system-wide (in at least one tenant
-     * configuration) through the Root → Setup UI. Complements the static property
+     * configuration) through the page Root → Einstellungen. Complements the static property
      * {@code plaintext.security.totp.enabled}.
      */
     boolean isTotpEnabledAnywhere();

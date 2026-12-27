@@ -87,7 +87,7 @@ class MenuMarkierungPlaywrightIT {
         Page seite = angemeldet(form, modus, breite);
         String[][] faelle = {
                 {"/index.html", "index.html"},
-                {"/startseite-setup.html", "startseite-setup.html"},
+                {"/setup.html", "setup.html"},
                 {"/mandatemenu.html?a=1&b=2", "mandatemenu.html"},
                 {"/mandatemenudetail.html", "mandatemenu.html"},
                 {"/sessions.html", "sessions.html"}};
@@ -123,7 +123,7 @@ class MenuMarkierungPlaywrightIT {
     @Test
     void vonHandGeschlossenBleibtZu() {
         Page seite = angemeldet("layout-sidebar", "light", 1440);
-        seite.navigate(url("/startseite-setup.html"));
+        seite.navigate(url("/setup.html"));
         Locator root = seite.locator(".layout-menu > li.pt-menue-pfad");
         assertTrue(root.getAttribute("class").contains("active-menuitem"));
         root.locator("> a").click();
@@ -135,18 +135,18 @@ class MenuMarkierungPlaywrightIT {
     @Test
     void dashboardAusUndWiederAn() {
         Page seite = angemeldet("layout-sidebar", "light", 1440);
-        seite.navigate(url("/startseite-setup.html"));
-        seite.locator("#fm\\:dashboard .ui-chkbox-box").click();
+        seite.navigate(url("/setup.html"));
+        seite.locator("#fm\\:dashboard").click();
         seite.click("#fm\\:speichern");
         seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("Ohne Dashboard")).waitFor();
 
-        waehle(seite, "startseite-setup.html");
+        waehle(seite, "setup.html");
         seite.click("#fm\\:speichern");
         seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("gespeichert")).waitFor();
         seite.navigate(url("/index.html"));
-        assertTrue(seite.url().endsWith("/startseite-setup.html"), seite.url());
+        assertTrue(seite.url().endsWith("/setup.html"), seite.url());
         assertEquals(0, seite.locator(".layout-menu a[href='index.html']").count());
-        assertEquals("startseite-setup.html", seite.locator(".layout-menu > li > a:has(.pi-home)").first().getAttribute("href"));
+        assertEquals("setup.html", seite.locator(".layout-menu > li > a:has(.pi-home)").first().getAttribute("href"));
         assertTrue(!seite.locator("#fm\\:dashboard_input").isChecked());
         seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/menue-markierung/dashboard-aus.png")));
 

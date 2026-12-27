@@ -37,8 +37,8 @@ class SetupRootUserSchalterTest {
     void abgelehntesAusschaltenSpeichertNichtsUndStelltDenSchalterZurueck() {
         SetupConfig config = new SetupConfig();
         config.setRootUserEnabled(true);
-        when(security.getMandat()).thenReturn("default");
-        when(setupConfigService.getOrCreate("default")).thenReturn(config);
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        when(setupConfigService.appweit()).thenReturn(config);
         doThrow(new IllegalStateException("abgelehnt")).when(applicationContext).publishEvent(any(RootUserToggleEvent.class));
         bean.setRootUserEnabled(false);
 
@@ -48,6 +48,6 @@ class SetupRootUserSchalterTest {
 
         assertThat(config.isRootUserEnabled()).isTrue();
         assertThat(bean.isRootUserEnabled()).isTrue();
-        verify(setupConfigService, never()).save(any());
+        verify(setupConfigService, never()).speichereAppweit(any(), any());
     }
 }

@@ -5,7 +5,6 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.I18nProvider;
 import ch.plaintext.PlaintextSecurity;
-import ch.plaintext.boot.plugins.jsf.oberflaeche.TopbarJeMandat;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
@@ -42,9 +41,8 @@ class KopfzeileControllerTest {
     private final UserPreferencesBackingBean einstellungen = mock(UserPreferencesBackingBean.class);
     private final I18nProvider i18n = mock(I18nProvider.class);
     private final SeitenHuelle huelle = mock(SeitenHuelle.class);
-    private final TopbarJeMandat topbar = mock(TopbarJeMandat.class);
     private final KopfzeileController controller = new KopfzeileController(security, einstellungen,
-            new StaticListableBeanFactory(java.util.Map.of("i18n", i18n)).getBeanProvider(I18nProvider.class), huelle, topbar);
+            new StaticListableBeanFactory(java.util.Map.of("i18n", i18n)).getBeanProvider(I18nProvider.class), huelle);
 
     @Test
     void spracheNurAusDerListe() {
@@ -67,16 +65,6 @@ class KopfzeileControllerTest {
         verify(security).switchActiveMandat("beta");
         verify(security).stopImpersonation();
         verify(einstellungen, never()).setLanguage(any());
-    }
-
-    @Test
-    void obereLeisteNurMitRecht() {
-        assertEquals(403, assertThrows(ResponseStatusException.class, () -> controller.topbar(false)).getStatusCode().value());
-        verify(topbar, never()).setze(false);
-
-        when(topbar.isSetzbar()).thenReturn(true);
-        controller.topbar(false);
-        verify(topbar).setze(false);
     }
 
     @Test

@@ -82,7 +82,7 @@ sequenceDiagram
     participant P as Page and service
     participant DB as PostgreSQL
 
-    B->>S: GET /settings.html (served as .xhtml)
+    B->>S: GET /setup.html (served as .xhtml)
     alt not signed in
         S-->>B: to /login.html
     else fixed rule for admin and root pages fails

@@ -81,6 +81,12 @@ public final class SettingsKeys {
      */
     public static final String OBERFLAECHE_TOPBAR = "oberflaeche.topbar";
 
+    /** Colour per tenant (Karte 3340): {@code green}, {@code blue}, {@code orange} or {@code #rrggbb}; missing = that of the instance. */
+    public static final String OBERFLAECHE_FARBE = "oberflaeche.farbe";
+
+    /** {@code false} = the users of the tenant have no colour of their own (Karte 3340); missing = they may choose. */
+    public static final String OBERFLAECHE_EIGENE_FARBE = "oberflaeche.eigene-farbe";
+
     /**
      * Reservierter Mandant-Wert fuer eine Einstellung, die <b>fuer alle Mandanten</b> gilt
      * (Karte 1063, Auftrag Daniel 05.09.2026: „fuer Settings braucht es somit noch einen neuen

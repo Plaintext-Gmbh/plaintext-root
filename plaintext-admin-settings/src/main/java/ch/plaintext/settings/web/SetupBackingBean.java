@@ -116,21 +116,14 @@ public class SetupBackingBean implements Serializable {
     @Autowired(required = false)
     private transient SystemMailSender systemMailSender;
 
-    private boolean root;
-
     /**
      * preRenderView listener (session-scoped instead of @ViewScoped): sets the role, locks out non-ROOT
      * (redirect) and loads the data FRESH on every page call (GET). The isPostback guard prevents
      * the reload on every Ajax postback. Replaces the former @PostConstruct init() + checkAccess().
      */
     public void onLoad() {
-        root = security.ifGranted("ROLE_ROOT");
-        if (!root) {
-            try {
-                FacesContext.getCurrentInstance().getExternalContext().redirect("/index.xhtml");
-            } catch (Exception e) {
-                log.error("Redirect failed", e);
-            }
+        if (!isRoot()) {
+            umleitenAuf("index.html");
             return;
         }
         FacesContext ctx = FacesContext.getCurrentInstance();
@@ -140,7 +133,36 @@ public class SetupBackingBean implements Serializable {
         loadData();
     }
 
-    private void loadData() {
+    /** Checked on every call: the bean lives in the session, and an ADMIN opens the page of the tenant as well (Karte 3340). */
+    public boolean isRoot() {
+        return security.ifGranted("ROLE_ROOT");
+    }
+
+    /** Karte 3340: the former pages «Settings» and «Startseite» lead here. */
+    public void umleiten() {
+        umleitenAuf("setup.html");
+    }
+
+    static void umleitenAuf(String seite) {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        try {
+            faces.getExternalContext().redirect(faces.getExternalContext().getRequestContextPath() + "/" + seite);
+            faces.responseComplete();
+        } catch (java.io.IOException e) {
+            log.error("Redirect failed", e);
+        }
+    }
+
+    /** {@code true} and a message, unless the caller is ROOT: a section that is not rendered is no protection. */
+    private boolean verweigert() {
+        if (isRoot()) {
+            return false;
+        }
+        addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Nur ROOT darf das ändern");
+        return true;
+    }
+
+    void loadData() {
         String mandat = security.getMandat();
 
         // Branding settings
@@ -166,19 +188,19 @@ public class SetupBackingBean implements Serializable {
             darkLogoPreview = buildDataUri(logo);
         });
 
-        // Login settings
-        setupConfigService.findByMandat(mandat).ifPresent(config -> {
-            oidcAutoRedirectEnabled = config.isOidcAutoRedirectEnabled();
-            oidcAutoRedirectConfigId = config.getOidcAutoRedirectConfigId();
-            passwordManagementEnabled = config.isPasswordManagementEnabled();
-            rootUserEnabled = config.isRootUserEnabled();
-            selfRegistrationEnabled = config.isSelfRegistrationEnabled();
-            passwordResetLinkEnabled = config.isPasswordResetLinkEnabled();
-            magicLinkEnabled = config.isMagicLinkEnabled();
-            totpEnabled = config.isTotpEnabled();
-            systemMailAccountId = config.getSystemMailAccountId();
-            sessionTrackingEnabled = config.isSessionTrackingEnabled();
-        });
+        SetupConfig config = setupConfigService.findByMandat(mandat).orElseGet(SetupConfig::new);
+        selfRegistrationEnabled = config.isSelfRegistrationEnabled();
+        passwordResetLinkEnabled = config.isPasswordResetLinkEnabled();
+        magicLinkEnabled = config.isMagicLinkEnabled();
+        sessionTrackingEnabled = config.isSessionTrackingEnabled();
+
+        SetupConfig app = setupConfigService.appweit();
+        oidcAutoRedirectEnabled = app.isOidcAutoRedirectEnabled();
+        oidcAutoRedirectConfigId = app.getOidcAutoRedirectConfigId();
+        passwordManagementEnabled = app.isPasswordManagementEnabled();
+        rootUserEnabled = app.isRootUserEnabled();
+        totpEnabled = app.isTotpEnabled();
+        systemMailAccountId = app.getSystemMailAccountId();
     }
 
     // === Logo methods ===
@@ -192,6 +214,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     private void handleLogoUpload(FileUploadEvent event, String theme) {
+        if (verweigert()) {
+            return;
+        }
         UploadedFile file = event.getFile();
         if (file == null || file.getContent() == null || file.getContent().length == 0) {
             addMessage(FacesMessage.SEVERITY_WARN, FacesMessages.TITEL_WARNUNG, "Keine Datei ausgewählt");
@@ -228,6 +253,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     public void deleteLightLogo() {
+        if (verweigert()) {
+            return;
+        }
         try {
             brandingService.deleteLogo(security.getMandat(), LIGHT);
             hasLightLogo = false;
@@ -243,6 +271,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     public void deleteDarkLogo() {
+        if (verweigert()) {
+            return;
+        }
         try {
             brandingService.deleteLogo(security.getMandat(), DARK);
             hasDarkLogo = false;
@@ -258,6 +289,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     public void saveI18nSettings() {
+        if (verweigert()) {
+            return;
+        }
         try {
             brandingService.saveI18nSettings(security.getMandat(), i18nEnabled, i18nIcon);
             refreshBrandingBean();
@@ -269,6 +303,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     public void saveFooterSettings() {
+        if (verweigert()) {
+            return;
+        }
         try {
             brandingService.saveFooterSettings(security.getMandat(),
                     footerText, showVersion, showRootVersion, showBuildTimestamp);
@@ -289,6 +326,9 @@ public class SetupBackingBean implements Serializable {
     }
 
     private void saveDimensions(String theme, Integer width, Integer height) {
+        if (verweigert()) {
+            return;
+        }
         try {
             String mandat = security.getMandat();
             brandingService.getLogo(mandat, theme).ifPresent(logo -> {
@@ -307,26 +347,44 @@ public class SetupBackingBean implements Serializable {
     // === Login settings ===
 
     public void saveLoginSettings() {
+        if (verweigert()) {
+            return;
+        }
         try {
-            String mandat = security.getMandat();
-            SetupConfig config = setupConfigService.getOrCreate(mandat);
-            if (config.isRootUserEnabled() != rootUserEnabled && !schalteRootUser()) {
-                rootUserEnabled = config.isRootUserEnabled();
+            boolean bisher = setupConfigService.appweit().isRootUserEnabled();
+            if (bisher != rootUserEnabled && !schalteRootUser()) {
+                rootUserEnabled = bisher;
                 return;
             }
-            config.setOidcAutoRedirectEnabled(oidcAutoRedirectEnabled);
-            config.setOidcAutoRedirectConfigId(oidcAutoRedirectConfigId);
-            config.setPasswordManagementEnabled(passwordManagementEnabled);
-            config.setRootUserEnabled(rootUserEnabled);
-            config.setSelfRegistrationEnabled(selfRegistrationEnabled);
-            config.setPasswordResetLinkEnabled(passwordResetLinkEnabled);
-            config.setMagicLinkEnabled(magicLinkEnabled);
-            config.setTotpEnabled(totpEnabled);
-            config.setSystemMailAccountId(systemMailAccountId);
-            setupConfigService.save(config);
+            setupConfigService.speichereAppweit(security.getMandat(), config -> {
+                config.setOidcAutoRedirectEnabled(oidcAutoRedirectEnabled);
+                config.setOidcAutoRedirectConfigId(oidcAutoRedirectConfigId);
+                config.setPasswordManagementEnabled(passwordManagementEnabled);
+                config.setRootUserEnabled(rootUserEnabled);
+                config.setTotpEnabled(totpEnabled);
+                config.setSystemMailAccountId(systemMailAccountId);
+            });
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving login settings", e);
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
+        }
+    }
+
+    /** Registration and links of the tenant (Karte 3340: apart from what counts for the whole application). */
+    public void saveAccessSettings() {
+        if (verweigert()) {
+            return;
+        }
+        try {
+            SetupConfig config = setupConfigService.getOrCreate(security.getMandat());
+            config.setSelfRegistrationEnabled(selfRegistrationEnabled);
+            config.setPasswordResetLinkEnabled(passwordResetLinkEnabled);
+            config.setMagicLinkEnabled(magicLinkEnabled);
+            setupConfigService.save(config);
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
+        } catch (Exception e) {
+            log.error("Error saving access settings", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }
@@ -348,6 +406,9 @@ public class SetupBackingBean implements Serializable {
      * would tie the two areas to each other.
      */
     public void saveSessionSettings() {
+        if (verweigert()) {
+            return;
+        }
         try {
             String mandat = security.getMandat();
             SetupConfig config = setupConfigService.getOrCreate(mandat);

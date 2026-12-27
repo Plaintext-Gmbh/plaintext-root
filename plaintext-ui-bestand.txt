@@ -5,7 +5,6 @@
 #                -Dplaintext.arch.ui-grundlage=bestand-schreiben
 # pfad  style  growl  csrf
 plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml  2 0 0
-plaintext-admin-settings/src/main/resources/META-INF/resources/setup.xhtml  4 0 0
 plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml  21 0 0
 plaintext-root-template/src/main/resources/META-INF/resources/includes/footer.xhtml  1 0 0
 plaintext-root-template/src/main/resources/META-INF/resources/includes/template.xhtml  1 0 0

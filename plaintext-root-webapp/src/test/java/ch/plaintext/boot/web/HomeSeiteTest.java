@@ -116,13 +116,13 @@ class HomeSeiteTest {
         when(shorts.isOn()).thenReturn(true);
         properties.setStartseite("shorts.html");
         HomeSeite seite = seite();
-        seite.speichern("index.html", true, Map.of());
+        seite.speichern("index.html", true, true, Map.of());
         assertEquals("index.html", seite.ziel());
 
-        seite.speichern("", true, Map.of());
+        seite.speichern("", true, true, Map.of());
         assertEquals("shorts.html", seite.ziel());
 
-        seite.speichern("home.html", true, Map.of("de", "<h1>Eigene</h1>", "fr", "<h1>Propre</h1>"));
+        seite.speichern("home.html", true, true, Map.of("de", "<h1>Eigene</h1>", "fr", "<h1>Propre</h1>"));
         assertEquals("home.html", seite.ziel());
 
         seite.zuruecksetzen();
@@ -135,7 +135,7 @@ class HomeSeiteTest {
         Files.writeString(konfig.resolve("startseite.html"), "Datei");
         Files.writeString(konfig.resolve("startseite.en.html"), "File");
         HomeSeite seite = seite();
-        seite.speichern("home.html", true, Map.of("de", "Neu", "fr", "Nouveau"));
+        seite.speichern("home.html", true, true, Map.of("de", "Neu", "fr", "Nouveau"));
         when(benutzer.getLanguage()).thenReturn("de", "fr", "en", "it");
         assertEquals("Neu", seite.getInhalt());
         assertEquals("Nouveau", seite.getInhalt());
@@ -147,14 +147,14 @@ class HomeSeiteTest {
     void unveraenderterInhaltDerDatei_wirdNichtFestgeschrieben() throws IOException {
         Files.writeString(konfig.resolve("startseite.html"), "<h1>a</h1>\n<p>b</p>\n");
         HomeSeite seite = seite();
-        seite.speichern("", true, Map.of("de", "<h1>a</h1>\r\n<p>b</p>\r\n", "en", ""));
+        seite.speichern("", true, true, Map.of("de", "<h1>a</h1>\r\n<p>b</p>\r\n", "en", ""));
         assertEquals(Map.of(), gespeichert);
     }
 
     @Test
     void bereinigtBeimSpeichernUndBeimAnzeigen() {
         HomeSeite seite = seite();
-        seite.speichern("home.html", true, Map.of("de", "<p>gut</p><script>boese()</script>"));
+        seite.speichern("home.html", true, true, Map.of("de", "<p>gut</p><script>boese()</script>"));
         assertEquals("<p>gut</p>", gespeichert.get("startseite.inhalt.de"));
 
         gespeichert.put("startseite.inhalt.de", "<p>gut</p><script>an der Maske vorbei</script>");
@@ -168,11 +168,11 @@ class HomeSeiteTest {
     void ohneDashboard_gehtDieStartseiteDerInstanzVor() {
         when(shorts.isOn()).thenReturn(true);
         HomeSeite seite = seite();
-        seite.speichern("shorts.html", true, Map.of());
+        seite.speichern("shorts.html", true, true, Map.of());
         assertTrue(seite.isDashboardSichtbar());
         assertEquals("index.html", seite.ziel(mitStartseite("index.html")));
 
-        seite.speichern("shorts.html", false, Map.of());
+        seite.speichern("shorts.html", true, false, Map.of());
         assertFalse(seite.isDashboardSichtbar());
         for (String eigene : List.of("index.html", "index.xhtml", "index.html?a=1")) {
             assertEquals("shorts.html", seite.ziel(mitStartseite(eigene)), eigene);
@@ -187,7 +187,7 @@ class HomeSeiteTest {
     @Test
     void ohneDashboard_undStartseiteGesperrt_bleibtDasDashboardAlsLetzterAusweg() {
         HomeSeite seite = seite();
-        seite.speichern("shorts.html", false, Map.of());
+        seite.speichern("shorts.html", true, false, Map.of());
         assertEquals("index.html", seite.ziel());
     }
 

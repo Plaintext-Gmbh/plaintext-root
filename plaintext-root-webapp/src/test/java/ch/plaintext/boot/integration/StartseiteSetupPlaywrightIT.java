@@ -86,7 +86,8 @@ class StartseiteSetupPlaywrightIT {
     @DisplayName("Schreiben, Vorschau, Speichern, Home zeigt dasselbe; Zuruecksetzen fuehrt zum Dashboard")
     void gestaltenUndZuruecksetzen() {
         Page seite = angemeldet("light", 1440);
-        seite.navigate(url("/startseite-setup.html"));
+        seite.navigate(url("/setup.html"));
+        oeffne(seite);
         seite.fill(id("sprachen:text_de"), TEXT);
         seite.click(id("sprachen:zeigen_de"));
         seite.locator(id("sprachen:vorschau_de") + " h1").waitFor();
@@ -103,7 +104,8 @@ class StartseiteSetupPlaywrightIT {
         seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("gespeichert")).waitFor();
         bild(seite, "hell-1440");
 
-        seite.navigate(url("/startseite-setup.html"));
+        seite.navigate(url("/setup.html"));
+        oeffne(seite);
         assertEquals("<h1>Welcome</h1>", seite.locator(id("sprachen:text_en")).inputValue());
         assertEquals("home.html", seite.locator(id("seite_input")).inputValue());
 
@@ -112,18 +114,21 @@ class StartseiteSetupPlaywrightIT {
         assertEquals(vorschau, seite.locator(".card.pt-start").innerHTML().strip(), "Vorschau gleich wie die Anzeige");
 
         Page handy = angemeldet("light", 390);
-        handy.navigate(url("/startseite-setup.html"));
+        handy.navigate(url("/setup.html"));
+        oeffne(handy);
         bild(handy, "handy-390");
         assertEquals("", handy.evaluate("""
-                [...document.querySelectorAll('.pt-start-setup, .pt-start-setup *')]
+                [...document.querySelectorAll('.pt-einst, .pt-einst *')]
                     .filter(e => e.checkVisibility() && e.getBoundingClientRect().right > window.innerWidth + 1)
                     .map(e => e.tagName + '.' + e.className).join(' ')"""), "Handy: kein Querlaufen");
         Page dunkel = angemeldet("dark", 1440);
-        dunkel.navigate(url("/startseite-setup.html"));
+        dunkel.navigate(url("/setup.html"));
+        oeffne(dunkel);
         assertEquals("dark", dunkel.locator("html").getAttribute("data-theme"));
         bild(dunkel, "dunkel-1440");
 
-        seite.navigate(url("/startseite-setup.html"));
+        seite.navigate(url("/setup.html"));
+        oeffne(seite);
 
         seite.click(id("zuruecksetzen"));
         seite.locator(".ui-confirmdialog-yes").first().click();
@@ -131,6 +136,10 @@ class StartseiteSetupPlaywrightIT {
         assertEquals("", seite.locator(id("sprachen:text_de")).inputValue());
         seite.navigate(url("/"));
         assertTrue(seite.url().endsWith("/index.html"), seite.url());
+    }
+
+    private static void oeffne(Page seite) {
+        seite.locator("details", new Page.LocatorOptions().setHas(seite.locator(id("sprachen")))).locator("summary").click();
     }
 
     private Page angemeldet(String modus, int breite) {

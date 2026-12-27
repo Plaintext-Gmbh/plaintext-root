@@ -42,14 +42,15 @@ class MenuClassesTest {
     }
 
     @Test
-    void homeMenu_shouldHaveCorrectAnnotation() {
-        MenuAnnotation annotation = HomeMenu.class.getAnnotation(MenuAnnotation.class);
-
-        assertNotNull(annotation);
-        assertEquals("Home", annotation.title());
-        assertEquals("home.html", annotation.link());
-        assertEquals(10, annotation.order());
-        assertEquals("pi pi-home", annotation.icon());
+    void homeMenu_folgtDemSchalterVonRoot() {
+        ch.plaintext.boot.web.HomeSeite seite = org.mockito.Mockito.mock(ch.plaintext.boot.web.HomeSeite.class);
+        HomeMenu menu = new HomeMenu(new org.springframework.beans.factory.support.StaticListableBeanFactory(java.util.Map.of("s", seite))
+                .getBeanProvider(ch.plaintext.boot.web.HomeSeite.class));
+        assertEquals("Home", menu.getTitle());
+        assertEquals("home.html", menu.getCommand());
+        assertFalse(menu.isSichtbar());
+        org.mockito.Mockito.when(seite.isHomeSichtbar()).thenReturn(true);
+        assertTrue(menu.isSichtbar());
     }
 
     @Test
@@ -86,11 +87,6 @@ class MenuClassesTest {
     @Test
     void debugMenu_shouldBeInstantiable() {
         assertDoesNotThrow(DebugMenu::new);
-    }
-
-    @Test
-    void homeMenu_shouldBeInstantiable() {
-        assertDoesNotThrow(HomeMenu::new);
     }
 
     @Test
