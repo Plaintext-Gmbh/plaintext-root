@@ -207,14 +207,14 @@ public class MyUserBackingBean implements Serializable {
     private static final List<TableColumn> SPALTEN = List.of(
             new TableColumn("id", "ID", 50),
             new TableColumn("username", "Benutzername", 200),
-            new TableColumn("vorname", "Vorname", 100),
-            new TableColumn("nachname", "Nachname", 100),
             new TableColumn(SPALTE_MANDAT, "Mandat", 100),
-            new TableColumn("startpage", "Startseite", 100),
             new TableColumn("bearbeiten", "Bearbeiten", 80, true, true),
             new TableColumn("sperre", "Sperre", 60),
             new TableColumn("remember", "Rem.Me", 70),
-            new TableColumn("impersonate", "Impersonate", 90));
+            new TableColumn("impersonate", "Impersonate", 90),
+            new TableColumn("vorname", "Vorname", 100),
+            new TableColumn("nachname", "Nachname", 100),
+            new TableColumn("startpage", "Startseite", 100));
 
     /**
      * Karte 1077/1904: the display state of the table, rendered by {@code pt:tableSettings}

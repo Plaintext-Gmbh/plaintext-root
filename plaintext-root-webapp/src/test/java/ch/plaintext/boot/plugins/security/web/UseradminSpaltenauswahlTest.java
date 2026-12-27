@@ -196,8 +196,8 @@ class UseradminSpaltenauswahlTest {
     void spaltenliste() {
         bean.init();
 
-        assertThat(bean.getAnzeige().getSpaltenReihenfolge()).containsExactly("id", "username", "vorname",
-                "nachname", "mandat", "startpage", "bearbeiten", "sperre", "remember", "impersonate");
+        assertThat(bean.getAnzeige().getSpaltenReihenfolge()).containsExactly("id", "username", "mandat",
+                "bearbeiten", "sperre", "remember", "impersonate", "vorname", "nachname", "startpage");
         assertThat(bean.getAnzeige().columnLabel("username")).isEqualTo("Benutzername");
         // Kopftext = Label: Breite und Reihenfolge werden ueber den Kopftext zugeordnet.
         assertThat(bean.getAnzeige().keyFromHeader("Rem.Me")).isEqualTo("remember");

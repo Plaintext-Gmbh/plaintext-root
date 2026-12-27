@@ -160,24 +160,6 @@
                     <p:tag value="#{i18n.t('Gesperrt')}" severity="danger" rendered="#{obj.gesperrt}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Vorname')}"
-                          visible="#{myUserBackingBean.spalteSichtbar('vorname')}"
-                          width="#{myUserBackingBean.anzeige.breite('vorname')}"
-                          sortBy="#{obj.vorname}"
-                          filterBy="#{obj.vorname}"
-                          filterMatchMode="contains">
-                    <h:outputText value=" #{obj.vorname}"/>
-                </p:column>
-
-                <p:column headerText="#{i18n.t('Nachname')}"
-                          visible="#{myUserBackingBean.spalteSichtbar('nachname')}"
-                          width="#{myUserBackingBean.anzeige.breite('nachname')}"
-                          sortBy="#{obj.nachname}"
-                          filterBy="#{obj.nachname}"
-                          filterMatchMode="contains">
-                    <h:outputText value=" #{obj.nachname}"/>
-                </p:column>
-
                 <!--
                     Multiple selection instead of free text: the tenant names are short and repeat
                     themselves, a list to tick off hits faster than typing. filter="true"
@@ -205,15 +187,7 @@
                     <h:outputText value=" #{obj.mandat}"/>
                 </p:column>
 
-                <p:column headerText="#{i18n.t('Startseite')}"
-                          visible="#{myUserBackingBean.spalteSichtbar('startpage')}"
-                          width="#{myUserBackingBean.anzeige.breite('startpage')}"
-                          sortBy="#{obj.startpage}"
-                          filterBy="#{obj.startpage}"
-                          filterMatchMode="contains" styleClass="pt-mobil-aus">
-                    <h:outputText value=" #{obj.startpage}"/>
-                </p:column>
-
+                <!-- Karte 3348: die Knoepfe stehen gleich nach Name und Mandat, rechts lagen sie bei 1280 px ausserhalb. -->
                 <p:column headerText="#{i18n.t('Bearbeiten')}"
                           width="#{myUserBackingBean.anzeige.breite('bearbeiten')}">
                     <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste -->
@@ -262,6 +236,33 @@
                                      title="#{i18n.t('Als dieser Benutzer anmelden')}"
                                      header="#{i18n.t('Bestätigung')}"
                                      message="#{i18n.t('Wollen Sie sich wirklich als dieser Benutzer anmelden?')}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Vorname')}"
+                          visible="#{myUserBackingBean.spalteSichtbar('vorname')}"
+                          width="#{myUserBackingBean.anzeige.breite('vorname')}"
+                          sortBy="#{obj.vorname}"
+                          filterBy="#{obj.vorname}"
+                          filterMatchMode="contains">
+                    <h:outputText value=" #{obj.vorname}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Nachname')}"
+                          visible="#{myUserBackingBean.spalteSichtbar('nachname')}"
+                          width="#{myUserBackingBean.anzeige.breite('nachname')}"
+                          sortBy="#{obj.nachname}"
+                          filterBy="#{obj.nachname}"
+                          filterMatchMode="contains">
+                    <h:outputText value=" #{obj.nachname}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Startseite')}"
+                          visible="#{myUserBackingBean.spalteSichtbar('startpage')}"
+                          width="#{myUserBackingBean.anzeige.breite('startpage')}"
+                          sortBy="#{obj.startpage}"
+                          filterBy="#{obj.startpage}"
+                          filterMatchMode="contains" styleClass="pt-mobil-aus">
+                    <h:outputText value=" #{obj.startpage}"/>
                 </p:column>
 
             </p:dataTable>

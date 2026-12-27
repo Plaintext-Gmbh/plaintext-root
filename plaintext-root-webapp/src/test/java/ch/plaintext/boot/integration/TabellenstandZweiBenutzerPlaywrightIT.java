@@ -164,7 +164,7 @@ class TabellenstandZweiBenutzerPlaywrightIT {
                     .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
 
             // Reihenfolge per Griff (Runde 6, Punkt 9 — die Pfeil-Buttons sind entfernt):
-            // "Vorname" eine Stelle nach oben, vor "Benutzername".
+            // "Mandat" eine Stelle nach oben, vor "Benutzername".
             // Regressionsschutz (Daniel Punkt 3, Karte 1853): nach jedem Toggle bleibt das
             // Panel offen und der Reiter «Spalten» aktiv — sonst verdeckt der Griff-Klick
             // unten einen echten Fehler statt ihn zu zeigen.
@@ -182,7 +182,7 @@ class TabellenstandZweiBenutzerPlaywrightIT {
             assertTrue(seite.locator(".pt-ts-panel .ui-tabs-header[aria-selected='true'], "
                             + ".pt-ts-panel li.ui-state-active").innerText().contains("Spalten"),
                     "Reiter «Spalten» muss nach dem Toggle aktiv bleiben");
-            griffZiehen(seite, "vorname", "username");
+            griffZiehen(seite, "mandat", "username");
 
             // Diagnose: DOM-Reihenfolge nach Drag + Server-Stand
             Object dom = seite.evaluate("""
@@ -192,8 +192,8 @@ class TabellenstandZweiBenutzerPlaywrightIT {
             try { java.nio.file.Files.writeString(java.nio.file.Path.of("/tmp/diag-reihenfolge.txt"), "dom=" + dom + "\n"); } catch (java.io.IOException ignored) { }
 
 TableState mitReihenfolge = warteAufStand(seite, ANNA, st -> st.getColumnOrder() != null
-                    && st.getColumnOrder().indexOf("vorname") >= 0
-                    && st.getColumnOrder().indexOf("vorname") < st.getColumnOrder().indexOf("username"));
+                    && st.getColumnOrder().indexOf("mandat") >= 0
+                    && st.getColumnOrder().indexOf("mandat") < st.getColumnOrder().indexOf("username"));
             assertEquals(Boolean.FALSE, mitReihenfolge.getColumnVisible().get("id"),
                     "Die Reihenfolge hat die Abwahl von ID ueberschrieben: " + mitReihenfolge);
         }
@@ -221,7 +221,7 @@ TableState mitReihenfolge = warteAufStand(seite, ANNA, st -> st.getColumnOrder()
                     "Tabelle der Benutzerverwaltung nicht gerendert");
             assertFalse(idKopf(seite).isVisible(), "A hat nach neuer Anmeldung die Spalte ID wieder");
             java.util.List<String> koepfe = seite.locator("#fm\\:tbl thead th .ui-column-title").allInnerTexts();
-            assertTrue(koepfe.indexOf("Vorname") >= 0 && koepfe.indexOf("Vorname") < koepfe.indexOf("Benutzername"),
+            assertTrue(koepfe.indexOf("Mandat") >= 0 && koepfe.indexOf("Mandat") < koepfe.indexOf("Benutzername"),
                     "A hat nach neuer Anmeldung die alte Reihenfolge: " + koepfe);
         }
     }
