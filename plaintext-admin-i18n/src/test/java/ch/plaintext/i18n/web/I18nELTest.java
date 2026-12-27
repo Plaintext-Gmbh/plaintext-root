@@ -115,6 +115,16 @@ class I18nELTest {
     }
 
     @Test
+    void karte3339SpracheFuerHtmlLangFolgtDenTexten() {
+        when(provider.isI18nEnabled()).thenReturn(true);
+        when(prefs.getLanguage()).thenReturn("fr");
+        assertEquals("fr", el.getLanguage());
+
+        when(provider.isI18nEnabled()).thenReturn(false);
+        assertEquals("de", el.getLanguage(), "ohne Übersetzungen sind die Texte deutsch");
+    }
+
+    @Test
     void karte2608LangAusDemLinkGewinntUngueltigesNicht() {
         when(prefs.getLanguage()).thenReturn("de");
         MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");

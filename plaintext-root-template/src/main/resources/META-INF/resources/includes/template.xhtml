@@ -4,7 +4,7 @@
       xmlns:f="http://java.sun.com/jsf/core"
       xmlns:ui="http://java.sun.com/jsf/facelets"
       xmlns:p="http://primefaces.org/ui"
-      lang="#{empty languageBean ? view.locale.language : languageBean.languageCode}"
+      lang="#{not empty languageBean ? languageBean.languageCode : empty i18n ? view.locale.language : i18n.language}"
       data-theme="#{userPreferencesBackingBean.darkMode}">
 <!-- Phase 1, item 4 (dissolve the schuetu fork): f:view carries the app locale when the app
      provides a languageBean (schuetu multi-language support). Without that bean it keeps the
