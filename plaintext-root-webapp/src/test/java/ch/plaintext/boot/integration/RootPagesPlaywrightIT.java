@@ -70,7 +70,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = {
-                "spring.docker.compose.enabled=false"
+                "spring.docker.compose.enabled=false",
+                // Karte 3369: sonst fressen 60 s Verzoegerung die Haelfte der 120-s-Wartezeit von sidecarCockpit
+                "plaintext.cron.startanstoss-verzoegerung-ms=0"
         }
 )
 @ActiveProfiles("test")

@@ -78,7 +78,23 @@ public class CronController {
         // Anstoss 500 ms; im ApplicationReadyEvent hielt das die Readiness (health UP) beim
         // app-Start um 48 s auf (94 Anstoesse, Lauf 2779 07.12.2026).
         List<CronConfigEntity> start = planeAlle();
-        Thread.ofVirtual().name("cron-startanstoss").start(() -> stosseAn(start));
+        // Karte 3369: Erst warten (Vorgabe 60 s), dann erst anstossen — die ersten Requests nach dem
+        // Start konkurrieren sonst mit den Start-Crons (8-30 s fuer den ersten Aufruf, PR 310).
+        long verzoegerung = cronProperties.getStartanstossVerzoegerungMs();
+        Thread.ofVirtual().name("cron-startanstoss").start(() -> {
+            try {
+                Thread.sleep(verzoegerung);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                log.info("Start-Anstoesse abgebrochen: unterbrochen");
+                return;
+            }
+            if (ctx instanceof org.springframework.context.ConfigurableApplicationContext c && !c.isActive()) {
+                log.info("Start-Anstoesse abgebrochen: Kontext geschlossen");
+                return;
+            }
+            stosseAn(start);
+        });
     }
 
     private List<CronConfigEntity> findeVerwaiste() {

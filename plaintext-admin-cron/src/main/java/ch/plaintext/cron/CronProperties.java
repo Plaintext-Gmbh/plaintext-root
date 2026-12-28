@@ -35,4 +35,12 @@ public class CronProperties {
      * to suppress it and supply your own bean.
      */
     private String store = "jpa";
+
+    /**
+     * Karte 3369: Wartezeit vor den Start-Anstössen, damit die ersten HTTP-Requests nach dem
+     * Start nicht gegen die Start-Crons konkurrieren (auf PROD 8-30 s fuer den ersten Aufruf,
+     * gemessen am Rauchtest, waehrend der ReposiliteEinlesenCron ca. 21 s CPU/IO frass).
+     * 0 = altes Verhalten (sofort anstossen). Virtuelle Threads halten die JVM nicht auf.
+     */
+    private long startanstossVerzoegerungMs = 60_000;
 }
