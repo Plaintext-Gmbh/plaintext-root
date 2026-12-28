@@ -77,6 +77,34 @@ public interface IApiTokenService {
     }
 
     /**
+     * Issue a token for a <b>machine</b> issuing flow — deliberately without the UI protections
+     * of {@link #createToken(Long, String, String, String, int, String)}: no duplicate-name ban,
+     * no {@code MAX_TOKENS_PER_USER} budget.
+     *
+     * <p><b>Why this belongs in the interface (card 3380).</b> A machine flow replaces its token
+     * on every run (the caller revokes the predecessor via
+     * {@link #invalidateTokensByName(Long, String, String)} first, see card 1257), so the number
+     * of live tokens does not grow — the budget cannot be the reason such a renewal fails.
+     * The mcp-oauth refresh issues exactly that way. Expired tokens of the same name are
+     * soft-deleted first so the table stays bounded.</p>
+     *
+     * <p><b>Deliberately a default that throws</b>, like the scoped {@code createToken}: a
+     * default that quietly fell back to the capped issuing path would wedge machine connections
+     * at the budget without anyone noticing.</p>
+     *
+     * @param scope {@code READ}/{@code EINTRAGEN}/{@code ADMIN}, or {@code null} (the filter's
+     *              fail-closed default applies, see card 312)
+     * @return the JWT token string (one-time, not recoverable)
+     * @throws UnsupportedOperationException if the implementation does not support it
+     */
+    default String createServiceToken(Long userId, String mandat, String tokenName, String email,
+                                      int validityDays, String scope) {
+        throw new UnsupportedOperationException(
+                "createServiceToken wird von " + getClass().getName() + " nicht unterstuetzt; "
+                        + "ohne diesen Weg darf eine Maschinenerneuerung nicht ausstellen");
+    }
+
+    /**
      * Validate a JWT token.
      * Checks RSA signature (PKI), expiration, and revocation status.
      *
