@@ -258,6 +258,26 @@ class AdressenIT {
     }
 
     @Test
+    void neuesKontoUeberRegister_landetImMandatDerAdresse() throws Exception {
+        Browser a = new Browser(A);
+        assertThat(a.get("/register").statusCode()).isEqualTo(200);
+        assertThat(a.post("/register", Map.of("email", "register-neu@example.com")).statusCode()).isEqualTo(200);
+        String mail = post.poll(2, TimeUnit.SECONDS);
+        assertThat(mail).as("Verifikationsmail").isNotNull();
+        assertThat(mail).contains("https://" + A + "/register/verify?token=").doesNotContain(HAUPT, B);
+        Matcher m = Pattern.compile("/register/verify\\?token=([A-Za-z0-9._~-]+)").matcher(mail);
+        assertThat(m.find()).isTrue();
+        String token = m.group(1);
+        assertThat(a.get("/register/verify?token=" + token).statusCode()).isEqualTo(200);
+        a.post("/register/verify", Map.of("token", token, "password", "ein-passwort"));
+        assertThat(a.angemeldet()).as("nach der Registrierung direkt angemeldet").isTrue();
+        MyUserEntity u = users.findByUsername("register-neu@example.com");
+        assertThat(u.getMandat()).isEqualTo("studio-a");
+        assertThat(u.getRoles()).contains("PROPERTY_MANDAT_studio-a");
+        assertThat(a.mandat()).isEqualTo("studio-a [studio-a]");
+    }
+
+    @Test
     void personalVonA_kommtBeiBNichtHinein_auchNichtMitPasswort() throws Exception {
         konto("personal@example.com", "studio-a", "studio");
         Browser a = new Browser(A);
