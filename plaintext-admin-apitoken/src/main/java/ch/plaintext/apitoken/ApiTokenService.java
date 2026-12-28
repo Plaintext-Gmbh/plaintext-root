@@ -205,6 +205,7 @@ public class ApiTokenService implements IApiTokenService {
      * @param scope {@code READ}/{@code EINTRAGEN}/{@code ADMIN}, or {@code null} (the filter's
      *              fail-closed default then applies, see card 312)
      */
+    @Override
     @Transactional
     public String createServiceToken(Long userId, String mandat, String tokenName, String email,
                                      int validityDays, String scope) {
