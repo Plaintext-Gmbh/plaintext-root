@@ -14,10 +14,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -419,7 +421,8 @@ class ApiTokenServiceTest {
      */
     @Test
     void createTokenSchreibtDenJtiInDieZeile() {
-        when(repo.countByUserIdAndMandatAndDeleted(anyLong(), anyString(), any())).thenReturn(0L);
+        when(repo.findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(anyLong(), anyString(), any()))
+                .thenReturn(List.of());
         when(repo.findByUserIdAndMandatAndTokenNameAndDeleted(anyLong(), anyString(), anyString(), any()))
                 .thenReturn(Optional.empty());
         when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any()))
@@ -459,7 +462,8 @@ class ApiTokenServiceTest {
      */
     @Test
     void createTokenBleibtErfolgreichWennDerJtiNichtLesbarIst() {
-        when(repo.countByUserIdAndMandatAndDeleted(anyLong(), anyString(), any())).thenReturn(0L);
+        when(repo.findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(anyLong(), anyString(), any()))
+                .thenReturn(List.of());
         when(repo.findByUserIdAndMandatAndTokenNameAndDeleted(anyLong(), anyString(), anyString(), any()))
                 .thenReturn(Optional.empty());
         when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any()))
@@ -488,5 +492,64 @@ class ApiTokenServiceTest {
                 .thenReturn(List.of(aktiv, abgelaufen, ungueltig));
 
         assertEquals(List.of(aktiv), service.getAktiveTokensAllerMandate(7L));
+    }
+
+    /** Karte 3380: the budget counts only usable tokens — at exactly 20 valid ones, issuing stops. */
+    @Test
+    void limitGreiftBeiZwanzigGueltigenTokens() {
+        List<ApiToken> tokens = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            tokens.add(gueltigerToken());
+        }
+        when(repo.findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(anyLong(), anyString(), any()))
+                .thenReturn(tokens);
+
+        assertThrows(IllegalStateException.class,
+                () -> service.createToken(7L, "m", "cli", "u@x.ch", 90, "READ"));
+    }
+
+    /** Karte 3380: expired rows no longer block issuing — a lapsed token frees its budget slot again. */
+    @Test
+    void abgelaufeneTokensZaehlenNichtGegenDasLimit() {
+        List<ApiToken> tokens = new ArrayList<>();
+        for (int i = 0; i < 19; i++) {
+            tokens.add(gueltigerToken());
+        }
+        ApiToken abgelaufen = gueltigerToken();
+        abgelaufen.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokens.add(abgelaufen);
+        when(repo.findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(anyLong(), anyString(), any()))
+                .thenReturn(tokens);
+        when(repo.findByUserIdAndMandatAndTokenNameAndDeleted(anyLong(), anyString(), anyString(), any()))
+                .thenReturn(Optional.empty());
+        when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any()))
+                .thenReturn(TOKEN);
+
+        service.createToken(7L, "m", "cli", "u@x.ch", 90, "READ");
+
+        verify(repo).save(org.mockito.ArgumentMatchers.any(ApiToken.class));
+    }
+
+    /** Karte 3380: 20 valid tokens plus an expired one still hit the limit — the count is validity, not rows. */
+    @Test
+    void zwanzigGueltigePlusAbgelaufenerWerfenWeiter() {
+        List<ApiToken> tokens = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            tokens.add(gueltigerToken());
+        }
+        ApiToken abgelaufen = gueltigerToken();
+        abgelaufen.setExpiresAt(LocalDateTime.now().minusDays(1));
+        tokens.add(abgelaufen);
+        when(repo.findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(anyLong(), anyString(), any()))
+                .thenReturn(tokens);
+
+        assertThrows(IllegalStateException.class,
+                () -> service.createToken(7L, "m", "cli", "u@x.ch", 90, "READ"));
+    }
+
+    private ApiToken gueltigerToken() {
+        ApiToken t = new ApiToken();
+        t.setExpiresAt(LocalDateTime.now().plusDays(30));
+        return t;
     }
 }

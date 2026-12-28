@@ -118,8 +118,13 @@ public class ApiTokenService implements IApiTokenService {
     private String erzeugeToken(Long userId, String mandat, String tokenName, String email, int validityDays,
                                 String scope) {
         nurImEigenenMandat();
-        // Check max tokens limit
-        long existingCount = apiTokenRepository.countByUserIdAndMandatAndDeleted(userId, mandat, false);
+        // Check max tokens limit — Karte 3380: only tokens that can actually be used count
+        // towards the budget. Expired rows stayed in the count before and blocked issuing
+        // although the user had freed their budget by letting tokens lapse.
+        long existingCount = apiTokenRepository
+                .findByUserIdAndMandatAndDeletedOrderByCreatedAtDesc(userId, mandat, false).stream()
+                .filter(t -> !t.isExpired())
+                .count();
         if (existingCount >= MAX_TOKENS_PER_USER) {
             throw new IllegalStateException("Maximale Anzahl Tokens erreicht (" + MAX_TOKENS_PER_USER + ")");
         }
