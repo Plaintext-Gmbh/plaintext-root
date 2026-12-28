@@ -60,6 +60,12 @@ logging:
 
 server:
   forward-headers-strategy: FRAMEWORK
+  tomcat:
+    # Karte 3377: Vorgabe 5000 Formularfelder statt Tomcat-Default 1000. Die fuer ALLE
+    # Anwendungen wirksame Vorgabe ist programmatisch in plaintext-root-web
+    # (FeldgrenzeConfig) — diese Zeile gilt nur in root selbst, siehe die Begruendung
+    # beim SessionTrackingConfig-Muster (Card 612) ein Block weiter oben.
+    max-parameter-count: 5000
   servlet:
     session:
       # SECURITY (card 612): hardening — sessions are carried EXCLUSIVELY by the cookie;
