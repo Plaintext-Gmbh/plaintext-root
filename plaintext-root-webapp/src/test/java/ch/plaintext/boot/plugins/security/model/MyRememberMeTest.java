@@ -75,4 +75,34 @@ class MyRememberMeTest {
         assertTrue(str.contains("series1"));
         assertTrue(str.contains("user@test.com"));
     }
+
+    /** Karte 3379 (java:S1948): die Entitaet muss die Sitzungs-Serialisierung ueberleben — Zustand erhalten. */
+    @Test
+    void serialisierung_erhaeltZustand() throws Exception {
+        MyRememberMe token = new MyRememberMe();
+        Date jetzt = new Date();
+        token.setSeries("serie-1");
+        token.setUsername("user@test.com");
+        token.setToken("token-wert");
+        token.setLastUsed(jetzt);
+
+        MyRememberMe zurueck = runde(token);
+
+        assertEquals("serie-1", zurueck.getSeries());
+        assertEquals("user@test.com", zurueck.getUsername());
+        assertEquals("token-wert", zurueck.getToken());
+        assertEquals(jetzt, zurueck.getLastUsed());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends java.io.Serializable> T runde(T orig) throws Exception {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        try (java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(bos)) {
+            oos.writeObject(orig);
+        }
+        try (java.io.ObjectInputStream ois = new java.io.ObjectInputStream(
+                new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+            return (T) ois.readObject();
+        }
+    }
 }

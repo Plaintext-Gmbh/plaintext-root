@@ -13,9 +13,21 @@ import java.util.function.Supplier;
  */
 public class PrimefacesSubmenu extends DefaultSubMenu {
 
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The registry entry this wrapper was built from — shared, build-time definition object.
+     * Same decision as in {@code PrimefacesMenuItem} (Karte 3379): {@code final} forbids
+     * {@code transient} (dead after a deserialization, card 1269), serializing it would drag the
+     * build-time {@code SecurityProvider} into the session, and the owning {@code MenuBean}
+     * rebuilds the model after a session restore before anything renders.
+     */
+    @SuppressWarnings("java:S1948") // begruendet am Feld — final + Build-Zeit-Objekt, Modell wird nach Restore neu gebaut
     private final AbstractMenuItem item;
-    private I18nProvider i18nProvider;
-    private Supplier<String> languageSupplier;
+
+    /** {@code transient} (java:S1948, Karte 3379): re-set by the builder after construction; null after a restore is handled (see PrimefacesMenuItem). */
+    private transient I18nProvider i18nProvider;
+    private transient Supplier<String> languageSupplier;
     private boolean aktiv;
 
     public PrimefacesSubmenu(AbstractMenuItem item) {

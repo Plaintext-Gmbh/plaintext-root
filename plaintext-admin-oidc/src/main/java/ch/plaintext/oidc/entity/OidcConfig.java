@@ -11,13 +11,17 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "OIDC_CONFIG")
 @Data
 @EntityListeners(AuditingEntityListener.class)
-public class OidcConfig {
+public class OidcConfig implements Serializable {
+
+    /** Karte 3379 (java:S1948): flache Entitaet (nur Strings/Zahlen/Datum), darf in einer session-scoped Bean mitgespeichert werden. */
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

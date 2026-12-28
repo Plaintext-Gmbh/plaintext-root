@@ -8,7 +8,6 @@ import ch.plaintext.boot.menu.MenuModelBuilder;
 import ch.plaintext.boot.menu.MenuSeitenAlias;
 import jakarta.annotation.PostConstruct;
 import jakarta.faces.context.FacesContext;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.menu.MenuModel;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,8 +51,21 @@ public class MenuBean implements Serializable {
     @Autowired(required = false)
     private transient MenuSeitenAlias menuSeitenAlias;
 
-    @Getter
-    private MenuModel model;
+    /**
+     * {@code transient} (java:S1948, Karte 3379): the model is rebuilt on demand, so the bean stays
+     * serializable with the server-side view state. After a session restore {@link #model} is
+     * {@code null}; the getter rebuilds it before anything renders — nothing is lost (the menu is
+     * derived from the annotations and the current view) and nothing throws.
+     */
+    private transient MenuModel model;
+
+    /** The menu model; after a session restore it is rebuilt lazily (Karte 3379). */
+    public MenuModel getModel() {
+        if (model == null) {
+            model = baue();
+        }
+        return model;
+    }
 
     @PostConstruct
     public void init() {

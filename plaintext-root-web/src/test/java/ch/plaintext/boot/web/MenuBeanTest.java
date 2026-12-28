@@ -95,4 +95,22 @@ class MenuBeanTest {
 
         verify(menuModelBuilder, times(2)).buildMenuModel();
     }
+
+    /** Karte 3379: das Modell ist transient — nach einem Session-Restore (Feld null) baut der Getter es neu, ohne NPE. */
+    @Test
+    void getModel_bautNachSessionRestoreNeu() throws Exception {
+        MenuModel model1 = new DefaultMenuModel();
+        MenuModel model2 = new DefaultMenuModel();
+        when(menuModelBuilder.buildMenuModel()).thenReturn(model1).thenReturn(model2);
+
+        menuBean.init();
+        assertSame(model1, menuBean.getModel());
+
+        java.lang.reflect.Field f = MenuBean.class.getDeclaredField("model");
+        f.setAccessible(true);
+        f.set(menuBean, null); // simuliert Wiederherstellen aus der Sitzung
+
+        assertSame(model2, menuBean.getModel());
+        verify(menuModelBuilder, times(2)).buildMenuModel();
+    }
 }
