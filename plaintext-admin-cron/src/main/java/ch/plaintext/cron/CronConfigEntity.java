@@ -12,6 +12,7 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.io.Serializable;
 import java.util.Date;
 
 @Entity
@@ -20,10 +21,18 @@ import java.util.Date;
 })
 @Data
 @EntityListeners(AuditingEntityListener.class)
-public class CronConfigEntity {
+public class CronConfigEntity implements Serializable {
 
+    /** Karte 3379 (java:S1948): flache Entitaet, darf in einer session-scoped Bean mitgespeichert werden. */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * Laufende Cron-Bean, vom CronController nach dem Laden gesetzt und beim Start neu verkabelt —
+     * kein Sitzungszustand. transient (Java): sonst bricht das Schreiben der Sitzung mit
+     * NotSerializableException ab. Die Oberflaeche liest nie getCron(), nur der Scheduler.
+     */
     @Transient
-    private SuperCron cron;
+    private transient SuperCron cron;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

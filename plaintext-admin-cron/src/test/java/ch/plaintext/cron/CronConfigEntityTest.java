@@ -167,4 +167,35 @@ class CronConfigEntityTest {
         assertThat(entity.getLastModifiedBy()).isEqualTo("editor");
         assertThat(entity.getLastModifiedDate()).isEqualTo(now);
     }
+
+    /** Karte 3379 (java:S1948): die Entitaet ist serializable; die Cron-Bean faellt als transient weg und der CronController verkaabelt neu. */
+    @Test
+    void serialisierung_erhaeltZustandUndVerwirftCronBean() throws Exception {
+        CronConfigEntity entity = new CronConfigEntity();
+        entity.setCronName("nachtlauf");
+        entity.setMandat("m1");
+        entity.setCronExpression("0 0 2 * * *");
+        entity.setCounter(7);
+        entity.setCron(mock(SuperCron.class));
+
+        CronConfigEntity zurueck = runde(entity);
+
+        assertThat(zurueck.getCronName()).isEqualTo("nachtlauf");
+        assertThat(zurueck.getMandat()).isEqualTo("m1");
+        assertThat(zurueck.getCronExpression()).isEqualTo("0 0 2 * * *");
+        assertThat(zurueck.getCounter()).isEqualTo(7);
+        assertThat(zurueck.getCron()).isNull();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends java.io.Serializable> T runde(T orig) throws Exception {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        try (java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(bos)) {
+            oos.writeObject(orig);
+        }
+        try (java.io.ObjectInputStream ois = new java.io.ObjectInputStream(
+                new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+            return (T) ois.readObject();
+        }
+    }
 }

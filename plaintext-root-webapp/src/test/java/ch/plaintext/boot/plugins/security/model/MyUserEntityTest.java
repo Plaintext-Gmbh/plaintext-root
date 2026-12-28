@@ -192,4 +192,38 @@ class MyUserEntityTest {
         assertTrue(user.getRoles().contains("user"));
         assertTrue(user.getRoles().contains("root"));
     }
+
+    /** Karte 3379 (java:S1948): die Entitaet muss die Sitzungs-Serialisierung ueberleben — Zustand erhalten. */
+    @Test
+    void serialisierung_erhaeltZustand() throws Exception {
+        MyUserEntity user = new MyUserEntity();
+        user.setId(42L);
+        user.setUsername("u@example.com");
+        user.setVorname("Vor");
+        user.setNachname("Nach");
+        user.addRole("user");
+        user.addRole("MANDAT_acme");
+        user.setMandat("acme");
+
+        MyUserEntity zurueck = runde(user);
+
+        assertEquals(42L, zurueck.getId());
+        assertEquals("u@example.com", zurueck.getUsername());
+        assertEquals("Vor", zurueck.getVorname());
+        assertEquals("Nach", zurueck.getNachname());
+        assertTrue(zurueck.getRoles().contains("user"));
+        assertEquals("acme", zurueck.getMandat());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends java.io.Serializable> T runde(T orig) throws Exception {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        try (java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(bos)) {
+            oos.writeObject(orig);
+        }
+        try (java.io.ObjectInputStream ois = new java.io.ObjectInputStream(
+                new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+            return (T) ois.readObject();
+        }
+    }
 }

@@ -10,12 +10,16 @@ import ch.plaintext.security.Systemlauf;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Set;
 
 @Entity
 @Data
-public class MyUserEntity {
+public class MyUserEntity implements Serializable {
+
+    /** Karte 3379 (java:S1948): flache Entitaet (nur Strings/Zahlen/Sets), darf in einer session-scoped Bean mitgespeichert werden. */
+    private static final long serialVersionUID = 1L;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

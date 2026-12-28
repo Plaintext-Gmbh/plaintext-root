@@ -123,6 +123,26 @@ class AdminEntityBackingBeanTest {
         assertTrue(bean.getEntities().isEmpty());
     }
 
+    /** Karte 3379: entities ist transient — nach einem Session-Restore laedt der Getter aus der Datenbank nach. */
+    @Test
+    void getEntities_laedtNachSessionRestoreNeu() throws Exception {
+        bean.setSelectedEntityType(descriptor);
+        when(plaintextSecurity.getMandat()).thenReturn("mandat1");
+        List<Object> ersteLadung = List.of("entity1");
+        List<Object> zweiteLadung = List.of("entity1", "entity2");
+        doReturn(ersteLadung).doReturn(zweiteLadung).when(entityService).findByMandat("TestEntity", "mandat1");
+
+        bean.loadEntities();
+        assertEquals(ersteLadung, bean.getEntities());
+
+        java.lang.reflect.Field f = AbstractEntityBackingBean.class.getDeclaredField("entities");
+        f.setAccessible(true);
+        f.set(bean, null); // simuliert Wiederherstellen aus der Sitzung
+
+        assertEquals(zweiteLadung, bean.getEntities());
+        verify(entityService, times(2)).findByMandat("TestEntity", "mandat1");
+    }
+
     @Test
     void newEntity_doesNothingWhenNoEntityTypeSelected() {
         bean.setSelectedEntityType(null);

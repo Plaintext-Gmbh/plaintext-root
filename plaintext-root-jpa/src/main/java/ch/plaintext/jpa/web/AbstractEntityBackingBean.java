@@ -84,11 +84,52 @@ public abstract class AbstractEntityBackingBean implements Serializable {
 
     private List<EntityDescriptor> availableEntities = new ArrayList<>();
     private EntityDescriptor selectedEntityType;
-    private List<?> entities = new ArrayList<>();
+
+    /**
+     * {@code transient} (java:S1948, Karte 3379): the records are a view of the database, not
+     * session state — the getter reloads them lazily after a session restore (see
+     * {@link #getEntities()}), so nothing is lost and nothing throws.
+     */
+    private transient List<?> entities = new ArrayList<>();
+
+    /**
+     * The entity open in the edit dialog, with the typed, unsaved values in {@link #fieldValues}.
+     * Not transient, not suppressible by type: the concrete entity class is only known at runtime,
+     * so it cannot be made serializable generically; making it transient would silently discard the
+     * open dialog after a session restore (a NullPointer in the dialog, typed input gone) — that is
+     * the worse defect. Today no serialization happens at all: the embedded Tomcat only writes
+     * sessions when persistence is switched on, and {@code application.yml} sets the cookie alone
+     * (cards 915/1246). If persistence is ever switched on, the failure is a loud
+     * {@code NotSerializableException} at write time, not silent damage. Session-state fields are
+     * deliberately outside {@code PlaintextSessionBeanSerialisierbarTest} for exactly this
+     * trade-off (documented there, card 915).
+     */
+    @SuppressWarnings("java:S1948") // begruendet am Feld — generischer Entitaetstyp, transient waere Datenverlust
     private Object selectedEntity;
     private boolean editMode;
+
+    /**
+     * Typed, unsaved values of the edit dialog, keyed by field name. Same decision as
+     * {@link #selectedEntity}: {@code transient} would silently drop user input after a session
+     * restore; the map itself is serializable as soon as the values are, the entity types of the
+     * values are runtime-dependent.
+     */
+    @SuppressWarnings("java:S1948") // begruendet am Feld — ungespeicherte Benutzereingabe, transient waere Datenverlust
     private Map<String, Object> fieldValues = new HashMap<>();
     private List<String> allMandate = new ArrayList<>();
+
+    /**
+     * Records of the selected type — with or without a tenant restriction. After a session restore
+     * {@link #entities} is {@code null}; instead of leaving the table empty the list is reloaded
+     * from the database on first access. No state is lost (the records live in the database) and
+     * nothing throws: without a selected type the getter returns an empty list.
+     */
+    public List<?> getEntities() {
+        if (entities == null) {
+            loadEntities();
+        }
+        return entities;
+    }
 
     /** Which entity types the user is allowed to manage. */
     protected abstract List<EntityDescriptor> ladeVerfuegbareEntities();

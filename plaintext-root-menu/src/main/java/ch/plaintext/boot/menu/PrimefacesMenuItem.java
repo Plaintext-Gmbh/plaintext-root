@@ -13,9 +13,30 @@ import java.util.function.Supplier;
  */
 public class PrimefacesMenuItem extends DefaultMenuItem {
 
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * The registry entry this wrapper was built from — a shared, application-scoped definition
+     * object (build-time only, e.g. the visibility check with its {@code SecurityProvider}).
+     * {@code transient} is impossible: the field is {@code final}, and a final transient field is
+     * dead after a deserialization (house rule, card 1269). Serializing the definition object is
+     * not an option either: its concrete subclass holds the build-time {@code SecurityProvider}.
+     * Not a session-state risk: the owning {@code MenuBean} rebuilds the whole model lazily after
+     * a session restore (Karte 3379), so a deserialized wrapper is never rendered. If session
+     * persistence is switched on regardless, the write fails loudly with
+     * {@code NotSerializableException} instead of silently damaging anything.
+     */
+    @SuppressWarnings("java:S1948") // begruendet am Feld — final + Build-Zeit-Objekt, Modell wird nach Restore neu gebaut
     private final AbstractMenuItem item;
-    private I18nProvider i18nProvider;
-    private Supplier<String> languageSupplier;
+
+    /**
+     * {@code transient} (java:S1948, Karte 3379): both are re-set by the {@code MenuModelBuilder}
+     * right after construction; after a session restore they are {@code null} and {@link #getValue()}
+     * falls back to the untranslated title (the null checks are already there). Display only, the
+     * model is rebuilt before use anyway.
+     */
+    private transient I18nProvider i18nProvider;
+    private transient Supplier<String> languageSupplier;
     private boolean aktiv;
 
     public PrimefacesMenuItem(AbstractMenuItem item) {

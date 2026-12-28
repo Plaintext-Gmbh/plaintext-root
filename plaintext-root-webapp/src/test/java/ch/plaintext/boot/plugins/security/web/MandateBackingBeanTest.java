@@ -548,4 +548,33 @@ class MandateBackingBeanTest {
             assertFalse(bean.getMandate().contains("dev"));
         }
     }
+
+    /** Karte 3379: users ueberlebt die Sitzungs-Serialisierung (MyUserEntity ist serializable); filteredUsers faellt weg — null heisst «kein Filter». */
+    @Test
+    void serialisierung_erhaeltUsersVerwirftFilter() throws Exception {
+        MyUserEntity user = new MyUserEntity();
+        user.setUsername("u@example.com");
+        bean.getUsers().add(user);
+        bean.setFilteredUsers(List.of(user));
+        bean.setSelectedMandat("acme");
+
+        MandateBackingBean zurueck = runde(bean);
+
+        assertEquals(1, zurueck.getUsers().size());
+        assertEquals("u@example.com", zurueck.getUsers().get(0).getUsername());
+        assertNull(zurueck.getFilteredUsers());
+        assertEquals("acme", zurueck.getSelectedMandat());
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends java.io.Serializable> T runde(T orig) throws Exception {
+        java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+        try (java.io.ObjectOutputStream oos = new java.io.ObjectOutputStream(bos)) {
+            oos.writeObject(orig);
+        }
+        try (java.io.ObjectInputStream ois = new java.io.ObjectInputStream(
+                new java.io.ByteArrayInputStream(bos.toByteArray()))) {
+            return (T) ois.readObject();
+        }
+    }
 }
