@@ -127,7 +127,7 @@ public class SetupConfigService implements ISetupConfigService {
 
     @Override
     public boolean isEmailLoginEnabledAnywhere() {
-        return repository.findFirstByEmailLoginEnabledTrue().isPresent();
+        return repository.emailLoginEnabledAnywhere();
     }
 
     @Override
@@ -163,6 +163,9 @@ public class SetupConfigService implements ISetupConfigService {
         app.setRootUserEnabled(isRootUserEnabled(DEFAULT));
         app.setTotpEnabled(isTotpEnabledAnywhere());
         app.setSystemMailAccountId(getSystemMailAccountId());
+        // Karte 3388: the ways of the login page, as they take effect
+        app.setEmailLoginEnabled(isEmailLoginEnabledAnywhere());
+        app.setOidcLoginEnabled(!isOidcLoginDisabledAnywhere());
         return app;
     }
 

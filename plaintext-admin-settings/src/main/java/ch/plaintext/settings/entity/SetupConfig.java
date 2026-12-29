@@ -53,9 +53,12 @@ public class SetupConfig {
     @Column(name = "TOTP_ENABLED", nullable = false)
     private boolean totpEnabled = false;
 
-    /** Karte 3388: the way «Per E-Mail-Adresse anmelden» of the login page; on in one row = on. */
-    @Column(name = "EMAIL_LOGIN_ENABLED", nullable = false)
-    private boolean emailLoginEnabled = false;
+    /**
+     * Karte 3388: the way «Per E-Mail-Adresse anmelden» of the login page; on in one row = on. {@code null} only in rows
+     * from before the switch existed: there the magic-link switch of the tenant counts, until ROOT saves the switch once.
+     */
+    @Column(name = "EMAIL_LOGIN_ENABLED")
+    private Boolean emailLoginEnabled = Boolean.FALSE;
 
     /** Karte 3388: the way «OpenID Connect» of the login page; off in one row = off. */
     @Column(name = "OIDC_LOGIN_ENABLED", nullable = false)

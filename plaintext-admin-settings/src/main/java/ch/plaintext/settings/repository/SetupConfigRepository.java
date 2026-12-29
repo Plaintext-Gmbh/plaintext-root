@@ -5,6 +5,7 @@ package ch.plaintext.settings.repository;
 
 import ch.plaintext.settings.entity.SetupConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
 
@@ -24,7 +25,9 @@ public interface SetupConfigRepository extends JpaRepository<SetupConfig, Long> 
 
     Optional<SetupConfig> findFirstByTotpEnabledTrue();
 
-    Optional<SetupConfig> findFirstByEmailLoginEnabledTrue();
+    /** Karte 3388: a row with the switch on, or an old row without a value whose magic link is on. */
+    @Query("select count(c) > 0 from SetupConfig c where c.emailLoginEnabled = true or (c.emailLoginEnabled is null and c.magicLinkEnabled = true)")
+    boolean emailLoginEnabledAnywhere();
 
     Optional<SetupConfig> findFirstByOidcLoginEnabledFalse();
 

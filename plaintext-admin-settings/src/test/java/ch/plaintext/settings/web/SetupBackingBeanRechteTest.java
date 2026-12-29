@@ -115,6 +115,13 @@ class SetupBackingBeanRechteTest {
         verify(repository, never()).save(any());
         assertTrue(bean.isPasswordManagementEnabled(), "die Schalter zeigen wieder das Gespeicherte");
         assertTrue(bean.isOidcLoginEnabled());
+        assertFalse(bean.isEmailLoginEnabled());
+
+        when(repository.findFirstByOidcLoginEnabledFalse()).thenReturn(Optional.of(standard));
+        when(repository.emailLoginEnabledAnywhere()).thenReturn(true);
+        bean.loadData();
+        assertFalse(bean.isOidcLoginEnabled(), "eine Zeile aus = aus");
+        assertTrue(bean.isEmailLoginEnabled(), "eine Zeile an = an");
         assertNull(bean.getOidcAutoRedirect(), "ein Menue fuer Weiterleitung aus/Anbieter");
         bean.setOidcAutoRedirect(7L);
         assertTrue(bean.isOidcAutoRedirectEnabled());

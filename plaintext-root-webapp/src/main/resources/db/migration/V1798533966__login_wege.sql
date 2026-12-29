@@ -1,8 +1,8 @@
 -- Karte 3388: Schalter je Anmeldeweg unter Root-Einstellungen. Passwort hat PASSWORD_MANAGEMENT_ENABLED,
 -- OpenID Connect und E-Mail bekommen eigene Spalten. Bestehende Instanzen behalten ihr Verhalten:
--- OpenID an, E-Mail an, wo heute der Magic-Link an ist, sonst aus.
+-- OpenID an; E-Mail ohne Wert (NULL) heisst «wie der Magic-Link-Schalter des Mandats», bis ROOT den
+-- Schalter einmal speichert (dann steht in jeder Zeile TRUE oder FALSE). Neue Zeilen schreibt der Code mit FALSE.
+-- Kein UPDATE: eine expand-Migration aendert keine Daten (Karte 2632), die Deutung von NULL liegt im Code.
 -- Rueckweg: ALTER TABLE setup_config DROP COLUMN email_login_enabled, DROP COLUMN oidc_login_enabled;
-ALTER TABLE setup_config ADD COLUMN email_login_enabled BOOLEAN DEFAULT FALSE NOT NULL;
+ALTER TABLE setup_config ADD COLUMN email_login_enabled BOOLEAN;
 ALTER TABLE setup_config ADD COLUMN oidc_login_enabled BOOLEAN DEFAULT TRUE NOT NULL;
-UPDATE setup_config SET email_login_enabled = TRUE
- WHERE EXISTS (SELECT 1 FROM setup_config m WHERE m.magic_link_enabled);

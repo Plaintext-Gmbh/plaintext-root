@@ -214,7 +214,7 @@ public class SetupBackingBean implements Serializable {
         rootUserEnabled = app.isRootUserEnabled();
         totpEnabled = app.isTotpEnabled();
         systemMailAccountId = app.getSystemMailAccountId();
-        emailLoginEnabled = app.isEmailLoginEnabled() || emailCode;
+        emailLoginEnabled = Boolean.TRUE.equals(app.getEmailLoginEnabled()) || emailCode;
         oidcLoginEnabled = app.isOidcLoginEnabled();
     }
 

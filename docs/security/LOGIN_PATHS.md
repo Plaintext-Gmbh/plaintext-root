@@ -28,8 +28,9 @@ graph LR
 - **Emergency access.** `plaintext.login.notzugang=true` at startup lets ROOT accounts sign in with their password although the
   way is off; everybody else is refused as before. The log warns at startup and at every such sign-in, the settings page shows
   it. Switch it off after the repair.
-- **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant had the
-  magic link on, otherwise off. An instance with `plaintext.login.art=email-code` has the e-mail way always on.
+- **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant has the
+  magic link on, otherwise off (`EMAIL_LOGIN_ENABLED` is empty in old rows and follows the magic link until ROOT saves the switch
+  once). An instance with `plaintext.login.art=email-code` has the e-mail way always on.
 - The login page still understands `?modus=`, `?idp=`, `?theme=` and `?lang=` (below); they hide, they do not unlock.
 
 ## Login links
