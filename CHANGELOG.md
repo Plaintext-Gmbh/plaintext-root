@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.231.0] - 2026-12-29
+
 ### Changed
 - Sign-in by e-mail code with a provider («Weiter mit …»): our code is the only proof of the address, for new and for existing
   accounts; `email_verified` from the provider is not required there any more, so the provider needs no confirmation mail of its own.
