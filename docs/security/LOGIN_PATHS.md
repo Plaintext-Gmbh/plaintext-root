@@ -68,8 +68,9 @@ ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another
 - In a session opened this way, the profile of that account may set a new password without the old one. Never while
   impersonating.
 
-**Providers.** The buttons need an active OIDC configuration (*Root → OIDC*). An account is created or linked only if the provider reports the address as verified and a code or link of ours
-was used in the same browser within 20 minutes. New addresses therefore need self-registration here too, and their roles come from
+**Providers.** The buttons need an active OIDC configuration (*Root → OIDC*). An account is created or linked only after a code or link of ours
+was used in the same browser within 20 minutes. What the provider says about the address (`email_verified`) does not count here, so the
+provider needs no confirmation mail of its own. New addresses therefore need self-registration here too, and their roles come from
 `plaintext.selfservice.standard-rollen`, not from the OIDC configuration. An account keeps one provider.
 
 **Remembered address.** The cookie `plaintext-anmeldung-email` (HttpOnly, Secure, SameSite=Lax) holds the address only and signs

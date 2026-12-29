@@ -260,15 +260,31 @@ class AnbieterAnmeldungIT {
         assertThat(erster.angemeldet()).isFalse();
     }
 
+    /** The provider does not vouch for the address: our code is the proof anyway, the same way as always, and the only mail. */
     @Test
-    void unbestaetigteAdresse_keinKonto() throws Exception {
+    void unbestaetigteAdresse_verlangtUnserenCode_kontoErstDanach() throws Exception {
         for (Boolean bestaetigt : new Boolean[]{false, null}) {
             Browser b = new Browser();
             assertThat(b.weiterMitGoogle("sub-u", "unbestaetigt@example.com", bestaetigt)).isEqualTo("/anmelden?anbieter=fehler");
-            assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("nicht bestätigt");
+            assertThat(b.get("/anmelden?anbieter=fehler").body()).contains("einmal mit einem Code", "value=\"unbestaetigt@example.com\"");
             assertThat(b.angemeldet()).isFalse();
         }
         assertThat(users.findByUsername("unbestaetigt@example.com")).isNull();
+
+        Browser b = new Browser();
+        b.weiterMitGoogle("sub-u", "unbestaetigt@example.com", false);
+        assertThat(b.mitCode("unbestaetigt@example.com")).isEqualTo("/myuser.html?wahl=7");
+        assertThat(users.findByUsername("unbestaetigt@example.com").getOidcSubject()).isEqualTo("sub-u");
+        assertThat(post).isEmpty();
+        assertThat(new Browser().weiterMitGoogle("sub-u", "unbestaetigt@example.com", false)).isEqualTo("/myuser.html?wahl=7");
+
+        konto("bekannt@example.com");
+        Browser k = new Browser();
+        assertThat(k.weiterMitGoogle("sub-k", "bekannt@example.com", false)).isEqualTo("/anmelden?anbieter=fehler");
+        assertThat(k.get("/anmelden?anbieter=fehler").body()).contains("einmal mit einem Code");
+        assertThat(users.findByUsername("bekannt@example.com").getOidcSubject()).isNull();
+        assertThat(k.mitCode("bekannt@example.com")).isEqualTo("/myuser.html?wahl=7");
+        assertThat(users.findByUsername("bekannt@example.com").getOidcSubject()).isEqualTo("sub-k");
     }
 
     @Test
