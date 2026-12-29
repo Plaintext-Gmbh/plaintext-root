@@ -108,7 +108,7 @@ class KontosperreIT {
     @BeforeEach
     void vorbereiten() {
         SetupConfig c = setup.getOrCreate("default");
-        c.setMagicLinkEnabled(true);
+        c.setEmailLoginEnabled(true); // Karte 3388: the one switch «E-Mail-Adresse»
         setup.save(c);
         konto = anlegen("user");
     }

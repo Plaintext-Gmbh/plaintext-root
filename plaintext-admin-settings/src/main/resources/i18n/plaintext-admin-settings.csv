@@ -438,3 +438,28 @@ Gilt nur unter der Adresse;it;Vale solo sotto l'indirizzo
 Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.;en;After a passkey sign-in no two-factor code is asked.
 Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.;fr;Après une connexion par clé d'accès, aucun code à deux facteurs n'est demandé.
 Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.;it;Dopo un accesso con passkey non viene richiesto alcun codice a due fattori.
+# Karte 3388: Zugang ganz nach Root (Registrierung, Passwort-Link, Sitzungen für die ganze App)
+Logo, Fusszeile und Sprachwechsel des Mandats;en;Logo, footer and language switch of the tenant
+Logo, Fusszeile und Sprachwechsel des Mandats;fr;Logo, pied de page et changement de langue du mandant
+Logo, Fusszeile und Sprachwechsel des Mandats;it;Logo, piè di pagina e cambio lingua del mandante
+Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;en;Ways on the login page, create account, password link, two-factor, mail account, root user
+Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;fr;Voies sur la page de connexion, création de compte, lien de mot de passe, deux facteurs, compte e-mail, utilisateur root
+Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;it;Vie sulla pagina di accesso, creazione dell'account, link per la password, due fattori, account e-mail, utente root
+Konto und Passwort;en;Account and password
+Konto und Passwort;fr;Compte et mot de passe
+Konto und Passwort;it;Account e password
+Selbst-Registrierung;en;Self-registration
+Selbst-Registrierung;fr;Auto-inscription
+Selbst-Registrierung;it;Autoregistrazione
+Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;en;Whoever has no account creates it themselves: through «Create account» on the login page or with the first sign-in by e-mail address. Applies to all tenants.
+Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;fr;Qui n'a pas de compte le crée lui-même : via «Créer un compte» sur la page de connexion ou lors de la première connexion par adresse e-mail. Vaut pour tous les mandants.
+Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;it;Chi non ha un account lo crea da sé: tramite «Crea un account» sulla pagina di accesso o con il primo accesso tramite indirizzo e-mail. Vale per tutti i mandanti.
+Ohne System-Mailkonto (unten) geht keine Mail hinaus.;en;Without a system mail account (below) no mail leaves.
+Ohne System-Mailkonto (unten) geht keine Mail hinaus.;fr;Sans compte e-mail système (ci-dessous), aucun e-mail ne part.
+Ohne System-Mailkonto (unten) geht keine Mail hinaus.;it;Senza un account e-mail di sistema (sotto) non parte nessuna e-mail.
+«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;en;«Forgot password?» sends a one-time link by e-mail. Off: a new password is set by the admin or after a sign-in by e-mail address.
+«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;fr;«Mot de passe oublié?» envoie un lien à usage unique par e-mail. Désactivé : un nouveau mot de passe est défini par l'admin ou après une connexion par adresse e-mail.
+«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;it;«Password dimenticata?» invia un link monouso per e-mail. Disattivato: una nuova password la imposta l'admin oppure si ottiene dopo un accesso tramite indirizzo e-mail.
+Aufzeichnung der Sitzungs-Informationen;en;Recording of session information
+Aufzeichnung der Sitzungs-Informationen;fr;Enregistrement des informations de session
+Aufzeichnung der Sitzungs-Informationen;it;Registrazione delle informazioni di sessione

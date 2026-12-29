@@ -177,7 +177,7 @@ public class AdressenService implements MandatAdressen, MandantDaten {
         return auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
     }
 
-    /** Customers of other tenants are welcome where anybody may register. */
+    /** Customers of other tenants are welcome where anybody may register; since Karte 3388 one switch for every tenant. */
     boolean nimmtKundschaftAuf(String mandat) {
         return setup.isSelfRegistrationEnabled(mandat);
     }

@@ -102,7 +102,7 @@ class EmailAnmeldungPlaywrightIT {
     void vorbereiten() {
         SetupConfig c = setup.getOrCreate("default");
         c.setSelfRegistrationEnabled(true);
-        c.setMagicLinkEnabled(true);
+        c.setEmailLoginEnabled(true); // Karte 3388: the one switch «E-Mail-Adresse»
         c.setSystemMailAccountId(1L);
         setup.save(c);
         when(sender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean())).thenAnswer(a -> post.add(a.getArgument(3)));

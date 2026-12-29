@@ -122,7 +122,7 @@ class EmailAnmeldungIT {
     private void schalter(boolean registrierung, boolean link) {
         SetupConfig c = setup.getOrCreate("default");
         c.setSelfRegistrationEnabled(registrierung);
-        c.setMagicLinkEnabled(link);
+        c.setEmailLoginEnabled(link); // Karte 3388: the one switch «E-Mail-Adresse»
         c.setSystemMailAccountId(1L);
         setup.save(c);
     }

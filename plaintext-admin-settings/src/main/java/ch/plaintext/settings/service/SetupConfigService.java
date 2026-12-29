@@ -22,7 +22,8 @@ import java.util.Optional;
 @RequiredArgsConstructor
 @ModulApiUmsetzung(beschreibung = "Reads the login and security settings that ROOT maintains under \"Root → Einstellungen\".",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
-        hinweise = {"Without an entry for the tenant: password management and session tracking on; OIDC redirect, root user, self-registration, reset link and magic link off"},
+        hinweise = {"Without any entry: password management and session tracking on; OIDC redirect, root user, self-registration, reset link and e-mail sign-in off",
+                "Karte 3388: self-registration, password-reset link, e-mail sign-in (isMagicLinkEnabled) and session tracking answer for the whole application, the tenant argument is ignored"},
         beispiele = {})
 public class SetupConfigService implements ISetupConfigService {
 
@@ -59,33 +60,36 @@ public class SetupConfigService implements ISetupConfigService {
                 .orElse(false);
     }
 
+    // Karte 3388 (Entscheid Daniel 29.12.2026): the block «Zugang» moved from the tenant page to Root → Einstellungen and
+    // counts for the whole application. The signatures keep their tenant argument for the modules; the answer is the same for
+    // every tenant. A switch that was off by default is on as soon as one row says so (a tenant that switched it on did so
+    // on purpose); recording, on by default, is off as soon as one row says so. So no instance gets a way that was closed.
+
+    /** For the whole application, {@code mandat} is ignored (Karte 3388). */
     @Override
     public boolean isSelfRegistrationEnabled(String mandat) {
-        return repository.findByMandat(mandat)
-                .map(SetupConfig::isSelfRegistrationEnabled)
-                .orElse(false);
+        return isSelfRegistrationEnabledAnywhere();
     }
 
+    /** For the whole application, {@code mandat} is ignored (Karte 3388). */
     @Override
     public boolean isPasswordResetLinkEnabled(String mandat) {
-        return repository.findByMandat(mandat)
-                .map(SetupConfig::isPasswordResetLinkEnabled)
-                .orElse(false);
+        return isPasswordResetLinkEnabledAnywhere();
     }
 
+    /**
+     * The one switch «E-Mail-Adresse» of the login page (Karte 3388): on, every open account of every tenant gets the mail.
+     * {@code mandat} is ignored; the former magic-link switch of the tenant counts only in rows from before the switch existed.
+     */
     @Override
     public boolean isMagicLinkEnabled(String mandat) {
-        return repository.findByMandat(mandat)
-                .map(SetupConfig::isMagicLinkEnabled)
-                .orElse(false);
+        return isEmailLoginEnabledAnywhere();
     }
 
+    /** For the whole application, {@code mandat} is ignored (Karte 3388); without any row recording happens (Card 627). */
     @Override
     public boolean isSessionTrackingEnabled(String mandat) {
-        // Card 627: if a configuration is missing, recording happens — that is how it was before the switch.
-        return repository.findByMandat(mandat)
-                .map(SetupConfig::isSessionTrackingEnabled)
-                .orElse(true);
+        return repository.findFirstBySessionTrackingEnabledFalse().isEmpty();
     }
 
     @Override
@@ -116,9 +120,6 @@ public class SetupConfigService implements ISetupConfigService {
         return repository.findFirstByPasswordResetLinkEnabledTrue().isPresent();
     }
 
-    public boolean isMagicLinkEnabledAnywhere() {
-        return repository.findFirstByMagicLinkEnabledTrue().isPresent();
-    }
 
     @Override
     public boolean isTotpEnabledAnywhere() {
@@ -172,6 +173,10 @@ public class SetupConfigService implements ISetupConfigService {
         app.setEmailLoginEnabled(isEmailLoginEnabledAnywhere());
         app.setOidcLoginEnabled(!isOidcLoginDisabledAnywhere());
         app.setPasskeyLoginEnabled(isPasskeyLoginEnabledAnywhere());
+        // Karte 3388: the former block «Zugang», now for the whole application
+        app.setSelfRegistrationEnabled(isSelfRegistrationEnabledAnywhere());
+        app.setPasswordResetLinkEnabled(isPasswordResetLinkEnabledAnywhere());
+        app.setSessionTrackingEnabled(isSessionTrackingEnabled(DEFAULT));
         return app;
     }
 

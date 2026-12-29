@@ -7,7 +7,8 @@
                 xmlns="http://www.w3.org/1999/xhtml"
                 template="/includes/template.xhtml">
 
-    <!-- Karte 3340: Einstellungen des eigenen Mandats für ADMIN und ROOT, die unteren Bereiche nur für ROOT (die Beans prüfen es nochmals). -->
+    <!-- Karte 3340: Einstellungen des eigenen Mandats für ADMIN und ROOT, der untere Bereich nur für ROOT (die Beans prüfen es nochmals).
+         Karte 3388: Zugang (Registrierung, Passwort-Link, E-Mail-Anmeldung, Sitzungen) steht unter Root → Einstellungen, für die ganze App. -->
     <f:metadata>
         <f:event type="preRenderView" listener="#{adminEinstellungenBean.onLoad()}"/>
     </f:metadata>
@@ -272,51 +273,6 @@
                 </div>
             </details>
 
-            <details class="pt-karte">
-                <summary><h2>#{i18n.t('Zugang')}</h2><small>#{i18n.t('Selbst-Registrierung, Passwort-Link, Login-Link, Sitzungen')}</small></summary>
-                <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
-                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
-                            <h:outputText value="#{i18n.t('Selbst-Registrierung erlauben')}:" styleClass="font-bold"/>
-                            <p:toggleSwitch id="selfRegistrationEnabled" value="#{setupBackingBean.selfRegistrationEnabled}"/>
-                            <h:outputText value="#{i18n.t('Passwort-Reset per Link')}:" styleClass="font-bold"/>
-                            <p:toggleSwitch id="passwordResetLinkEnabled" value="#{setupBackingBean.passwordResetLinkEnabled}"/>
-                            <h:outputText value="#{i18n.t('Login-Link (Magic-Link)')}:" styleClass="font-bold"/>
-                            <p:toggleSwitch id="magicLinkEnabled" value="#{setupBackingBean.magicLinkEnabled}"/>
-                        </p:panelGrid>
-                        <p:commandButton id="zugangSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
-                                         actionListener="#{setupBackingBean.saveAccessSettings()}"
-                                         process="selfRegistrationEnabled passwordResetLinkEnabled magicLinkEnabled @this"/>
-                            <p class="pt-leise">
-                                <i class="pi pi-info-circle mr-1"/>
-                                #{i18n.t('Auto-Login Link: Wenn deaktiviert, funktionieren bestehende Login-Links nicht mehr und die Option verschwindet aus den Benutzereinstellungen.')}
-                            </p>
-                            <p class="pt-leise">
-                                <i class="pi pi-info-circle mr-1"/>
-                                #{i18n.t('Selbst-Registrierung: Erlaubt Anonymen das Anlegen eines Kontos via E-Mail-Verifikation auf /register.')}
-                            </p>
-                            <p class="pt-leise">
-                                <i class="pi pi-info-circle mr-1"/>
-                                #{i18n.t('Passwort-Reset per Link: Erlaubt Benutzern, ihr Passwort über einen einmaligen E-Mail-Link auf /password-reset zurückzusetzen.')}
-                            </p>
-                <h3>#{i18n.t('Sitzungen')}</h3>
-                <p:panelGrid columns="2" layout="flex" styleClass="ui-panelgrid-blank setup-grid"
-                                     columnClasses="col-12 md:col-6 setup-label, col-12 md:col-6 setup-field">
-                            <h:outputText value="#{i18n.t('Sitzungs-Informationen aufzeichnen')}:" styleClass="font-bold"/>
-                            <p:toggleSwitch id="sessionTrackingEnabled" value="#{setupBackingBean.sessionTrackingEnabled}"/>
-                        </p:panelGrid>
-                        <p:commandButton id="sitzungenSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
-                                         actionListener="#{setupBackingBean.saveSessionSettings()}"
-                                         process="sessionTrackingEnabled @this"/>
-                            <p class="pt-leise">
-                                <i class="pi pi-info-circle mr-1"/>
-                                #{i18n.t('Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.')}
-                            </p>
-                            
-                            <p class="pt-leise">
-                                <i class="pi pi-info-circle mr-1"/>
-                                #{i18n.t('Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.')}
-                            </p>
-            </details>
             </h:form>
         </div>
     </ui:define>

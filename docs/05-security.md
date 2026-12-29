@@ -52,7 +52,9 @@
   only listed fields (`Formular.binde`). The actions of the header (`/api/kopfzeile/**`) need a login and the CSRF token
   and touch only the caller's own settings, session and notifications. The top bar and the colour of a tenant
   (cards 3282, 3340) are set on `admin-einstellungen.html` by ADMIN, the values of all tenants by ROOT. Hiding the bar is appearance,
-  not access: the page guard decides about pages as before.
+  not access: the page guard decides about pages as before. Who may get in (ways, self-registration, password-reset link,
+  the mail of the e-mail way) and whether sessions are recorded is set only by ROOT under `setup.html`, for the whole
+  application (card 3388, 29.12.2026); an ADMIN has no switch of access any more.
 
 ## Secrets
 

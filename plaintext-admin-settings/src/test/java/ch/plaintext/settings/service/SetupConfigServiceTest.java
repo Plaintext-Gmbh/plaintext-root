@@ -65,19 +65,35 @@ class SetupConfigServiceTest {
     // SETUP_CONFIG row, and nobody would notice, because nothing fails.
     @Test
     void isSessionTrackingEnabledTrueWhenNoConfigExists() {
-        when(repository.findByMandat("default")).thenReturn(Optional.empty());
+        when(repository.findFirstBySessionTrackingEnabledFalse()).thenReturn(Optional.empty());
 
         assertThat(service.isSessionTrackingEnabled("default")).isTrue();
     }
 
+    // Karte 3388: for the whole application; a tenant that switched recording off did so on purpose, so off wins.
     @Test
-    void isSessionTrackingEnabledFalseWhenSwitchedOff() {
+    void isSessionTrackingEnabledFalseWhenSwitchedOffInOneRow() {
         SetupConfig config = new SetupConfig();
-        config.setMandat("default");
+        config.setMandat("zweit");
         config.setSessionTrackingEnabled(false);
-        when(repository.findByMandat("default")).thenReturn(Optional.of(config));
+        when(repository.findFirstBySessionTrackingEnabledFalse()).thenReturn(Optional.of(config));
 
         assertThat(service.isSessionTrackingEnabled("default")).isFalse();
+    }
+
+    // Karte 3388: registration, reset link and the e-mail way are off by default, so one row on means on for every tenant.
+    @Test
+    void zugangSchalterGeltenFuerJedesMandat() {
+        SetupConfig config = new SetupConfig();
+        config.setMandat("zweit");
+        config.setSelfRegistrationEnabled(true);
+        when(repository.findFirstBySelfRegistrationEnabledTrue()).thenReturn(Optional.of(config));
+        when(repository.findFirstByPasswordResetLinkEnabledTrue()).thenReturn(Optional.empty());
+        when(repository.emailLoginEnabledAnywhere()).thenReturn(true);
+
+        assertThat(service.isSelfRegistrationEnabled("default")).isTrue();
+        assertThat(service.isPasswordResetLinkEnabled("zweit")).isFalse();
+        assertThat(service.isMagicLinkEnabled("default")).as("the one switch «E-Mail-Adresse»").isTrue();
     }
 
     @Test

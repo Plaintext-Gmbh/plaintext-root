@@ -104,9 +104,9 @@ public class SetupBackingBean implements Serializable {
     // SECURITY (card 306): the preset for a NEW setup configuration is OFF; existing
     // configurations overwrite this while loading (config.isRootUserEnabled()).
     private boolean rootUserEnabled = false;
+    // Karte 3388: for the whole application, like the ways of the login page; «E-Mail-Adresse» is the one switch for the mail
     private boolean selfRegistrationEnabled = false;
     private boolean passwordResetLinkEnabled = false;
-    private boolean magicLinkEnabled = false;
     private boolean totpEnabled = false;
     private Long systemMailAccountId;
     // Karte 3388: the ways of the login page; passwordManagementEnabled is the third
@@ -202,13 +202,10 @@ public class SetupBackingBean implements Serializable {
             darkLogoPreview = buildDataUri(logo);
         });
 
-        SetupConfig config = setupConfigService.findByMandat(mandat).orElseGet(SetupConfig::new);
-        selfRegistrationEnabled = config.isSelfRegistrationEnabled();
-        passwordResetLinkEnabled = config.isPasswordResetLinkEnabled();
-        magicLinkEnabled = config.isMagicLinkEnabled();
-        sessionTrackingEnabled = config.isSessionTrackingEnabled();
-
         SetupConfig app = setupConfigService.appweit();
+        selfRegistrationEnabled = app.isSelfRegistrationEnabled();
+        passwordResetLinkEnabled = app.isPasswordResetLinkEnabled();
+        sessionTrackingEnabled = app.isSessionTrackingEnabled();
         oidcAutoRedirectEnabled = app.isOidcAutoRedirectEnabled();
         oidcAutoRedirectConfigId = app.getOidcAutoRedirectConfigId();
         passwordManagementEnabled = app.isPasswordManagementEnabled();
@@ -411,6 +408,8 @@ public class SetupBackingBean implements Serializable {
                 config.setEmailLoginEnabled(emailLoginEnabled);
                 config.setOidcLoginEnabled(oidcLoginEnabled);
                 config.setPasskeyLoginEnabled(passkeyLoginEnabled);
+                config.setSelfRegistrationEnabled(selfRegistrationEnabled);
+                config.setPasswordResetLinkEnabled(passwordResetLinkEnabled);
                 config.setRootUserEnabled(rootUserEnabled);
                 config.setTotpEnabled(totpEnabled);
                 config.setSystemMailAccountId(systemMailAccountId);
@@ -426,23 +425,6 @@ public class SetupBackingBean implements Serializable {
         }
     }
 
-    /** Registration and links of the tenant (Karte 3340: apart from what counts for the whole application). */
-    public void saveAccessSettings() {
-        if (verweigert()) {
-            return;
-        }
-        try {
-            SetupConfig config = setupConfigService.getOrCreate(security.getMandat());
-            config.setSelfRegistrationEnabled(selfRegistrationEnabled);
-            config.setPasswordResetLinkEnabled(passwordResetLinkEnabled);
-            config.setMagicLinkEnabled(magicLinkEnabled);
-            setupConfigService.save(config);
-            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
-        } catch (Exception e) {
-            log.error("Error saving access settings", e);
-            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
-        }
-    }
 
     /** Karte 3243: before anything is changed, because deleting the last open ROOT account is refused. */
     private boolean schalteRootUser() {
@@ -458,17 +440,14 @@ public class SetupBackingBean implements Serializable {
     /**
      * Card 627: a save path of its own for the session switch. Deliberately not carried along in
      * {@link #saveLoginSettings()} — recording is not a login mechanism, and a shared button
-     * would tie the two areas to each other.
+     * would tie the two areas to each other. Karte 3388: for the whole application, every row.
      */
     public void saveSessionSettings() {
         if (verweigert()) {
             return;
         }
         try {
-            String mandat = security.getMandat();
-            SetupConfig config = setupConfigService.getOrCreate(mandat);
-            config.setSessionTrackingEnabled(sessionTrackingEnabled);
-            setupConfigService.save(config);
+            setupConfigService.speichereAppweit(security.getMandat(), config -> config.setSessionTrackingEnabled(sessionTrackingEnabled));
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Sitzungs-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving session settings", e);

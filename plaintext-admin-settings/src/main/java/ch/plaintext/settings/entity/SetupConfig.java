@@ -41,12 +41,15 @@ public class SetupConfig {
     @Column(name = "ROOT_USER_ENABLED", nullable = false)
     private boolean rootUserEnabled = false;
 
+    // Karte 3388 (29.12.2026): the former block «Zugang» of the tenant page counts for the whole application; ROOT writes the
+    // same value into every row (SetupConfigService.speichereAppweit), the readers take one row with the switch on.
     @Column(name = "SELF_REGISTRATION_ENABLED", nullable = false)
     private boolean selfRegistrationEnabled = false;
 
     @Column(name = "PASSWORD_RESET_LINK_ENABLED", nullable = false)
     private boolean passwordResetLinkEnabled = false;
 
+    /** No longer read on its own (Karte 3388): the way «E-Mail-Adresse» below replaces it. Kept for old rows, see there. */
     @Column(name = "MAGIC_LINK_ENABLED", nullable = false)
     private boolean magicLinkEnabled = false;
 
@@ -56,6 +59,7 @@ public class SetupConfig {
     /**
      * Karte 3388: the way «Per E-Mail-Adresse anmelden» of the login page; on in one row = on. {@code null} only in rows
      * from before the switch existed: there the magic-link switch of the tenant counts, until ROOT saves the switch once.
+     * The one switch for the mail: on, every open account of every tenant gets code and link.
      */
     @Column(name = "EMAIL_LOGIN_ENABLED")
     private Boolean emailLoginEnabled = Boolean.FALSE;
@@ -70,7 +74,7 @@ public class SetupConfig {
 
     // Card 627: recording of the session information (USER_SESSION). Default ON — today recording
     // happens without a switch, and the existing behaviour must not change silently because of
-    // this rework.
+    // this rework. Karte 3388: for the whole application, off as soon as one row says so.
     @Column(name = "SESSION_TRACKING_ENABLED", nullable = false)
     private boolean sessionTrackingEnabled = true;
 
