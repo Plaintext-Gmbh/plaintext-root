@@ -24,6 +24,9 @@
 
 ## Trust boundaries
 
+- Ways in (card 3388): a way that ROOT switched off is refused by `AnmeldeWegeFilter` before any sign-in filter, with the
+  same gates as before for the ways that are on. The settings refuse a change that would leave nobody a usable way; the
+  emergency access `plaintext.login.notzugang` is a start property, never a setting ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
 - Browsers and MCP clients are not trusted: CSRF protection, role checks on the server.
 - SQL: values always as bound parameters. Table names come only from the database catalogue and are quoted by
   PostgreSQL with `format('%I')` (card 2893).

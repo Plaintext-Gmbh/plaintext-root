@@ -707,3 +707,35 @@ Die Adresse ist wieder frei für alle.;it;L’indirizzo è di nuovo libero per t
 Entfernen Sie die Adresse zuerst.;en;Remove the address first.
 Entfernen Sie die Adresse zuerst.;fr;Supprimez d’abord l’adresse.
 Entfernen Sie die Adresse zuerst.;it;Rimuovete prima l’indirizzo.
+
+# Karte 3388: Login-Seite mit Knöpfen je Anmeldeweg
+Wie möchten Sie sich anmelden?;en;How would you like to sign in?
+Wie möchten Sie sich anmelden?;fr;Comment souhaitez-vous vous connecter ?
+Wie möchten Sie sich anmelden?;it;Come desidera accedere?
+Sie melden sich dort an und kommen danach hierher zurück.;en;You sign in there and come back here afterwards.
+Sie melden sich dort an und kommen danach hierher zurück.;fr;Vous vous connectez là-bas et revenez ici ensuite.
+Sie melden sich dort an und kommen danach hierher zurück.;it;Si accede lì e poi si torna qui.
+Anbieter wählen;en;Choose a provider
+Anbieter wählen;fr;Choisir un fournisseur
+Anbieter wählen;it;Scegliere un fornitore
+Dieser Anmeldeweg ist ausgeschaltet. Bitte wählen Sie einen anderen.;en;This way of signing in is switched off. Please choose another one.
+Dieser Anmeldeweg ist ausgeschaltet. Bitte wählen Sie einen anderen.;fr;Ce mode de connexion est désactivé. Veuillez en choisir un autre.
+Dieser Anmeldeweg ist ausgeschaltet. Bitte wählen Sie einen anderen.;it;Questo modo di accesso è disattivato. Ne scelga un altro.
+Zurzeit ist keine Anmeldung möglich. Bitte wenden Sie sich an die Betreiberin.;en;Signing in is not possible at the moment. Please contact the operator.
+Zurzeit ist keine Anmeldung möglich. Bitte wenden Sie sich an die Betreiberin.;fr;La connexion n'est pas possible pour le moment. Veuillez contacter l'exploitant.
+Zurzeit ist keine Anmeldung möglich. Bitte wenden Sie sich an die Betreiberin.;it;Al momento non è possibile accedere. Contatti il gestore.
+Per E-Mail-Adresse anmelden;en;Sign in with your e-mail address
+Per E-Mail-Adresse anmelden;fr;Se connecter avec l'adresse e-mail
+Per E-Mail-Adresse anmelden;it;Accedere con l'indirizzo e-mail
+Wie geht das?;en;How does this work?
+Wie geht das?;fr;Comment ça marche ?
+Wie geht das?;it;Come funziona?
+Sie geben Ihre E-Mail-Adresse ein und bekommen einen Code. Den tippen Sie hier ein, oder Sie öffnen den Link in der E-Mail. Ein Passwort brauchen Sie nicht.;en;You enter your e-mail address and receive a code. Type it in here, or open the link in the e-mail. You do not need a password.
+Sie geben Ihre E-Mail-Adresse ein und bekommen einen Code. Den tippen Sie hier ein, oder Sie öffnen den Link in der E-Mail. Ein Passwort brauchen Sie nicht.;fr;Vous saisissez votre adresse e-mail et recevez un code. Saisissez-le ici ou ouvrez le lien dans l'e-mail. Vous n'avez pas besoin de mot de passe.
+Sie geben Ihre E-Mail-Adresse ein und bekommen einen Code. Den tippen Sie hier ein, oder Sie öffnen den Link in der E-Mail. Ein Passwort brauchen Sie nicht.;it;Inserisce il Suo indirizzo e-mail e riceve un codice. Lo digita qui oppure apre il link nell'e-mail. Non serve una password.
+Benutzername und Passwort;en;Username and password
+Benutzername und Passwort;fr;Nom d'utilisateur et mot de passe
+Benutzername und Passwort;it;Nome utente e password
+OpenID Connect;en;OpenID Connect
+OpenID Connect;fr;OpenID Connect
+OpenID Connect;it;OpenID Connect

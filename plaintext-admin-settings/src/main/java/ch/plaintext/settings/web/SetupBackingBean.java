@@ -7,6 +7,7 @@ import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.SystemMailAccount;
 import ch.plaintext.SystemMailSender;
+import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.settings.RootUserToggleEvent;
 import ch.plaintext.settings.entity.BrandingLogo;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -23,6 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.file.UploadedFile;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 
 import java.io.Serializable;
@@ -107,6 +109,9 @@ public class SetupBackingBean implements Serializable {
     private boolean magicLinkEnabled = false;
     private boolean totpEnabled = false;
     private Long systemMailAccountId;
+    // Karte 3388: the ways of the login page; passwordManagementEnabled is the third
+    private boolean emailLoginEnabled = false;
+    private boolean oidcLoginEnabled = true;
 
     // Card 627: recording of the session information. Preset ON — a setup page that shows
     // "off" before loading would silently switch it off on save.
@@ -115,6 +120,14 @@ public class SetupBackingBean implements Serializable {
     /** Optional: supplied by the app (plaintext-z-mailbox); null when the app/mailbox is not present. */
     @Autowired(required = false)
     private transient SystemMailSender systemMailSender;
+
+    /** Karte 3388: refuses switches that would leave nobody a way in; absent only in unit tests. */
+    @Autowired(required = false)
+    private transient AnmeldeWege anmeldeWege;
+
+    /** Karte 3156: on such an instance the e-mail way is always on, the switch only shows it. */
+    @Value("#{'${plaintext.login.art:}' == 'email-code'}")
+    private boolean emailCode;
 
     /**
      * preRenderView listener (session-scoped instead of @ViewScoped): sets the role, locks out non-ROOT
@@ -201,6 +214,31 @@ public class SetupBackingBean implements Serializable {
         rootUserEnabled = app.isRootUserEnabled();
         totpEnabled = app.isTotpEnabled();
         systemMailAccountId = app.getSystemMailAccountId();
+        emailLoginEnabled = Boolean.TRUE.equals(app.getEmailLoginEnabled()) || emailCode;
+        oidcLoginEnabled = app.isOidcLoginEnabled();
+    }
+
+    /** Karte 3388: one menu for «Ohne Login-Seite direkt zum Anbieter»: null = off, else the provider. */
+    public Long getOidcAutoRedirect() {
+        return oidcAutoRedirectEnabled ? oidcAutoRedirectConfigId : null;
+    }
+
+    public void setOidcAutoRedirect(Long configId) {
+        oidcAutoRedirectEnabled = configId != null;
+        oidcAutoRedirectConfigId = configId;
+    }
+
+    public boolean isEmailCode() {
+        return emailCode;
+    }
+
+    public boolean isNotzugang() {
+        return anmeldeWege != null && anmeldeWege.notzugang();
+    }
+
+    /** The way {@code weg} (PASSWORT, EMAIL, OIDC) is the only usable one and must stay on. */
+    public boolean letzterWeg(String weg) {
+        return anmeldeWege != null && anmeldeWege.nutzbar().equals(java.util.EnumSet.of(AnmeldeWege.Weg.valueOf(weg)));
     }
 
     // === Logo methods ===
@@ -351,6 +389,9 @@ public class SetupBackingBean implements Serializable {
             return;
         }
         try {
+            if (anmeldeWege != null) {
+                anmeldeWege.pruefeSchalter(passwordManagementEnabled, emailLoginEnabled, oidcLoginEnabled, systemMailAccountId);
+            }
             boolean bisher = setupConfigService.appweit().isRootUserEnabled();
             if (bisher != rootUserEnabled && !schalteRootUser()) {
                 rootUserEnabled = bisher;
@@ -360,11 +401,17 @@ public class SetupBackingBean implements Serializable {
                 config.setOidcAutoRedirectEnabled(oidcAutoRedirectEnabled);
                 config.setOidcAutoRedirectConfigId(oidcAutoRedirectConfigId);
                 config.setPasswordManagementEnabled(passwordManagementEnabled);
+                config.setEmailLoginEnabled(emailLoginEnabled);
+                config.setOidcLoginEnabled(oidcLoginEnabled);
                 config.setRootUserEnabled(rootUserEnabled);
                 config.setTotpEnabled(totpEnabled);
                 config.setSystemMailAccountId(systemMailAccountId);
             });
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
+        } catch (IllegalStateException e) {
+            // Karte 3388: refused; the switches show what is stored
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
+            loadData();
         } catch (Exception e) {
             log.error("Error saving login settings", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);

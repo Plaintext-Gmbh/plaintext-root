@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.web.LoginLink;
 import ch.plaintext.oidc.service.OidcConfigService;
@@ -12,26 +14,39 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+/**
+ * What {@code login.xhtml} shows. Karte 3388: first the ways as buttons ({@link #getWege()}), then the page of the chosen
+ * one ({@link #getAnsicht()}): {@code ?weg=passwort} the form, {@code ?weg=oidc} the providers, e-mail under {@code /anmelden}.
+ * Which ways exist says {@link AnmeldeWegeImpl}; the link parameters of Karte 2608 only hide.
+ */
 @Component("loginSetupBean")
 @Slf4j
 public class LoginSetupBean implements Serializable {
 
+    static final String WAHL = "wahl";
+    static final String PASSWORT = "passwort";
+    static final String OIDC = "oidc";
+    static final String EMAIL = "email";
+    private static final String NUTZBAR = LoginSetupBean.class.getName() + ".nutzbar";
+
     @Autowired
     private transient SetupConfigService setupConfigService;
 
+    @Autowired
+    private transient AnmeldeWegeImpl wege;
+
     @Autowired(required = false)
     private transient OidcConfigService oidcConfigService;
-
-    /** Card 2042: false hides the built-in username/password form (default true = status quo). */
-    @Value("${plaintext.login.form:true}")
-    private boolean formular = true;
 
     /**
      * Card 2042: with the form hidden and exactly ONE active OIDC provider, the login page goes straight to
@@ -52,7 +67,7 @@ public class LoginSetupBean implements Serializable {
 
     /**
      * Karte 2608: was die Login-Seite ohne {@code ?modus=} zeigt: oidc | lokal | beide. Die Wege selbst
-     * (Formular, Magic Link, OIDC-Konfigurationen) bleiben wie bisher konfiguriert; der Modus blendet nur aus.
+     * bleiben wie konfiguriert; der Modus blendet nur aus.
      */
     @Value("${plaintext.login.modus:beide}")
     private String standardModus = LoginLink.MODUS_BEIDE;
@@ -97,6 +112,22 @@ public class LoginSetupBean implements Serializable {
         return LoginLink.weiter(this::param);
     }
 
+    /** Karte 3388: a link to a page of this login keeps modus, lang and theme of a login link (Karte 2608). */
+    public String link(String basis) {
+        StringBuilder sb = new StringBuilder(basis);
+        for (String name : List.of("modus", "lang", "theme")) {
+            String wert = switch (name) {
+                case "modus" -> LoginLink.modus(param(name));
+                case "lang" -> LoginLink.sprache(param(name));
+                default -> LoginLink.theme(param(name));
+            };
+            if (wert != null) {
+                sb.append(sb.indexOf("?") < 0 ? '?' : '&').append(name).append('=').append(wert);
+            }
+        }
+        return sb.toString();
+    }
+
     public String getDemoHinweis() {
         return demoHinweis == null ? "" : demoHinweis.trim();
     }
@@ -109,16 +140,72 @@ public class LoginSetupBean implements Serializable {
         return getOidcAutoRedirectRegistrationId() != null;
     }
 
+    /** Once per request: four small queries, and the page asks many times. */
+    @SuppressWarnings("unchecked")
+    private Set<Weg> nutzbar() {
+        RequestAttributes attrs = RequestContextHolder.getRequestAttributes();
+        if (attrs == null) {
+            return wege.nutzbar();
+        }
+        Object cached = attrs.getAttribute(NUTZBAR, RequestAttributes.SCOPE_REQUEST);
+        if (cached == null) {
+            cached = wege.nutzbar();
+            attrs.setAttribute(NUTZBAR, cached, RequestAttributes.SCOPE_REQUEST);
+        }
+        return (Set<Weg>) cached;
+    }
+
     public boolean isPasswordManagementActive() {
-        if (!formular) {
-            return false;
+        return nutzbar().contains(Weg.PASSWORT);
+    }
+
+    public boolean isEmailActive() {
+        return nutzbar().contains(Weg.EMAIL);
+    }
+
+    public boolean isOidcActive() {
+        return nutzbar().contains(Weg.OIDC);
+    }
+
+    /** The ways the page offers, in the order of the buttons; the modus of a login link hides (Karte 2608). */
+    public List<String> getWege() {
+        List<String> liste = new ArrayList<>();
+        if (isLokalSichtbar() && isEmailActive()) {
+            liste.add(EMAIL);
         }
-        try {
-            return !setupConfigService.isPasswordManagementDisabledAnywhere();
-        } catch (Exception e) {
-            log.debug("Error checking password management: {}", e.getMessage());
-            return true;
+        if (isLokalSichtbar() && isPasswordManagementActive()) {
+            liste.add(PASSWORT);
         }
+        if (isOidcSichtbar() && isOidcActive()) {
+            liste.add(OIDC);
+        }
+        return liste;
+    }
+
+    /**
+     * {@code wahl} = the buttons, {@code passwort} = the form, {@code oidc} = the providers to choose from. A single way
+     * opens at once, and after a wrong password the form stays, with its message.
+     */
+    public String getAnsicht() {
+        List<String> offen = getWege();
+        String weg = param("weg");
+        boolean einziger = offen.size() == 1;
+        if (offen.contains(PASSWORT) && (PASSWORT.equals(weg) || einziger || "true".equals(param("error")))) {
+            return PASSWORT;
+        }
+        if (offen.contains(OIDC) && getEinzigerAnbieter() == null && (OIDC.equals(weg) || einziger)) {
+            return OIDC;
+        }
+        return WAHL;
+    }
+
+    /** The one active provider: its button leads there at once and carries its own label (null with none or several). */
+    public OidcConfig getEinzigerAnbieter() {
+        if (oidcConfigService == null) {
+            return null;
+        }
+        List<OidcConfig> aktiv = oidcConfigService.getActiveConfigs();
+        return aktiv.size() == 1 ? aktiv.get(0) : null;
     }
 
     public boolean isSelfRegistrationActive() {
@@ -139,18 +226,12 @@ public class LoginSetupBean implements Serializable {
         }
     }
 
-    public boolean isMagicLinkActive() {
-        try {
-            return setupConfigService.isMagicLinkEnabledAnywhere();
-        } catch (Exception e) {
-            log.debug("Error checking magic-link: {}", e.getMessage());
-            return false;
-        }
-    }
-
     /** The provider the login page redirects to: the one chosen in the setup, else the single one (card 2042). */
     public String getOidcAutoRedirectRegistrationId() {
         try {
+            if (!isOidcActive()) {
+                return null; // Karte 3388: switched off means no redirect either
+            }
             String modus = getModus();
             boolean ausLink = LoginLink.modus(param("modus")) != null || LoginLink.idp(param("idp")) != null;
             if (ausLink && !LoginLink.MODUS_OIDC.equals(modus)) {

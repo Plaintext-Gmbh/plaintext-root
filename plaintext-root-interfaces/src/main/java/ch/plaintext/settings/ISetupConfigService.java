@@ -43,6 +43,12 @@ public interface ISetupConfigService {
      */
     boolean isTotpEnabledAnywhere();
 
+    /** Karte 3388: the way «Per E-Mail-Adresse anmelden» is on in at least one tenant. */
+    boolean isEmailLoginEnabledAnywhere();
+
+    /** Karte 3388: the way «OpenID Connect» is off in at least one tenant; off wins. */
+    boolean isOidcLoginDisabledAnywhere();
+
     /**
      * The system-wide configured GLOBAL system mail account for auth mails (password reset / login
      * link / registration), or {@code null} if none is selected. GLOBAL accounts are system-wide

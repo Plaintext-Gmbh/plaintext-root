@@ -176,9 +176,9 @@
         }
 
         .theme-toggle-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
             border-radius: 50%;
             width: 40px;
             height: 40px;
@@ -191,11 +191,11 @@
         }
 
         .theme-toggle-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
+            border-color: var(--primary-color);
             transform: scale(1.1);
         }
 
-        .error-message {
+        .error-message, .error-message[role="alert"] {
             background-color: #f8d7da;
             color: #721c24;
             border: 1px solid #f5c6cb;
@@ -274,11 +274,23 @@
             width: 100%;
         }
 
-        /* Karte 2608: die beiden Wege sichtbar getrennt und beschriftet */
-        .login-weg { margin-top: 1.5rem; }
-        .login-weg-titel { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; font-weight: 600; color: var(--text-color); margin: 0 0 0.75rem 0; }
-        .login-weg .login-form { margin-top: 0; }
-        .login-weg + .login-weg { border-top: 1px solid var(--border-color); padding-top: 1.5rem; }
+        /* Karte 3388: die Wege als Knöpfe, danach die Seite des gewählten Wegs */
+        .wahl { display: grid; gap: 0.75rem; }
+        .weg { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 50px; padding: 0.75rem 1rem; border: 1px solid var(--knopfrand, #b4bcc4); border-radius: 6px; background: var(--surface-card); color: var(--text-color); font: 500 1rem inherit; font-family: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+        [data-theme="dark"] .weg { --knopfrand: #6b6d85; }
+        .weg i { font-size: 1.15rem; color: var(--primary-color); }
+        .weg.haupt { background: var(--login-farbe, #2E7D32); border-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); }
+        .weg.haupt i { color: var(--login-schrift, #ffffff); }
+        .weg.mitte { justify-content: center; }
+        .reihe { display: flex; gap: 0.5rem; }
+        .reihe .weg { flex: 1; }
+        .frage { flex: none; width: 50px; min-height: 50px; border: 1px solid var(--knopfrand, #b4bcc4); border-radius: 6px; background: var(--surface-card); color: var(--primary-color); font: 600 1.1rem inherit; font-family: inherit; cursor: pointer; }
+        .frage[aria-expanded="true"] { border-color: var(--primary-color); }
+        .hilfe { margin: 0; padding: 0.75rem 1rem; border-left: 3px solid var(--primary-color); background: var(--surface-ground); border-radius: 6px; font-size: 0.95rem; line-height: 1.45; }
+        .fuss { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1rem; font-size: 0.95rem; }
+        .fuss a { color: var(--primary-color); text-decoration: none; padding: 0.4rem 0; }
+        .login-panel form { margin: 0; }
+        .remember-forgot label { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-weight: normal; cursor: pointer; }
 
         /* Karte 2566: Links der Instanz (Datenschutz, Impressum) am unteren Rand */
         .pt-oeffentlich-links { position: fixed; bottom: 0.75rem; left: 0; right: 0; text-align: center; font-size: 0.85rem; }
@@ -301,20 +313,25 @@
         </button>
     </div>
 
+    <!-- Karte 3388: wahl = die Knöpfe, passwort = das Formular, oidc = die Anbieter. Ein einziger Weg öffnet sich sofort. -->
     <div class="login-panel">
         <div class="login-header">
-            <h1>#{i18n.t('Willkommen')}</h1>
-            <p>#{i18n.t('Melden Sie sich an, um fortzufahren')}</p>
+            <h1>#{loginSetupBean.ansicht == 'passwort' ? i18n.t('Mit Passwort anmelden') : loginSetupBean.ansicht == 'oidc' ? i18n.t('Anbieter wählen') : i18n.t('Willkommen')}</h1>
+            <h:panelGroup rendered="#{loginSetupBean.ansicht == 'wahl'}"><p>#{i18n.t('Wie möchten Sie sich anmelden?')}</p></h:panelGroup>
+            <h:panelGroup rendered="#{loginSetupBean.ansicht == 'oidc'}"><p>#{i18n.t('Sie melden sich dort an und kommen danach hierher zurück.')}</p></h:panelGroup>
         </div>
 
         <!-- Error Message -->
-        <div class="error-message" style="display: #{param.error != null ? 'flex' : 'none'}">
-            <i class="pi pi-exclamation-circle"></i>
-            <span>#{param.error == 'oidc' ? i18n.t('OIDC-Anmeldung fehlgeschlagen')
-                : param.error == 'magic_link' ? i18n.t('Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.')
-                : param.error == 'adresse' ? i18n.t('Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.')
-                : i18n.t('Ungültiger Benutzername oder Passwort')}</span>
-        </div>
+        <h:panelGroup rendered="#{param.error != null}">
+            <div class="error-message" role="alert">
+                <i class="pi pi-exclamation-circle"></i>
+                <span>#{param.error == 'oidc' ? i18n.t('OIDC-Anmeldung fehlgeschlagen')
+                    : param.error == 'magic_link' ? i18n.t('Anmelde-Link ungültig oder abgelaufen. Bitte fordern Sie einen neuen an.')
+                    : param.error == 'adresse' ? i18n.t('Dieses Konto gehört nicht zu dieser Adresse. Bitte verwenden Sie eine andere E-Mail.')
+                    : param.error == 'weg' ? i18n.t('Dieser Anmeldeweg ist ausgeschaltet. Bitte wählen Sie einen anderen.')
+                    : i18n.t('Ungültiger Benutzername oder Passwort')}</span>
+            </div>
+        </h:panelGroup>
 
         <!-- Karte 3236: the form was sent from a page that was open too long -->
         <h:panelGroup rendered="#{param['pt-abgelaufen'] != null}">
@@ -325,10 +342,20 @@
         </h:panelGroup>
 
         <!-- Logout Success Message -->
-        <div class="success-message" style="display: #{param.logout != null ? 'flex' : 'none'}">
-            <i class="pi pi-check-circle"></i>
-            <span>#{i18n.t('Sie wurden erfolgreich abgemeldet')}</span>
-        </div>
+        <h:panelGroup rendered="#{param.logout != null}">
+            <div class="success-message">
+                <i class="pi pi-check-circle"></i>
+                <span>#{i18n.t('Sie wurden erfolgreich abgemeldet')}</span>
+            </div>
+        </h:panelGroup>
+
+        <!-- A link that was sent (admin, /ott/generate) -->
+        <h:panelGroup rendered="#{param.magic_link_sent != null}">
+            <div class="success-message">
+                <i class="pi pi-envelope"></i>
+                <span>#{i18n.t('Falls ein Konto mit dieser Adresse existiert, erhalten Sie gleich einen Anmelde-Link per E-Mail.')}</span>
+            </div>
+        </h:panelGroup>
 
         <!-- Karte 2478: instanzspezifischer Demo-Zugangshinweis (z. B. öffentliche Demo-Zugänge); leer = unsichtbar. -->
         <h:panelGroup rendered="#{loginSetupBean.demoHinweisActive}">
@@ -338,10 +365,60 @@
             </div>
         </h:panelGroup>
 
-        <h:panelGroup rendered="#{loginSetupBean.lokalSichtbar and (loginSetupBean.passwordManagementActive or loginSetupBean.magicLinkActive)}">
-        <section class="login-weg" id="login-lokal" aria-labelledby="login-lokal-titel">
-        <h2 class="login-weg-titel" id="login-lokal-titel"><i class="pi pi-user"></i> #{i18n.t('Mit lokalem Konto')}</h2>
-        <h:panelGroup rendered="#{loginSetupBean.passwordManagementActive}">
+        <!-- OIDC Auto-Redirect (only when no error/logout parameter). Outside #login-lokal: ?modus=oidc hides that section (card 2608). Spring appends ?logout / ?error WITHOUT a
+             value: param.logout is then "" and empty("") is true - so test for presence (== null), not emptiness (card 2042). -->
+        <h:panelGroup rendered="#{loginSetupBean.oidcAutoRedirectActive and param.error == null and param.logout == null}">
+            <!-- The target URL arrives as a data attribute, not as EL in a script body: an
+                 inline <script> forces the Content Security Policy to script-src 'unsafe-inline'
+                 (wave 4). js/login.js reads the attribute and redirects. -->
+            <div id="oidc-auto-redirect" hidden="hidden"
+                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}#{loginSetupBean.oidcWeiter}"></div>
+        </h:panelGroup>
+
+        <!-- Die Wahl -->
+        <h:panelGroup rendered="#{loginSetupBean.ansicht == 'wahl'}">
+            <div class="wahl" id="login-wahl">
+                <h:panelGroup rendered="#{empty loginSetupBean.wege}">
+                    <p class="hilfe">#{i18n.t('Zurzeit ist keine Anmeldung möglich. Bitte wenden Sie sich an die Betreiberin.')}</p>
+                </h:panelGroup>
+                <ui:repeat value="#{loginSetupBean.wege}" var="weg">
+                    <h:panelGroup rendered="#{weg == 'email'}">
+                        <div class="reihe">
+                            <a class="weg" id="login-weg-email" href="#{request.contextPath}#{loginSetupBean.link('/anmelden')}">
+                                <i class="pi pi-envelope"></i><span>#{i18n.t('Per E-Mail-Adresse anmelden')}</span>
+                            </a>
+                            <button type="button" class="frage" id="login-frage" aria-expanded="false" aria-controls="login-hilfe"
+                                    aria-label="#{i18n.t('Wie geht das?')}">?</button>
+                        </div>
+                        <p class="hilfe" id="login-hilfe" hidden="hidden">#{i18n.t('Sie geben Ihre E-Mail-Adresse ein und bekommen einen Code. Den tippen Sie hier ein, oder Sie öffnen den Link in der E-Mail. Ein Passwort brauchen Sie nicht.')}</p>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{weg == 'passwort'}">
+                        <a class="weg" id="login-weg-passwort" href="#{request.contextPath}#{loginSetupBean.link('/login.html?weg=passwort')}">
+                            <i class="pi pi-user"></i><span>#{i18n.t('Benutzername und Passwort')}</span>
+                        </a>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{weg == 'oidc' and loginSetupBean.einzigerAnbieter != null}">
+                        <a class="weg" id="login-weg-oidc"
+                           href="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.einzigerAnbieter.registrationId}#{loginSetupBean.oidcWeiter}">
+                            <i class="#{loginSetupBean.einzigerAnbieter.buttonIcon != null ? loginSetupBean.einzigerAnbieter.buttonIcon : 'pi pi-shield'}"></i>
+                            <span>#{loginSetupBean.einzigerAnbieter.buttonLabel != null ? loginSetupBean.einzigerAnbieter.buttonLabel : loginSetupBean.einzigerAnbieter.name}</span>
+                        </a>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{weg == 'oidc' and loginSetupBean.einzigerAnbieter == null}">
+                        <a class="weg" id="login-weg-oidc" href="#{request.contextPath}#{loginSetupBean.link('/login.html?weg=oidc')}">
+                            <i class="pi pi-shield"></i><span>#{i18n.t('OpenID Connect')}</span>
+                        </a>
+                    </h:panelGroup>
+                </ui:repeat>
+            </div>
+            <h:panelGroup rendered="#{loginSetupBean.selfRegistrationActive}">
+                <div class="fuss"><a href="#{request.contextPath}/register" id="register-link">#{i18n.t('Konto anlegen')}</a></div>
+            </h:panelGroup>
+        </h:panelGroup>
+
+        <!-- Benutzername und Passwort -->
+        <h:panelGroup rendered="#{loginSetupBean.ansicht == 'passwort'}">
+        <section id="login-lokal" aria-label="#{i18n.t('Mit Passwort anmelden')}">
         <form action="#{request.contextPath}/login" method="post" class="login-form">
             <!-- CSRF Token -->
             <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
@@ -365,110 +442,44 @@
                        name="password"
                        class="ui-inputfield"
                        placeholder="#{i18n.t('Passwort eingeben')}"
-                       required="required"/>
+                       required="required"
+                       autocomplete="current-password"/>
             </div>
 
             <div class="remember-forgot">
-                <div style="display: flex; align-items: center;">
-                    <input type="checkbox"
-                           id="remember-me"
-                           name="remember-me"
-                           style="margin-right: 0.5rem;"/>
-                    <label for="remember-me" style="margin: 0; font-weight: normal; cursor: pointer;">
-                        #{i18n.t('Angemeldet bleiben')}
-                    </label>
-                </div>
+                <label for="remember-me"><input type="checkbox" id="remember-me" name="remember-me"/>#{i18n.t('Angemeldet bleiben')}</label>
+                <h:panelGroup rendered="#{loginSetupBean.passwordResetLinkActive}">
+                    <a href="#{request.contextPath}/password-reset" id="password-reset-link" class="forgot-password">#{i18n.t('Passwort vergessen?')}</a>
+                </h:panelGroup>
             </div>
 
-            <button type="submit"
-                    class="ui-button ui-button-primary"
-                    style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none;">
+            <button type="submit" class="weg haupt mitte">
                 <i class="pi pi-sign-in"></i> #{i18n.t('Anmelden')}
             </button>
-
-            <div style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
-                <h:panelGroup rendered="#{loginSetupBean.passwordResetLinkActive}">
-                    <a href="#{request.contextPath}/password-reset" id="password-reset-link"
-                       style="color: var(--primary-color); text-decoration: none;">
-                        #{i18n.t('Passwort vergessen?')}
-                    </a>
-                </h:panelGroup>
-                <h:panelGroup rendered="#{loginSetupBean.selfRegistrationActive and loginSetupBean.passwordResetLinkActive}">
-                    <span style="margin: 0 0.5rem; color: var(--text-secondary);">·</span>
-                </h:panelGroup>
-                <h:panelGroup rendered="#{loginSetupBean.selfRegistrationActive}">
-                    <a href="#{request.contextPath}/register" id="register-link"
-                       style="color: var(--primary-color); text-decoration: none;">
-                        #{i18n.t('Konto anlegen')}
-                    </a>
-                </h:panelGroup>
-            </div>
         </form>
+        <h:panelGroup rendered="#{loginSetupBean.wege.size() > 1}">
+            <div class="fuss"><a href="#{request.contextPath}#{loginSetupBean.link('/login.html')}" id="login-andere"><i class="pi pi-arrow-left"></i> #{i18n.t('Andere Anmeldung')}</a></div>
         </h:panelGroup>
-
-        <!-- Magic Link Section -->
-        <h:panelGroup rendered="#{loginSetupBean.magicLinkActive}">
-            <h:panelGroup rendered="#{loginSetupBean.passwordManagementActive}">
-            <div style="margin-top: 1.5rem; text-align: center;">
-                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
-                    <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
-                    <span style="padding: 0 1rem; color: var(--text-secondary); font-size: 0.9rem;">#{i18n.t('oder')}</span>
-                    <hr style="flex: 1; border: none; border-top: 1px solid var(--border-color);"/>
-                </div>
-            </div>
-            </h:panelGroup>
-
-            <!-- Success/info message after the link has been requested -->
-            <div class="success-message" style="display: #{param.magic_link_sent != null ? 'flex' : 'none'}">
-                <i class="pi pi-envelope"></i>
-                <span>#{i18n.t('Falls ein Konto mit dieser Adresse existiert, erhalten Sie gleich einen Anmelde-Link per E-Mail.')}</span>
-            </div>
-
-            <form action="#{request.contextPath}/ott/generate" method="post" class="login-form"
-                  id="magic-link-form">
-                <!-- CSRF Token -->
-                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}"/>
-                <div class="field">
-                    <label for="magic-link-username">#{i18n.t('Anmelde-Link per E-Mail anfordern')}</label>
-                    <input type="text"
-                           id="magic-link-username"
-                           name="username"
-                           class="ui-inputfield"
-                           placeholder="#{i18n.t('E-Mail-Adresse / Benutzername')}"
-                           autocomplete="username email"/>
-                </div>
-                <button type="submit"
-                        class="ui-button"
-                        style="width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none;">
-                    <i class="pi pi-envelope"></i> #{i18n.t('Link senden')}
-                </button>
-            </form>
+        <h:panelGroup rendered="#{loginSetupBean.wege.size() == 1 and loginSetupBean.selfRegistrationActive}">
+            <div class="fuss"><a href="#{request.contextPath}/register" id="register-link">#{i18n.t('Konto anlegen')}</a></div>
         </h:panelGroup>
         </section>
         </h:panelGroup>
 
-        <!-- OIDC Auto-Redirect (only when no error/logout parameter). Outside #login-lokal: ?modus=oidc hides that section (card 2608). Spring appends ?logout / ?error WITHOUT a
-             value: param.logout is then "" and empty("") is true - so test for presence (== null), not emptiness (card 2042). -->
-        <h:panelGroup rendered="#{loginSetupBean.oidcAutoRedirectActive and param.error == null and param.logout == null}">
-            <!-- The target URL arrives as a data attribute, not as EL in a script body: an
-                 inline <script> forces the Content Security Policy to script-src 'unsafe-inline'
-                 (wave 4). js/login.js reads the attribute and redirects. -->
-            <div id="oidc-auto-redirect" hidden="hidden"
-                 data-pt-redirect="#{request.contextPath}/oauth2/authorization/#{loginSetupBean.oidcAutoRedirectRegistrationId}#{loginSetupBean.oidcWeiter}"></div>
-        </h:panelGroup>
-
-        <!-- OIDC Login Buttons -->
-        <h:panelGroup rendered="#{oidcConfigService.oidcEnabled and loginSetupBean.oidcSichtbar}">
-            <section class="login-weg" id="login-sso" aria-labelledby="login-sso-titel">
-                <h2 class="login-weg-titel" id="login-sso-titel"><i class="pi pi-shield"></i> #{i18n.t('Mit plaintext-Konto (SSO)')}</h2>
-                <ui:repeat value="#{oidcConfigService.activeConfigs}" var="oidc">
-                    <a href="#{request.contextPath}/oauth2/authorization/#{oidc.registrationId}#{loginSetupBean.oidcWeiter}"
-                       class="ui-button"
-                       style="display: flex; align-items: center; justify-content: center; gap: 0.5rem; width: 100%; padding: 0.75rem 1rem; font-size: 1rem; font-weight: 500; border-radius: 6px; cursor: pointer; background-color: var(--login-farbe, #2E7D32); color: var(--login-schrift, #ffffff); border: none; text-decoration: none; margin-bottom: 0.5rem;">
-                        <i class="#{oidc.buttonIcon != null ? oidc.buttonIcon : 'pi pi-sign-in'}"></i>
-                        #{oidc.buttonLabel != null ? oidc.buttonLabel : oidc.name}
-                    </a>
-                </ui:repeat>
+        <!-- Die Anbieter -->
+        <h:panelGroup rendered="#{loginSetupBean.ansicht == 'oidc'}">
+            <section id="login-sso" aria-label="#{i18n.t('Anbieter wählen')}">
+                <div class="wahl">
+                    <ui:repeat value="#{oidcConfigService.activeConfigs}" var="oidc">
+                        <a href="#{request.contextPath}/oauth2/authorization/#{oidc.registrationId}#{loginSetupBean.oidcWeiter}" class="weg">
+                            <i class="#{oidc.buttonIcon != null ? oidc.buttonIcon : 'pi pi-shield'}"></i>
+                            <span>#{oidc.buttonLabel != null ? oidc.buttonLabel : oidc.name}</span>
+                        </a>
+                    </ui:repeat>
+                </div>
+                <h:panelGroup rendered="#{loginSetupBean.wege.size() > 1}">
+                    <div class="fuss"><a href="#{request.contextPath}#{loginSetupBean.link('/login.html')}" id="login-andere"><i class="pi pi-arrow-left"></i> #{i18n.t('Andere Anmeldung')}</a></div>
+                </h:panelGroup>
             </section>
         </h:panelGroup>
     </div>

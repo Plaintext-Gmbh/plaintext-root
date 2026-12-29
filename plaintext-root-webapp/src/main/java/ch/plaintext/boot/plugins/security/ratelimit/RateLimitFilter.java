@@ -49,6 +49,14 @@ public class RateLimitFilter implements Filter {
     /** Card 1495 (S-4): a path parameter ({@code ;x=1}) up to the end of its segment. */
     private static final Pattern PFAD_PARAMETER = Pattern.compile(";[^/]*");
 
+    /**
+     * The request URI as Spring Security and MVC compare it: path parameters ({@code ;…}) removed in every segment,
+     * then percent-decoded. Every filter that decides by path has to look at this form, not at the raw URI.
+     */
+    public static String vergleichspfad(String requestUri) {
+        return UriUtils.decode(PFAD_PARAMETER.matcher(requestUri).replaceAll(""), StandardCharsets.UTF_8);
+    }
+
     private final RateLimiter apiLimiter;
     private final RateLimiter loginLimiter;
     private final RateLimiter claudeLimiter;
@@ -181,7 +189,7 @@ public class RateLimitFilter implements Filter {
         // For the exact login endpoints one trailing slash is dropped as well (fail-closed; the
         // prefix branches keep it, `/nosec/caldav/` must stay a DAV path). The client IP is still
         // read raw (getClientIp).
-        String path = UriUtils.decode(PFAD_PARAMETER.matcher(request.getRequestURI()).replaceAll(""), StandardCharsets.UTF_8);
+        String path = vergleichspfad(request.getRequestURI());
         String endpunkt = path.length() > 1 && path.endsWith("/") ? path.substring(0, path.length() - 1) : path;
 
         // Karte 2965: the spoof-safe client IP for SicherheitsEreignis further down the chain

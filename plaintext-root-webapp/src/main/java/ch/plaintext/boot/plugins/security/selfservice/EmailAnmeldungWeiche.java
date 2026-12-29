@@ -59,6 +59,9 @@ public class EmailAnmeldungWeiche {
         if ("adresse".equals(fehler)) {
             return "/anmelden?fremd=1";
         }
+        if ("weg".equals(fehler)) { // Karte 3388: a way that is off, the e-mail way is always on here
+            return "/anmelden";
+        }
         String sprache = request.getParameter("lang");
         String lang = sprache != null && sprache.matches("de|en|fr|it") ? "lang=" + sprache : "";
         if (fehler != null) {

@@ -155,10 +155,13 @@ plaintext:
   login:
     # Card 2042: show the built-in username/password form on the login page (default true = status quo).
     # false hides it, e.g. for an application that signs in only through its identity provider.
-    # The reset and registration links sit inside the form and go with it; the magic-link section has its
-    # own setup switch and stays. This HIDES the form, it does not disable form login: POST /login still
-    # accepts passwords.
+    # The reset and registration links sit inside the form and go with it. Karte 3388: the way is then off
+    # like with the switch under Root -> Einstellungen, and the server refuses POST /login as well.
     form: ${PLAINTEXT_LOGIN_FORM:true}
+    # Karte 3388: emergency access. true lets ROOT accounts sign in with their password although the way is
+    # switched off (WARN in the log, note on the settings page). Everybody else stays refused. Set it only to
+    # repair an instance that locked itself out, and switch it off afterwards.
+    notzugang: ${PLAINTEXT_LOGIN_NOTZUGANG:false}
     # Card 2042: with the form hidden and exactly ONE active OIDC provider, the login page redirects
     # straight to that provider (default false = status quo). With two or more providers it does not.
     # Never after ?error or ?logout, so a failed or ended sign-in does not loop.

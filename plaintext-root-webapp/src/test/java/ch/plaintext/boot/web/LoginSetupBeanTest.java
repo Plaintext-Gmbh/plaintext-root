@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -20,6 +22,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
-/** Card 2042: login form switch and auto-redirect to the single active identity provider. */
+/** Card 2042: auto-redirect to the single active identity provider; Karte 3388: the buttons and the views of the login page. */
 @ExtendWith(MockitoExtension.class)
 class LoginSetupBeanTest {
 
@@ -40,15 +43,22 @@ class LoginSetupBeanTest {
     @Mock
     private OidcConfigService oidcConfigService;
 
+    @Mock
+    private AnmeldeWegeImpl wege;
+
     @InjectMocks
     private LoginSetupBean bean;
 
     @BeforeEach
     void ohneGewaehltenIdp() {
         lenient().when(setupConfigService.findFirstWithOidcAutoRedirect()).thenReturn(Optional.empty());
-        lenient().when(setupConfigService.isPasswordManagementDisabledAnywhere()).thenReturn(false);
-        ReflectionTestUtils.setField(bean, "formular", true);
+        lenient().when(wege.nutzbar()).thenReturn(EnumSet.of(Weg.PASSWORT, Weg.OIDC));
         ReflectionTestUtils.setField(bean, "autoRedirectEinzigerIdp", false);
+    }
+
+    @AfterEach
+    void ohneAnfrage() {
+        RequestContextHolder.resetRequestAttributes();
     }
 
     private static OidcConfig idp(long id, String registrationId) {
@@ -59,10 +69,22 @@ class LoginSetupBeanTest {
         return c;
     }
 
+    private void nutzbar(Weg... w) {
+        when(wege.nutzbar()).thenReturn(w.length == 0 ? EnumSet.noneOf(Weg.class) : EnumSet.of(w[0], w));
+    }
+
+    private void link(String... kv) {
+        MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");
+        for (int i = 0; i < kv.length; i += 2) {
+            r.addParameter(kv[i], kv[i + 1]);
+        }
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
+    }
+
     @Test
     @DisplayName("Default: form hidden in the setup and one provider - no redirect, as before")
     void defaultBleibtWieBisher() {
-        when(setupConfigService.isPasswordManagementDisabledAnywhere()).thenReturn(true);
+        nutzbar(Weg.OIDC);
         lenient().when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "mock")));
 
         assertFalse(bean.isPasswordManagementActive());
@@ -71,31 +93,21 @@ class LoginSetupBeanTest {
     }
 
     @Test
-    @DisplayName("Property on, form hidden by property, exactly one provider - redirect to it")
+    @DisplayName("Property on, password off, exactly one provider - redirect to it")
     void einzigerIdpMitAusgeblendetemFormular() {
-        ReflectionTestUtils.setField(bean, "formular", false);
+        nutzbar(Weg.OIDC);
         ReflectionTestUtils.setField(bean, "autoRedirectEinzigerIdp", true);
         when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "mock")));
 
-        assertFalse(bean.isPasswordManagementActive(), "plaintext.login.form=false hides the form");
+        assertFalse(bean.isPasswordManagementActive());
         assertTrue(bean.isOidcAutoRedirectActive());
         assertEquals("mock", bean.getOidcAutoRedirectRegistrationId());
     }
 
     @Test
-    @DisplayName("Property on, form hidden in the setup, exactly one provider - redirect to it")
-    void einzigerIdpMitSetupFlag() {
-        ReflectionTestUtils.setField(bean, "autoRedirectEinzigerIdp", true);
-        when(setupConfigService.isPasswordManagementDisabledAnywhere()).thenReturn(true);
-        when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "keycloak")));
-
-        assertEquals("keycloak", bean.getOidcAutoRedirectRegistrationId());
-    }
-
-    @Test
-    @DisplayName("Property on, form hidden, two providers - no redirect")
+    @DisplayName("Property on, password off, two providers - no redirect")
     void zweiIdpsKeinRedirect() {
-        ReflectionTestUtils.setField(bean, "formular", false);
+        nutzbar(Weg.OIDC);
         ReflectionTestUtils.setField(bean, "autoRedirectEinzigerIdp", true);
         when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "mock"), idp(2, "google")));
 
@@ -103,7 +115,7 @@ class LoginSetupBeanTest {
     }
 
     @Test
-    @DisplayName("Property on, form visible, one provider - no redirect (the user can still choose the form)")
+    @DisplayName("Property on, password on, one provider - no redirect (the user can still choose the form)")
     void formularSichtbarKeinRedirect() {
         ReflectionTestUtils.setField(bean, "autoRedirectEinzigerIdp", true);
         lenient().when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "mock")));
@@ -113,7 +125,7 @@ class LoginSetupBeanTest {
     }
 
     @Test
-    @DisplayName("Provider chosen in the setup wins, independent of the new properties")
+    @DisplayName("Provider chosen in the setup wins, independent of the new properties; Karte 3388: not while OpenID is off")
     void gewaehlterIdpGewinnt() {
         SetupConfig setup = new SetupConfig();
         setup.setOidcAutoRedirectConfigId(2L);
@@ -122,6 +134,9 @@ class LoginSetupBeanTest {
 
         assertEquals("google", bean.getOidcAutoRedirectRegistrationId());
         assertTrue(bean.isOidcAutoRedirectActive());
+
+        nutzbar(Weg.PASSWORT);
+        assertNull(bean.getOidcAutoRedirectRegistrationId());
     }
 
     @Test
@@ -137,20 +152,64 @@ class LoginSetupBeanTest {
         assertTrue(bean.isDemoHinweisActive());
     }
 
+    // ===== Karte 3388: Knöpfe und Ansichten =====
+
+    @Test
+    @DisplayName("Karte 3388: die Knöpfe in der Reihenfolge E-Mail, Passwort, OpenID; nur nutzbare Wege")
+    void wegeAlsKnoepfe() {
+        nutzbar(Weg.EMAIL, Weg.PASSWORT, Weg.OIDC);
+        assertEquals(List.of("email", "passwort", "oidc"), bean.getWege());
+        assertEquals("wahl", bean.getAnsicht());
+        nutzbar(Weg.PASSWORT, Weg.OIDC);
+        assertEquals(List.of("passwort", "oidc"), bean.getWege());
+        nutzbar();
+        assertEquals(List.of(), bean.getWege());
+        assertEquals("wahl", bean.getAnsicht(), "die Seite sagt, dass keine Anmeldung moeglich ist");
+    }
+
+    @Test
+    @DisplayName("Karte 3388: ein einziger Weg oeffnet sich sofort; bestehende Instanzen mit nur Passwort sehen das Formular")
+    void einzigerWegOeffnetSichSofort() {
+        nutzbar(Weg.PASSWORT);
+        assertEquals("passwort", bean.getAnsicht());
+        nutzbar(Weg.OIDC);
+        when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "a"), idp(2, "b")));
+        assertEquals("oidc", bean.getAnsicht(), "mehrere Anbieter: die Auswahl");
+        when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "a")));
+        assertEquals("wahl", bean.getAnsicht(), "ein Anbieter: der Knopf traegt seine Beschriftung");
+        assertEquals("a", bean.getEinzigerAnbieter().getRegistrationId());
+    }
+
+    @Test
+    @DisplayName("Karte 3388: ?weg=passwort und ?error=true zeigen das Formular, ?weg=oidc die Anbieter")
+    void ansichtAusDemLink() {
+        lenient().when(oidcConfigService.getActiveConfigs()).thenReturn(List.of(idp(1, "a"), idp(2, "b")));
+        link("weg", "passwort");
+        assertEquals("passwort", bean.getAnsicht());
+        link("error", "true");
+        assertEquals("passwort", bean.getAnsicht(), "nach einem falschen Passwort bleibt das Formular mit der Meldung");
+        link("error", "oidc");
+        assertEquals("wahl", bean.getAnsicht());
+        link("weg", "oidc");
+        assertEquals("oidc", bean.getAnsicht());
+        link("weg", "quatsch");
+        assertEquals("wahl", bean.getAnsicht());
+        link("modus", "oidc", "weg", "passwort");
+        assertEquals("oidc", bean.getAnsicht(), "modus=oidc blendet das Passwort aus, auch mit ?weg=passwort");
+    }
+
+    @Test
+    @DisplayName("Karte 3388: die Links der Seite tragen modus, lang und theme eines Login-Links weiter")
+    void linkParameter() {
+        assertEquals("/anmelden", bean.link("/anmelden"));
+        link("modus", "beide", "lang", "fr", "theme", "dunkel", "idp", "x");
+        assertEquals("/anmelden?modus=beide&lang=fr&theme=dark", bean.link("/anmelden"));
+        assertEquals("/login.html?weg=passwort&modus=beide&lang=fr&theme=dark", bean.link("/login.html?weg=passwort"));
+        link("lang", "xx");
+        assertEquals("/anmelden", bean.link("/anmelden"), "nur gueltige Werte");
+    }
+
     // ===== Karte 2608: Login-Links =====
-
-    @AfterEach
-    void ohneAnfrage() {
-        RequestContextHolder.resetRequestAttributes();
-    }
-
-    private void link(String... kv) {
-        MockHttpServletRequest r = new MockHttpServletRequest("GET", "/login.html");
-        for (int i = 0; i < kv.length; i += 2) {
-            r.addParameter(kv[i], kv[i + 1]);
-        }
-        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
-    }
 
     @Test
     @DisplayName("Karte 2608: ohne Link beide Wege (Standard), mit modus nur der gewählte")

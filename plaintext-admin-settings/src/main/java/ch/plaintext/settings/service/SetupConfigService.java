@@ -125,6 +125,16 @@ public class SetupConfigService implements ISetupConfigService {
         return repository.findFirstByTotpEnabledTrue().isPresent();
     }
 
+    @Override
+    public boolean isEmailLoginEnabledAnywhere() {
+        return repository.emailLoginEnabledAnywhere();
+    }
+
+    @Override
+    public boolean isOidcLoginDisabledAnywhere() {
+        return repository.findFirstByOidcLoginEnabledFalse().isPresent();
+    }
+
     @Transactional
     public SetupConfig save(SetupConfig config) {
         SetupConfig saved = repository.save(config);
@@ -153,6 +163,9 @@ public class SetupConfigService implements ISetupConfigService {
         app.setRootUserEnabled(isRootUserEnabled(DEFAULT));
         app.setTotpEnabled(isTotpEnabledAnywhere());
         app.setSystemMailAccountId(getSystemMailAccountId());
+        // Karte 3388: the ways of the login page, as they take effect
+        app.setEmailLoginEnabled(isEmailLoginEnabledAnywhere());
+        app.setOidcLoginEnabled(!isOidcLoginDisabledAnywhere());
         return app;
     }
 

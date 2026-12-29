@@ -1,15 +1,38 @@
 # Sign-in
 
-Four ways lead into an instance. Which of them the login page offers is configuration.
+Three ways lead into an instance (card 3388; passkeys follow as part 2). The login page shows one button per way and opens the
+chosen one; a single way opens at once. ROOT switches every way on or off under *Root → Einstellungen → Anmeldung*.
 
 ```mermaid
 graph LR
-    FORM["Form<br/>name and password"] --> GATES
-    OIDC["OIDC<br/>external provider"] --> GATES
-    LINK["Magic link<br/>by mail"] --> GATES
-    CODE["E-mail code<br/>/anmelden"] --> GATES
+    PAGE["Login page<br/>one button per way"] --> FORM & CODE & OIDC
+    FORM["Name and password<br/>?weg=passwort"] --> GATES
+    CODE["E-mail address<br/>/anmelden: code or link"] --> GATES
+    OIDC["OpenID Connect<br/>one provider: straight there,<br/>several: ?weg=oidc"] --> GATES
     GATES["Same gates for all<br/>account lockout, session fixation,<br/>second factor"] --> SESSION["Session"]
 ```
+
+## Switches
+
+| Way | Switch | Needs | Off means |
+|---|---|---|---|
+| Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, no «Passwort vergessen», no «Passwort ändern»; `POST /login` and `/password-reset` are refused |
+| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; the tenant's magic-link switch for its accounts, self-registration for new addresses | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
+| OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
+
+- **What is off is refused by the server** (`AnmeldeWegeFilter`, before the sign-in filters of Spring Security), not only
+  missing on the page. The browser lands on `/login.html?error=weg`. The filter compares the path the way Spring Security
+  does: path parameters removed, percent-decoded (`RateLimitFilter.vergleichspfad`).
+- **Nobody locks themselves out.** The page refuses to save when no way would stay usable (`AnmeldeWege.pruefeSchalter`), and a
+  way can be switched off only by somebody signed in through another way: the session remembers how it came in
+  (`AnmeldeWege.SESSION_WEG`). The same holds for the last active provider while OpenID Connect is the only or the own way.
+- **Emergency access.** `plaintext.login.notzugang=true` at startup lets ROOT accounts sign in with their password although the
+  way is off; everybody else is refused as before. The log warns at startup and at every such sign-in, the settings page shows
+  it. Switch it off after the repair.
+- **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant has the
+  magic link on, otherwise off (`EMAIL_LOGIN_ENABLED` is empty in old rows and follows the magic link until ROOT saves the switch
+  once). An instance with `plaintext.login.art=email-code` has the e-mail way always on.
+- The login page still understands `?modus=`, `?idp=`, `?theme=` and `?lang=` (below); they hide, they do not unlock.
 
 ## Login links
 
@@ -24,17 +47,20 @@ Every instance understands these parameters on `/login.html`. *Root → OIDC →
 
 Example: `https://app.example.com/login.html?modus=oidc&lang=en&theme=dunkel`
 
-- **A link cannot unlock anything.** It only hides ways in. Which exist is decided by `plaintext.login.form`, the setup and the
-  OIDC configuration.
+- **A link cannot unlock anything.** It only hides ways in. Which exist is decided by the switches above, `plaintext.login.form`
+  and the OIDC configuration. `?weg=passwort` and `?weg=oidc` open a page of the login directly.
 - Invalid values are dropped silently. After `?error` or `?logout` the page never redirects.
 - The colour is no parameter: root passes the last choice from the cookie `plaintext-color` or
   `plaintext.oberflaeche.login-farbe` to Keycloak as `pt_farbe`, fixed names only.
 
 ## E-mail code
 
-`plaintext.login.art: email-code` replaces the login page by `/anmelden`: enter the address, then the code or the button of the
-mail. `/login.html` leads there; `?modus=` and `?idp=` still open the former page. The setting is read at startup; without it
-these pages do not exist.
+`/anmelden` is the way «Per E-Mail-Adresse anmelden» of the login page: enter the address, then the code or the button of the
+mail. It appears in the look of the login card, with «Andere Anmeldung» leading back; the former form and button «Link senden»
+of the login page are gone, the magic link lives on here.
+
+`plaintext.login.art: email-code` instead replaces the whole login page by `/anmelden` with pages of its own: `/login.html`
+leads there, `?modus=` and `?idp=` still open the former page. The setting is read at startup.
 
 Keep the session timeout (30 min) above `gueltig`, otherwise the session ends before the code. A form sent after the session has
 ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another page leads back to that page.

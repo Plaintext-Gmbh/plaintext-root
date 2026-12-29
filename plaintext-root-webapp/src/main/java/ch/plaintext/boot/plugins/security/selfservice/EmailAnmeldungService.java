@@ -19,7 +19,6 @@ import ch.plaintext.settings.ISetupConfigService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +45,6 @@ import java.util.stream.Stream;
  * tells whether an account exists.</p>
  */
 @Service
-@ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
 @RequiredArgsConstructor
 @Slf4j
 @AllowRawScheduled // System guard: hourly cleanup of expired sign-ins, like HashedOneTimeTokenService
