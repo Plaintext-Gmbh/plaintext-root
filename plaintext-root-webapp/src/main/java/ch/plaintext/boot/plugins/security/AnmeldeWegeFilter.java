@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security;
 
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.ratelimit.RateLimitFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,7 +43,8 @@ class AnmeldeWegeFilter extends OncePerRequestFilter {
 
     /** The way a request belongs to, or null for everything else. */
     static Weg weg(HttpServletRequest request) {
-        String pfad = request.getRequestURI().substring(request.getContextPath().length());
+        // the same path Spring Security matches: without path parameters, percent-decoded (RateLimitFilter, Karte 1495)
+        String pfad = RateLimitFilter.vergleichspfad(request.getRequestURI()).substring(request.getContextPath().length());
         boolean post = "POST".equals(request.getMethod());
         if (post && pfad.equals("/login") || pfad.equals("/password-reset") || pfad.startsWith("/password-reset/")) {
             return Weg.PASSWORT;

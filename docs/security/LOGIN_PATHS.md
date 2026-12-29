@@ -21,7 +21,8 @@ graph LR
 | OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
 
 - **What is off is refused by the server** (`AnmeldeWegeFilter`, before the sign-in filters of Spring Security), not only
-  missing on the page. The browser lands on `/login.html?error=weg`.
+  missing on the page. The browser lands on `/login.html?error=weg`. The filter compares the path the way Spring Security
+  does: path parameters removed, percent-decoded (`RateLimitFilter.vergleichspfad`).
 - **Nobody locks themselves out.** The page refuses to save when no way would stay usable (`AnmeldeWege.pruefeSchalter`), and a
   way can be switched off only by somebody signed in through another way: the session remembers how it came in
   (`AnmeldeWege.SESSION_WEG`). The same holds for the last active provider while OpenID Connect is the only or the own way.

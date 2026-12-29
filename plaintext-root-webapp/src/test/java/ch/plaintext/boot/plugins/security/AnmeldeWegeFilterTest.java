@@ -40,6 +40,11 @@ class AnmeldeWegeFilterTest {
         assertEquals(Weg.EMAIL, AnmeldeWegeFilter.weg(anfrage("POST", "/ott/generate")));
         assertEquals(Weg.OIDC, AnmeldeWegeFilter.weg(anfrage("GET", "/oauth2/authorization/keycloak")));
         assertEquals(Weg.OIDC, AnmeldeWegeFilter.weg(anfrage("GET", "/login/oauth2/code/keycloak")));
+        // the path as Spring Security sees it: percent-decoded, without path parameters
+        assertEquals(Weg.PASSWORT, AnmeldeWegeFilter.weg(anfrage("POST", "/%6Cogin")));
+        assertEquals(Weg.PASSWORT, AnmeldeWegeFilter.weg(anfrage("POST", "/login;x=1")));
+        assertEquals(Weg.EMAIL, AnmeldeWegeFilter.weg(anfrage("GET", "/%61nmelden")));
+        assertEquals(Weg.OIDC, AnmeldeWegeFilter.weg(anfrage("GET", "/oauth2/%61uthorization/x")));
         assertNull(AnmeldeWegeFilter.weg(anfrage("GET", "/login")));
         assertNull(AnmeldeWegeFilter.weg(anfrage("GET", "/login.html")));
         assertNull(AnmeldeWegeFilter.weg(anfrage("GET", "/login/ott?token=x")));

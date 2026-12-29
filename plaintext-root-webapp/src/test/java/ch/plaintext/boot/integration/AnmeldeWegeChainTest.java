@@ -91,10 +91,14 @@ class AnmeldeWegeChainTest {
         private final HttpClient http = HttpClient.newBuilder().cookieHandler(new CookieManager()).build();
 
         String passwort(String benutzer) throws Exception {
+            return passwort(benutzer, "/login");
+        }
+
+        String passwort(String benutzer, String pfad) throws Exception {
             // the token comes from any page with a form: the e-mail page is on in every test
             Matcher m = Pattern.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(get("/anmelden").body());
             assertThat(m.find()).isTrue();
-            HttpResponse<String> r = http.send(HttpRequest.newBuilder(uri("/login"))
+            HttpResponse<String> r = http.send(HttpRequest.newBuilder(uri(pfad))
                     .header("Content-Type", "application/x-www-form-urlencoded")
                     .POST(HttpRequest.BodyPublishers.ofString("username=" + URLEncoder.encode(benutzer, StandardCharsets.UTF_8)
                             + "&password=" + PASSWORT + "&_csrf=" + m.group(1))).build(), HttpResponse.BodyHandlers.ofString());
@@ -149,6 +153,34 @@ class AnmeldeWegeChainTest {
         assertThat(b.get("/anmelden").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
         assertThat(b.get("/anmelden/code").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
         assertThat(b.get("/login.xhtml").body()).doesNotContain("id=\"login-weg-email\"").contains("id=\"username\"");
+    }
+
+    /**
+     * Spring Security matches the decoded path, so {@code /%6Cogin} is the login for it. The refusal has to see the
+     * same path, or an encoded letter walks past a switch that is off.
+     */
+    @Test
+    void kodiertePfade_werdenWieKlartextAbgelehnt() throws Exception {
+        MyUserEntity user = konto("USER");
+        Browser an = new Browser();
+        assertThat(an.passwort(user.getUsername(), "/%6Cogin")).as("encoded path is the login for Spring Security").doesNotContain("error");
+        assertThat(an.angemeldet()).isTrue();
+
+        schalter(false, true, true);
+        Browser p = new Browser();
+        assertThat(p.passwort(user.getUsername(), "/%6Cogin")).endsWith(ABGELEHNT);
+        assertThat(p.angemeldet()).isFalse();
+        assertThat(p.get("/password-%72eset").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+
+        schalter(true, false, true);
+        Browser e = new Browser();
+        assertThat(e.get("/%61nmelden").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+        assertThat(e.get("/%61nmelden/code").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+
+        schalter(true, true, false);
+        Browser o = new Browser();
+        assertThat(o.get("/oauth2/%61uthorization/x").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+        assertThat(o.get("/login/oauth2/%63ode/x?code=x&state=y").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
     }
 
     @Test
