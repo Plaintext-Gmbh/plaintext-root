@@ -135,7 +135,7 @@ class AdressenIT {
         for (String mandat : List.of("default", "studio-a", "studio-b")) {
             SetupConfig c = setup.getOrCreate(mandat);
             c.setSelfRegistrationEnabled(true);
-            c.setMagicLinkEnabled(true);
+            c.setEmailLoginEnabled(true); // Karte 3388: the one switch «E-Mail-Adresse»
             c.setSystemMailAccountId(1L);
             setup.save(c);
         }
@@ -306,13 +306,16 @@ class AdressenIT {
         assertThat(new Browser(A).anfordern(KUNDIN)).isNotNull();
     }
 
+    /** Karte 3388: self-registration counts for the whole application, so it is off in every row here. */
     @Test
     void ohneSelbstregistrierung_nurDieEigenenKonten() throws Exception {
         konto(KUNDIN, "studio-a");
-        SetupConfig c = setup.getOrCreate("studio-b");
-        c.setSelfRegistrationEnabled(false);
-        setup.save(c);
+        registrierungAus();
         assertThat(new Browser(B).anfordern(KUNDIN)).isNull();
+    }
+
+    private void registrierungAus() {
+        setup.speichereAppweit("default", c -> c.setSelfRegistrationEnabled(false));
     }
 
     @Test
@@ -587,9 +590,7 @@ class AdressenIT {
 
     @Test
     void hauptAdresseOhneSelbstregistrierung_kundschaftBleibtImEigenenMandat() {
-        SetupConfig c = setup.getOrCreate("default");
-        c.setSelfRegistrationEnabled(false);
-        setup.save(c);
+        registrierungAus();
         konto(KUNDIN, "studio-a");
         Browser h = new Browser(HAUPT);
         h.mitPasswort(KUNDIN);

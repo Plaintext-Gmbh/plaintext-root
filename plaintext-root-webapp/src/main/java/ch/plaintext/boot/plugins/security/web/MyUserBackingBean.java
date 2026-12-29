@@ -1033,9 +1033,9 @@ public class MyUserBackingBean implements Serializable {
         HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
         boolean sent = magicLinkService.generateAndSend(username, request);
         if (sent) {
-            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Magic-Link an " + username + " gesendet.");
+            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an " + username + " gesendet.");
         } else {
-            FacesMessages.warn("Warnung", "Magic-Link konnte nicht gesendet werden.");
+            FacesMessages.warn("Warnung", "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.");
         }
     }
 

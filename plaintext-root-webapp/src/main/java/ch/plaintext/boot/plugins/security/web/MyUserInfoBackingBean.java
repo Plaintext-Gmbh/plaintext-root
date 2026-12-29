@@ -277,9 +277,10 @@ public class MyUserInfoBackingBean implements Serializable {
         HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
         boolean sent = magicLinkService.generateAndSend(username, request);
         if (sent) {
-            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Anmelde-Link (Magic-Link) an Ihre E-Mail-Adresse gesendet.");
+            FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an Ihre E-Mail-Adresse gesendet.");
         } else {
-            FacesMessages.warn("Warnung", "Magic-Link konnte nicht gesendet werden (Feature deaktiviert oder kein System-Mailkonto konfiguriert).");
+            // Karte 3388: the one switch «E-Mail-Adresse» under Root → Einstellungen, named as on the login page
+            FacesMessages.warn("Warnung", "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.");
         }
     }
 

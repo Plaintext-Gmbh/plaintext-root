@@ -23,7 +23,7 @@
             <pt:seitenkopf titel="#{i18n.t('Einstellungen')}"/>
             <p>#{i18n.t('Gilt für die ganze App, alle Mandate.')}</p>
             <!-- ROOT ohne die Rolle ADMIN hat kein Menü «Admin» und käme sonst nicht zu Logo und Fusszeile. -->
-            <p><a href="admin-einstellungen.html">#{i18n.t('Logo, Fusszeile, Sprachwechsel und Zugang des Mandats')}</a></p>
+            <p><a href="admin-einstellungen.html">#{i18n.t('Logo, Fusszeile und Sprachwechsel des Mandats')}</a></p>
 
             <h:form id="fm">
                 <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
@@ -68,7 +68,7 @@
                 </h:panelGroup>
 
             <details class="pt-karte">
-                <summary><h2>#{i18n.t('Anmeldung')}</h2><small>#{i18n.t('Wege auf der Login-Seite, Zwei-Faktor, Mailkonto, Root-Benutzer')}</small></summary>
+                <summary><h2>#{i18n.t('Anmeldung')}</h2><small>#{i18n.t('Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer')}</small></summary>
                 <h:panelGroup id="anmeldung" layout="block">
                     <!-- Karte 3388: a way that is off is missing on the login page and refused by the server (AnmeldeWegeFilter). -->
                     <h3>#{i18n.t('Wege auf der Login-Seite')}</h3>
@@ -133,6 +133,29 @@
                         </p>
                     </h:panelGroup>
 
+                    <!-- Karte 3388 (Entscheid Daniel 29.12.2026): the former block «Zugang» of the tenant page, now for the whole application -->
+                    <h3>#{i18n.t('Konto und Passwort')}</h3>
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Selbst-Registrierung')}"/>
+                            <small>#{i18n.t('Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.')}</small>
+                            <h:panelGroup rendered="#{setupBackingBean.systemMailAccountId == null}">
+                                <small class="pt-text-fehler">#{i18n.t('Ohne System-Mailkonto (unten) geht keine Mail hinaus.')}</small>
+                            </h:panelGroup>
+                        </div>
+                        <p:toggleSwitch id="selfRegistrationEnabled" value="#{setupBackingBean.selfRegistrationEnabled}"/>
+                    </div>
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Passwort-Reset per Link')}"/>
+                            <small>#{i18n.t('«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.')}</small>
+                            <h:panelGroup rendered="#{setupBackingBean.systemMailAccountId == null}">
+                                <small class="pt-text-fehler">#{i18n.t('Ohne System-Mailkonto (unten) geht keine Mail hinaus.')}</small>
+                            </h:panelGroup>
+                        </div>
+                        <p:toggleSwitch id="passwordResetLinkEnabled" value="#{setupBackingBean.passwordResetLinkEnabled}"/>
+                    </div>
+
                     <h3>#{i18n.t('Weitere Einstellungen')}</h3>
                     <div class="pt-einst-zeile">
                         <div>
@@ -172,7 +195,25 @@
                     </div>
                     <p:commandButton id="anmeldungSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      actionListener="#{setupBackingBean.saveLoginSettings()}" update="anmeldung"
-                                     process="passkeyLoginEnabled emailLoginEnabled passwordManagementEnabled oidcLoginEnabled oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
+                                     process="passkeyLoginEnabled emailLoginEnabled passwordManagementEnabled oidcLoginEnabled selfRegistrationEnabled passwordResetLinkEnabled oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
+                </h:panelGroup>
+            </details>
+
+            <!-- Card 627, Karte 3388: own section and button, recording is no way in; for the whole application -->
+            <details class="pt-karte">
+                <summary><h2>#{i18n.t('Sitzungen')}</h2><small>#{i18n.t('Aufzeichnung der Sitzungs-Informationen')}</small></summary>
+                <h:panelGroup id="sitzungen" layout="block">
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Sitzungs-Informationen aufzeichnen')}"/>
+                            <small>#{i18n.t('Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.')}</small>
+                            <small>#{i18n.t('Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.')}</small>
+                        </div>
+                        <p:toggleSwitch id="sessionTrackingEnabled" value="#{setupBackingBean.sessionTrackingEnabled}"/>
+                    </div>
+                    <p:commandButton id="sitzungenSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                     actionListener="#{setupBackingBean.saveSessionSettings()}" update="sitzungen"
+                                     process="sessionTrackingEnabled @this"/>
                 </h:panelGroup>
             </details>
 

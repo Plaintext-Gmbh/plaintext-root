@@ -7,6 +7,7 @@ import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.settings.entity.SetupConfig;
+import ch.plaintext.settings.repository.SetupConfigRepository;
 import ch.plaintext.settings.service.SetupConfigService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,6 +62,8 @@ class AnmeldeWegeChainTest {
     PasswordEncoder passwordEncoder;
     @Autowired
     SetupConfigService setup;
+    @Autowired
+    SetupConfigRepository zeilen;
     @MockitoBean
     SystemMailSender sender;
 
@@ -190,5 +193,66 @@ class AnmeldeWegeChainTest {
         assertThat(b.get("/oauth2/authorization/irgendwer").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
         assertThat(b.get("/login/oauth2/code/irgendwer?code=x&state=y").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
         assertThat(b.get("/login/ott?token=x").statusCode()).as("verschickte Links bleiben erreichbar").isNotEqualTo(302);
+    }
+
+    /**
+     * Karte 3388 (29.12.2026): registration, password link and the mail are switches of the whole application now. Rows as
+     * they stand on instances from before: what was closed stays closed, what one tenant had on is on. Old rows have no
+     * value for the e-mail way yet, there the former magic-link switch of the row counts.
+     */
+    @Test
+    void zugangAppweit_altbestand_keinWegGehtAuf() throws Exception {
+        try {
+            // several tenants, registration and password link off everywhere, the link only in one tenant
+            altbestand("default", false, false, false);
+            altbestand("zweit", false, false, true);
+            altbestand("dritt", false, false, false);
+            assertThat(setup.isSelfRegistrationEnabled("dritt")).isFalse();
+            assertThat(setup.isPasswordResetLinkEnabled("zweit")).isFalse();
+            assertThat(setup.isMagicLinkEnabled("dritt")).as("one tenant had the link on = mail for every tenant").isTrue();
+            assertThat(setup.isSessionTrackingEnabled("zweit")).isTrue();
+            String seite = new Browser().get("/login.xhtml").body();
+            assertThat(seite).contains("id=\"login-weg-email\"").doesNotContain("id=\"register-link\"").doesNotContain("id=\"password-reset-link\"");
+
+            // one tenant, everything off
+            zeilen.deleteAll(zeilen.findAll().stream().filter(c -> !"default".equals(c.getMandat())).toList());
+            assertThat(setup.isMagicLinkEnabled("default")).isFalse();
+            Browser zu = new Browser();
+            assertThat(zu.get("/anmelden").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+            assertThat(zu.get("/login.xhtml").body()).doesNotContain("id=\"login-weg-email\"").doesNotContain("id=\"register-link\"");
+
+            // one tenant, registration and link on
+            altbestand("default", true, false, true);
+            seite = new Browser().get("/login.xhtml").body();
+            assertThat(seite).contains("id=\"login-weg-email\"").contains("id=\"register-link\"").doesNotContain("id=\"password-reset-link\"");
+
+            // one tenant, registration and password link on, link off
+            altbestand("default", true, true, false);
+            assertThat(setup.isMagicLinkEnabled("default")).isFalse();
+            seite = new Browser().get("/login.xhtml?weg=passwort").body();
+            assertThat(seite).contains("id=\"register-link\"").contains("id=\"password-reset-link\"");
+            assertThat(new Browser().get("/login.xhtml").body()).doesNotContain("id=\"login-weg-email\"");
+
+            // a tenant that switched recording off did so on purpose: off for all
+            altbestand("zweit", false, false, false);
+            zeilen.findByMandat("zweit").ifPresent(c -> { c.setSessionTrackingEnabled(false); zeilen.save(c); });
+            assertThat(setup.isSessionTrackingEnabled("default")).isFalse();
+        } finally {
+            zeilen.deleteAll(zeilen.findAll().stream().filter(c -> !"default".equals(c.getMandat())).toList());
+        }
+    }
+
+    /** A row as the update finds it: the e-mail way has no value yet, the rest as the tenant had it. */
+    private void altbestand(String mandat, boolean registrierung, boolean passwortLink, boolean magicLink) {
+        SetupConfig c = setup.getOrCreate(mandat);
+        c.setPasswordManagementEnabled(true);
+        c.setOidcLoginEnabled(true);
+        c.setSystemMailAccountId(1L);
+        c.setSelfRegistrationEnabled(registrierung);
+        c.setPasswordResetLinkEnabled(passwortLink);
+        c.setMagicLinkEnabled(magicLink);
+        c.setEmailLoginEnabled(null);
+        c.setSessionTrackingEnabled(true);
+        setup.save(c);
     }
 }

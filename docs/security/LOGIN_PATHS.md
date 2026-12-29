@@ -19,7 +19,7 @@ graph LR
 |---|---|---|---|
 | Passkey | `PASSKEY_LOGIN_ENABLED` (off after the update) | the address `plaintext.login.passkey.adresse`, default `plaintext.app.ownhost`; a passkey the user created under «Mein Benutzer» | no button, no section on the profile; `/login/webauthn` and `/webauthn/**` are refused |
 | Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, no «Passwort vergessen», no «Passwort ändern»; `POST /login` and `/password-reset` are refused |
-| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; the tenant's magic-link switch for its accounts, self-registration for new addresses | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
+| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; self-registration for new addresses. The one switch for the mail: every open account of every tenant receives it | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
 | OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
 
 - **What is off is refused by the server** (`AnmeldeWegeFilter`, before the sign-in filters of Spring Security), not only
@@ -36,6 +36,14 @@ graph LR
 - **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant has the
   magic link on, otherwise off (`EMAIL_LOGIN_ENABLED` is empty in old rows and follows the magic link until ROOT saves the switch
   once). An instance with `plaintext.login.art=email-code` has the e-mail way always on.
+- **Whole application, not per tenant** (29.12.2026): self-registration (`SELF_REGISTRATION_ENABLED`), the password-reset link
+  (`PASSWORD_RESET_LINK_ENABLED`), the mail of the e-mail way and the recording of sessions (`SESSION_TRACKING_ENABLED`) are set
+  under *Root → Einstellungen* and count for every tenant; the block «Zugang» of the tenant page is gone, and the former
+  magic-link switch per tenant is no condition any more. ROOT writes the same value into every row of `setup_config`; the
+  readers (`ISetupConfigService`, tenant argument kept for the modules and ignored) take one row with the switch set. So that
+  nothing opens with the update: a switch that is off by default is on when one row has it on, recording (on by default) is
+  off when one row has it off. New accounts of the self-registration still belong to the tenant of the address or to
+  `plaintext.selfservice.default-mandat`, as before.
 - The login page still understands `?modus=`, `?idp=`, `?theme=` and `?lang=` (below); they hide, they do not unlock.
 
 ## Login links
@@ -115,10 +123,10 @@ ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another
 | `name` | `spring.application.name` | name of the application on the pages and in the mail, when no `AnmeldeRahmen` names one |
 | `anbieter` | empty | providers shown as «Weiter mit …», as aliases in Keycloak: `google,microsoft` |
 
-**Needed in the setup of the tenant.** Otherwise no mail leaves, and the page must not tell:
+**Needed under *Root → Einstellungen → Anmeldung*, for the whole application.** Otherwise no mail leaves, and the page must not tell:
 
 - a system mail account; without one the page says so to everybody
-- magic link on: existing accounts receive the mail
+- the way «E-Mail-Adresse» on: existing accounts of every tenant receive the mail
 - self-registration on: new addresses receive it too and get an account after the proof
 
 **What it guarantees**

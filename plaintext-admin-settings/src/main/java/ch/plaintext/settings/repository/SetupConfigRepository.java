@@ -21,9 +21,11 @@ public interface SetupConfigRepository extends JpaRepository<SetupConfig, Long> 
 
     Optional<SetupConfig> findFirstByPasswordResetLinkEnabledTrue();
 
-    Optional<SetupConfig> findFirstByMagicLinkEnabledTrue();
 
     Optional<SetupConfig> findFirstByTotpEnabledTrue();
+
+    /** Karte 3388: recording is off for the whole application as soon as one row says so. */
+    Optional<SetupConfig> findFirstBySessionTrackingEnabledFalse();
 
     /** Karte 3388: a row with the switch on, or an old row without a value whose magic link is on. */
     @Query("select count(c) > 0 from SetupConfig c where c.emailLoginEnabled = true or (c.emailLoginEnabled is null and c.magicLinkEnabled = true)")

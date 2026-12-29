@@ -342,11 +342,11 @@
                     <small>#{i18n.t('Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schalten Sie sie wieder ein.')}</small>
                 </p>
 
-                <!-- Magic link by email -->
+                <!-- Karte 3388: the way «E-Mail-Adresse», one word on every page; the server refuses when the way is off -->
                 <p:outputPanel id="magicLinkPanel">
-                    <h3 class="mb-3">#{i18n.t('Magic-Link')}</h3>
+                    <h3 class="mb-3">#{i18n.t('Anmelden per E-Mail-Adresse')}</h3>
                     <div class="flex align-items-center gap-2 mb-2 flex-wrap">
-                        <p:commandButton value="#{i18n.t('Magic-Link an meine Adresse senden')}"
+                        <p:commandButton value="#{i18n.t('Link an meine E-Mail-Adresse senden')}"
                                          icon="pi pi-envelope"
                                          styleClass="ui-button-info"
                                          actionListener="#{myUserInfoBackingBean.sendMagicLinkToSelf}"
@@ -355,7 +355,7 @@
                                          ajax="true"/>
                     </div>
                     <small class="block pt-leise">
-                        #{i18n.t('Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.')}
+                        #{i18n.t('Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.')}
                     </small>
                 </p:outputPanel>
 

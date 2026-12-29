@@ -40,9 +40,9 @@ import java.util.stream.Stream;
  * Karte 3156: sign in with a six-digit code or the link of the same mail. The visitor does not need to know whether an
  * account exists: a known address signs in, a new one gets its account when code or link is redeemed.
  *
- * <p>The existing switches of the tenant decide who gets a mail: «magic link» for accounts, «self-registration» for new
- * addresses. The page shows the same for all of them, and the mail leaves in the background, so neither text nor duration
- * tells whether an account exists.</p>
+ * <p>Two switches of the whole application (Root → Einstellungen, Karte 3388) decide who gets a mail: the way
+ * «E-Mail-Adresse» for every open account, whatever its tenant, «self-registration» for new addresses. The page shows the
+ * same for all of them, and the mail leaves in the background, so neither text nor duration tells whether an account exists.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -131,7 +131,7 @@ public class EmailAnmeldungService {
         if (darfAnmelden(userRepository.findByUsername(email))) {
             Thread.startVirtualThread(() -> senden(sender, mailkonto, email, mail));
         } else {
-            log.info("E-Mail-Anmeldung: keine Mail an {} (Anmelde-Link bzw. Selbstregistrierung für das Mandat aus)", Log.mail(email));
+            log.info("E-Mail-Anmeldung: keine Mail an {} (Konto gesperrt, Weg E-Mail-Adresse bzw. Selbstregistrierung aus)", Log.mail(email));
         }
         return new Gestartet(Start.GESENDET, vorgang);
     }

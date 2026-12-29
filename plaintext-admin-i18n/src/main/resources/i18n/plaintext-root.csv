@@ -2381,3 +2381,22 @@ Einen Weg können Sie nur ausschalten, wenn Sie selbst gerade über einen andere
 Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;en;The last active provider stays: OpenID Connect is the way you are signed in with, or the only usable one.
 Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;fr;Le dernier fournisseur actif reste : OpenID Connect est le mode par lequel vous êtes connecté, ou le seul utilisable.
 Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;it;L'ultimo fornitore attivo resta: OpenID Connect è il modo con cui è connesso, oppure l'unico utilizzabile.
+# Karte 3388: ein Wort für den Weg «E-Mail-Adresse» auf «Mein Benutzer» und in der Benutzerverwaltung
+Anmelden per E-Mail-Adresse;en;Sign in by e-mail address
+Anmelden per E-Mail-Adresse;fr;Connexion par adresse e-mail
+Anmelden per E-Mail-Adresse;it;Accesso tramite indirizzo e-mail
+Link an meine E-Mail-Adresse senden;en;Send link to my e-mail address
+Link an meine E-Mail-Adresse senden;fr;Envoyer le lien à mon adresse e-mail
+Link an meine E-Mail-Adresse senden;it;Invia il link al mio indirizzo e-mail
+Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;en;You receive a one-time link to sign in at your e-mail address.
+Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;fr;Vous recevez un lien de connexion à usage unique à votre adresse e-mail.
+Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;it;Riceve un link monouso per accedere al suo indirizzo e-mail.
+Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;en;Link to sign in sent to your e-mail address.
+Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;fr;Lien de connexion envoyé à votre adresse e-mail.
+Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;it;Link per accedere inviato al suo indirizzo e-mail.
+Link zum Anmelden an %1 gesendet.;en;Link to sign in sent to %1.
+Link zum Anmelden an %1 gesendet.;fr;Lien de connexion envoyé à %1.
+Link zum Anmelden an %1 gesendet.;it;Link per accedere inviato a %1.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;en;Not sent: the way «E-mail address» is switched off, or there is no system mail account.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;fr;Pas d'envoi : la voie «Adresse e-mail» est désactivée ou il manque un compte e-mail système.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;it;Nessun invio: la via «Indirizzo e-mail» è disattivata oppure manca un account e-mail di sistema.

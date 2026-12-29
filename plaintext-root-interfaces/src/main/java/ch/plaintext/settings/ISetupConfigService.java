@@ -6,11 +6,14 @@ package ch.plaintext.settings;
 import ch.plaintext.modules.ModulApi;
 
 /**
- * Reads the per-tenant login and security setup that ROOT maintains under <i>Root → Einstellungen</i>
+ * Reads the login and security setup that ROOT maintains under <i>Root → Einstellungen</i>
  * (module {@code plaintext-admin-settings}): which login paths are on (OIDC auto-redirect, password,
- * magic link, self-registration, password reset, root user), whether sessions are tracked, whether
+ * e-mail address, self-registration, password reset, root user), whether sessions are tracked, whether
  * TOTP is enabled somewhere, and which system mail account sends auth mails. Callers outside the
  * settings module (login page, security filters) read through this contract instead of the entity.
+ *
+ * <p>Karte 3388 (29.12.2026): self-registration, password-reset link, the e-mail way and session tracking count for the
+ * whole application. The {@code mandat} argument of those methods stays for the callers and is ignored.</p>
  */
 @ModulApi(art = ModulApi.Art.SCHNITTSTELLE, stabilitaet = ModulApi.Stabilitaet.STABIL)
 public interface ISetupConfigService {
@@ -23,16 +26,22 @@ public interface ISetupConfigService {
 
     boolean isRootUserEnabled(String mandat);
 
+    /** Whole application (Karte 3388): anybody may create an account, on the login page or with the first e-mail sign-in. */
     boolean isSelfRegistrationEnabled(String mandat);
 
+    /** Whole application (Karte 3388): «Passwort vergessen» sends a one-time link. */
     boolean isPasswordResetLinkEnabled(String mandat);
 
+    /**
+     * The way «E-Mail-Adresse» of the login page (Karte 3388), the same as {@link #isEmailLoginEnabledAnywhere()}: on,
+     * every open account gets code and link by mail, whatever its tenant. Name kept for the callers.
+     */
     boolean isMagicLinkEnabled(String mandat);
 
     /**
-     * Whether session information (table {@code USER_SESSION}) is recorded for this tenant
-     * (Card 627). If no configuration exists, {@code true} applies: without a switch everything
-     * was always recorded so far, and the existing behavior should not change silently.
+     * Whether session information (table {@code USER_SESSION}) is recorded (Card 627), for the whole application
+     * (Karte 3388): off as soon as one row says so. If no configuration exists, {@code true} applies: without a switch
+     * everything was always recorded so far, and the existing behavior should not change silently.
      */
     boolean isSessionTrackingEnabled(String mandat);
 

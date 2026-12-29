@@ -12,6 +12,16 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3388: the block «Zugang» (self-registration, password-reset link, login link, recording of sessions) left the
+  settings page of the tenant and stands under *Root → Einstellungen* (sections «Anmeldung» and «Sitzungen»), counting
+  for the whole application instead of per tenant. The sign-in by e-mail has one switch, the way «E-Mail-Adresse»: on,
+  every open account of every tenant receives code and link, the former switch «Login-Link (Magic-Link)» per tenant is no
+  condition any more; «Mein Benutzer» and the user administration use the same word. `ISetupConfigService` keeps its
+  signatures and answers for the whole application. Existing instances keep what they had: a switch that was off by
+  default is on where one tenant had it on, recording is off where one tenant had switched it off; new accounts still
+  belong to the tenant as before. No migration ([security/LOGIN_PATHS.md](docs/security/LOGIN_PATHS.md)).
+
 ## [3.235.0] - 2026-12-29
 
 ### Fixed

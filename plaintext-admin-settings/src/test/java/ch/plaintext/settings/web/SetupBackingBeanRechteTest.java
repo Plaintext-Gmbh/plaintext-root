@@ -57,7 +57,7 @@ class SetupBackingBeanRechteTest {
     void adminAendertNichtsVonRoot() {
         when(security.ifGranted("ROLE_ADMIN")).thenReturn(true);
         try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
-            List.<Runnable>of(bean::saveLoginSettings, bean::saveAccessSettings, bean::saveSessionSettings, bean::saveI18nSettings,
+            List.<Runnable>of(bean::saveLoginSettings, bean::saveSessionSettings, bean::saveI18nSettings,
                     bean::saveFooterSettings, bean::saveLightLogoDimensions, bean::saveDarkLogoDimensions, bean::deleteLightLogo,
                     bean::deleteDarkLogo, () -> bean.handleLightLogoUpload(null), () -> bean.handleDarkLogoUpload(null)).forEach(Runnable::run);
         }
@@ -65,22 +65,40 @@ class SetupBackingBeanRechteTest {
         verify(repository, never()).save(any());
     }
 
+    /** Karte 3388: registration, password link and session recording are written into every row like the other switches. */
     @Test
-    void rootSpeichertFuerDieGanzeAppInJederZeileUndDenZugangNurImMandat() {
+    void rootSpeichertFuerDieGanzeAppInJederZeile() {
         when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
         standard.setPasswordManagementEnabled(true);
         bean.setPasswordManagementEnabled(false);
         bean.setTotpEnabled(true);
         bean.setSelfRegistrationEnabled(true);
+        bean.setPasswordResetLinkEnabled(true);
+        bean.setSessionTrackingEnabled(false);
         try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
             bean.saveLoginSettings();
             assertTrue(alpha.isTotpEnabled() && standard.isTotpEnabled());
             assertFalse(alpha.isPasswordManagementEnabled() || standard.isPasswordManagementEnabled());
-            assertFalse(alpha.isSelfRegistrationEnabled(), "eigener Knopf");
-            bean.saveAccessSettings();
+            assertTrue(alpha.isSelfRegistrationEnabled() && standard.isSelfRegistrationEnabled());
+            assertTrue(alpha.isPasswordResetLinkEnabled() && standard.isPasswordResetLinkEnabled());
+            assertTrue(alpha.isSessionTrackingEnabled() && standard.isSessionTrackingEnabled(), "eigener Knopf");
+            bean.saveSessionSettings();
         }
-        assertTrue(alpha.isSelfRegistrationEnabled());
-        assertFalse(standard.isSelfRegistrationEnabled());
+        assertFalse(alpha.isSessionTrackingEnabled() || standard.isSessionTrackingEnabled());
+    }
+
+    /** Karte 3388: the page shows what counts for the whole application, not the row of the own tenant. */
+    @Test
+    void zugangWirdAppweitGelesen() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        standard.setSelfRegistrationEnabled(true);
+        standard.setSessionTrackingEnabled(false);
+        when(repository.findFirstBySelfRegistrationEnabledTrue()).thenReturn(Optional.of(standard));
+        when(repository.findFirstBySessionTrackingEnabledFalse()).thenReturn(Optional.of(standard));
+        bean.loadData();
+        assertTrue(bean.isSelfRegistrationEnabled(), "eine Zeile an = an");
+        assertFalse(bean.isPasswordResetLinkEnabled());
+        assertFalse(bean.isSessionTrackingEnabled(), "eine Zeile aus = aus");
     }
 
     @Test
