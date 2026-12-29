@@ -5,6 +5,8 @@ package ch.plaintext.boot.plugins.security.selfservice;
 
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
 import ch.plaintext.boot.plugins.security.oidc.KontoBestaetigen;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
@@ -16,6 +18,7 @@ import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -45,6 +48,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -67,6 +71,7 @@ class EmailAnmeldungControllerTest {
     private final Oberflaeche oberflaeche = mock(Oberflaeche.class);
     private final OidcConfigService oidc = mock(OidcConfigService.class);
     private final PlaintextOidcUserService oidcBenutzer = mock(PlaintextOidcUserService.class);
+    private final AnmeldeWegeImpl wege = mock(AnmeldeWegeImpl.class);
     private final EmailAnmeldungProperties props = new EmailAnmeldungProperties();
     private final MockHttpSession sitzung = new MockHttpSession();
     private MockMvc mvc;
@@ -77,8 +82,26 @@ class EmailAnmeldungControllerTest {
         when(rahmen.anbieter()).thenReturn(new AnmeldeRahmen.Anbieter("Studio Muster", null, "000 000 00 00"));
         when(rahmen.vorhaben()).thenReturn(Optional.empty());
         when(konten.loadUserByUsername(EMAIL)).thenReturn(konto(false));
+        // Karte 3388: the tests of Karte 3156 run as the instance with email-code; the card look has its own test below
+        when(wege.emailCode()).thenReturn(true);
+        when(wege.offen(Weg.PASSWORT)).thenReturn(true);
         mvc = MockMvcBuilders.standaloneSetup(new EmailAnmeldungController(service, texte, konten, abschluss, anbieter(rahmen), oberflaeche,
-                "App", props, anbieter(oidc), oidcBenutzer)).build();
+                "App", props, anbieter(oidc), oidcBenutzer, wege)).build();
+    }
+
+    @Test
+    @DisplayName("Karte 3388: als Seite der Login-Karte: Titel, Knopf und der Weg zurueck; /anmelden/passwort fuehrt zur Login-Seite")
+    void alsLoginKarte() throws Exception {
+        when(wege.emailCode()).thenReturn(false);
+        String seite = mvc.perform(get("/anmelden")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(seite).contains("class=\"pt-hell karte\"").contains("<h1>Per E-Mail anmelden</h1>").contains(">Code senden<")
+                .contains("href=\"/login.html\"").contains("Andere Anmeldung").doesNotContain("Mit Passwort anmelden");
+        mvc.perform(get("/anmelden/passwort")).andExpect(status().isSeeOther()).andExpect(header().string("Location", "/login.html?weg=passwort"));
+
+        when(wege.offen(Weg.PASSWORT)).thenReturn(false);
+        when(wege.emailCode()).thenReturn(true);
+        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).doesNotContain("Mit Passwort anmelden");
+        mvc.perform(get("/anmelden/passwort")).andExpect(status().isSeeOther()).andExpect(header().string("Location", "/anmelden"));
     }
 
     @SuppressWarnings("unchecked")

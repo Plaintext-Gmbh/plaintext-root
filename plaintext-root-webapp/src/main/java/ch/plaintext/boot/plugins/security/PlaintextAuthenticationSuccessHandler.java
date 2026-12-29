@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.anmeldung.AnmeldeWege;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.deeplink.DeepLinkPendingStore;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
@@ -16,6 +18,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.security.authentication.ott.OneTimeTokenAuthentication;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
@@ -119,6 +122,9 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         String page = zielseite(request, authentication);
         String contextPath = (request.getContextPath() != null) ? request.getContextPath() : "";
 
+        // Karte 3388: the settings refuse to switch off the way the caller came in by; nothing else reads it.
+        request.getSession(true).setAttribute(AnmeldeWege.SESSION_WEG, weg(request, authentication).name());
+
         // === two-factor gate ===
         // If the feature is globally active AND this user has TOTP enabled, the full
         // authentication is NOT finalized. The AbstractAuthenticationProcessingFilter has already
@@ -197,6 +203,17 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         String redirectUrl = contextPath + "/" + page;
         log.debug("Redirecting user {} to {}", Log.mail(userEmail), redirectUrl);
         response.sendRedirect(redirectUrl);
+    }
+
+    /** A controller that finalizes a sign-in itself names its way as a request attribute, the filters do not. */
+    static Weg weg(HttpServletRequest request, Authentication authentication) {
+        if (request.getAttribute(AnmeldeWege.SESSION_WEG) instanceof Weg weg) {
+            return weg;
+        }
+        if (authentication instanceof OAuth2AuthenticationToken) {
+            return Weg.OIDC;
+        }
+        return authentication instanceof OneTimeTokenAuthentication ? Weg.EMAIL : Weg.PASSWORT;
     }
 
     /**

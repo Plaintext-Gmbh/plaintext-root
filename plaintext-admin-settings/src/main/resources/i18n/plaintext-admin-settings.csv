@@ -351,3 +351,77 @@ Diese Farbe gibt es nicht;it;Questo colore non esiste
 Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;en;Logo, footer, language switch and access of the tenant
 Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;fr;Logo, pied de page, changement de langue et accès du mandant
 Logo, Fusszeile, Sprachwechsel und Zugang des Mandats;it;Logo, piè di pagina, cambio lingua e accesso del mandante
+
+# Karte 3388: Abschnitt «Anmeldung» mit einem Schalter je Weg
+Wege auf der Login-Seite, Zwei-Faktor, Mailkonto, Root-Benutzer;en;Ways on the login page, two-factor, mail account, root user
+Wege auf der Login-Seite, Zwei-Faktor, Mailkonto, Root-Benutzer;fr;Modes sur la page de connexion, deux facteurs, compte mail, utilisateur root
+Wege auf der Login-Seite, Zwei-Faktor, Mailkonto, Root-Benutzer;it;Modi sulla pagina di accesso, due fattori, account mail, utente root
+Wege auf der Login-Seite;en;Ways on the login page
+Wege auf der Login-Seite;fr;Modes sur la page de connexion
+Wege auf der Login-Seite;it;Modi sulla pagina di accesso
+Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.;en;What is off is missing on the login page and is refused by the server as well.
+Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.;fr;Ce qui est désactivé manque sur la page de connexion et est aussi refusé par le serveur.
+Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.;it;Ciò che è disattivato manca sulla pagina di accesso e viene rifiutato anche dal server.
+Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;en;Whoever enters their address receives a code and a link by e-mail.
+Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;fr;Qui saisit son adresse reçoit un code et un lien par e-mail.
+Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;it;Chi inserisce il proprio indirizzo riceve un codice e un link per e-mail.
+Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;en;A system mail account is missing. Select one below, then the way can be switched on.
+Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;fr;Il manque un compte mail système. Sélectionnez-en un ci-dessous, puis le mode pourra être activé.
+Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;it;Manca un account mail di sistema. Lo selezioni qui sotto, poi il modo si potrà attivare.
+Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;en;This instance always signs in by e-mail (plaintext.login.art).
+Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;fr;Cette instance se connecte toujours par e-mail (plaintext.login.art).
+Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;it;Questa istanza accede sempre per e-mail (plaintext.login.art).
+Aus: Auch «Passwort vergessen» und «Passwort ändern» fallen weg.;en;Off: "Forgot password" and "Change password" go as well.
+Aus: Auch «Passwort vergessen» und «Passwort ändern» fallen weg.;fr;Désactivé : « Mot de passe oublié » et « Changer le mot de passe » disparaissent aussi.
+Aus: Auch «Passwort vergessen» und «Passwort ändern» fallen weg.;it;Disattivato: spariscono anche «Password dimenticata» e «Cambiare password».
+Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.;en;Last usable way, cannot be switched off. Switch on another way first and sign in with it.
+Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.;fr;Dernier mode utilisable, ne peut pas être désactivé. Activez d'abord un autre mode et connectez-vous avec.
+Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.;it;Ultimo modo utilizzabile, non si può disattivare. Attivi prima un altro modo e acceda con quello.
+Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;en;Sign in through another service. With one provider directly, with several by choice.
+Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;fr;Connexion via un autre service. Directement avec un fournisseur, avec choix s'il y en a plusieurs.
+Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;it;Accesso tramite un altro servizio. Con un fornitore direttamente, con più fornitori tramite scelta.
+Kein aktiver Anbieter.;en;No active provider.
+Kein aktiver Anbieter.;fr;Aucun fournisseur actif.
+Kein aktiver Anbieter.;it;Nessun fornitore attivo.
+Anbieter einrichten;en;Set up a provider
+Anbieter einrichten;fr;Configurer un fournisseur
+Anbieter einrichten;it;Configurare un fornitore
+aktive Anbieter.;en;active provider(s).
+aktive Anbieter.;fr;fournisseur(s) actif(s).
+aktive Anbieter.;it;fornitori attivi.
+Anbieter verwalten;en;Manage providers
+Anbieter verwalten;fr;Gérer les fournisseurs
+Anbieter verwalten;it;Gestire i fornitori
+Notzugang ist an: ROOT-Konten melden sich mit Passwort an, auch wenn der Weg aus ist. Nach der Reparatur plaintext.login.notzugang wieder ausschalten.;en;Emergency access is on: ROOT accounts sign in with a password even while the way is off. Switch plaintext.login.notzugang off again after the repair.
+Notzugang ist an: ROOT-Konten melden sich mit Passwort an, auch wenn der Weg aus ist. Nach der Reparatur plaintext.login.notzugang wieder ausschalten.;fr;L'accès d'urgence est actif : les comptes ROOT se connectent avec un mot de passe même si le mode est désactivé. Désactivez plaintext.login.notzugang après la réparation.
+Notzugang ist an: ROOT-Konten melden sich mit Passwort an, auch wenn der Weg aus ist. Nach der Reparatur plaintext.login.notzugang wieder ausschalten.;it;L'accesso di emergenza è attivo: gli account ROOT accedono con password anche se il modo è disattivato. Dopo la riparazione disattivi di nuovo plaintext.login.notzugang.
+Weitere Einstellungen;en;Further settings
+Weitere Einstellungen;fr;Autres paramètres
+Weitere Einstellungen;it;Altre impostazioni
+Ohne Login-Seite direkt zum Anbieter;en;Straight to the provider without the login page
+Ohne Login-Seite direkt zum Anbieter;fr;Directement au fournisseur sans page de connexion
+Ohne Login-Seite direkt zum Anbieter;it;Direttamente al fornitore senza pagina di accesso
+Wer die Login-Seite öffnet, landet sofort bei diesem Anbieter. Mit ?modus=lokal zeigt sie sich trotzdem.;en;Whoever opens the login page lands at this provider at once. With ?modus=lokal it shows anyway.
+Wer die Login-Seite öffnet, landet sofort bei diesem Anbieter. Mit ?modus=lokal zeigt sie sich trotzdem.;fr;Qui ouvre la page de connexion arrive directement chez ce fournisseur. Avec ?modus=lokal, elle s'affiche quand même.
+Wer die Login-Seite öffnet, landet sofort bei diesem Anbieter. Mit ?modus=lokal zeigt sie sich trotzdem.;it;Chi apre la pagina di accesso arriva subito a questo fornitore. Con ?modus=lokal viene comunque mostrata.
+Zwei-Faktor (TOTP);en;Two-factor (TOTP)
+Zwei-Faktor (TOTP);fr;Deux facteurs (TOTP)
+Zwei-Faktor (TOTP);it;Due fattori (TOTP)
+Verlangt nach Passwort, E-Mail und OpenID den Code aus der App, wenn der Benutzer ihn eingerichtet hat.;en;Asks for the code from the app after password, e-mail and OpenID, if the user has set it up.
+Verlangt nach Passwort, E-Mail und OpenID den Code aus der App, wenn der Benutzer ihn eingerichtet hat.;fr;Demande le code de l'application après mot de passe, e-mail et OpenID, si l'utilisateur l'a configuré.
+Verlangt nach Passwort, E-Mail und OpenID den Code aus der App, wenn der Benutzer ihn eingerichtet hat.;it;Richiede il codice dell'app dopo password, e-mail e OpenID, se l'utente lo ha configurato.
+System-Mailkonto;en;System mail account
+System-Mailkonto;fr;Compte mail système
+System-Mailkonto;it;Account mail di sistema
+Verschickt Codes, Links und Bestätigungen.;en;Sends codes, links and confirmations.
+Verschickt Codes, Links und Bestätigungen.;fr;Envoie les codes, les liens et les confirmations.
+Verschickt Codes, Links und Bestätigungen.;it;Invia codici, link e conferme.
+Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in der Mailbox an.;en;There is no account with visibility "Global – System". Create one in the mailbox.
+Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in der Mailbox an.;fr;Il n'existe aucun compte avec la visibilité « Global – Système ». Créez-en un dans la boîte mail.
+Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in der Mailbox an.;it;Non esiste alcun account con visibilità «Globale – Sistema». Ne crei uno nella casella di posta.
+Root-Benutzer;en;Root user
+Root-Benutzer;fr;Utilisateur root
+Root-Benutzer;it;Utente root
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;en;Off: the account root@root.root is deleted at once. On: it is created anew (password: root).
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;fr;Désactivé : le compte root@root.root est supprimé immédiatement. Activé : il est recréé (mot de passe : root).
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;it;Disattivato: l'account root@root.root viene eliminato subito. Attivato: viene ricreato (password: root).

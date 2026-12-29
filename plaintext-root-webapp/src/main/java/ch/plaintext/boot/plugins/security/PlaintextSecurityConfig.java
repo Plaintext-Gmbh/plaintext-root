@@ -31,6 +31,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.web.OAuth2AuthorizationRequestRedirectFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
@@ -64,8 +65,6 @@ public class PlaintextSecurityConfig {
     private final PlaintextSecurityProperties securityProperties;
     private final JdbcClientRegistrationRepository clientRegistrationRepository;
     private final String loginFarbe;
-    /** Karte 3156: the pages of the sign-in by e-mail exist (and are open) only where the instance chose it. */
-    private final boolean emailAnmeldung;
     private final PlaintextOidcUserService oidcUserService;
     private final HashedOneTimeTokenService hashedOneTimeTokenService;
     private final MagicLinkGenerationSuccessHandler magicLinkGenerationSuccessHandler;
@@ -108,6 +107,8 @@ public class PlaintextSecurityConfig {
             "/password-reset", "/password-reset/**",
             "/ott/generate",
             "/login/ott",
+            // Karte 3388: the pages of the sign-in by e-mail; AnmeldeWegeFilter refuses them while the way is off
+            "/anmelden", "/anmelden/**",
             // Second step of the TOTP login: at this point the user is NOT yet fully
             // authenticated (password ok, second factor pending). The page/POST
             // must therefore be reachable anonymously. CSRF stays active (token in the form),
@@ -211,7 +212,6 @@ public class PlaintextSecurityConfig {
         this.securityProperties = securityProperties;
         this.clientRegistrationRepository = clientRegistrationRepository;
         this.loginFarbe = environment == null ? null : environment.getProperty("plaintext.oberflaeche.login-farbe");
-        this.emailAnmeldung = environment != null && "email-code".equals(environment.getProperty("plaintext.login.art"));
         this.oidcUserService = oidcUserService;
         this.hashedOneTimeTokenService = hashedOneTimeTokenService;
         this.magicLinkGenerationSuccessHandler = magicLinkGenerationSuccessHandler;
@@ -271,7 +271,8 @@ public class PlaintextSecurityConfig {
                                                    KontosperreService kontosperre,
                                                    AdressenService adressen,
                                                    PlaintextSecurityImpl security,
-                                                   MyUserRepository konten) throws Exception {
+                                                   MyUserRepository konten,
+                                                   AnmeldeWegeImpl anmeldeWege) throws Exception {
         // CSRF ignore: framework defaults + app-specific paths
         List<String> csrfIgnore = new ArrayList<>(DEFAULT_CSRF_IGNORE);
         csrfIgnore.addAll(securityProperties.getCsrfIgnorePatterns());
@@ -280,9 +281,6 @@ public class PlaintextSecurityConfig {
         // PermitAll: framework defaults + app-specific paths
         List<String> permitAll = new ArrayList<>(DEFAULT_PERMIT_ALL);
         permitAll.addAll(securityProperties.getPermitAllPatterns());
-        if (emailAnmeldung) {
-            permitAll.addAll(List.of("/anmelden", "/anmelden/**"));
-        }
         String[] permitAllArray = permitAll.toArray(new String[0]);
 
         http
@@ -399,6 +397,8 @@ public class PlaintextSecurityConfig {
                             .requestMatchers(ADMIN_PAGES).hasAnyRole(ADMIN, "ROOT")
                             .anyRequest().authenticated();
                 })
+                // Karte 3388: a way that is off is refused before any sign-in filter; CSRF has run by then
+                .addFilterBefore(new AnmeldeWegeFilter(anmeldeWege), OAuth2AuthorizationRequestRedirectFilter.class)
                 // Karte 3243: after session and remember-me have signed the person in, before the authorization
                 .addFilterBefore(new KontosperreFilter(kontosperre), AnonymousAuthenticationFilter.class)
                 // Karte 3280: the address decides the tenant; same place, after the lock

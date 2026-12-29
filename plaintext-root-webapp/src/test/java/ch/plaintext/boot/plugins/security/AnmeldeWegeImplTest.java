@@ -1,0 +1,173 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+package ch.plaintext.boot.plugins.security;
+
+import ch.plaintext.SystemMailSender;
+import ch.plaintext.anmeldung.AnmeldeWege;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.oidc.entity.OidcConfig;
+import ch.plaintext.oidc.service.OidcConfigService;
+import ch.plaintext.settings.service.SetupConfigService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.authentication.ott.OneTimeTokenAuthentication;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+/** Karte 3388: which way is on, which is usable, and what the settings may switch off. */
+class AnmeldeWegeImplTest {
+
+    private final SetupConfigService setup = mock(SetupConfigService.class);
+    private final OidcConfigService oidc = mock(OidcConfigService.class);
+    private final SystemMailSender mail = mock(SystemMailSender.class);
+    private final MyUserRepository konten = mock(MyUserRepository.class);
+    private AnmeldeWegeImpl wege;
+
+    @BeforeEach
+    void aufbau() {
+        wege = new AnmeldeWegeImpl(setup, anbieter(oidc), anbieter(mail), konten);
+        when(setup.getSystemMailAccountId()).thenReturn(1L);
+        when(oidc.getActiveConfigs()).thenReturn(List.of(new OidcConfig()));
+    }
+
+    @AfterEach
+    void ohneAnfrage() {
+        RequestContextHolder.resetRequestAttributes();
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> ObjectProvider<T> anbieter(T bean) {
+        ObjectProvider<T> p = mock(ObjectProvider.class);
+        when(p.getIfAvailable()).thenReturn(bean);
+        return p;
+    }
+
+    private void angemeldetUeber(Weg weg) {
+        MockHttpServletRequest r = new MockHttpServletRequest();
+        r.getSession(true).setAttribute(AnmeldeWege.SESSION_WEG, weg.name());
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
+    }
+
+    @Test
+    @DisplayName("Vorgabe einer bestehenden Instanz: Passwort und OpenID an, E-Mail aus")
+    void vorgabe() {
+        assertTrue(wege.offen(Weg.PASSWORT));
+        assertTrue(wege.offen(Weg.OIDC));
+        assertFalse(wege.offen(Weg.EMAIL));
+        assertEquals(EnumSet.of(Weg.PASSWORT, Weg.OIDC), wege.nutzbar());
+    }
+
+    @Test
+    @DisplayName("Nutzbar heisst: E-Mail braucht ein Mailkonto, OpenID einen aktiven Anbieter")
+    void nutzbarBrauchtMailkontoUndAnbieter() {
+        when(setup.isEmailLoginEnabledAnywhere()).thenReturn(true);
+        when(setup.isOidcLoginDisabledAnywhere()).thenReturn(true);
+        assertTrue(wege.offen(Weg.EMAIL));
+        assertFalse(wege.offen(Weg.OIDC));
+        assertEquals(EnumSet.of(Weg.PASSWORT, Weg.EMAIL), wege.nutzbar());
+
+        when(setup.getSystemMailAccountId()).thenReturn(null);
+        when(setup.isOidcLoginDisabledAnywhere()).thenReturn(false);
+        when(oidc.getActiveConfigs()).thenReturn(List.of());
+        assertEquals(EnumSet.of(Weg.PASSWORT), wege.nutzbar());
+    }
+
+    @Test
+    @DisplayName("Eine Instanz mit email-code hat den E-Mail-Weg immer an; plaintext.login.form=false das Passwort immer aus")
+    void eigenschaftenDerInstanz() {
+        ReflectionTestUtils.setField(wege, "emailCode", true);
+        ReflectionTestUtils.setField(wege, "formular", false);
+        assertTrue(wege.offen(Weg.EMAIL));
+        assertFalse(wege.offen(Weg.PASSWORT));
+    }
+
+    @Test
+    @DisplayName("Alles aus wird abgelehnt, ebenso der eigene Weg; ein anderer Weg darf weg")
+    void schalterPruefen() {
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, false, 1L));
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, true, true, null),
+                "E-Mail ohne Mailkonto zaehlt nicht, OpenID ohne Anbieter auch nicht");
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, true, 1L),
+                "ohne Sitzungsmerker ist der eigene Weg unbekannt: nichts ausschalten");
+
+        angemeldetUeber(Weg.PASSWORT);
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, true, 1L), "eigener Weg");
+        assertDoesNotThrow(() -> wege.pruefeSchalter(true, false, false, 1L), "OpenID weg, Passwort bleibt");
+
+        angemeldetUeber(Weg.OIDC);
+        assertDoesNotThrow(() -> wege.pruefeSchalter(false, false, true, 1L));
+        assertDoesNotThrow(() -> wege.pruefeSchalter(true, true, true, 1L), "einschalten geht immer");
+    }
+
+    @Test
+    @DisplayName("Der letzte Anbieter bleibt, solange OpenID der einzige nutzbare oder der eigene Weg ist")
+    void anbieterPruefen() {
+        assertDoesNotThrow(() -> wege.pruefeAnbieter(1));
+        assertThrows(IllegalStateException.class, () -> wege.pruefeAnbieter(0), "ohne Sitzungsmerker");
+        angemeldetUeber(Weg.OIDC);
+        assertThrows(IllegalStateException.class, () -> wege.pruefeAnbieter(0));
+        angemeldetUeber(Weg.PASSWORT);
+        assertDoesNotThrow(() -> wege.pruefeAnbieter(0), "Passwort bleibt nutzbar");
+
+        when(setup.isPasswordManagementDisabledAnywhere()).thenReturn(true);
+        assertThrows(IllegalStateException.class, () -> wege.pruefeAnbieter(0), "OpenID waere der einzige Weg");
+        when(setup.isOidcLoginDisabledAnywhere()).thenReturn(true);
+        assertDoesNotThrow(() -> wege.pruefeAnbieter(0), "OpenID ist schon aus: der Anbieter darf weg");
+    }
+
+    @Test
+    @DisplayName("Notzugang: nur mit der Eigenschaft und nur fuer ein ROOT-Konto")
+    void notzugang() {
+        MyUserEntity root = new MyUserEntity();
+        root.addRole("ROOT");
+        MyUserEntity user = new MyUserEntity();
+        user.addRole("USER");
+        when(konten.findByUsername("root")).thenReturn(root);
+        when(konten.findByUsername("user")).thenReturn(user);
+
+        assertFalse(wege.notzugang());
+        assertFalse(wege.notzugangFuer("root"), "ohne Eigenschaft nie");
+        ReflectionTestUtils.setField(wege, "notzugang", true);
+        assertTrue(wege.notzugang());
+        assertTrue(wege.notzugangFuer("root"));
+        assertFalse(wege.notzugangFuer("user"));
+        assertFalse(wege.notzugangFuer("niemand"));
+        assertFalse(wege.notzugangFuer(null));
+    }
+
+    @Test
+    @DisplayName("Der Erfolgshandler merkt sich den Weg: OIDC am Token, E-Mail am Attribut des Controllers, sonst Passwort")
+    void wegDerAnmeldung() {
+        MockHttpServletRequest r = new MockHttpServletRequest();
+        assertEquals(Weg.PASSWORT, PlaintextAuthenticationSuccessHandler.weg(r, new TestingAuthenticationToken("a", "b")));
+        assertEquals(Weg.OIDC, PlaintextAuthenticationSuccessHandler.weg(r, mock(OAuth2AuthenticationToken.class)));
+        assertEquals(Weg.EMAIL, PlaintextAuthenticationSuccessHandler.weg(r, mock(OneTimeTokenAuthentication.class)));
+        r.setAttribute(AnmeldeWege.SESSION_WEG, Weg.EMAIL);
+        assertEquals(Weg.EMAIL, PlaintextAuthenticationSuccessHandler.weg(r, new TestingAuthenticationToken("a", "b")));
+        Set<Weg> alle = EnumSet.allOf(Weg.class);
+        assertEquals(3, alle.size(), "Passkey kommt mit Teil 2");
+    }
+}

@@ -53,6 +53,14 @@ public class SetupConfig {
     @Column(name = "TOTP_ENABLED", nullable = false)
     private boolean totpEnabled = false;
 
+    /** Karte 3388: the way «Per E-Mail-Adresse anmelden» of the login page; on in one row = on. */
+    @Column(name = "EMAIL_LOGIN_ENABLED", nullable = false)
+    private boolean emailLoginEnabled = false;
+
+    /** Karte 3388: the way «OpenID Connect» of the login page; off in one row = off. */
+    @Column(name = "OIDC_LOGIN_ENABLED", nullable = false)
+    private boolean oidcLoginEnabled = true;
+
     // Card 627: recording of the session information (USER_SESSION). Default ON — today recording
     // happens without a switch, and the existing behaviour must not change silently because of
     // this rework.

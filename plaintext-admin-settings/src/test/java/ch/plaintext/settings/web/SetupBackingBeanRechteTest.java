@@ -4,6 +4,8 @@
 package ch.plaintext.settings.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.anmeldung.AnmeldeWege;
+import jakarta.faces.application.FacesMessage;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.repository.SetupConfigRepository;
@@ -93,6 +95,30 @@ class SetupBackingBeanRechteTest {
         assertEquals(7L, standard.getOidcAutoRedirectConfigId());
         assertEquals(7L, alpha.getOidcAutoRedirectConfigId());
         verify(repository, atLeastOnce()).save(any());
+    }
+
+    @Test
+    void abgelehnterSchalterWirdNichtGespeichert() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        AnmeldeWege wege = mock(AnmeldeWege.class);
+        doThrow(new IllegalStateException("Mindestens ein Anmeldeweg muss nutzbar bleiben."))
+                .when(wege).pruefeSchalter(false, false, false, null);
+        ReflectionTestUtils.setField(bean, "anmeldeWege", wege);
+        bean.setPasswordManagementEnabled(false);
+        bean.setOidcLoginEnabled(false);
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            meldungen.when(() -> FacesMessages.grund(any())).thenCallRealMethod();
+            bean.saveLoginSettings();
+            meldungen.verify(() -> FacesMessages.meldung(eq(FacesMessage.SEVERITY_ERROR), any(),
+                    eq("Mindestens ein Anmeldeweg muss nutzbar bleiben.")));
+        }
+        verify(repository, never()).save(any());
+        assertTrue(bean.isPasswordManagementEnabled(), "die Schalter zeigen wieder das Gespeicherte");
+        assertTrue(bean.isOidcLoginEnabled());
+        assertNull(bean.getOidcAutoRedirect(), "ein Menue fuer Weiterleitung aus/Anbieter");
+        bean.setOidcAutoRedirect(7L);
+        assertTrue(bean.isOidcAutoRedirectEnabled());
+        assertEquals(7L, bean.getOidcAutoRedirectConfigId());
     }
 
     @Test

@@ -67,3 +67,15 @@ footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linie)
   .raster.mit { grid-template-columns: minmax(0, 1fr) 17rem; gap: 3.5rem; align-items: start; }
   .raster.mit .auswahl { order: 2; padding: 1.2rem; }
 }
+
+/* Karte 3388: als Seite der Login-Karte (login.html). Eine Instanz mit plaintext.login.art=email-code behält die Seite oben. */
+:root { --karte-bg1: #1a1a2e; --karte-bg2: #16213e; }
+:root[data-theme="light"] { --karte-bg1: #f8fbff; --karte-bg2: #e8f4fd; }
+html.karte body { min-height: 100vh; background: linear-gradient(135deg, var(--karte-bg1) 0%, var(--karte-bg2) 100%); font-size: 15px; }
+html.karte .seite { max-width: 450px; margin: 2rem auto; padding: 1.5rem 3rem 3rem; background: var(--flaeche); border-radius: 12px; box-shadow: 0 10px 40px rgba(0, 0, 0, .2); }
+html.karte header { margin-bottom: 1rem; }
+html.karte h1 { text-align: center; font-size: 1.6rem; }
+html.karte .text { text-align: center; max-width: none; }
+html.karte .raster.mit { grid-template-columns: 1fr; gap: 1.6rem; }
+html.karte .neben { justify-items: center; }
+@media (max-width: 576px) { html.karte .seite { margin: 0; min-height: 100vh; border-radius: 0; padding: 1rem 1.5rem 3rem; } }

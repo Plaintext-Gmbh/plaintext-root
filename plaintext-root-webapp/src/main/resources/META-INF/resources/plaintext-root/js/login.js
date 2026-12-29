@@ -86,6 +86,17 @@ document.addEventListener('DOMContentLoaded', function () {
         umschalter.addEventListener('click', toggleTheme);
     }
 
+    // Karte 3388: das «?» neben dem E-Mail-Weg klappt den Satz dazu auf
+    var frage = document.getElementById('login-frage');
+    var hilfe = document.getElementById('login-hilfe');
+    if (frage && hilfe) {
+        frage.addEventListener('click', function () {
+            var offen = frage.getAttribute('aria-expanded') === 'true';
+            frage.setAttribute('aria-expanded', String(!offen));
+            hilfe.hidden = offen;
+        });
+    }
+
     var ziel = document.getElementById('oidc-auto-redirect');
     var url = ziel ? ziel.getAttribute('data-pt-redirect') : null;
     if (url) {

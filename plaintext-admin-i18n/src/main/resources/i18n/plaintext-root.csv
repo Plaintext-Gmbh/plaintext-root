@@ -2361,3 +2361,23 @@ Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.;it;Il 
 Adressen;en;Addresses
 Adressen;fr;Adresses
 Adressen;it;Indirizzi
+
+# Karte 3388: E-Mail-Weg im Look der Login-Karte und Ablehnungen der Einstellungen
+Andere Anmeldung;en;Other ways to sign in
+Andere Anmeldung;fr;Autre connexion
+Andere Anmeldung;it;Altro accesso
+Per E-Mail anmelden;en;Sign in by e-mail
+Per E-Mail anmelden;fr;Se connecter par e-mail
+Per E-Mail anmelden;it;Accedere per e-mail
+Code senden;en;Send code
+Code senden;fr;Envoyer le code
+Code senden;it;Inviare il codice
+Mindestens ein Anmeldeweg muss nutzbar bleiben.;en;At least one way of signing in must remain usable.
+Mindestens ein Anmeldeweg muss nutzbar bleiben.;fr;Au moins un mode de connexion doit rester utilisable.
+Mindestens ein Anmeldeweg muss nutzbar bleiben.;it;Almeno un modo di accesso deve restare utilizzabile.
+Einen Weg können Sie nur ausschalten, wenn Sie selbst gerade über einen anderen Weg angemeldet sind.;en;You can switch a way off only while you are signed in through another way yourself.
+Einen Weg können Sie nur ausschalten, wenn Sie selbst gerade über einen anderen Weg angemeldet sind.;fr;Vous ne pouvez désactiver un mode que si vous êtes vous-même connecté par un autre mode.
+Einen Weg können Sie nur ausschalten, wenn Sie selbst gerade über einen anderen Weg angemeldet sind.;it;Può disattivare un modo solo se Lei stesso è attualmente connesso tramite un altro modo.
+Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;en;The last active provider stays: OpenID Connect is the way you are signed in with, or the only usable one.
+Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;fr;Le dernier fournisseur actif reste : OpenID Connect est le mode par lequel vous êtes connecté, ou le seul utilisable.
+Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den Sie angemeldet sind, oder der einzige nutzbare.;it;L'ultimo fornitore attivo resta: OpenID Connect è il modo con cui è connesso, oppure l'unico utilizzabile.

@@ -18,6 +18,15 @@ exhaustive.
   existing tokens are unchanged. Offered where the application checks tokens against the database
   (`plaintext.mcp.bearer-filter.validation: DATABASE`) (Karte 3385).
 
+### Changed
+- Karte 3388: the login page shows one button per way in (e-mail address, name and password, OpenID Connect) and opens the
+  chosen one; `/anmelden` is the e-mail way on every instance. ROOT switches every way under *Einstellungen → Anmeldung*; what
+  is off is refused by the server (`/login.html?error=weg`). The last usable way cannot be switched off, the session remembers
+  its way, `plaintext.login.notzugang=true` opens the password for ROOT accounts. Two new columns in `setup_config`
+  (`EMAIL_LOGIN_ENABLED`, `OIDC_LOGIN_ENABLED`); existing instances keep their behaviour. The magic-link form of the login page
+  is gone, sent links (`/login/ott`) still work. New contract `ch.plaintext.anmeldung.AnmeldeWege` and
+  `ISetupConfigService.isEmailLoginEnabledAnywhere/isOidcLoginDisabledAnywhere` (consumers that implement it must add them).
+
 ## [3.231.0] - 2026-12-29
 
 ### Changed

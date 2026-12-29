@@ -125,6 +125,16 @@ public class SetupConfigService implements ISetupConfigService {
         return repository.findFirstByTotpEnabledTrue().isPresent();
     }
 
+    @Override
+    public boolean isEmailLoginEnabledAnywhere() {
+        return repository.findFirstByEmailLoginEnabledTrue().isPresent();
+    }
+
+    @Override
+    public boolean isOidcLoginDisabledAnywhere() {
+        return repository.findFirstByOidcLoginEnabledFalse().isPresent();
+    }
+
     @Transactional
     public SetupConfig save(SetupConfig config) {
         SetupConfig saved = repository.save(config);

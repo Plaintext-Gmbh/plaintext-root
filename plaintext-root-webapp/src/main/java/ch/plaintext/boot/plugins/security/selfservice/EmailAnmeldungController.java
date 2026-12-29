@@ -6,6 +6,9 @@ package ch.plaintext.boot.plugins.security.selfservice;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
+import ch.plaintext.anmeldung.AnmeldeWege;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import ch.plaintext.boot.plugins.security.SessionLoginFinalizer;
 import ch.plaintext.boot.plugins.security.ajax.JsfAjaxAwareAccessDeniedHandler;
@@ -24,7 +27,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -64,10 +66,13 @@ import java.util.stream.Collectors;
  *
  * <p>Every answer to an address is the same whether an account exists or not. The account appears, and the difference
  * becomes visible, only to whoever proved the mailbox.</p>
+ *
+ * <p>Karte 3388: on every instance, as the way «Per E-Mail-Adresse anmelden» of the login page, in the look of its card
+ * and with the way back to it. An instance with {@code plaintext.login.art=email-code} keeps its own pages as before.
+ * While the way is off, {@code AnmeldeWegeFilter} refuses the pages.</p>
  */
 @Controller
 @RequestMapping(EmailAnmeldungController.PFAD)
-@ConditionalOnProperty(name = EmailAnmeldungProperties.SCHALTER, havingValue = EmailAnmeldungProperties.AN)
 @Slf4j
 public class EmailAnmeldungController {
 
@@ -100,6 +105,7 @@ public class EmailAnmeldungController {
     private final EmailAnmeldungProperties props;
     private final ObjectProvider<OidcConfigService> oidc;
     private final PlaintextOidcUserService oidcBenutzer;
+    private final AnmeldeWegeImpl wege;
     private final AccountStatusUserDetailsChecker statusPruefer = new AccountStatusUserDetailsChecker();
 
     public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
@@ -107,7 +113,7 @@ public class EmailAnmeldungController {
                                     ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
                                     @Value("${spring.application.name:Plaintext}") String anwendung,
                                     EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc,
-                                    PlaintextOidcUserService oidcBenutzer) {
+                                    PlaintextOidcUserService oidcBenutzer, AnmeldeWegeImpl wege) {
         this.service = service;
         this.selbstbedienung = selbstbedienung;
         this.userDetailsService = userDetailsService;
@@ -118,6 +124,24 @@ public class EmailAnmeldungController {
         this.props = props;
         this.oidc = oidc;
         this.oidcBenutzer = oidcBenutzer;
+        this.wege = wege;
+    }
+
+    /** As a page of the login card ({@code login.html}), not as the replacement of the login page. */
+    private boolean karte() {
+        return !wege.emailCode();
+    }
+
+    /** «Andere Anmeldung» back to the login page, or on the own pages the password where it is on. */
+    private String anderer() {
+        if (karte()) {
+            return "<a class=\"link\" href=\"/login.html\"><span aria-hidden=\"true\">&larr; </span>{{Andere Anmeldung}}</a>";
+        }
+        return wege.offen(Weg.PASSWORT) ? "<a class=\"link\" href=\"/anmelden/passwort\">{{Mit Passwort anmelden}}</a>" : "";
+    }
+
+    private String passwortSeite() {
+        return karte() ? "/login.html?weg=passwort" : "/anmelden/passwort";
     }
 
     // ---------- Step 1: the address ----------
@@ -178,8 +202,8 @@ public class EmailAnmeldungController {
             return seite(request, HttpStatus.TOO_MANY_REQUESTS, """
                     <h1>{{Heute senden wir keine weiteren Codes}}</h1>
                     <p class="text">{{An diese Adresse gingen in den letzten 24 Stunden schon viele Codes. Versuchen Sie es morgen nochmals oder melden Sie sich mit Ihrem Passwort an.}}</p>
-                    <div class="knoepfe"><a class="haupt" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a>%s</div>
-                    """.formatted(anrufen()));
+                    <div class="knoepfe">%s%s</div>
+                    """.formatted(wege.offen(Weg.PASSWORT) ? "<a class=\"haupt\" href=\"" + passwortSeite() + "\">{{Mit Passwort anmelden}}</a>" : "", anrufen()));
         }
         return seite(request, HttpStatus.SERVICE_UNAVAILABLE, """
                 <h1>{{Wir können gerade keine E-Mail senden}}</h1>
@@ -189,18 +213,20 @@ public class EmailAnmeldungController {
     }
 
     private String adressFormular(HttpServletRequest request, String hinweis, String wert, String fehler) {
+        String anderer = anderer();
         return """
-                %s%s<h1>{{Ihre E-Mail}}</h1>
+                %s%s<h1>%s</h1>
                 <p class="text">{{Wir schicken Ihnen einen Code. Ein Passwort brauchen Sie nicht.}}</p>
                 <form method="post" action="/anmelden" novalidate>%s
                 <div><label for="email">{{E-Mail-Adresse}}</label>
                 <input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="255" value="%s" autofocus%s>%s</div>
-                <button class="haupt">{{Weiter}}</button></form>
-                %s%s<div class="neben"><a class="link" href="/anmelden/passwort">{{Mit Passwort anmelden}}</a></div>
-                """.formatted(hinweis, schritt("{{Schritt 1 von 3}}", vorhaben()), csrf(request), text(wert), ungueltig(fehler), fehler(fehler),
+                <button class="haupt">%s</button></form>
+                %s%s%s
+                """.formatted(hinweis, schritt("{{Schritt 1 von 3}}", vorhaben()), karte() ? "{{Per E-Mail anmelden}}" : "{{Ihre E-Mail}}",
+                csrf(request), text(wert), ungueltig(fehler), fehler(fehler), karte() ? "{{Code senden}}" : "{{Weiter}}",
                 gemerkt(request).isEmpty() ? "" : "<form class=\"andere\" method=\"post\" action=\"/anmelden/andere\">" + csrf(request)
                         + "<button class=\"link\">{{Andere E-Mail verwenden}}</button></form>",
-                anbieterKnoepfe());
+                anbieterKnoepfe(), anderer.isEmpty() ? "" : "<div class=\"neben\">" + anderer + "</div>");
     }
 
     /** «Weiter mit Google»: straight to the provider through Keycloak ({@code kc_idp_hint}), the choice stays in the session. */
@@ -316,14 +342,15 @@ public class EmailAnmeldungController {
                 <form method="post" action="/anmelden/code" novalidate>%s
                 <div><label for="code">{{Code aus der E-Mail}}</label>
                 <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" autofocus%s>%s</div>
-                <button class="haupt">{{Weiter}}</button></form>
+                <button class="haupt">%s</button></form>
                 <div class="neben"><a class="link" href="/anmelden">{{Adresse ändern}}</a>
                 <form method="post" action="/anmelden/nochmals">%s<button class="link" id="nochmals" data-warten="{{Nochmals senden in Sekunden:}}">{{Nochmals senden}}</button></form>
                 <details><summary>{{Keine E-Mail da?}}</summary><ul>
                 <li>{{Schauen Sie im Spam-Ordner nach. Der Betreff ist:}} «{{Ihre Anmeldung bei}} %s».</li>
-                <li>{{Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».}}</li>%s</ul></details></div>
+                <li>{{Stimmt die Adresse oben? Sonst tippen Sie auf «Adresse ändern».}}</li>%s</ul></details>%s</div>
                 """.formatted(hinweis, schritt("{{Schritt 2 von 3}}", vorhaben()), text(a.getEmail()), csrf(request), ungueltig(fehler), fehler(fehler),
-                csrf(request), text(anbieter.name()), telefon.isEmpty() ? "" : "<li>{{Klappt es nicht, rufen Sie uns an:}} " + telefon + "</li>");
+                karte() ? "{{Anmelden}}" : "{{Weiter}}", csrf(request), text(anbieter.name()),
+                telefon.isEmpty() ? "" : "<li>{{Klappt es nicht, rufen Sie uns an:}} " + telefon + "</li>", karte() ? anderer() : "");
     }
 
     // ---------- The button of the mail ----------
@@ -362,6 +389,12 @@ public class EmailAnmeldungController {
 
     @GetMapping("/passwort")
     public ResponseEntity<String> passwort(HttpServletRequest request) {
+        if (!wege.offen(Weg.PASSWORT)) {
+            return weiter(PFAD, request);
+        }
+        if (karte()) {
+            return weiter(passwortSeite(), request);
+        }
         String fehler = request.getParameter("fehler") == null ? null : "{{E-Mail oder Passwort stimmt nicht.}}";
         return seite(request, HttpStatus.OK, """
                 <h1>{{Mit Passwort anmelden}}</h1>
@@ -389,6 +422,7 @@ public class EmailAnmeldungController {
             request.setAttribute(ZIEL, g.ziel());
             request.getSession(true).removeAttribute(VORGANG);
             request.getSession().setAttribute(PER_EMAIL, user.getUsername());
+            request.setAttribute(AnmeldeWege.SESSION_WEG, Weg.EMAIL);
             // before the sign-in: the success handler commits the response
             response.addHeader(HttpHeaders.SET_COOKIE, adressCookie(g.username(), props.getAdresseMerken()));
             sessionLoginFinalizer.finalizeLogin(user, user.getAuthorities(), "E-Mail-Anmeldung", request, response);
@@ -513,7 +547,7 @@ public class EmailAnmeldungController {
         String name = text(anbieter().name());
         String html = """
                 <!DOCTYPE html>
-                <html lang="%s" class="%s" data-theme="%s">
+                <html lang="%s" class="%s%s" data-theme="%s">
                 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
                 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
                 <title>{{Anmelden}} - %s</title>%s%s</head>
@@ -523,7 +557,7 @@ public class EmailAnmeldungController {
                 <main class="raster%s">%s<section>%s</section></main>
                 %s</div>
                 <script src="%s"></script><script src="%s"></script></body></html>
-                """.formatted(sprache, "dark".equals(modus) ? "pt-dunkel" : "pt-hell", modus, name,
+                """.formatted(sprache, "dark".equals(modus) ? "pt-dunkel" : "pt-hell", karte() ? " karte" : "", modus, name,
                 stil("/jakarta.faces.resource/css/anmeldung.css.xhtml?ln=plaintext-root"), stile, name, v == null ? "" : " mit", aside, inhalt,
                 links.isEmpty() ? "" : "<footer>" + links + "</footer>",
                 text(Oberflaeche.mitStand("/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root")),

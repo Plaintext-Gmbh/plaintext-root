@@ -6,6 +6,7 @@ package ch.plaintext.oidc.web;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import tools.jackson.databind.ObjectMapper;
@@ -87,6 +88,10 @@ public class OidcConfigBackingBean implements Serializable {
     /** Karte 2608: Auswahl für «Login-Links erstellen» (leer = Parameter fehlt im Link). */
     @Autowired(required = false)
     private transient ch.plaintext.framework.EigeneAdresse eigeneAdresse;
+
+    /** Karte 3388: the last active provider stays while OpenID Connect is the only way in; absent only in unit tests. */
+    @Autowired(required = false)
+    private transient AnmeldeWege anmeldeWege;
 
     private String linkModus = "";
     private String linkIdp = "";
@@ -193,6 +198,9 @@ public class OidcConfigBackingBean implements Serializable {
             context.validationFailed();
             return;
         }
+        if (!letzterAnbieterBleibt(selected.isEnabled())) {
+            return;
+        }
 
         selected = oidcConfigService.save(selected);
         loadData();
@@ -200,13 +208,30 @@ public class OidcConfigBackingBean implements Serializable {
     }
 
     public void delete() {
-        if (!requireSelected()) {
+        if (!requireSelected() || !letzterAnbieterBleibt(false)) {
             return;
         }
         oidcConfigService.delete(selected);
         selected = null;
         loadData();
         FacesMessages.info(FacesMessages.TITEL_ERFOLG, "OIDC-Konfiguration gelöscht.");
+    }
+
+    /** Karte 3388: {@code bleibt} = the selected one counts as active after the change. */
+    private boolean letzterAnbieterBleibt(boolean bleibt) {
+        if (anmeldeWege == null) {
+            return true;
+        }
+        long andere = oidcConfigService.getActiveConfigs().stream()
+                .filter(c -> selected.getId() == null || !selected.getId().equals(c.getId())).count();
+        try {
+            anmeldeWege.pruefeAnbieter((int) andere + (bleibt ? 1 : 0));
+            return true;
+        } catch (IllegalStateException e) {
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
+            FacesContext.getCurrentInstance().validationFailed();
+            return false;
+        }
     }
 
     public void testConnection() {
