@@ -53,6 +53,8 @@ class VaultwardenClient {
     private static final String BEARER_PREFIX = "Bearer ";
     private static final String HEADER_CONTENT_TYPE = "Content-Type";
     private static final String MEDIA_TYPE_JSON = "application/json";
+    /** Required by Vaultwarden since 1.38. Below 2026.10.1 on purpose: this client cannot read accounts with V2 encryption. */
+    private static final String CLIENT_VERSION = "2026.9.0";
     private static final String KEY_LOGIN = "login";
     private static final String KEY_USERNAME = "username";
     private static final String KEY_PASSWORD = "password";
@@ -702,6 +704,7 @@ class VaultwardenClient {
         return HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(Math.max(5, props.getHttpTimeoutSeconds())))
                 .header("User-Agent", props.getUserAgent())
+                .header("Bitwarden-Client-Version", CLIENT_VERSION)
                 .header("Accept", MEDIA_TYPE_JSON);
     }
 

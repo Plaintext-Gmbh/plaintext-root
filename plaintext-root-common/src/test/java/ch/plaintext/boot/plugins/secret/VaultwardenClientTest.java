@@ -607,7 +607,10 @@ class VaultwardenClientTest {
                 respond(ex, preloginStatus, preloginBody);
             } else if (path.endsWith("/connect/token")) {
                 tokenCalls++;
-                respond(ex, tokenStatus, tokenBody);
+                // Like Vaultwarden since 1.38: no login without a semantic client version.
+                String version = ex.getRequestHeaders().getFirst("Bitwarden-Client-Version");
+                boolean versionOk = version != null && version.matches("\\d+\\.\\d+\\.\\d+");
+                respond(ex, versionOk ? tokenStatus : 400, versionOk ? tokenBody : "{\"error\":\"version_header_missing\"}");
             } else if (path.startsWith("/api/sync")) {
                 syncCalls++;
                 respond(ex, syncStatus, syncBody);
