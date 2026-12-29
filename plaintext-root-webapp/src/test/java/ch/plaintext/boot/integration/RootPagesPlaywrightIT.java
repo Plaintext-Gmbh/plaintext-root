@@ -414,15 +414,23 @@ class RootPagesPlaywrightIT {
         }
     }
 
+    /** Karte 3388: the block «Zugang» left the tenant page, its switches stand under Root → Einstellungen. */
     @Test
-    @DisplayName("Setup-Seite rendert mit den responsiven Zeilen")
+    @DisplayName("Setup-Seite rendert mit den responsiven Zeilen, der Zugang steht unter Root")
     void setupSeiteRendert() {
         anmelden(ROOT_USER);
         page.navigate(url("/admin-einstellungen.html"));
         page.waitForLoadState();
         assertTrue(page.url().contains("admin-einstellungen"), "umgeleitet nach " + page.url());
-        assertTrue(page.locator(".setup-grid").count() >= 6, "responsive Setup-Zeilen fehlen");
+        assertTrue(page.locator(".setup-grid").count() >= 4, "responsive Setup-Zeilen fehlen");
         assertTrue(page.locator("#nurRoot\\:i18nEnabled").count() > 0, "Sprachwechsel-Schalter fehlt");
+        assertEquals(0, page.locator("[id$=':selfRegistrationEnabled']").count(), "Zugang gehört nicht mehr auf die Seite des Mandats");
+
+        page.navigate(url("/setup.html"));
+        page.waitForLoadState();
+        for (String schalter : List.of("selfRegistrationEnabled", "passwordResetLinkEnabled", "sessionTrackingEnabled")) {
+            assertTrue(page.locator("#fm\\:" + schalter).count() > 0, schalter + " fehlt unter Root → Einstellungen");
+        }
     }
 
     // ------------------------------------------------------------------ 5. mail texts
