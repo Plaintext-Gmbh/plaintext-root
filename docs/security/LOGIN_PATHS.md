@@ -112,6 +112,7 @@ ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another
 | `max-mails-pro-tag` | `20` | mails per address in 24 hours |
 | `mail-farbe` | `#2E7D32` | colour of the button in the mail |
 | `adresse-merken` | `180d` | how long the browser remembers the proven address |
+| `name` | `spring.application.name` | name of the application on the pages and in the mail, when no `AnmeldeRahmen` names one |
 | `anbieter` | empty | providers shown as «Weiter mit …», as aliases in Keycloak: `google,microsoft` |
 
 **Needed in the setup of the tenant.** Otherwise no mail leaves, and the page must not tell:

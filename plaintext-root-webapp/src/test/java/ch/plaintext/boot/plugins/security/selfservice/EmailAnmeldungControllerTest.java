@@ -95,12 +95,12 @@ class EmailAnmeldungControllerTest {
         when(wege.emailCode()).thenReturn(false);
         String seite = mvc.perform(get("/anmelden")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(seite).contains("class=\"pt-hell karte\"").contains("<h1>Per E-Mail anmelden</h1>").contains(">Code senden<")
-                .contains("href=\"/login.html\"").contains("Andere Anmeldung").doesNotContain("Mit Passwort anmelden");
+                .contains("href=\"/login.html\"").contains("js/login-farbe.js").contains("Andere Anmeldung").doesNotContain("Mit Passwort anmelden");
         mvc.perform(get("/anmelden/passwort")).andExpect(status().isSeeOther()).andExpect(header().string("Location", "/login.html?weg=passwort"));
 
         when(wege.offen(Weg.PASSWORT)).thenReturn(false);
         when(wege.emailCode()).thenReturn(true);
-        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).doesNotContain("Mit Passwort anmelden");
+        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).doesNotContain("Mit Passwort anmelden").doesNotContain("login-farbe.js");
         mvc.perform(get("/anmelden/passwort")).andExpect(status().isSeeOther()).andExpect(header().string("Location", "/anmelden"));
     }
 
