@@ -477,7 +477,7 @@ steps:
         --form-string "token=$PUSHOVER_APP_TOKEN"
         --form-string "user=$PUSHOVER_USER_KEY"
         --form-string "title=Voll-Analyse fehlgeschlagen: plaintext-root (Woodpecker)"
-        --form-string "message=Die woechentliche Voll-Analyse lief NICHT durch — quality/quality-gate.properties zeigt weiterhin seinen alten Stand. Ein dort sichtbares OK ist damit nicht aussagekraeftig. Erste Vermutung: der CVE-Scan hat keinen Report erzeugt (NVD-Bestand pruefen). root ist der Parent-POM von app, guild, iot und schuetu — ein CVE-Ausfall hier faellt fuer alle vier aus."
+        --form-string "message=Die woechentliche Voll-Analyse lief NICHT durch — quality/quality-gate.properties zeigt weiterhin seinen alten Stand. Ein dort sichtbares OK ist damit nicht aussagekraeftig. Welcher Schritt rot ist, steht im Lauf: sonarqube (war der SonarQube-Server erreichbar?), owasp-cve (NVD-Bestand) oder spotbugs. root ist der Parent-POM von app, guild, iot und schuetu — ein CVE-Ausfall hier faellt fuer alle vier aus."
         --form-string "priority=1"
         --form-string "url=$CI_PIPELINE_URL"
         --form-string "url_title=Lauf ansehen"
