@@ -87,13 +87,6 @@
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | button style
 2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | div style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
-3 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | a style
-2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | button style
-7 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | div style
-2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | hr style
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | input style
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | label style
-2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | span style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | h:graphicImage style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | p:inputText style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style

@@ -65,6 +65,8 @@ class PlaintextAuthenticationSuccessHandlerExtendedTest {
 
     @BeforeEach
     void setUp() {
+        // Karte 3388: the handler remembers the way of the login in the session
+        when(request.getSession(true)).thenReturn(org.mockito.Mockito.mock(jakarta.servlet.http.HttpSession.class));
         when(request.getScheme()).thenReturn("https");
         when(request.getServerName()).thenReturn("example.com");
         when(request.getServerPort()).thenReturn(443);

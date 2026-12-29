@@ -422,6 +422,6 @@ Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in de
 Root-Benutzer;en;Root user
 Root-Benutzer;fr;Utilisateur root
 Root-Benutzer;it;Utente root
-Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;en;Off: the account root@root.root is deleted at once. On: it is created anew (password: root).
-Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;fr;Désactivé : le compte root@root.root est supprimé immédiatement. Activé : il est recréé (mot de passe : root).
-Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt (Passwort: root).;it;Disattivato: l'account root@root.root viene eliminato subito. Attivato: viene ricreato (password: root).
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.;en;Off: the account root@root.root is deleted at once. On: it is created anew without a known password. Access via «Forgot password» or another root user.
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.;fr;Désactivé : le compte root@root.root est supprimé immédiatement. Activé : il est recréé sans mot de passe connu. Accès via « Mot de passe oublié » ou un autre utilisateur root.
+Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.;it;Disattivato: l'account root@root.root viene eliminato subito. Attivato: viene ricreato senza password nota. Accesso tramite «Password dimenticata» o un altro utente root.
