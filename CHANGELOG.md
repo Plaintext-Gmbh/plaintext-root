@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.230.0] - 2026-12-29
+
 ### Fixed
 - The Vaultwarden client sends `Bitwarden-Client-Version`. Vaultwarden 1.38 and later reject every login without it, so an application
   that resolves properties from the vault did not start.
