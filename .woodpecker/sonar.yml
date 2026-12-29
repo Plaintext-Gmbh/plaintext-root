@@ -198,6 +198,14 @@ steps:
       # Server). Dazwischen liegen 6 Commits; im Analysepfad aendert sich ausser
       # owasp-suppressions-zentral.xml nur die geloeschte quality/__pycache__/*.pyc
       # (git diff --name-only b99b1721 caf32da8 -- quality/).
+      # KARTE 3231 (29.12.2026): Pin von caf32da8 auf 5f45111f nachgezogen: OSS Index aus, nur die
+      # NVD prueft (Entscheid Daniel, kein Token; ohne Token endete jeder Lauf mit 401 und BUILD
+      # FAILURE, auch ohne Fund). Im Analysepfad aendern sich owasp-dependency-check.sh (Schalter
+      # und Protokollzeile, dazu ein Block, der nur bei gesetztem OWASP_AUTO_UPDATE wirkt),
+      # owasp-suppressions-zentral.xml (micrometer-Eintrag auch fuer 1.17.2, Karte 2675) und eine
+      # Kommentarzeile in quality-gate.py; spotbugs.sh unveraendert. Die neuen Flyway-Lints und
+      # modul-analyse.sh zieht dieser Workflow nicht
+      # (git diff --name-only caf32da8 5f45111f -- quality/).
       # KARTE 1177 gilt weiter: dieser Pin ist BEWUSST neuer als der in .woodpecker/deploy.yml
       # (dort $HOME/codeplain/plaintext-scripts fuer ./build). Der bleibt absichtlich stehen —
       # dazwischen liegen Release- und Build-Logik (tui-build-logic.sh, rollback, getflywaynr),
@@ -208,7 +216,7 @@ steps:
         mkdir -p .plaintext-scripts &&
         git -C .plaintext-scripts init -q &&
         git -C .plaintext-scripts remote add origin https://github.com/Plaintext-Gmbh/plaintext-scripts.git &&
-        git -C .plaintext-scripts fetch --depth 1 origin caf32da856d8e26bb87d650220c3cf3d54465b4a &&
+        git -C .plaintext-scripts fetch --depth 1 origin 5f45111f9240d7c3b0f5b37204366f7022476043 &&
         git -C .plaintext-scripts checkout FETCH_HEAD
 
       # STALE-SCHUTZ, wortgleich aus der GitHub-Pipeline: alte Reports weg, BEVOR gemessen
