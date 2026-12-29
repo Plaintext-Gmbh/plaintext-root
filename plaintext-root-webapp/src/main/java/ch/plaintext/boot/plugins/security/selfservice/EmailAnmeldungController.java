@@ -111,7 +111,7 @@ public class EmailAnmeldungController {
     public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
                                     UserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
                                     ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
-                                    @Value("${spring.application.name:Plaintext}") String anwendung,
+                                    @Value("${plaintext.email-anmeldung.name:${spring.application.name:Plaintext}}") String anwendung,
                                     EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc,
                                     PlaintextOidcUserService oidcBenutzer, AnmeldeWegeImpl wege) {
         this.service = service;
@@ -550,7 +550,7 @@ public class EmailAnmeldungController {
                 <html lang="%s" class="%s%s" data-theme="%s">
                 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
                 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
-                <title>{{Anmelden}} - %s</title>%s%s</head>
+                <title>{{Anmelden}} - %s</title>%s%s%s</head>
                 <body class="pt-anmeldung"><div class="seite">
                 <header><a class="anbieter" href="/"><span aria-hidden="true">&lsaquo; </span>%s</a>
                 <button type="button" class="modus" id="pt-modus" title="{{Hell oder dunkel}}" aria-label="{{Hell oder dunkel}}">&#9680;</button></header>
@@ -558,7 +558,10 @@ public class EmailAnmeldungController {
                 %s</div>
                 <script src="%s"></script><script src="%s"></script></body></html>
                 """.formatted(sprache, "dark".equals(modus) ? "pt-dunkel" : "pt-hell", karte() ? " karte" : "", modus, name,
-                stil("/jakarta.faces.resource/css/anmeldung.css.xhtml?ln=plaintext-root"), stile, name, v == null ? "" : " mit", aside, inhalt,
+                stil("/jakarta.faces.resource/css/anmeldung.css.xhtml?ln=plaintext-root"), stile,
+                // the login card carries the colour chosen in the application on, the own pages keep the colour of the instance
+                karte() ? "<script src=\"" + text(Oberflaeche.mitStand("/jakarta.faces.resource/js/login-farbe.js.xhtml?ln=plaintext-root")) + "\"></script>" : "",
+                name, v == null ? "" : " mit", aside, inhalt,
                 links.isEmpty() ? "" : "<footer>" + links + "</footer>",
                 text(Oberflaeche.mitStand("/jakarta.faces.resource/js/oeffentlich-modus.js.xhtml?ln=plaintext-root")),
                 text(Oberflaeche.mitStand("/jakarta.faces.resource/js/anmeldung.js.xhtml?ln=plaintext-root")));
