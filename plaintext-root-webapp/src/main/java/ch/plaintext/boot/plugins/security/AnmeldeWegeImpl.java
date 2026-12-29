@@ -33,7 +33,7 @@ import java.util.Set;
  */
 @Component
 @Slf4j
-@ModulApiUmsetzung(beschreibung = "Says which way into the instance is on and usable: password, e-mail address, OpenID Connect.",
+@ModulApiUmsetzung(beschreibung = "Says which way into the instance is on and usable: password, e-mail address, OpenID Connect, passkey.",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
         hinweise = {"Reads setup_config, the active providers and the system mail account on every call, nothing is cached",
                 "pruefeSchalter and pruefeAnbieter read the way of the current session from AnmeldeWege.SESSION_WEG"},
@@ -44,6 +44,7 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
     private final ObjectProvider<OidcConfigService> oidc;
     private final ObjectProvider<SystemMailSender> mail;
     private final MyUserRepository konten;
+    private final PasskeyAdresse passkeyAdresse;
 
     /** Card 2042: {@code false} switches the password off for the whole instance, below the setting. */
     @Value("${plaintext.login.form:true}")
@@ -58,11 +59,12 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
     private boolean notzugang;
 
     public AnmeldeWegeImpl(SetupConfigService setup, ObjectProvider<OidcConfigService> oidc,
-                           ObjectProvider<SystemMailSender> mail, MyUserRepository konten) {
+                           ObjectProvider<SystemMailSender> mail, MyUserRepository konten, PasskeyAdresse passkeyAdresse) {
         this.setup = setup;
         this.oidc = oidc;
         this.mail = mail;
         this.konten = konten;
+        this.passkeyAdresse = passkeyAdresse;
     }
 
     @PostConstruct
@@ -79,6 +81,7 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
             case PASSWORT -> formular && gespeichert(weg);
             case EMAIL -> emailCode || gespeichert(weg);
             case OIDC -> gespeichert(weg);
+            case PASSKEY -> passkeyAdresse.konfiguriert() && gespeichert(weg); // Teil 2: without an address no rpId
         };
     }
 
@@ -88,11 +91,17 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
             case PASSWORT -> !setup.isPasswordManagementDisabledAnywhere();
             case EMAIL -> setup.isEmailLoginEnabledAnywhere();
             case OIDC -> !setup.isOidcLoginDisabledAnywhere();
+            case PASSKEY -> setup.isPasskeyLoginEnabledAnywhere();
         };
     }
 
     public boolean emailCode() {
         return emailCode;
+    }
+
+    @Override
+    public String passkeyAdresse() {
+        return passkeyAdresse.rpId();
     }
 
     @Override
@@ -149,6 +158,7 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
                 case PASSWORT -> passwort;
                 case EMAIL -> email;
                 case OIDC -> oidcAn;
+                case PASSKEY -> true; // not a usable way, may always go off
             };
             if (gespeichert(weg) && !danach && (eigener == null || eigener == weg)) {
                 throw new IllegalStateException(

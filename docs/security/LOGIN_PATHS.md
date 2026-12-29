@@ -1,21 +1,23 @@
 # Sign-in
 
-Three ways lead into an instance (card 3388; passkeys follow as part 2). The login page shows one button per way and opens the
-chosen one; a single way opens at once. ROOT switches every way on or off under *Root → Einstellungen → Anmeldung*.
+Four ways lead into an instance (card 3388). The login page shows one button per way and opens the chosen one; a single
+way opens at once. ROOT switches every way on or off under *Root → Einstellungen → Anmeldung*.
 
 ```mermaid
 graph LR
-    PAGE["Login page<br/>one button per way"] --> FORM & CODE & OIDC
+    PAGE["Login page<br/>one button per way"] --> KEY & FORM & CODE & OIDC
+    KEY["Passkey<br/>Face ID, fingerprint, PIN"] --> GATES
     FORM["Name and password<br/>?weg=passwort"] --> GATES
     CODE["E-mail address<br/>/anmelden: code or link"] --> GATES
     OIDC["OpenID Connect<br/>one provider: straight there,<br/>several: ?weg=oidc"] --> GATES
-    GATES["Same gates for all<br/>account lockout, session fixation,<br/>second factor"] --> SESSION["Session"]
+    GATES["Same gates for all<br/>account lockout, session fixation,<br/>second factor (not after a passkey)"] --> SESSION["Session"]
 ```
 
 ## Switches
 
 | Way | Switch | Needs | Off means |
 |---|---|---|---|
+| Passkey | `PASSKEY_LOGIN_ENABLED` (off after the update) | the address `plaintext.login.passkey.adresse`, default `plaintext.app.ownhost`; a passkey the user created under «Mein Benutzer» | no button, no section on the profile; `/login/webauthn` and `/webauthn/**` are refused |
 | Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, no «Passwort vergessen», no «Passwort ändern»; `POST /login` and `/password-reset` are refused |
 | E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; the tenant's magic-link switch for its accounts, self-registration for new addresses | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
 | OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
@@ -26,6 +28,8 @@ graph LR
 - **Nobody locks themselves out.** The page refuses to save when no way would stay usable (`AnmeldeWege.pruefeSchalter`), and a
   way can be switched off only by somebody signed in through another way: the session remembers how it came in
   (`AnmeldeWege.SESSION_WEG`). The same holds for the last active provider while OpenID Connect is the only or the own way.
+  Passkeys never count as a usable way: to create one, the user has to be signed in another way first, so the switch
+  may always go off.
 - **Emergency access.** `plaintext.login.notzugang=true` at startup lets ROOT accounts sign in with their password although the
   way is off; everybody else is refused as before. The log warns at startup and at every such sign-in, the settings page shows
   it. Switch it off after the repair.
@@ -52,6 +56,41 @@ Example: `https://app.example.com/login.html?modus=oidc&lang=en&theme=dunkel`
 - Invalid values are dropped silently. After `?error` or `?logout` the page never redirects.
 - The colour is no parameter: root passes the last choice from the cookie `plaintext-color` or
   `plaintext.oberflaeche.login-farbe` to Keycloak as `pt_farbe`, fixed names only.
+
+## Passkeys
+
+Spring Security WebAuthn does the protocol (`spring-security-webauthn`); root adds the account binding, the gates and the
+pages. What is ours and why:
+
+- **One address.** A passkey belongs to a relying party id, the host of `plaintext.login.passkey.adresse` (default
+  `plaintext.app.ownhost`), and works only there; the allowed origin is that address. Without one the way stays off and
+  the settings page says so. Under a tenant address (card 3280) the login page shows no passkey button. Changing the
+  address afterwards invalidates every passkey.
+- **User verification is required**, when a passkey is created and when it is used (`PlaintextSecurityConfig.passkeyOperations`).
+  An assertion without the UV flag is refused by the library. That is the condition under which **no second factor** is
+  asked after a passkey (`PlaintextAuthenticationSuccessHandler`, way `PASSKEY`); password, e-mail code and OpenID keep
+  asking for the TOTP code as before.
+- **The session is built like for the form login.** Spring's filter keeps nothing of its own; `PasskeyAnmeldung` loads
+  the account through `MyUserDetailsService` (locked and «OpenID only» accounts are refused as unknown) and hands over
+  to `SessionLoginFinalizer`: account status, new session id, saved context, login event. A refusal invalidates the
+  session and answers 401.
+- **Passkeys die with the account.** The user handle is a random id in `my_user_entity.passkey_kennung`
+  (`PasskeyKonten`); `user_credentials.user_entity_user_id` references it with `ON DELETE CASCADE`, so a new account
+  with the same name never inherits old passkeys. The authenticator sees the random id and the display name, never a
+  password.
+- **Who manages passkeys.** Only the account itself, signed in at most 15 minutes ago (`SESSION_ZEIT`), never while
+  impersonating, never an «OpenID only» account (`PasskeyVerwaltung`). The same check hides the buttons on the profile
+  and refuses `/webauthn/register/**` on the server with 403. Creating runs in the browser (`js/passkey.js`, no inline
+  script) against Spring's endpoints, deleting is an action of the page with an ownership check; the name is given
+  when the passkey is created.
+- **Rate limit.** `POST /webauthn/authenticate/options` and `POST /login/webauthn` count on the login limiter per IP
+  without refund; a guesser gains nothing from either.
+- **Remembered way.** After a successful passkey sign-in the cookie `plaintext-anmeldung=passkey` (HttpOnly, Secure,
+  SameSite=Lax, one year) makes the login page open with one button, «Willkommen zurück», and start the sign-in where the
+  browser allows it; «Andere Anmeldung» (`?weg=wahl`) leads to the choice. Never after `?error` or `?logout`. The cookie
+  holds no secret and signs nobody in.
+- **Everything else stays**: CSRF (token in the header of every fetch), CSP without inline scripts, account lockout, the
+  same answer for known and unknown accounts, and the emergency access of part 1.
 
 ## E-mail code
 

@@ -15,13 +15,20 @@ import java.util.Set;
 @ModulApi(art = ModulApi.Art.SCHNITTSTELLE, stabilitaet = ModulApi.Stabilitaet.NEU)
 public interface AnmeldeWege {
 
-    enum Weg { PASSWORT, EMAIL, OIDC }
+    /** {@code PASSKEY} (part 2) never counts in {@link #nutzbar()}: one has to sign in another way to create one. */
+    enum Weg { PASSWORT, EMAIL, OIDC, PASSKEY }
 
     /** Session attribute with the name of the {@link Weg} this session signed in with; absent for remember-me. */
     String SESSION_WEG = "plaintext.anmeldung.weg";
 
     /** The ways that are on and have what they need (mail account, active provider), as stored now. */
     Set<Weg> nutzbar();
+
+    /**
+     * The address (rpId) passkeys of this instance are bound to, from {@code plaintext.login.passkey.adresse}, else
+     * {@code plaintext.app.ownhost}; {@code null} when neither is set, then the passkey way stays off.
+     */
+    String passkeyAdresse();
 
     /** {@code plaintext.login.notzugang=true}: ROOT accounts may use the password although the way is off. */
     boolean notzugang();

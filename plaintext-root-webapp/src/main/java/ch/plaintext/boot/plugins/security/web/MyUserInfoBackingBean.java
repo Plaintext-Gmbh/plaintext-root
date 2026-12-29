@@ -8,6 +8,15 @@ import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.apitoken.ApiTokenService;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
+import ch.plaintext.boot.plugins.security.PasskeyKonten;
+import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
+import org.springframework.security.web.webauthn.api.Bytes;
+import org.springframework.security.web.webauthn.api.CredentialRecord;
+import org.springframework.security.web.webauthn.management.UserCredentialRepository;
+import java.time.Instant;
+import java.time.ZoneId;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -86,6 +95,16 @@ public class MyUserInfoBackingBean implements Serializable {
     private transient AnmeldedatenWiderruf anmeldedatenWiderruf;
     @Autowired
     private transient ApiTokenService apiTokenService;
+    // Karte 3388 (Teil 2): passkeys of the account
+    @Autowired
+    private transient UserCredentialRepository passkeyRepository;
+    @Autowired
+    private transient PasskeyKonten passkeyKonten;
+    @Autowired
+    private transient PasskeyVerwaltung passkeyVerwaltung;
+    @Autowired
+    private transient AnmeldeWegeImpl anmeldeWege;
+    private transient List<PasskeyZeile> passkeyListe;
 
     /**
      * SECURITY (card 314, item 7): the central {@link PasswordEncoder} bean instead of a local
@@ -481,6 +500,83 @@ public class MyUserInfoBackingBean implements Serializable {
         this.totpDisablePassword = null;
         this.generatedRecoveryCodes = new ArrayList<>();
         addTotpMessage(context, FacesMessage.SEVERITY_INFO, "Zwei-Faktor-Authentifizierung wurde deaktiviert.");
+    }
+
+    // ===================================================================================
+    // Karte 3388 (Teil 2): passkeys. Creating runs in the browser (js/passkey.js against Spring's endpoints),
+    // deleting here; who may do what decides PasskeyVerwaltung, the same for page and server.
+    // ===================================================================================
+
+    /** One passkey of the account, as the table shows it. */
+    @Data
+    public static class PasskeyZeile implements Serializable {
+        private static final long serialVersionUID = 1L;
+        private String id;
+        private String name;
+        private LocalDateTime erstellt;
+        private LocalDateTime zuletzt;
+    }
+
+    /** The section exists only when the way is on and for accounts that may have passkeys (not «OpenID only», not impersonated). */
+    public boolean isPasskeyBereich() {
+        MyUserEntity user = currentUserOrNull();
+        return anmeldeWege != null && anmeldeWege.offen(Weg.PASSKEY) && user != null && !user.isPasswordless()
+                && !plaintextSecurity.isImpersonating();
+    }
+
+    /** Why creating and deleting is not possible right now (German, translated by the page), {@code null} = allowed. */
+    public String getPasskeyGrund() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        return context == null ? null : passkeyVerwaltung.grund((HttpServletRequest) context.getExternalContext().getRequest());
+    }
+
+    public List<PasskeyZeile> getPasskeys() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        if (passkeyListe == null || context == null || !context.isPostback()) {
+            passkeyListe = ladePasskeys();
+        }
+        return passkeyListe;
+    }
+
+    private List<PasskeyZeile> ladePasskeys() {
+        Bytes kennung = passkeyKonten.kennung(getUsername());
+        if (kennung == null) {
+            return new ArrayList<>();
+        }
+        List<PasskeyZeile> liste = new ArrayList<>();
+        for (CredentialRecord r : passkeyRepository.findByUserId(kennung)) {
+            PasskeyZeile z = new PasskeyZeile();
+            z.setId(r.getCredentialId().toBase64UrlString());
+            z.setName(r.getLabel());
+            z.setErstellt(lokal(r.getCreated()));
+            z.setZuletzt(lokal(r.getLastUsed()));
+            liste.add(z);
+        }
+        liste.sort((a, b) -> a.getErstellt() == null || b.getErstellt() == null ? 0 : a.getErstellt().compareTo(b.getErstellt()));
+        return liste;
+    }
+
+    private static LocalDateTime lokal(Instant zeit) {
+        return zeit == null ? null : LocalDateTime.ofInstant(zeit, ZoneId.systemDefault());
+    }
+
+    /** Deletes the passkey of the row (key from the request, Karte 3173): only the account's own, only when allowed. */
+    public void passkeyLoeschen() {
+        String grund = getPasskeyGrund();
+        if (grund != null) {
+            FacesMessages.warn(FacesMessages.TITEL_WARNUNG, grund);
+            return;
+        }
+        Bytes kennung = passkeyKonten.kennung(getUsername());
+        CredentialRecord eigener = kennung == null ? null : passkeyRepository.findByUserId(kennung).stream()
+                .filter(r -> ZeilenSchluessel.ist(r.getCredentialId().toBase64UrlString())).findFirst().orElse(null);
+        if (eigener == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        passkeyRepository.delete(eigener.getCredentialId());
+        passkeyListe = null;
+        FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Passkey gelöscht.");
     }
 
     private MyUserEntity currentUserOrNull() {

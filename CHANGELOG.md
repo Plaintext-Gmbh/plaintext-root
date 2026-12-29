@@ -14,6 +14,19 @@ exhaustive.
 
 ## [3.233.0] - 2026-12-29
 
+### Added
+- Karte 3388 (part 2): sign-in with a passkey (WebAuthn through Spring Security). The login page shows «Mit Passkey
+  anmelden» on top once ROOT switches the way on under *Einstellungen → Anmeldung* (off after the update); every user
+  creates, names and deletes their passkeys under «Mein Benutzer», only freshly signed in and never while
+  impersonating. The server insists on user verification (Face ID, fingerprint, PIN) and asks for no second factor after
+  a passkey; every other way keeps asking. Passkeys never count as a usable way for the lockout protection, and the
+  emergency access stays. A browser that signed in with a passkey is offered that way first (cookie
+  `plaintext-anmeldung`, no secret). Passkeys are bound to `plaintext.login.passkey.adresse` (default
+  `plaintext.app.ownhost`) and are not offered under tenant addresses. New column `PASSKEY_LOGIN_ENABLED` in
+  `setup_config`, `PASSKEY_KENNUNG` in `my_user_entity`, new table `user_credentials` (migration `V1798549713`, no
+  data change); `AnmeldeWege.Weg.PASSKEY` and `AnmeldeWege.passkeyAdresse()` in root-interfaces
+  ([security/LOGIN_PATHS.md](docs/security/LOGIN_PATHS.md)).
+
 ## [3.232.0] - 2026-12-29
 
 ### Added

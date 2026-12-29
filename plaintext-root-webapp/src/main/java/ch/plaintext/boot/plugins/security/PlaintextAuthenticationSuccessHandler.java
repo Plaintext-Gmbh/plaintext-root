@@ -37,6 +37,8 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
 
     /** Target of the two-step login (TOTP code entry). */
     static final String TOTP_STEP_PATH = "/login/totp";
+    /** Karte 3388 (Teil 2): epoch millis of the sign-in; creating or deleting a passkey needs a fresh one. */
+    static final String SESSION_ZEIT = "plaintext.anmeldung.zeit";
 
     /**
      * Self-service page with the password change form. Target on an enforced
@@ -122,8 +124,11 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         String page = zielseite(request, authentication);
         String contextPath = (request.getContextPath() != null) ? request.getContextPath() : "";
 
-        // Karte 3388: the settings refuse to switch off the way the caller came in by; nothing else reads it.
-        request.getSession(true).setAttribute(AnmeldeWege.SESSION_WEG, weg(request, authentication).name());
+        // Karte 3388: the settings refuse to switch off the way the caller came in by; the passkey management
+        // asks for a fresh sign-in (SESSION_ZEIT).
+        Weg weg = weg(request, authentication);
+        request.getSession(true).setAttribute(AnmeldeWege.SESSION_WEG, weg.name());
+        request.getSession(true).setAttribute(SESSION_ZEIT, System.currentTimeMillis());
 
         // === two-factor gate ===
         // If the feature is globally active AND this user has TOTP enabled, the full
@@ -132,7 +137,9 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         // context and put the real authentication into the session only as "pending". Only the
         // TotpVerificationController puts it back into the SecurityContext after a valid code.
         // -> whoever has only the password does NOT get through without a second factor (no bypass).
-        if (totpAuthenticationService.isTotpRequired(userEmail)) {
+        // Teil 2 (Karte 3388, 28.12.2026): no second factor after a passkey, because the server insisted on user
+        // verification (Face ID, fingerprint, PIN) for it; every other way asks for the code as before.
+        if (weg != Weg.PASSKEY && totpAuthenticationService.isTotpRequired(userEmail)) {
             String targetUrl = contextPath + "/" + page;
             TotpPendingAuthentication pending = new TotpPendingAuthentication(authentication, userEmail, targetUrl);
 

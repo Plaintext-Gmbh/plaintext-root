@@ -162,6 +162,11 @@ plaintext:
     # switched off (WARN in the log, note on the settings page). Everybody else stays refused. Set it only to
     # repair an instance that locked itself out, and switch it off afterwards.
     notzugang: ${PLAINTEXT_LOGIN_NOTZUGANG:false}
+    # Karte 3388 (Teil 2): passkeys are bound to one address (relying party id = its host) and work only there.
+    # Default is plaintext.app.ownhost; without any address the switch under Root -> Einstellungen stays without
+    # effect and the settings page says so. Changing the address afterwards invalidates every passkey.
+    passkey:
+      adresse: ${PLAINTEXT_LOGIN_PASSKEY_ADRESSE:${plaintext.app.ownhost:}}
     # Card 2042: with the form hidden and exactly ONE active OIDC provider, the login page redirects
     # straight to that provider (default false = status quo). With two or more providers it does not.
     # Never after ?error or ?logout, so a failed or ended sign-in does not loop.

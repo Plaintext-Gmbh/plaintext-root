@@ -149,6 +149,8 @@
           Betrifft spring-security-core, -web UND -oauth2-core.
         -->
         <spring-security.version>7.2.1</spring-security.version>
+        <!-- Karte 3388 (Teil 2): must match the webauthn4j-core that spring-security-webauthn brings along -->
+        <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
         <!-- Jackson 3: Boot 4.1.0 pinnt bereits 3.1.4 (CVE-2026-54512 gefixt); explizit als Sicherheitsnetz. -->
         <jackson-bom.version>3.3.1</jackson-bom.version>
         <!--

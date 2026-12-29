@@ -4,6 +4,7 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:pe="http://primefaces.org/ui/extensions"
                 xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:a="http://xmlns.jcp.org/jsf/passthrough"
                 xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
 
     <ui:define name="content">
@@ -13,6 +14,7 @@
              Ajax response early, and the browser then silently discards it
              (card 502, cause documented in card 430). -->
         <h:outputScript library="plaintext-root" name="js/myuser.js"/>
+        <h:outputScript library="plaintext-root" name="js/passkey.js"/>
 
         <h:form id="fm">
             <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
@@ -86,6 +88,46 @@
                     <h:outputText value="#{myUserInfoBackingBean.startpage}"/>
 
                 </p:panelGrid>
+
+                <!-- Karte 3388 (Teil 2): passkeys. Creating needs the browser (js/passkey.js, Spring's /webauthn/register),
+                     deleting is an action here (row key, Karte 3173); PasskeyVerwaltung decides for page and server alike. -->
+                <p:outputPanel id="passkeyPanel" rendered="#{myUserInfoBackingBean.passkeyBereich}">
+                    <h3 class="mb-4">#{i18n.t('Passkeys')}</h3>
+                    <p class="pt-leise">#{i18n.t('Anmelden mit Face ID, Fingerabdruck oder PIN statt mit Passwort. Erstellen Sie auf jedem Gerät einen eigenen.')}</p>
+                    <h:panelGroup rendered="#{myUserInfoBackingBean.passkeyGrund != null}">
+                        <p class="pt-leise">#{i18n.t(myUserInfoBackingBean.passkeyGrund)}</p>
+                    </h:panelGroup>
+                    <p:dataTable id="passkeyListe" var="pk" value="#{myUserInfoBackingBean.passkeys}" styleClass="pt-tabelle mb-3" reflow="true"
+                                 emptyMessage="#{i18n.t('Noch kein Passkey.')}">
+                        <p:column headerText="#{i18n.t('Name')}"><h:outputText value="#{pk.name}"/></p:column>
+                        <p:column headerText="#{i18n.t('Erstellt')}" styleClass="pt-mobil-aus">
+                            <h:outputText value="#{pk.erstellt}"><f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/></h:outputText>
+                        </p:column>
+                        <p:column headerText="#{i18n.t('Zuletzt benutzt')}">
+                            <h:outputText value="#{pk.zuletzt}"><f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm"/></h:outputText>
+                        </p:column>
+                        <p:column headerText="#{i18n.t('Aktion')}">
+                            <p:commandButton icon="pi pi-trash" title="#{i18n.t('Löschen')}" styleClass="ui-button-danger"
+                                             action="#{myUserInfoBackingBean.passkeyLoeschen()}" process="@this" update=":fm:passkeyPanel"
+                                             disabled="#{myUserInfoBackingBean.passkeyGrund != null}">
+                                <f:param name="ptZeilenSchluessel" value="#{pk.id}"/>
+                                <p:confirm header="#{i18n.t('Passkey löschen?')}" icon="pi pi-exclamation-triangle"
+                                           message="#{i18n.t('Mit diesem Passkey kann man sich danach nicht mehr anmelden.')}"/>
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                    <h:panelGroup rendered="#{myUserInfoBackingBean.passkeyGrund == null}" layout="block" styleClass="mb-5">
+                        <p:outputLabel for="passkeyNeuName" value="#{i18n.t('Name des Passkeys')}:" styleClass="info-label mr-2"/>
+                        <p:inputText id="passkeyNeuName" placeholder="#{i18n.t('zum Beispiel MacBook oder iPhone')}" styleClass="w-20rem max-w-full mr-2"/>
+                        <p:commandButton type="button" id="passkeyErstellen" value="#{i18n.t('Passkey erstellen')}" icon="pi pi-plus"
+                                         a:data-pt-passkey="erstellen" a:data-pt-csrf="#{_csrf.token}" a:data-pt-context="#{request.contextPath}"
+                                         a:data-pt-name="fm:passkeyNeuName" a:data-pt-hinweis="passkey-hinweis" a:data-pt-vorgabe="#{i18n.t('Passkey')}"
+                                         a:data-pt-fehler="#{i18n.t('Das hat nicht geklappt. Bitte versuchen Sie es nochmals.')}"
+                                         a:data-pt-kein-browser="#{i18n.t('Dieser Browser kennt keine Passkeys.')}"/>
+                        <p class="pt-leise mt-2">#{i18n.t('Danach fragt Ihr Gerät nach Face ID, Fingerabdruck oder PIN.')}</p>
+                        <p id="passkey-hinweis" class="pt-leise" hidden="hidden"></p>
+                    </h:panelGroup>
+                </p:outputPanel>
 
                 <!-- Change password -->
                 <p:outputPanel rendered="#{myUserInfoBackingBean.passwordManagementEnabled}">

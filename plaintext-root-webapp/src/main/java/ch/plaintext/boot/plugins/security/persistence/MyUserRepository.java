@@ -16,6 +16,9 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     MyUserEntity findByUsername(String username);
     MyUserEntity findByOidcSubject(String oidcSubject);
 
+    /** Karte 3388 (Teil 2): the account behind a passkey id (user handle). */
+    MyUserEntity findByPasskeyKennung(String passkeyKennung);
+
     /**
      * Karte 3184: belegt den Benutzernamen für ein neues Konto. Kommen zwei gleichzeitig, wartet der spätere, bis die
      * Transaktion des ersten fertig ist. Nur mit umgebender Transaktion aufrufen, sonst bleibt ein leeres Konto stehen.

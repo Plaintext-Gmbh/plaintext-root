@@ -44,11 +44,12 @@ class AnmeldeWegeImplTest {
     private final OidcConfigService oidc = mock(OidcConfigService.class);
     private final SystemMailSender mail = mock(SystemMailSender.class);
     private final MyUserRepository konten = mock(MyUserRepository.class);
+    private final PasskeyAdresse passkeyAdresse = mock(PasskeyAdresse.class);
     private AnmeldeWegeImpl wege;
 
     @BeforeEach
     void aufbau() {
-        wege = new AnmeldeWegeImpl(setup, anbieter(oidc), anbieter(mail), konten);
+        wege = new AnmeldeWegeImpl(setup, anbieter(oidc), anbieter(mail), konten, passkeyAdresse);
         when(setup.getSystemMailAccountId()).thenReturn(1L);
         when(oidc.getActiveConfigs()).thenReturn(List.of(new OidcConfig()));
     }
@@ -167,7 +168,27 @@ class AnmeldeWegeImplTest {
         assertEquals(Weg.EMAIL, PlaintextAuthenticationSuccessHandler.weg(r, mock(OneTimeTokenAuthentication.class)));
         r.setAttribute(AnmeldeWege.SESSION_WEG, Weg.EMAIL);
         assertEquals(Weg.EMAIL, PlaintextAuthenticationSuccessHandler.weg(r, new TestingAuthenticationToken("a", "b")));
+        r.setAttribute(AnmeldeWege.SESSION_WEG, Weg.PASSKEY);
+        assertEquals(Weg.PASSKEY, PlaintextAuthenticationSuccessHandler.weg(r, new TestingAuthenticationToken("a", "b")));
         Set<Weg> alle = EnumSet.allOf(Weg.class);
-        assertEquals(3, alle.size(), "Passkey kommt mit Teil 2");
+        assertEquals(4, alle.size());
+    }
+
+    @Test
+    @DisplayName("Teil 2: Passkey ist offen mit Schalter und Adresse, zaehlt aber nie als nutzbarer Weg")
+    void passkeyOffenAberNieNutzbar() {
+        assertFalse(wege.offen(Weg.PASSKEY), "nach dem Update aus");
+        when(setup.isPasskeyLoginEnabledAnywhere()).thenReturn(true);
+        assertFalse(wege.offen(Weg.PASSKEY), "ohne Adresse bleibt der Weg aus");
+        when(passkeyAdresse.konfiguriert()).thenReturn(true);
+        when(passkeyAdresse.rpId()).thenReturn("app.example");
+        assertTrue(wege.offen(Weg.PASSKEY));
+        assertEquals("app.example", wege.passkeyAdresse());
+        assertFalse(wege.nutzbar().contains(Weg.PASSKEY));
+
+        angemeldetUeber(Weg.PASSWORT);
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, false, 1L),
+                "Passkey allein haelt niemanden drin: alle anderen aus wird abgelehnt");
+        assertDoesNotThrow(() -> wege.pruefeSchalter(true, false, false, 1L), "der Passkey-Schalter darf immer aus");
     }
 }

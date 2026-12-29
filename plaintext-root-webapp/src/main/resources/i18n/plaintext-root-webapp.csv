@@ -739,3 +739,70 @@ Benutzername und Passwort;it;Nome utente e password
 OpenID Connect;en;OpenID Connect
 OpenID Connect;fr;OpenID Connect
 OpenID Connect;it;OpenID Connect
+# Karte 3388 Teil 2: Passkeys (Login-Seite und Mein Benutzer)
+Mit Passkey anmelden;en;Sign in with a passkey
+Mit Passkey anmelden;fr;Se connecter avec une clé d'accès
+Mit Passkey anmelden;it;Accedi con una passkey
+Willkommen zurück;en;Welcome back
+Willkommen zurück;fr;Bon retour
+Willkommen zurück;it;Bentornato
+Sie haben sich hier zuletzt mit einem Passkey angemeldet.;en;Last time you signed in here with a passkey.
+Sie haben sich hier zuletzt mit einem Passkey angemeldet.;fr;La dernière fois, vous vous êtes connecté ici avec une clé d'accès.
+Sie haben sich hier zuletzt mit einem Passkey angemeldet.;it;L'ultima volta ha effettuato l'accesso qui con una passkey.
+Die Anmeldung mit dem Passkey hat nicht geklappt. Bitte versuchen Sie es nochmals oder wählen Sie einen anderen Weg.;en;Signing in with the passkey did not work. Please try again or choose another way.
+Die Anmeldung mit dem Passkey hat nicht geklappt. Bitte versuchen Sie es nochmals oder wählen Sie einen anderen Weg.;fr;La connexion avec la clé d'accès n'a pas fonctionné. Veuillez réessayer ou choisir un autre mode.
+Die Anmeldung mit dem Passkey hat nicht geklappt. Bitte versuchen Sie es nochmals oder wählen Sie einen anderen Weg.;it;L'accesso con la passkey non è riuscito. Riprovi o scelga un altro modo.
+Dieser Browser kennt keine Passkeys. Bitte wählen Sie einen anderen Weg.;en;This browser does not support passkeys. Please choose another way.
+Dieser Browser kennt keine Passkeys. Bitte wählen Sie einen anderen Weg.;fr;Ce navigateur ne connaît pas les clés d'accès. Veuillez choisir un autre mode.
+Dieser Browser kennt keine Passkeys. Bitte wählen Sie einen anderen Weg.;it;Questo browser non supporta le passkey. Scelga un altro modo.
+Passkeys;en;Passkeys
+Passkeys;fr;Clés d'accès
+Passkeys;it;Passkey
+Passkey;en;Passkey
+Passkey;fr;Clé d'accès
+Passkey;it;Passkey
+Anmelden mit Face ID, Fingerabdruck oder PIN statt mit Passwort. Erstellen Sie auf jedem Gerät einen eigenen.;en;Sign in with Face ID, fingerprint or PIN instead of a password. Create one on each device.
+Anmelden mit Face ID, Fingerabdruck oder PIN statt mit Passwort. Erstellen Sie auf jedem Gerät einen eigenen.;fr;Connectez-vous avec Face ID, une empreinte ou un code PIN au lieu d'un mot de passe. Créez-en une sur chaque appareil.
+Anmelden mit Face ID, Fingerabdruck oder PIN statt mit Passwort. Erstellen Sie auf jedem Gerät einen eigenen.;it;Accedere con Face ID, impronta digitale o PIN invece della password. Ne crei una su ogni dispositivo.
+Noch kein Passkey.;en;No passkey yet.
+Noch kein Passkey.;fr;Pas encore de clé d'accès.
+Noch kein Passkey.;it;Nessuna passkey finora.
+Name des Passkeys;en;Name of the passkey
+Name des Passkeys;fr;Nom de la clé d'accès
+Name des Passkeys;it;Nome della passkey
+Passkey löschen?;en;Delete passkey?
+Passkey löschen?;fr;Supprimer la clé d'accès ?
+Passkey löschen?;it;Eliminare la passkey?
+Mit diesem Passkey kann man sich danach nicht mehr anmelden.;en;Afterwards nobody can sign in with this passkey any more.
+Mit diesem Passkey kann man sich danach nicht mehr anmelden.;fr;Ensuite, cette clé d'accès ne permettra plus de se connecter.
+Mit diesem Passkey kann man sich danach nicht mehr anmelden.;it;In seguito non sarà più possibile accedere con questa passkey.
+zum Beispiel MacBook oder iPhone;en;for example MacBook or iPhone
+zum Beispiel MacBook oder iPhone;fr;par exemple MacBook ou iPhone
+zum Beispiel MacBook oder iPhone;it;per esempio MacBook o iPhone
+Passkey erstellen;en;Create passkey
+Passkey erstellen;fr;Créer une clé d'accès
+Passkey erstellen;it;Crea passkey
+Das hat nicht geklappt. Bitte versuchen Sie es nochmals.;en;That did not work. Please try again.
+Das hat nicht geklappt. Bitte versuchen Sie es nochmals.;fr;Cela n'a pas fonctionné. Veuillez réessayer.
+Das hat nicht geklappt. Bitte versuchen Sie es nochmals.;it;Non ha funzionato. Riprovi.
+Dieser Browser kennt keine Passkeys.;en;This browser does not support passkeys.
+Dieser Browser kennt keine Passkeys.;fr;Ce navigateur ne connaît pas les clés d'accès.
+Dieser Browser kennt keine Passkeys.;it;Questo browser non supporta le passkey.
+Danach fragt Ihr Gerät nach Face ID, Fingerabdruck oder PIN.;en;Your device then asks for Face ID, fingerprint or PIN.
+Danach fragt Ihr Gerät nach Face ID, Fingerabdruck oder PIN.;fr;Votre appareil demande ensuite Face ID, une empreinte ou un code PIN.
+Danach fragt Ihr Gerät nach Face ID, Fingerabdruck oder PIN.;it;Il dispositivo chiede poi Face ID, impronta digitale o PIN.
+Bitte melden Sie sich an.;en;Please sign in.
+Bitte melden Sie sich an.;fr;Veuillez vous connecter.
+Bitte melden Sie sich an.;it;Effettui l'accesso.
+Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;en;Only the user manages passkeys, not somebody acting as that user.
+Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;fr;Seul l'utilisateur gère ses clés d'accès, pas celui qui agit en son nom.
+Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;it;Le passkey le gestisce solo l'utente stesso, non chi agisce a suo nome.
+Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;en;This account signs in through OpenID Connect only and has no passkeys.
+Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;fr;Ce compte se connecte uniquement via OpenID Connect et n'a pas de clés d'accès.
+Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;it;Questo account accede solo tramite OpenID Connect e non ha passkey.
+Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;en;To create or delete passkeys, please sign in again.
+Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;fr;Pour créer ou supprimer des clés d'accès, veuillez vous reconnecter.
+Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;it;Per creare o eliminare passkey, effettui di nuovo l'accesso.
+Passkey gelöscht.;en;Passkey deleted.
+Passkey gelöscht.;fr;Clé d'accès supprimée.
+Passkey gelöscht.;it;Passkey eliminata.

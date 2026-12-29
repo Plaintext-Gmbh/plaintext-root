@@ -112,6 +112,7 @@ public class SetupBackingBean implements Serializable {
     // Karte 3388: the ways of the login page; passwordManagementEnabled is the third
     private boolean emailLoginEnabled = false;
     private boolean oidcLoginEnabled = true;
+    private boolean passkeyLoginEnabled = false;
 
     // Card 627: recording of the session information. Preset ON — a setup page that shows
     // "off" before loading would silently switch it off on save.
@@ -216,6 +217,12 @@ public class SetupBackingBean implements Serializable {
         systemMailAccountId = app.getSystemMailAccountId();
         emailLoginEnabled = Boolean.TRUE.equals(app.getEmailLoginEnabled()) || emailCode;
         oidcLoginEnabled = app.isOidcLoginEnabled();
+        passkeyLoginEnabled = app.isPasskeyLoginEnabled();
+    }
+
+    /** Karte 3388 (Teil 2): the address passkeys are bound to, null when not configured (then the way stays off). */
+    public String getPasskeyAdresse() {
+        return anmeldeWege == null ? null : anmeldeWege.passkeyAdresse();
     }
 
     /** Karte 3388: one menu for «Ohne Login-Seite direkt zum Anbieter»: null = off, else the provider. */
@@ -403,6 +410,7 @@ public class SetupBackingBean implements Serializable {
                 config.setPasswordManagementEnabled(passwordManagementEnabled);
                 config.setEmailLoginEnabled(emailLoginEnabled);
                 config.setOidcLoginEnabled(oidcLoginEnabled);
+                config.setPasskeyLoginEnabled(passkeyLoginEnabled);
                 config.setRootUserEnabled(rootUserEnabled);
                 config.setTotpEnabled(totpEnabled);
                 config.setSystemMailAccountId(systemMailAccountId);

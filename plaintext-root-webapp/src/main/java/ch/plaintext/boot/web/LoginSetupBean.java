@@ -5,6 +5,10 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
+import ch.plaintext.boot.plugins.security.PasskeyAdresse;
+import ch.plaintext.boot.plugins.security.PasskeyAnmeldung;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.web.LoginLink;
 import ch.plaintext.oidc.service.OidcConfigService;
@@ -37,6 +41,8 @@ public class LoginSetupBean implements Serializable {
     static final String PASSWORT = "passwort";
     static final String OIDC = "oidc";
     static final String EMAIL = "email";
+    /** Karte 3388 (Teil 2): the button on top, and the view «welcome back» when the browser remembers this way. */
+    static final String PASSKEY = "passkey";
     private static final String NUTZBAR = LoginSetupBean.class.getName() + ".nutzbar";
 
     @Autowired
@@ -44,6 +50,8 @@ public class LoginSetupBean implements Serializable {
 
     @Autowired
     private transient AnmeldeWegeImpl wege;
+    @Autowired
+    private transient PasskeyAdresse passkeyAdresse;
 
     @Autowired(required = false)
     private transient OidcConfigService oidcConfigService;
@@ -84,6 +92,32 @@ public class LoginSetupBean implements Serializable {
     String param(String name) {
         return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a
                 ? a.getRequest().getParameter(name) : null;
+    }
+
+    private static HttpServletRequest request() {
+        return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getRequest() : null;
+    }
+
+    /** Teil 2: the way is on, and the page is opened under the passkey address, not under a tenant address (Karte 3280). */
+    public boolean isPasskeyActive() {
+        return wege.offen(Weg.PASSKEY) && passkeyAdresse.hier(request());
+    }
+
+    /**
+     * The cookie {@link PasskeyAnmeldung#COOKIE} says this browser signed in with a passkey last time. Never after
+     * {@code ?error}, {@code ?logout} or an explicit {@code ?weg=}: a failed or ended sign-in must not start again.
+     */
+    boolean passkeyGemerkt() {
+        HttpServletRequest r = request();
+        if (r == null || r.getCookies() == null || param("error") != null || param("logout") != null || param("weg") != null) {
+            return false;
+        }
+        for (Cookie c : r.getCookies()) {
+            if (PasskeyAnmeldung.COOKIE.equals(c.getName()) && PasskeyAnmeldung.COOKIE_WERT.equals(c.getValue())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Karte 2608: Modus aus dem Link, sonst {@code oidc}, wenn der Link einen Anbieter nennt, sonst der Standard der Instanz. */
@@ -170,6 +204,9 @@ public class LoginSetupBean implements Serializable {
     /** The ways the page offers, in the order of the buttons; the modus of a login link hides (Karte 2608). */
     public List<String> getWege() {
         List<String> liste = new ArrayList<>();
+        if (isLokalSichtbar() && isPasskeyActive()) {
+            liste.add(PASSKEY);
+        }
         if (isLokalSichtbar() && isEmailActive()) {
             liste.add(EMAIL);
         }
@@ -190,6 +227,9 @@ public class LoginSetupBean implements Serializable {
         List<String> offen = getWege();
         String weg = param("weg");
         boolean einziger = offen.size() == 1;
+        if (offen.contains(PASSKEY) && passkeyGemerkt()) {
+            return PASSKEY;
+        }
         if (offen.contains(PASSWORT) && (PASSWORT.equals(weg) || einziger || "true".equals(param("error")))) {
             return PASSWORT;
         }
