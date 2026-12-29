@@ -55,6 +55,10 @@ class AnmeldeWegeFilter extends OncePerRequestFilter {
         if (pfad.startsWith("/oauth2/authorization/") || pfad.startsWith("/login/oauth2/")) {
             return Weg.OIDC;
         }
+        // Teil 2: sign-in and the management of passkeys (options, register, delete); off means both are refused
+        if (post && pfad.equals("/login/webauthn") || pfad.startsWith("/webauthn/")) {
+            return Weg.PASSKEY;
+        }
         return null;
     }
 }

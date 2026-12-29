@@ -41,6 +41,14 @@ import org.springframework.security.web.authentication.rememberme.*;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.webauthn.api.AuthenticatorSelectionCriteria;
+import org.springframework.security.web.webauthn.api.PublicKeyCredentialRpEntity;
+import org.springframework.security.web.webauthn.api.ResidentKeyRequirement;
+import org.springframework.security.web.webauthn.api.UserVerificationRequirement;
+import org.springframework.security.web.webauthn.management.JdbcUserCredentialRepository;
+import org.springframework.security.web.webauthn.management.UserCredentialRepository;
+import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations;
+import org.springframework.security.web.webauthn.management.Webauthn4JRelyingPartyOperations;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -272,7 +280,9 @@ public class PlaintextSecurityConfig {
                                                    AdressenService adressen,
                                                    PlaintextSecurityImpl security,
                                                    MyUserRepository konten,
-                                                   AnmeldeWegeImpl anmeldeWege) throws Exception {
+                                                   AnmeldeWegeImpl anmeldeWege,
+                                                   PasskeyAnmeldung passkeyAnmeldung,
+                                                   PasskeyVerwaltung passkeyVerwaltung) throws Exception {
         // CSRF ignore: framework defaults + app-specific paths
         List<String> csrfIgnore = new ArrayList<>(DEFAULT_CSRF_IGNORE);
         csrfIgnore.addAll(securityProperties.getCsrfIgnorePatterns());
@@ -399,6 +409,9 @@ public class PlaintextSecurityConfig {
                 })
                 // Karte 3388: a way that is off is refused before any sign-in filter; CSRF has run by then
                 .addFilterBefore(new AnmeldeWegeFilter(anmeldeWege), OAuth2AuthorizationRequestRedirectFilter.class)
+                // Karte 3388 (Teil 2): fresh sign-in, no impersonation, no OpenID-only account in front of Spring's
+                // passkey registration filters, which sit before the AuthorizationFilter as well (registered later).
+                .addFilterBefore(passkeyVerwaltung.filter(), AuthorizationFilter.class)
                 // Karte 3243: after session and remember-me have signed the person in, before the authorization
                 .addFilterBefore(new KontosperreFilter(kontosperre), AnonymousAuthenticationFilter.class)
                 // Karte 3280: the address decides the tenant; same place, after the lock
@@ -468,6 +481,13 @@ public class PlaintextSecurityConfig {
                         .tokenGeneratingUrl("/ott/generate")
                         .showDefaultSubmitPage(false)
                         .successHandler(authenticationSuccessHandler)
+                )
+                // Karte 3388 (Teil 2): passkeys. rpId and origins come from the bean passkeyOperations (user
+                // verification required), the success handler from PasskeyAnmeldung (session like the form login),
+                // the pages are ours (login.xhtml, myuser.xhtml with js/passkey.js); nothing of Spring's defaults.
+                .webAuthn(passkey -> passkey
+                        .disableDefaultRegistrationPage(true)
+                        .withObjectPostProcessor(passkeyAnmeldung)
                 );
 
         return http.build();
@@ -500,6 +520,32 @@ public class PlaintextSecurityConfig {
      * they are merely raised to 12 on the next password change.
      */
     static final int BCRYPT_STRENGTH = 12;
+
+    /** Karte 3388 (Teil 2): the passkeys, in {@code user_credentials} after Spring's own schema (migration V1798549713). */
+    @Bean
+    public UserCredentialRepository passkeys(org.springframework.jdbc.core.JdbcOperations jdbc) {
+        return new JdbcUserCredentialRepository(jdbc);
+    }
+
+    /**
+     * Karte 3388 (Teil 2): the WebAuthn core, bound to the one address of {@link PasskeyAdresse}. User verification is
+     * {@code required} when a passkey is created and when it is used, and the library refuses an assertion without the
+     * UV flag: that is the condition under which no second factor is asked afterwards (Daniel, 28.12.2026). Without a
+     * configured address a placeholder keeps the context starting; the way is then off (AnmeldeWegeImpl).
+     */
+    @Bean
+    public WebAuthnRelyingPartyOperations passkeyOperations(PasskeyKonten konten, UserCredentialRepository passkeys,
+                                                            PasskeyAdresse adresse) {
+        String rpId = adresse.konfiguriert() ? adresse.rpId() : "localhost";
+        String origin = adresse.konfiguriert() ? adresse.origin() : "http://localhost";
+        Webauthn4JRelyingPartyOperations ops = new Webauthn4JRelyingPartyOperations(konten, passkeys,
+                PublicKeyCredentialRpEntity.builder().id(rpId).name(rpId).build(), java.util.Set.of(origin));
+        ops.setCustomizeCreationOptions(o -> o.authenticatorSelection(AuthenticatorSelectionCriteria.builder()
+                .residentKey(ResidentKeyRequirement.REQUIRED)
+                .userVerification(UserVerificationRequirement.REQUIRED).build()));
+        ops.setCustomizeRequestOptions(o -> o.userVerification(UserVerificationRequirement.REQUIRED));
+        return ops;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {

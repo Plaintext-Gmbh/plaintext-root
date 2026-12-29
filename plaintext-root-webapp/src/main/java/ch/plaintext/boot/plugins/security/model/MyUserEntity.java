@@ -98,6 +98,10 @@ public class MyUserEntity implements Serializable {
 
     private String nachname;
 
+    /** Karte 3388 (Teil 2): random passkey id (user handle, Base64url), set with the first passkey; the passkeys hang on it. */
+    @Column(name = "PASSKEY_KENNUNG", length = 100)
+    private String passkeyKennung;
+
     /** First and last name together, or empty — for display and sorting in a single column. */
     @Transient
     public String getAnzeigename() {

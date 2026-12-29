@@ -5,6 +5,9 @@ package ch.plaintext.boot.web;
 
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
+import ch.plaintext.boot.plugins.security.PasskeyAdresse;
+import ch.plaintext.boot.plugins.security.PasskeyAnmeldung;
+import jakarta.servlet.http.Cookie;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -45,6 +48,8 @@ class LoginSetupBeanTest {
 
     @Mock
     private AnmeldeWegeImpl wege;
+    @Mock
+    private PasskeyAdresse passkeyAdresse;
 
     @InjectMocks
     private LoginSetupBean bean;
@@ -257,5 +262,44 @@ class LoginSetupBeanTest {
         assertFalse(bean.isOidcSichtbar());
         link("modus", "beide");
         assertTrue(bean.isOidcSichtbar());
+    }
+
+    // Karte 3388 (Teil 2)
+    private void passkeyAn() {
+        nutzbar(Weg.PASSWORT, Weg.OIDC);
+        when(wege.offen(Weg.PASSKEY)).thenReturn(true);
+        when(passkeyAdresse.hier(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+    }
+
+    @Test
+    @DisplayName("Passkey steht zuoberst, aber nur unter der Passkey-Adresse")
+    void passkeyKnopfZuoberstNurUnterDerAdresse() {
+        passkeyAn();
+        link();
+        assertEquals("passkey", bean.getWege().get(0));
+        assertEquals("wahl", bean.getAnsicht());
+        when(passkeyAdresse.hier(org.mockito.ArgumentMatchers.any())).thenReturn(false);
+        assertFalse(bean.getWege().contains("passkey"), "Mandatsadresse: kein Knopf");
+    }
+
+    @Test
+    @DisplayName("Gemerkter Weg: Ansicht passkey nur mit Cookie, nie nach Fehler, Abmelden oder ?weg=")
+    void gemerkterWegNurMitCookie() {
+        passkeyAn();
+        link();
+        MockHttpServletRequest r = (MockHttpServletRequest) ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        assertEquals("wahl", bean.getAnsicht(), "ohne Cookie");
+        r.setCookies(new Cookie(PasskeyAnmeldung.COOKIE, PasskeyAnmeldung.COOKIE_WERT));
+        assertEquals("passkey", bean.getAnsicht());
+        r.addParameter("error", "passkey");
+        assertEquals("wahl", bean.getAnsicht(), "nach einem Fehler nie automatisch");
+        link("logout", "");
+        r = (MockHttpServletRequest) ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        r.setCookies(new Cookie(PasskeyAnmeldung.COOKIE, PasskeyAnmeldung.COOKIE_WERT));
+        assertEquals("wahl", bean.getAnsicht(), "nach dem Abmelden nie automatisch");
+        link("weg", "wahl");
+        r = (MockHttpServletRequest) ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+        r.setCookies(new Cookie(PasskeyAnmeldung.COOKIE, PasskeyAnmeldung.COOKIE_WERT));
+        assertEquals("wahl", bean.getAnsicht(), "Andere Anmeldung zeigt die Wahl");
     }
 }

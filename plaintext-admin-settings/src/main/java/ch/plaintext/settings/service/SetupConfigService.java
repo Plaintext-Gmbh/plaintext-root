@@ -135,6 +135,11 @@ public class SetupConfigService implements ISetupConfigService {
         return repository.findFirstByOidcLoginEnabledFalse().isPresent();
     }
 
+    /** Karte 3388 (Teil 2): one row with the switch on turns the passkey way on, like the other ways. */
+    public boolean isPasskeyLoginEnabledAnywhere() {
+        return repository.findFirstByPasskeyLoginEnabledTrue().isPresent();
+    }
+
     @Transactional
     public SetupConfig save(SetupConfig config) {
         SetupConfig saved = repository.save(config);
@@ -166,6 +171,7 @@ public class SetupConfigService implements ISetupConfigService {
         // Karte 3388: the ways of the login page, as they take effect
         app.setEmailLoginEnabled(isEmailLoginEnabledAnywhere());
         app.setOidcLoginEnabled(!isOidcLoginDisabledAnywhere());
+        app.setPasskeyLoginEnabled(isPasskeyLoginEnabledAnywhere());
         return app;
     }
 

@@ -31,6 +31,8 @@ public interface SetupConfigRepository extends JpaRepository<SetupConfig, Long> 
 
     Optional<SetupConfig> findFirstByOidcLoginEnabledFalse();
 
+    Optional<SetupConfig> findFirstByPasskeyLoginEnabledTrue();
+
     /** First configuration with a GLOBAL system mail account set (system-wide resolution for auth mails). */
     Optional<SetupConfig> findFirstBySystemMailAccountIdNotNull();
 }

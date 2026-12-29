@@ -64,6 +64,10 @@ public class SetupConfig {
     @Column(name = "OIDC_LOGIN_ENABLED", nullable = false)
     private boolean oidcLoginEnabled = true;
 
+    /** Karte 3388 (Teil 2): the passkey way, off after the update; it never counts as a usable way (AnmeldeWege). */
+    @Column(name = "PASSKEY_LOGIN_ENABLED", nullable = false)
+    private boolean passkeyLoginEnabled = false;
+
     // Card 627: recording of the session information (USER_SESSION). Default ON — today recording
     // happens without a switch, and the existing behaviour must not change silently because of
     // this rework.

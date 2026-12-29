@@ -409,4 +409,21 @@ class PlaintextAuthenticationSuccessHandlerTest {
         // A remember-me failure must never block the login redirect.
         verify(response).sendRedirect("/index.html");
     }
+
+    // Karte 3388 (Teil 2): no second factor after a passkey, every other way still asks for it
+    @Test
+    void onAuthenticationSuccess_passkeySkipsTotp_passwordStillAsks() throws Exception {
+        Authentication auth = new UsernamePasswordAuthenticationToken("user@test.com", "pass",
+                Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
+        when(totpAuthenticationService.isTotpRequired("user@test.com")).thenReturn(true);
+
+        handler.onAuthenticationSuccess(request, response, auth);
+        verify(response).sendRedirect(PlaintextAuthenticationSuccessHandler.TOTP_STEP_PATH);
+
+        org.mockito.Mockito.reset(response);
+        when(request.getAttribute(ch.plaintext.anmeldung.AnmeldeWege.SESSION_WEG))
+                .thenReturn(ch.plaintext.anmeldung.AnmeldeWege.Weg.PASSKEY);
+        handler.onAuthenticationSuccess(request, response, auth);
+        verify(response).sendRedirect("/index.html");
+    }
 }

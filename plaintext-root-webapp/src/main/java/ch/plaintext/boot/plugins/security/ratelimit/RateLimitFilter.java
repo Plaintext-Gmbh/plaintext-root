@@ -385,7 +385,10 @@ public class RateLimitFilter implements Filter {
         // failed attempts per account; this branch additionally throttles per address, so that an attacker
         // who has the password cannot try the six digits second by second. No
         // refund: a legitimate user needs exactly one attempt.
-        return endpunkt.equals("/login/totp") || endpunkt.equals("/ott/generate");
+        // Karte 3388 (Teil 2): a passkey sign-in is two POSTs (challenge, assertion); a guesser gains nothing from
+        // either, so both count on the login limiter without refund.
+        return endpunkt.equals("/login/totp") || endpunkt.equals("/ott/generate")
+                || endpunkt.equals("/login/webauthn") || endpunkt.equals("/webauthn/authenticate/options");
     }
 
     /**

@@ -27,6 +27,11 @@
 - Ways in (card 3388): a way that ROOT switched off is refused by `AnmeldeWegeFilter` before any sign-in filter, with the
   same gates as before for the ways that are on. The settings refuse a change that would leave nobody a usable way; the
   emergency access `plaintext.login.notzugang` is a start property, never a setting ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
+- Passkeys (card 3388, part 2): the browser proves a key the account registered; the server verifies challenge, origin
+  (`plaintext.login.passkey.adresse`) and the user-verification flag with Spring Security WebAuthn, nothing of our own in
+  the cryptography. Only after that proof no second factor is asked. Registration and deletion need a fresh sign-in of
+  the account itself (`PasskeyVerwaltung`), never an impersonation; the same gate guards the server endpoints and the
+  page. The cookie that remembers the way holds no secret ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
 - Browsers and MCP clients are not trusted: CSRF protection, role checks on the server.
 - SQL: values always as bound parameters. Table names come only from the database catalogue and are quoted by
   PostgreSQL with `format('%I')` (card 2893).

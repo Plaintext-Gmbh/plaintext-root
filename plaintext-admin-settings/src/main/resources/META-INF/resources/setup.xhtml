@@ -73,6 +73,20 @@
                     <!-- Karte 3388: a way that is off is missing on the login page and refused by the server (AnmeldeWegeFilter). -->
                     <h3>#{i18n.t('Wege auf der Login-Seite')}</h3>
                     <small>#{i18n.t('Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.')}</small>
+                    <!-- Karte 3388 (Teil 2): passkeys never count as a usable way, so this switch is free of the lockout check -->
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Passkey')}"/>
+                            <small>#{i18n.t('Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Benutzer», darum zählt der Weg beim Aussperr-Schutz nicht.')}</small>
+                            <h:panelGroup rendered="#{setupBackingBean.passkeyAdresse == null}">
+                                <small class="pt-text-fehler">#{i18n.t('Es fehlt die Adresse der Instanz (plaintext.login.passkey.adresse oder plaintext.app.ownhost). Ohne sie bleibt der Weg aus.')}</small>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{setupBackingBean.passkeyAdresse != null}">
+                                <small>#{i18n.t('Gilt nur unter der Adresse')} #{setupBackingBean.passkeyAdresse}. #{i18n.t('Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.')}</small>
+                            </h:panelGroup>
+                        </div>
+                        <p:toggleSwitch id="passkeyLoginEnabled" value="#{setupBackingBean.passkeyLoginEnabled}"/>
+                    </div>
                     <div class="pt-einst-zeile">
                         <div>
                             <p:outputLabel for="@next" value="#{i18n.t('E-Mail-Adresse')}"/>
@@ -158,7 +172,7 @@
                     </div>
                     <p:commandButton id="anmeldungSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      actionListener="#{setupBackingBean.saveLoginSettings()}" update="anmeldung"
-                                     process="emailLoginEnabled passwordManagementEnabled oidcLoginEnabled oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
+                                     process="passkeyLoginEnabled emailLoginEnabled passwordManagementEnabled oidcLoginEnabled oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
                 </h:panelGroup>
             </details>
 

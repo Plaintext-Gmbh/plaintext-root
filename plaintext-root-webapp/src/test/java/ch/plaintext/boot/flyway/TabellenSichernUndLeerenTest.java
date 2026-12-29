@@ -55,6 +55,7 @@ class TabellenSichernUndLeerenTest {
             entry("persistent_logins", "access"),
             entry("registration_token", "access"),
             entry("simple_storable_entity", "shared store of all modules, not the data of one"),
+            entry("user_credentials", "access: passkeys of accounts, deleted with the account (Karte 3388)"),
             entry("user_mandate", "access: who may switch to which tenant"),
             entry("user_session", "log of sessions"));
 
