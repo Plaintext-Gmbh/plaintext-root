@@ -64,6 +64,10 @@ public class ApiTokenService implements IApiTokenService {
     @Setter(onMethod_ = @Autowired(required = false))
     private MandatAdressen adressen;
 
+    /** Karte 3385: tells whether the bearer filter reads the token row; absent where the filter is not registered. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private McpBearerTokenFilterProperties bearerFilter;
+
     private static final int MAX_TOKENS_PER_USER = 20;
 
     /**
@@ -103,9 +107,20 @@ public class ApiTokenService implements IApiTokenService {
      * {@code mcpModule} (names of {@code McpWerkzeugVerzeichnis}); empty = every module. The list lives with the row
      * only, so renewing keeps it and nothing reachable through the token can change it.
      */
+    @Transactional
     public String createToken(Long userId, String mandat, String tokenName, String email, int validityDays,
                               String scope, Collection<String> mcpModule) {
         return erzeugeToken(userId, mandat, tokenName, email, validityDays, scope, ApiToken.moduleText(mcpModule));
+    }
+
+    /**
+     * Karte 3385: a module list is enforced only where the bearer filter reads the token row
+     * ({@code plaintext.mcp.bearer-filter.validation: DATABASE}). Elsewhere it would be stored but never read, so it
+     * is neither offered nor accepted there.
+     */
+    public boolean istModulbegrenzungMoeglich() {
+        return bearerFilter != null && bearerFilter.isEnabled()
+                && bearerFilter.getValidation() == McpBearerTokenFilterProperties.Validation.DATABASE;
     }
 
     /** Karte 3280: a token lives for months and reads the roles again on every call; a tenant only visited must not get into it. */
@@ -129,6 +144,15 @@ public class ApiTokenService implements IApiTokenService {
     private String erzeugeToken(Long userId, String mandat, String tokenName, String email, int validityDays,
                                 String scope, String mcpModule) {
         nurImEigenenMandat();
+        if (mcpModule != null && !mcpModule.isBlank()) {
+            // Karte 3385: a list nothing would read is not stored, and a browser credential never reaches /mcp.
+            if (!istModulbegrenzungMoeglich()) {
+                throw new IllegalStateException("Eine Modulliste ist in dieser Anwendung nicht möglich.");
+            }
+            if (McpBearerTokenFilter.istNurFuerDieOberflaeche(tokenName)) {
+                throw new IllegalStateException("Ein Token für die Oberfläche kann keine Modulliste tragen.");
+            }
+        }
         // Check max tokens limit — Karte 3380: only tokens that can actually be used count
         // towards the budget. Expired rows stayed in the count before and blocked issuing
         // although the user had freed their budget by letting tokens lapse.

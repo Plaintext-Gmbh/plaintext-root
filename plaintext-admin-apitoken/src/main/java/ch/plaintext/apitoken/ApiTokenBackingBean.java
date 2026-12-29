@@ -107,7 +107,8 @@ public class ApiTokenBackingBean implements Serializable {
     /** Karte 3385: tool groups of this instance as the module management names them; empty = no choice offered. */
     public List<String> getVerfuegbareModule() {
         McpWerkzeugVerzeichnis v = werkzeugVerzeichnis == null ? null : werkzeugVerzeichnis.getIfAvailable();
-        return v == null ? List.of() : new ArrayList<>(v.werkzeugeJeGruppe().keySet());
+        return v == null || !apiTokenService.istModulbegrenzungMoeglich() ? List.of()
+                : new ArrayList<>(v.werkzeugeJeGruppe().keySet());
     }
 
     /**

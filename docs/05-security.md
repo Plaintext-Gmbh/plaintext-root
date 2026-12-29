@@ -9,7 +9,8 @@
   appears neither in pages nor in logs, the database holds only its SHA-256 (card 3050).
 - MCP tools check scope, role and MCP release ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)). An API token
   can be limited to the MCP tools of chosen modules (card 3385): the list lives with the token row, root enforces it on
-  listing and on every call, and outside MCP such a token is refused.
+  listing and on every call, and outside MCP such a token is refused. The choice exists only where the bearer filter
+  reads the token row (`validation: DATABASE`); elsewhere, and for browser credentials (`ui:`), a list is refused.
 
 ## Data
 

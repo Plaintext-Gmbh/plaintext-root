@@ -553,9 +553,62 @@ class ApiTokenServiceTest {
         return t;
     }
 
+    /** Karte 3385: the bearer filter of this application reads the token row ({@code validation: DATABASE}). */
+    private void pruefmodus(McpBearerTokenFilterProperties.Validation modus) {
+        McpBearerTokenFilterProperties p = new McpBearerTokenFilterProperties();
+        p.setEnabled(true);
+        p.setValidation(modus);
+        service.setBearerFilter(p);
+    }
+
+    /** Karte 3385: the new overload opens a transaction like its siblings. */
+    @Test
+    void createTokenMitModullisteIstTransactional() throws NoSuchMethodException {
+        Method m = ApiTokenService.class.getMethod("createToken", Long.class, String.class, String.class, String.class,
+                int.class, String.class, java.util.Collection.class);
+        assertTrue(m.isAnnotationPresent(Transactional.class));
+    }
+
+    /** Karte 3385: a browser credential ({@code ui:}) never reaches /mcp, so a module list on it is refused. */
+    @Test
+    void uiTokenMitModullisteWirdAbgelehnt() {
+        pruefmodus(McpBearerTokenFilterProperties.Validation.DATABASE);
+        when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any())).thenReturn(TOKEN);
+
+        assertThrows(IllegalStateException.class,
+                () -> service.createToken(7L, "plaintext", "ui:uhr", "u@x.ch", 30, "READ", List.of("modul-kalender")));
+        verify(repo, never()).save(any());
+
+        // positive control: the same list on an API token is stored
+        service.createToken(7L, "plaintext", "skript", "u@x.ch", 30, "READ", List.of("modul-mail", "modul-kalender"));
+        ArgumentCaptor<ApiToken> zeile = ArgumentCaptor.forClass(ApiToken.class);
+        verify(repo).save(zeile.capture());
+        assertEquals("modul-kalender,modul-mail", zeile.getValue().getMcpModule());
+    }
+
+    /** Karte 3385: where the filter never reads the row ({@code JWT}, or no filter), a list is refused instead of stored unread. */
+    @Test
+    void modullisteOhnePruefmodusDatabaseWirdAbgelehnt() {
+        when(jwt.generateToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), any())).thenReturn(TOKEN);
+        assertFalse(service.istModulbegrenzungMoeglich(), "ohne Filter keine Liste");
+        assertThrows(IllegalStateException.class,
+                () -> service.createToken(7L, "plaintext", "skript", "u@x.ch", 30, "READ", List.of("modul-kalender")));
+
+        pruefmodus(McpBearerTokenFilterProperties.Validation.JWT);
+        assertFalse(service.istModulbegrenzungMoeglich());
+        assertThrows(IllegalStateException.class,
+                () -> service.createToken(7L, "plaintext", "skript", "u@x.ch", 30, "READ", List.of("modul-kalender")));
+        verify(repo, never()).save(any());
+
+        // without a list nothing changes in either mode
+        service.createToken(7L, "plaintext", "skript", "u@x.ch", 30, "READ", List.of());
+        verify(repo).save(any());
+    }
+
     /** Karte 3385: renewing keeps the module list of the token. */
     @Test
     void erneuernBehaeltModulliste() {
+        pruefmodus(McpBearerTokenFilterProperties.Validation.DATABASE);
         alteZeile("WRITE").setMcpModule("modul-kalender,modul-mail");
         ArgumentCaptor<ApiToken> zeile = ArgumentCaptor.forClass(ApiToken.class);
 
