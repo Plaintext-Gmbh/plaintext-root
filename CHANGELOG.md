@@ -15,6 +15,8 @@ exhaustive.
 ## [3.236.0] - 2026-12-29
 
 ### Changed
+- The tenant logo (`/api/branding/logo`) is now cached by the browser only (`Cache-Control: private`): the address is
+  the same for every tenant, the picture is not.
 - Karte 3388: the block «Zugang» (self-registration, password-reset link, login link, recording of sessions) left the
   settings page of the tenant and stands under *Root → Einstellungen* (sections «Anmeldung» and «Sitzungen»), counting
   for the whole application instead of per tenant. The sign-in by e-mail has one switch, the way «E-Mail-Adresse»: on,
