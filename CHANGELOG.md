@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Sign-in by e-mail code with a provider («Weiter mit …»): our code is the only proof of the address, for new and for existing
+  accounts; `email_verified` from the provider is not required there any more, so the provider needs no confirmation mail of its own.
+  Instances without `plaintext.login.art: email-code` are unchanged (Karte 3156).
+
 ## [3.230.0] - 2026-12-29
 
 ### Fixed
