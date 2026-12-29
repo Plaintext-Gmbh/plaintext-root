@@ -16,6 +16,11 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 /**
  * Entity for JWT API access tokens.
@@ -57,6 +62,28 @@ public class ApiToken extends SuperModel {
      */
     @Column(name = "scope", length = 20)
     private String scope;
+
+    /**
+     * Karte 3385: MCP tool groups this token was issued for, comma-separated as the module management names them
+     * ({@code modul-kalender,modul-mail}); {@code null} or empty = every module, as before. Set only when the token is
+     * created or renewed, never through the token itself.
+     */
+    @Column(name = "mcp_module", length = 2000)
+    private String mcpModule;
+
+    /** The groups of {@link #getMcpModule()} as a set, empty for every module. */
+    public static Set<String> moduleAus(String text) {
+        if (text == null || text.isBlank()) {
+            return Set.of();
+        }
+        return Arrays.stream(text.split(",")).map(String::strip).filter(s -> !s.isEmpty())
+                .collect(Collectors.toUnmodifiableSet());
+    }
+
+    /** Inverse of {@link #moduleAus(String)}: {@code null} for every module. */
+    public static String moduleText(Collection<String> module) {
+        return module == null || module.isEmpty() ? null : String.join(",", new TreeSet<>(module));
+    }
 
     @Column(nullable = false)
     private Long userId;

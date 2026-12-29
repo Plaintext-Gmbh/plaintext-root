@@ -23,6 +23,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -74,7 +75,7 @@ public class ApiTokenService implements IApiTokenService {
     @Override
     @Transactional
     public String createToken(Long userId, String mandat, String tokenName, String email, int validityDays) {
-        return erzeugeToken(userId, mandat, tokenName, email, validityDays, null);
+        return erzeugeToken(userId, mandat, tokenName, email, validityDays, null, null);
     }
 
     /**
@@ -94,7 +95,17 @@ public class ApiTokenService implements IApiTokenService {
     @Transactional
     public String createToken(Long userId, String mandat, String tokenName, String email, int validityDays,
                               String scope) {
-        return erzeugeToken(userId, mandat, tokenName, email, validityDays, scope);
+        return erzeugeToken(userId, mandat, tokenName, email, validityDays, scope, null);
+    }
+
+    /**
+     * Karte 3385: like {@link #createToken(Long, String, String, String, int, String)}, limited to the MCP tool groups
+     * {@code mcpModule} (names of {@code McpWerkzeugVerzeichnis}); empty = every module. The list lives with the row
+     * only, so renewing keeps it and nothing reachable through the token can change it.
+     */
+    public String createToken(Long userId, String mandat, String tokenName, String email, int validityDays,
+                              String scope, Collection<String> mcpModule) {
+        return erzeugeToken(userId, mandat, tokenName, email, validityDays, scope, ApiToken.moduleText(mcpModule));
     }
 
     /** Karte 3280: a token lives for months and reads the roles again on every call; a tenant only visited must not get into it. */
@@ -116,7 +127,7 @@ public class ApiTokenService implements IApiTokenService {
      * implementation the question cannot arise, because the boundary sits where it is entered.</p>
      */
     private String erzeugeToken(Long userId, String mandat, String tokenName, String email, int validityDays,
-                                String scope) {
+                                String scope, String mcpModule) {
         nurImEigenenMandat();
         // Check max tokens limit — Karte 3380: only tokens that can actually be used count
         // towards the budget. Expired rows stayed in the count before and blocked issuing
@@ -161,6 +172,7 @@ public class ApiTokenService implements IApiTokenService {
         token.setUserEmail(email);
         token.setDescription("JWT API Token" + (tokenName != null ? " - " + tokenName : ""));
         token.setScope(scope);
+        token.setMcpModule(mcpModule);
         token.setExpiresAt(LocalDateTime.ofInstant(expiresAt, ZoneId.systemDefault()));
         token.setDeleted(false);
 
@@ -177,7 +189,7 @@ public class ApiTokenService implements IApiTokenService {
      */
     @Transactional
     public String createToken(Long userId, String mandat, String tokenName, String email) {
-        return erzeugeToken(userId, mandat, tokenName, email, JwtTokenService.DEFAULT_VALIDITY_DAYS, null);
+        return erzeugeToken(userId, mandat, tokenName, email, JwtTokenService.DEFAULT_VALIDITY_DAYS, null, null);
     }
 
     /**
@@ -324,8 +336,8 @@ public class ApiTokenService implements IApiTokenService {
         apiTokenRepository.save(oldToken);
 
         int tage = validityDays != null ? validityDays : laufzeitTage(oldToken);
-        // Create a new token with the same name, scope and (by default) lifetime
-        return erzeugeToken(userId, mandat, tokenName, email, tage, oldToken.getScope());
+        // Create a new token with the same name, scope, module list (Karte 3385) and (by default) lifetime
+        return erzeugeToken(userId, mandat, tokenName, email, tage, oldToken.getScope(), oldToken.getMcpModule());
     }
 
     /**
@@ -594,7 +606,7 @@ public class ApiTokenService implements IApiTokenService {
         // Card 309: pass the scope claim along so that callers (e.g. TokenLoginController) can
         // evaluate the token's permission restriction at all.
         return Optional.of(new ApiTokenValidationResult(jwt.userId(), jwt.mandat(), t.userEmail(),
-                jwt.tokenName(), jwt.expiresAt(), jwt.scope()));
+                jwt.tokenName(), jwt.expiresAt(), jwt.scope(), ApiToken.moduleAus(t.mcpModule())));
     }
 
     /**

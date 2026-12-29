@@ -7,7 +7,9 @@
   ([security/PAGE_ACCESS_GUARD.md](security/PAGE_ACCESS_GUARD.md)).
 - Session list: `ADMIN` sees and ends only sessions of the own tenant, never those of `ROOT` accounts. The session id
   appears neither in pages nor in logs, the database holds only its SHA-256 (card 3050).
-- MCP tools check scope, role and MCP release ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)).
+- MCP tools check scope, role and MCP release ([ADR 0011](adr/0011-mcp-freigabe-durchsetzung-in-root.md)). An API token
+  can be limited to the MCP tools of chosen modules (card 3385): the list lives with the token row, root enforces it on
+  listing and on every call, and outside MCP such a token is refused.
 
 ## Data
 

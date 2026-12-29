@@ -304,4 +304,19 @@ class ApiTokenValidatorServiceImplTest {
 
         assertEquals(403, errorBody(streng.validateRequest("Bearer " + token, PATH)).status());
     }
+
+    /** Karte 3385: a token issued for MCP modules only is worth nothing at a REST address, whatever its scope. */
+    @Test
+    void modulTokenWirdAnRestAdressenAbgewiesen() {
+        String token = tokenWithPayload("{\"userId\":7}");
+        JwtValidationResult jwt = new JwtValidationResult(7L, "plaintext", "u@x.ch", "skript", Instant.now().plusSeconds(3600), "ADMIN", null);
+        when(jwtTokenService.validateToken(token)).thenReturn(Optional.of(jwt));
+        when(apiTokenService.validateVerifiedToken(token, jwt)).thenReturn(Optional.of(new ApiTokenValidationResult(
+                7L, "plaintext", "u@x.ch", "skript", jwt.expiresAt(), "ADMIN", Set.of("modul-kalender"))));
+        when(mcpUserRoles.rolesForUser(7L)).thenReturn(Set.of("ROLE_ADMIN"));
+
+        ITokenValidationOutcome outcome = validator.validateRequest("Bearer " + token, PATH);
+
+        assertEquals(403, errorBody(outcome).status());
+    }
 }

@@ -113,6 +113,17 @@
                             <h:outputText value=" #{i18n.t('READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen')}" styleClass="ml-2 pt-leise pt-klein"/>
                         </h:panelGroup>
 
+                        <!-- Karte 3385: optional; with a choice the token works only for the MCP tools of these modules -->
+                        <p:outputLabel value="#{i18n.t('Module')}:" for="tokenModule" rendered="#{not empty apiTokenBean.verfuegbareModule}"/>
+                        <h:panelGroup rendered="#{not empty apiTokenBean.verfuegbareModule}">
+                            <p:selectCheckboxMenu id="tokenModule" value="#{apiTokenBean.newTokenModule}" multiple="true"
+                                                  label="#{i18n.t('alle Module')}" filter="true" filterMatchMode="contains"
+                                                  styleClass="w-16rem max-w-full">
+                                <f:selectItems value="#{apiTokenBean.verfuegbareModule}"/>
+                            </p:selectCheckboxMenu>
+                            <h:outputText value=" #{i18n.t('Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module.')}" styleClass="ml-2 pt-leise pt-klein"/>
+                        </h:panelGroup>
+
                         <h:outputText value=""/>
                         <!-- Card 504: the process list MUST name every input field of this form.
                              tokenScope was missing here, so the field never ran through the JSF lifecycle,
@@ -124,7 +135,7 @@
                                          icon="pi pi-plus"
                                          action="#{apiTokenBean.createToken()}"
                                          update=":fm"
-                                         process="@this,:fm:tokenName,:fm:tokenValidity,:fm:tokenScope"
+                                         process="@this,:fm:tokenName,:fm:tokenValidity,:fm:tokenScope,:fm:tokenModule"
                                          styleClass="ui-button-success"/>
                     </h:panelGrid>
                 </p:panel>
@@ -180,6 +191,11 @@
                             <!-- Karte 2992: scope is kept on renewal; show it so a READ-only token is visible -->
                             <p:column headerText="#{i18n.t('Zugriff')}">
                                 <h:outputText value="#{t.scope}"/>
+                            </p:column>
+
+                            <!-- Karte 3385: the modules the token was issued for -->
+                            <p:column headerText="#{i18n.t('Module')}">
+                                <h:outputText value="#{empty t.mcpModule ? i18n.t('alle Module') : t.mcpModule}"/>
                             </p:column>
 
                             <p:column headerText="#{i18n.t('Erstellt')}">

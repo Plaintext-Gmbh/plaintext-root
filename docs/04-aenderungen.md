@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-29 | 3385 | API tokens limited to MCP tool groups: column `mcp_module`, choice on `api-token.xhtml`, `McpBearerTokenFilter` grants `PROPERTY_MCP_MODUL_*` and accepts such a token only under `/mcp`, `McpWerkzeugKatalog` lists and calls only those groups, `ApiTokenValidatorServiceImpl` and `create_api_token` refuse it |
 | 2026-12-29 | 3156 | `PlaintextOidcUserService`: with `plaintext.login.art: email-code` the first sign-in with a provider asks for our code before `email_verified` is checked, for new and for existing accounts. The provider needs no confirmation mail of its own; other instances are unchanged |
 | 2026-12-27 | 3377 | Form-field limit 5000 as a default in every instance: a Tomcat connector customizer (`FeldgrenzeConfig`, plaintext-root-web) raises the Tomcat-11 default of 1000 only where the application has not set its own value; rejected Ajax requests (HTTP 400, 403, 500) now show a message through the global growl instead of nothing (`primefaces-fixes.js`) |
 | 2026-12-27 | 3346 | `TabellenSichernUndLeerenTest` compares all tables from root's migrations with `ModuleDescriptor.entities()`; every other table is listed there with a reason |

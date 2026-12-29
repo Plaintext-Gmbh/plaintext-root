@@ -6,6 +6,7 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.mcpfreigabe.McpWerkzeugVerzeichnis;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.security.PlaintextSecurityHolder;
@@ -73,6 +74,10 @@ public class ApiTokenBackingBean implements Serializable {
     @Autowired
     private transient ObjectProvider<Verbindungen> verbindungen;
 
+    /** Karte 3385: the MCP tool groups of this instance; absent where no MCP server runs. */
+    @Autowired
+    private transient ObjectProvider<McpWerkzeugVerzeichnis> werkzeugVerzeichnis;
+
     @Getter
     private List<TokenDisplay> tokens = new ArrayList<>();
 
@@ -93,6 +98,17 @@ public class ApiTokenBackingBean implements Serializable {
     @Getter
     @Setter
     private String newTokenScope = "READ";
+
+    /** Karte 3385: MCP tool groups the new token is limited to; empty = every module, as before. */
+    @Getter
+    @Setter
+    private List<String> newTokenModule = new ArrayList<>();
+
+    /** Karte 3385: tool groups of this instance as the module management names them; empty = no choice offered. */
+    public List<String> getVerfuegbareModule() {
+        McpWerkzeugVerzeichnis v = werkzeugVerzeichnis == null ? null : werkzeugVerzeichnis.getIfAvailable();
+        return v == null ? List.of() : new ArrayList<>(v.werkzeugeJeGruppe().keySet());
+    }
 
     /**
      * Selectable values for the scope, ascending by permission.
@@ -186,6 +202,7 @@ public class ApiTokenBackingBean implements Serializable {
             display.setUseCount(t.getUseCount());
             // Karte 2992: null = row from before the scope column; its JWT may well carry WRITE/ADMIN
             display.setScope(t.getScope() != null ? t.getScope() : "unbekannt");
+            display.setMcpModule(t.getMcpModule());
 
             if (t.getExpiresAt() != null) {
                 long daysUntilExpiry = Duration.between(LocalDateTime.now(), t.getExpiresAt()).toDays();
@@ -232,13 +249,22 @@ public class ApiTokenBackingBean implements Serializable {
             return;
         }
 
+        // Karte 3385: only groups of this instance; the select offers those, this covers a manipulated postback.
+        List<String> module = newTokenModule == null ? List.of() : newTokenModule;
+        if (!getVerfuegbareModule().containsAll(module)) {
+            addError("Unbekanntes Modul in der Auswahl.");
+            return;
+        }
+
         try {
-            String jwt = apiTokenService.createToken(userId, mandat, newTokenName.trim(), PlaintextSecurityHolder.getUser(), newTokenValidityDays, newTokenScope);
+            String jwt = apiTokenService.createToken(userId, mandat, newTokenName.trim(), PlaintextSecurityHolder.getUser(),
+                    newTokenValidityDays, newTokenScope, module);
             zeigeEinmal(jwt, newTokenName.trim());
             addInfo("Token '" + newTokenName + "' wurde erstellt (" + newTokenValidityDays + " Tage gültig, Zugriff: " + newTokenScope + "). Bitte jetzt kopieren - es wird nicht erneut angezeigt!");
             log.info("API token '{}' created for user {} in mandat {}, validity {} days, scope {}", newTokenName, userId, mandat, newTokenValidityDays, newTokenScope);
             newTokenName = null;
             newTokenValidityDays = JwtTokenService.DEFAULT_VALIDITY_DAYS;
+            newTokenModule = new ArrayList<>();
             loadTokens();
         } catch (IllegalStateException e) {
             addError(FacesMessages.grund(e));
@@ -418,5 +444,7 @@ public class ApiTokenBackingBean implements Serializable {
         private long daysUntilExpiry;
         private long useCount;
         private String scope;
+        /** Karte 3385: comma-separated groups, {@code null} = every module. */
+        private String mcpModule;
     }
 }

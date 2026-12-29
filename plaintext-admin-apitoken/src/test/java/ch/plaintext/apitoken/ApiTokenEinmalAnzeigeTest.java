@@ -63,7 +63,7 @@ class ApiTokenEinmalAnzeigeTest {
         ReflectionTestUtils.setField(bean, "apiTokenService", service);
         ReflectionTestUtils.setField(bean, "scopeDeckel", deckel);
         when(deckel.waehlbareScopes(any())).thenReturn(List.of("READ", "WRITE"));
-        when(service.createToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), anyString()))
+        when(service.createToken(anyLong(), anyString(), anyString(), anyString(), anyInt(), anyString(), any()))
                 .thenReturn(JWT);
         when(service.regenerateToken(anyLong(), anyLong(), anyString(), anyString())).thenReturn(JWT);
 

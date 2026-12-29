@@ -200,3 +200,12 @@ Verbindungen öffnen;it;Apri i collegamenti
 Ein API-Token gibt es nur unter der Adresse, zu der Ihr Konto gehört.;en;API tokens are only available under the address your account belongs to.
 Ein API-Token gibt es nur unter der Adresse, zu der Ihr Konto gehört.;fr;Un jeton API n’est disponible qu’à l’adresse à laquelle appartient votre compte.
 Ein API-Token gibt es nur unter der Adresse, zu der Ihr Konto gehört.;it;Un token API è disponibile solo all’indirizzo a cui appartiene il suo account.
+alle Module;en;all modules
+alle Module;fr;tous les modules
+alle Module;it;tutti i moduli
+Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module.;en;Empty = all modules. With a choice the token works only for the MCP tools of these modules.
+Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module.;fr;Vide = tous les modules. Avec un choix, le jeton ne vaut que pour les outils MCP de ces modules.
+Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module.;it;Vuoto = tutti i moduli. Con una scelta il token vale solo per gli strumenti MCP di questi moduli.
+Unbekanntes Modul in der Auswahl.;en;Unknown module in the selection.
+Unbekanntes Modul in der Auswahl.;fr;Module inconnu dans la sélection.
+Unbekanntes Modul in der Auswahl.;it;Modulo sconosciuto nella selezione.

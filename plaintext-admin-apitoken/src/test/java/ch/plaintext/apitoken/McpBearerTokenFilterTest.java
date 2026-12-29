@@ -6,6 +6,7 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import ch.plaintext.McpUserRoles;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -794,4 +795,27 @@ class McpBearerTokenFilterTest {
                 "Eine sich selbst als Ursache tragende Exception darf nicht zur Endlosschleife fuehren");
     }
 
+
+    /** Karte 3385: a token issued for some modules carries them as authorities and is worth nothing outside /mcp. */
+    @Test
+    void modulTokenTraegtSeineModuleUndGiltNurUnterMcp() throws Exception {
+        McpBearerTokenFilter filter = new McpBearerTokenFilter(t -> Optional.of(new McpBearerTokenFilter.ValidatedToken(
+                7L, "worb", "u@example.invalid", "READ", null, "skript", Set.of("modul-kalender"))), adminRollen(), jti -> false);
+
+        HttpServletRequest mcp = requestWithAuth("Bearer t");
+        when(mcp.getServletPath()).thenReturn("/mcp");
+        AtomicReference<Authentication> auth = new AtomicReference<>();
+        filter.doFilter(mcp, mock(HttpServletResponse.class),
+                (rq, rs) -> auth.set(SecurityContextHolder.getContext().getAuthentication()));
+        assertNotNull(auth.get(), "under /mcp the token is accepted");
+        assertTrue(hasAuthority(auth.get(), McpFreigabe.TOKEN_MODUL + "modul-kalender"));
+
+        HttpServletRequest api = requestWithAuth("Bearer t");
+        when(api.getServletPath()).thenReturn("/api/turnier/kommando");
+        HttpServletResponse response = responseWithWriter(new StringWriter());
+        FilterChain chain = mock(FilterChain.class);
+        filter.doFilter(api, response, chain);
+        verify(response).setStatus(HttpServletResponse.SC_FORBIDDEN);
+        verify(chain, never()).doFilter(any(), any());
+    }
 }

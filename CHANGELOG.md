@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- API tokens can be limited to the MCP tools of chosen modules, selected when the token is created on «API Tokens» and
+  kept on renewal. Such a token sees and calls only those tools, is refused at REST addresses and cannot issue tokens;
+  existing tokens are unchanged (Karte 3385).
+
 ## [3.231.0] - 2026-12-29
 
 ### Changed

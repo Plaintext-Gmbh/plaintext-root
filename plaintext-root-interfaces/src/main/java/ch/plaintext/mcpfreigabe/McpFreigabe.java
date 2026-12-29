@@ -22,6 +22,14 @@ public interface McpFreigabe {
     String TOKEN_KENNUNG = "PROPERTY_MCP_TOKEN_";
 
     /**
+     * Karte 3385: prefix of the authorities that name the MCP tool groups an API token was issued for
+     * ({@code McpBearerTokenFilter}), e.g. {@code PROPERTY_MCP_MODUL_modul-kalender}; one per group, only on bearer
+     * calls, never from the user roles. A caller with at least one of them sees and calls only tools of these groups;
+     * the release may narrow that further, never widen it.
+     */
+    String TOKEN_MODUL = "PROPERTY_MCP_MODUL_";
+
+    /**
      * May the caller of the current SecurityContext (role from OIDC/token, tenant) use the MCP tools of this group?
      *
      * @param gruppe tool group as {@link McpWerkzeugVerzeichnis} names it, e.g. {@code modul-kalender}

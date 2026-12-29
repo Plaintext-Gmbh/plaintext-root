@@ -552,4 +552,29 @@ class ApiTokenServiceTest {
         t.setExpiresAt(LocalDateTime.now().plusDays(30));
         return t;
     }
+
+    /** Karte 3385: renewing keeps the module list of the token. */
+    @Test
+    void erneuernBehaeltModulliste() {
+        alteZeile("WRITE").setMcpModule("modul-kalender,modul-mail");
+        ArgumentCaptor<ApiToken> zeile = ArgumentCaptor.forClass(ApiToken.class);
+
+        service.regenerateToken(42L, 7L, "plaintext", "u@x.ch");
+
+        verify(repo, times(2)).save(zeile.capture());
+        assertEquals("modul-kalender,modul-mail", zeile.getAllValues().get(1).getMcpModule());
+    }
+
+    /** Karte 3385: the module list of the row reaches the validation result; a row without one yields an empty set. */
+    @Test
+    void modullisteDerZeileKommtImErgebnisAn() {
+        when(jwt.validateToken(TOKEN)).thenReturn(Optional.of(jwtOk()));
+        when(lookup.findForValidation(anyString())).thenReturn(Optional.of(
+                new ApiTokenRevocationLookup.TokenZustand(42L, false, false, "u@x.ch", " modul-kalender, modul-mail,")));
+        assertEquals(java.util.Set.of("modul-kalender", "modul-mail"), service.validateToken(TOKEN).orElseThrow().mcpModule());
+
+        when(lookup.findForValidation(anyString())).thenReturn(Optional.of(
+                new ApiTokenRevocationLookup.TokenZustand(42L, false, false, "u@x.ch")));
+        assertEquals(java.util.Set.of(), service.validateToken(TOKEN).orElseThrow().mcpModule());
+    }
 }

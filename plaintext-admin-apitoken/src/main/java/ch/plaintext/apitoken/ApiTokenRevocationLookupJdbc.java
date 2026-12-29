@@ -50,13 +50,13 @@ public class ApiTokenRevocationLookupJdbc implements ApiTokenRevocationLookup {
         // token_hash carries uk_api_token_hash (unique) — at most one row. queryForList instead of
         // queryForObject, so that "no match" is an empty Optional and not an exception.
         List<TokenZustand> treffer = jdbc.query(
-                "SELECT id, deleted, invalidated, user_email FROM api_token WHERE token_hash = ?",
+                "SELECT id, deleted, invalidated, user_email, mcp_module FROM api_token WHERE token_hash = ?",
                 // deleted is NULLABLE (V1775256894); getBoolean() returns false for NULL — that is
                 // the intended reading "never having been deleted". On NULL the JPA path ran into a
                 // NullPointerException (unboxing of Boolean), i.e. into a 500 instead of an
                 // access decision; see the contract test.
                 (rs, zeile) -> new TokenZustand(rs.getLong("id"), rs.getBoolean("deleted"),
-                        rs.getBoolean("invalidated"), rs.getString("user_email")),
+                        rs.getBoolean("invalidated"), rs.getString("user_email"), rs.getString("mcp_module")),
                 tokenHash);
         return treffer.isEmpty() ? Optional.empty() : Optional.of(treffer.get(0));
     }

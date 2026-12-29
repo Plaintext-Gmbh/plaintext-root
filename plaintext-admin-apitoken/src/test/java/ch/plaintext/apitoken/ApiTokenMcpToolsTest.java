@@ -6,6 +6,7 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -245,5 +246,15 @@ class ApiTokenMcpToolsTest {
         t.setExpiresAt(LocalDateTime.now().plusDays(30));
         t.setDeleted(false);
         return t;
+    }
+
+    /** Karte 3385: a token issued for some modules only must not issue tokens, it could widen its own list that way. */
+    @Test
+    void begrenztesTokenStelltKeineTokensAus() {
+        authentifiziereAls("ROLE_USER", "ROLE_ADMIN", "SCOPE_READ", "SCOPE_EINTRAGEN", "SCOPE_ADMIN",
+                "PROPERTY_MYUSERID_7", "PROPERTY_MANDAT_plaintext", McpFreigabe.TOKEN_MODUL + "admin-apitoken");
+        String antwort = tools.createApiToken("neu", "ADMIN", null);
+        assertTrue(antwort.startsWith("FEHLER"), antwort);
+        verifyNoInteractions(service);
     }
 }
