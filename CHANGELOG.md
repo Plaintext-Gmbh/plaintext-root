@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.235.0] - 2026-12-29
+
 ### Fixed
 - Karte 3388: the page of the sign-in by e-mail (`/anmelden`) carries the colour chosen in the application like the login
   page, and its name can be set with `plaintext.email-anmeldung.name` (default as before: `spring.application.name`).
