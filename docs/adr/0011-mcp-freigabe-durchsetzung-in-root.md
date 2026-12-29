@@ -28,3 +28,5 @@ asks to check whether the module management can be a module of its own, the shel
 * The views are merged into one page in the module (`module.html`, menu under Root and under Admin).
 * A tool registered without `@McpTool` lands in the group `ohne-gruppe` and is switched like any other.
 * An instance needs root ≥ the release with the port and `plaintext-modul-modules` with the release to be protected.
+* Karte 3385: an API token may be issued for some groups only; root enforces that list in the same place, on top of
+  the release, so neither the release nor the token itself can widen it.

@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.mcp;
 
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.web.SpringSecurityProvider;
 import ch.plaintext.mcpaudit.McpAufruf;
@@ -328,5 +329,36 @@ class McpWerkzeugKatalogTest {
         McpSchema.CallToolResult ok = McpSchema.CallToolResult.builder().addTextContent("ok").build();
         assertThat(k.mitHinweisen(List.of(new SyncToolSpecification(tool("list_dinge"), (ex, req) -> ok))).getFirst()
                 .callHandler().apply(null, null)).isSameAs(ok);
+    }
+
+    /** Karte 3385: a token issued for some modules only sees and calls those, whatever the release says. */
+    @Test
+    void tokenMitModullisteSiehtUndRuftNurDiese() {
+        String eigene = McpWerkzeugKatalog.gruppeVon(MenuItemImpl.quelleVon(Werkzeuge.class));
+        // the release (module management) allows everything: lifting a lock there must not widen the token
+        McpWerkzeugKatalog k = new McpWerkzeugKatalog(() -> List.of(new Werkzeuge()),
+                new DefaultMethodSecurityExpressionHandler(), List::of, () -> g -> true, a -> { });
+        SyncToolSpecification spec = k.mitHinweisen(List.of(new SyncToolSpecification(tool("list_dinge"),
+                (ex, req) -> McpSchema.CallToolResult.builder().addTextContent("ok").build()))).getFirst();
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("a", "",
+                "SCOPE_READ", "SCOPE_WRITE", "ROLE_ADMIN", McpFreigabe.TOKEN_MODUL + "modul-anderes"));
+
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isFalse();
+        McpSchema.CallToolResult abgewiesen = spec.callHandler().apply(null, null);
+        assertThat(abgewiesen.isError()).isTrue();
+        assertThat(((McpSchema.TextContent) abgewiesen.content().get(0)).text()).contains("list_dinge");
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool(McpWerkzeugKatalog.EINSTIEG))).isTrue();
+        assertThat(k.faehigkeiten()).doesNotContainKey(eigene);
+
+        SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken("a", "", "SCOPE_READ",
+                "SCOPE_WRITE", "ROLE_ADMIN", McpFreigabe.TOKEN_MODUL + "modul-anderes", McpFreigabe.TOKEN_MODUL + eigene));
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
+        assertThat(spec.callHandler().apply(null, null).isError()).isNotEqualTo(Boolean.TRUE);
+        assertThat(k.faehigkeiten()).containsKey(eigene);
+
+        // a token without a list: as before
+        SecurityContextHolder.getContext().setAuthentication(
+                new TestingAuthenticationToken("a", "", "SCOPE_READ", "SCOPE_WRITE", "ROLE_ADMIN"));
+        assertThat(k.isVisible(McpTransportContext.EMPTY, tool("list_dinge"))).isTrue();
     }
 }

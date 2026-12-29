@@ -120,6 +120,10 @@ public interface ApiTokenRevocationLookup {
      * @param invalidated soft invalidation, column {@code NOT NULL}
      * @param userEmail   mail address of the owner, feeds into the validation result
      */
-    record TokenZustand(long id, boolean deleted, boolean invalidated, String userEmail) {
+    record TokenZustand(long id, boolean deleted, boolean invalidated, String userEmail, String mcpModule) {
+        /** Without a module list (Karte 3385): the token may use every module. */
+        public TokenZustand(long id, boolean deleted, boolean invalidated, String userEmail) {
+            this(id, deleted, invalidated, userEmail, null);
+        }
     }
 }

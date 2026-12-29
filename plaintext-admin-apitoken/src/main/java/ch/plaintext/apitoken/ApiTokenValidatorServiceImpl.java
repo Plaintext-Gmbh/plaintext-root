@@ -36,7 +36,8 @@ import java.util.Set;
 @ModulApiUmsetzung(beschreibung = "Checks the bearer header of a REST call (signature, expiry, revocation and scope) and returns either the outcome or an RFC 7807 error response.",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
         hinweise = {"Reads only, writes nothing", "A missing, invalid, expired or revoked token yields an error response (hasError)",
-                "A request other than GET/HEAD/OPTIONS needs the scope WRITE, capped by the owner's roles (ApiTokenScopeDeckel); otherwise 403 INSUFFICIENT_SCOPE"},
+                "A request other than GET/HEAD/OPTIONS needs the scope WRITE, capped by the owner's roles (ApiTokenScopeDeckel); otherwise 403 INSUFFICIENT_SCOPE",
+                "A token limited to MCP modules (Karte 3385) is refused here: REST is outside MCP"},
         beispiele = {"validateRequest(request).hasError() -> return the error response"})
 public class ApiTokenValidatorServiceImpl implements ApiTokenValidatorService {
 
@@ -99,6 +100,12 @@ public class ApiTokenValidatorServiceImpl implements ApiTokenValidatorService {
         // SECURITY (card 1485, M1 from review 1450): same scope rule as /mcp. Effective scope =
         // min(claim, what the owner's CURRENT roles allow); a write (any method but
         // GET/HEAD/OPTIONS) needs WRITE. Before, a READ token wrote packing lists and uploads.
+        // Karte 3385: a token issued for MCP modules only is worth nothing at a REST address.
+        if (!v.mcpModule().isEmpty()) {
+            log.warn("API request to {} rejected: token '{}' (userId={}) is limited to MCP modules",
+                    requestPath, v.tokenName(), v.userId());
+            return errorOutcome(ApiErrorResponse.insufficientScope(requestPath));
+        }
         Set<String> rollen = mcpUserRoles.rolesForUser(v.userId());
         String claim = v.scope() == null || v.scope().isBlank() ? ApiTokenScopeDeckel.READ : v.scope();
         Optional<String> wirksam = scopeDeckel.deckeln(claim, rollen == null ? Set.of() : rollen, v.tokenName());

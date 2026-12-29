@@ -6,6 +6,7 @@
  */
 package ch.plaintext.apitoken;
 
+import ch.plaintext.mcpfreigabe.McpFreigabe;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.mcp.annotation.McpTool;
@@ -81,7 +82,7 @@ public class ApiTokenMcpTools {
             + "Ablaufdatum und Widerrufsmoeglichkeit. Der Token-String wird GENAU EINMAL zurueckgegeben und "
             + "ist danach nicht wiederherstellbar. Erfordert einen Aufrufer-Token mit Scope ADMIN sowie die "
             + "Rolle ADMIN oder ROOT. scope ist PFLICHT: READ, WRITE oder ADMIN (EINTRAGEN ist der "
-            + "Altname von WRITE und uebergangsweise noch gueltig).")
+            + "Altname von WRITE und uebergangsweise noch gueltig). Ein auf Module begrenztes Token stellt keine Tokens aus.")
     public String createApiToken(
             @McpToolParam(description = "Name des Tokens, z.B. 'mcpZorin' (muss im Mandanten des Benutzers "
                     + "eindeutig sein — bestehenden zuerst per revoke_api_token widerrufen)") String tokenName,
@@ -208,6 +209,10 @@ public class ApiTokenMcpTools {
         }
         if (AUSSTELLER_ROLLEN.stream().noneMatch(authorities::contains)) {
             throw new ZugriffVerweigert("FEHLER: Token-Ausstellung erfordert die Rolle ADMIN oder ROOT.");
+        }
+        // Karte 3385: a token limited to modules manages no tokens; a token it issued could carry a wider list.
+        if (authorities.stream().anyMatch(a -> a.startsWith(McpFreigabe.TOKEN_MODUL))) {
+            throw new ZugriffVerweigert("FEHLER: ein auf Module begrenztes Token verwaltet keine Tokens.");
         }
 
         Long userId = praefixWert(authorities, "PROPERTY_MYUSERID_").map(Long::valueOf)

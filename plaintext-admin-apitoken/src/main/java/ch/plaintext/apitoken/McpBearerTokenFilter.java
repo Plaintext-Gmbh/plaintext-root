@@ -116,7 +116,8 @@ public class McpBearerTokenFilter implements Filter {
             return null; // Karte 1863: die Maschinenrolle vergibt kein Anmeldeweg
         }
         String r = role.toUpperCase();
-        if (r.startsWith(TOKEN_MANDAT_PREFIX) || r.startsWith(McpFreigabe.TOKEN_KENNUNG)) {
+        if (r.startsWith(TOKEN_MANDAT_PREFIX) || r.startsWith(McpFreigabe.TOKEN_KENNUNG)
+                || r.startsWith(McpFreigabe.TOKEN_MODUL)) {
             log.warn("Rolle {} des Benutzers {} ignoriert: {}* ist fuer den Token-Mandanten reserviert",
                     role, userId, TOKEN_MANDAT_PREFIX);
             return null;
@@ -142,6 +143,8 @@ public class McpBearerTokenFilter implements Filter {
      * role check depend on them.
      */
     static final String TOKEN_MANDAT_PREFIX = "PROPERTY_TOKEN_MANDAT_";
+    /** Karte 3385: the only address a token limited to MCP modules may use, whatever url-patterns the app adds. */
+    static final String MCP_PFAD = "/mcp/*";
 
     private final TokenValidator tokenValidator;
     private final McpUserRoles mcpUserRoles;
@@ -233,7 +236,7 @@ public class McpBearerTokenFilter implements Filter {
                         // degrade it to READ — switching to validation: DATABASE would then silently
                         // cut all EINTRAGEN flows (Zeiterfassung-Uhr, Juriwagen) down to read access.
                         .map(r -> new ValidatedToken(r.userId(), r.mandat(), r.email(), r.scope(), null,
-                                r.tokenName())),
+                                r.tokenName(), r.mcpModule())),
                 mcpUserRoles, revocationChecker);
     }
 
@@ -274,6 +277,13 @@ public class McpBearerTokenFilter implements Filter {
         ValidatedToken validation = result.get();
         if (gesperrt(httpRequest, validation)) {
             unauthorized(httpResponse);
+            return;
+        }
+        // Karte 3385: a token issued for MCP modules only is worth nothing at any other address of this filter.
+        if (!validation.mcpModule().isEmpty() && !passt(pfad(httpRequest), MCP_PFAD)) {
+            log.warn("MCP request rejected: token '{}' (userId={}, mandat={}) is limited to MCP modules, {} is not MCP",
+                    validation.tokenName(), validation.userId(), validation.mandat(), httpRequest.getRequestURI());
+            forbidden(httpResponse);
             return;
         }
 
@@ -392,6 +402,10 @@ public class McpBearerTokenFilter implements Filter {
         if (validation.tokenName() != null && !validation.tokenName().isBlank()) {
             authorities.add(new SimpleGrantedAuthority(McpFreigabe.TOKEN_KENNUNG + validation.tokenName()));
         }
+        // Karte 3385: the MCP tool groups the token was issued for; McpWerkzeugKatalog lists and calls only those.
+        for (String modul : validation.mcpModule()) {
+            authorities.add(new SimpleGrantedAuthority(McpFreigabe.TOKEN_MODUL + modul));
+        }
         addScopeAuthorities(authorities, scope);
         // Real roles of the user (ROOT/ADMIN/PROPERTY_MANDAT_* etc.) — so that getAllowedMandate() is correct.
         for (String role : userRoles) {
@@ -462,9 +476,13 @@ public class McpBearerTokenFilter implements Filter {
 
     /** Whether the request path lies on one of {@link #uiTokenUrlPatterns} (card 1492). */
     private boolean uiTokenErlaubt(HttpServletRequest request) {
-        // servletPath + pathInfo: decoded and normalized by the container, unlike getRequestURI().
-        String pfad = Objects.toString(request.getServletPath(), "") + Objects.toString(request.getPathInfo(), "");
+        String pfad = pfad(request);
         return uiTokenUrlPatterns.stream().anyMatch(muster -> passt(pfad, muster));
+    }
+
+    /** servletPath + pathInfo: decoded and normalized by the container, unlike getRequestURI(). */
+    private static String pfad(HttpServletRequest request) {
+        return Objects.toString(request.getServletPath(), "") + Objects.toString(request.getPathInfo(), "");
     }
 
     /** Servlet URL pattern match: {@code /x/*} covers {@code /x} and everything below, otherwise exact. */
@@ -537,7 +555,17 @@ public class McpBearerTokenFilter implements Filter {
      *               DATABASE strategy, which uses its own hash-based revocation)
      */
     public record ValidatedToken(Long userId, String mandat, String email, String scope, String jti,
-                                 String tokenName) {
+                                 String tokenName, Set<String> mcpModule) {
+
+        /** Karte 3385: {@code mcpModule} are the MCP tool groups the token is limited to; {@code null} or empty = all. */
+        public ValidatedToken {
+            mcpModule = mcpModule == null ? Set.of() : Set.copyOf(mcpModule);
+        }
+
+        /** Without a module list: the token may use every module. */
+        public ValidatedToken(Long userId, String mandat, String email, String scope, String jti, String tokenName) {
+            this(userId, mandat, email, scope, jti, tokenName, null);
+        }
 
         /**
          * Without a name — the previous shape of this record. Kept so that a validation

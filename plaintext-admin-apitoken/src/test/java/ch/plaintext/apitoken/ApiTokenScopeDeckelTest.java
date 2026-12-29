@@ -366,14 +366,14 @@ class ApiTokenScopeDeckelTest {
 
             b.createToken();
 
-            verify(service, never()).createToken(any(), anyString(), anyString(), any(), anyInt(), any());
+            verify(service, never()).createToken(any(), anyString(), anyString(), any(), anyInt(), any(), any());
             assertFalse(b.hasNewlyCreatedToken());
         }
 
         @Test
         void admin_verlangtAdmin_wirdAusgestellt_positivkontrolle() {
             ApiTokenService service = mock(ApiTokenService.class);
-            when(service.createToken(5L, "default", "mein-token", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "ADMIN"))
+            when(service.createToken(5L, "default", "mein-token", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "ADMIN", List.of()))
                     .thenReturn("jwt");
             ApiTokenBackingBean b = bean(service, "ROLE_USER", "ROLE_ADMIN");
             b.setNewTokenName("mein-token");
@@ -381,7 +381,7 @@ class ApiTokenScopeDeckelTest {
 
             b.createToken();
 
-            verify(service).createToken(5L, "default", "mein-token", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "ADMIN");
+            verify(service).createToken(5L, "default", "mein-token", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "ADMIN", List.of());
             assertTrue(b.hasNewlyCreatedToken());
         }
 
@@ -439,14 +439,14 @@ class ApiTokenScopeDeckelTest {
         @Test
         void nichtAdmin_verlangtRead_wirdAusgestellt() {
             ApiTokenService service = mock(ApiTokenService.class);
-            when(service.createToken(any(), anyString(), anyString(), any(), anyInt(), any())).thenReturn("jwt");
+            when(service.createToken(any(), anyString(), anyString(), any(), anyInt(), any(), any())).thenReturn("jwt");
             ApiTokenBackingBean b = bean(service, "ROLE_USER");
             b.setNewTokenName("lesen");
             b.setNewTokenScope("READ");
 
             b.createToken();
 
-            verify(service).createToken(5L, "default", "lesen", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "READ");
+            verify(service).createToken(5L, "default", "lesen", "u@x.ch", JwtTokenService.DEFAULT_VALIDITY_DAYS, "READ", List.of());
         }
     }
 }

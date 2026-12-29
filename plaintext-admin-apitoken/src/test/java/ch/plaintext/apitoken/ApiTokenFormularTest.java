@@ -44,7 +44,7 @@ class ApiTokenFormularTest {
 
     /** Input fields with id and value binding: {@code <p:inputText id="x" value="#{bean.y}"}. */
     private static final Pattern EINGABEFELD = Pattern.compile(
-            "<p:(?:inputText|selectOneMenu|selectOneRadio|selectBooleanCheckbox|inputNumber|password)\\b"
+            "<p:(?:inputText|selectOneMenu|selectOneRadio|selectBooleanCheckbox|selectCheckboxMenu|selectManyCheckbox|inputNumber|password)\\b"
                     + "[^>]*?\\bid=\"([^\"]+)\"[^>]*?\\bvalue=\"#\\{apiTokenBean\\.(new[^.}]+)\\}\"",
             Pattern.DOTALL);
 

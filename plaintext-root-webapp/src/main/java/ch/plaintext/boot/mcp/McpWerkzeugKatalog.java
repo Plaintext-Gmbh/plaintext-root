@@ -72,6 +72,10 @@ import java.util.regex.Pattern;
  *       a tool is listed and callable only if its group is released for the caller's role and tenant. A refused call
  *       is logged. Without it nothing changes (the shell works without the module management).</li>
  *   <li><b>Audit</b> (Karte 2987): every call, also a refused one, is published as {@link McpAufruf} (metadata only).</li>
+ *   <li><b>Modules of the token</b> (Karte 3385): an API token can be issued for some tool groups only; the bearer
+ *       filter turns them into {@link McpFreigabe#TOKEN_MODUL} authorities. With at least one, a tool is listed and
+ *       callable only if its group is among them, {@value #EINSTIEG} excepted. Independent of the release above: a
+ *       lifted lock there does not widen the token, and the list cannot be changed through the token.</li>
  * </ol>
  */
 @Slf4j
@@ -191,6 +195,10 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
         String grund = null;
         if (!seiteErlaubt(werkzeug) || !freigegebenProtokolliert(werkzeug)) {
             grund = " ist für dieses Konto nicht freigeschaltet.";
+        } else if (!modulErlaubt(werkzeug)) {
+            log.warn("SECURITY: MCP-Aufruf abgelehnt (Karte 3385, Modul nicht im Token): Werkzeug {}, Gruppe {}",
+                    werkzeug, gruppeOderOhne(werkzeug));
+            grund = " gehört zu keinem Modul, für das dieses Token ausgestellt wurde.";
         } else if (!gewaehlt(werkzeug)) {
             grund = " gehört zu keiner gewählten Fähigkeit (" + PARAMETER + " in der Verbindungs-URL); siehe " + EINSTIEG + ".";
         }
@@ -326,6 +334,23 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
         return false;
     }
 
+    // ------------------------------------------------------------------ modules of the token (Karte 3385)
+
+    /** Is the tool's group among the groups the token was issued for? True without a list, for the entry and without a caller. */
+    boolean modulErlaubt(String werkzeug) {
+        if (EINSTIEG.equals(werkzeug) || !angemeldet()) {
+            return true;
+        }
+        Set<String> module = new HashSet<>();
+        for (GrantedAuthority a : SecurityContextHolder.getContext().getAuthentication().getAuthorities()) {
+            String s = a.getAuthority();
+            if (s != null && s.startsWith(McpFreigabe.TOKEN_MODUL)) {
+                module.add(s.substring(McpFreigabe.TOKEN_MODUL.length()));
+            }
+        }
+        return module.isEmpty() || module.contains(gruppeOderOhne(werkzeug));
+    }
+
     private String gruppeOderOhne(String werkzeug) {
         String g = gruppe(werkzeug);
         return g == null ? OHNE_GRUPPE : g;
@@ -416,9 +441,9 @@ public class McpWerkzeugKatalog implements McpSyncListFilter<McpSchema.Tool>, Mc
         return gewaehlt(tool.name()) && erlaubt(tool.name());
     }
 
-    /** Rights of the caller (rules 2 and 3), without the chosen groups. */
+    /** Rights of the caller (rules 2, 3, 5 and 7), without the chosen groups. */
     boolean erlaubt(String name) {
-        if (!seiteErlaubt(name) || !freigegeben(name)) {
+        if (!seiteErlaubt(name) || !freigegeben(name) || !modulErlaubt(name)) {
             return false;
         }
         Eintrag e = eintraege().get(name);

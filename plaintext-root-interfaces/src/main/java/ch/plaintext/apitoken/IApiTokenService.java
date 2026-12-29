@@ -8,6 +8,7 @@ import ch.plaintext.modules.ModulApi;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Service interface for API token management.
@@ -197,7 +198,18 @@ public interface IApiTokenService {
      *                  restriction and blanket-granted the full DB roles of the token owner.
      */
     record ApiTokenValidationResult(Long userId, String mandat, String email, String tokenName, Instant expiresAt,
-                                    String scope) {
+                                    String scope, Set<String> mcpModule) {
+
+        /** Karte 3385: {@code mcpModule} are the MCP tool groups the token is limited to; {@code null} or empty = all. */
+        public ApiTokenValidationResult {
+            mcpModule = mcpModule == null ? Set.of() : Set.copyOf(mcpModule);
+        }
+
+        /** Without a module list: the token may use every module. */
+        public ApiTokenValidationResult(Long userId, String mandat, String email, String tokenName, Instant expiresAt,
+                                        String scope) {
+            this(userId, mandat, email, tokenName, expiresAt, scope, null);
+        }
 
         /** Convenience constructor for callers without scope information (legacy behavior). */
         public ApiTokenValidationResult(Long userId, String mandat, String email, String tokenName, Instant expiresAt) {
