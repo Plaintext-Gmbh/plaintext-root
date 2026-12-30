@@ -135,6 +135,8 @@ public class SetupBackingBean implements Serializable {
     private Schalter versucht;
     private String passkeyEingabe;
     private Long mailkontoWahl;
+    /** Karte 3426: the page was opened with a mail account; it unfolds the section and says that nothing is stored yet. */
+    private boolean mailkontoVorgewaehlt;
     private PasskeyPruefung passkeyRueckfrage;
 
     // Card 627: recording of the session information. Preset ON — a setup page that shows
@@ -172,6 +174,20 @@ public class SetupBackingBean implements Serializable {
             return;
         }
         loadData();
+        waehleVor(ctx == null ? null : ctx.getExternalContext().getRequestParameterMap().get("mailkonto"));
+    }
+
+    /**
+     * Karte 3426: {@code ?mailkonto=<id>} chooses the system mail account in the form, nothing is stored. An id that is not in the
+     * selection has no effect.
+     */
+    private void waehleVor(String id) {
+        mailkontoVorgewaehlt = id != null && systemMailSender != null
+                && systemMailSender.listGlobalAccounts().stream().anyMatch(a -> id.equals(String.valueOf(a.id())));
+        if (mailkontoVorgewaehlt) {
+            systemMailAccountId = Long.valueOf(id);
+            mailkontoWahl = systemMailAccountId;
+        }
     }
 
     /** Checked on every call: the bean lives in the session, and an ADMIN opens the page of the tenant as well (Karte 3340). */
@@ -251,6 +267,7 @@ public class SetupBackingBean implements Serializable {
         passkeyEingabe = anmeldeWege == null ? "" : anmeldeWege.passkeyVorschlag();
         passkeyRueckfrage = null;
         mailkontoWahl = null;
+        mailkontoVorgewaehlt = false;
         ohnePasskey = ausgenommen(Weg.PASSKEY, passkeyLoginEnabled);
         ohneEmail = ausgenommen(Weg.EMAIL, emailLoginEnabled);
     }

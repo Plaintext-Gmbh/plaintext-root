@@ -186,6 +186,27 @@ class AnmeldeSchalterPlaywrightIT {
         assertThat(gast.locator("#login-weg-email")).hasCount(0);
     }
 
+    /** Karte 3426: a link brings the account along; the section is open, and only «Speichern» stores it. */
+    @Test
+    void adresseBringtDasMailkontoMit() {
+        when(sender.listGlobalAccounts()).thenReturn(List.of(new SystemMailAccount(7L, "Versand", "post@example.com")));
+        Page root = einstellungen("as-root-vorwahl", "light", 1440);
+        for (String adresse : List.of("/setup.html", "/setup.html?mailkonto=8")) {
+            root.navigate(url(adresse));
+            assertThat(root.locator("#fm\\:systemMailAccountId")).not().isVisible();
+            assertThat(root.locator("#fm\\:systemMailAccountId")).not().containsText("Versand");
+        }
+        root.navigate(url("/setup.html?mailkonto=7"));
+        assertThat(root.locator("#fm\\:systemMailAccountId")).isVisible();
+        assertThat(root.locator("#fm\\:systemMailAccountId")).containsText("Versand");
+        assertThat(root.locator("#fm\\:anmeldung")).containsText("Es gilt erst nach «Speichern»");
+        assertNull(setup.getSystemMailAccountId());
+
+        root.click("#fm\\:anmeldungSpeichern");
+        assertThat(root.locator("#fm\\:anmeldung")).not().containsText("Es gilt erst nach «Speichern»");
+        assertEquals(7L, setup.getSystemMailAccountId());
+    }
+
     /** The two switches below the password count at once. That they come and go with it: {@link EmailAnmeldungPlaywrightIT}. */
     @Test
     void unterpunkteWirkenSofort() {

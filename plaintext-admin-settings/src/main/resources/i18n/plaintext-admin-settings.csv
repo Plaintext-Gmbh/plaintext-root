@@ -516,3 +516,6 @@ Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adr
 Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;en;Does not count for accounts with the tick «Sign in with OpenID only»:
 Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;fr;Ne vaut pas pour les comptes avec la case «Connexion uniquement par OpenID» :
 Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;it;Non vale per gli account con la casella «Accesso solo tramite OpenID»:
+Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;en;The account is preselected. It takes effect only after "Save".
+Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;fr;Le compte est présélectionné. Il ne vaut qu'après « Enregistrer ».
+Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;it;L'account è preselezionato. Vale solo dopo «Salva».
