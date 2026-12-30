@@ -358,6 +358,7 @@ class EmailAnmeldungPlaywrightIT {
             p.click("#fm\\:registrierungEmail .ui-toggleswitch-slider");
             assertThat(p.locator("#fm\\:registrierungEmail_input")).not().isChecked();
             p.waitForCondition(() -> !setup.isSelfRegistrationEnabled("default"));
+            p.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()"); // stored is earlier than answered, and the answer draws the switches anew
 
             assertFalse(setup.isPasswordResetLinkEnabled("default"));
             p.click("#fm\\:passwordManagementEnabled .ui-toggleswitch-slider");
