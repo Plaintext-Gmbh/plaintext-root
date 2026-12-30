@@ -324,17 +324,17 @@ class PasskeyChainTest {
     void verwaltung_nurAngemeldet() throws Exception {
         Browser anonym = new Browser(geraet());
         assertThat(anonym.post("/webauthn/register/options", null).statusCode()).isEqualTo(403);
-        assertThat(anonym.get("/myuser.xhtml").statusCode()).isNotEqualTo(200);
+        assertThat(anonym.get("/myuser.html").statusCode()).isNotEqualTo(200);
 
         MyUserEntity user = konto("USER");
         Browser b = new Browser(geraet());
         assertThat(b.passwort(user.getUsername())).doesNotContain("error");
-        String profil = b.get("/myuser.xhtml").body();
-        assertThat(profil).contains("id=\"fm:passkeyErstellen\"").contains("Noch kein Passkey");
+        String profil = b.get("/myuser.html?dialog=passkeys").body();
+        assertThat(profil).contains("id=\"passkeyErstellen\"").contains("Noch kein Passkey");
         assertThat(b.passkeyErstellen("Handy").statusCode()).isEqualTo(200);
-        assertThat(b.get("/myuser.xhtml").body()).contains(">Handy<");
+        assertThat(b.get("/myuser.html?dialog=passkeys").body()).contains(">Handy<");
 
         schalter(true, false);
-        assertThat(b.get("/myuser.xhtml").body()).as("Weg aus: kein Bereich").doesNotContain("id=\"fm:passkeyErstellen\"");
+        assertThat(b.get("/myuser.html?dialog=passkeys").body()).as("Weg aus: kein Bereich").doesNotContain("id=\"passkeyErstellen\"");
     }
 }

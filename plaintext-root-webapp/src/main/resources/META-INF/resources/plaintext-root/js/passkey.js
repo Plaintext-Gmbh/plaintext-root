@@ -15,6 +15,10 @@
 (function () {
     'use strict';
 
+    // Die Profilseite bringt die Datei mit ihrem Dialog: nach jedem Austausch durch htmx liefe sie sonst nochmals und fragte doppelt.
+    if (window.ptPasskey) { return; }
+    window.ptPasskey = true;
+
     function b64url(buf) {
         var s = '';
         new Uint8Array(buf).forEach(function (b) { s += String.fromCharCode(b); });

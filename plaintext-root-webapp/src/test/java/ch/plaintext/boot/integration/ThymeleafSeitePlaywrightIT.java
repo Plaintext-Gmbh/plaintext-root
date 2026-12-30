@@ -131,6 +131,25 @@ class ThymeleafSeitePlaywrightIT {
         seite.close();
     }
 
+    /** Karte 3403: the next page and another page size keep the parameters of the page. */
+    @Test
+    void blaetternBehaeltDieParameterDerSeite() {
+        for (int i = 10; i < 70; i++) {
+            eintrag(i, "default", "Nr " + i);
+        }
+        Page seite = angemeldet("tl-blatt", "default", "light", 1440, "USER", "BEISPIEL");
+        seite.navigate(url("/beispiel.html?filter=a%26b"));
+        seite.locator(".pt-blaettern a").last().click();
+        seite.waitForURL("**/beispiel.html?filter=a%26b&seite=2&zeilen=20");
+        seite.locator(".pt-blaettern select").selectOption("50");
+        seite.waitForURL("**/beispiel.html?filter=a%26b&zeilen=50");
+        assertEquals("50", seite.locator(".pt-blaettern select").inputValue());
+        assertTrue(seite.locator(".pt-blaettern").innerText().contains("1 / 2 (61)"));
+        seite.goBack();
+        seite.waitForURL("**/beispiel.html?filter=a%26b&seite=2&zeilen=20");
+        seite.context().close();
+    }
+
     @Test
     void schreibenNurMitCsrfTokenUndNurImEigenenMandanten() {
         Page seite = angemeldet("tl-mit", "default", "light", 1440, "USER", "BEISPIEL");

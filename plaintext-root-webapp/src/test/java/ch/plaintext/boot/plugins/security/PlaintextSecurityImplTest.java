@@ -19,6 +19,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -38,7 +40,7 @@ import static org.mockito.Mockito.*;
 /**
  * Test class for PlaintextSecurityImpl - the core security component.
  */
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, OutputCaptureExtension.class})
 class PlaintextSecurityImplTest {
 
     @Mock
@@ -639,7 +641,7 @@ class PlaintextSecurityImplTest {
     }
 
     @Test
-    void getId_shouldReturnMinusOneOnError() {
+    void getId_shouldReturnMinusOneWithoutAuthentication(CapturedOutput output) {
         // Given: Null authentication
         when(securityContext.getAuthentication()).thenReturn(null);
 
@@ -648,6 +650,7 @@ class PlaintextSecurityImplTest {
 
         // Then
         assertEquals(-1L, id);
+        assertFalse(output.getAll().contains("NullPointerException"), "nobody signed in is no error");
     }
 
     @Test
@@ -860,6 +863,15 @@ class PlaintextSecurityImplTest {
         // Given: Any authentication (no need to stub as null check happens first)
         // When & Then
         assertFalse(plaintextSecurity.ifGranted(null));
+    }
+
+    /** Karte 3403: a sign-out during a long request leaves it without a sign-in. */
+    @Test
+    void ifGranted_shouldReturnFalseWithoutAuthentication() {
+        when(securityContext.getAuthentication()).thenReturn(null);
+
+        assertFalse(plaintextSecurity.ifGranted("ROOT"));
+        assertFalse(plaintextSecurity.isCanSwitchMandat());
     }
 
     @Test

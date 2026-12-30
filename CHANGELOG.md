@@ -12,6 +12,18 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3403: «Mein Profil» is a page without JSF: rows for password, passkeys, two-factor authentication, sign-in by
+  e-mail, API tokens and tours, each opening its dialog. Every function and check stays; what `Ctrl+Shift+D` showed is now
+  under «Technische Angaben». The address is `myuser.html`; `myuser.xhtml` leads there. An application that overrides
+  `myuser.xhtml` must drop that. `MyUserInfoBackingBean` keeps only `navigateToStartpage()`.
+
+### Fixed
+- Karte 3403: `PlaintextSecurity.ifGranted` answers `false` when nobody is signed in, for example after a sign-out during a
+  long request, instead of a `NullPointerException`. `getId` answers `-1` there without an error in the log.
+- Karte 3403: the building block `blaettern` keeps the page's own parameters in `adresse` (`/page.html?filter=x`) when the
+  number of rows changes. Pages need no change.
+
 ## [3.242.0] - 2026-12-30
 
 ### Changed

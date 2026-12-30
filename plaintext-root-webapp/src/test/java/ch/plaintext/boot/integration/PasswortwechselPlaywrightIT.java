@@ -90,31 +90,32 @@ class PasswortwechselPlaywrightIT {
         seite.locator("#password").press("Enter");
         seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
         seite.navigate(url("/myuser.html"));
-        Locator frage = seite.locator("#fm\\:tokenFrage");
+        Locator frage = seite.locator("#tokenFrage");
         assertEquals(0, frage.count(), "ohne Passwortwechsel keine Frage");
+        seite.click("#zeile-passwort");
 
-        seite.fill("#fm\\:currentPassword", ALT);
-        seite.fill("#fm\\:newPassword", NEU);
-        seite.fill("#fm\\:confirmPassword", NEU);
-        seite.click("button:has-text('Passwort ändern')");
+        seite.fill("#aktuell", ALT);
+        seite.fill("#neu", NEU);
+        seite.fill("#nochmals", NEU);
+        seite.click("#passwort button[value=passwort]");
         frage.waitFor();
-        Locator zeilen = seite.locator("#fm\\:tokenListe_data > tr");
+        Locator zeilen = seite.locator("#tokenFrage form");
         assertEquals(2, zeilen.count());
         seite.screenshot(new Page.ScreenshotOptions().setFullPage(true)
                 .setPath(Path.of("target/passwortwechsel", "tokenfrage.png")));
 
         zeilen.filter(new Locator.FilterOptions().setHasText("zweiter")).locator("button").click();
-        seite.locator(".ui-confirmdialog-yes").first().click();
+        seite.locator("#pt-rueckfrage button[value=ja]").click();
         seite.waitForCondition(() -> zeilen.count() == 1);
         assertTrue(zeilen.first().innerText().contains("bleibt"));
 
-        seite.click("button:has-text('Übrige Tokens behalten')");
+        seite.click("a:has-text('Übrige Tokens behalten')");
         frage.waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED));
         assertEquals(java.util.List.of("bleibt"), tokens.getAktiveTokensAllerMandate(userId).stream()
                 .map(ch.plaintext.apitoken.ApiToken::getTokenName).toList());
     }
 
-    /** Karte 3189: die Meldung aus der Backing Bean erscheint in der Sprache des Benutzers. */
+    /** Karte 3189: die Meldung vom Server erscheint in der Sprache des Benutzers. */
     @Test
     void meldungErscheintAufFranzoesisch() {
         MyUserEntity user = new MyUserEntity();
@@ -133,16 +134,16 @@ class PasswortwechselPlaywrightIT {
             seite.click("#i18n-lang-button");
             seite.locator("#i18n-lang-dropdown a").filter(new Locator.FilterOptions().setHasText("FR")).click();
             seite.locator("#i18n-lang-button:not([title='Sprache wechseln'])").waitFor();
-            seite.navigate(url("/myuser.html"));
+            seite.navigate(url("/myuser.html?dialog=passwort"));
 
-            seite.fill("#fm\\:currentPassword", "falsch-" + ALT);
-            seite.fill("#fm\\:newPassword", NEU);
-            seite.fill("#fm\\:confirmPassword", NEU);
-            seite.click("button:has-text('Changer le mot de passe')");
-            Locator meldung = seite.locator(".ui-growl-item").first();
+            seite.fill("#aktuell", "falsch-" + ALT);
+            seite.fill("#neu", NEU);
+            seite.fill("#nochmals", NEU);
+            seite.click("#passwort button[value=passwort]:has-text('Changer le mot de passe')");
+            Locator meldung = seite.locator("#passwort .pt-feldfehler");
             meldung.waitFor();
             seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/passwortwechsel", "meldung-fr.png")));
-            assertTrue(meldung.innerText().replaceAll("\\s+", " ").contains("Erreur Le mot de passe actuel n'est pas correct."), meldung.innerText());
+            assertTrue(meldung.innerText().replaceAll("\\s+", " ").contains("Le mot de passe actuel n'est pas correct."), meldung.innerText());
         }
     }
 

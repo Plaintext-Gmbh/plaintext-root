@@ -248,4 +248,22 @@
             navigator.clipboard.writeText(quelle.value || quelle.textContent).then(fertig, markiert);
         } else { markiert(); }
     });
+
+    // Passwortfeld: Auge und Stärke. shortcut: Länge und Zeichenarten, kein Wörterbuch; nur Anzeige, der Server lehnt danach nichts ab.
+    document.addEventListener('click', function (e) {
+        var knopf = e.target.closest('[data-pt-auge]');
+        if (!knopf) { return; }
+        var feld = document.getElementById(knopf.dataset.ptAuge), zeigen = feld.type === 'password';
+        feld.type = zeigen ? 'text' : 'password';
+        knopf.setAttribute('aria-pressed', zeigen);
+    });
+    document.addEventListener('input', function (e) {
+        var anzeige = e.target.id && document.querySelector('[data-pt-staerke="' + CSS.escape(e.target.id) + '"]');
+        if (!anzeige) { return; }
+        var w = e.target.value, punkte = w.length * 5 + [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(function (r) { return r.test(w); }).length * 8;
+        var stufe = punkte < 60 ? 1 : punkte < 90 ? 2 : 3;
+        anzeige.hidden = !w;
+        anzeige.style.setProperty('--pt-stufe', stufe);
+        anzeige.querySelector('small').textContent = anzeige.dataset.ptStufen.split(';')[stufe - 1];
+    });
 })();

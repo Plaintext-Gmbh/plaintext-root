@@ -19,5 +19,4 @@ plaintext-root-webapp/src/main/resources/META-INF/resources/access-denied.xhtml 
 plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml  2 0 0
 plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml  5 0 0
 plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml  0 0 0
-plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml  2 0 0
 plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml  1 0 0

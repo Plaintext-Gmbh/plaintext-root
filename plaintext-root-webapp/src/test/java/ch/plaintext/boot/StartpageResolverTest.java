@@ -172,4 +172,23 @@ class StartpageResolverTest {
         org.junit.jupiter.api.Assertions.assertTrue(exists.test("kunden/beliebig.html"));
         org.junit.jupiter.api.Assertions.assertFalse(exists.test("gibtesnicht.html"));
     }
+
+    /** Karte 3403: script pages register their address while the application runs, not through an annotation. */
+    @Test
+    void existsIn_kenntZurLaufzeitAngemeldeteSeiten() {
+        var spring = new org.springframework.web.context.support.StaticWebApplicationContext();
+        var controller = new org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping();
+        controller.setApplicationContext(spring);
+        controller.afterPropertiesSet();
+        spring.getBeanFactory().registerSingleton("requestMappingHandlerMapping", controller);
+        var ctx = new org.springframework.mock.web.MockServletContext();
+        ctx.setAttribute(org.springframework.web.context.WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, spring);
+        var exists = StartpageResolver.existsIn(ctx);
+        org.junit.jupiter.api.Assertions.assertFalse(exists.test("skriptseite.html"));
+
+        controller.registerMapping(org.springframework.web.servlet.mvc.method.RequestMappingInfo.paths("/skriptseite.html")
+                .options(controller.getBuilderConfiguration()).build(), this, getClass().getDeclaredMethods()[0]);
+
+        org.junit.jupiter.api.Assertions.assertTrue(exists.test("skriptseite.html"));
+    }
 }

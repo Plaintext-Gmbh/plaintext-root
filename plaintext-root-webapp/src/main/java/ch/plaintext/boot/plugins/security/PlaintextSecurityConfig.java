@@ -497,7 +497,7 @@ public class PlaintextSecurityConfig {
                 )
                 // Karte 3388 (Teil 2): passkeys. rpId and origins come from the bean passkeyOperations (user
                 // verification required), the success handler from PasskeyAnmeldung (session like the form login),
-                // the pages are ours (login.xhtml, myuser.xhtml with js/passkey.js); nothing of Spring's defaults.
+                // the pages are ours (login.xhtml, myuser.html with js/passkey.js); nothing of Spring's defaults.
                 .webAuthn(passkey -> passkey
                         .disableDefaultRegistrationPage(true)
                         .withObjectPostProcessor(passkeyAnmeldung)

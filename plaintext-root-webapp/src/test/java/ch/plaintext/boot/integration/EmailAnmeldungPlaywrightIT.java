@@ -164,8 +164,9 @@ class EmailAnmeldungPlaywrightIT {
         p.locator("#code").fill(code);
         p.waitForURL("**/myuser.html?wahl=7");
         // no password anybody knows: the profile sets one without asking for the old one
-        assertThat(p.locator("[id$='newPassword']").first()).isVisible();
-        assertThat(p.locator("[id$='currentPassword']")).hasCount(0);
+        p.click("#zeile-passwort");
+        assertThat(p.locator("#neu")).isVisible();
+        assertThat(p.locator("#aktuell")).hasCount(0);
     }
 
     @Test

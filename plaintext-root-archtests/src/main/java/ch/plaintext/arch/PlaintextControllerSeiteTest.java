@@ -52,6 +52,9 @@ class PlaintextControllerSeiteTest {
     private static final Set<String> BAUSTEINE = Set.of("ch.plaintext.boot.web.Blatt", "ch.plaintext.boot.web.Formular",
             "ch.plaintext.boot.web.Meldung");
 
+    /** Pages of root open to every signed-in user without a menu entry, as in the allowlist of the {@code PageAccessGuardService}. */
+    private static final Set<String> OHNE_MENUE = Set.of("myuser.html");
+
     @ArchTest
     static final ArchRule controllerSeitenSindGeschuetzt = classes()
             .that(DescribedPredicate.describe("Controller sind", (JavaClass k) -> k.isAnnotatedWith(CONTROLLER)))
@@ -88,7 +91,7 @@ class PlaintextControllerSeiteTest {
                     for (String adresse : adressen(klasse, methode)) {
                         if (!adresse.endsWith(".html")) {
                             melde(events, methode, name + ": Adresse «" + adresse + "» endet nicht auf .html");
-                        } else if (!mitModuleId.contains(ohneSchraegstrich(adresse))) {
+                        } else if (!mitModuleId.contains(ohneSchraegstrich(adresse)) && !OHNE_MENUE.contains(ohneSchraegstrich(adresse))) {
                             melde(events, methode, name + ": kein @MenuAnnotation(link = \"" + ohneSchraegstrich(adresse)
                                     + "\") mit moduleId");
                         }

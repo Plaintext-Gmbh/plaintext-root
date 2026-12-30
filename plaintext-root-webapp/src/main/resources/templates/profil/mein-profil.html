@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--/* Karte 3403: eigenes Profil, Zeilen mit Dialogen. Controller: MeinProfilSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Mein Profil')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <div class="pt-person">
+        <span class="pt-kuerzel" aria-hidden="true" th:text="${kuerzel}"></span>
+        <div>
+            <h1 th:text="${name}"></h1>
+            <p th:if="${name != benutzername}" th:text="${benutzername}"></p>
+            <p class="pt-reihe" id="rollen">
+                <span class="pt-chip"><i class="pi pi-building" aria-hidden="true"></i> <span th:text="${mandat}"></span></span>
+                <span th:each="r : ${rollen}" class="pt-chip pt-chip-info" th:text="${#strings.substringAfter(r, 'ROLE_')}"></span>
+                <span th:if="${rollen.isEmpty()}" th:text="${i18n.text('Keine Rollen zugewiesen')}"></span>
+            </p>
+        </div>
+    </div>
+
+    <div class="pt-spalten">
+        <section th:if="${passwort or passkeys != null or totp or email}">
+            <h2 th:text="${i18n.text('Anmelden und Sicherheit')}"></h2>
+            <div class="pt-kasten">
+                <a th:if="${passwort}" id="zeile-passwort" class="pt-eintrag" th:href="@{${adresse}(dialog=passwort)}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-lock" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Passwort')}"></strong><small th:text="${i18n.text('Ändern und danach alte Zugänge prüfen')}"></small></span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+                <a th:if="${passkeys != null}" id="zeile-passkeys" class="pt-eintrag" th:href="@{${adresse}(dialog=passkeys)}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-mobile" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Passkeys')}"></strong><small th:text="${passkeys.isEmpty() ? i18n.text('Noch kein Passkey.') : #strings.listJoin(passkeys.![name], ', ')}"></small></span>
+                    <span th:unless="${passkeys.isEmpty()}" class="pt-chip pt-chip-ok" th:text="${passkeys.size()}"></span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+                <a th:if="${totp}" id="zeile-zweifaktor" class="pt-eintrag" th:href="@{${adresse}(dialog=zweifaktor)}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-shield" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Zwei-Faktor-Authentifizierung')}"></strong><small th:text="${i18n.text('Code aus einer App zusätzlich zum Passwort')}"></small></span>
+                    <span class="pt-chip" th:classappend="${totpAktiv ? 'pt-chip-ok' : 'pt-chip-warnung'}" th:text="${totpAktiv ? i18n.text('Aktiviert') : i18n.text('Nicht aktiviert')}"></span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+                <form th:if="${email}" id="zeile-link" class="pt-eintrag" method="post" th:action="@{${adresse}}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-envelope" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Anmelden per E-Mail-Adresse')}"></strong><small th:text="${i18n.text('Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.')}"></small></span>
+                    <button name="aktion" value="link" class="pt-knopf" th:title="${i18n.text('Link an meine E-Mail-Adresse senden')}" th:text="${i18n.text('Senden')}"></button>
+                </form>
+            </div>
+        </section>
+
+        <div>
+            <!--/* Derselbe Schalter wie in der Kopfzeile */-->
+            <section th:if="${@oberflaeche.topbarApiToken}">
+                <h2 th:text="${i18n.text('Zugänge für Programme')}"></h2>
+                <div class="pt-kasten"><a id="zeile-tokens" class="pt-eintrag" th:href="@{/api-token.html}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-key" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('API-Tokens')}"></strong><small th:text="${i18n.text('%1 gültig, %2 abgelaufen').replace('%1', '' + zugaenge.gueltig).replace('%2', '' + zugaenge.abgelaufen)}"></small></span>
+                    <span th:if="${zugaenge.bald}" class="pt-chip pt-chip-warnung" th:text="${i18n.text('läuft bald ab')}"></span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i></a></div>
+            </section>
+
+            <section>
+                <h2 th:text="${i18n.text('Anzeige')}"></h2>
+                <div class="pt-kasten">
+                    <form class="pt-eintrag" method="post" th:action="@{${adresse}}" hx-trigger="change">
+                        <input type="hidden" name="aktion" value="touren"/>
+                        <span class="pt-eintrag-icon"><i class="pi pi-map" aria-hidden="true"></i></span>
+                        <label class="pt-eintrag-text" for="tourAn"><strong th:text="${i18n.text('Geführte Touren anzeigen')}"></strong><small th:text="${i18n.text('Nach einer abgeschlossenen Tour schalten sich die Touren von selbst aus. Hier schalten Sie sie wieder ein.')}"></small></label>
+                        <input type="checkbox" role="switch" class="pt-schalter" id="tourAn" name="an" value="true" th:checked="${tourAn}"/>
+                    </form>
+                    <div class="pt-eintrag">
+                        <span class="pt-eintrag-icon"><i class="pi pi-home" aria-hidden="true"></i></span>
+                        <span class="pt-eintrag-text"><strong th:text="${i18n.text('Startseite')}"></strong><small th:text="${startseite == 'N/A' ? i18n.text('Vorgabe der Anwendung') : startseite}"></small></span>
+                    </div>
+                </div>
+            </section>
+
+            <details class="pt-aufklappen" id="technik">
+                <summary th:text="${i18n.text('Technische Angaben')}"></summary>
+                <dl class="pt-daten">
+                    <dt th:text="${i18n.text('Benutzername')}"></dt><dd th:text="${benutzername}"></dd>
+                    <dt th:text="${i18n.text('User ID')}"></dt><dd th:text="${userId}"></dd>
+                    <dt th:text="${i18n.text('Mandat')}"></dt><dd th:text="${mandat}"></dd>
+                    <dt th:text="${i18n.text('Zugewiesene Rollen')}"></dt><dd th:text="${rollen.isEmpty() ? i18n.text('Keine Rollen zugewiesen') : #strings.listJoin(rollen, ', ')}"></dd>
+                    <dt th:text="${i18n.text('Weitere Eigenschaften')}"></dt><dd th:text="${eigenschaften.isEmpty() ? i18n.text('Keine weiteren Eigenschaften') : #strings.listJoin(eigenschaften, ', ')}"></dd>
+                    <th:block th:each="s : ${status}"><dt th:text="${i18n.text(s.key)}"></dt><dd th:text="${s.value ? i18n.text('Ja') : i18n.text('Nein')}"></dd></th:block>
+                </dl>
+            </details>
+        </div>
+    </div>
+
+    <th:block th:if="${dialog == 'passwort'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Passwort ändern')}, @{${adresse}}, ~{::#passwort})}">
+        <form id="passwort" method="post" th:action="@{${adresse}}">
+            <p class="pt-hinweis" th:text="${i18n.text('Andere Geräte werden danach abgemeldet.')}"></p>
+            <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
+            <th:block th:unless="${ohneAktuelles}"><div th:replace="~{:: geheim('aktuell', ${i18n.text('Aktuelles Passwort')}, 'current-password')}"></div></th:block>
+            <div th:replace="~{:: geheim('neu', ${i18n.text('Neues Passwort')}, 'new-password')}"></div>
+            <div class="pt-staerke" aria-live="polite" data-pt-staerke="neu" th:data-pt-stufen="|${i18n.text('Schwach')};${i18n.text('Mittel')};${i18n.text('Stark')}|" hidden><span></span><small></small></div>
+            <div th:replace="~{:: geheim('nochmals', ${i18n.text('Passwort bestätigen')}, 'new-password')}"></div>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button name="aktion" value="passwort" class="pt-knopf" th:text="${i18n.text('Passwort ändern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+
+    <!--/* Karte 3059: nach dem Passwortwechsel */-->
+    <th:block th:if="${dialog == 'tokens'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('API-Tokens widerrufen?')}, @{${adresse}}, ~{::#tokenFrage})}">
+        <div id="tokenFrage">
+            <p th:text="${i18n.text('Diese API-Tokens gelten nach dem Passwortwechsel weiter. Widerrufen Sie jedes, das Sie nicht mehr brauchen oder nicht kennen.')}"></p>
+            <div class="pt-kasten">
+                <form th:each="t : ${aktiveTokens}" class="pt-eintrag" method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('Wer dieses Token benutzt, verliert sofort den Zugang.')}">
+                    <input type="hidden" name="aktion" value="token-widerrufen"/><input type="hidden" name="id" th:value="${t.id}"/>
+                    <span class="pt-eintrag-text"><strong th:text="${t.tokenName}"></strong>
+                        <small th:text="|${i18n.text('Mandant')}: ${t.mandat}|"></small>
+                        <small th:text="|${i18n.text('Zuletzt benutzt')}: ${t.lastUsedAt == null ? '-' : #temporals.format(t.lastUsedAt, 'dd.MM.yyyy HH:mm')}|"></small>
+                        <small th:text="|${i18n.text('Gültig bis')}: ${t.expiresAt == null ? '-' : #temporals.format(t.expiresAt, 'dd.MM.yyyy HH:mm')}|"></small></span>
+                    <button class="pt-knopf pt-knopf-gefahr" th:text="${i18n.text('Widerrufen')}"></button>
+                </form>
+            </div>
+            <div class="pt-reihe"><a class="pt-knopf" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Übrige Tokens behalten')}"></a></div>
+        </div>
+    </dialog></th:block>
+
+    <!--/* Karte 3388: erstellen im Browser (js/passkey.js), löschen im Controller; PasskeyVerwaltung entscheidet für beide */-->
+    <th:block th:if="${dialog == 'passkeys'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Passkeys')}, @{${adresse}}, ~{::#passkeys})}">
+        <div id="passkeys" th:with="stand=${@versionBean.version}">
+            <p class="pt-hinweis" th:text="${i18n.text('Anmelden mit Face ID, Fingerabdruck oder PIN statt mit Passwort. Erstellen Sie auf jedem Gerät einen eigenen.')}"></p>
+            <p th:if="${passkeyGrund}" class="pt-hinweisbox pt-hinweisbox-warnung" th:text="${i18n.text(passkeyGrund)}"></p>
+            <p th:if="${passkeys.isEmpty()}" th:text="${i18n.text('Noch kein Passkey.')}"></p>
+            <div th:unless="${passkeys.isEmpty()}" class="pt-kasten">
+                <form th:each="k : ${passkeys}" class="pt-eintrag" method="post" th:action="@{${adresse}}" th:hx-confirm="|${i18n.text('Passkey löschen?')} ${i18n.text('Mit diesem Passkey kann man sich danach nicht mehr anmelden.')}|">
+                    <input type="hidden" name="aktion" value="passkey-loeschen"/><input type="hidden" name="id" th:value="${k.id}"/>
+                    <span class="pt-eintrag-icon"><i class="pi pi-mobile" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${k.name}"></strong>
+                        <small th:text="|${i18n.text('Zuletzt benutzt')}: ${k.zuletzt == null ? '-' : #temporals.format(k.zuletzt, 'dd.MM.yyyy HH:mm')}|"></small>
+                        <small th:text="|${i18n.text('Erstellt')}: ${k.erstellt == null ? '-' : #temporals.format(k.erstellt, 'dd.MM.yyyy HH:mm')}|"></small></span>
+                    <button th:if="${passkeyGrund == null}" class="pt-knopf pt-knopf-gefahr" th:title="${i18n.text('Löschen')}" th:aria-label="|${k.name}: ${i18n.text('Löschen')}|"><i class="pi pi-trash" aria-hidden="true"></i></button>
+                </form>
+            </div>
+            <div th:if="${passkeyGrund == null}">
+                <div class="pt-eingabe">
+                    <label for="passkeyName" th:text="${i18n.text('Name des Passkeys')}"></label>
+                    <input type="text" id="passkeyName" autocomplete="off" th:placeholder="${i18n.text('zum Beispiel MacBook oder iPhone')}"/>
+                    <small th:text="${i18n.text('Danach fragt Ihr Gerät nach Face ID, Fingerabdruck oder PIN.')}"></small>
+                </div>
+                <p id="passkey-hinweis" class="pt-feldfehler" role="alert" hidden></p>
+                <button type="button" id="passkeyErstellen" class="pt-knopf pt-knopf-breit" data-pt-passkey="erstellen" data-pt-name="passkeyName" data-pt-hinweis="passkey-hinweis"
+                        th:data-pt-csrf="${_csrf.token}" th:data-pt-context="${kontext}" th:data-pt-vorgabe="${i18n.text('Passkey')}"
+                        th:data-pt-fehler="${i18n.text('Das hat nicht geklappt. Bitte versuchen Sie es nochmals.')}"
+                        th:data-pt-kein-browser="${i18n.text('Dieser Browser kennt keine Passkeys.')}"><i class="pi pi-plus" aria-hidden="true"></i><span th:text="${i18n.text('Passkey erstellen')}"></span></button>
+            </div>
+            <script defer th:src="@{/jakarta.faces.resource/js/passkey.js.xhtml(ln='plaintext-root',stand=${stand})}"></script>
+        </div>
+    </dialog></th:block>
+
+    <th:block th:if="${dialog == 'zweifaktor'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Zwei-Faktor-Authentifizierung')}, @{${adresse}}, ~{::zweifaktor})}">
+        <th:block th:fragment="zweifaktor">
+            <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
+
+            <!--/* nur in der Antwort auf das Aktivieren, nie in der Sitzung */-->
+            <th:block th:if="${codes}">
+                <p class="pt-hinweisbox pt-hinweisbox-warnung" th:text="${i18n.text('Bewahren Sie diese Recovery-Codes sicher auf. Jeder Code funktioniert genau einmal, falls Sie keinen Zugriff auf Ihre App haben. Sie werden nur JETZT angezeigt.')}"></p>
+                <pre id="codes" class="pt-code" th:text="${#strings.listJoin(codes, '&#10;')}"></pre>
+                <button type="button" class="pt-knopf pt-knopf-breit" data-pt-kopie="codes" th:data-pt-kopiert="${i18n.text('Kopiert')}"><i class="pi pi-copy" aria-hidden="true"></i><span aria-live="polite" th:text="${i18n.text('Alle kopieren')}"></span></button>
+                <div class="pt-reihe"><a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Ich habe sie gesichert')}"></a></div>
+            </th:block>
+
+            <form th:if="${codes == null and totpAktiv}" method="post" th:action="@{${adresse}}">
+                <p th:text="${i18n.text('Beim Anmelden mit Passwort braucht es den Code aus der App.')}"></p>
+                <div th:replace="~{:: geheim('aktuell', ${i18n.text('Passwort zur Bestätigung')}, 'current-password')}"></div>
+                <div class="pt-reihe">
+                    <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                    <button name="aktion" value="zweifaktor-deaktivieren" class="pt-knopf pt-knopf-gefahr" th:text="${i18n.text('Zwei-Faktor deaktivieren')}"></button>
+                </div>
+            </form>
+
+            <form th:if="${codes == null and !totpAktiv and schluessel == null}" method="post" th:action="@{${adresse}}">
+                <p th:text="${i18n.text('Schützen Sie Ihr Konto mit einem zweiten Faktor (Authenticator-App wie Google Authenticator, Aegis, 1Password).')}"></p>
+                <div class="pt-reihe">
+                    <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                    <button name="aktion" value="zweifaktor-einrichten" class="pt-knopf" th:text="${i18n.text('Einrichten')}"></button>
+                </div>
+            </form>
+
+            <form th:if="${codes == null and schluessel != null}" method="post" th:action="@{${adresse}}">
+                <p th:text="${i18n.text('QR-Code scannen')}"></p>
+                <img class="pt-qr" width="200" height="200" th:src="${qr}" th:alt="${i18n.text('QR-Code scannen')}"/>
+                <p><span th:text="${i18n.text('Oder Schlüssel manuell eingeben')}"></span>: <code id="schluessel" class="pt-code" th:text="${schluessel}"></code></p>
+                <div class="pt-eingabe">
+                    <label for="code" th:text="${i18n.text('Bestätigungscode')}"></label>
+                    <input type="text" id="code" name="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" required/>
+                </div>
+                <div class="pt-reihe">
+                    <!--/* Enter löst den ersten Knopf aus, darum steht «Aktivieren» vorn */-->
+                    <button name="aktion" value="zweifaktor-aktivieren" class="pt-knopf" th:text="${i18n.text('Aktivieren')}"></button>
+                    <button name="aktion" value="zweifaktor-abbrechen" class="pt-knopf pt-knopf-leise" formnovalidate th:text="${i18n.text('Abbrechen')}"></button>
+                </div>
+            </form>
+        </th:block>
+    </dialog></th:block>
+</th:block>
+
+<div th:fragment="geheim(feld, titel, art)" class="pt-eingabe">
+    <label th:for="${feld}" th:text="${titel}"></label>
+    <span class="pt-mitknopf"><input type="password" th:id="${feld}" th:name="${feld}" th:autocomplete="${art}" required/>
+        <button type="button" class="pt-knopf pt-knopf-leise" th:data-pt-auge="${feld}" aria-pressed="false" th:title="${i18n.text('Passwort zeigen')}" th:aria-label="|${titel}: ${i18n.text('Passwort zeigen')}|"><i class="pi pi-eye" aria-hidden="true"></i></button></span>
+</div>
+</html>
