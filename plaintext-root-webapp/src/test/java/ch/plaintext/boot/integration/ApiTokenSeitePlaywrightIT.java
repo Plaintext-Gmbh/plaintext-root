@@ -126,6 +126,9 @@ class ApiTokenSeitePlaywrightIT {
         assertThat(seite.locator("#name")).isFocused();
         assertThat(seite.locator("[data-pt-ablauf]")).hasText("Läuft ab am " + TAG.format(LocalDate.now().plusDays(90)) + ".");
         assertThat(seite.locator("#tage")).isHidden();
+        assertEquals(true, seite.evaluate("""
+                () => { const d = document.querySelector('.pt-dialog'), r = d.querySelector('#formular > .pt-reihe:last-child').getBoundingClientRect();
+                    return r.top > 0 && r.bottom <= innerHeight; }"""), "buttons visible without scrolling");
         bild(seite, "neu", modus, breite);
         seite.fill("#name", "Test Wetterstation");
         dialog.locator("label", new Locator.LocatorOptions().setHasText("Andere")).click();

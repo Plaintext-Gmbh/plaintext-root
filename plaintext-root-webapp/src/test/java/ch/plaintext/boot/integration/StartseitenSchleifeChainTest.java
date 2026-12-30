@@ -306,6 +306,21 @@ class StartseitenSchleifeChainTest {
     }
 
     @Test
+    @DisplayName("Karte 3403: eine Seite ohne JSF ist als Startseite gueltig, fuer den Benutzer und fuer die Instanz")
+    void seiteEinesControllersAlsStartseite() {
+        String eigene = login(benutzer("api-token.html"));
+        assertTrue(location(get("/", eigene, MediaType.TEXT_HTML_VALUE)).endsWith("/api-token.html"));
+        assertEquals(200, get("/api-token.html", eigene, MediaType.TEXT_HTML_VALUE).getStatusCode().value());
+        String session = login(benutzer(""));
+        try {
+            homeSeite.speichern("api-token.html", false, true, java.util.Map.of());
+            assertTrue(location(get("/", session, MediaType.TEXT_HTML_VALUE)).endsWith("/api-token.html"));
+        } finally {
+            homeSeite.zuruecksetzen();
+        }
+    }
+
+    @Test
     @DisplayName("Karte 3340: alte Adressen fuehren ROOT zu den Einstellungen, alle anderen kommen nicht hinein")
     void alteAdressen() {
         String root = login(benutzer("", "root"));

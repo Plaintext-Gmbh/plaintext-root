@@ -17,6 +17,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
 import org.springframework.util.function.SingletonSupplier;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import java.io.IOException;
@@ -32,9 +34,11 @@ import java.util.stream.Collectors;
 @Configuration
 public class UrlRewriteConfig {
 
+    private static final String CONTROLLER = "requestMappingHandlerMapping";
+
     @Bean
     public FilterRegistrationBean<HtmlToXhtmlRewriteFilter> htmlRewriteFilter(
-            @Qualifier("requestMappingHandlerMapping") ObjectProvider<RequestMappingHandlerMapping> controller) {
+            @Qualifier(CONTROLLER) ObjectProvider<RequestMappingHandlerMapping> controller) {
         FilterRegistrationBean<HtmlToXhtmlRewriteFilter> registration = new FilterRegistrationBean<>();
         registration.setFilter(new HtmlToXhtmlRewriteFilter(
                 SingletonSupplier.of(() -> controllerSeiten(controller.getIfAvailable()))));
@@ -77,6 +81,13 @@ public class UrlRewriteConfig {
                 return bean;
             }
         };
+    }
+
+    /** Karte 3403: is {@code adresse} ({@code /x.html}) the page of a controller? {@code false} without a Spring context. */
+    public static boolean istControllerSeite(ServletContext servletContext, String adresse) {
+        WebApplicationContext spring = WebApplicationContextUtils.getWebApplicationContext(servletContext);
+        return spring != null && spring.containsBean(CONTROLLER)
+                && controllerSeiten(spring.getBean(CONTROLLER, RequestMappingHandlerMapping.class)).contains(adresse);
     }
 
     /** Karte 3062: fest zugeordnete .html-Adressen der Controller; sie sind keine JSF-Seiten. */
