@@ -42,6 +42,9 @@ It hands out a copy or a detached object, never the managed entity: Spring fills
 After writing: `redirect:` to the page with the flash attribute `meldung` (`Meldung.info(…)`, `Meldung.fehler(…)`). The frame
 translates title and text; values become placeholders in the CSV of the module ([translations](../TRANSLATIONS.md)).
 
+A secret that is shown once (a new API token) is the exception: answer the POST with the page and `Cache-Control: no-store`. A flash
+attribute would store it in the session (`ApiTokenSeite`).
+
 **2. Template** under `src/main/resources/templates/<module>/`. `huelle/seite` brings menu, header, settings and footer.
 
 ```html
@@ -61,6 +64,10 @@ translates title and text; values become placeholders in the CSV of the module (
 | `fehler(feld)` | error below a field |
 | `<select data-pt-suche>` | selection with a search field; all entries come with the page, meant for up to a few thousand |
 | `th:hx-confirm="${i18n.text('…')}"` on a form | question before an action |
+| `class="pt-kasten"` with `<details>` and `<summary class="pt-eintrag">` | list whose entries unfold, details as `<dl class="pt-daten">` |
+| `<fieldset class="pt-wahl">`, `class="pt-eingabe"` | choice as cards, field with label above and hint below |
+| `data-pt-kopie="<id>"`, `data-pt-kopiert="…"` on a button | copies the text of that element, then shows the second text |
+| `<input type="search" data-pt-filter>` before `label.pt-haken` | search in a list of checkboxes |
 | `class="pt-tabelle"`, `th:data-titel`, `pt-mobil-aus` | table that turns into cards on a phone |
 
 **4. Texts** in German through `${i18n.text('…')}`; en, fr and it in `src/main/resources/i18n/<module>.csv`.
@@ -85,6 +92,7 @@ inside a text. Put such a value into a variable with `th:with` first.
 - **`*.html` and JSF**: `UrlRewriteConfig` forwards `.html` to `.xhtml` unless a controller serves the address (a JSF page of the same name wins), and takes
   `*.html` away from the FacesServlet. An entry `"*.html"` under `joinfaces.faces-servlet.url-mappings` in the
   `application.yml` of an instance has no effect any more and can be removed at leisure.
+- **Old addresses**: once a page has moved here from JSF and its `.xhtml` file is gone, `UrlRewriteConfig` leads `x.xhtml` to `x.html`.
 - **Tour**: [TOUREN.md](TOUREN.md) applies, with `seite=/vertraege.html`.
 - **htmx** is served from the template module, version in `NOTICE`; no CDN, no `eval` (`allowEval: false`).
 

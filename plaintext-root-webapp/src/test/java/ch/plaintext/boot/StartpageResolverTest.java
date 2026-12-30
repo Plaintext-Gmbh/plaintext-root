@@ -151,4 +151,25 @@ class StartpageResolverTest {
         assertEquals("index.html", StartpageResolver.resolve(ohne, SEITEN, "//evil.example/x.html"));
         assertEquals("index.html", StartpageResolver.resolve(ohne, SEITEN, "https://evil.example/"));
     }
+
+    /** Karte 3403: a page without JSF has no xhtml file and is still a valid start page. */
+    @Test
+    void existsIn_kenntSeitenEinesControllers() {
+        var controller = org.mockito.Mockito.mock(org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.class);
+        org.mockito.Mockito.when(controller.getHandlerMethods()).thenReturn(java.util.Map.of(
+                org.springframework.web.servlet.mvc.method.RequestMappingInfo.paths("/api-token.html", "/kunden/beliebig.html").build(),
+                org.mockito.Mockito.mock(org.springframework.web.method.HandlerMethod.class)));
+        var spring = org.mockito.Mockito.mock(org.springframework.web.context.WebApplicationContext.class);
+        org.mockito.Mockito.when(spring.containsBean("requestMappingHandlerMapping")).thenReturn(true);
+        org.mockito.Mockito.when(spring.getBean("requestMappingHandlerMapping",
+                org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping.class)).thenReturn(controller);
+        var ctx = new org.springframework.mock.web.MockServletContext();
+        ctx.setAttribute(org.springframework.web.context.WebApplicationContext.ROOT_WEB_APPLICATION_CONTEXT_ATTRIBUTE, spring);
+
+        var exists = StartpageResolver.existsIn(ctx);
+        org.junit.jupiter.api.Assertions.assertTrue(exists.test("api-token.html?dialog=neu"));
+        org.junit.jupiter.api.Assertions.assertTrue(exists.test("api-token.xhtml"), "saved with the old address");
+        org.junit.jupiter.api.Assertions.assertTrue(exists.test("kunden/beliebig.html"));
+        org.junit.jupiter.api.Assertions.assertFalse(exists.test("gibtesnicht.html"));
+    }
 }

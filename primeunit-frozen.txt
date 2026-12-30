@@ -14,14 +14,12 @@
 0 el-anfuehrungszeichen *
 0 el-geschlossen *
 0 el-im-kommentar *
-1 el-im-kommentar plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/resources/menu.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/colText.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/seitenkopf.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | -
 0 fester-text *
-1 fester-text plaintext-admin-apitoken/src/main/resources/META-INF/resources/api-token.xhtml | li #text
 2 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | h:outputText value
 1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p #text
 6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel

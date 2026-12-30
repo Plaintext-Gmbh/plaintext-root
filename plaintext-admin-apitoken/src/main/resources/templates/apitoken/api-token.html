@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--/* Karte 3403: eigene API-Tokens, Liste zuerst. Controller: ApiTokenSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('API-Tokens')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('API-Tokens')}, ${i18n.text('Ein Token gibt einem Programm Zugriff in Ihrem Namen, ohne Ihr Passwort.')}, ~{::#neu})}">
+        <a id="neu" class="pt-knopf pt-hauptaktion" th:href="@{${adresse}(aktion=neu)}"><i class="pi pi-plus" aria-hidden="true"></i><span th:text="${i18n.text('Neues Token')}"></span></a>
+    </header>
+
+    <div th:if="${tokens.isEmpty()}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Sie haben noch keine API-Tokens erstellt.')}, ${i18n.text('Mit «Neues Token» legen Sie das erste an.')})}"></div></div>
+    <div th:unless="${tokens.isEmpty()}" class="pt-kasten" id="tokens">
+        <details th:each="t : ${tokens}" th:with="bis=${#temporals.format(t.bis, 'dd.MM.yyyy')}, nutzung=${t.zuletzt == null ? i18n.text('Noch nie') : #temporals.format(t.zuletzt, 'dd.MM.yyyy HH:mm')}">
+            <summary class="pt-eintrag">
+                <span class="pt-eintrag-icon"><i class="pi pi-key" aria-hidden="true"></i></span>
+                <span class="pt-eintrag-text">
+                    <strong th:text="${t.name}"></strong>
+                    <small th:text="|${i18n.text(t.darf)}, ${(t.abgelaufen ? i18n.text('abgelaufen am %1') : i18n.text('gültig bis %1')).replace('%1', bis ?: '-')}|"></small>
+                    <small th:text="|${i18n.text('Zuletzt verwendet')}: ${nutzung}|"></small>
+                </span>
+                <span class="pt-chip" th:classappend="${t.abgelaufen ? 'pt-chip-fehler' : (t.bald ? 'pt-chip-warnung' : 'pt-chip-ok')}"
+                      th:text="${t.abgelaufen ? i18n.text('abgelaufen') : (t.bis == null ? '-' : (t.tage == 0 ? i18n.text('läuft heute ab') : (t.tage == 1 ? i18n.text('läuft morgen ab') : (t.bald ? i18n.text('läuft in %1 Tagen ab') : i18n.text('noch %1 Tage')).replace('%1', '' + t.tage))))}"></span>
+                <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="pt-eintrag-inhalt">
+                <dl class="pt-daten">
+                    <dt th:text="${i18n.text('E-Mail')}"></dt><dd th:text="${t.email ?: '-'}"></dd>
+                    <dt th:text="${i18n.text('Zugriff')}"></dt><dd th:text="|${i18n.text(t.darf)}${t.scope == null ? '' : ' (' + t.scope + ')'}|"></dd>
+                    <dt th:text="${i18n.text('Module')}"></dt><dd th:text="${t.module.isEmpty() ? i18n.text('alle Module') : #strings.listJoin(t.module, ', ')}"></dd>
+                    <dt th:text="${i18n.text('Gültig bis')}"></dt><dd th:text="${t.bis == null ? '-' : #temporals.format(t.bis, 'dd.MM.yyyy HH:mm')}"></dd>
+                    <dt th:text="${i18n.text('Zuletzt verwendet')}"></dt><dd th:text="${nutzung}"></dd>
+                    <dt th:text="${i18n.text('Verwendet')}"></dt><dd th:text="|${t.anzahl}x|"></dd>
+                    <dt th:text="${i18n.text('Erstellt')}"></dt><dd th:text="${t.erstellt == null ? '-' : #temporals.format(t.erstellt, 'dd.MM.yyyy HH:mm')}"></dd>
+                </dl>
+                <div class="pt-reihe">
+                    <form method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('«%1» erneuern? Das alte Token gilt sofort nicht mehr. Name, Rechte, Module und Dauer bleiben gleich.').replace('%1', t.name)}">
+                        <input type="hidden" name="aktion" value="erneuern"/><input type="hidden" name="id" th:value="${t.id}"/>
+                        <button class="pt-knopf pt-knopf-leise"><i class="pi pi-refresh" aria-hidden="true"></i><span th:text="${i18n.text('Erneuern')}"></span></button>
+                    </form>
+                    <form method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('«%1» widerrufen? Wer dieses Token benutzt, verliert sofort den Zugang. Das lässt sich nicht rückgängig machen.').replace('%1', t.name)}">
+                        <input type="hidden" name="aktion" value="widerrufen"/><input type="hidden" name="id" th:value="${t.id}"/>
+                        <button class="pt-knopf pt-knopf-gefahr"><i class="pi pi-ban" aria-hidden="true"></i><span th:text="${i18n.text('Widerrufen')}"></span></button>
+                    </form>
+                </div>
+            </div>
+        </details>
+    </div>
+
+    <!--/* Karte 3194: Ablaufdaten im Kalender, ausgewählt wird auf der Seite der Verbindungen */-->
+    <section th:if="${kalender}" class="pt-karte" id="kalender">
+        <h2><i class="pi pi-calendar" aria-hidden="true"></i> <span th:text="${i18n.text('Ablauf im Kalender')}"></span></h2>
+        <p th:text="${i18n.text('Lassen Sie sich im Kalender an den Ablauf Ihrer Tokens erinnern: Veröffentlichen Sie unter «Verbindungen» den Eintrag «Ablauf meiner API-Tokens» nur für sich und abonnieren Sie ihn in einen Kalender.')}"></p>
+        <p class="pt-hinweis" th:text="${i18n.text('Die Namen der Tokens stehen dann auch auf Geräten, die mit diesem Kalender verbunden sind. Der Token selbst kommt nie in den Kalender.')}"></p>
+        <a class="pt-knopf pt-knopf-leise" th:href="@{/verbindungen.html}" th:text="${i18n.text('Verbindungen öffnen')}"></a>
+    </section>
+
+    <details class="pt-aufklappen" id="technik">
+        <summary th:text="${i18n.text('Technische Details')}"></summary>
+        <ul>
+            <li>Format: JWT (JSON Web Token, RFC 7519)</li>
+            <li th:text="${i18n.text('Signatur: RS256 (RSA mit SHA-256, RFC 7518)')}"></li>
+            <li th:text="${i18n.text('Gültigkeit: 7-365 Tage (konfigurierbar)')}"></li>
+            <li th:text="${i18n.text('Sicherheit: Token wird nur einmalig angezeigt, nur der Hash wird gespeichert')}"></li>
+            <li th:text="${i18n.text('Enthält: User-ID, Mandat, E-Mail, Token-Name')}"></li>
+        </ul>
+    </details>
+
+    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Neues Token')}, @{${adresse}}, ~{::#formular})}">
+        <form id="formular" method="post" th:action="@{${adresse}}" th:object="${neu}">
+            <p th:if="${scopes.isEmpty()}" class="pt-hinweisbox pt-hinweisbox-warnung" th:text="${i18n.text('Für Ihre Rollen sind in dieser Anwendung keine API-Tokens freigegeben.')}"></p>
+            <th:block th:unless="${scopes.isEmpty()}">
+                <div class="pt-eingabe">
+                    <label for="name" th:text="${i18n.text('Wofür brauchen Sie es?')}"></label>
+                    <input type="text" th:field="*{name}" th:maxlength="${nameMax}" required autocomplete="off" aria-describedby="name-hilfe" th:placeholder="${i18n.text('z.B. Backup-Skript')}"/>
+                    <small id="name-hilfe" th:text="${i18n.text('Der Name hilft Ihnen später, das Token wiederzuerkennen.')}"></small>
+                    <p th:replace="~{huelle/bausteine :: fehler('name')}"></p>
+                </div>
+
+                <fieldset class="pt-wahl">
+                    <legend th:text="${i18n.text('Was darf das Token?')}"></legend>
+                    <label th:if="${scopes.contains('READ')}"><input type="radio" name="scope" value="READ" th:checked="*{scope == 'READ'}"/><span><strong th:text="${i18n.text('Nur lesen')}"></strong><small th:text="${i18n.text('Daten abrufen, nichts verändern (READ)')}"></small></span></label>
+                    <label th:if="${scopes.contains('WRITE')}"><input type="radio" name="scope" value="WRITE" th:checked="*{scope == 'WRITE'}"/><span><strong th:text="${i18n.text('Lesen und ändern')}"></strong><small th:text="${i18n.text('Zusätzlich erfassen und ändern (WRITE)')}"></small></span></label>
+                    <label th:if="${scopes.contains('ADMIN')}"><input type="radio" name="scope" value="ADMIN" th:checked="*{scope == 'ADMIN'}"/><span><strong th:text="${i18n.text('Alles, auch löschen')}"></strong><small th:text="${i18n.text('Voller Zugriff (ADMIN). Nur wählen, wenn es wirklich nötig ist.')}"></small></span></label>
+                </fieldset>
+                <p th:if="${!scopes.contains('ADMIN')}" class="pt-hinweis" th:text="${i18n.text('Sie sehen nur Stufen, die Ihre Rolle erlaubt.')}"></p>
+                <p th:replace="~{huelle/bausteine :: fehler('scope')}"></p>
+
+                <fieldset class="pt-wahl pt-wahl-quer">
+                    <legend th:text="${i18n.text('Wie lange gilt es?')}"></legend>
+                    <label><input type="radio" name="dauer" value="30" th:checked="*{dauer == '30'}"/><strong th:text="${i18n.text('30 Tage')}"></strong></label>
+                    <label><input type="radio" name="dauer" value="90" th:checked="*{dauer == '90'}"/><strong th:text="${i18n.text('90 Tage')}"></strong></label>
+                    <label><input type="radio" name="dauer" value="365" th:checked="*{dauer == '365'}"/><strong th:text="${i18n.text('1 Jahr')}"></strong></label>
+                    <label><input type="radio" name="dauer" value="frei" th:checked="*{dauer == 'frei'}"/><strong th:text="${i18n.text('Andere')}"></strong></label>
+                </fieldset>
+                <div class="pt-eingabe" data-pt-frei th:hidden="*{dauer != 'frei'}">
+                    <label for="tage" th:text="${i18n.text('Tage (7 bis 365)')}"></label>
+                    <input type="number" th:field="*{tage}" th:min="${tageMin}" th:max="${tageMax}" required/>
+                </div>
+                <p th:replace="~{huelle/bausteine :: fehler('tage')}"></p>
+                <p class="pt-hinweis" aria-live="polite" th:data-pt-ablauf="${i18n.text('Läuft ab am %1.')}"></p>
+
+                <!--/* Karte 3385: optional; mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module */-->
+                <details th:unless="${module.isEmpty()}" class="pt-aufklappen" id="module" th:open="${#fields.hasErrors('module')}">
+                    <summary><span th:text="${i18n.text('Auf Module begrenzen')}"></span>
+                        <span class="pt-chip pt-ohne-wahl" th:text="${i18n.text('alle Module')}"></span><span class="pt-chip pt-chip-info pt-mit-wahl" th:text="${i18n.text('begrenzt')}"></span></summary>
+                    <p class="pt-hinweis" th:text="${i18n.text('Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser Module.')}"></p>
+                    <input type="search" data-pt-filter th:placeholder="${i18n.text('Modul suchen')}" th:aria-label="${i18n.text('Modul suchen')}"/>
+                    <label th:each="m : ${module}" class="pt-haken"><input type="checkbox" name="module" th:value="${m}" th:checked="${neu.module != null and neu.module.contains(m)}"/><span th:text="${m}"></span></label>
+                </details>
+                <p th:replace="~{huelle/bausteine :: fehler('module')}"></p>
+            </th:block>
+
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button th:unless="${scopes.isEmpty()}" name="aktion" value="erstellen" class="pt-knopf" th:text="${i18n.text('Token erstellen')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+
+    <!--/* Karte 2991: steht nur in der Antwort auf den POST, nie in der Sitzung; nach Schliessen oder Neuladen ist es weg */-->
+    <th:block th:if="${einmal}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text(einmal.titel)}, @{${adresse}}, ~{::#einmal})}">
+        <div id="einmal">
+            <p class="pt-hinweisbox pt-hinweisbox-warnung"><strong th:text="${i18n.text('Jetzt kopieren.')}"></strong> <span th:text="${i18n.text('Aus Sicherheitsgründen sehen Sie dieses Token nur dieses eine Mal.')}"></span></p>
+            <p th:if="${einmal.zeile}"><strong th:text="${einmal.zeile.name}"></strong><br/>
+                <span th:text="|${i18n.text(einmal.zeile.darf)}, ${i18n.text('gültig bis %1').replace('%1', #temporals.format(einmal.zeile.bis, 'dd.MM.yyyy'))}|"></span></p>
+            <textarea id="jwt" class="pt-code" rows="4" readonly th:aria-label="${i18n.text('Ihr neues Token')}" th:text="${einmal.jwt}"></textarea>
+            <button type="button" class="pt-knopf pt-knopf-breit" data-pt-kopie="jwt" th:data-pt-kopiert="${i18n.text('Kopiert')}"><i class="pi pi-copy" aria-hidden="true"></i><span aria-live="polite" th:text="${i18n.text('Token kopieren')}"></span></button>
+            <details class="pt-aufklappen">
+                <summary th:text="${i18n.text('Beispiel mit curl')}"></summary>
+                <pre id="curl" class="pt-code" th:text="${einmal.curl}"></pre>
+                <button type="button" class="pt-knopf pt-knopf-leise" data-pt-kopie="curl" th:data-pt-kopiert="${i18n.text('Kopiert')}"><i class="pi pi-copy" aria-hidden="true"></i><span aria-live="polite" th:text="${i18n.text('curl kopieren')}"></span></button>
+            </details>
+            <div class="pt-reihe"><a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Ich habe es kopiert, schliessen')}"></a></div>
+        </div>
+    </dialog></th:block>
+</th:block>
+</html>

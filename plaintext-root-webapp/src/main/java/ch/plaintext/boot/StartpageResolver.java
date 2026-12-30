@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot;
 
+import ch.plaintext.boot.plugins.config.UrlRewriteConfig;
 import jakarta.servlet.ServletContext;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.GrantedAuthority;
@@ -157,7 +158,7 @@ public final class StartpageResolver {
 
     /**
      * Existence check against a servlet context: {@code a/b.html?x=1} exists if the Facelets view
-     * {@code /a/b.xhtml} is a resource of the context. Without a context every page counts as
+     * {@code /a/b.xhtml} is a resource of the context, or a controller serves {@code /a/b.html} (Karte 3403). Without a context every page counts as
      * existing (form check only, the behaviour before card 1331).
      *
      * @param servletContext the servlet context (may be {@code null})
@@ -175,7 +176,8 @@ public final class StartpageResolver {
             }
             String view = "/" + path.replaceFirst("\\.html$", ".xhtml");
             try {
-                return servletContext.getResource(view) != null;
+                return servletContext.getResource(view) != null
+                        || UrlRewriteConfig.istControllerSeite(servletContext, view.replaceFirst("\\.xhtml$", ".html"));
             } catch (MalformedURLException ignoriert) {
                 return false;
             }

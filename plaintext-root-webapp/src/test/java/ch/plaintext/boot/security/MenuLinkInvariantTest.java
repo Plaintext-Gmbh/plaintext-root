@@ -38,7 +38,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * <p>Checked is:
  * <ol>
  *   <li>every explicitly declared {@code @MenuAnnotation(link=...)} ends in {@code .html},</li>
- *   <li>the target view of every link exists as an {@code .xhtml} in the repository,</li>
+ *   <li>the target of every link exists in the repository, as an {@code .xhtml} or as the address of a controller
+ *       (Karte 3403; {@code PlaintextControllerSeiteTest} checks those pages in detail),</li>
  *   <li>every shipped view has a menu entry, an alias or an
  *       allowlist/system-page entry.</li>
  * </ol>
@@ -53,6 +54,9 @@ class MenuLinkInvariantTest {
 
     private static final String ANNOTATION = "@MenuAnnotation";
     private static final Pattern LINK_ATTRIBUT = Pattern.compile("\\blink\\s*=\\s*\"([^\"]*)\"");
+
+    private static final Pattern CONTROLLER = Pattern.compile("^@Controller\\b", Pattern.MULTILINE);
+    private static final Pattern ADRESSE = Pattern.compile("\"/([\\w/-]+\\.html)\"");
 
     /** Path components that mark a facelet as a fragment/template (not a callable page). */
     private static final List<String> FRAGMENT_MARKER = List.of("/includes/", "/templates/");
@@ -135,7 +139,8 @@ class MenuLinkInvariantTest {
     void jederMenueLinkZeigtAufEineExistierendeView() throws IOException {
         Path repoRoot = findeRepoRoot();
         Map<String, String> links = sammleMenueLinks(repoRoot);
-        Set<String> views = sammleViews(repoRoot).keySet();
+        Set<String> views = new TreeSet<>(sammleViews(repoRoot).keySet());
+        views.addAll(controllerSeiten(repoRoot));
 
         List<String> verstoesse = new ArrayList<>();
         links.forEach((link, quelle) -> {
@@ -146,7 +151,7 @@ class MenuLinkInvariantTest {
             if (LINKS_OHNE_VIEW.contains(kanonisch) || views.contains(kanonisch)) {
                 return;
             }
-            verstoesse.add(quelle + ": link=\"" + link + "\" -> keine View " + kanonisch + ".xhtml gefunden");
+            verstoesse.add(quelle + ": link=\"" + link + "\" -> weder View " + kanonisch + ".xhtml noch Controller gefunden");
         });
 
         if (!verstoesse.isEmpty()) {
@@ -268,6 +273,23 @@ class MenuLinkInvariantTest {
             return false;
         }
         return !composition.group(1).contains("template=");
+    }
+
+    /** Canonical names of the pages without JSF: the {@code "/….html"} addresses in the classes with {@code @Controller}. */
+    private Set<String> controllerSeiten(Path repoRoot) throws IOException {
+        Set<String> ergebnis = new TreeSet<>();
+        for (Path javaDir : verzeichnisse(repoRoot, JAVA_PFAD)) {
+            try (Stream<Path> stream = Files.walk(javaDir)) {
+                for (Path datei : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
+                    String inhalt = Files.readString(datei);
+                    if (CONTROLLER.matcher(inhalt).find()) {
+                        ADRESSE.matcher(inhalt).results()
+                                .forEach(m -> ergebnis.add(PageAccessGuardService.kanonisch(m.group(1))));
+                    }
+                }
+            }
+        }
+        return ergebnis;
     }
 
     /** Declared link -> "module/class". Only explicitly set {@code link} attributes. */

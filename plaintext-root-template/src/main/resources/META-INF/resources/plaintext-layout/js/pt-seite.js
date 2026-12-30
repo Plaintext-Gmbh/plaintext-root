@@ -1,4 +1,4 @@
-/* Karte 3159: Verhalten der Hülle templates/huelle/seite.html rund um htmx: Dialog, Rückfrage, Datum, Auswahl mit Suchfeld. */
+/* Karte 3159: Verhalten der Hülle templates/huelle/seite.html rund um htmx: Dialog, Rückfrage, Datum, Auswahl mit Suchfeld, Kopieren. */
 (function () {
     'use strict';
 
@@ -106,6 +106,7 @@
 
     function aufbereiten() {
         document.querySelectorAll('select[data-pt-suche]:not([hidden])').forEach(suchfeld);
+        ablauf();
         dialogeOeffnen();
     }
     document.addEventListener('DOMContentLoaded', aufbereiten);
@@ -205,4 +206,46 @@
         fehler(document.body.dataset.ptFehler + ' (' + e.detail.xhr.status + ')');
     });
     document.addEventListener('htmx:sendError', function () { fehler(document.body.dataset.ptOffline); });
+
+    // Gültigkeit in Tagen (Felder «dauer» und «tage»): das freie Feld gilt nur bei «frei», darunter steht der Tag des Ablaufs.
+    function ablauf() {
+        document.querySelectorAll('[data-pt-ablauf]').forEach(function (text) {
+            var f = text.closest('form'), wahl = f.querySelector('[name=dauer]:checked'), tage = f.elements.tage, frei = !!wahl && wahl.value === 'frei';
+            tage.closest('[data-pt-frei]').hidden = !frei;
+            tage.disabled = !frei; // sonst hielte ein verstecktes, ungültiges Feld das Formular auf
+            var t = new Date();
+            t.setDate(t.getDate() + Number(frei ? tage.value : wahl && wahl.value));
+            text.hidden = !wahl || (frei && !(tage.value && tage.checkValidity()));
+            text.textContent = text.dataset.ptAblauf.replace('%1',
+                [t.getDate(), t.getMonth() + 1].map(function (n) { return String(n).padStart(2, '0'); }).join('.') + '.' + t.getFullYear());
+        });
+    }
+    document.addEventListener('input', function (e) {
+        ablauf();
+        // Suche in einer Liste von Kästchen; gewählte bleiben sichtbar.
+        if (e.target.matches('[data-pt-filter]')) {
+            e.target.parentNode.querySelectorAll('.pt-haken').forEach(function (l) {
+                l.hidden = norm(l.textContent).indexOf(norm(e.target.value)) < 0 && !l.querySelector(':checked');
+            });
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && e.target.matches('[data-pt-filter]')) { e.preventDefault(); }
+    });
+
+    // Kopieren: data-pt-kopie nennt die id des Elements mit dem Text. Ohne https fehlt navigator.clipboard, dann der alte Weg.
+    document.addEventListener('click', function (e) {
+        var knopf = e.target.closest('[data-pt-kopie]');
+        if (!knopf) { return; }
+        var quelle = document.getElementById(knopf.dataset.ptKopie);
+        function fertig() { knopf.querySelector('span').textContent = knopf.dataset.ptKopiert; }
+        function markiert() {
+            window.getSelection().removeAllRanges();
+            if (quelle.select) { quelle.select(); } else { window.getSelection().selectAllChildren(quelle); }
+            if (document.execCommand('copy')) { fertig(); }
+        }
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(quelle.value || quelle.textContent).then(fertig, markiert);
+        } else { markiert(); }
+    });
 })();
