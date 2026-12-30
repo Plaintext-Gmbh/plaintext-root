@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.web;
 
+import org.primefaces.PrimeFaces;
 import ch.plaintext.settings.ISetupConfigService;
 import lombok.Setter;
 import ch.plaintext.boot.StartpageResolver;
@@ -326,6 +327,16 @@ public class MyUserBackingBean implements Serializable {
             } catch (Exception e) {
                 log.error("Error redirecting to access denied page", e);
             }
+            return;
+        }
+        FacesContext faces = FacesContext.getCurrentInstance();
+        String id = faces == null || faces.isPostback() ? null : faces.getExternalContext().getRequestParameterMap().get("id");
+        if (id != null) { // Karte 3425: link from the settings; only an account of the list the caller sees anyway
+            init();
+            users.stream().filter(u -> id.equals(String.valueOf(u.getId()))).findFirst().ifPresent(u -> {
+                edit(u);
+                PrimeFaces.current().executeScript("PF('dlg').show()");
+            });
         }
     }
 

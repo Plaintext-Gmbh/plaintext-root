@@ -127,6 +127,10 @@
                                     <p:commandButton id="passkeyNeueSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check" rendered="#{setupBackingBean.passkeyRueckfrage == null}"
                                                      actionListener="#{setupBackingBean.passkeyMitAdresse(false)}" process="passkeyNeueAdresse @this" update="wege"/>
                             </h:panelGroup>
+                            <ui:include src="/includes/setup-ausgenommen.xhtml">
+                                <ui:param name="liste" value="#{setupBackingBean.ohnePasskey}"/>
+                                <ui:param name="kennung" value="passkey"/>
+                            </ui:include>
                         </div>
                         <p:toggleSwitch id="passkeyLoginEnabled" value="#{setupBackingBean.passkeyLoginEnabled}">
                             <p:ajax event="change" listener="#{setupBackingBean.schalte('PASSKEY')}" process="@this" update="wege"/>
@@ -145,6 +149,10 @@
                             <ui:include src="/includes/setup-mailkonto.xhtml">
                                 <ui:param name="schalter" value="EMAIL"/>
                                 <ui:param name="kennung" value="emailLogin"/>
+                            </ui:include>
+                            <ui:include src="/includes/setup-ausgenommen.xhtml">
+                                <ui:param name="liste" value="#{setupBackingBean.ohneEmail}"/>
+                                <ui:param name="kennung" value="email"/>
                             </ui:include>
                         </div>
                         <p:toggleSwitch id="emailLoginEnabled" value="#{setupBackingBean.emailLoginEnabled}" disabled="#{setupBackingBean.emailCode}">

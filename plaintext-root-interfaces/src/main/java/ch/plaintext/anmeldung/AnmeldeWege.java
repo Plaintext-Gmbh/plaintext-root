@@ -5,6 +5,8 @@ package ch.plaintext.anmeldung;
 
 import ch.plaintext.modules.ModulApi;
 
+import java.io.Serializable;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -76,6 +78,16 @@ public interface AnmeldeWege {
 
     /** The switch is on and nothing is missing; only then the settings page shows «Ein». */
     boolean wirkt(Weg weg);
+
+    /** An account as the settings page names it. */
+    record Konto(long id, String name, String mandat) implements Serializable {
+    }
+
+    /**
+     * Karte 3425: the open accounts of all tenants that may not use {@code weg} although it is on, because of the tick
+     * «Nur über OpenID anmelden» in the user administration. Only for ROOT, the caller checks that.
+     */
+    List<Konto> ausgenommen(Weg weg);
 
     /** {@code plaintext.login.notzugang=true}: ROOT accounts may use the password although the way is off. */
     boolean notzugang();

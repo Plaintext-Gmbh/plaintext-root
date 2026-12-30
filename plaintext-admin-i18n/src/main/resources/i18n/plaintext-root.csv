@@ -383,12 +383,6 @@ Benutzer Details;it;Dettagli dell'utente
 Benutzername ist erforderlich;en;Username is required
 Benutzername ist erforderlich;fr;Le nom d'utilisateur est obligatoire
 Benutzername ist erforderlich;it;Il nome utente è obbligatorio
-Ohne Passwort (nur OIDC);en;Without password (OIDC only)
-Ohne Passwort (nur OIDC);fr;Sans mot de passe (OIDC uniquement)
-Ohne Passwort (nur OIDC);it;Senza password (solo OIDC)
-Login nur über OIDC möglich;en;Login only possible via OIDC
-Login nur über OIDC möglich;fr;Connexion possible uniquement via OIDC
-Login nur über OIDC möglich;it;Accesso possibile solo tramite OIDC
 Passwort;en;Password
 Passwort;fr;Mot de passe
 Passwort;it;Password

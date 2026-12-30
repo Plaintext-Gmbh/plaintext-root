@@ -19,7 +19,7 @@ graph LR
 |---|---|---|---|
 | Passkey | `PASSKEY_LOGIN_ENABLED` (off after the update) | the address of the instance (see *Passkeys*); a passkey the user created under «Mein Profil» | no button, no section on the profile; `/login/webauthn` and `/webauthn/**` are refused |
 | Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, and no way to set a password (see *Password off*); `POST /login` and `/password-reset` are refused |
-| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; self-registration for new addresses. The one switch for the mail: every open account of every tenant receives it. Which way an «OpenID only» account may use besides OpenID stands in one place, `MyUserDetailsService.NUR_OPENID`: the passkey, not the e-mail | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
+| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; self-registration for new addresses. The one switch for the mail: every open account of every tenant receives it. Which way an «OpenID only» account may use besides OpenID stands in one place, `MyUserDetailsService.NUR_OPENID`: the passkey, not the e-mail. The switch lists these accounts (`AnmeldeWege.ausgenommen`), only for ROOT | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
 | OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
 
 - **What is off is refused by the server** (`AnmeldeWegeFilter`, before the sign-in filters of Spring Security), not only

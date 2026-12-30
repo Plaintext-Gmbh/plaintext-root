@@ -24,11 +24,13 @@ exhaustive.
 - Karte 3425: «Passwort-Reset per Link» and «Selbst-Registrierung» stand below their way and have no effect without it, also on the
   server and for links already sent. With the password way off nobody can set a password any more: profile, reset, user
   administration, registration. New accounts need none then. Stored passwords and the emergency access stay.
-- Karte 3425: accounts «Login nur über OIDC» may create and use passkeys. **When somebody leaves, lock the account in the user
+- Karte 3425: accounts with the tick «Nur über OpenID anmelden» (was «Ohne Passwort (nur OIDC)») may create and use passkeys. **When somebody leaves, lock the account in the user
   administration as well**; it now shows how many passkeys an account has. A locked account stays out.
-- Karte 3425: sending and redeeming a sign-in mail follow one rule, `MyUserDetailsService.darf(account, way)`. An account «Login nur
-  über OIDC» got the mail, but its code and link always failed with the advice to try again; now it gets none, the user
+- Karte 3425: sending and redeeming a sign-in mail follow one rule, `MyUserDetailsService.darf(account, way)`. Such an
+  account got the mail, but its code and link always failed with the advice to try again; now it gets none, the user
   administration says so at «Link senden», and whoever holds a right code of an account that may not use it reads that it never will.
+- Karte 3425: the switch of a way names the accounts it does not count for because of that tick, with a link to each (only ROOT).
+  `useradmin.html?id=<id>` opens an account of the visible list.
 - Karte 3425: `ISetupConfigService.isPasswordManagementEnabled` ignores the tenant, like the other switches.
 
 ### Removed

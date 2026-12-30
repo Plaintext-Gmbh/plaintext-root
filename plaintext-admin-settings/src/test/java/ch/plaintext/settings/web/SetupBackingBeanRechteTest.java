@@ -262,6 +262,21 @@ class SetupBackingBeanRechteTest {
         assertEquals(7L, bean.getOidcAutoRedirectConfigId());
     }
 
+    /** Karte 3425: names of accounts only for ROOT, and only while the way is on. */
+    @Test
+    void ausgenommeneKontenNurFuerRootUndNurWennAn() {
+        when(wege.ausgenommen(Weg.EMAIL)).thenReturn(List.of(new AnmeldeWege.Konto(5, "nur@example.com", "alpha")));
+        when(wege.wirkt(Weg.EMAIL)).thenReturn(true);
+        bean.loadData();
+        assertTrue(bean.getOhneEmail().isEmpty(), "ADMIN");
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        bean.loadData();
+        assertEquals(1, bean.getOhneEmail().size());
+        when(wege.wirkt(Weg.EMAIL)).thenReturn(false);
+        bean.loadData();
+        assertTrue(bean.getOhneEmail().isEmpty(), "way off");
+    }
+
     private void alsRootMitAllenWegen() {
         when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
         when(wege.wirkt(any())).thenReturn(true);

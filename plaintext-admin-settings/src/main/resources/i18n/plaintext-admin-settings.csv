@@ -513,3 +513,6 @@ Ausgeschaltet, gilt ab sofort.;it;Modo disattivato, da subito non vale più.
 Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;en;The address for passkeys counts only in the tenant "global" and as a public address with https, without a path.
 Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;fr;L'adresse pour les clés d'accès n'est valable que dans le mandant « global » et comme adresse publique en https, sans chemin.
 Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;it;L'indirizzo per le passkey vale solo nel mandante «global» e come indirizzo pubblico con https, senza percorso.
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;en;Does not count for accounts with the tick «Sign in with OpenID only»:
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;fr;Ne vaut pas pour les comptes avec la case «Connexion uniquement par OpenID» :
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;it;Non vale per gli account con la casella «Accesso solo tramite OpenID»:

@@ -221,6 +221,49 @@ class AnmeldeSchalterPlaywrightIT {
         }
     }
 
+    /** Karte 3425: who the e-mail way does not count for, with the way to the account; a locked one is not listed. */
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 390"})
+    void kontenNurUeberOpenIdStehenAmSchalter(String modus, int breite) {
+        when(sender.listGlobalAccounts()).thenReturn(List.of(new SystemMailAccount(7L, "Versand", "post@example.com")));
+        setup.speichereAppweit("default", c -> c.setSystemMailAccountId(7L));
+        jdbc.update("INSERT INTO setting (setting_key, mandat, setting_value, value_type, created_date) VALUES (?, 'global', 'https://app.example.com', 'STRING', now())",
+                SettingsKeys.LOGIN_PASSKEY_ADRESSE);
+        jdbc.update("DELETE FROM my_user_entity WHERE passwordless = TRUE");
+        nurOpenId("nur-openid@example.com");
+        jdbc.update("UPDATE my_user_entity SET gesperrt = TRUE WHERE id = ?", nurOpenId("zu@example.com").getId());
+        Page root = einstellungen("as-nur-" + modus + breite, modus, breite);
+        assertThat(root.locator("#fm\\:ausgenommen_email")).hasCount(0);
+        root.click(schalter("passkeyLoginEnabled"));
+        assertThat(root.locator(".ui-growl-item").last()).containsText("Eingeschaltet"); // the answer draws the switches anew
+        root.click(schalter("emailLoginEnabled"));
+        assertThat(root.locator("#fm\\:ausgenommen_email strong")).containsText(": 1");
+        assertThat(root.locator("#fm\\:ausgenommen_email li")).hasText("nur-openid@example.com (alpha)");
+        assertThat(root.locator("#fm\\:ausgenommen_passkey")).hasCount(0);
+        bild(root, "ausgenommen", modus, breite);
+
+        root.click("#fm\\:ausgenommen_email a");
+        assertThat(root.locator("#fm\\:username")).isVisible();
+        assertThat(root.locator("#fm\\:username")).hasValue("nur-openid@example.com");
+        assertThat(root.locator("#fm\\:passwordlessChk_input")).isChecked();
+        assertThat(root.locator("#fm\\:dlg")).containsText("Passwort und Anmeldung per E-Mail gehen nicht");
+        assertThat(root.locator("#fm\\:dlg")).not().containsText("Link senden");
+        root.waitForTimeout(400);
+        root.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/anmeldeschalter", "benutzer-" + modus + "-" + breite + ".png")));
+        root.navigate(url("/useradmin.html?id=999999999"));
+        assertThat(root.locator("#fm\\:username")).not().isVisible();
+    }
+
+    private MyUserEntity nurOpenId(String name) {
+        MyUserEntity user = new MyUserEntity();
+        user.setUsername(name);
+        user.setPassword("");
+        user.setPasswordless(true);
+        user.setMandat("alpha");
+        user.addRole("USER");
+        return konten.save(user);
+    }
+
     /** Creates a passkey on the own profile. */
     private void passkeyImProfil(Page seite) {
         seite.navigate(url("/myuser.html?dialog=passkeys"));

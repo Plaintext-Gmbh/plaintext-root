@@ -236,4 +236,17 @@ class AnmeldeWegeImplTest {
                 "Passkey allein haelt niemanden drin: alle anderen aus wird abgelehnt");
         assertDoesNotThrow(() -> wege.pruefeSchalter(true, false, false, 1L), "der Passkey-Schalter darf immer aus");
     }
+
+    /** Karte 3425: the page names exactly the accounts the sign-in refuses; the passkey stays open for them. */
+    @Test
+    void ausgenommenNachDerRegelDerAnmeldung() {
+        MyUserEntity k = new MyUserEntity();
+        k.setId(5L);
+        k.setUsername("nur@example.com");
+        k.setMandat("alpha");
+        k.setPasswordless(true);
+        when(konten.findByPasswordlessTrueAndGesperrtFalseOrderByUsername()).thenReturn(List.of(k));
+        assertEquals(List.of(new AnmeldeWege.Konto(5, "nur@example.com", "alpha")), wege.ausgenommen(Weg.EMAIL));
+        assertEquals(List.of(), wege.ausgenommen(Weg.PASSKEY));
+    }
 }

@@ -148,6 +148,10 @@ public class SetupBackingBean implements Serializable {
     @Autowired(required = false)
     private transient AnmeldeWege anmeldeWege;
 
+    /** Karte 3425: the accounts a way does not count for although it is on, read together with the switches. */
+    private List<AnmeldeWege.Konto> ohnePasskey = List.of();
+    private List<AnmeldeWege.Konto> ohneEmail = List.of();
+
     /** Karte 3156: on such an instance the e-mail way is always on, the switch only shows it. */
     @Value("#{'${plaintext.login.art:}' == 'email-code'}")
     private boolean emailCode;
@@ -246,6 +250,13 @@ public class SetupBackingBean implements Serializable {
         passkeyEingabe = anmeldeWege == null ? "" : anmeldeWege.passkeyVorschlag();
         passkeyRueckfrage = null;
         mailkontoWahl = null;
+        ohnePasskey = ausgenommen(Weg.PASSKEY, passkeyLoginEnabled);
+        ohneEmail = ausgenommen(Weg.EMAIL, emailLoginEnabled);
+    }
+
+    /** Names of accounts of all tenants: only for ROOT, and only while the way is on. */
+    private List<AnmeldeWege.Konto> ausgenommen(Weg weg, boolean an) {
+        return an && anmeldeWege != null && isRoot() ? anmeldeWege.ausgenommen(weg) : List.of();
     }
 
     private boolean gespeichert(Schalter s) {

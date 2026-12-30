@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -23,6 +24,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.net.URI;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -112,6 +114,12 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
     @Override
     public boolean wirkt(Weg weg) {
         return offen(weg) && fehlt(weg) == null;
+    }
+
+    @Override
+    public List<Konto> ausgenommen(Weg weg) {
+        return konten.findByPasswordlessTrueAndGesperrtFalseOrderByUsername().stream().filter(k -> !MyUserDetailsService.darf(k, weg))
+                .map(k -> new Konto(k.getId(), k.getUsername(), k.getMandat())).toList();
     }
 
     public boolean emailCode() {

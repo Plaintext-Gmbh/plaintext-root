@@ -31,8 +31,8 @@ public class MyUserDetailsService implements org.springframework.security.core.u
     public static final String MUST_CHANGE_PASSWORD_AUTHORITY = "PROPERTY_MUSTCHANGEPASSWORD";
 
     /**
-     * Karte 3425: what an «OpenID only» account may use. The passkey is decided (Daniel, 30.12.2026); add {@code Weg.EMAIL}
-     * here to let it sign in by e-mail as well, nothing else has to change.
+     * Karte 3425 (Daniel, 30.12.2026): what an account with the tick «Nur über OpenID anmelden» may use: its own passkey, neither
+     * password nor e-mail. The settings page names these accounts at the switch, from the same rule.
      */
     private static final Set<Weg> NUR_OPENID = EnumSet.of(Weg.OIDC, Weg.PASSKEY);
 
