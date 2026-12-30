@@ -111,6 +111,23 @@
     document.addEventListener('DOMContentLoaded', aufbereiten);
     document.addEventListener('htmx:afterSettle', aufbereiten);
 
+    // Sichtbare Fläche für .pt-dialog: Tastatur und Browserleisten verkleinern auf dem Telefon nur den visualViewport.
+    function sicht(e) {
+        var v = window.visualViewport, html = document.documentElement, feld = document.activeElement;
+        var hoehe = v.height * v.scale; // mal scale: Zoomen mit zwei Fingern soll den Dialog nicht verkleinern
+        // Tastatur im Querformat lässt fast nichts übrig: Dialog gross lassen, der Browser schiebt das Feld ins Bild.
+        if (hoehe < 200) {
+            html.style.removeProperty('--pt-sicht-hoehe');
+            html.style.removeProperty('--pt-sicht-oben');
+            return;
+        }
+        html.style.setProperty('--pt-sicht-hoehe', hoehe + 'px');
+        html.style.setProperty('--pt-sicht-oben', (v.scale > 1.01 ? 0 : v.offsetTop) + 'px');
+        if (e && e.type === 'resize' && feld && feld.closest('.pt-dialog')) { feld.scrollIntoView({block: 'nearest'}); }
+    }
+    sicht();
+    ['resize', 'scroll'].forEach(function (n) { window.visualViewport.addEventListener(n, sicht); });
+
     // Datum: Text TT.MM.JJJJ, der Kalender des Browsers füllt ihn.
     document.addEventListener('click', function (e) {
         var knopf = e.target.closest('[data-pt-kalender]');

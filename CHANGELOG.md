@@ -15,6 +15,9 @@ exhaustive.
 ## [3.240.0] - 2026-12-30
 
 ### Fixed
+- Karte 3401: dialog of pages without JSF (`.pt-dialog`) on the phone: title and the last button row stay visible, the
+  content scrolls between them, also with the keyboard open. Fields in it use 16px there, so iOS no longer zooms in.
+  On the desktop nothing changes; pages need no change.
 - Karte 3419: with a remembered language (cookie `plaintext-lang`) and no session the login page broke off before its
   form. The CSRF token, and with it the session, now exists before a JSF page is sent (`CsrfVorRendern`).
 
