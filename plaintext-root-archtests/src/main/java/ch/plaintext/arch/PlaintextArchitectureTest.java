@@ -18,6 +18,8 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Scheduled;
 
+import java.util.regex.Pattern;
+
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -147,6 +149,31 @@ public class PlaintextArchitectureTest {
             // Ein Modul-Repo ohne Menueeintrag ist kein Defekt.
             .allowEmptyShould(ReactorLayout.modulRepo());
 
+    /** Rule identifier in {@code plaintext-arch-allowlist.txt} for the settings-title rule. */
+    static final String EINSTELLUNGEN_REGEL = "einstellungen-titel";
+
+    /** The one title of a module's settings page; {@code MenuModelBuilder.TITEL_EINSTELLUNGEN} sorts it last. */
+    static final String EINSTELLUNGEN_TITEL = "Einstellungen";
+
+    /** A title that names settings in any other way: «Abo-Einstellungen», «Währung-Einst», «Konfiguration», «Settings». */
+    private static final Pattern EINSTELLUNGEN_MUSTER =
+            Pattern.compile("einstellung|settings|\\beinst\\b|\\bkonfiguration\\b", Pattern.CASE_INSENSITIVE);
+
+    /**
+     * Karte 3396 (Entscheid Daniel, 30.12.2026): the settings page of a module is called exactly «Einstellungen» in
+     * every module. The title is the translation key (Settings, Paramètres, Impostazioni come from the seed of root)
+     * and the key {@code MenuModelBuilder} uses to put the page last in its menu. A menu title that names settings in
+     * any other way is red. Exceptions with a reason: {@code einstellungen-titel <Klasse>  # <Karte, Grund>} in
+     * {@code plaintext-arch-allowlist.txt}.
+     */
+    @ArchTest
+    static final ArchRule einstellungsseiteHeisstEinstellungen = classes()
+            .that().areAnnotatedWith(MENU_ANNOTATION)
+            .should(alsEinstellungsseiteGenauEinstellungenHeissen())
+            .because("der Menütitel ist Übersetzungsschlüssel und Platz-Regel zugleich: nur «Einstellungen» heisst in "
+                    + "allen Sprachen gleich und steht im Modulmenü zuletzt")
+            .allowEmptyShould(ReactorLayout.modulRepo());
+
     // ── Conditions ─────────────────────────────────────────────────────────
 
     private static ArchCondition<JavaMethod> nurInMitAllowRawScheduledAnnotierterKlasse() {
@@ -197,6 +224,25 @@ public class PlaintextArchitectureTest {
                         System.err.println("NUR GEMELDET (" + MENU_ID_SCHALTER + " != enforce): " + meldung);
                     }
                 }
+            }
+        };
+    }
+
+    private static ArchCondition<JavaClass> alsEinstellungsseiteGenauEinstellungenHeissen() {
+        return new ArchCondition<>("eine Einstellungsseite genau «Einstellungen» nennen") {
+            private final ArchAllowlist allowlist = ArchAllowlist.fuer(EINSTELLUNGEN_REGEL);
+
+            @Override
+            public void check(JavaClass klasse, ConditionEvents events) {
+                String titel = wert(klasse.getAnnotationOfType(MENU_ANNOTATION), "title");
+                if (EINSTELLUNGEN_TITEL.equals(titel) || !EINSTELLUNGEN_MUSTER.matcher(titel).find()
+                        || allowlist.erlaubt(klasse.getFullName())) {
+                    return;
+                }
+                events.add(SimpleConditionEvent.violated(klasse, klasse.getFullName() + " nennt seine Einstellungsseite «"
+                        + titel + "». Der Titel heisst in jedem Modul genau «" + EINSTELLUNGEN_TITEL + "» (Karte 3396); "
+                        + "Ausnahme: '" + EINSTELLUNGEN_REGEL + " " + klasse.getFullName() + "  # <Karte, Grund>' in "
+                        + ArchAllowlist.DATEINAME));
             }
         };
     }

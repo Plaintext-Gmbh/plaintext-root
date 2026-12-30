@@ -35,6 +35,12 @@ public class UsersMenu {
 - **Roles are answered by the `SecurityProvider`.** `plaintext-root-web` brings the one for Spring Security. An application without
   `plaintext-root-web` must supply its own. Without Spring Security on the classpath the default **allows everything**.
 - Who sees an entry in the end: [the four filters](ROLE_REGISTRY.md#the-four-filters-at-a-glance).
+- **Settings page of a module** (Karte 3396): its title is exactly `Einstellungen` (translated through the seed of root),
+  browser tab and page header say the same, and the entry stands last in the module's menu with only `Skripte`
+  (plaintext-modul-skripte) below it. `MenuModelBuilder` sorts it there whatever `order` says, decided on the
+  untranslated title; the rule `einstellungsseiteHeisstEinstellungen` (archtests) refuses any other title that names
+  settings. Root and Admin are framework menus and keep their plain order. One settings page per module: several
+  become tabs of one page, old addresses lead on (alias in `PageGuardProperties` plus a redirecting view).
 
 ## A JSF page
 
