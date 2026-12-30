@@ -46,6 +46,8 @@
     <lifecycle>
         <phase-listener>ch.plaintext.boot.web.ZeileWegListener</phase-listener>
         <phase-listener>ch.plaintext.boot.web.FormularEintragPruefung</phase-listener>
+        <!-- Karte 3419: the CSRF token exists before the page is sent -->
+        <phase-listener>ch.plaintext.boot.web.CsrfVorRendern</phase-listener>
     </lifecycle>
     <component>
         <component-type>ch.plaintext.FormularEintrag</component-type>

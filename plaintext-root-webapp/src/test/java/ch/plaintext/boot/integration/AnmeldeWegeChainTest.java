@@ -13,6 +13,8 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -29,6 +31,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -118,6 +121,27 @@ class AnmeldeWegeChainTest {
 
         private URI uri(String pfad) {
             return URI.create("http://localhost:" + port + pfad);
+        }
+    }
+
+    /**
+     * Karte 3419: with the language cookie nothing creates a session before the form asks for the CSRF token. By then the
+     * response was committed and the page ended without the form.
+     */
+    @ParameterizedTest
+    @ValueSource(strings = {"/login.html?weg=passwort", "/login.xhtml", "/anmelden", "/register", "/password-reset"})
+    void spracheGemerktOhneSitzung_seiteIstGanzUndHatDasFormular(String pfad) throws Exception {
+        SetupConfig setupConfig = setup.getOrCreate("default");
+        setupConfig.setSelfRegistrationEnabled(true);
+        setup.save(setupConfig);
+        for (String cookie : List.of("plaintext-lang=de", "plaintext-lang=fr", "anderes=1")) {
+            HttpResponse<String> r = HttpClient.newHttpClient().send(HttpRequest.newBuilder(
+                    URI.create("http://localhost:" + port + pfad)).header("Cookie", cookie).build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(r.statusCode()).as(cookie).isEqualTo(200);
+            assertThat(r.body().strip()).as(cookie).endsWith("</html>");
+            assertThat(r.body()).as(cookie).containsPattern(pfad.equals("/login.xhtml") // the choice of ways, without a form
+                    ? "id=\"login-weg-passwort\"" : "name=\"_csrf\"\\s+value=\"[^\"]+\"");
+            assertThat(r.headers().allValues("Set-Cookie")).as(cookie).anyMatch(c -> c.startsWith("JSESSIONID="));
         }
     }
 
