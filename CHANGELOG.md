@@ -13,6 +13,8 @@ exhaustive.
 ## [Unreleased]
 
 ### Changed
+- Karte 3426: a link can open the settings with a system mail account preselected (`setup.html?mailkonto=<id>`). It is stored only with
+  «Speichern».
 - Karte 3393: hardening of the OpenID Connect settings. With `plaintext.oidc.secret-verschluesseln=true` (default `false`) the client
   secret is encrypted on the next save, with the key of the TOTP secrets (`docs/security/TOTP_2FA.md`). An empty password field keeps
   the stored secret; to remove one, create the provider anew.
