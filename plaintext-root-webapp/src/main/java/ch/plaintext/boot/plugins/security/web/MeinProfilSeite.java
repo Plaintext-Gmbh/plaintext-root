@@ -72,6 +72,12 @@ public class MeinProfilSeite {
     /** Session: the secret of a two-factor setup that is not confirmed yet. */
     static final String EINRICHTUNG = MeinProfilSeite.class.getName() + ".einrichtung";
     private static final String TITEL_2FA = "Zwei-Faktor-Authentifizierung";
+    private static final String MELDUNG = "meldung";
+    /** Names of the dialogs, in {@code ?dialog=} and in the template. */
+    private static final String PASSWORT = "passwort";
+    private static final String PASSKEYS = "passkeys";
+    private static final String ZWEIFAKTOR = "zweifaktor";
+    private static final String TOKENS = "tokens";
 
     private final MyUserRepository konten;
     private final PlaintextSecurity security;
@@ -116,32 +122,41 @@ public class MeinProfilSeite {
                 .addAttribute("startseite", merkmal("PROPERTY_STARTPAGE_"))
                 .addAttribute("rollen", rechte("ROLE_")).addAttribute("eigenschaften", rechte("PROPERTY_"))
                 .addAttribute("status", status())
-                .addAttribute("passwort", passwort).addAttribute("ohneAktuelles", perEmailAngemeldet(anfrage))
-                .addAttribute("passkeyFehlt", passkeyFehlt()).addAttribute("passkeys", liste).addAttribute("passkeyGrund", liste == null ? null : passkeyVerwaltung.grund(anfrage))
+                .addAttribute(PASSWORT, passwort).addAttribute("ohneAktuelles", perEmailAngemeldet(anfrage))
+                .addAttribute("passkeyFehlt", passkeyFehlt()).addAttribute(PASSKEYS, liste).addAttribute("passkeyGrund", liste == null ? null : passkeyVerwaltung.grund(anfrage))
                 .addAttribute("totp", totpBereich).addAttribute("totpAktiv", totpBereich && konto.isTotpEnabled())
                 .addAttribute("codeStattPasswort", ohneNutzbaresPasswort(konto)).addAttribute("tourAn", einstellungen.isTourAn())
                 .addAttribute("zugaenge", new Zugaenge(tokens.stream().filter(t -> !t.isExpired()).count(),
                         tokens.stream().filter(ApiToken::isExpired).count(),
                         tokens.stream().anyMatch(t -> !t.isExpired() && apiTokens.willExpireSoon(t, Duration.ofDays(7)))));
 
-        switch (dialog == null ? "" : dialog) {
-            case "passwort" -> model.addAttribute("dialog", passwort ? dialog : null);
-            case "passkeys" -> model.addAttribute("dialog", liste != null ? dialog : null);
-            case "zweifaktor" -> {
-                model.addAttribute("dialog", totpBereich ? dialog : null);
-                String schluessel = totpBereich && !konto.isTotpEnabled() ? einrichtung(anfrage) : null;
-                if (schluessel != null) {
-                    antwort.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
-                    model.addAttribute("schluessel", schluessel).addAttribute("qr", totp.generateQrCodeDataUri(schluessel, name));
-                }
-            }
-            case "tokens" -> {
-                List<ApiToken> aktive = aktiveTokens(konto);
-                model.addAttribute("dialog", aktive.isEmpty() ? null : dialog).addAttribute("aktiveTokens", aktive);
-            }
-            default -> { /* no dialog */ }
-        }
+        boolean offen = switch (dialog == null ? "" : dialog) {
+            case PASSWORT -> passwort;
+            case PASSKEYS -> liste != null;
+            case ZWEIFAKTOR -> zweiFaktorDialog(konto, model, anfrage, antwort);
+            case TOKENS -> tokensDialog(konto, model);
+            default -> false;
+        };
+        model.addAttribute("dialog", offen ? dialog : null);
         return "profil/mein-profil";
+    }
+
+    /** @return whether the dialog may open */
+    private boolean zweiFaktorDialog(MyUserEntity konto, Model model, HttpServletRequest anfrage, HttpServletResponse antwort) {
+        boolean offen = totpBereich(konto);
+        String schluessel = offen && !konto.isTotpEnabled() ? einrichtung(anfrage) : null;
+        if (schluessel != null) {
+            antwort.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
+            model.addAttribute("schluessel", schluessel).addAttribute("qr", totp.generateQrCodeDataUri(schluessel, name()));
+        }
+        return offen;
+    }
+
+    /** @return whether the dialog may open */
+    private boolean tokensDialog(MyUserEntity konto, Model model) {
+        List<ApiToken> aktive = aktiveTokens(konto);
+        model.addAttribute("aktiveTokens", aktive);
+        return !aktive.isEmpty();
     }
 
     // ---------- password ----------
@@ -154,7 +169,7 @@ public class MeinProfilSeite {
         MyUserEntity konto = konten.findByUsername(name());
         String fehler = passwortFehler(konto, aktuell, neu, nochmals, perEmailAngemeldet(anfrage));
         if (fehler != null) {
-            return mitFehler("passwort", fehler, model, anfrage, antwort);
+            return mitFehler(PASSWORT, fehler, model, anfrage, antwort);
         }
         konto.setPassword(passwordEncoder.encode(neu));
         // Card 306: a possibly forced change (root initial password) is hereby done.
@@ -163,8 +178,8 @@ public class MeinProfilSeite {
         // Card 1495 (S-5): whoever knew the old password must not stay logged in elsewhere. The event in there also ends the
         // connections a module manages, so their tokens no longer show up in the question that follows (Karte 3059).
         widerruf.passwortGeaendert(konto.getId(), konto.getUsername());
-        ziel.addFlashAttribute("meldung", Meldung.info(FacesMessages.TITEL_ERFOLG, "Passwort wurde erfolgreich geändert."));
-        return zurueck(aktiveTokens(konto).isEmpty() ? null : "tokens");
+        ziel.addFlashAttribute(MELDUNG, Meldung.info(FacesMessages.TITEL_ERFOLG, "Passwort wurde erfolgreich geändert."));
+        return zurueck(aktiveTokens(konto).isEmpty() ? null : TOKENS);
     }
 
     private String passwortFehler(MyUserEntity konto, String aktuell, String neu, String nochmals, boolean perEmail) {
@@ -192,8 +207,8 @@ public class MeinProfilSeite {
         MyUserEntity konto = konten.findByUsername(name());
         ApiToken token = aktiveTokens(konto).stream().filter(t -> id.equals(t.getId())).findFirst().orElseThrow(MeinProfilSeite::fehlt);
         apiTokens.invalidateToken(token.getId(), konto.getId(), token.getMandat());
-        ziel.addFlashAttribute("meldung", Meldung.info("Token widerrufen"));
-        return zurueck(aktiveTokens(konto).isEmpty() ? null : "tokens");
+        ziel.addFlashAttribute(MELDUNG, Meldung.info("Token widerrufen"));
+        return zurueck(aktiveTokens(konto).isEmpty() ? null : TOKENS);
     }
 
     // ---------- passkeys (Karte 3388): creating runs in the browser, js/passkey.js against Spring's endpoints ----------
@@ -204,14 +219,14 @@ public class MeinProfilSeite {
         verlange(passkeyBereich(konten.findByUsername(name)));
         String grund = passkeyVerwaltung.grund(anfrage);
         if (grund != null) {
-            ziel.addFlashAttribute("meldung", Meldung.fehler(FacesMessages.TITEL_WARNUNG, grund));
-            return zurueck("passkeys");
+            ziel.addFlashAttribute(MELDUNG, Meldung.fehler(FacesMessages.TITEL_WARNUNG, grund));
+            return zurueck(PASSKEYS);
         }
         CredentialRecord eigener = eigenePasskeys(name).stream()
                 .filter(r -> r.getCredentialId().toBase64UrlString().equals(id)).findFirst().orElseThrow(MeinProfilSeite::fehlt);
         passkeys.delete(eigener.getCredentialId());
-        ziel.addFlashAttribute("meldung", Meldung.info(FacesMessages.TITEL_ERFOLG, "Passkey gelöscht."));
-        return zurueck("passkeys");
+        ziel.addFlashAttribute(MELDUNG, Meldung.info(FacesMessages.TITEL_ERFOLG, "Passkey gelöscht."));
+        return zurueck(PASSKEYS);
     }
 
     // ---------- two-factor authentication ----------
@@ -221,7 +236,7 @@ public class MeinProfilSeite {
     String zweiFaktorEinrichten(HttpServletRequest anfrage) {
         verlange(einrichtbar());
         anfrage.getSession().setAttribute(EINRICHTUNG, new Einrichtung(name(), totp.generateSecret()));
-        return zurueck("zweifaktor");
+        return zurueck(ZWEIFAKTOR);
     }
 
     @PostMapping(params = "aktion=zweifaktor-abbrechen")
@@ -236,11 +251,11 @@ public class MeinProfilSeite {
         verlange(einrichtbar());
         String schluessel = einrichtung(anfrage);
         if (schluessel == null) {
-            return mitFehler("zweifaktor", "Es läuft keine Einrichtung. Bitte erneut starten.", model, anfrage, antwort);
+            return mitFehler(ZWEIFAKTOR, "Es läuft keine Einrichtung. Bitte erneut starten.", model, anfrage, antwort);
         }
         List<String> codes = zweiFaktor.confirmAndEnable(name(), schluessel, code);
         if (codes == null) {
-            return mitFehler("zweifaktor", "Der Code ist nicht korrekt. Bitte erneut versuchen.", model, anfrage, antwort);
+            return mitFehler(ZWEIFAKTOR, "Der Code ist nicht korrekt. Bitte erneut versuchen.", model, anfrage, antwort);
         }
         // Card 1495 (S-5): logins made with the password alone (remember-me, other sessions) end here,
         // otherwise they would keep the account open without the second factor.
@@ -248,7 +263,7 @@ public class MeinProfilSeite {
         anfrage.getSession().removeAttribute(EINRICHTUNG);
         antwort.setHeader(HttpHeaders.CACHE_CONTROL, "no-store");
         model.addAttribute("codes", codes);
-        return seite("zweifaktor", model, anfrage, antwort);
+        return seite(ZWEIFAKTOR, model, anfrage, antwort);
     }
 
     /**
@@ -267,10 +282,10 @@ public class MeinProfilSeite {
             fehler = aktuell != null && passwordEncoder.matches(aktuell, konto.getPassword()) ? null : "Das Passwort ist nicht korrekt.";
         }
         if (fehler != null) {
-            return mitFehler("zweifaktor", fehler, model, anfrage, antwort);
+            return mitFehler(ZWEIFAKTOR, fehler, model, anfrage, antwort);
         }
         zweiFaktor.disable(konto.getUsername());
-        ziel.addFlashAttribute("meldung", Meldung.info(TITEL_2FA, "Zwei-Faktor-Authentifizierung wurde deaktiviert."));
+        ziel.addFlashAttribute(MELDUNG, Meldung.info(TITEL_2FA, "Zwei-Faktor-Authentifizierung wurde deaktiviert."));
         return zurueck(null);
     }
 
@@ -279,7 +294,7 @@ public class MeinProfilSeite {
     @PostMapping(params = "aktion=touren")
     String touren(@RequestParam(defaultValue = "false") boolean an, RedirectAttributes ziel) {
         einstellungen.setTourAn(an);
-        ziel.addFlashAttribute("meldung", Meldung.info("Gespeichert"));
+        ziel.addFlashAttribute(MELDUNG, Meldung.info("Gespeichert"));
         return zurueck(null);
     }
 
@@ -341,7 +356,8 @@ public class MeinProfilSeite {
 
     private static String einrichtung(HttpServletRequest anfrage) {
         HttpSession sitzung = anfrage.getSession(false);
-        return sitzung != null && sitzung.getAttribute(EINRICHTUNG) instanceof Einrichtung e && e.konto().equals(name()) ? e.schluessel() : null;
+        return sitzung != null && sitzung.getAttribute(EINRICHTUNG) instanceof Einrichtung(String konto, String schluessel)
+                && konto.equals(name()) ? schluessel : null;
     }
 
     /** All tenants for the owner; while acting as somebody else only the current tenant, as on {@code api-token.html}. */
