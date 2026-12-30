@@ -5,6 +5,8 @@ package ch.plaintext.settings.web;
 
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.anmeldung.AnmeldeWege;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.settings.ISettingsService;
 import jakarta.faces.application.FacesMessage;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -30,6 +32,7 @@ class SetupBackingBeanRechteTest {
     private final PlaintextSecurity security = mock(PlaintextSecurity.class);
     private final BrandingService branding = mock(BrandingService.class);
     private final SetupConfigRepository repository = mock(SetupConfigRepository.class);
+    private final AnmeldeWege wege = mock(AnmeldeWege.class);
     private final SetupBackingBean bean = new SetupBackingBean();
     private final SetupConfig alpha = zeile("alpha");
     private final SetupConfig standard = zeile("default");
@@ -46,6 +49,7 @@ class SetupBackingBeanRechteTest {
         ReflectionTestUtils.setField(bean, "brandingService", branding);
         ReflectionTestUtils.setField(bean, "setupConfigService", new SetupConfigService(repository));
         ReflectionTestUtils.setField(bean, "applicationContext", mock(ApplicationContext.class));
+        ReflectionTestUtils.setField(bean, "anmeldeWege", wege);
         when(security.getMandat()).thenReturn("alpha");
         when(repository.findByMandat("alpha")).thenReturn(Optional.of(alpha));
         when(repository.findByMandat("default")).thenReturn(Optional.of(standard));
@@ -65,22 +69,15 @@ class SetupBackingBeanRechteTest {
         verify(repository, never()).save(any());
     }
 
-    /** Karte 3388: registration, password link and session recording are written into every row like the other switches. */
+    /** Karte 3388: session recording is written into every row like the other switches. */
     @Test
     void rootSpeichertFuerDieGanzeAppInJederZeile() {
         when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
-        standard.setPasswordManagementEnabled(true);
-        bean.setPasswordManagementEnabled(false);
         bean.setTotpEnabled(true);
-        bean.setSelfRegistrationEnabled(true);
-        bean.setPasswordResetLinkEnabled(true);
         bean.setSessionTrackingEnabled(false);
         try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
             bean.saveLoginSettings();
             assertTrue(alpha.isTotpEnabled() && standard.isTotpEnabled());
-            assertFalse(alpha.isPasswordManagementEnabled() || standard.isPasswordManagementEnabled());
-            assertTrue(alpha.isSelfRegistrationEnabled() && standard.isSelfRegistrationEnabled());
-            assertTrue(alpha.isPasswordResetLinkEnabled() && standard.isPasswordResetLinkEnabled());
             assertTrue(alpha.isSessionTrackingEnabled() && standard.isSessionTrackingEnabled(), "eigener Knopf");
             bean.saveSessionSettings();
         }
@@ -117,33 +114,174 @@ class SetupBackingBeanRechteTest {
 
     @Test
     void abgelehnterSchalterWirdNichtGespeichert() {
-        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
-        AnmeldeWege wege = mock(AnmeldeWege.class);
         doThrow(new IllegalStateException("Mindestens ein Anmeldeweg muss nutzbar bleiben."))
-                .when(wege).pruefeSchalter(false, false, false, null);
-        ReflectionTestUtils.setField(bean, "anmeldeWege", wege);
+                .when(wege).pruefeSchalter(false, false, true, null);
+        alsRootMitAllenWegen();
         bean.setPasswordManagementEnabled(false);
-        bean.setOidcLoginEnabled(false);
         try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
             meldungen.when(() -> FacesMessages.grund(any())).thenCallRealMethod();
-            bean.saveLoginSettings();
+            bean.schalte("PASSWORT");
             meldungen.verify(() -> FacesMessages.meldung(eq(FacesMessage.SEVERITY_ERROR), any(),
                     eq("Mindestens ein Anmeldeweg muss nutzbar bleiben.")));
         }
         verify(repository, never()).save(any());
-        assertTrue(bean.isPasswordManagementEnabled(), "die Schalter zeigen wieder das Gespeicherte");
-        assertTrue(bean.isOidcLoginEnabled());
-        assertFalse(bean.isEmailLoginEnabled());
+        assertTrue(bean.isPasswordManagementEnabled(), "der Schalter zeigt wieder, was gilt");
+    }
 
-        when(repository.findFirstByOidcLoginEnabledFalse()).thenReturn(Optional.of(standard));
-        when(repository.emailLoginEnabledAnywhere()).thenReturn(true);
+    /** Karte 3425: a switch counts at once, in every row, and touches nothing else on the page. */
+    @Test
+    void schalterWirktSofort() {
+        alsRootMitAllenWegen();
+        bean.setTotpEnabled(true);
+        bean.setPasswordManagementEnabled(false);
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.schalte("PASSWORT");
+        }
+        assertFalse(alpha.isPasswordManagementEnabled() || standard.isPasswordManagementEnabled());
+        assertFalse(alpha.isTotpEnabled(), "wartet auf «Speichern»");
+        assertTrue(bean.isTotpEnabled(), "die offene Eingabe bleibt stehen");
+    }
+
+    /** Karte 3425: registration and password link count at once too, and ask for the mail account like the e-mail way. */
+    @Test
+    void unterpunkteWirkenSofortUndFragenNachDemMailkonto() {
+        alsRootMitAllenWegen();
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.setPasswordResetLinkEnabled(true);
+            bean.schalte("RESET");
+            assertTrue(alpha.isPasswordResetLinkEnabled() && standard.isPasswordResetLinkEnabled());
+            assertFalse(alpha.isSelfRegistrationEnabled());
+
+            when(wege.fehlt(Weg.EMAIL)).thenReturn(AnmeldeWege.Fehlt.MAILKONTO);
+            bean.setSelfRegistrationEnabled(true);
+            bean.schalte("REGISTRIERUNG");
+            assertFalse(bean.isSelfRegistrationEnabled() || alpha.isSelfRegistrationEnabled());
+            assertEquals("MAILKONTO", bean.hinweis("REGISTRIERUNG"));
+            bean.setMailkontoWahl(7L);
+            bean.mitMailkonto("REGISTRIERUNG");
+        }
+        assertTrue(alpha.isSelfRegistrationEnabled() && standard.isSelfRegistrationEnabled());
+        assertEquals(7L, standard.getSystemMailAccountId());
+    }
+
+    /** Karte 3425: without an account the way stays off, the page asks for it at the switch, choosing it switches on. */
+    @Test
+    void emailOhneMailkontoFragtAmSchalter() {
+        alsRootMitAllenWegen();
+        when(wege.fehlt(Weg.EMAIL)).thenReturn(AnmeldeWege.Fehlt.MAILKONTO);
+        when(wege.wirkt(Weg.EMAIL)).thenReturn(false);
+        assertNull(bean.hinweis("EMAIL"), "vor dem Versuch kein Hinweis");
+        bean.setEmailLoginEnabled(true);
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.schalte("EMAIL");
+            assertFalse(bean.isEmailLoginEnabled(), "nie «Ein», wenn der Weg nicht geht");
+            assertEquals("MAILKONTO", bean.hinweis("EMAIL"));
+            bean.mitMailkonto("EMAIL");
+            verify(repository, never()).save(any());
+            assertEquals("MAILKONTO", bean.hinweis("EMAIL"), "Pflichtfeld");
+
+            bean.setMailkontoWahl(7L);
+            bean.mitMailkonto("EMAIL");
+        }
+        verify(wege).pruefeSchalter(true, true, true, 7L);
+        assertEquals(Boolean.TRUE, standard.getEmailLoginEnabled());
+        assertEquals(7L, alpha.getSystemMailAccountId());
+        assertNull(bean.hinweis("EMAIL"));
+    }
+
+    /** Karte 3425: stored as on, but the provider is gone: shows «Aus» with the reason, stays stored until ROOT says otherwise. */
+    @Test
+    void gespeichertAberOhneWirkung() {
+        alsRootMitAllenWegen();
+        when(wege.fehlt(Weg.OIDC)).thenReturn(AnmeldeWege.Fehlt.ANBIETER);
+        when(wege.wirkt(Weg.OIDC)).thenReturn(false);
         bean.loadData();
-        assertFalse(bean.isOidcLoginEnabled(), "eine Zeile aus = aus");
-        assertTrue(bean.isEmailLoginEnabled(), "eine Zeile an = an");
+        assertFalse(bean.isOidcLoginEnabled());
+        assertEquals("ANBIETER", bean.hinweis("OIDC"));
+        assertTrue(bean.wartet("OIDC"));
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.saveLoginSettings();
+            assertTrue(standard.isOidcLoginEnabled(), "«Speichern» ruehrt die Wege nicht an");
+            bean.vergiss("OIDC");
+        }
+        assertFalse(standard.isOidcLoginEnabled() || alpha.isOidcLoginEnabled());
+    }
+
+    /** Karte 3425: the address is asked for at the switch; another host or existing passkeys need a second click on the same address. */
+    @Test
+    void passkeyAdresseAmSchalter() {
+        ISettingsService settings = mock(ISettingsService.class);
+        ReflectionTestUtils.setField(bean, "settingsService", settings);
+        alsRootMitAllenWegen();
+        when(wege.fehlt(Weg.PASSKEY)).thenReturn(AnmeldeWege.Fehlt.ADRESSE);
+        when(wege.wirkt(Weg.PASSKEY)).thenReturn(false);
+        when(wege.passkeyVorschlag()).thenReturn("https://app.example.com");
+        when(wege.pruefePasskeyAdresse("falsch")).thenThrow(new IllegalStateException("Bitte eine öffentliche Adresse"));
+        when(wege.pruefePasskeyAdresse("https://a.example.com")).thenReturn(new AnmeldeWege.PasskeyPruefung("https://a.example.com", true, 2));
+        when(wege.pruefePasskeyAdresse("https://b.example.com")).thenReturn(new AnmeldeWege.PasskeyPruefung("https://b.example.com", true, 2));
+        bean.setPasskeyLoginEnabled(true);
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.schalte("PASSKEY");
+            assertFalse(bean.isPasskeyLoginEnabled());
+            assertEquals("ADRESSE", bean.hinweis("PASSKEY"));
+            assertEquals("https://app.example.com", bean.getPasskeyEingabe());
+
+            bean.setPasskeyEingabe("falsch");
+            bean.passkeyMitAdresse(false);
+            assertEquals("falsch", bean.getPasskeyEingabe(), "die Eingabe bleibt stehen");
+            bean.setPasskeyEingabe("https://a.example.com");
+            bean.passkeyMitAdresse(false);
+            assertEquals(2, bean.getPasskeyRueckfrage().betroffen());
+            bean.setPasskeyEingabe("https://b.example.com");
+            bean.passkeyMitAdresse(true);
+            assertEquals("https://b.example.com", bean.getPasskeyRueckfrage().origin(), "andere Adresse, neue Rueckfrage");
+            verifyNoInteractions(settings);
+            verify(repository, never()).save(any());
+
+            bean.passkeyMitAdresse(true);
+            verify(settings).setSetting(eq("login.passkey.adresse"), eq("global"), eq("https://b.example.com"), eq("STRING"), any());
+            assertTrue(standard.isPasskeyLoginEnabled() && alpha.isPasskeyLoginEnabled());
+            assertNull(bean.getPasskeyRueckfrage());
+
+            when(security.ifGranted("ROLE_ROOT")).thenReturn(false);
+            clearInvocations(settings, repository);
+            bean.passkeyMitAdresse(true);
+            bean.mitMailkonto("EMAIL");
+            bean.schalte("PASSWORT");
+            bean.vergiss("OIDC");
+            verifyNoInteractions(settings);
+            verify(repository, never()).save(any());
+        }
+    }
+
+    @Test
+    void weiterleitungIstEinMenue() {
         assertNull(bean.getOidcAutoRedirect(), "ein Menue fuer Weiterleitung aus/Anbieter");
         bean.setOidcAutoRedirect(7L);
         assertTrue(bean.isOidcAutoRedirectEnabled());
         assertEquals(7L, bean.getOidcAutoRedirectConfigId());
+    }
+
+    /** Karte 3425: names of accounts only for ROOT, and only while the way is on. */
+    @Test
+    void ausgenommeneKontenNurFuerRootUndNurWennAn() {
+        when(wege.ausgenommen(Weg.EMAIL)).thenReturn(List.of(new AnmeldeWege.Konto(5, "nur@example.com", "alpha")));
+        when(wege.wirkt(Weg.EMAIL)).thenReturn(true);
+        bean.loadData();
+        assertTrue(bean.getOhneEmail().isEmpty(), "ADMIN");
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        bean.loadData();
+        assertEquals(1, bean.getOhneEmail().size());
+        when(wege.wirkt(Weg.EMAIL)).thenReturn(false);
+        bean.loadData();
+        assertTrue(bean.getOhneEmail().isEmpty(), "way off");
+    }
+
+    private void alsRootMitAllenWegen() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        when(wege.wirkt(any())).thenReturn(true);
+        when(wege.gespeichert(Weg.PASSWORT)).thenReturn(true);
+        when(wege.gespeichert(Weg.OIDC)).thenReturn(true);
     }
 
     @Test

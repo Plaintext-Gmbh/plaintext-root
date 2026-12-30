@@ -17,6 +17,24 @@ exhaustive.
   e-mail, API tokens and tours, each opening its dialog. Every function and check stays; what `Ctrl+Shift+D` showed is now
   under «Technische Angaben». The address is `myuser.html`; `myuser.xhtml` leads there. An application that overrides
   `myuser.xhtml` must drop that. `MyUserInfoBackingBean` keeps only `navigateToStartpage()`.
+- Karte 3425: the switches of the sign-in ways (*Root → Einstellungen → Anmeldung*) count at once and show what works, not what
+  is stored. What a way lacks is asked for at its switch: the address for passkeys, the system mail account, an active
+  provider. **After the update a passkey switch that was on shows «Aus» where only `plaintext.baseurl` is set, until ROOT
+  confirms the address**; it had no effect there before either.
+- Karte 3425: «Passwort-Reset per Link» and «Selbst-Registrierung» stand below their way and have no effect without it, also on the
+  server and for links already sent. With the password way off nobody can set a password any more: profile, reset, user
+  administration, registration. New accounts need none then. Stored passwords and the emergency access stay.
+- Karte 3425: accounts with the tick «Nur über OpenID anmelden» (was «Ohne Passwort (nur OIDC)») may create and use passkeys. **When somebody leaves, lock the account in the user
+  administration as well**; it now shows how many passkeys an account has. A locked account stays out.
+- Karte 3425: sending and redeeming a sign-in mail follow one rule, `MyUserDetailsService.darf(account, way)`. Such an
+  account got the mail, but its code and link always failed with the advice to try again; now it gets none, the user
+  administration says so at «Link senden», and whoever holds a right code of an account that may not use it reads that it never will.
+- Karte 3425: the switch of a way names the accounts it does not count for because of that tick, with a link to each (only ROOT).
+  `useradmin.html?id=<id>` opens an account of the visible list.
+- Karte 3425: `ISetupConfigService.isPasswordManagementEnabled` ignores the tenant, like the other switches.
+
+### Removed
+- Karte 3425: «Anmelden per E-Mail-Adresse» on the profile. The login page and the user administration keep it.
 
 ### Fixed
 - Karte 3403: `PlaintextSecurity.ifGranted` answers `false` when nobody is signed in, for example after a sign-out during a

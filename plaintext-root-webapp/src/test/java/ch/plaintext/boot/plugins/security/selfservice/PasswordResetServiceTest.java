@@ -68,6 +68,7 @@ class PasswordResetServiceTest {
 
         when(systemMailSenderProvider.getIfAvailable()).thenReturn(systemMailSender);
         when(setupConfigService.getSystemMailAccountId()).thenReturn(1L);
+        when(setupConfigService.isPasswordResetLinkEnabled(anyString())).thenReturn(true);
         when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))
                 .thenReturn(true);
     }
@@ -277,5 +278,18 @@ class PasswordResetServiceTest {
         t.setIssuedAt(Instant.now());
         t.setExpiresAt(Instant.now().plus(ttl));
         return t;
+    }
+
+    /** Karte 3425: a link sent before the switch (or the password way) went off sets no password any more, and stays unused. */
+    @Test
+    void schalterAus_verschickterLinkSetztNichts() {
+        when(setupConfigService.isPasswordResetLinkEnabled("default")).thenReturn(false);
+        when(userRepository.findByUsername("u@x")).thenReturn(new MyUserEntity());
+        when(tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex("alt")))
+                .thenReturn(Optional.of(newToken("u@x", "default", Duration.ofHours(1))));
+        assertFalse(service.tokenGueltig("alt"));
+        assertFalse(service.completeReset("alt", "ein-neues-passwort").ok());
+        verify(tokenRepository, never()).consumeToken(anyString(), any(Instant.class));
+        verify(userRepository, never()).save(any());
     }
 }

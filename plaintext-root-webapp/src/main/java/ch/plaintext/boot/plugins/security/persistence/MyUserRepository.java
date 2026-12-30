@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security.persistence;
 
 
+import java.util.List;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -15,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     MyUserEntity findByUsername(String username);
     MyUserEntity findByOidcSubject(String oidcSubject);
+
+    /** Karte 3425: the open accounts with the tick «Nur über OpenID anmelden». */
+    List<MyUserEntity> findByPasswordlessTrueAndGesperrtFalseOrderByUsername();
 
     /** Karte 3388 (Teil 2): the account behind a passkey id (user handle). */
     MyUserEntity findByPasskeyKennung(String passkeyKennung);
@@ -48,5 +52,12 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "UPDATE my_user_entity SET gesperrt = :gesperrt WHERE id = :id", nativeQuery = true)
     int setzeGesperrt(@Param("id") long id, @Param("gesperrt") boolean gesperrt);
-}
 
+    /** Karte 3425: all passkeys of the instance; asked before their address changes. */
+    @Query(value = "SELECT count(*) FROM user_credentials", nativeQuery = true)
+    long anzahlPasskeys();
+
+    /** Karte 3425: passkeys of one account, by its {@code passkeyKennung}. */
+    @Query(value = "SELECT count(*) FROM user_credentials WHERE user_entity_user_id = :kennung", nativeQuery = true)
+    long anzahlPasskeys(@Param("kennung") String kennung);
+}

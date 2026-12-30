@@ -160,4 +160,18 @@ class EigeneAdresseTest {
         assertThat(EigeneAdresse.ohneEndSlash("https://a.example")).isEqualTo("https://a.example");
         assertThat(EigeneAdresse.ohneEndSlash(null)).isNull();
     }
+
+    /** Karte 3425: only an address people outside can open. */
+    @org.junit.jupiter.api.Test
+    void oeffentlicheAdresse() {
+        java.util.Map.of("https://app.example.com", "https://app.example.com", " https://App.Example.COM:443/ ", "https://app.example.com",
+                "https://app.example.com:8443", "https://app.example.com:8443", "http://localhost:8080", "http://localhost:8080")
+                .forEach((ein, aus) -> org.junit.jupiter.api.Assertions.assertEquals(aus, EigeneAdresse.oeffentlich(ein)));
+        for (String falsch : new String[] {null, "", "app.example.com", "ftp://app.example.com", "http://app.example.com", "https://192.0.2.7",
+                "https://[2001:db8::1]", "https://server", "https://nas.local", "https://app.intern", "https://app.lan", "https://app.home.arpa",
+                "https://app.example.com/pfad", "https://app.example.com?x=1", "https://app.example.com#x", "https://a@app.example.com",
+                "https://app.example.com.", "https://app example.com", "https://localhost.evil.local"}) {
+            org.junit.jupiter.api.Assertions.assertNull(EigeneAdresse.oeffentlich(falsch), falsch);
+        }
+    }
 }

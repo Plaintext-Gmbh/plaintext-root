@@ -4,6 +4,9 @@
 package ch.plaintext.boot.plugins.security.service;
 
 
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import java.util.Set;
+import java.util.EnumSet;
 import ch.plaintext.security.Systemlauf;
 import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -27,6 +30,12 @@ public class MyUserDetailsService implements org.springframework.security.core.u
      */
     public static final String MUST_CHANGE_PASSWORD_AUTHORITY = "PROPERTY_MUSTCHANGEPASSWORD";
 
+    /**
+     * Karte 3425 (Daniel, 30.12.2026): what an account with the tick «Nur über OpenID anmelden» may use: its own passkey, neither
+     * password nor e-mail. The settings page names these accounts at the switch, from the same rule.
+     */
+    private static final Set<Weg> NUR_OPENID = EnumSet.of(Weg.OIDC, Weg.PASSKEY);
+
     private final MyUserRepository userRepository;
     private final AccountLockoutService lockoutService;
 
@@ -38,16 +47,21 @@ public class MyUserDetailsService implements org.springframework.security.core.u
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        return loadUser(username, Weg.PASSWORT);
+    }
+
+    /** Whether the account may use this way at all; asked before a mail leaves and again when it is redeemed. */
+    public static boolean darf(MyUserEntity user, Weg weg) {
+        return !user.isGesperrt() && (!user.isPasswordless() || NUR_OPENID.contains(weg));
+    }
+
+    public UserDetails loadUser(String username, Weg weg) throws UsernameNotFoundException {
         MyUserEntity user = userRepository.findByUsername(username);
         if (user == null) {
             throw new UsernameNotFoundException("MyUserEntity not found");
         }
-        if (user.isPasswordless()) {
-            throw new UsernameNotFoundException("User is OIDC-only, password login disabled");
-        }
-
-        if (user.isGesperrt()) { // Karte 3243: answered like an unknown name, the sign-in page must not tell
-            throw new UsernameNotFoundException("Account is locked");
+        if (!darf(user, weg)) { // Karte 3243: answered like an unknown name, the sign-in page must not tell
+            throw new UsernameNotFoundException(user.isGesperrt() ? "Account is locked" : "User is OIDC-only, not allowed: " + weg);
         }
 
         List<SimpleGrantedAuthority> auth = new ArrayList<>();
@@ -67,7 +81,7 @@ public class MyUserDetailsService implements org.springframework.security.core.u
         }
         // Card 306: signals a forced password change to the AuthenticationSuccessHandler
         // (e.g. the root initial password) -> redirect to the self-service page.
-        if (user.isMustChangePassword()) {
+        if (user.isMustChangePassword() && !user.isPasswordless()) {
             auth.add(new SimpleGrantedAuthority(MUST_CHANGE_PASSWORD_AUTHORITY));
         }
 
@@ -75,7 +89,7 @@ public class MyUserDetailsService implements org.springframework.security.core.u
 
         return new org.springframework.security.core.userdetails.User(
                 user.getUsername(),
-                user.getPassword(),
+                user.getPassword() == null ? "" : user.getPassword(), // an «OpenID only» account may have none
                 true,             // enabled
                 true,             // accountNonExpired
                 true,             // credentialsNonExpired

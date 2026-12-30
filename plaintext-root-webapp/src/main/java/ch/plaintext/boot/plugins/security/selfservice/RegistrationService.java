@@ -158,6 +158,11 @@ public class RegistrationService {
         return sende(mandat, normalised, mail) ? EinladungOutcome.GESENDET : EinladungOutcome.VERSAND_FEHLER;
     }
 
+    /** Karte 3425: with the password way off nobody chooses one; the account gets a random one, as with the e-mail code. */
+    public boolean passwortWaehlbar() {
+        return setupConfigService.isPasswordManagementEnabled(properties.getDefaultMandat());
+    }
+
     /** Karte 3393: the switch counts when the link is redeemed as well (24 h after the mail); an invitation is the admin's decision. */
     private boolean offen(RegistrationToken t) {
         return t.isEinladung() || setupConfigService.isSelfRegistrationEnabled(t.getMandat());
@@ -184,8 +189,9 @@ public class RegistrationService {
      */
     @Transactional
     public RegistrationResult completeRegistration(String tokenValue, String password) {
+        boolean mitPasswort = passwortWaehlbar();
         if (tokenValue == null || tokenValue.isBlank()
-                || password == null || password.length() < 8) {
+                || mitPasswort && (password == null || password.length() < 8)) {
             return RegistrationResult.invalid();
         }
         String hash = SelfServiceTokenHash.sha256Hex(tokenValue);
@@ -207,7 +213,7 @@ public class RegistrationService {
             // The token has already been consumed (atomically); no duplicate account arises.
             return RegistrationResult.invalid();
         }
-        String mandat = kontoAnlegen(token.getEmail(), token.getMandat(), password, token.isEinladung());
+        String mandat = kontoAnlegen(token.getEmail(), token.getMandat(), mitPasswort ? password : generateToken(), token.isEinladung());
         if (mandat == null) {
             return RegistrationResult.invalid(); // a second link of the same address was faster, as above
         }

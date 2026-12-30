@@ -45,7 +45,9 @@ profile (`myuser.html`) — for non-`passwordless` users only:
 4. The **recovery codes** are shown **exactly once**. Store them safely!
 
 **Disabling:** in the same section, **with password confirmation** (this prevents somebody
-else's open session from silently switching the second factor off). The secret and the recovery
+else's open session from silently switching the second factor off). Where no password can be asked for,
+because the password way is off or the account is «OpenID only», a code of the app or a recovery code takes its place; wrong ones count on the
+lockout of the second sign-in step. An active second factor can be switched off even while the feature is off. The secret and the recovery
 codes are deleted in the process.
 
 ## Login flow (two steps)

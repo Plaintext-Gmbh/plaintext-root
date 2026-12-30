@@ -149,6 +149,16 @@ public class SelfServiceController {
         if (!registrationService.tokenGueltig(token)) {
             return registrierungLinkUngueltig();
         }
+        if (!registrationService.passwortWaehlbar()) { // Karte 3425
+            return html(page("{{Konto anlegen}}", """
+                    <form method="post" action="/register/verify" class="card">
+                      <h1>{{Konto anlegen}}</h1>
+                      %s
+                      <input type="hidden" name="token" value="%s"/>
+                      <button type="submit">{{Konto anlegen}}</button>
+                    </form>
+                    """.formatted(hinweisUndCsrf(request), escape(token))));
+        }
         return html(page("{{Passwort setzen}}", """
                 <form method="post" action="/register/verify" class="card">
                   <h1>{{Passwort wählen}}</h1>
@@ -164,7 +174,7 @@ public class SelfServiceController {
 
     @PostMapping(value = "/register/verify", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> registerVerifySubmit(@RequestParam("token") String token,
-                                                       @RequestParam("password") String password,
+                                                       @RequestParam(value = "password", required = false) String password,
                                                        HttpServletRequest request,
                                                        HttpServletResponse response) {
         RegistrationService.RegistrationResult result =

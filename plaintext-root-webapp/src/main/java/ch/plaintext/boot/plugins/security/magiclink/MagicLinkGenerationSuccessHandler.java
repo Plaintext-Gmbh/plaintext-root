@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.magiclink;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -38,10 +40,10 @@ public class MagicLinkGenerationSuccessHandler implements OneTimeTokenGeneration
         String username = oneTimeToken.getUsername();
 
         MyUserEntity user = userRepository.findByUsername(username);
-        if (user != null && !user.isGesperrt() && setupConfigService.isMagicLinkEnabled(user.getMandat())) {
+        if (user != null && MyUserDetailsService.darf(user, Weg.EMAIL) && setupConfigService.isMagicLinkEnabled(user.getMandat())) {
             magicLinkService.sendInBackground(user, oneTimeToken.getTokenValue(), request);
         } else if (user != null) {
-            log.debug("MagicLink: fuer Mandat '{}' deaktiviert oder Konto gesperrt, Mail nicht gesendet", user.getMandat());
+            log.debug("MagicLink: fuer Mandat '{}' deaktiviert oder Konto gesperrt bzw. nur OpenID, Mail nicht gesendet", user.getMandat());
         } else {
             log.debug("MagicLink: kein User fuer '{}' gefunden, Mail nicht gesendet", Log.mail(username));
         }

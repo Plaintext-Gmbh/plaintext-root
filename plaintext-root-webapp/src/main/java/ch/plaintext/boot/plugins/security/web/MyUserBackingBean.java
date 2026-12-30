@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.web;
 
+import org.primefaces.PrimeFaces;
+import ch.plaintext.settings.ISetupConfigService;
+import lombok.Setter;
 import ch.plaintext.boot.StartpageResolver;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
@@ -168,6 +171,15 @@ public class MyUserBackingBean implements Serializable {
         this.kontosperre = kontosperre;
     }
 
+    /** Absent only in tests that build the bean by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private transient ISetupConfigService setup;
+
+    /** Karte 3425: with the password way off nobody sets one here; what is stored stays, a new account goes without. */
+    public boolean isPasswortWeg() {
+        return setup == null || setup.isPasswordManagementEnabled(plaintextSecurity.getMandat());
+    }
+
     /** Additional tenants of the selected user (multi-tenant), editable in the dialog. */
     private List<String> selectedZusatzMandate = new ArrayList<>();
 
@@ -287,6 +299,11 @@ public class MyUserBackingBean implements Serializable {
     /**
      * Checks whether the current user has the root role.
      */
+    /** Karte 3425: how many passkeys the account in the dialog has. */
+    public long getAnzahlPasskeys() {
+        return selected == null || selected.getPasskeyKennung() == null ? 0 : repo.anzahlPasskeys(selected.getPasskeyKennung());
+    }
+
     public boolean isRoot() {
         return plaintextSecurity != null && plaintextSecurity.ifGranted("ROLE_root");
     }
@@ -310,6 +327,16 @@ public class MyUserBackingBean implements Serializable {
             } catch (Exception e) {
                 log.error("Error redirecting to access denied page", e);
             }
+            return;
+        }
+        FacesContext faces = FacesContext.getCurrentInstance();
+        String id = faces == null || faces.isPostback() ? null : faces.getExternalContext().getRequestParameterMap().get("id");
+        if (id != null) { // Karte 3425: link from the settings; only an account of the list the caller sees anyway
+            init();
+            users.stream().filter(u -> id.equals(String.valueOf(u.getId()))).findFirst().ifPresent(u -> {
+                edit(u);
+                PrimeFaces.current().executeScript("PF('dlg').show()");
+            });
         }
     }
 
@@ -527,9 +554,13 @@ public class MyUserBackingBean implements Serializable {
 
         // Validate the password for new users or when the password has been changed
         boolean isNewUser = myUserPw == null || myUserPw.isEmpty();
+        boolean passwortWeg = isPasswortWeg();
+        if (!passwortWeg) {
+            selected.setPassword(""); // passwortSetzen keeps the stored one
+        }
         boolean passwordChanged = !selected.getPassword().isEmpty() && !selected.getPassword().equals(myUserPw);
 
-        if (!selected.isPasswordless() && isNewUser && selected.getPassword().isEmpty()) {
+        if (passwortWeg && !selected.isPasswordless() && isNewUser && selected.getPassword().isEmpty()) {
             FacesMessages.error(FacesMessages.TITEL_FEHLER, "Passwort darf bei einem neuen Benutzer nicht leer sein.");
             context.validationFailed();
             return;
@@ -1036,7 +1067,7 @@ public class MyUserBackingBean implements Serializable {
         if (emailAnmeldung.linkSenden(username)) {
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an " + username + " gesendet.");
         } else {
-            FacesMessages.warn("Warnung", "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.");
+            FacesMessages.warn("Warnung", "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, das Konto darf ihn nicht benutzen, oder es fehlt ein System-Mailkonto.");
         }
     }
 

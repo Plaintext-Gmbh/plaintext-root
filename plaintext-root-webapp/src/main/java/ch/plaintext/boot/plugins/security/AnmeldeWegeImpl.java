@@ -3,14 +3,17 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.modules.ModulApiUmsetzung;
 import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.service.SetupConfigService;
 import jakarta.annotation.PostConstruct;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -19,7 +22,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.net.URI;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -85,14 +90,36 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
         };
     }
 
-    /** The switch as ROOT stored it, without the properties of the instance. */
-    private boolean gespeichert(Weg weg) {
+    @Override
+    public boolean gespeichert(Weg weg) {
         return switch (weg) {
             case PASSWORT -> !setup.isPasswordManagementDisabledAnywhere();
             case EMAIL -> setup.isEmailLoginEnabledAnywhere();
             case OIDC -> !setup.isOidcLoginDisabledAnywhere();
             case PASSKEY -> setup.isPasskeyLoginEnabledAnywhere();
         };
+    }
+
+    @Override
+    public Fehlt fehlt(Weg weg) {
+        return switch (weg) {
+            case PASSWORT -> formular ? null : Fehlt.FORMULAR;
+            case EMAIL -> mail.getIfAvailable() == null ? Fehlt.MAILMODUL
+                    : setup.getSystemMailAccountId() == null ? Fehlt.MAILKONTO : null;
+            case OIDC -> aktiveAnbieter() == 0 ? Fehlt.ANBIETER : null;
+            case PASSKEY -> passkeyAdresse.konfiguriert() ? null : Fehlt.ADRESSE;
+        };
+    }
+
+    @Override
+    public boolean wirkt(Weg weg) {
+        return offen(weg) && fehlt(weg) == null;
+    }
+
+    @Override
+    public List<Konto> ausgenommen(Weg weg) {
+        return konten.findByPasswordlessTrueAndGesperrtFalseOrderByUsername().stream().filter(k -> !MyUserDetailsService.darf(k, weg))
+                .map(k -> new Konto(k.getId(), k.getUsername(), k.getMandat())).toList();
     }
 
     public boolean emailCode() {
@@ -102,6 +129,28 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
     @Override
     public String passkeyAdresse() {
         return passkeyAdresse.rpId();
+    }
+
+    @Override
+    public boolean passkeyAdresseFest() {
+        return passkeyAdresse.fest();
+    }
+
+    @Override
+    public String passkeyVorschlag() {
+        return passkeyAdresse.vorschlag();
+    }
+
+    @Override
+    public PasskeyPruefung pruefePasskeyAdresse(String eingabe) {
+        String origin = EigeneAdresse.oeffentlich(eingabe);
+        if (origin == null) {
+            throw new IllegalStateException("Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.");
+        }
+        HttpServletRequest anfrage = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getRequest() : null;
+        String host = URI.create(origin).getHost();
+        return new PasskeyPruefung(origin, anfrage != null && !passkeyAdresse.offenUnter(anfrage, host),
+                host.equals(passkeyAdresse.rpId()) ? 0 : konten.anzahlPasskeys());
     }
 
     @Override

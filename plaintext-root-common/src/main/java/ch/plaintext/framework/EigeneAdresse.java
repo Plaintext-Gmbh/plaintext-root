@@ -15,6 +15,9 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.net.URI;
+import java.util.Locale;
+
 /**
  * Die eigene oeffentliche Adresse dieser Installation, an einer Stelle aufgeloest.
  *
@@ -150,6 +153,47 @@ public class EigeneAdresse {
             w = w.substring(0, w.length() - 1);
         }
         return w;
+    }
+
+    /**
+     * Karte 3425: the origin of an address people outside can open: https, a host name with a public ending, no path; {@code localhost}
+     * for development, there also http. Otherwise {@code null}.
+     */
+    public static String oeffentlich(String wert) {
+        URI uri = uri(wert);
+        if (uri == null || uri.getRawQuery() != null || uri.getRawFragment() != null || uri.getRawUserInfo() != null
+                || !uri.getRawPath().isEmpty() && !"/".equals(uri.getRawPath())) {
+            return null;
+        }
+        String host = uri.getHost().toLowerCase(Locale.ROOT);
+        boolean name = host.matches("([a-z0-9]([a-z0-9-]*[a-z0-9])?\\.)+[a-z][a-z0-9-]*[a-z0-9]")
+                && !host.matches(".*\\.(local|localdomain|localhost|lan|internal|intranet|intern|home|corp|private|arpa)");
+        return name && "https".equalsIgnoreCase(uri.getScheme()) || "localhost".equals(host) ? origin(uri) : null;
+    }
+
+    /** {@code https://host[:port]} of a configured address as the browser sends it, {@code null} without schema or host. */
+    public static String origin(String wert) {
+        URI uri = uri(wert);
+        return uri == null ? null : origin(uri);
+    }
+
+    private static URI uri(String wert) {
+        if (wert == null) {
+            return null;
+        }
+        try {
+            URI uri = URI.create(wert.strip());
+            return uri.getHost() == null || !"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme()) ? null : uri;
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** As the browser sends it: lower case, without the default port and without a path. */
+    private static String origin(URI uri) {
+        String schema = uri.getScheme().toLowerCase(Locale.ROOT);
+        int port = uri.getPort() == ("https".equals(schema) ? 443 : 80) ? -1 : uri.getPort();
+        return schema + "://" + uri.getHost().toLowerCase(Locale.ROOT) + (port < 0 ? "" : ":" + port);
     }
 
     private static boolean istLeer(String wert) {

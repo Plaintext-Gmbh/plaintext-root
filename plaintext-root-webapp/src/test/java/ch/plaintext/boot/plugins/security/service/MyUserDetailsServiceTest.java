@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.service;
 
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -316,6 +317,20 @@ class MyUserDetailsServiceTest {
         );
 
         assertTrue(exception.getMessage().contains("OIDC-only"));
+    }
+
+    /** Karte 3425: «OpenID only» may use its passkey; a locked account no way at all. */
+    @Test
+    void loadUser_nurOpenIdMitPasskey_gesperrtNie() {
+        testUser.setPasswordless(true);
+        testUser.setRoles(new HashSet<>(Arrays.asList("user")));
+        when(userRepository.findByUsername("test@example.com")).thenReturn(testUser);
+        assertEquals("test@example.com", userDetailsService.loadUser("test@example.com", Weg.PASSKEY).getUsername());
+
+        testUser.setGesperrt(true);
+        for (Weg weg : Weg.values()) {
+            assertThrows(UsernameNotFoundException.class, () -> userDetailsService.loadUser("test@example.com", weg), weg.name());
+        }
     }
 
     @Test

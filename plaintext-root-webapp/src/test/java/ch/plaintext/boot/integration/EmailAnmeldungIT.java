@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.repository.OidcConfigRepository;
 import ch.plaintext.SystemMailSender;
@@ -259,6 +261,24 @@ class EmailAnmeldungIT {
         neu.get("/anmelden");
         assertThat(ziel(neu.post("/anmelden", Map.of("email", "gesperrt@example.com")))).isEqualTo("/anmelden/code");
         assertThat(post.poll(2, TimeUnit.SECONDS)).isNull();
+    }
+
+    /** Karte 3425: «OpenID only» set after the mail left; in or out by the one rule, and never the advice to try again. */
+    @Test
+    void nurOpenIdNachDemVersand_gleicheRegelUndKeinRatZumWiederholen() throws Exception {
+        MyUserEntity konto = konto("nuropenid@example.com");
+        Browser b = new Browser();
+        Mail mail = b.anfordern("nuropenid@example.com");
+        jdbc.update("UPDATE my_user_entity SET passwordless = TRUE WHERE id = ?", konto.getId());
+        boolean darf = MyUserDetailsService.darf(users.findByUsername("nuropenid@example.com"), Weg.EMAIL);
+
+        HttpResponse<String> r = b.post("/anmelden/code", Map.of("code", mail.code()));
+
+        assertThat(b.angemeldet()).isEqualTo(darf);
+        if (!darf) {
+            assertThat(r.statusCode()).isEqualTo(403);
+            assertThat(r.body()).contains("Dieses Konto kann sich nicht per E-Mail anmelden").doesNotContain("in ein paar Minuten");
+        }
     }
 
     @Test

@@ -11,7 +11,7 @@ import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.boot.plugins.security.PasskeyKonten;
 import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
-import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
+import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
@@ -67,8 +67,7 @@ class MeinProfilSeiteTest {
     private final ISetupConfigService setup = mock(ISetupConfigService.class);
     private final TotpService totp = mock(TotpService.class);
     private final TotpAuthenticationService zweiFaktor = mock(TotpAuthenticationService.class);
-    private final PlaintextSecurityProperties eigenschaften = new PlaintextSecurityProperties();
-    private final EmailAnmeldungController email = mock(EmailAnmeldungController.class);
+    private final AccountLockoutService sperre = mock(AccountLockoutService.class);
     private final AnmeldedatenWiderruf widerruf = mock(AnmeldedatenWiderruf.class);
     private final ApiTokenService tokens = mock(ApiTokenService.class);
     private final UserCredentialRepository passkeys = mock(UserCredentialRepository.class);
@@ -83,7 +82,7 @@ class MeinProfilSeiteTest {
 
     @BeforeEach
     void seite() {
-        mvc = MockMvcBuilders.standaloneSetup(new MeinProfilSeite(konten, security, setup, totp, zweiFaktor, eigenschaften, email,
+        mvc = MockMvcBuilders.standaloneSetup(new MeinProfilSeite(konten, security, setup, totp, zweiFaktor, sperre,
                         widerruf, tokens, passkeys, passkeyKonten, passkeyVerwaltung, wege, encoder, einstellungen))
                 .setViewResolvers((name, sprache) -> name.startsWith("redirect:") ? new RedirectView(name.substring(9))
                         : (m, anfrage, antwort) -> { }).build();
@@ -95,7 +94,7 @@ class MeinProfilSeiteTest {
         when(setup.isPasswordManagementEnabled("musterfirma")).thenReturn(true);
         when(totp.generateSecret()).thenReturn("GEHEIM");
         when(zweiFaktor.confirmAndEnable(any(), any(), any())).thenReturn(null); // wrong code; a mock would answer with an empty list
-        eigenschaften.getTotp().setEnabled(true);
+        when(zweiFaktor.isFeatureEnabled()).thenReturn(true);
         anmelden("ROLE_USER", "PROPERTY_MANDAT_musterfirma", "PROPERTY_MYUSERID_5", "PROPERTY_STARTPAGE_home.html");
     }
 
@@ -220,7 +219,7 @@ class MeinProfilSeiteTest {
     @Test
     void ausgeblendeteBereicheLehnenAuchAb() throws Exception {
         when(setup.isPasswordManagementEnabled("musterfirma")).thenReturn(false);
-        eigenschaften.getTotp().setEnabled(false);
+        when(zweiFaktor.isFeatureEnabled()).thenReturn(false);
         for (String aktion : List.of("passwort", "passkey-loeschen", "zweifaktor-einrichten", "zweifaktor-aktivieren", "zweifaktor-deaktivieren")) {
             assertThat(sende(aktion, "id", "x", "aktuell", ALT, "neu", NEU, "nochmals", NEU).getResponse().getStatus()).as(aktion).isEqualTo(403);
         }
@@ -272,6 +271,37 @@ class MeinProfilSeiteTest {
         verify(zweiFaktor).disable(ANNA);
     }
 
+    /** Karte 3425: password way off: nothing to change, but an active second factor goes off with its code, tries limited. */
+    @Test
+    void passwortWegAus_zweiterFaktorMitCodeAbschaltbar() throws Exception {
+        when(setup.isPasswordManagementEnabled("musterfirma")).thenReturn(false);
+        when(zweiFaktor.isFeatureEnabled()).thenReturn(false);
+        assertThat(sende("passwort", "aktuell", ALT, "neu", NEU, "nochmals", NEU).getResponse().getStatus()).isEqualTo(403);
+        anna.setTotpEnabled(true);
+        assertThat(model(zeige("zweifaktor"), "codeStattPasswort")).isEqualTo(true);
+        assertThat(model(sende("zweifaktor-deaktivieren", "aktuell", ALT), "fehler")).asString().contains("Code ist nicht korrekt");
+        verify(sperre).recordFailure("totp:" + ANNA);
+        when(zweiFaktor.verifySecondFactor(ANNA, "123456")).thenReturn(true);
+        when(sperre.isLocked("totp:" + ANNA)).thenReturn(true);
+        assertThat(model(sende("zweifaktor-deaktivieren", "code", "123456"), "fehler")).asString().contains("Zu viele");
+        verify(zweiFaktor, never()).disable(any());
+        when(sperre.isLocked("totp:" + ANNA)).thenReturn(false);
+        sende("zweifaktor-deaktivieren", "code", "123456");
+        verify(zweiFaktor).disable(ANNA);
+    }
+
+    /** Karte 3425: only ROOT reads why there is no passkey section although the switch is on. */
+    @Test
+    void grundFuerFehlendePasskeysNurFuerRoot() throws Exception {
+        when(wege.gespeichert(Weg.PASSKEY)).thenReturn(true);
+        when(wege.fehlt(Weg.PASSKEY)).thenReturn(ch.plaintext.anmeldung.AnmeldeWege.Fehlt.ADRESSE);
+        assertThat(model(zeige(""), "passkeyFehlt")).isEqualTo(false);
+        anmelden("ROLE_ROOT", "PROPERTY_MANDAT_musterfirma", "PROPERTY_MYUSERID_5");
+        assertThat(model(zeige(""), "passkeyFehlt")).isEqualTo(true);
+        when(wege.gespeichert(Weg.PASSKEY)).thenReturn(false);
+        assertThat(model(zeige(""), "passkeyFehlt")).isEqualTo(false);
+    }
+
     @Test
     void passkeyLoeschenNurEigeneUndNurFrischAngemeldet() throws Exception {
         Bytes kennung = Bytes.random();
@@ -290,20 +320,16 @@ class MeinProfilSeiteTest {
         when(security.isImpersonating()).thenReturn(true);
         assertThat(sende("passkey-loeschen", "id", id.toBase64UrlString()).getResponse().getStatus()).isEqualTo(403);
         when(security.isImpersonating()).thenReturn(false);
-        anna.setPasswordless(true);
-        assertThat(sende("passkey-loeschen", "id", id.toBase64UrlString()).getResponse().getStatus()).isEqualTo(403);
-        anna.setPasswordless(false);
         verify(passkeys, never()).delete(any());
 
+        anna.setPasswordless(true); // Karte 3425: «OpenID only» accounts have their own passkeys
         sende("passkey-loeschen", "id", id.toBase64UrlString());
         verify(passkeys).delete(id);
     }
 
     @Test
-    void anmeldelinkUndTouren() throws Exception {
-        assertThat(((Meldung) sende("link").getFlashMap().get("meldung")).fehler()).isTrue();
-        when(email.linkSenden(ANNA)).thenReturn(true);
-        assertThat(((Meldung) sende("link").getFlashMap().get("meldung")).fehler()).isFalse();
+    void touren() throws Exception {
+        assertThat(sende("link").getResponse().getStatus()).as("Karte 3425: removed").isEqualTo(400);
         sende("touren", "an", "true");
         verify(einstellungen).setTourAn(true);
         sende("touren");

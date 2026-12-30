@@ -17,7 +17,7 @@
     </div>
 
     <div class="pt-spalten">
-        <section th:if="${passwort or passkeys != null or totp or email}">
+        <section th:if="${passwort or passkeys != null or passkeyFehlt or totp}">
             <h2 th:text="${i18n.text('Anmelden und Sicherheit')}"></h2>
             <div class="pt-kasten">
                 <a th:if="${passwort}" id="zeile-passwort" class="pt-eintrag" th:href="@{${adresse}(dialog=passwort)}">
@@ -29,16 +29,16 @@
                     <span class="pt-eintrag-text"><strong th:text="${i18n.text('Passkeys')}"></strong><small th:text="${passkeys.isEmpty() ? i18n.text('Noch kein Passkey.') : #strings.listJoin(passkeys.![name], ', ')}"></small></span>
                     <span th:unless="${passkeys.isEmpty()}" class="pt-chip pt-chip-ok" th:text="${passkeys.size()}"></span>
                     <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+                <!--/* Karte 3425: nur ROOT */-->
+                <a th:if="${passkeyFehlt}" id="zeile-passkey-fehlt" class="pt-eintrag" th:href="@{/setup.html}">
+                    <span class="pt-eintrag-icon"><i class="pi pi-mobile" aria-hidden="true"></i></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Passkeys')}"></strong><small th:text="${i18n.text('Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.')}"></small></span>
+                    <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
                 <a th:if="${totp}" id="zeile-zweifaktor" class="pt-eintrag" th:href="@{${adresse}(dialog=zweifaktor)}">
                     <span class="pt-eintrag-icon"><i class="pi pi-shield" aria-hidden="true"></i></span>
-                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Zwei-Faktor-Authentifizierung')}"></strong><small th:text="${i18n.text('Code aus einer App zusätzlich zum Passwort')}"></small></span>
+                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Zwei-Faktor-Authentifizierung')}"></strong><small th:text="${i18n.text('Beim Anmelden zusätzlich ein Code aus einer App')}"></small></span>
                     <span class="pt-chip" th:classappend="${totpAktiv ? 'pt-chip-ok' : 'pt-chip-warnung'}" th:text="${totpAktiv ? i18n.text('Aktiviert') : i18n.text('Nicht aktiviert')}"></span>
                     <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
-                <form th:if="${email}" id="zeile-link" class="pt-eintrag" method="post" th:action="@{${adresse}}">
-                    <span class="pt-eintrag-icon"><i class="pi pi-envelope" aria-hidden="true"></i></span>
-                    <span class="pt-eintrag-text"><strong th:text="${i18n.text('Anmelden per E-Mail-Adresse')}"></strong><small th:text="${i18n.text('Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.')}"></small></span>
-                    <button name="aktion" value="link" class="pt-knopf" th:title="${i18n.text('Link an meine E-Mail-Adresse senden')}" th:text="${i18n.text('Senden')}"></button>
-                </form>
             </div>
         </section>
 
@@ -161,8 +161,12 @@
             </th:block>
 
             <form th:if="${codes == null and totpAktiv}" method="post" th:action="@{${adresse}}">
-                <p th:text="${i18n.text('Beim Anmelden mit Passwort braucht es den Code aus der App.')}"></p>
-                <div th:replace="~{:: geheim('aktuell', ${i18n.text('Passwort zur Bestätigung')}, 'current-password')}"></div>
+                <p th:text="${i18n.text('Beim Anmelden braucht es zusätzlich den Code aus der App.')}"></p>
+                <th:block th:unless="${codeStattPasswort}"><div th:replace="~{:: geheim('aktuell', ${i18n.text('Passwort zur Bestätigung')}, 'current-password')}"></div></th:block>
+                <div th:if="${codeStattPasswort}" class="pt-eingabe">
+                    <label for="codeAus" th:text="${i18n.text('Code aus der App oder Recovery-Code')}"></label>
+                    <input type="text" id="codeAus" name="code" autocomplete="one-time-code" required/>
+                </div>
                 <div class="pt-reihe">
                     <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
                     <button name="aktion" value="zweifaktor-deaktivieren" class="pt-knopf pt-knopf-gefahr" th:text="${i18n.text('Zwei-Faktor deaktivieren')}"></button>

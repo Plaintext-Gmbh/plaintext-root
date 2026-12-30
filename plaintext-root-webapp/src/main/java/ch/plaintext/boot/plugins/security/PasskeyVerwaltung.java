@@ -23,8 +23,8 @@ import java.time.Duration;
 
 /**
  * Karte 3388 (Teil 2): who may create or delete passkeys. Only the account itself, signed in freshly (at most
- * {@link #FRISCH} ago, {@code SESSION_ZEIT}), never while acting as another user (impersonation), and never an account
- * that is «OpenID only» (passwordless). The same answer serves the profile page (which hides the buttons) and the filter
+ * {@link #FRISCH} ago, {@code SESSION_ZEIT}), never while acting as another user (impersonation).
+ * An «OpenID only» account may have passkeys too (Karte 3425). The same answer serves the profile page (which hides the buttons) and the filter
  * in front of Spring's registration endpoints ({@code /webauthn/register/**}), so the server refuses what the page
  * does not offer.
  */
@@ -53,9 +53,6 @@ public class PasskeyVerwaltung {
         MyUserEntity konto = konten.findByUsername(auth.getName());
         if (konto == null) {
             return "Bitte melden Sie sich an.";
-        }
-        if (konto.isPasswordless()) {
-            return "Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.";
         }
         if (!frisch(session)) {
             return "Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.";

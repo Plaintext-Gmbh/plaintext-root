@@ -1392,4 +1392,27 @@ class MyUserBackingBeanTest {
 
         verify(rememberMeRepo, never()).deleteAllByUsername(anyString());
     }
+
+    /** Karte 3425: password way off: a new account goes without, and a password sent by hand changes nothing. */
+    @Test
+    void save_passwortWegAus() {
+        ch.plaintext.settings.ISetupConfigService setup = org.mockito.Mockito.mock(ch.plaintext.settings.ISetupConfigService.class);
+        backingBean.setSetup(setup); // every way off
+        backingBean.newUser();
+        MyUserEntity neu = backingBean.getSelected();
+        neu.setUsername("ohne@example.com");
+        neu.setMandat("test_mandat");
+        neu.setPassword("von-hand");
+        backingBean.save();
+        verify(repo).save(neu);
+        assertTrue(neu.getPassword() == null || neu.getPassword().isEmpty());
+
+        testUser.setMandat("test_mandat");
+        testUser.setPassword("$2a$12$gespeichert");
+        backingBean.setSelected(testUser);
+        backingBean.select();
+        testUser.setPassword("von-hand");
+        backingBean.save();
+        assertEquals("$2a$12$gespeichert", testUser.getPassword());
+    }
 }

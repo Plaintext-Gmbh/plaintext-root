@@ -163,8 +163,9 @@ plaintext:
     # repair an instance that locked itself out, and switch it off afterwards.
     notzugang: ${PLAINTEXT_LOGIN_NOTZUGANG:false}
     # Karte 3388 (Teil 2): passkeys are bound to one address (relying party id = its host) and work only there.
-    # Default is plaintext.app.ownhost; without any address the switch under Root -> Einstellungen stays without
-    # effect and the settings page says so. Changing the address afterwards invalidates every passkey.
+    # Default is plaintext.app.ownhost; without either, ROOT enters the address beside the switch under
+    # Root -> Einstellungen (plaintext.baseurl is proposed there). A value here wins over the entered one.
+    # Changing the address afterwards invalidates every passkey.
     passkey:
       adresse: ${PLAINTEXT_LOGIN_PASSKEY_ADRESSE:${plaintext.app.ownhost:}}
     # Card 2042: with the form hidden and exactly ONE active OIDC provider, the login page redirects

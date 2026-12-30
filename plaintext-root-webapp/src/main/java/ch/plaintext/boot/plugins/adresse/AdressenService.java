@@ -112,6 +112,11 @@ public class AdressenService implements MandatAdressen, MandantDaten {
 
     // ------------------------------------------------------------------ Which tenant
 
+    /** Karte 3425: is the page open under this host? Only for a warning, no address is ever taken from the request. */
+    public boolean offenUnter(HttpServletRequest request, String host) {
+        return host.equalsIgnoreCase(request.getServerName());
+    }
+
     /** The answer stays the same for the whole request, even when an address changes meanwhile. */
     public Ort ort(HttpServletRequest request) {
         if (!isAn()) {

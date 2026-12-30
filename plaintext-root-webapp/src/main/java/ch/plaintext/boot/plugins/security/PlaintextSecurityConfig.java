@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import org.springframework.security.authentication.ott.OneTimeTokenAuthenticationProvider;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.adresse.AdressenService;
 import ch.plaintext.boot.plugins.adresse.AdressFilter;
@@ -43,14 +45,9 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.header.HeaderWriter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import org.springframework.security.web.webauthn.api.AuthenticatorSelectionCriteria;
-import org.springframework.security.web.webauthn.api.PublicKeyCredentialRpEntity;
-import org.springframework.security.web.webauthn.api.ResidentKeyRequirement;
-import org.springframework.security.web.webauthn.api.UserVerificationRequirement;
 import org.springframework.security.web.webauthn.management.JdbcUserCredentialRepository;
 import org.springframework.security.web.webauthn.management.UserCredentialRepository;
 import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations;
-import org.springframework.security.web.webauthn.management.Webauthn4JRelyingPartyOperations;
 
 import java.security.SecureRandom;
 import java.util.ArrayList;
@@ -489,6 +486,9 @@ public class PlaintextSecurityConfig {
                 )
                 .oneTimeTokenLogin(ott -> ott
                         .tokenService(hashedOneTimeTokenService)
+                        // Karte 3425: the rule of the e-mail way, not the one of the password
+                        .authenticationProvider(new OneTimeTokenAuthenticationProvider(hashedOneTimeTokenService,
+                                name -> userDetail.loadUser(name, Weg.EMAIL)))
                         .tokenGenerationSuccessHandler(magicLinkGenerationSuccessHandler)
                         .loginProcessingUrl("/login/ott")
                         .tokenGeneratingUrl("/ott/generate")
@@ -541,23 +541,13 @@ public class PlaintextSecurityConfig {
     }
 
     /**
-     * Karte 3388 (Teil 2): the WebAuthn core, bound to the one address of {@link PasskeyAdresse}. User verification is
-     * {@code required} when a passkey is created and when it is used, and the library refuses an assertion without the
-     * UV flag: that is the condition under which no second factor is asked afterwards (Daniel, 28.12.2026). Without a
-     * configured address a placeholder keeps the context starting; the way is then off (AnmeldeWegeImpl).
+     * Karte 3388 (Teil 2): the WebAuthn core, bound to the one address of {@link PasskeyAdresse}. Karte 3425: ROOT may
+     * enter that address while the application runs, see {@link PasskeyOperationen}.
      */
     @Bean
     public WebAuthnRelyingPartyOperations passkeyOperations(PasskeyKonten konten, UserCredentialRepository passkeys,
                                                             PasskeyAdresse adresse) {
-        String rpId = adresse.konfiguriert() ? adresse.rpId() : "localhost";
-        String origin = adresse.konfiguriert() ? adresse.origin() : "http://localhost";
-        Webauthn4JRelyingPartyOperations ops = new Webauthn4JRelyingPartyOperations(konten, passkeys,
-                PublicKeyCredentialRpEntity.builder().id(rpId).name(rpId).build(), java.util.Set.of(origin));
-        ops.setCustomizeCreationOptions(o -> o.authenticatorSelection(AuthenticatorSelectionCriteria.builder()
-                .residentKey(ResidentKeyRequirement.REQUIRED)
-                .userVerification(UserVerificationRequirement.REQUIRED).build()));
-        ops.setCustomizeRequestOptions(o -> o.userVerification(UserVerificationRequirement.REQUIRED));
-        return ops;
+        return new PasskeyOperationen(konten, passkeys, adresse);
     }
 
     @Bean
