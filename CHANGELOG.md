@@ -42,10 +42,16 @@ exhaustive.
 - Karte 3393: switching the password way off (*Root → Einstellungen → Anmeldung*) ends «angemeldet bleiben» for every account,
   also where it came from another way. Open sessions stay.
 
+### Added
+- Karte 3422: `PlaintextSecurity.getNamenMitMandatAccess(tenant)` gives a module the first and last names of the people with
+  access to a tenant, only for tenants the signed-in user may use. Everything else is missing without a reason given.
+
 ### Removed
 - Karte 3425: «Anmelden per E-Mail-Adresse» on the profile. The login page and the user administration keep it.
 
 ### Fixed
+- Karte 3422: `MandateMenuVisibilityService.getOrCreateConfig` passes a database error on instead of answering with an empty
+  list. The page *Menüsteuerung* names the tenant whose list it could not read and does not offer it for saving.
 - Karte 3403: `PlaintextSecurity.ifGranted` answers `false` when nobody is signed in, for example after a sign-out during a
   long request, instead of a `NullPointerException`. `getId` answers `-1` there without an error in the log.
 - Karte 3403: the building block `blaettern` keeps the page's own parameters in `adresse` (`/page.html?filter=x`) when the

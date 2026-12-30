@@ -202,31 +202,16 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
     /**
      * Get or create configuration for a mandate.
      *
+     * <p>A database error is passed on (Karte 3422): an empty list is a valid configuration, not an error.</p>
+     *
      * @param mandateName the mandate name
      * @return the configuration
      */
     public MandateMenuConfig getOrCreateConfig(String mandateName) {
-        if (repository == null) {
-            log.error("Repository is null, cannot get or create config for mandate '{}'", mandateName);
-            MandateMenuConfig emptyConfig = new MandateMenuConfig();
-            emptyConfig.setMandateName(mandateName);
-            return emptyConfig;
-        }
-
-        try {
-            Optional<MandateMenuConfig> existing = repository.findByMandateName(mandateName);
-            if (existing.isPresent()) {
-                return existing.get();
-            }
-
+        return repository.findByMandateName(mandateName).orElseGet(() -> {
             forgetConfig(mandateName);
             return create(mandateName);
-        } catch (Exception e) {
-            log.error("Error getting or creating config for mandate '{}'", mandateName, e);
-            MandateMenuConfig emptyConfig = new MandateMenuConfig();
-            emptyConfig.setMandateName(mandateName);
-            return emptyConfig;
-        }
+        });
     }
 
     /** Creates the configuration, or returns the one a simultaneous call has just created (card 3054). */

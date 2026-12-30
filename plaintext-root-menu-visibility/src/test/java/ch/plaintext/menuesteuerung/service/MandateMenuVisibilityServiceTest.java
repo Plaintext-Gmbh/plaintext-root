@@ -364,26 +364,11 @@ class MandateMenuVisibilityServiceTest {
         }
 
         @Test
-        @DisplayName("Should return empty config when repository throws exception")
-        void shouldReturnEmptyConfigOnException() {
-            when(repository.findByMandateName("error-mandate")).thenThrow(new RuntimeException("DB error"));
+        @DisplayName("Karte 3422: a database error is passed on, never answered with an empty list")
+        void shouldPassOnDatabaseError() {
+            when(repository.findByMandateName("error-mandate")).thenThrow(new IllegalStateException("DB error"));
 
-            MandateMenuConfig result = service.getOrCreateConfig("error-mandate");
-
-            assertNotNull(result);
-            assertEquals("error-mandate", result.getMandateName());
-        }
-
-        @Test
-        @DisplayName("Should return empty config when repository is null")
-        void shouldReturnEmptyConfigWhenRepositoryIsNull() {
-            MandateMenuVisibilityService serviceWithNullRepo =
-                    new MandateMenuVisibilityService(null, plaintextSecurity, menuRegistry);
-
-            MandateMenuConfig result = serviceWithNullRepo.getOrCreateConfig("test-mandate");
-
-            assertNotNull(result);
-            assertEquals("test-mandate", result.getMandateName());
+            assertThrows(IllegalStateException.class, () -> service.getOrCreateConfig("error-mandate"));
         }
     }
 

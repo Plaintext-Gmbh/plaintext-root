@@ -266,6 +266,46 @@ class PlaintextSecurityImplTest {
         assertEquals(2, users.size());
     }
 
+    /** Karte 3422: names only for people the asking user may see anyway; nothing tells the missing cases apart. */
+    @Test
+    void getNamenMitMandatAccess_onlyForVisiblePeople() {
+        MyUserEntity anna = konto("anna@x.ch", "alpha", "Anna", "Muster");
+        MyUserEntity ohneNamen = konto("leer@x.ch", "alpha", null, " ");
+        MyUserEntity carla = konto("carla@x.ch", "gamma", "Carla", "Fremd");
+        MyUserEntity zusatz = konto("zoe@x.ch", "gamma", "Zoe", null);
+        lenient().when(userRepository.findAll()).thenReturn(List.of(anna, ohneNamen, carla, zusatz));
+        lenient().when(userRepository.findByUsernameIn(any())).thenAnswer(a -> userRepository.findAll().stream()
+                .filter(u -> a.<Collection<String>>getArgument(0).contains(u.getUsername())).toList());
+        lenient().when(userMandateRepo.findByMandatAndActiveTrue("alpha")).thenReturn(List.of(zugang("zoe@x.ch"), zugang("ohne-konto@x.ch")));
+        authWith("u@x.ch", "ROLE_USER", "PROPERTY_MANDAT_alpha");
+
+        assertEquals(Map.of("anna@x.ch", "Anna Muster", "zoe@x.ch", "Zoe"), plaintextSecurity.getNamenMitMandatAccess("Alpha"));
+        assertEquals(Map.of(), plaintextSecurity.getNamenMitMandatAccess("gamma"), "foreign tenant");
+        assertEquals(Map.of(), plaintextSecurity.getNamenMitMandatAccess("gibt-es-nicht"));
+        assertEquals(Map.of(), plaintextSecurity.getNamenMitMandatAccess(null));
+        verify(userRepository, times(1)).findByUsernameIn(any());
+
+        when(securityContext.getAuthentication()).thenReturn(null);
+        assertEquals(Map.of(), plaintextSecurity.getNamenMitMandatAccess("alpha"), "nobody signed in");
+    }
+
+    private static MyUserEntity konto(String name, String mandat, String vorname, String nachname) {
+        MyUserEntity u = new MyUserEntity();
+        u.setUsername(name);
+        u.setMandat(mandat);
+        u.setVorname(vorname);
+        u.setNachname(nachname);
+        return u;
+    }
+
+    private static UserMandate zugang(String name) {
+        UserMandate um = new UserMandate();
+        um.setUsername(name);
+        um.setMandat("alpha");
+        um.setActive(true);
+        return um;
+    }
+
     // ==================== getMandat() Tests ====================
 
     @Test
