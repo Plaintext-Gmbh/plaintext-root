@@ -56,7 +56,7 @@ translates title and text; values become placeholders in the CSV of the module (
 |---|---|
 | `kopf(titel, untertitel, aktion)` | page header with one main action; without one pass `~{}`, never `null` |
 | `leer(text, weg)`, `blaettern(blatt, adresse)` | empty list, pages of a list (`Blatt.von(list, seite, zeilen)`) |
-| `dialog(titel, zurueck, inhalt)` | dialog with ✕ at the top right; `zurueck` is the address without the dialog |
+| `dialog(titel, zurueck, inhalt)` | dialog with ✕ at the top right; `zurueck` is the address without the dialog. On the phone the title and the closing `.pt-reihe` stay visible: put the buttons last, directly in the dialog, its form or its one wrapping element |
 | `datum(feld)` | date as TT.MM.JJJJ on every device, with the calendar of the browser; needs `Formular.binde` |
 | `fehler(feld)` | error below a field |
 | `<select data-pt-suche>` | selection with a search field; all entries come with the page, meant for up to a few thousand |

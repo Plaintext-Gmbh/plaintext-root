@@ -56,6 +56,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.docker.compose.enabled=false", "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false",
         "plaintext.menu.scan-package=ch.plaintext,beispiel",
+        "server.servlet.session.cookie.secure=false", // WebKit drops secure cookies on http://localhost, Chromium does not
         "joinfaces.faces-servlet.url-mappings=*.jsf,*.xhtml,*.html"})
 @ActiveProfiles("test")
 @Import(BeispielSeite.class)
@@ -215,6 +216,49 @@ class ThymeleafSeitePlaywrightIT {
         seite.context().close();
     }
 
+    /**
+     * Karte 3401: on the phone, title and buttons of the dialog stay visible at every scroll position and every field can be
+     * reached. Keyboard and browser bars shrink only the visualViewport, no headless browser has them, so its height is replaced here.
+     */
+    @ParameterizedTest(name = "{0} x {1}, covered {2}")
+    @CsvSource({"390, 844, 0", "390, 844, 60", "390, 844, 336", "390, 420, 0", "844, 340, 0"})
+    void dialogAufDemTelefon(int breite, int hoehe, int tastatur) {
+        try (Browser webkit = playwright.webkit().launch()) {
+            Page seite = angemeldet(webkit, "tl-telefon", "default", "light", breite, "USER", "BEISPIEL");
+            seite.setViewportSize(breite, hoehe);
+            seite.navigate(url("/beispiel.html?aktion=bearbeiten"));
+            assertThat(seite.locator("dialog[data-pt-dialog]")).isVisible();
+            seite.evaluate("""
+                    tastatur => {
+                        document.querySelector('dialog .pt-formular').insertAdjacentHTML('beforeend',
+                            Array.from({length: 12}, (_, i) => `<label for="x${i}">Feld</label><input id="x${i}" type="text">`).join(''));
+                        if (tastatur) {
+                            Object.defineProperty(visualViewport, 'height', {get: () => innerHeight - tastatur});
+                            visualViewport.dispatchEvent(new Event('resize'));
+                        }
+                    }""", tastatur);
+            Object verdeckt = seite.evaluate("""
+                    tastatur => {
+                        const d = document.querySelector('dialog[data-pt-dialog]'), aus = [];
+                        const pruefe = (e, was) => {
+                            const r = e.getBoundingClientRect();
+                            const oben = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                            if (r.top < 0 || r.bottom > innerHeight - tastatur || !e.contains(oben)) { aus.push(was); }
+                        };
+                        for (const stand of [0, .5, 1]) {
+                            d.scrollTop = stand * d.scrollHeight;
+                            pruefe(d.querySelector('.pt-dialog-kopf [data-pt-schliessen]'), 'Schliessen bei ' + stand);
+                            pruefe(d.querySelector('button[value=speichern]'), 'Speichern bei ' + stand);
+                        }
+                        d.querySelectorAll('input[type=text]').forEach(e => { e.focus(); e.scrollIntoView({block: 'nearest'}); pruefe(e, e.id); });
+                        return aus.join(', ');
+                    }""", tastatur);
+            assertEquals("", verdeckt);
+            assertEquals("16px", seite.locator("#name").evaluate("e => getComputedStyle(e).fontSize"), "iOS zooms in below 16px");
+            bild(seite, "telefon-" + hoehe + "-" + tastatur, "light", breite);
+        }
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {1440, 390})
     void kopfzeile(int breite) {
@@ -295,8 +339,12 @@ class ThymeleafSeitePlaywrightIT {
     }
 
     private Page angemeldet(String name, String mandat, String modus, int breite, String... rollen) {
+        return angemeldet(browser, name, mandat, modus, breite, rollen);
+    }
+
+    private Page angemeldet(Browser mit, String name, String mandat, String modus, int breite, String... rollen) {
         benutzer(name, mandat, modus, rollen);
-        Page seite = browser.newContext(new Browser.NewContextOptions().setViewportSize(breite, 900).setLocale("en-US")).newPage();
+        Page seite = mit.newContext(new Browser.NewContextOptions().setViewportSize(breite, 900).setLocale("en-US")).newPage();
         seite.navigate(url("/login.html"));
         seite.fill("#username", name);
         seite.fill("#password", PASSWORT);

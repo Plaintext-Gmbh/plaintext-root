@@ -34,7 +34,13 @@ table.pt-tabelle .pt-zahl, table.pt-tabelle .pt-zeilenaktionen { text-align: rig
 table.pt-tabelle form { display: inline; }
 .pt-blaettern { justify-content: center; margin-top: var(--pt-abstand-3); }
 
-.pt-dialog { width: min(42rem, 96vw); max-height: 92vh; padding: var(--pt-abstand-4); border: 0; border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text); }
+/* Mass ist die sichtbare Fläche aus pt-seite.js, sonst 100% der Anzeigefläche. Kein vh oder dvh: auf dem Telefon meinen
+   sie je nach Browser den Bereich hinter den Leisten, und keines schrumpft mit der Tastatur. */
+.pt-dialog {
+    top: var(--pt-sicht-oben, 0px); bottom: calc(100% - var(--pt-sicht-oben, 0px) - var(--pt-sicht-hoehe, 100%));
+    width: min(42rem, 96vw); max-height: calc(var(--pt-sicht-hoehe, 100%) * .92 - env(safe-area-inset-bottom, 0px)); padding: var(--pt-abstand-4);
+    overscroll-behavior: contain; border: 0; border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text);
+}
 #pt-rueckfrage { width: min(26rem, 96vw); }
 .pt-dialog::backdrop { background: rgba(0, 0, 0, .5); }
 .pt-dialog-kopf { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--pt-abstand-3); margin-bottom: var(--pt-abstand-3); }
@@ -94,6 +100,17 @@ button.topbar-dropdown-item, .pt-kopf-knopf { border: 0; background: transparent
 .pt-farbe { flex: none; width: 22px; height: 22px; border: 1px solid rgba(0, 0, 0, .1); border-radius: 50%; }
 .color-delete-btn { opacity: .5; }
 #newColorName { width: 7rem; }
+
+/* Telefon und niedrige Fenster: Titel und letzte Knopfreihe des Dialogs bleiben stehen, dazwischen wird gerollt.
+   Die negativen Ränder decken den Innenabstand des Dialogs ab, sonst schiene der Inhalt daneben durch. */
+@media (max-width: 640px), (max-height: 640px), (pointer: coarse) {
+    .pt-dialog { scroll-padding: 5rem 0; }
+    .pt-dialog-kopf, .pt-dialog > .pt-reihe:last-child, .pt-dialog > :last-child > .pt-reihe:last-child { position: sticky; background: var(--pt-flaeche); }
+    .pt-dialog-kopf { top: calc(-1 * var(--pt-abstand-4)); z-index: 11; margin: calc(-1 * var(--pt-abstand-4)) calc(-1 * var(--pt-abstand-4)) var(--pt-abstand-2); padding: var(--pt-abstand-3) var(--pt-abstand-4) var(--pt-abstand-2); }
+    .pt-dialog > .pt-reihe:last-child, .pt-dialog > :last-child > .pt-reihe:last-child { bottom: calc(-1 * var(--pt-abstand-4)); z-index: 1; margin: 0 calc(-1 * var(--pt-abstand-4)) calc(-1 * var(--pt-abstand-4)); padding: var(--pt-abstand-3) var(--pt-abstand-4); }
+    /* Unter 16px vergrössert iOS die Seite beim Antippen eines Feldes. */
+    #inhalt .pt-dialog :is(input, select, textarea) { font-size: 16px; }
+}
 
 @media (max-width: 640px) {
     .pt-formular { grid-template-columns: 1fr; }
