@@ -77,6 +77,23 @@ class BrandingRestControllerTest {
     }
 
     @Test
+    void getLogoIsCachedOnlyInTheBrowser() {
+        when(security.getMandat()).thenReturn("mandatA");
+        byte[] imageBytes = "data".getBytes();
+        BrandingLogo logo = new BrandingLogo();
+        logo.setContentType("image/png");
+        logo.setImageData(Base64.getEncoder().encodeToString(imageBytes));
+        logo.setCreatedDate(LocalDateTime.now());
+        when(brandingService.getLogo("mandatA", "light")).thenReturn(Optional.of(logo));
+        when(brandingService.getLogoBytes(logo)).thenReturn(imageBytes);
+
+        ResponseEntity<byte[]> response = controller.getLogo("light");
+
+        // Die Adresse ist fuer alle Mandanten gleich, das Bild nicht: nur der Browser darf es behalten.
+        assertThat(response.getHeaders().getCacheControl()).contains("private");
+    }
+
+    @Test
     void getLogoUsesEtagFromLastModifiedDate() {
         when(security.getMandat()).thenReturn("mandatA");
 

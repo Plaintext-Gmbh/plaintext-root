@@ -9,7 +9,6 @@ import ch.plaintext.adresse.MandatAdressen;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
-import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.mailtemplate.IMailTemplateProvider;
 import ch.plaintext.mailtemplate.IMailTemplateProvider.RenderedMail;
@@ -19,9 +18,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
-import org.springframework.security.authentication.ott.OneTimeToken;
-import org.springframework.security.authentication.ott.OneTimeTokenService;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -36,8 +32,6 @@ import java.util.Map;
 @Slf4j
 public class MagicLinkService {
 
-    private final OneTimeTokenService oneTimeTokenService;
-    private final MyUserRepository userRepository;
     private final ObjectProvider<SystemMailSender> systemMailSenderProvider;
     private final ISetupConfigService setupConfigService;
     private final MagicLinkProperties properties;
@@ -126,20 +120,6 @@ public class MagicLinkService {
             return false;
         }
         return sendMagicLinkEmail(user, base + contextPath + "/login/ott?token=" + rawToken);
-    }
-
-    /**
-     * Generates a new one-time token for the user and sends the magic link by mail.
-     * For an unknown user, a missing tenant or a deactivated feature nothing is generated/sent.
-     */
-    public boolean generateAndSend(String username, HttpServletRequest request) {
-        MyUserEntity user = userRepository.findByUsername(username);
-        if (user == null || user.isGesperrt() || user.getMandat() == null || !setupConfigService.isMagicLinkEnabled(user.getMandat())) {
-            log.debug("MagicLink: generateAndSend abgelehnt fuer '{}' (unbekannter User / gesperrt / kein Mandat / Feature deaktiviert)", Log.mail(username));
-            return false;
-        }
-        OneTimeToken ott = oneTimeTokenService.generate(new GenerateOneTimeTokenRequest(username));
-        return sendForExistingToken(user, ott.getTokenValue(), request);
     }
 
     /**

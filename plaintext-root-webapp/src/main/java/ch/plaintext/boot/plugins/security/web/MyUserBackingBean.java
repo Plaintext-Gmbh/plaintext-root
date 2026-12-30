@@ -9,7 +9,7 @@ import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.audit.DestructiveActionAuditService;
-import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.model.MyRememberMe;
 import ch.plaintext.boot.table.TableColumn;
 import ch.plaintext.boot.table.TableSettings;
@@ -29,7 +29,6 @@ import jakarta.faces.model.SelectItem;
 import jakarta.faces.application.FacesMessage;
 import jakarta.servlet.ServletContext;
 import jakarta.faces.context.FacesContext;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.transaction.Transactional;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -101,7 +100,7 @@ public class MyUserBackingBean implements Serializable {
 
     private transient UserMandateRepository userMandateRepo;
 
-    private transient MagicLinkService magicLinkService;
+    private transient EmailAnmeldungController emailAnmeldung;
 
     /**
      * SECURITY (forensics 23.08.2026): audit writer for role changes and user deletions. Like
@@ -138,7 +137,7 @@ public class MyUserBackingBean implements Serializable {
      * @param rememberMeRepo  remember-me repository
      * @param plaintextSecurity security context (roles, tenant)
      * @param userMandateRepo repository of the additional tenants
-     * @param magicLinkService sending of the magic links
+     * @param emailAnmeldung sends the mail of /anmelden (Karte 3393)
      * @param auditService    audit log for role changes/deletions; optional, may be {@code null}
      * @param tableStateStore storage of the column selection (Karte 1077); optional, may be {@code null}
      * @param anmeldedatenWiderruf ends logins after a password change (Karte 1495); optional, may be {@code null}
@@ -151,7 +150,7 @@ public class MyUserBackingBean implements Serializable {
                              MyRememberMeRepository rememberMeRepo,
                              PlaintextSecurity plaintextSecurity,
                              UserMandateRepository userMandateRepo,
-                             MagicLinkService magicLinkService,
+                             EmailAnmeldungController emailAnmeldung,
                              @Nullable DestructiveActionAuditService auditService,
                              @Nullable TableStateStore tableStateStore,
                              @Nullable AnmeldedatenWiderruf anmeldedatenWiderruf,
@@ -162,7 +161,7 @@ public class MyUserBackingBean implements Serializable {
         this.rememberMeRepo = rememberMeRepo;
         this.plaintextSecurity = plaintextSecurity;
         this.userMandateRepo = userMandateRepo;
-        this.magicLinkService = magicLinkService;
+        this.emailAnmeldung = emailAnmeldung;
         this.auditService = auditService;
         this.tableStateStore = tableStateStore;
         this.anmeldedatenWiderruf = anmeldedatenWiderruf;
@@ -1024,15 +1023,17 @@ public class MyUserBackingBean implements Serializable {
         this.remlistcolapsed = !this.remlistcolapsed;
     }
 
+    /** Karte 3393: the switch «E-Mail-Adresse»; the page hides the button without it. */
+    public boolean isEmailAnmeldungOffen() {
+        return emailAnmeldung.offen();
+    }
+
     /**
-     * Generates a magic link and sends it to the e-mail address of the selected user.
+     * Sends code and link of /anmelden to the e-mail address of the selected user (Karte 3393).
      */
     public void sendMagicLink() {
-        FacesContext context = FacesContext.getCurrentInstance();
         String username = selected.getUsername();
-        HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
-        boolean sent = magicLinkService.generateAndSend(username, request);
-        if (sent) {
+        if (emailAnmeldung.linkSenden(username)) {
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an " + username + " gesendet.");
         } else {
             FacesMessages.warn("Warnung", "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.");

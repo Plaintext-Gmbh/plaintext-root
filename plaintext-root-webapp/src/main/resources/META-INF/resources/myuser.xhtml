@@ -343,7 +343,7 @@
                 </p>
 
                 <!-- Karte 3388: the way «E-Mail-Adresse», one word on every page; the server refuses when the way is off -->
-                <p:outputPanel id="magicLinkPanel">
+                <p:outputPanel id="magicLinkPanel" rendered="#{myUserInfoBackingBean.emailAnmeldungOffen}">
                     <h3 class="mb-3">#{i18n.t('Anmelden per E-Mail-Adresse')}</h3>
                     <div class="flex align-items-center gap-2 mb-2 flex-wrap">
                         <p:commandButton value="#{i18n.t('Link an meine E-Mail-Adresse senden')}"

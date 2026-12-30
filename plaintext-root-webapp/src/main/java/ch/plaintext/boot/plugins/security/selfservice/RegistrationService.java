@@ -158,6 +158,11 @@ public class RegistrationService {
         return sende(mandat, normalised, mail) ? EinladungOutcome.GESENDET : EinladungOutcome.VERSAND_FEHLER;
     }
 
+    /** Karte 3393: the switch counts when the link is redeemed as well (24 h after the mail); an invitation is the admin's decision. */
+    private boolean offen(RegistrationToken t) {
+        return t.isEinladung() || setupConfigService.isSelfRegistrationEnabled(t.getMandat());
+    }
+
     /**
      * Card 2410: whether the link can still be used — without consuming it. Same condition as {@code consumeToken}
      * (exists, not consumed, {@code expiresAt > now}), so the GET shows the form only when the POST would accept it.
@@ -169,7 +174,7 @@ public class RegistrationService {
         }
         Instant now = Instant.now();
         return tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex(tokenValue))
-                .filter(t -> !t.isConsumed() && t.getExpiresAt() != null && t.getExpiresAt().isAfter(now))
+                .filter(t -> !t.isConsumed() && t.getExpiresAt() != null && t.getExpiresAt().isAfter(now) && offen(t))
                 .isPresent();
     }
 
@@ -189,6 +194,9 @@ public class RegistrationService {
             return RegistrationResult.invalid();
         }
         RegistrationToken token = tokenOpt.get();
+        if (!offen(token)) {
+            return RegistrationResult.invalid();
+        }
         Instant now = Instant.now();
         // SECURITY (card 307, K2.3): redeem ATOMICALLY (conditional UPDATE) instead of check-then-set —
         // prevents TOCTOU/replay on parallel calls. n==1 => token consumed exclusively.

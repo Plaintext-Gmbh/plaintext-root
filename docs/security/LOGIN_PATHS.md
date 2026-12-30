@@ -104,7 +104,8 @@ pages. What is ours and why:
 
 `/anmelden` is the way «Per E-Mail-Adresse anmelden» of the login page: enter the address, then the code or the button of the
 mail. It appears in the look of the login card, with «Andere Anmeldung» leading back; the former form and button «Link senden»
-of the login page are gone, the magic link lives on here.
+of the login page are gone, the magic link lives on here. The buttons «Link senden» of the user administration and of «Mein
+Benutzer» send this mail too and are hidden while the way is off (Karte 3393).
 
 `plaintext.login.art: email-code` instead replaces the whole login page by `/anmelden` with pages of its own: `/login.html`
 leads there, `?modus=` and `?idp=` still open the former page. The setting is read at startup.

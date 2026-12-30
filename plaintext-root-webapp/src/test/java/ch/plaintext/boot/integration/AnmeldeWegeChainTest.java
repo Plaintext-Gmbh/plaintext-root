@@ -186,6 +186,12 @@ class AnmeldeWegeChainTest {
         assertThat(o.get("/login/oauth2/%63ode/x?code=x&state=y").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
     }
 
+    /** Karte 3393: an unknown provider in a link is the caller's mistake, not a failure of the instance (Spring answers 500). */
+    @Test
+    void oidcAn_unbekannterAnbieterIst400() throws Exception {
+        assertThat(new Browser().get("/oauth2/authorization/irgendwer").statusCode()).isEqualTo(400);
+    }
+
     @Test
     void oidcAus_anbieterAbgelehnt() throws Exception {
         schalter(true, true, false);

@@ -17,7 +17,6 @@ import org.springframework.security.web.webauthn.api.CredentialRecord;
 import org.springframework.security.web.webauthn.management.UserCredentialRepository;
 import java.time.Instant;
 import java.time.ZoneId;
-import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
@@ -90,7 +89,7 @@ public class MyUserInfoBackingBean implements Serializable {
     @Autowired
     private transient PlaintextSecurityProperties securityProperties;
     @Autowired
-    private transient MagicLinkService magicLinkService;
+    private transient EmailAnmeldungController emailAnmeldung;
     @Autowired
     private transient AnmeldedatenWiderruf anmeldedatenWiderruf;
     @Autowired
@@ -268,15 +267,16 @@ public class MyUserInfoBackingBean implements Serializable {
         return setupConfigService == null || setupConfigService.isPasswordManagementEnabled(getMandat());
     }
 
+    /** Karte 3393: the switch «E-Mail-Adresse»; the page hides the block without it. */
+    public boolean isEmailAnmeldungOffen() {
+        return emailAnmeldung.offen();
+    }
+
     /**
-     * Generates a magic link and sends it to the e-mail address of the logged-in user.
+     * Sends code and link of /anmelden to the e-mail address of the logged-in user (Karte 3393).
      */
     public void sendMagicLinkToSelf() {
-        FacesContext context = FacesContext.getCurrentInstance();
-        String username = getUsername();
-        HttpServletRequest request = (HttpServletRequest) context.getExternalContext().getRequest();
-        boolean sent = magicLinkService.generateAndSend(username, request);
-        if (sent) {
+        if (emailAnmeldung.linkSenden(getUsername())) {
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an Ihre E-Mail-Adresse gesendet.");
         } else {
             // Karte 3388: the one switch «E-Mail-Adresse» under Root → Einstellungen, named as on the login page

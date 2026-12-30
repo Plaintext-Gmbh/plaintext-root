@@ -13,6 +13,7 @@ import ch.plaintext.boot.plugins.security.magiclink.HashedOneTimeTokenService;
 import ch.plaintext.boot.plugins.security.magiclink.MagicLinkGenerationSuccessHandler;
 import ch.plaintext.boot.plugins.security.oidc.JdbcClientRegistrationRepository;
 import ch.plaintext.boot.plugins.security.oidc.LoginLinkAuthorizationRequestResolver;
+import ch.plaintext.boot.plugins.security.oidc.UnbekannterAnbieter;
 import ch.plaintext.boot.plugins.security.oidc.PlaintextOidcUserService;
 import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.boot.plugins.security.service.MyRememberMeRepositoryRepository;
@@ -453,6 +454,7 @@ public class PlaintextSecurityConfig {
                         // Karte 2608: idp/lang/theme eines Login-Links gehen an Keycloak (kc_idp_hint, ui_locales, pt_theme)
                         .authorizationEndpoint(a -> a.authorizationRequestResolver(
                                 new LoginLinkAuthorizationRequestResolver(clientRegistrationRepository, loginFarbe)))
+                        .withObjectPostProcessor(new UnbekannterAnbieter()) // Karte 3393: unknown provider in the link is 400, not 500
                         .userInfoEndpoint(userInfo -> userInfo
                                 .oidcUserService(oidcUserService)
                         )
@@ -655,7 +657,9 @@ public class PlaintextSecurityConfig {
                 // Switzerland, e.g. the Appalachians; MapLibre loads raster tiles via fetch, hence also connect-src.
                 "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.tile.opentopomap.org https://server.arcgisonline.com https://raw.githubusercontent.com https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://unpkg.com; " +
                 "font-src 'self' data:; " +
-                "connect-src 'self' https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://*.tile.opentopomap.org https://s3.amazonaws.com https://*.s3.amazonaws.com; " +
+                // Karte 3393: the terrain tiles of the running module (plaintext-modul-laufen, ueberflug.js) come from
+                // https://s3.amazonaws.com/elevation-tiles-prod/… in path style; no other bucket host is needed.
+                "connect-src 'self' https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://*.tile.opentopomap.org https://s3.amazonaws.com; " +
                 "worker-src 'self' blob:; " +
                 "frame-ancestors 'self'; " +
                 "base-uri 'self'; " +

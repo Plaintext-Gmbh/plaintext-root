@@ -46,7 +46,8 @@ public class BrandingRestController {
                 .contentType(MediaType.parseMediaType(logo.getContentType()))
                 // Defense in depth: the browser must not "guess" the type itself.
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
-                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).mustRevalidate())
+                // Gleiche Adresse fuer alle Mandanten: ein gemeinsamer Cache (Proxy) darf das Bild nicht weitergeben.
+                .cacheControl(CacheControl.maxAge(1, TimeUnit.HOURS).cachePrivate().mustRevalidate())
                 .header(HttpHeaders.ETAG, String.valueOf(logo.getLastModifiedDate() != null
                         ? logo.getLastModifiedDate().hashCode()
                         : logo.getCreatedDate().hashCode()))

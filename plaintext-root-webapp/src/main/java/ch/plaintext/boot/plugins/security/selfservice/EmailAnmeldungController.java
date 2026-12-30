@@ -385,6 +385,27 @@ public class EmailAnmeldungController {
                 : zustand(g.pruefung(), service.link(token).orElse(null), token, request);
     }
 
+    // ---------- Karte 3393: the buttons «Link senden» of useradmin and myuser ----------
+
+    /** The switch «E-Mail-Adresse», for showing the buttons; {@link #linkSenden} checks it again. */
+    public boolean offen() {
+        return wege.offen(Weg.EMAIL);
+    }
+
+    /**
+     * Sends the mail of this page (code and link) to {@code email}, in the language of the current request. The service
+     * sends only to an open account that may sign in here and keeps its limits per address; the code needs the browser
+     * that asked, so the recipient uses the link.
+     */
+    public boolean linkSenden(String email) {
+        if (!offen()) {
+            return false;
+        }
+        // shortcut: the limits per address (ZU_VIELE, TAGESGRENZE) show the same warning as a closed way, upgrade when admins ask
+        return service.starten(email, null, anbieter(), null, selbstbedienung.basisUrl(),
+                t -> selbstbedienung.uebersetzt(t, SelfServiceController.sprache())).start() == Start.GESENDET;
+    }
+
     // ---------- Second way: password ----------
 
     @GetMapping("/passwort")

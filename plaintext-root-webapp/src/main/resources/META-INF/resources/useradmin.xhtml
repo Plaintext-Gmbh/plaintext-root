@@ -373,8 +373,9 @@
                     <h:outputText value="#{i18n.t('Startseite')}:"/>
                     <p:inputText size="45" value="#{myUserBackingBean.selected.startpage}"/>
 
-                    <h:outputText value="#{i18n.t('Anmelden per E-Mail-Adresse')}:"/>
-                    <h:panelGroup>
+                    <h:outputText value="#{i18n.t('Anmelden per E-Mail-Adresse')}:"
+                                  rendered="#{myUserBackingBean.emailAnmeldungOffen}"/>
+                    <h:panelGroup rendered="#{myUserBackingBean.emailAnmeldungOffen}">
                         <p:commandButton value="#{i18n.t('Link senden')}"
                                          icon="pi pi-envelope"
                                          actionListener="#{myUserBackingBean.sendMagicLink}"

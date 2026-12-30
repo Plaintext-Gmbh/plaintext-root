@@ -5,7 +5,7 @@ package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import ch.plaintext.PlaintextSecurity;
-import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.settings.ISetupConfigService;
@@ -64,7 +64,7 @@ class MyUserInfoBackingBeanExtendedTest {
     private HttpServletRequest httpRequest;
 
     @Mock
-    private MagicLinkService magicLinkService;
+    private EmailAnmeldungController emailAnmeldung;
 
     /**
      * SECURITY (card 314, item 7): the PasswordEncoder is now injected (central bean with
@@ -340,11 +340,11 @@ class MyUserInfoBackingBeanExtendedTest {
             when(externalContext.getRequest()).thenReturn(httpRequest);
 
             setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
-            when(magicLinkService.generateAndSend(eq("test@example.com"), any())).thenReturn(true);
+            when(emailAnmeldung.linkSenden("test@example.com")).thenReturn(true);
 
             bean.sendMagicLinkToSelf();
 
-            verify(magicLinkService).generateAndSend(eq("test@example.com"), any());
+            verify(emailAnmeldung).linkSenden("test@example.com");
             verify(facesContext).addMessage(isNull(), argThat(msg ->
                     msg.getSeverity() == FacesMessage.SEVERITY_INFO));
         }
@@ -358,7 +358,7 @@ class MyUserInfoBackingBeanExtendedTest {
             when(externalContext.getRequest()).thenReturn(httpRequest);
 
             setupAuthentication(Collections.singletonList(new SimpleGrantedAuthority("ROLE_USER")));
-            when(magicLinkService.generateAndSend(eq("test@example.com"), any())).thenReturn(false);
+            when(emailAnmeldung.linkSenden("test@example.com")).thenReturn(false);
 
             bean.sendMagicLinkToSelf();
 
