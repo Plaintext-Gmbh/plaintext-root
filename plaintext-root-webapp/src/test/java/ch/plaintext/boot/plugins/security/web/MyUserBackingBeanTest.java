@@ -5,7 +5,7 @@ package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
-import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
+import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.model.MyRememberMe;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
@@ -69,7 +69,7 @@ class MyUserBackingBeanTest {
     private UserMandateRepository userMandateRepo;
 
     @Mock
-    private MagicLinkService magicLinkService;
+    private EmailAnmeldungController emailAnmeldung;
 
     /** Forensics 23.08.2026: audit log for role changes and deletions. */
     @Mock
@@ -271,15 +271,13 @@ class MyUserBackingBeanTest {
 
         try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
             facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            when(facesContext.getExternalContext()).thenReturn(externalContext);
-            when(externalContext.getRequest()).thenReturn(httpRequest);
-            when(magicLinkService.generateAndSend(eq("test@example.com"), any())).thenReturn(true);
+            when(emailAnmeldung.linkSenden("test@example.com")).thenReturn(true);
 
             // When
             backingBean.sendMagicLink();
 
             // Then
-            verify(magicLinkService).generateAndSend(eq("test@example.com"), any());
+            verify(emailAnmeldung).linkSenden("test@example.com");
             verify(facesContext).addMessage(isNull(), argThat(msg ->
                     msg.getSeverity() == FacesMessage.SEVERITY_INFO));
         }
@@ -292,9 +290,7 @@ class MyUserBackingBeanTest {
 
         try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
             facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
-            when(facesContext.getExternalContext()).thenReturn(externalContext);
-            when(externalContext.getRequest()).thenReturn(httpRequest);
-            when(magicLinkService.generateAndSend(eq("test@example.com"), any())).thenReturn(false);
+            when(emailAnmeldung.linkSenden("test@example.com")).thenReturn(false);
 
             // When
             backingBean.sendMagicLink();

@@ -15,8 +15,12 @@ exhaustive.
 ## [3.236.0] - 2026-12-29
 
 ### Changed
-- The tenant logo (`/api/branding/logo`) is now cached by the browser only (`Cache-Control: private`): the address is
-  the same for every tenant, the picture is not.
+- Karte 3393: the tenant logo (`/api/branding/logo`) is cached by the browser only (`Cache-Control: private`): the
+  address is the same for every tenant, the picture is not. The buttons «Link senden» of the user administration and of
+  «Mein Benutzer» send the mail of `/anmelden` (code and link) and disappear while the way «E-Mail-Adresse» is off; the
+  link they sent before led to a page that no longer exists. A sign-in link with an unknown provider
+  (`/oauth2/authorization/<id>`) answers 400 instead of 500. A registration link is refused when self-registration has
+  been switched off since the mail; invitations are not affected.
 - Karte 3388: the block «Zugang» (self-registration, password-reset link, login link, recording of sessions) left the
   settings page of the tenant and stands under *Root → Einstellungen* (sections «Anmeldung» and «Sitzungen»), counting
   for the whole application instead of per tenant. The sign-in by e-mail has one switch, the way «E-Mail-Adresse»: on,

@@ -57,6 +57,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.times;
 
 /** Karte 3156: what the pages answer to each outcome of the service. The whole way with mails: EmailAnmeldungIT. */
 class EmailAnmeldungControllerTest {
@@ -75,6 +77,7 @@ class EmailAnmeldungControllerTest {
     private final EmailAnmeldungProperties props = new EmailAnmeldungProperties();
     private final MockHttpSession sitzung = new MockHttpSession();
     private MockMvc mvc;
+    private EmailAnmeldungController controller;
 
     @BeforeEach
     void aufbauen() {
@@ -85,8 +88,9 @@ class EmailAnmeldungControllerTest {
         // Karte 3388: the tests of Karte 3156 run as the instance with email-code; the card look has its own test below
         when(wege.emailCode()).thenReturn(true);
         when(wege.offen(Weg.PASSWORT)).thenReturn(true);
-        mvc = MockMvcBuilders.standaloneSetup(new EmailAnmeldungController(service, texte, konten, abschluss, anbieter(rahmen), oberflaeche,
-                "App", props, anbieter(oidc), oidcBenutzer, wege)).build();
+        controller = new EmailAnmeldungController(service, texte, konten, abschluss, anbieter(rahmen), oberflaeche,
+                "App", props, anbieter(oidc), oidcBenutzer, wege);
+        mvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
     @Test
@@ -131,6 +135,25 @@ class EmailAnmeldungControllerTest {
 
     private MockHttpServletRequestBuilder mit(MockHttpServletRequestBuilder b) {
         return b.session(sitzung);
+    }
+
+    /** Karte 3393: the buttons of useradmin and myuser send the mail of this page; a closed way sends nothing. */
+    @Test
+    void linkSenden_wieDieSeite_nurBeiOffenemWeg() {
+        when(wege.offen(Weg.EMAIL)).thenReturn(true);
+        when(texte.basisUrl()).thenReturn("https://app.example.org");
+        startErgibt(Start.GESENDET);
+        assertThat(controller.offen()).isTrue();
+        assertThat(controller.linkSenden(EMAIL)).isTrue();
+        verify(service).starten(eq(EMAIL), isNull(), any(), isNull(), eq("https://app.example.org"), any());
+
+        startErgibt(Start.ZU_VIELE);
+        assertThat(controller.linkSenden(EMAIL)).isFalse();
+
+        when(wege.offen(Weg.EMAIL)).thenReturn(false);
+        assertThat(controller.offen()).isFalse();
+        assertThat(controller.linkSenden(EMAIL)).isFalse();
+        verify(service, times(2)).starten(anyString(), any(), any(), any(), any(), any());
     }
 
     private void startErgibt(Start start) {

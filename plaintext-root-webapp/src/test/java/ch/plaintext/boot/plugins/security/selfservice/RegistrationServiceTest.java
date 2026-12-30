@@ -65,6 +65,7 @@ class RegistrationServiceTest {
         when(setupConfigService.getSystemMailAccountId()).thenReturn(1L);
         when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))
                 .thenReturn(true);
+        when(setupConfigService.isSelfRegistrationEnabled(anyString())).thenReturn(true); // Karte 3393: the switch counts at redemption too
     }
 
     @Test
@@ -174,6 +175,26 @@ class RegistrationServiceTest {
 
         assertFalse(result.ok());
         verify(userRepository, never()).save(any());
+    }
+
+    /** Karte 3393: the switch counts when the link is redeemed as well, 24 h after the mail; an invitation is the admin's decision. */
+    @Test
+    void completeRegistration_schalterAus_nurEinladungenKommenDurch() {
+        when(setupConfigService.isSelfRegistrationEnabled("default")).thenReturn(false);
+        when(tokenRepository.consumeToken(anyString(), any(Instant.class))).thenReturn(1);
+        when(passwordEncoder.encode(anyString())).thenReturn("BCRYPT");
+        RegistrationToken selbst = newToken("u@x", "default", Duration.ofHours(1));
+        when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(selbst));
+        assertFalse(service.completeRegistration("selbst", "long-enough-1").ok());
+        assertFalse(service.tokenGueltig("selbst"));
+        verify(tokenRepository, never()).consumeToken(anyString(), any(Instant.class));
+        verify(userRepository, never()).save(any());
+
+        RegistrationToken einladung = newToken("e@x", "default", Duration.ofHours(1));
+        einladung.setEinladung(true);
+        when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(einladung));
+        assertTrue(service.tokenGueltig("einladung"));
+        assertTrue(service.completeRegistration("einladung", "long-enough-1").ok());
     }
 
     @Test

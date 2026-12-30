@@ -4,7 +4,6 @@
 package ch.plaintext.boot.plugins.security.web;
 
 import ch.plaintext.PlaintextSecurity;
-import ch.plaintext.boot.plugins.security.magiclink.MagicLinkService;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.settings.ISetupConfigService;
 import org.junit.jupiter.api.AfterEach;
@@ -46,8 +45,6 @@ class MyUserInfoBackingBeanTest {
     @Mock
     private ISetupConfigService setupConfigService;
 
-    @Mock
-    private MagicLinkService magicLinkService;
 
     @InjectMocks
     private MyUserInfoBackingBean bean;

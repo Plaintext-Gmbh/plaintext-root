@@ -5,7 +5,6 @@ package ch.plaintext.boot.plugins.security.magiclink;
 
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
-import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.mailtemplate.repository.MailTemplateRepository;
 import ch.plaintext.mailtemplate.service.MailTemplateService;
@@ -25,9 +24,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.filter.ForwardedHeaderFilter;
-import org.springframework.security.authentication.ott.DefaultOneTimeToken;
-import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
-import org.springframework.security.authentication.ott.OneTimeTokenService;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -45,10 +41,6 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class MagicLinkServiceTest {
 
-    @Mock
-    private OneTimeTokenService oneTimeTokenService;
-    @Mock
-    private MyUserRepository userRepository;
     @Mock
     private ObjectProvider<SystemMailSender> systemMailSenderProvider;
     @Mock
@@ -200,46 +192,5 @@ class MagicLinkServiceTest {
         verify(systemMailSender).sendSystemMail(anyLong(), anyString(), anyString(), bodyCaptor.capture(), eq(false));
         assertThat(bodyCaptor.getValue()).doesNotContain("evil.com");
         assertThat(bodyCaptor.getValue()).contains("https://richtig.example.com/login/ott?token=abc123");
-    }
-
-    @Test
-    void generateAndSend_generiertTokenUndVersendet() {
-        MyUserEntity user = userWithMandat();
-        when(userRepository.findByUsername("user@example.com")).thenReturn(user);
-        when(oneTimeTokenService.generate(any(GenerateOneTimeTokenRequest.class)))
-                .thenReturn(new DefaultOneTimeToken("genToken", "user@example.com", Instant.now().plusSeconds(600)));
-
-        boolean result = service.generateAndSend("user@example.com", request);
-
-        assertThat(result).isTrue();
-        verify(oneTimeTokenService).generate(any(GenerateOneTimeTokenRequest.class));
-        ArgumentCaptor<String> bodyCaptor = ArgumentCaptor.forClass(String.class);
-        verify(systemMailSender).sendSystemMail(anyLong(), eq("user@example.com"), anyString(),
-                bodyCaptor.capture(), eq(false));
-        assertThat(bodyCaptor.getValue()).contains("/login/ott?token=genToken");
-    }
-
-    @Test
-    void generateAndSend_liefertFalse_wennFeatureDeaktiviert() {
-        MyUserEntity user = userWithMandat();
-        when(userRepository.findByUsername("user@example.com")).thenReturn(user);
-        when(setupConfigService.isMagicLinkEnabled("test")).thenReturn(false);
-
-        boolean result = service.generateAndSend("user@example.com", request);
-
-        assertThat(result).isFalse();
-        verify(oneTimeTokenService, never()).generate(any());
-        verify(systemMailSender, never()).sendSystemMail(any(), any(), any(), any(), anyBoolean());
-    }
-
-    @Test
-    void generateAndSend_liefertFalse_wennUnbekannterUser() {
-        when(userRepository.findByUsername("unbekannt@example.com")).thenReturn(null);
-
-        boolean result = service.generateAndSend("unbekannt@example.com", request);
-
-        assertThat(result).isFalse();
-        verify(oneTimeTokenService, never()).generate(any());
-        verify(systemMailSender, never()).sendSystemMail(any(), any(), any(), any(), anyBoolean());
     }
 }
