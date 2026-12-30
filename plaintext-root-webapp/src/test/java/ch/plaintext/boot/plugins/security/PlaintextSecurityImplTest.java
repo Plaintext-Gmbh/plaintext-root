@@ -81,6 +81,7 @@ class PlaintextSecurityImplTest {
 
     @AfterEach
     void tearDown() {
+        SecurityContextHolder.clearContext(); // else the mock stays in the thread and swallows the sign-in of the next class
         RequestContextHolder.resetRequestAttributes();
     }
 

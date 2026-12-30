@@ -6,12 +6,14 @@ package ch.plaintext.boot.plugins.security.service;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.persistence.MyRememberMeRepository;
 import ch.plaintext.sessions.service.HttpSessionRegistry;
+import ch.plaintext.settings.PasswortWegAusEvent;
 import ch.plaintext.webhooks.PlaintextDomainEvent;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -58,6 +60,13 @@ public class AnmeldedatenWiderruf {
         widerrufe(username);
         ereignisse.publishEvent(
                 new PlaintextDomainEvent(PASSWORT_GEAENDERT, "Benutzer", String.valueOf(userId), null, Map.of()));
+    }
+
+    /** Karte 3393: the tokens do not say which way they came from, so all of them end; open sessions stay. */
+    @EventListener
+    public void passwortWegAus(PasswortWegAusEvent ereignis) {
+        rememberMeRepository.deleteAllInBatch();
+        log.info("SECURITY: Passwort-Weg wird ausgeschaltet, alle gemerkten Anmeldungen sind geloescht");
     }
 
     /**

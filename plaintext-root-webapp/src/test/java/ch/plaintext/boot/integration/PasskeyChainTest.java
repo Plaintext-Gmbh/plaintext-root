@@ -89,6 +89,10 @@ class PasskeyChainTest {
     @LocalServerPort
     int port;
     @Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired
+    ch.plaintext.boot.plugins.security.PasskeyAdresse adresse;
+    @Autowired
     MyUserRepository users;
     @Autowired
     PasswordEncoder passwordEncoder;
@@ -336,5 +340,70 @@ class PasskeyChainTest {
 
         schalter(true, false);
         assertThat(b.get("/myuser.html?dialog=passkeys").body()).as("Weg aus: kein Bereich").doesNotContain("id=\"passkeyErstellen\"");
+    }
+
+    /** Karte 3425 (Daniel, 30.12.2026): «OpenID only» accounts use their own passkeys, still no password; locked means locked. */
+    @Test
+    void nurOpenIdKonto_mitPasskeyHerein_gesperrtNicht() throws Exception {
+        MyUserEntity user = konto("USER");
+        ClientPlatform geraet = geraet();
+        Browser b = new Browser(geraet);
+        assertThat(b.passwort(user.getUsername())).doesNotContain("error");
+        user = users.findByUsername(user.getUsername());
+        user.setPasswordless(true);
+        user.setPassword(null);
+        user.setMustChangePassword(true);
+        users.save(user);
+        assertThat(b.passkeyErstellen("Nur OpenID").statusCode()).as("auch als OpenID-only erstellen").isEqualTo(200);
+
+        Browser passkey = new Browser(geraet);
+        HttpResponse<String> drin = passkey.passkeyAnmelden(UserVerificationRequirement.REQUIRED);
+        assertThat(drin.statusCode()).isEqualTo(302);
+        assertThat(passkey.angemeldet()).isTrue();
+        Browser passwort = new Browser(geraet);
+        passwort.passwort(user.getUsername());
+        assertThat(passwort.angemeldet()).as("weiterhin kein Passwort").isFalse();
+
+        // the entity field is read-only, save() would lock nothing
+        assertThat(jdbc.update("UPDATE my_user_entity SET gesperrt = true WHERE username = ?", user.getUsername())).isEqualTo(1);
+        Browser gesperrt = new Browser(geraet);
+        assertThat(gesperrt.passkeyAnmelden(UserVerificationRequirement.REQUIRED).statusCode()).isEqualTo(401);
+        assertThat(gesperrt.angemeldet()).isFalse();
+        assertThat(users.anzahlPasskeys(users.findByUsername(user.getUsername()).getPasskeyKennung())).isEqualTo(1);
+    }
+
+    /**
+     * Karte 3425: an address in the configuration wins over one stored in the settings: passkeys in use keep working, the way is
+     * open without a confirmation, and the switch only shows the address.
+     */
+    @Test
+    void konfigurationGewinntGegenGespeicherteAdresse() throws Exception {
+        String schluessel = ch.plaintext.settings.SettingsKeys.LOGIN_PASSKEY_ADRESSE;
+        MyUserEntity root = konto("ROOT");
+        ClientPlatform geraet = geraet();
+        Browser b = new Browser(geraet);
+        assertThat(b.passwort(root.getUsername())).doesNotContain("error");
+        assertThat(b.passkeyErstellen("Vorher").statusCode()).isEqualTo(200);
+        jdbc.update("DELETE FROM setting WHERE setting_key = ?", schluessel);
+        try {
+            assertThat(jdbc.update("INSERT INTO setting (setting_key, mandat, setting_value, value_type, created_date) VALUES (?, 'global', 'https://andere.example.com', 'STRING', now())",
+                    schluessel)).isEqualTo(1);
+            assertThat(adresse.vorschlag()).as("the stored one is there and readable").isEqualTo("https://andere.example.com");
+            assertThat(adresse.origin()).isEqualTo("http://localhost");
+            assertThat(adresse.rpId()).isEqualTo("localhost");
+
+            Browser passkey = new Browser(geraet); // asks for rpId localhost
+            assertThat(passkey.passkeyAnmelden(UserVerificationRequirement.REQUIRED).statusCode()).isEqualTo(302);
+            assertThat(passkey.angemeldet()).isTrue();
+
+            String seite = passkey.get("/setup.xhtml").body(); // the area of the ways; further down all settings are listed
+            seite = seite.substring(seite.indexOf("id=\"fm:wege\""), seite.indexOf("id=\"fm:anmeldungSpeichern\""));
+            assertThat(seite).contains("Gilt nur unter der Adresse localhost").contains("id=\"fm:passkeyLoginEnabled\"")
+                    .doesNotContain("andere.example.com").doesNotContain("id=\"fm:passkeyHinweis\"")
+                    .doesNotContain("id=\"fm:passkeyAendern\"").doesNotContain("id=\"fm:passkeyAdresse\"");
+            assertThat(seite).containsPattern("id=\"fm:passkeyLoginEnabled_input\"[^>]*checked");
+        } finally {
+            jdbc.update("DELETE FROM setting WHERE setting_key = ?", schluessel);
+        }
     }
 }

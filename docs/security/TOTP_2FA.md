@@ -45,7 +45,9 @@ profile (`myuser.html`) — for non-`passwordless` users only:
 4. The **recovery codes** are shown **exactly once**. Store them safely!
 
 **Disabling:** in the same section, **with password confirmation** (this prevents somebody
-else's open session from silently switching the second factor off). The secret and the recovery
+else's open session from silently switching the second factor off). Where no password can be asked for,
+because the password way is off or the account is «OpenID only», a code of the app or a recovery code takes its place; wrong ones count on the
+lockout of the second sign-in step. An active second factor can be switched off even while the feature is off. The secret and the recovery
 codes are deleted in the process.
 
 ## Login flow (two steps)
@@ -109,3 +111,8 @@ The property `plaintext.security.totp.enforce-for-roles` exists as a **placehold
 The TOTP secret is encrypted with AES-256-GCM. **Keep the encryption key:** if it changes, the stored secrets can no longer be read and the
 users have to set up their second factor again. If neither `plaintext.security.totp-encryption-key` nor the remember-me key is configured, secrets are
 stored unencrypted, with a warning in the log.
+
+The client secret of an OpenID Connect provider uses the same key. Both forms are always readable; with
+`plaintext.oidc.secret-verschluesseln=true` (default `false`) the next save of the provider encrypts it. **Switch it on only when no older
+release may take over again:** an older release cannot read the encrypted form. To go back, switch it off and save each provider once.
+If the key is missing or wrong, only the providers with an encrypted secret disappear from the login page, with an error in the log.

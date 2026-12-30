@@ -6,6 +6,7 @@ package ch.plaintext.boot.plugins.security;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,6 +51,12 @@ class PlaintextSecurityImplMandatAndLogoutTest {
 
     @InjectMocks
     private PlaintextSecurityImpl security;
+
+    /** Else the mock stays in the thread and swallows the sign-in of the next class. */
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
 
     @BeforeEach
     void setUp() {

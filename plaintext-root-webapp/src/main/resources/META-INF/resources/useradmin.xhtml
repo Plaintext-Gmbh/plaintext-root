@@ -219,7 +219,7 @@
                     <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste.
                          Bewusst ohne Rueckfrage wie bisher (das bisherige Verhalten bleibt). -->
                     <pt:zeilenAktion action="#{myUserBackingBean.deleteRememberMeForUserBySchluessel()}" key="#{obj.username}"
-                                     update="fm:tbl" title="#{i18n.t('Delete RememberMe')}" icon="pi pi-trash"
+                                     update="fm:tbl" title="#{i18n.t('«Angemeldet bleiben» aufheben')}" icon="pi pi-trash"
                                      btnClass="ui-button-danger"
                                      btnDisabled="#{!myUserBackingBean.hasRememberMeEntries(obj.username)}"/>
                 </p:column>
@@ -293,7 +293,7 @@
                     <h:outputText value="#{i18n.t('Nachname')}:"/>
                     <p:inputText id="nachname" size="45" value="#{myUserBackingBean.selected.nachname}"/>
 
-                    <h:outputText value="#{i18n.t('Ohne Passwort (nur OIDC)')}:"/>
+                    <h:outputText value="#{i18n.t('Nur über OpenID anmelden')}:"/>
                     <h:panelGroup>
                         <!-- 29 August 2026 (Daniel): the checkbox updated the WHOLE dialog
                              (update="fm:dlg"). A dialog that re-renders itself via Ajax
@@ -305,7 +305,11 @@
                         <p:selectBooleanCheckbox id="passwordlessChk" value="#{myUserBackingBean.selected.passwordless}">
                             <p:ajax process="@this" update=":fm:pwLabelZelle :fm:pwFeldZelle :fm:eintrag"/>
                         </p:selectBooleanCheckbox>
-                        <h:outputText value=" #{i18n.t('Login nur über OIDC möglich')}" styleClass="pt-klein pt-leise"/>
+                        <!-- Karte 3425 (Daniel, 30.12.2026): passkeys for every account, so an exit at the provider alone is not enough -->
+                        <div class="pt-klein pt-leise">#{i18n.t('Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.')}</div>
+                        <h:panelGroup layout="block" id="passkeyAnzahl" styleClass="pt-klein" rendered="#{myUserBackingBean.anzahlPasskeys gt 0}">
+                            <strong>#{i18n.t('Dieses Konto hat Passkeys:')} #{myUserBackingBean.anzahlPasskeys}</strong>
+                        </h:panelGroup>
                     </h:panelGroup>
 
                     <!-- Both cells ALWAYS stay in the grid (only their content depends on the checkbox);
@@ -313,10 +317,10 @@
                          two-column panelGrid, as happened in setup.xhtml. -->
                     <h:panelGroup id="pwLabelZelle">
                         <h:outputText value="#{i18n.t('Passwort')}:"
-                                      rendered="#{not myUserBackingBean.selected.passwordless}"/>
+                                      rendered="#{not myUserBackingBean.selected.passwordless and myUserBackingBean.passwortWeg}"/>
                     </h:panelGroup>
                     <h:panelGroup id="pwFeldZelle">
-                      <h:panelGroup rendered="#{not myUserBackingBean.selected.passwordless}">
+                      <h:panelGroup rendered="#{not myUserBackingBean.selected.passwordless and myUserBackingBean.passwortWeg}">
                         <p:password size="45" value="#{myUserBackingBean.selected.password}" required="#{(myUserBackingBean.myUserPw == null or myUserBackingBean.myUserPw == '') and not myUserBackingBean.selected.passwordless}" requiredMessage="#{i18n.t('Passwort ist bei einem neuen Benutzer erforderlich')}"/>
                         <h:outputText value="&#x2705; #{i18n.t('Passwort gesetzt')}"
                                       rendered="#{not empty myUserBackingBean.myUserPw and myUserBackingBean.myUserPw.startsWith('$2a$')}"
@@ -325,6 +329,8 @@
                                       rendered="#{empty myUserBackingBean.myUserPw or not myUserBackingBean.myUserPw.startsWith('$2a$')}"
                                       styleClass="block mt-1 pt-klein pt-text-warnung"/>
                       </h:panelGroup>
+                      <h:outputText value="#{i18n.t('Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.')}"
+                                    rendered="#{not myUserBackingBean.passwortWeg}" styleClass="pt-klein pt-leise"/>
                     </h:panelGroup>
 
                     <h:outputText value="#{i18n.t('Rollen')}:"/>
@@ -374,8 +380,8 @@
                     <p:inputText size="45" value="#{myUserBackingBean.selected.startpage}"/>
 
                     <h:outputText value="#{i18n.t('Anmelden per E-Mail-Adresse')}:"
-                                  rendered="#{myUserBackingBean.emailAnmeldungOffen}"/>
-                    <h:panelGroup rendered="#{myUserBackingBean.emailAnmeldungOffen}">
+                                  rendered="#{myUserBackingBean.emailAnmeldungOffen and not myUserBackingBean.selected.passwordless}"/>
+                    <h:panelGroup rendered="#{myUserBackingBean.emailAnmeldungOffen and not myUserBackingBean.selected.passwordless}">
                         <p:commandButton value="#{i18n.t('Link senden')}"
                                          icon="pi pi-envelope"
                                          actionListener="#{myUserBackingBean.sendMagicLink}"

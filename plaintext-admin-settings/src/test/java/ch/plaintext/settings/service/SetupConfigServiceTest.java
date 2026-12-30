@@ -7,13 +7,18 @@ import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.repository.SetupConfigRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.test.util.ReflectionTestUtils;
+
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -100,5 +105,36 @@ class SetupConfigServiceTest {
     void neueSetupConfigZeichnetAuf() {
         // The entity default decides for freshly created configurations (getOrCreate).
         assertThat(new SetupConfig().isSessionTrackingEnabled()).isTrue();
+    }
+
+    /** Karte 3425: the two switches below a way have no effect while no way they belong to is on, whatever is stored. */
+    @ParameterizedTest(name = "Passwort {0}, E-Mail {1}, email-code {2}, Mailkonto {3}, Formular {4}")
+    @CsvSource({
+            "true,  false, false, true,  true,  true,  true",
+            "true,  false, false, false, true,  true,  true",
+            "false, true,  false, true,  true,  true,  false",
+            "false, false, false, true,  true,  false, false",
+            "false, true,  false, false, true,  false, false",
+            "false, false, true,  true,  true,  true,  false",
+            "true,  false, false, true,  false, false, false"})
+    void unterpunkteWirkenNurMitIhremWeg(boolean passwort, boolean email, boolean emailCode, boolean mailkonto, boolean formular,
+                                         boolean registrierung, boolean reset) {
+        SetupConfig c = new SetupConfig();
+        c.setMandat("default");
+        c.setSystemMailAccountId(mailkonto ? 1L : null);
+        ReflectionTestUtils.setField(service, "emailCode", emailCode);
+        ReflectionTestUtils.setField(service, "formular", formular);
+        lenient().when(repository.findFirstBySelfRegistrationEnabledTrue()).thenReturn(Optional.of(c));
+        lenient().when(repository.findFirstByPasswordResetLinkEnabledTrue()).thenReturn(Optional.of(c));
+        lenient().when(repository.findFirstByPasswordManagementEnabledFalse()).thenReturn(passwort ? Optional.empty() : Optional.of(c));
+        lenient().when(repository.emailLoginEnabledAnywhere()).thenReturn(email);
+        lenient().when(repository.findByMandat("default")).thenReturn(Optional.of(c));
+        lenient().when(repository.findFirstBySystemMailAccountIdNotNull()).thenReturn(mailkonto ? Optional.of(c) : Optional.empty());
+        lenient().when(repository.findAll()).thenReturn(java.util.List.of(c));
+
+        assertThat(service.isSelfRegistrationEnabled("zweit")).isEqualTo(registrierung);
+        assertThat(service.isPasswordResetLinkEnabled("zweit")).isEqualTo(reset);
+        assertThat(service.appweit().isSelfRegistrationEnabled() && service.appweit().isPasswordResetLinkEnabled())
+                .as("gespeichert bleibt gespeichert").isTrue();
     }
 }

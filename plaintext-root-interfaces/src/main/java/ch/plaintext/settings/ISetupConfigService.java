@@ -22,14 +22,15 @@ public interface ISetupConfigService {
 
     Long getOidcAutoRedirectConfigId(String mandat);
 
+    /** Whole application (Karte 3425): the password way is open. Off = nobody signs in with one, sets or resets one. */
     boolean isPasswordManagementEnabled(String mandat);
 
     boolean isRootUserEnabled(String mandat);
 
-    /** Whole application (Karte 3388): anybody may create an account, on the login page or with the first e-mail sign-in. */
+    /** Whole application (Karte 3388): anybody may create an account, on the login page or with the first e-mail sign-in. Never while both ways are off. */
     boolean isSelfRegistrationEnabled(String mandat);
 
-    /** Whole application (Karte 3388): «Passwort vergessen» sends a one-time link. */
+    /** Whole application (Karte 3388): «Passwort vergessen» sends a one-time link. Never while the password way is off. */
     boolean isPasswordResetLinkEnabled(String mandat);
 
     /**

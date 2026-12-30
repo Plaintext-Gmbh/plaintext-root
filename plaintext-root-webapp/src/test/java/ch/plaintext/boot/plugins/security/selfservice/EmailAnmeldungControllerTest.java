@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
 import ch.plaintext.boot.plugins.jsf.oberflaeche.Oberflaeche;
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
@@ -26,7 +27,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.web.WebAttributes;
@@ -67,7 +67,7 @@ class EmailAnmeldungControllerTest {
 
     private final EmailAnmeldungService service = mock(EmailAnmeldungService.class);
     private final SelfServiceController texte = mock(SelfServiceController.class);
-    private final UserDetailsService konten = mock(UserDetailsService.class);
+    private final MyUserDetailsService konten = mock(MyUserDetailsService.class);
     private final SessionLoginFinalizer abschluss = mock(SessionLoginFinalizer.class);
     private final AnmeldeRahmen rahmen = mock(AnmeldeRahmen.class);
     private final Oberflaeche oberflaeche = mock(Oberflaeche.class);
@@ -84,7 +84,7 @@ class EmailAnmeldungControllerTest {
         when(texte.uebersetzt(anyString(), anyString())).thenAnswer(a -> a.<String>getArgument(0).replace("{{", "").replace("}}", ""));
         when(rahmen.anbieter()).thenReturn(new AnmeldeRahmen.Anbieter("Studio Muster", null, "000 000 00 00"));
         when(rahmen.vorhaben()).thenReturn(Optional.empty());
-        when(konten.loadUserByUsername(EMAIL)).thenReturn(konto(false));
+        when(konten.loadUser(EMAIL, Weg.EMAIL)).thenReturn(konto(false));
         // Karte 3388: the tests of Karte 3156 run as the instance with email-code; the card look has its own test below
         when(wege.emailCode()).thenReturn(true);
         when(wege.offen(Weg.PASSWORT)).thenReturn(true);
@@ -143,6 +143,8 @@ class EmailAnmeldungControllerTest {
         when(wege.offen(Weg.EMAIL)).thenReturn(true);
         when(texte.basisUrl()).thenReturn("https://app.example.org");
         startErgibt(Start.GESENDET);
+        assertThat(controller.linkSenden(EMAIL)).as("Karte 3425: an account that may not use the way gets no «sent»").isFalse();
+        when(service.darfAnmelden(EMAIL)).thenReturn(true);
         assertThat(controller.offen()).isTrue();
         assertThat(controller.linkSenden(EMAIL)).isTrue();
         verify(service).starten(eq(EMAIL), isNull(), any(), isNull(), eq("https://app.example.org"), any());
@@ -289,7 +291,7 @@ class EmailAnmeldungControllerTest {
         wartendesKonto(false);
         anmeldenMitCode();
         wartendesKonto(true);
-        when(konten.loadUserByUsername(EMAIL)).thenReturn(konto(true));
+        when(konten.loadUser(EMAIL, Weg.EMAIL)).thenReturn(konto(true));
         anmeldenMitCode();
         verify(oidcBenutzer, never()).verknuepfeBestaetigt(any());
     }

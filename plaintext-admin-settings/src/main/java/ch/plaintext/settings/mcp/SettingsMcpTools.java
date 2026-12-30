@@ -147,7 +147,11 @@ public class SettingsMcpTools {
         // gesetzter Schluessel als "geaendert" gemeldet, obwohl gerade der erste eigene Eintrag
         // entstanden ist (Karte 1063).
         boolean hatteEigenen = settingsService.exists(key.trim(), a.mandat());
-        settingsService.setSetting(key.trim(), a.mandat(), value, typ, description);
+        try {
+            settingsService.setSetting(key.trim(), a.mandat(), value, typ, description);
+        } catch (IllegalStateException e) { // Karte 3425: refused with a sentence
+            return "FEHLER: " + e.getMessage();
+        }
         log.info("MCP: set_setting '{}' (mandat={}, user={}, {} -> gesetzt)",
                 key, a.mandat(), a.name(), hatteEigenen ? "geaendert" : "neu");
         return hatteEigenen

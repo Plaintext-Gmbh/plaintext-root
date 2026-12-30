@@ -70,6 +70,12 @@ public final class SettingsKeys {
     public static final String APP_OWNHOST = "app.ownhost";
 
     /**
+     * The address passkeys of this instance are bound to (Karte 3425), entered by ROOT beside the switch; only the global
+     * value counts. Not {@link #APP_OWNHOST}: that one is the base of every link and may differ per tenant.
+     */
+    public static final String LOGIN_PASSKEY_ADRESSE = "login.passkey.adresse";
+
+    /**
      * Start page of the instance, saved on the page «Startseite» (Karte 3042); only the global value counts, and only
      * ROOT may write it.
      */

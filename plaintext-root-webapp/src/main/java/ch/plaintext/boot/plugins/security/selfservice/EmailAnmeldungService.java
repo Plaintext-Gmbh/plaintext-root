@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import org.springframework.beans.factory.annotation.Autowired;
 import lombok.Setter;
 import ch.plaintext.boot.plugins.adresse.AdressenService;
@@ -71,7 +73,7 @@ public class EmailAnmeldungService {
 
     public enum Start { GESENDET, ZU_VIELE, TAGESGRENZE, VERSAND_GESTOERT }
 
-    public enum Pruefung { OK, FALSCH, GESPERRT, ABGELAUFEN, BENUTZT }
+    public enum Pruefung { OK, FALSCH, GESPERRT, ABGELAUFEN, BENUTZT, NICHT_MOEGLICH }
 
     /** @param vorgang secret for the session of the asking browser, {@code null} unless {@link Start#GESENDET} */
     public record Gestartet(Start start, String vorgang) {
@@ -128,10 +130,10 @@ public class EmailAnmeldungService {
         repository.save(a);
 
         RenderedMail mail = mail(anbieter, vorhaben, code, basis + "/anmelden/link?token=" + link, uebersetzer);
-        if (darfAnmelden(userRepository.findByUsername(email))) {
+        if (darfAnmelden(email)) {
             Thread.startVirtualThread(() -> senden(sender, mailkonto, email, mail));
         } else {
-            log.info("E-Mail-Anmeldung: keine Mail an {} (Konto gesperrt, Weg E-Mail-Adresse bzw. Selbstregistrierung aus)", Log.mail(email));
+            log.info("E-Mail-Anmeldung: keine Mail an {} (Konto gesperrt oder nur OpenID, Weg E-Mail-Adresse bzw. Selbstregistrierung aus)", Log.mail(email));
         }
         return new Gestartet(Start.GESENDET, vorgang);
     }
@@ -179,22 +181,24 @@ public class EmailAnmeldungService {
         }
         byte[] erwartet = a.getCodeHash().getBytes(StandardCharsets.UTF_8);
         byte[] ist = hash(vorgang + ":" + (code == null ? "" : code.replaceAll("\\D", ""))).getBytes(StandardCharsets.UTF_8);
-        // An address that got no mail has a code nobody knows; a lucky guess must not open it either
-        if (!MessageDigest.isEqual(erwartet, ist) || !darfAnmelden(userRepository.findByUsername(a.getEmail()))) {
+        if (!MessageDigest.isEqual(erwartet, ist)) {
             int uebrig = properties.getMaxVersuche() - a.getVersuche() - 1;
             return uebrig <= 0 ? Geprueft.nur(Pruefung.GESPERRT) : new Geprueft(Pruefung.FALSCH, null, null, uebrig);
         }
-        return einloesen(a);
+        return darfAnmelden(a.getEmail()) ? einloesen(a) : Geprueft.nur(Pruefung.NICHT_MOEGLICH);
     }
 
     /** Only from the button of the page the link opens: mail programs and scanners fetch links on their own. */
     @Transactional
     public Geprueft mitLink(String token) {
         EmailAnmeldung a = sucheLink(token).orElse(null);
-        if (a == null || !darfAnmelden(userRepository.findByUsername(a.getEmail()))) {
+        if (a == null) {
             return Geprueft.nur(Pruefung.ABGELAUFEN);
         }
-        return stand(a) == Pruefung.OK ? einloesen(a) : Geprueft.nur(stand(a));
+        if (stand(a) != Pruefung.OK) {
+            return Geprueft.nur(stand(a));
+        }
+        return darfAnmelden(a.getEmail()) ? einloesen(a) : Geprueft.nur(Pruefung.NICHT_MOEGLICH);
     }
 
     private Geprueft einloesen(EmailAnmeldung a) {
@@ -207,10 +211,12 @@ public class EmailAnmeldungService {
         return new Geprueft(Pruefung.OK, a.getEmail(), a.getZiel(), 0);
     }
 
-    private boolean darfAnmelden(MyUserEntity user) {
+    /** The one rule for sending and redeeming; what the kind of account allows comes from {@link MyUserDetailsService#darf}. */
+    public boolean darfAnmelden(String email) {
+        MyUserEntity user = userRepository.findByUsername(email);
         String derAdresse = adressen == null ? null : adressen.mandatDesRequests();
         return user == null ? setupConfigService.isSelfRegistrationEnabled(mandat())
-                : !user.isGesperrt() && user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat())
+                : MyUserDetailsService.darf(user, Weg.EMAIL) && user.getMandat() != null && setupConfigService.isMagicLinkEnabled(user.getMandat())
                 && (derAdresse == null || adressen.darfZu(user, user.getRoles(), derAdresse));
     }
 

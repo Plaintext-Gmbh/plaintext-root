@@ -530,9 +530,9 @@ Nachname;it;Cognome
 Bearbeiten;en;Edit
 Bearbeiten;fr;Modifier
 Bearbeiten;it;Modifica
-Delete RememberMe;en;Delete RememberMe
-Delete RememberMe;fr;Supprimer RememberMe
-Delete RememberMe;it;Elimina RememberMe
+«Angemeldet bleiben» aufheben;en;Cancel «Stay logged in»
+«Angemeldet bleiben» aufheben;fr;Annuler «Rester connecté»
+«Angemeldet bleiben» aufheben;it;Annulla «Resta connesso»
 Impersonate;en;Impersonate
 Impersonate;fr;Incarner
 Impersonate;it;Impersona
@@ -548,12 +548,6 @@ Benutzer Details;it;Dettagli dell'utente
 Benutzername ist erforderlich;en;Username is required
 Benutzername ist erforderlich;fr;Le nom d'utilisateur est obligatoire
 Benutzername ist erforderlich;it;Il nome utente è obbligatorio
-Ohne Passwort (nur OIDC);en;Without password (OIDC only)
-Ohne Passwort (nur OIDC);fr;Sans mot de passe (OIDC uniquement)
-Ohne Passwort (nur OIDC);it;Senza password (solo OIDC)
-Login nur über OIDC möglich;en;Login only possible via OIDC
-Login nur über OIDC möglich;fr;Connexion possible uniquement via OIDC
-Login nur über OIDC möglich;it;Accesso possibile solo tramite OIDC
 Passwort ist bei einem neuen Benutzer erforderlich;en;Password is required for a new user
 Passwort ist bei einem neuen Benutzer erforderlich;fr;Le mot de passe est obligatoire pour un nouvel utilisateur
 Passwort ist bei einem neuen Benutzer erforderlich;it;La password è obbligatoria per un nuovo utente
@@ -797,12 +791,35 @@ Bitte melden Sie sich an.;it;Effettui l'accesso.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;en;Only the user manages passkeys, not somebody acting as that user.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;fr;Seul l'utilisateur gère ses clés d'accès, pas celui qui agit en son nom.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;it;Le passkey le gestisce solo l'utente stesso, non chi agisce a suo nome.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;en;This account signs in through OpenID Connect only and has no passkeys.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;fr;Ce compte se connecte uniquement via OpenID Connect et n'a pas de clés d'accès.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;it;Questo account accede solo tramite OpenID Connect e non ha passkey.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;en;To create or delete passkeys, please sign in again.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;fr;Pour créer ou supprimer des clés d'accès, veuillez vous reconnecter.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;it;Per creare o eliminare passkey, effettui di nuovo l'accesso.
 Passkey gelöscht.;en;Passkey deleted.
 Passkey gelöscht.;fr;Clé d'accès supprimée.
 Passkey gelöscht.;it;Passkey eliminata.
+
+# Karte 3425: Anmeldewege wirken sofort, das Fehlende wird am Schalter erfragt
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;en;Please enter a public address with https, without a path, for example https://app.example.com.
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;fr;Veuillez saisir une adresse publique en https, sans chemin, par exemple https://app.example.com.
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;it;Inserisca un indirizzo pubblico con https, senza percorso, per esempio https://app.example.com.
+Dieses Konto hat Passkeys:;en;This account has passkeys:
+Dieses Konto hat Passkeys:;fr;Ce compte a des clés d'accès :
+Dieses Konto hat Passkeys:;it;Questo account ha passkey:
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;en;The way "User name and password" is off: the account needs no password.
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;fr;Le mode « Nom d'utilisateur et mot de passe » est désactivé : le compte n'a pas besoin de mot de passe.
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;it;Il modo «Nome utente e password» è disattivato: l'account non ha bisogno di password.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;en;Switched on, but the address of this instance is missing. Enter it at the switch in the settings.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;fr;Activé, mais l'adresse de cette instance manque. Indiquez-la dans les paramètres, à côté de l'option.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;it;Attivato, ma manca l'indirizzo di questa istanza. Lo inserisca nelle impostazioni accanto all'opzione.
+Code aus der App oder Recovery-Code;en;Code from the app or recovery code
+Code aus der App oder Recovery-Code;fr;Code de l'application ou code de récupération
+Code aus der App oder Recovery-Code;it;Codice dell'app o codice di recupero
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;en;Too many wrong codes. Please try again later.
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;fr;Trop de codes erronés. Veuillez réessayer plus tard.
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;it;Troppi codici errati. Riprovi più tardi.
+Nur über OpenID anmelden;en;Sign in with OpenID only
+Nur über OpenID anmelden;fr;Connexion uniquement par OpenID
+Nur über OpenID anmelden;it;Accesso solo tramite OpenID
+Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;en;This account signs in only through the OpenID provider. Password and sign-in by e-mail do not work, even if they are switched on in the settings. A passkey of their own works: when somebody leaves, lock the account here as well.
+Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;fr;Ce compte se connecte uniquement par le fournisseur OpenID. Le mot de passe et la connexion par e-mail ne fonctionnent pas, même s'ils sont activés dans les paramètres. Une clé d'accès personnelle fonctionne : lors d'un départ, bloquez aussi le compte ici.
+Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;it;Questo account accede solo tramite il fornitore OpenID. La password e l'accesso tramite e-mail non funzionano, anche se sono attivati nelle impostazioni. Una passkey propria funziona: in caso di uscita bloccare l'account anche qui.

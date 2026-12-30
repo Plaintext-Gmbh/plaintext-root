@@ -68,6 +68,7 @@ class SelfServiceControllerTest {
     @Test
     void verbrauchterLinkZeigtGleichLinkUngueltig() {
         SelfServiceController c = controller(null);
+        when(registrationService.passwortWaehlbar()).thenReturn(true);
         when(registrationService.tokenGueltig("alt")).thenReturn(false);
         when(registrationService.tokenGueltig("frisch")).thenReturn(true);
         when(passwordResetService.tokenGueltig("alt")).thenReturn(false);

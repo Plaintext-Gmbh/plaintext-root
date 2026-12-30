@@ -327,6 +327,18 @@ public class OidcConfigBackingBean implements Serializable {
         }
     }
 
+    /** The password field never shows the stored secret. */
+    public String getNeuesSecret() {
+        return "";
+    }
+
+    /** Karte 3393: an empty field keeps the stored secret. */
+    public void setNeuesSecret(String secret) {
+        if (selected != null && secret != null && !secret.isBlank()) {
+            selected.setClientSecret(secret);
+        }
+    }
+
     public List<String> getScopesList() {
         if (selected == null || selected.getScopes() == null || selected.getScopes().isBlank()) {
             return new ArrayList<>();

@@ -365,9 +365,6 @@ Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.;it;Ci
 Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;en;Whoever enters their address receives a code and a link by e-mail.
 Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;fr;Qui saisit son adresse reçoit un code et un lien par e-mail.
 Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.;it;Chi inserisce il proprio indirizzo riceve un codice e un link per e-mail.
-Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;en;A system mail account is missing. Select one below, then the way can be switched on.
-Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;fr;Il manque un compte mail système. Sélectionnez-en un ci-dessous, puis le mode pourra être activé.
-Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.;it;Manca un account mail di sistema. Lo selezioni qui sotto, poi il modo si potrà attivare.
 Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;en;This instance always signs in by e-mail (plaintext.login.art).
 Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;fr;Cette instance se connecte toujours par e-mail (plaintext.login.art).
 Diese Instanz meldet immer per E-Mail an (plaintext.login.art).;it;Questa istanza accede sempre per e-mail (plaintext.login.art).
@@ -380,9 +377,6 @@ Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen 
 Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;en;Sign in through another service. With one provider directly, with several by choice.
 Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;fr;Connexion via un autre service. Directement avec un fournisseur, avec choix s'il y en a plusieurs.
 Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.;it;Accesso tramite un altro servizio. Con un fornitore direttamente, con più fornitori tramite scelta.
-Kein aktiver Anbieter.;en;No active provider.
-Kein aktiver Anbieter.;fr;Aucun fournisseur actif.
-Kein aktiver Anbieter.;it;Nessun fornitore attivo.
 Anbieter einrichten;en;Set up a provider
 Anbieter einrichten;fr;Configurer un fournisseur
 Anbieter einrichten;it;Configurare un fornitore
@@ -426,12 +420,9 @@ Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, o
 Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.;fr;Désactivé : le compte root@root.root est supprimé immédiatement. Activé : il est recréé sans mot de passe connu. Accès via « Mot de passe oublié » ou un autre utilisateur root.
 Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.;it;Disattivato: l'account root@root.root viene eliminato subito. Attivato: viene ricreato senza password nota. Accesso tramite «Password dimenticata» o un altro utente root.
 # Karte 3388 Teil 2: Passkey-Schalter
-Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Benutzer», darum zählt der Weg beim Aussperr-Schutz nicht.;en;Sign in with Face ID, fingerprint or PIN. Every user creates their passkeys under «My user», so this way does not count for the lockout protection.
-Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Benutzer», darum zählt der Weg beim Aussperr-Schutz nicht.;fr;Connexion avec Face ID, empreinte ou code PIN. Chaque utilisateur crée ses clés d'accès sous « Mon utilisateur », ce mode ne compte donc pas pour la protection contre le verrouillage.
-Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Benutzer», darum zählt der Weg beim Aussperr-Schutz nicht.;it;Accesso con Face ID, impronta digitale o PIN. Ogni utente crea le proprie passkey in «Il mio utente», perciò questo modo non conta per la protezione dal blocco.
-Es fehlt die Adresse der Instanz (plaintext.login.passkey.adresse oder plaintext.app.ownhost). Ohne sie bleibt der Weg aus.;en;The address of the instance is missing (plaintext.login.passkey.adresse or plaintext.app.ownhost). Without it the way stays off.
-Es fehlt die Adresse der Instanz (plaintext.login.passkey.adresse oder plaintext.app.ownhost). Ohne sie bleibt der Weg aus.;fr;L'adresse de l'instance manque (plaintext.login.passkey.adresse ou plaintext.app.ownhost). Sans elle, ce mode reste désactivé.
-Es fehlt die Adresse der Instanz (plaintext.login.passkey.adresse oder plaintext.app.ownhost). Ohne sie bleibt der Weg aus.;it;Manca l'indirizzo dell'istanza (plaintext.login.passkey.adresse o plaintext.app.ownhost). Senza di esso il modo resta disattivato.
+Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Profil», darum zählt der Weg beim Aussperr-Schutz nicht.;en;Sign in with Face ID, fingerprint or PIN. Every user creates their passkeys under «My user», so this way does not count for the lockout protection.
+Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Profil», darum zählt der Weg beim Aussperr-Schutz nicht.;fr;Connexion avec Face ID, empreinte ou code PIN. Chaque utilisateur crée ses clés d'accès sous « Mon utilisateur », ce mode ne compte donc pas pour la protection contre le verrouillage.
+Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Profil», darum zählt der Weg beim Aussperr-Schutz nicht.;it;Accesso con Face ID, impronta digitale o PIN. Ogni utente crea le proprie passkey in «Il mio utente», perciò questo modo non conta per la protezione dal blocco.
 Gilt nur unter der Adresse;en;Applies only under the address
 Gilt nur unter der Adresse;fr;Valable uniquement sous l'adresse
 Gilt nur unter der Adresse;it;Vale solo sotto l'indirizzo
@@ -445,21 +436,83 @@ Logo, Fusszeile und Sprachwechsel des Mandats;it;Logo, piè di pagina e cambio l
 Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;en;Ways on the login page, create account, password link, two-factor, mail account, root user
 Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;fr;Voies sur la page de connexion, création de compte, lien de mot de passe, deux facteurs, compte e-mail, utilisateur root
 Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer;it;Vie sulla pagina di accesso, creazione dell'account, link per la password, due fattori, account e-mail, utente root
-Konto und Passwort;en;Account and password
-Konto und Passwort;fr;Compte et mot de passe
-Konto und Passwort;it;Account e password
 Selbst-Registrierung;en;Self-registration
 Selbst-Registrierung;fr;Auto-inscription
 Selbst-Registrierung;it;Autoregistrazione
 Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;en;Whoever has no account creates it themselves: through «Create account» on the login page or with the first sign-in by e-mail address. Applies to all tenants.
 Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;fr;Qui n'a pas de compte le crée lui-même : via «Créer un compte» sur la page de connexion ou lors de la première connexion par adresse e-mail. Vaut pour tous les mandants.
 Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.;it;Chi non ha un account lo crea da sé: tramite «Crea un account» sulla pagina di accesso o con il primo accesso tramite indirizzo e-mail. Vale per tutti i mandanti.
-Ohne System-Mailkonto (unten) geht keine Mail hinaus.;en;Without a system mail account (below) no mail leaves.
-Ohne System-Mailkonto (unten) geht keine Mail hinaus.;fr;Sans compte e-mail système (ci-dessous), aucun e-mail ne part.
-Ohne System-Mailkonto (unten) geht keine Mail hinaus.;it;Senza un account e-mail di sistema (sotto) non parte nessuna e-mail.
 «Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;en;«Forgot password?» sends a one-time link by e-mail. Off: a new password is set by the admin or after a sign-in by e-mail address.
 «Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;fr;«Mot de passe oublié?» envoie un lien à usage unique par e-mail. Désactivé : un nouveau mot de passe est défini par l'admin ou après une connexion par adresse e-mail.
 «Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.;it;«Password dimenticata?» invia un link monouso per e-mail. Disattivato: una nuova password la imposta l'admin oppure si ottiene dopo un accesso tramite indirizzo e-mail.
 Aufzeichnung der Sitzungs-Informationen;en;Recording of session information
 Aufzeichnung der Sitzungs-Informationen;fr;Enregistrement des informations de session
 Aufzeichnung der Sitzungs-Informationen;it;Registrazione delle informazioni di sessione
+
+# Karte 3425: Anmeldewege wirken sofort, das Fehlende wird am Schalter erfragt
+Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.;en;"On" is stored: it takes effect as soon as what is missing is there.
+Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.;fr;« Activé » est enregistré : cela s'applique dès que l'élément manquant est là.
+Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.;it;È memorizzato «Attivo»: vale appena c'è ciò che manca.
+Ausgeschaltet lassen;en;Leave switched off
+Ausgeschaltet lassen;fr;Laisser désactivé
+Ausgeschaltet lassen;it;Lasciare disattivato
+Adresse dieser Instanz;en;Address of this instance
+Adresse dieser Instanz;fr;Adresse de cette instance
+Adresse dieser Instanz;it;Indirizzo di questa istanza
+Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.;en;Exactly as shown in the browser. Passkeys work only under this address. If it is changed later, all existing passkeys become unusable.
+Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.;fr;Exactement comme dans le navigateur. Les clés d'accès ne fonctionnent que sous cette adresse. Si elle change plus tard, toutes les clés existantes deviennent inutilisables.
+Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.;it;Esattamente come appare nel browser. Le passkey valgono solo a questo indirizzo. Se viene cambiato in seguito, tutte le passkey esistenti diventano inutilizzabili.
+Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter;en;You have opened this page under another address. Passkeys will then not work here, only under
+Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter;fr;Vous avez ouvert cette page sous une autre adresse. Les clés d'accès n'y fonctionneront pas, mais seulement sous
+Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter;it;Ha aperto questa pagina a un altro indirizzo. Qui le passkey non funzioneranno, ma solo a
+Bestehende Passkeys, die danach nicht mehr funktionieren:;en;Existing passkeys that will stop working:
+Bestehende Passkeys, die danach nicht mehr funktionieren:;fr;Clés d'accès existantes qui ne fonctionneront plus :
+Bestehende Passkeys, die danach nicht mehr funktionieren:;it;Passkey esistenti che poi non funzioneranno più:
+Trotzdem speichern;en;Save anyway
+Trotzdem speichern;fr;Enregistrer quand même
+Trotzdem speichern;it;Salvare comunque
+Speichern und einschalten;en;Save and switch on
+Speichern und einschalten;fr;Enregistrer et activer
+Speichern und einschalten;it;Salvare e attivare
+Es fehlt die Adresse dieser Instanz. Geben Sie sie hier an, dann ist der Weg sofort offen.;en;The address of this instance is missing. Enter it here, then the way is open at once.
+Es fehlt die Adresse dieser Instanz. Geben Sie sie hier an, dann ist der Weg sofort offen.;fr;Il manque l'adresse de cette instance. Saisissez-la ici, le mode sera ouvert aussitôt.
+Es fehlt die Adresse dieser Instanz. Geben Sie sie hier an, dann ist der Weg sofort offen.;it;Manca l'indirizzo di questa istanza. Lo inserisca qui, poi il modo è subito aperto.
+Das gewählte System-Mailkonto gibt es nicht mehr, oder es ist inaktiv. Wählen Sie unten ein anderes.;en;The chosen system mail account no longer exists or is inactive. Choose another one below.
+Das gewählte System-Mailkonto gibt es nicht mehr, oder es ist inaktiv. Wählen Sie unten ein anderes.;fr;Le compte mail système choisi n'existe plus ou est inactif. Choisissez-en un autre ci-dessous.
+Das gewählte System-Mailkonto gibt es nicht mehr, oder es ist inaktiv. Wählen Sie unten ein anderes.;it;L'account mail di sistema scelto non esiste più o è inattivo. Ne scelga un altro qui sotto.
+Auf dieser Instanz ist das Modul «Mailbox» nicht geladen. Ohne Mailkonto kann sie nichts verschicken, der Schalter bleibt aus.;en;The module "Mailbox" is not loaded on this instance. Without a mail account it cannot send anything, the switch stays off.
+Auf dieser Instanz ist das Modul «Mailbox» nicht geladen. Ohne Mailkonto kann sie nichts verschicken, der Schalter bleibt aus.;fr;Le module « Mailbox » n'est pas chargé sur cette instance. Sans compte mail, elle ne peut rien envoyer, l'option reste désactivée.
+Auf dieser Instanz ist das Modul «Mailbox» nicht geladen. Ohne Mailkonto kann sie nichts verschicken, der Schalter bleibt aus.;it;Su questa istanza il modulo «Mailbox» non è caricato. Senza account mail non può inviare nulla, l'opzione resta disattivata.
+Es fehlt das System-Mailkonto. Wählen Sie es hier, dann gilt der Schalter sofort.;en;The system mail account is missing. Choose it here, then the switch takes effect at once.
+Es fehlt das System-Mailkonto. Wählen Sie es hier, dann gilt der Schalter sofort.;fr;Il manque le compte mail système. Choisissez-le ici, l'option s'appliquera aussitôt.
+Es fehlt das System-Mailkonto. Wählen Sie es hier, dann gilt der Schalter sofort.;it;Manca l'account mail di sistema. Lo scelga qui, poi l'opzione vale subito.
+Es gibt noch kein System-Mailkonto.;en;There is no system mail account yet.
+Es gibt noch kein System-Mailkonto.;fr;Il n'y a pas encore de compte mail système.
+Es gibt noch kein System-Mailkonto.;it;Non c'è ancora un account mail di sistema.
+Legen Sie unter Mailkonten ein aktives Konto mit der Sichtbarkeit «Global – System» an und schalten Sie danach hier ein.;en;Create an active account with the visibility "Global – System" under mail accounts, then switch on here.
+Legen Sie unter Mailkonten ein aktives Konto mit der Sichtbarkeit «Global – System» an und schalten Sie danach hier ein.;fr;Créez sous les comptes mail un compte actif avec la visibilité « Global – Système », puis activez l'option ici.
+Legen Sie unter Mailkonten ein aktives Konto mit der Sichtbarkeit «Global – System» an und schalten Sie danach hier ein.;it;Crei negli account mail un account attivo con visibilità «Global – Sistema», poi attivi qui l'opzione.
+Zu den Mailkonten;en;To the mail accounts
+Zu den Mailkonten;fr;Vers les comptes mail
+Zu den Mailkonten;it;Agli account mail
+Diese Instanz zeigt das Formular nicht (plaintext.login.form). Das ändert nur, wer den Server betreibt.;en;This instance does not show the form (plaintext.login.form). Only who runs the server can change that.
+Diese Instanz zeigt das Formular nicht (plaintext.login.form). Das ändert nur, wer den Server betreibt.;fr;Cette instance n'affiche pas le formulaire (plaintext.login.form). Seul l'exploitant du serveur peut le changer.
+Diese Instanz zeigt das Formular nicht (plaintext.login.form). Das ändert nur, wer den Server betreibt.;it;Questa istanza non mostra il modulo (plaintext.login.form). Può cambiarlo solo chi gestisce il server.
+Es fehlt ein aktiver Anbieter. Richten Sie zuerst einen ein.;en;An active provider is missing. Set one up first.
+Es fehlt ein aktiver Anbieter. Richten Sie zuerst einen ein.;fr;Il manque un fournisseur actif. Configurez-en un d'abord.
+Es fehlt ein aktiver Anbieter. Richten Sie zuerst einen ein.;it;Manca un fornitore attivo. Ne configuri prima uno.
+Bitte ein Mailkonto auswählen.;en;Please choose a mail account.
+Bitte ein Mailkonto auswählen.;fr;Veuillez choisir un compte mail.
+Bitte ein Mailkonto auswählen.;it;Scelga un account mail.
+Eingeschaltet, gilt ab sofort.;en;Way switched on, it counts from now on.
+Eingeschaltet, gilt ab sofort.;fr;Mode activé, il est valable dès maintenant.
+Eingeschaltet, gilt ab sofort.;it;Modo attivato, vale da subito.
+Ausgeschaltet, gilt ab sofort.;en;Way switched off, it no longer counts from now on.
+Ausgeschaltet, gilt ab sofort.;fr;Mode désactivé, il n'est plus valable dès maintenant.
+Ausgeschaltet, gilt ab sofort.;it;Modo disattivato, da subito non vale più.
+Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;en;The address for passkeys counts only in the tenant "global" and as a public address with https, without a path.
+Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;fr;L'adresse pour les clés d'accès n'est valable que dans le mandant « global » et comme adresse publique en https, sans chemin.
+Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.;it;L'indirizzo per le passkey vale solo nel mandante «global» e come indirizzo pubblico con https, senza percorso.
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;en;Does not count for accounts with the tick «Sign in with OpenID only»:
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;fr;Ne vaut pas pour les comptes avec la case «Connexion uniquement par OpenID» :
+Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;it;Non vale per gli account con la casella «Accesso solo tramite OpenID»:

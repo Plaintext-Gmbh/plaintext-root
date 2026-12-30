@@ -15,7 +15,6 @@ import com.google.gson.JsonObject;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.CDPSession;
-import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.FormData;
@@ -123,7 +122,7 @@ class MeinProfilSeitePlaywrightIT {
         assertTrue(seite.url().endsWith("/myuser.html?a=b"), seite.url());
         assertThat(seite.locator("h1")).hasText("Anna Muster");
         assertThat(seite.locator("#rollen")).containsText("ADMIN");
-        assertThat(seite.locator("#zeile-link button")).isVisible();
+        assertThat(seite.locator("#zeile-link")).hasCount(0); // Karte 3425
         assertThat(seite.locator("#zeile-tokens")).containsText("1 gültig, 0 abgelaufen");
         assertThat(seite.locator("#zeile-tokens .pt-chip")).hasText("läuft bald ab");
         assertEquals(true, seite.evaluate("document.documentElement.scrollWidth <= innerWidth"), "kein Querscrollen");
@@ -140,7 +139,16 @@ class MeinProfilSeitePlaywrightIT {
         seite.reload();
         assertThat(seite.locator("#tourAn")).not().isChecked();
 
-        // password: eye and strength
+        passwortDialog(seite, modus, breite);
+        passkey(seite, modus, breite);
+        zweiFaktor(seite, modus, breite);
+        assertFalse(userRepository.findByUsername(name).isTotpEnabled());
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    /** Eye and strength. */
+    private static void passwortDialog(Page seite, String modus, int breite) {
         seite.click("#zeile-passwort");
         assertThat(seite.locator("#aktuell")).isFocused();
         seite.fill("#neu", "abc");
@@ -154,8 +162,10 @@ class MeinProfilSeitePlaywrightIT {
         bild(seite, "passwort", modus, breite);
         seite.locator("#passwort [data-pt-schliessen]").click();
         assertThat(seite.locator("dialog[data-pt-dialog]")).hasCount(0);
+    }
 
-        // passkey: the dialog arrives through htmx, opened twice; one click asks the device once
+    /** The dialog arrives through htmx, opened twice; one click asks the device once. */
+    private static void passkey(Page seite, String modus, int breite) {
         for (int i = 0; i < 2; i++) {
             seite.click("#zeile-passkeys");
             assertThat(seite.locator("#passkeys")).containsText("Noch kein Passkey.");
@@ -171,8 +181,10 @@ class MeinProfilSeitePlaywrightIT {
         seite.click("#pt-rueckfrage button[value=ja]");
         assertThat(seite.locator("#passkeys form")).hasCount(0);
         seite.keyboard().press("Escape");
+    }
 
-        // two-factor authentication
+    /** Setup, wrong and right code, recovery codes, switching off. */
+    private static void zweiFaktor(Page seite, String modus, int breite) throws Exception {
         seite.click("#zeile-zweifaktor");
         seite.click("button[value=zweifaktor-einrichten]");
         assertThat(seite.locator(".pt-qr")).isVisible();
@@ -199,9 +211,6 @@ class MeinProfilSeitePlaywrightIT {
         seite.fill("#aktuell", PASSWORT);
         seite.click("button[value=zweifaktor-deaktivieren]");
         assertThat(seite.locator("#zeile-zweifaktor .pt-chip")).hasText("Nicht aktiviert");
-        assertFalse(userRepository.findByUsername(name).isTotpEnabled());
-        assertEquals(List.of(), jsFehler);
-        seite.context().close();
     }
 
     /** Card 306: the target of a forced change is the password dialog itself. */

@@ -65,6 +65,7 @@ class RegistrationServiceTest {
         when(setupConfigService.getSystemMailAccountId()).thenReturn(1L);
         when(systemMailSender.sendSystemMail(anyLong(), anyString(), anyString(), anyString(), anyBoolean()))
                 .thenReturn(true);
+        when(setupConfigService.isPasswordManagementEnabled(any())).thenReturn(true);
         when(setupConfigService.isSelfRegistrationEnabled(anyString())).thenReturn(true); // Karte 3393: the switch counts at redemption too
     }
 
@@ -401,5 +402,19 @@ class RegistrationServiceTest {
     @Test
     void mandantAusEmail_reservierterNameWirdNichtUebernommen() {
         assertNull(RegistrationService.mandantAusEmail("MyUserId1@example.org"));
+    }
+
+    /** Karte 3425: password way off: the link of the mail creates the account, nobody chooses a password. */
+    @Test
+    void completeRegistration_passwortWegAus_ohnePasswort() {
+        when(setupConfigService.isPasswordManagementEnabled(any())).thenReturn(false);
+        RegistrationToken t = new RegistrationToken();
+        t.setEmail("neu@example.com");
+        t.setMandat("default");
+        t.setExpiresAt(Instant.now().plusSeconds(60));
+        when(tokenRepository.findByTokenHash(anyString())).thenReturn(Optional.of(t));
+        when(tokenRepository.consumeToken(anyString(), any(Instant.class))).thenReturn(1);
+        assertTrue(service.completeRegistration("egal", null).ok());
+        verify(passwordEncoder).encode(org.mockito.ArgumentMatchers.argThat(p -> p != null && p.length() > 20));
     }
 }

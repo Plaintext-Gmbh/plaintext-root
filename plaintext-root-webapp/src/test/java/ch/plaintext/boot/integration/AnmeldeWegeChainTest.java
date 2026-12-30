@@ -285,4 +285,35 @@ class AnmeldeWegeChainTest {
         c.setSessionTrackingEnabled(true);
         setup.save(c);
     }
+
+    /** Karte 3425: emergency access with a password that has to be changed: there is no form for it now, so no detour. */
+    @Test
+    void notzugang_erzwungenerWechselSperrtNichtAus() throws Exception {
+        MyUserEntity root = konto("ROOT");
+        root.setMustChangePassword(true);
+        users.save(root);
+        assertThat(new Browser().passwort(root.getUsername())).as("Weg an: zum Passwort").contains("myuser");
+        schalter(false, true, true);
+        assertThat(new Browser().passwort(root.getUsername())).doesNotContain("myuser").doesNotContain("error").doesNotContain("login");
+        assertThat(users.findByUsername(root.getUsername()).isMustChangePassword()).as("gilt nach dem Einschalten wieder").isTrue();
+    }
+
+    /** Karte 3425: with both ways off registration and password link are closed on the server although they are stored as on. */
+    @Test
+    void unterpunkteOhneWegSindZu() throws Exception {
+        try {
+            altbestand("default", true, true, false);
+            schalter(false, false, true);
+            assertThat(setup.isSelfRegistrationEnabled("default")).isFalse();
+            assertThat(setup.isPasswordResetLinkEnabled("default")).isFalse();
+            assertThat(new Browser().get("/login.xhtml").body()).doesNotContain("id=\"register-link\"").doesNotContain("id=\"password-reset-link\"");
+            assertThat(new Browser().get("/password-reset/confirm?token=x").headers().firstValue("Location").orElse("")).endsWith(ABGELEHNT);
+
+            schalter(true, false, true);
+            String seite = new Browser().get("/login.xhtml").body();
+            assertThat(seite).as("gespeichert, gilt wieder").contains("id=\"register-link\"").contains("id=\"password-reset-link\"");
+        } finally {
+            altbestand("default", false, false, false);
+        }
+    }
 }

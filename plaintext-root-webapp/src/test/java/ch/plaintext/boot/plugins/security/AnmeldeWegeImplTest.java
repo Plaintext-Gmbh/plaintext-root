@@ -106,6 +106,51 @@ class AnmeldeWegeImplTest {
     }
 
     @Test
+    @DisplayName("Karte 3425: gespeichert und wirksam sind zweierlei, jeder Weg nennt, was ihm fehlt")
+    void fehlendesJeWeg() {
+        when(setup.isEmailLoginEnabledAnywhere()).thenReturn(true);
+        when(setup.isPasskeyLoginEnabledAnywhere()).thenReturn(true);
+        when(setup.getSystemMailAccountId()).thenReturn(null);
+        when(oidc.getActiveConfigs()).thenReturn(List.of());
+        ReflectionTestUtils.setField(wege, "formular", false);
+        assertEquals(AnmeldeWege.Fehlt.MAILKONTO, wege.fehlt(Weg.EMAIL));
+        assertEquals(AnmeldeWege.Fehlt.ANBIETER, wege.fehlt(Weg.OIDC));
+        assertEquals(AnmeldeWege.Fehlt.ADRESSE, wege.fehlt(Weg.PASSKEY));
+        assertEquals(AnmeldeWege.Fehlt.FORMULAR, wege.fehlt(Weg.PASSWORT));
+        for (Weg weg : Weg.values()) {
+            assertTrue(wege.gespeichert(weg), weg.name());
+            assertFalse(wege.wirkt(weg), weg.name());
+        }
+
+        when(setup.getSystemMailAccountId()).thenReturn(1L);
+        when(oidc.getActiveConfigs()).thenReturn(List.of(new OidcConfig()));
+        when(passkeyAdresse.konfiguriert()).thenReturn(true);
+        ReflectionTestUtils.setField(wege, "formular", true);
+        for (Weg weg : Weg.values()) {
+            assertTrue(wege.wirkt(weg), weg.name());
+        }
+        assertEquals(AnmeldeWege.Fehlt.MAILMODUL,
+                new AnmeldeWegeImpl(setup, anbieter(oidc), anbieter(null), konten, passkeyAdresse).fehlt(Weg.EMAIL));
+    }
+
+    @Test
+    @DisplayName("Karte 3425: die eingegebene Passkey-Adresse wird geprueft, fremder Host und betroffene Passkeys gemeldet")
+    void passkeyAdressePruefen() {
+        for (String falsch : new String[] {null, "", "app.example.com", "http://app.example.com", "https://192.0.2.7", "https://app.example.com/pfad"}) {
+            assertThrows(IllegalStateException.class, () -> wege.pruefePasskeyAdresse(falsch), falsch);
+        }
+        when(konten.anzahlPasskeys()).thenReturn(3L);
+        when(passkeyAdresse.rpId()).thenReturn("app.example.com");
+        assertEquals(new AnmeldeWege.PasskeyPruefung("https://app.example.com", false, 0), wege.pruefePasskeyAdresse(" https://App.example.com/ "));
+        assertEquals(3, wege.pruefePasskeyAdresse("https://neu.example.com").betroffen());
+
+        angemeldetUeber(Weg.PASSWORT);
+        assertTrue(wege.pruefePasskeyAdresse("https://neu.example.com").andereSeite());
+        when(passkeyAdresse.offenUnter(any(), any())).thenReturn(true);
+        assertFalse(wege.pruefePasskeyAdresse("https://neu.example.com").andereSeite());
+    }
+
+    @Test
     @DisplayName("Alles aus wird abgelehnt, ebenso der eigene Weg; ein anderer Weg darf weg")
     void schalterPruefen() {
         assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, false, 1L));
@@ -190,5 +235,18 @@ class AnmeldeWegeImplTest {
         assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(false, false, false, 1L),
                 "Passkey allein haelt niemanden drin: alle anderen aus wird abgelehnt");
         assertDoesNotThrow(() -> wege.pruefeSchalter(true, false, false, 1L), "der Passkey-Schalter darf immer aus");
+    }
+
+    /** Karte 3425: the page names exactly the accounts the sign-in refuses; the passkey stays open for them. */
+    @Test
+    void ausgenommenNachDerRegelDerAnmeldung() {
+        MyUserEntity k = new MyUserEntity();
+        k.setId(5L);
+        k.setUsername("nur@example.com");
+        k.setMandat("alpha");
+        k.setPasswordless(true);
+        when(konten.findByPasswordlessTrueAndGesperrtFalseOrderByUsername()).thenReturn(List.of(k));
+        assertEquals(List.of(new AnmeldeWege.Konto(5, "nur@example.com", "alpha")), wege.ausgenommen(Weg.EMAIL));
+        assertEquals(List.of(), wege.ausgenommen(Weg.PASSKEY));
     }
 }

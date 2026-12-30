@@ -61,7 +61,6 @@ class OidcConfigServiceTest {
     @Test
     void aktiveKonfigurationUndAbgeleiteteKnopfTexte() {
         OidcConfig aktiv = config("Keycloak", true);
-        when(repository.findFirstByEnabledTrue()).thenReturn(Optional.of(aktiv));
         when(repository.findByEnabledTrue()).thenReturn(List.of(aktiv));
 
         assertEquals(Optional.of(aktiv), service.getActiveConfig());
@@ -73,7 +72,6 @@ class OidcConfigServiceTest {
 
     @Test
     void ohneAktiveKonfigurationGeltenDieStandardTexte() {
-        when(repository.findFirstByEnabledTrue()).thenReturn(Optional.empty());
         when(repository.findByEnabledTrue()).thenReturn(List.of());
 
         assertFalse(service.isOidcEnabled());

@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security;
 
+import ch.plaintext.settings.ISetupConfigService;
+import org.springframework.beans.factory.annotation.Autowired;
+import lombok.Setter;
 import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.boot.deeplink.DeepLinkPendingStore;
@@ -60,6 +63,10 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
      */
     private final PersistentTokenBasedRememberMeServices rememberMeServices;
 
+    /** Absent only in tests that build the handler by hand. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private ISetupConfigService setup;
+
     // @Lazy on rememberMeServices: the bean comes from PlaintextSecurityConfig, which in turn
     // needs this success handler in its constructor -> without @Lazy a bean cycle would arise.
     public PlaintextAuthenticationSuccessHandler(
@@ -87,7 +94,8 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
         // independently of the configured start page - redirected to the self-service page with the
         // password form. Applies to the direct path as well as to the TOTP two-step path,
         // since both use the same `page` below.
-        if (hasMustChangePassword(authentication)) {
+        // Karte 3425: not while the password way is off (emergency access): there is no form then, the mark stays for later.
+        if (hasMustChangePassword(authentication) && (setup == null || setup.isPasswordManagementEnabled(extractMandat(authentication)))) {
             return MUST_CHANGE_PASSWORD_PAGE;
         }
         // Card 345: if the user arrived through a deep link from a mail and was not logged in at
