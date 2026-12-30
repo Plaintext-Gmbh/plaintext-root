@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.242.0] - 2026-12-30
+
 ### Changed
 - Karte 3403: «API-Tokens» is a page without JSF: list first, the token's rights in words, creating in a dialog,
   renewing and revoking as labelled buttons with a question. Every function, limit and check stays. The address is
