@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3413: `plaintext.security.mikrofon-seiten` names the pages that may ask for the microphone
+  (`Permissions-Policy: microphone=(self)`), for the speech recognition of the browser. Empty by default, so nothing
+  changes: every page keeps `microphone=()`.
+
 ## [3.238.0] - 2026-12-30
 
 ### Changed

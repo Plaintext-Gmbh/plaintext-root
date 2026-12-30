@@ -29,6 +29,13 @@ public class PlaintextSecurityProperties {
     private List<String> permitAllPatterns = new ArrayList<>();
 
     /**
+     * Karte 3413: pages that may ask for the microphone, e.g. {@code /einkaufslisten.html} for the speech recognition of the
+     * browser. Empty = none. The browser still asks the user, and it reads the header once per document: such a page has to
+     * be loaded in full, not swapped in by htmx.
+     */
+    private List<String> mikrofonSeiten = new ArrayList<>();
+
+    /**
      * Signing key for the persistent remember-me cookie. Configure via
      * {@code plaintext.security.remember-me-key} (env: {@code PLAINTEXT_SECURITY_REMEMBER_ME_KEY}).
      *

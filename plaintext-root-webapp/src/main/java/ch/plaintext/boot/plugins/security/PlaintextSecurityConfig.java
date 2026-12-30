@@ -41,6 +41,7 @@ import org.springframework.security.web.authentication.logout.LogoutSuccessHandl
 import org.springframework.security.web.authentication.rememberme.*;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+import org.springframework.security.web.header.HeaderWriter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.webauthn.api.AuthenticatorSelectionCriteria;
 import org.springframework.security.web.webauthn.api.PublicKeyCredentialRpEntity;
@@ -273,6 +274,16 @@ public class PlaintextSecurityConfig {
         return generated;
     }
 
+    /**
+     * Karte 3413: {@code Permissions-Policy}. The microphone stays off; only the pages of
+     * {@code plaintext.security.mikrofon-seiten} get {@code (self)}, never embedded foreign content.
+     */
+    static HeaderWriter berechtigungen(List<String> mikrofonSeiten) {
+        List<PathPatternRequestMatcher> seiten = mikrofonSeiten.stream().map(PathPatternRequestMatcher::pathPattern).toList();
+        return (request, response) -> response.setHeader("Permissions-Policy", "camera=(), microphone="
+                + (seiten.stream().anyMatch(s -> s.matches(request)) ? "(self)" : "()") + ", geolocation=(), payment=()");
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    SecurityContextRepository securityContextRepository,
@@ -324,7 +335,7 @@ public class PlaintextSecurityConfig {
                     headers.contentTypeOptions(org.springframework.security.config.Customizer.withDefaults());
                     headers.referrerPolicy(ref -> ref.policy(
                             org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN));
-                    headers.permissionsPolicy(pp -> pp.policy("camera=(), microphone=(), geolocation=(), payment=()"));
+                    headers.addHeaderWriter(berechtigungen(securityProperties.getMikrofonSeiten()));
                     // SECURITY (card 314, item 2): HSTS explicitly instead of Spring's implicit default.
                     // Spring only writes the header on requests recognized as secure; behind the
                     // reverse proxy that depends on forward-headers-strategy=FRAMEWORK (set above).
