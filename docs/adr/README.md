@@ -17,4 +17,4 @@ start from the [template](0000-template.md).
 | [0010](0010-rollenbedarf-lesbar.md) | The roles a module needs are readable from outside | accepted |
 | [0011](0011-mcp-freigabe-durchsetzung-in-root.md) | MCP release per module and role: enforced in root, managed in a module | accepted |
 | [0012](0012-home-folgt-der-startseite.md) | «Home» follows the start page, an instance designs its own | accepted |
-| [0013](0013-thymeleaf-htmx-for-new-modules.md) | New modules use Thymeleaf and htmx, existing pages stay on PrimeFaces | accepted |
+| [0013](0013-thymeleaf-htmx-for-new-modules.md) | New modules use Thymeleaf and htmx, existing pages stay on PrimeFaces (addendum: existing pages are converted one by one) | accepted |
