@@ -376,10 +376,22 @@ public class MyUserBackingBean implements Serializable {
      * Opens the edit dialog for the given row (row button in the
      * user list): sets the selection and loads the dialog data like {@link #select()}.
      *
+     * <p>Karte 3427: the dialog works on its own copy from the database. The form writes into it before
+     * {@link #save()} can reject; on the entry of {@link #users} the empty password field and the rejected
+     * role stayed in the session, and every further save of this user failed.
+     *
      * @param user the user from the clicked table row
      */
     public void edit(MyUserEntity user) {
-        selected = user;
+        // The list can be old: the tenant is checked again on the stored state.
+        MyUserEntity gespeichert = repo.findById(user.getId())
+                .filter(u -> isRoot() || plaintextSecurity.getMandat().equals(u.getMandat()))
+                .orElse(null);
+        if (gespeichert == null) {
+            ZeilenSchluessel.fehltMeldung();
+            return;
+        }
+        selected = gespeichert;
         select();
     }
 

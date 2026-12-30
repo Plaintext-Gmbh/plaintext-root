@@ -579,6 +579,8 @@ class MyUserBackingBeanExtendedTest {
     @Test
     void edit_shouldSelectRowUserAndLoadDialogData() {
         when(userMandateRepo.findByUsername(testUser.getUsername())).thenReturn(new ArrayList<>());
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        when(repo.findById(testUser.getId())).thenReturn(Optional.of(testUser));
 
         bean.edit(testUser);
 

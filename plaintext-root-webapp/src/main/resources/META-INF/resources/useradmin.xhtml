@@ -219,7 +219,7 @@
                     <!-- Karte 3173: Schluessel render-zeitfest mitschicken, Aufloesung nur ueber die sichtbare Liste.
                          Bewusst ohne Rueckfrage wie bisher (das bisherige Verhalten bleibt). -->
                     <pt:zeilenAktion action="#{myUserBackingBean.deleteRememberMeForUserBySchluessel()}" key="#{obj.username}"
-                                     update="fm:tbl" title="#{i18n.t('Delete RememberMe')}" icon="pi pi-trash"
+                                     update="fm:tbl" title="#{i18n.t('«Angemeldet bleiben» aufheben')}" icon="pi pi-trash"
                                      btnClass="ui-button-danger"
                                      btnDisabled="#{!myUserBackingBean.hasRememberMeEntries(obj.username)}"/>
                 </p:column>

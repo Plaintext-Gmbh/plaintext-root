@@ -43,6 +43,10 @@ exhaustive.
   long request, instead of a `NullPointerException`. `getId` answers `-1` there without an error in the log.
 - Karte 3403: the building block `blaettern` keeps the page's own parameters in `adresse` (`/page.html?filter=x`) when the
   number of rows changes. Pages need no change.
+- Karte 3427: user administration: after a rejected save every further save of the same user failed in that session with
+  «Passwort ist bei einem neuen Benutzer erforderlich», and the list showed the rejected values. The dialog now works on
+  its own copy from the database. What is rejected stays rejected.
+- Karte 3427: user administration: the button «Delete RememberMe» has a clear label in all four languages.
 
 ## [3.242.0] - 2026-12-30
 
