@@ -26,6 +26,17 @@ of plaintext-modul-skripte (JavaScript on the server plus Thymeleaf templates wi
 - The JSF page is removed in the same release; a JSF page of the same name would win over the new one.
 - Going back means installing the previous module version.
 
+## Addendum 2026-12-31: a page may also be built in the module itself
+
+Daniel decided for the presentation module (Karte 3397) that its pages move to Thymeleaf and htmx inside the module, without a script module.
+The addendum of 2026-12-30 names script pages as the way; this is the second one:
+
+- An existing module may convert its pages with controllers and templates in its own jar, following the [guide](../ui/THYMELEAF_PAGES.md).
+  The three rules of the addendum of 2026-12-30 (address, removal of the JSF page, way back) apply here too.
+- Exception to point 3: the presenting part (remote control, stage, audience) keeps its existing browser script. It reacts to live events,
+  pointer and speech, which a page exchanged by htmx cannot do. The same goes for the file widget of plaintext-modul-files, which the
+  page embeds, and the small scripts that connect it with the page.
+
 ## Consequences
 
 - Two frames exist until the last JSF page is gone: whoever changes the JSF header changes `templates/huelle/kopfzeile.html` too.
