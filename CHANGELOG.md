@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3413: messages to the AI service can carry images: `ClaudeAnfrage.Bild` (JPEG, PNG, GIF, WebP) and
+  `Nachricht.benutzer(text, bild)`. `ClaudeClient.kannBilder()` says whether the implementation sends them; the default is
+  `false`, so an older `plaintext-modul-claude` keeps working. Callers without images are unchanged.
+
 ## [3.238.0] - 2026-12-30
 
 ### Changed
