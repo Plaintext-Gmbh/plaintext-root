@@ -12,6 +12,7 @@ import ch.plaintext.anmeldung.AnmeldeWege.Fehlt;
 import ch.plaintext.anmeldung.AnmeldeWege.PasskeyPruefung;
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.settings.ISettingsService;
+import ch.plaintext.settings.PasswortWegAusEvent;
 import ch.plaintext.settings.RootUserToggleEvent;
 import ch.plaintext.settings.SettingsKeys;
 import ch.plaintext.settings.entity.BrandingLogo;
@@ -354,6 +355,9 @@ public class SetupBackingBean implements Serializable {
             anmeldeWege.pruefeSchalter(s == Schalter.PASSWORT ? an : anmeldeWege.gespeichert(Weg.PASSWORT),
                     s == Schalter.EMAIL ? an : anmeldeWege.gespeichert(Weg.EMAIL),
                     s == Schalter.OIDC ? an : anmeldeWege.gespeichert(Weg.OIDC), mailkonto);
+            if (s == Schalter.PASSWORT && !an) {
+                applicationContext.publishEvent(new PasswortWegAusEvent());
+            }
             setupConfigService.speichereAppweit(security.getMandat(), config -> {
                 config.setSystemMailAccountId(mailkonto);
                 switch (s) {

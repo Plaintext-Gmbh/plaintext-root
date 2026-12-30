@@ -32,6 +32,8 @@ exhaustive.
 - Karte 3425: the switch of a way names the accounts it does not count for because of that tick, with a link to each (only ROOT).
   `useradmin.html?id=<id>` opens an account of the visible list.
 - Karte 3425: `ISetupConfigService.isPasswordManagementEnabled` ignores the tenant, like the other switches.
+- Karte 3393: switching the password way off (*Root → Einstellungen → Anmeldung*) ends «angemeldet bleiben» for every account,
+  also where it came from another way. Open sessions stay.
 
 ### Removed
 - Karte 3425: «Anmelden per E-Mail-Adresse» on the profile. The login page and the user administration keep it.
