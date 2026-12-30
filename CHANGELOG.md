@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3396: within a module menu the entry «Einstellungen» stands last and «Skripte» after it, whatever `order` the
+  module or a placement gives them; decided on the untranslated title, so it holds in every language. Top level, Root
+  and Admin keep their order. New shared ArchUnit rule `einstellungsseiteHeisstEinstellungen`: a menu title that names
+  settings in any other way («Abo-Einstellungen», «Währung-Einst», «Konfiguration») fails the build of the module or
+  application; exceptions go into `plaintext-arch-allowlist.txt` under `einstellungen-titel`
+  ([MENU_SYSTEM.md](docs/MENU_SYSTEM.md)).
+
 ## [3.236.0] - 2026-12-29
 
 ### Changed

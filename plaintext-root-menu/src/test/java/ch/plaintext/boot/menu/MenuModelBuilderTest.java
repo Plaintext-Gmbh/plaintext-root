@@ -307,6 +307,68 @@ class MenuModelBuilderTest {
     }
 
     @Nested
+    class EinstellungenZuletzt {
+
+        /** Karte 3396: whatever order a module gives, «Einstellungen» is its last page and only «Skripte» follows. */
+        @Test
+        void einstellungenStehtZuletztUndSkripteDarunter() {
+            MenuItemImpl modul = createMenuItem("Wiki", "", 10, "/wiki.xhtml", "");
+            MenuItemImpl skripte = createMenuItem("Skripte", "Wiki", 1, "/skripte.xhtml", "");
+            MenuItemImpl einstellungen = createMenuItem("Einstellungen", "Wiki", 5, "/wiki-einstellungen.xhtml", "");
+            MenuItemImpl projekte = createMenuItem("Projekte", "Wiki", 10, "/wiki-projekte.xhtml", "");
+            MenuItemImpl export = createMenuItem("Export", "Wiki", 90, "/wiki-export.xhtml", "");
+
+            Map<String, MenuItemImpl> beans = new LinkedHashMap<>();
+            beans.put("skripte", skripte);
+            beans.put("einstellungen", einstellungen);
+            beans.put("export", export);
+            beans.put("modul", modul);
+            beans.put("projekte", projekte);
+            when(applicationContext.getBeansOfType(MenuItemImpl.class)).thenReturn(beans);
+
+            PrimefacesSubmenu submenu = (PrimefacesSubmenu) menuModelBuilder.buildMenuModel().getElements().get(0);
+
+            assertEquals(List.of("Projekte", "Export", "Einstellungen", "Skripte"), titel(submenu));
+        }
+
+        /** Root, Admin and the top level are no module menus: their «Einstellungen» keeps its order. */
+        @Test
+        void rahmenmenuesUndObersteEbeneBehaltenIhreOrder() {
+            MenuItemImpl admin = createMenuItem("Admin", "", 10, "/admin.xhtml", "");
+            MenuItemImpl adminEinstellungen = createMenuItem("Einstellungen", "Admin", 5, "/admin-einstellungen.xhtml", "");
+            MenuItemImpl cron = createMenuItem("Cron", "Admin", 10, "/cron.xhtml", "");
+            MenuItemImpl root = createMenuItem("Root", "", 20, "/root.xhtml", "");
+            MenuItemImpl setup = createMenuItem("Einstellungen", "Root", 1, "/setup.xhtml", "");
+            MenuItemImpl mandate = createMenuItem("Mandate", "Root", 61, "/mandate.xhtml", "");
+            MenuItemImpl obenEinstellungen = createMenuItem("Einstellungen", "", 12, "/einstellungen.xhtml", "");
+            MenuItemImpl eintragen = createMenuItem("Eintragen", "", 30, "/eintragen.xhtml", "");
+
+            Map<String, MenuItemImpl> beans = new LinkedHashMap<>();
+            beans.put("cron", cron);
+            beans.put("adminEinstellungen", adminEinstellungen);
+            beans.put("admin", admin);
+            beans.put("mandate", mandate);
+            beans.put("setup", setup);
+            beans.put("root", root);
+            beans.put("eintragen", eintragen);
+            beans.put("obenEinstellungen", obenEinstellungen);
+            when(applicationContext.getBeansOfType(MenuItemImpl.class)).thenReturn(beans);
+
+            MenuModel model = menuModelBuilder.buildMenuModel();
+
+            assertEquals(List.of("Admin", "Einstellungen", "Root", "Eintragen"), model.getElements().stream()
+                    .map(e -> e instanceof PrimefacesSubmenu s ? s.getLabel() : (String) ((PrimefacesMenuItem) e).getValue())
+                    .toList());
+            assertEquals(List.of("Einstellungen", "Cron"), titel((PrimefacesSubmenu) model.getElements().get(0)));
+            assertEquals(List.of("Einstellungen", "Mandate"), titel((PrimefacesSubmenu) model.getElements().get(2)));
+        }
+
+        private List<String> titel(PrimefacesSubmenu submenu) {
+            return submenu.getElements().stream().map(e -> (String) ((PrimefacesMenuItem) e).getValue()).toList();
+        }
+    }
+
+    @Nested
     class Filtering {
 
         @Test

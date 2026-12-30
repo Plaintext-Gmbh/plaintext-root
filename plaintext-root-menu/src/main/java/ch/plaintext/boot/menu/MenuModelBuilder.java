@@ -20,6 +20,13 @@ import java.util.function.Supplier;
 @Slf4j
 public class MenuModelBuilder {
 
+    /** Title of a module's settings page; sorted last in its menu by {@link #rang(MenuItemImpl)}. */
+    static final String TITEL_EINSTELLUNGEN = "Einstellungen";
+    /** Title of the script entry (plaintext-modul-skripte, {@code SkriptAnmeldung}); the only entry below «Einstellungen». */
+    static final String TITEL_SKRIPTE = "Skripte";
+    /** The Admin menu of root is a framework menu like Root, not a module menu. */
+    private static final String ADMIN_MENU_TITLE = "Admin";
+
     @Autowired
     private ApplicationContext applicationContext;
 
@@ -115,9 +122,9 @@ public class MenuModelBuilder {
             return menuModel;
         }
 
-        // Sort by order
+        // Sort by rank, then order: «Einstellungen» last in its module menu, «Skripte» below it (Karte 3396)
         visibleItems = new ArrayList<>(visibleItems);
-        visibleItems.sort(Comparator.comparingInt(MenuItemImpl::getOrder));
+        visibleItems.sort(Comparator.comparingInt(MenuModelBuilder::rang).thenComparingInt(MenuItemImpl::getOrder));
 
         // Guard the menu titles against duplicates: the hierarchy below is built exclusively
         // with the title as the map key. Two items with the same title would silently overwrite
@@ -169,6 +176,25 @@ public class MenuModelBuilder {
         // individual steps above, otherwise it hides real INFO messages in the operations log.
         log.debug("Built menu model with {} top-level elements", menuModel.getElements().size());
         return menuModel;
+    }
+
+    /**
+     * Karte 3396 (Entscheid Daniel, 30.12.2026): within a module menu the settings page «Einstellungen» stands last
+     * and only «Skripte» (the entry of plaintext-modul-skripte) below it, whatever {@code order} the module or a
+     * placement gives them. Decided on the untranslated title, which is the i18n key, so it holds in every language
+     * and for the entries of the script modules too. The top level and the framework menus Root and Admin keep their
+     * plain order. The matching name rule is {@code einstellungsseiteHeisstEinstellungen} in plaintext-root-archtests.
+     */
+    static int rang(MenuItemImpl item) {
+        String parent = item.getParent();
+        if (parent == null || parent.isBlank() || item.isUnderRootMenu() || ADMIN_MENU_TITLE.equals(parent)) {
+            return 0;
+        }
+        return switch (item.getTitle()) {
+            case TITEL_EINSTELLUNGEN -> 1;
+            case TITEL_SKRIPTE -> 2;
+            default -> 0;
+        };
     }
 
     /** The submenu registered in the first pass for an item with children, otherwise a plain menu item. */
