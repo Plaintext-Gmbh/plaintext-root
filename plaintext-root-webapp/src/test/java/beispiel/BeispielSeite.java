@@ -23,8 +23,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.util.UriUtils;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -77,10 +79,17 @@ public class BeispielSeite {
         return kopie;
     }
 
+    @ModelAttribute("filter")
+    String filter(@RequestParam(defaultValue = "") String filter) {
+        return filter;
+    }
+
     @GetMapping
     String liste(@RequestParam(defaultValue = "1") int seite, @RequestParam(defaultValue = "20") int zeilen, Model model) {
         List<Eintrag> eigene = daten.values().stream().filter(e -> e.getMandat().equalsIgnoreCase(security.getMandat())).toList();
-        model.addAttribute("adresse", ADRESSE).addAttribute("blatt", Blatt.von(eigene, seite, zeilen));
+        // a parameter of its own that has to survive paging
+        String filter = model.getAttribute("filter") instanceof String f && !f.isEmpty() ? "?filter=" + UriUtils.encode(f, StandardCharsets.UTF_8) : "";
+        model.addAttribute("adresse", ADRESSE + filter).addAttribute("blatt", Blatt.von(eigene, seite, zeilen));
         return "beispiel/beispiel";
     }
 

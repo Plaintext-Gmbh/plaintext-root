@@ -503,6 +503,9 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         }
         try {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+            if (auth == null) {
+                return -1L;
+            }
             for(GrantedAuthority role: auth.getAuthorities()){
                 String authority = role.getAuthority();
                 if (authority != null && authority.startsWith(USER_ID_PREFIX)) {
@@ -595,7 +598,9 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     public boolean ifGranted(String role) {
         if (role == null) return false;
         String normalized = role.startsWith(ROLE_PREFIX) ? role : ROLE_PREFIX + role;
-        return getAuthentication().getAuthorities().stream()
+        Authentication auth = getAuthentication();
+        // A sign-out during a long request leaves it without a sign-in: nobody has no role.
+        return auth != null && auth.getAuthorities().stream()
                 .anyMatch(a -> normalized.equalsIgnoreCase(a.getAuthority()));
     }
 
