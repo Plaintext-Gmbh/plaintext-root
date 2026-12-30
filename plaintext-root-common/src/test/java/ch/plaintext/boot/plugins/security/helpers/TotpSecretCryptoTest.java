@@ -17,8 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** TOTP secret at rest: encrypted with a key, legacy values in plain text stay readable. */
 class TotpSecretCryptoTest {
 
-    private final TotpSecretConverter converter = new TotpSecretConverter();
-
     @AfterEach
     void tearDown() {
         TotpSecretCrypto.reset();
@@ -28,12 +26,12 @@ class TotpSecretCryptoTest {
     @DisplayName("Mit Schluessel: Roundtrip, Praefix, jedes Mal anderer IV")
     void roundtrip() {
         TotpSecretCrypto.configure("test-schluessel");
-        String a = converter.convertToDatabaseColumn("JBSWY3DPEHPK3PXP");
-        String b = converter.convertToDatabaseColumn("JBSWY3DPEHPK3PXP");
+        String a = TotpSecretCrypto.encrypt("JBSWY3DPEHPK3PXP");
+        String b = TotpSecretCrypto.encrypt("JBSWY3DPEHPK3PXP");
         assertTrue(a.startsWith("enc1:"));
         assertNotEquals(a, b, "IV muss zufaellig sein");
-        assertEquals("JBSWY3DPEHPK3PXP", converter.convertToEntityAttribute(a));
-        assertEquals("JBSWY3DPEHPK3PXP", converter.convertToEntityAttribute(b));
+        assertEquals("JBSWY3DPEHPK3PXP", TotpSecretCrypto.decrypt(a));
+        assertEquals("JBSWY3DPEHPK3PXP", TotpSecretCrypto.decrypt(b));
         assertTrue(a.length() <= 255, "muss in VARCHAR(255) passen: " + a.length());
     }
 
@@ -41,9 +39,9 @@ class TotpSecretCryptoTest {
     @DisplayName("Altbestand im Klartext wird unveraendert gelesen — auch mit Schluessel")
     void klartextAltbestand() {
         TotpSecretCrypto.configure("test-schluessel");
-        assertEquals("JBSWY3DPEHPK3PXP", converter.convertToEntityAttribute("JBSWY3DPEHPK3PXP"));
-        assertNull(converter.convertToEntityAttribute(null));
-        assertNull(converter.convertToDatabaseColumn(null));
+        assertEquals("JBSWY3DPEHPK3PXP", TotpSecretCrypto.decrypt("JBSWY3DPEHPK3PXP"));
+        assertNull(TotpSecretCrypto.decrypt(null));
+        assertNull(TotpSecretCrypto.encrypt(null));
     }
 
     @Test
@@ -51,16 +49,16 @@ class TotpSecretCryptoTest {
     void ohneSchluessel() {
         TotpSecretCrypto.configure("");
         assertFalse(TotpSecretCrypto.isConfigured());
-        assertEquals("JBSWY3DPEHPK3PXP", converter.convertToDatabaseColumn("JBSWY3DPEHPK3PXP"));
-        assertThrows(IllegalStateException.class, () -> converter.convertToEntityAttribute("enc1:AAAA"));
+        assertEquals("JBSWY3DPEHPK3PXP", TotpSecretCrypto.encrypt("JBSWY3DPEHPK3PXP"));
+        assertThrows(IllegalStateException.class, () -> TotpSecretCrypto.decrypt("enc1:AAAA"));
     }
 
     @Test
     @DisplayName("Falscher Schluessel: klarer Fehler statt Muell")
     void falscherSchluessel() {
         TotpSecretCrypto.configure("schluessel-a");
-        String enc = converter.convertToDatabaseColumn("JBSWY3DPEHPK3PXP");
+        String enc = TotpSecretCrypto.encrypt("JBSWY3DPEHPK3PXP");
         TotpSecretCrypto.configure("schluessel-b");
-        assertThrows(IllegalStateException.class, () -> converter.convertToEntityAttribute(enc));
+        assertThrows(IllegalStateException.class, () -> TotpSecretCrypto.decrypt(enc));
     }
 }

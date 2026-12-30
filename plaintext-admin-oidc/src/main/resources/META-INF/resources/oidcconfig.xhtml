@@ -89,7 +89,8 @@
 
                         <h:outputText value="#{i18n.t('Client Secret')}:"/>
                         <h:panelGroup styleClass="w-full">
-                            <p:password value="#{oidcConfigBackingBean.selected.clientSecret}"
+                            <p:password value="#{oidcConfigBackingBean.neuesSecret}"
+                                        placeholder="#{empty oidcConfigBackingBean.selected.clientSecret ? '' : i18n.t('Leer lassen, um das Secret zu behalten')}"
                                         toggleMask="true" feedback="false" styleClass="w-full"/>
                             <h:outputText value="#{i18n.t('Secret gesetzt (Confidential Client)')}"
                                           rendered="#{not empty oidcConfigBackingBean.selected.clientSecret}"

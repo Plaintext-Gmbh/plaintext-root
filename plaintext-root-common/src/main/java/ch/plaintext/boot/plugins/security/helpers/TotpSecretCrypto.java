@@ -15,7 +15,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * AES-256-GCM for TOTP secrets at rest (status report 29.08.2026).
+ * AES-256-GCM for secrets at rest: TOTP (status report 29.08.2026), OpenID Connect client secret (Karte 3393).
  *
  * <p>Format in the column: {@code enc1:} + Base64(IV[12] || ciphertext || tag[16]). Values without
  * the prefix are legacy plaintext and are read unchanged; on the next write
@@ -65,6 +65,11 @@ public final class TotpSecretCrypto {
         return key != null;
     }
 
+    /** Also true for a value that could not be decrypted and was handed on as stored. */
+    public static boolean istVerschluesselt(String wert) {
+        return wert != null && wert.startsWith(PREFIX);
+    }
+
     /** For the transition between tests. */
     static void reset() {
         key = null;
@@ -79,7 +84,7 @@ public final class TotpSecretCrypto {
         if (k == null) {
             if (!klartextGewarnt) {
                 klartextGewarnt = true;
-                log.warn("TOTP-Secrets werden im KLARTEXT gespeichert: weder "
+                log.warn("Secrets werden im KLARTEXT gespeichert: weder "
                         + "plaintext.security.totp-encryption-key noch remember-me-key gesetzt "
                         + "(in PROD ist der remember-me-key Pflicht, dort passiert das nicht).");
             }
@@ -96,17 +101,17 @@ public final class TotpSecretCrypto {
             System.arraycopy(ct, 0, out, iv.length, ct.length);
             return PREFIX + Base64.getEncoder().encodeToString(out);
         } catch (GeneralSecurityException e) {
-            throw new IllegalStateException("TOTP-Secret konnte nicht verschluesselt werden", e);
+            throw new IllegalStateException("Secret konnte nicht verschluesselt werden", e);
         }
     }
 
     public static String decrypt(String gespeichert) {
-        if (gespeichert == null || !gespeichert.startsWith(PREFIX)) {
+        if (!istVerschluesselt(gespeichert)) {
             return gespeichert;   // legacy plaintext
         }
         byte[] k = key;
         if (k == null) {
-            throw new IllegalStateException("TOTP-Secret ist verschluesselt, aber kein Schluessel "
+            throw new IllegalStateException("Secret ist verschluesselt, aber kein Schluessel "
                     + "konfiguriert (plaintext.security.totp-encryption-key / remember-me-key)");
         }
         try {
@@ -117,7 +122,7 @@ public final class TotpSecretCrypto {
             byte[] pt = cipher.doFinal(in, IV_BYTES, in.length - IV_BYTES);
             return new String(pt, StandardCharsets.UTF_8);
         } catch (GeneralSecurityException | IllegalArgumentException e) {
-            throw new IllegalStateException("TOTP-Secret konnte nicht entschluesselt werden "
+            throw new IllegalStateException("Secret konnte nicht entschluesselt werden "
                     + "(falscher Schluessel? Rotation ohne Neu-Einrichtung?)", e);
         }
     }
