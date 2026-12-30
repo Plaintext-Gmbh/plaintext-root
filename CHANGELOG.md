@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Karte 3427: user administration: after a rejected save every further save of the same user failed in that session with
+  «Passwort ist bei einem neuen Benutzer erforderlich», and the list showed the rejected values. The dialog now works on
+  its own copy from the database. What is rejected stays rejected.
+- Karte 3427: user administration: the button «Delete RememberMe» has a clear label in all four languages.
+
 ## [3.242.0] - 2026-12-30
 
 ### Changed

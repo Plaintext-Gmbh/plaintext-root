@@ -1361,9 +1361,53 @@ class MyUserBackingBeanTest {
         assertEquals(FacesMessage.SEVERITY_WARN, captor.getValue().getSeverity());
     }
 
+    /** Karte 3427: a rejected save left the empty password field and the rejected role in the list of the session. */
+    @Test
+    void abgewiesenesSpeichernVerdirbtDenBenutzerNicht() {
+        ReflectionTestUtils.setField(backingBean, "users", List.of(testUser));
+        when(repo.findById(1L)).thenAnswer(i -> {
+            MyUserEntity gespeichert = gespeichertesUserKonto();
+            gespeichert.setPassword("$2a$10$hashedPassword");
+            return Optional.of(gespeichert);
+        });
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.edit(testUser);
+            backingBean.getSelected().setPassword(""); // the form submits the password field empty
+            backingBean.getSelected().addRole("root");
+            backingBean.save();
+            verify(facesContext).validationFailed();
+            verify(repo, never()).save(any(MyUserEntity.class));
+
+            backingBean.edit(backingBean.getUsers().getFirst());
+        }
+
+        assertFalse(backingBean.getMyUserPw().isEmpty(), "an empty one makes the page ask for the password of a new user");
+        assertFalse(backingBean.getSelected().getRoles().contains("root"));
+        assertFalse(testUser.getRoles().contains("root"), "the list shows what is stored");
+    }
+
+    /** Karte 3427: the list can be old, an ADMIN must not open an account that has moved to another tenant. */
+    @Test
+    void editOeffnetKeinKontoDasInzwischenEinemAnderenMandantenGehoert() {
+        MyUserEntity umgezogen = gespeichertesUserKonto();
+        umgezogen.setMandat("fremd_b");
+        when(repo.findById(1L)).thenReturn(Optional.of(umgezogen));
+
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.edit(testUser);
+        }
+
+        assertNull(backingBean.getSelected());
+        verify(facesContext).validationFailed();
+    }
+
     @Test
     void editBySchluesselMitEigenemBenutzerOeffnetDenDialog() {
         testUser.setUsername("mia");
+        when(repo.findById(1L)).thenReturn(Optional.of(testUser));
         ReflectionTestUtils.setField(backingBean, "users", List.of(testUser));
         when(externalContext.getRequestParameterMap())
                 .thenReturn(Map.of(ZeilenSchluessel.PARAM, "mia"));
