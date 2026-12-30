@@ -13,6 +13,9 @@ exhaustive.
 ## [Unreleased]
 
 ### Changed
+- Karte 3393: hardening of the OpenID Connect settings. With `plaintext.oidc.secret-verschluesseln=true` (default `false`) the client
+  secret is encrypted on the next save, with the key of the TOTP secrets (`docs/security/TOTP_2FA.md`). An empty password field keeps
+  the stored secret; to remove one, create the provider anew.
 - Karte 3403: «Mein Profil» is a page without JSF: rows for password, passkeys, two-factor authentication, sign-in by
   e-mail, API tokens and tours, each opening its dialog. Every function and check stays; what `Ctrl+Shift+D` showed is now
   under «Technische Angaben». The address is `myuser.html`; `myuser.xhtml` leads there. An application that overrides

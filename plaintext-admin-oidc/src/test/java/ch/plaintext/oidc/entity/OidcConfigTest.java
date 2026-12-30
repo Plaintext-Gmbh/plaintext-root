@@ -6,6 +6,7 @@ package ch.plaintext.oidc.entity;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -36,6 +37,13 @@ class OidcConfigTest {
         assertEquals("openid,profile", zurueck.getScopes());
         assertTrue(zurueck.isAutoCreateUsers());
         assertEquals("acme", zurueck.getDefaultMandat());
+    }
+
+    @Test
+    void secretStehtNichtInDerTextform() {
+        OidcConfig config = new OidcConfig();
+        config.setClientSecret("erfundenes-geheimnis");
+        assertFalse(config.toString().contains("erfundenes-geheimnis"));
     }
 
     @SuppressWarnings("unchecked")

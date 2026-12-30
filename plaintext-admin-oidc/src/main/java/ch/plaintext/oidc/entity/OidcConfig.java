@@ -5,6 +5,7 @@ package ch.plaintext.oidc.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -39,6 +40,8 @@ public class OidcConfig implements Serializable {
     @Column(name = "CLIENT_ID", nullable = false, length = 500)
     private String clientId = "";
 
+    @ToString.Exclude
+    @Convert(converter = OidcSecretConverter.class)
     @Column(name = "CLIENT_SECRET", nullable = false, length = 1000)
     private String clientSecret = "";
 

@@ -50,6 +50,9 @@ Client Secret;it;Segreto client
 Secret gesetzt (Confidential Client);en;Secret set (confidential client)
 Secret gesetzt (Confidential Client);fr;Secret défini (client confidentiel)
 Secret gesetzt (Confidential Client);it;Segreto impostato (client confidenziale)
+Leer lassen, um das Secret zu behalten;en;Leave empty to keep the secret
+Leer lassen, um das Secret zu behalten;fr;Laisser vide pour conserver le secret
+Leer lassen, um das Secret zu behalten;it;Lasciare vuoto per mantenere il segreto
 Kein Secret (Public Client + PKCE);en;No secret (public client + PKCE)
 Kein Secret (Public Client + PKCE);fr;Aucun secret (client public + PKCE)
 Kein Secret (Public Client + PKCE);it;Nessun segreto (client pubblico + PKCE)

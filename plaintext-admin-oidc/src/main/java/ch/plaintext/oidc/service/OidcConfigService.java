@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.oidc.service;
 
+import ch.plaintext.boot.plugins.security.helpers.TotpSecretCrypto;
 import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.repository.OidcConfigRepository;
 import jakarta.inject.Named;
@@ -16,6 +17,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -32,15 +34,17 @@ public class OidcConfigService {
     }
 
     public Optional<OidcConfig> getActiveConfig() {
-        return repository.findFirstByEnabledTrue();
+        return getActiveConfigs().stream().findFirst();
     }
 
+    /** Without a provider whose secret cannot be decrypted: its sign-in would fail, and the stored value must not leave the house. */
     public List<OidcConfig> getActiveConfigs() {
-        return repository.findByEnabledTrue();
+        return repository.findByEnabledTrue().stream()
+                .filter(c -> !TotpSecretCrypto.istVerschluesselt(c.getClientSecret())).toList();
     }
 
     public boolean isOidcEnabled() {
-        return !repository.findByEnabledTrue().isEmpty();
+        return !getActiveConfigs().isEmpty();
     }
 
     public String getActiveButtonLabel() {
@@ -53,6 +57,7 @@ public class OidcConfigService {
 
     @Transactional
     public OidcConfig save(OidcConfig config) {
+        config.setLastModifiedDate(LocalDateTime.now()); // else saving without a change writes nothing and a plaintext secret stays
         OidcConfig saved = repository.save(config);
         log.info("OIDC config saved: id={}, name={}, enabled={}", saved.getId(), saved.getName(), saved.isEnabled());
         return saved;
