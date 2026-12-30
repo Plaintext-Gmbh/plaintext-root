@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import purge  # noqa: E402
@@ -321,6 +322,19 @@ class PinSchutzTest(unittest.TestCase):
         purge.lauf = lambda *a, **k: (_ for _ in ()).throw(purge.PinsFehlen("Test"))
         try:
             self.assertEqual(purge.main(["--nur", "reposilite"]), 5)
+        finally:
+            purge.lauf = orig
+
+
+class AnmeldungTest(unittest.TestCase):
+    def test_token_ohne_benutzer_bricht_ab(self):
+        orig, purge.lauf = purge.lauf, lambda *a, **k: 0
+        try:
+            with mock.patch.dict(os.environ, {"REPOSILITE_TOKEN": "t"}):
+                os.environ.pop("REPOSILITE_USER", None)
+                self.assertEqual(purge.main([]), 2)
+                os.environ["REPOSILITE_USER"] = "u"
+                self.assertEqual(purge.main([]), 0)
         finally:
             purge.lauf = orig
 

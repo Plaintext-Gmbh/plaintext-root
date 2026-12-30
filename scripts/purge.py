@@ -33,7 +33,8 @@ Aufruf (Jumphost oder Woodpecker-Schritt, nur Python 3 Standardbibliothek):
     scripts/purge.py --nur reposilite|github       nur ein Repo
 Umgebung:
     REPOSILITE_BASIS   Standard https://maven.plaintext.ch   (ohne /releases)
-    REPOSILITE_TOKEN   Reposilite-Token (Secret maven_nas_token), Benutzer REPOSILITE_USER (Standard ci)
+    REPOSILITE_USER, REPOSILITE_TOKEN   Benutzer und Token, die löschen dürfen. Nur für --scharf nötig,
+                       der Trockenlauf liest ohne Anmeldung.
     GITHUB_TOKEN       PAT mit read:packages (+ delete:packages für --scharf). Fehlt delete:packages,
                        meldet das Skript es VOR dem ersten Löschversuch klar und bricht ab.
     GITHUB_ORG         Standard Plaintext-Gmbh
@@ -468,9 +469,13 @@ def argumente(argv: list[str]):
 def main(argv: list[str]) -> int:
     args = argumente(argv)
     reposilite = github = None
+    user, token = os.environ.get("REPOSILITE_USER"), os.environ.get("REPOSILITE_TOKEN")
+    if token and not user:
+        print("FEHLER: REPOSILITE_TOKEN ohne REPOSILITE_USER.", file=sys.stderr)
+        return 2
     # Die Pins kommen immer aus Reposilite, auch bei --nur github.
     pin_quelle = Reposilite(os.environ.get("REPOSILITE_BASIS", "https://maven.plaintext.ch"),
-                            os.environ.get("REPOSILITE_USER", "ci"), os.environ.get("REPOSILITE_TOKEN"))
+                            user, token)
     if args.nur in (None, "reposilite"):
         reposilite = pin_quelle
     if args.nur in (None, "github"):
