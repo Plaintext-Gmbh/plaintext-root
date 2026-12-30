@@ -98,6 +98,16 @@ class PlaintextCspPolicyTest {
         }
     }
 
+    /** Karte 3393: the terrain tiles of the running module come from the one host https://s3.amazonaws.com (path style); no bucket wildcard. */
+    @Test
+    void hoehenkachelnNurVomEinenS3Host() {
+        for (boolean inline : new boolean[]{true, false}) {
+            String connect = direktive(PlaintextSecurityConfig.cspPolicy(inline), "connect-src");
+            assertTrue(connect.contains(" https://s3.amazonaws.com"), connect);
+            assertFalse(connect.contains("*.s3.amazonaws.com"), connect);
+        }
+    }
+
     private static String direktive(String policy, String name) {
         for (String d : policy.split("; ")) {
             if (d.startsWith(name + " ")) {

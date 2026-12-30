@@ -20,7 +20,8 @@ exhaustive.
   «Mein Benutzer» send the mail of `/anmelden` (code and link) and disappear while the way «E-Mail-Adresse» is off; the
   link they sent before led to a page that no longer exists. A sign-in link with an unknown provider
   (`/oauth2/authorization/<id>`) answers 400 instead of 500. A registration link is refused when self-registration has
-  been switched off since the mail; invitations are not affected.
+  been switched off since the mail; invitations are not affected. `connect-src` of the Content-Security-Policy names
+  `https://s3.amazonaws.com` alone (terrain tiles of the running module); the wildcard for every bucket host is gone.
 - Karte 3388: the block «Zugang» (self-registration, password-reset link, login link, recording of sessions) left the
   settings page of the tenant and stands under *Root → Einstellungen* (sections «Anmeldung» and «Sitzungen»), counting
   for the whole application instead of per tenant. The sign-in by e-mail has one switch, the way «E-Mail-Adresse»: on,

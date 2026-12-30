@@ -657,7 +657,9 @@ public class PlaintextSecurityConfig {
                 // Switzerland, e.g. the Appalachians; MapLibre loads raster tiles via fetch, hence also connect-src.
                 "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://*.tile.opentopomap.org https://server.arcgisonline.com https://raw.githubusercontent.com https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://unpkg.com; " +
                 "font-src 'self' data:; " +
-                "connect-src 'self' https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://*.tile.opentopomap.org https://s3.amazonaws.com https://*.s3.amazonaws.com; " +
+                // Karte 3393: the terrain tiles of the running module (plaintext-modul-laufen, ueberflug.js) come from
+                // https://s3.amazonaws.com/elevation-tiles-prod/… in path style; no other bucket host is needed.
+                "connect-src 'self' https://wmts.geo.admin.ch https://basemap.nationalmap.gov https://*.tile.opentopomap.org https://s3.amazonaws.com; " +
                 "worker-src 'self' blob:; " +
                 "frame-ancestors 'self'; " +
                 "base-uri 'self'; " +
