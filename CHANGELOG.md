@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.238.0] - 2026-12-30
+
 ### Changed
 - Karte 3396: within a module menu the entry «Einstellungen» stands last and «Skripte» after it, whatever `order` the
   module or a placement gives them; decided on the untranslated title, so it holds in every language. Top level, Root
