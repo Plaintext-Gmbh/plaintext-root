@@ -29,6 +29,16 @@ public interface ClaudeClient {
     boolean isKonfiguriert();
 
     /**
+     * Whether {@link ClaudeAnfrage.Nachricht#bilder()} reach Claude. An implementation from before Karte 3413 ignores
+     * pictures, so callers must not offer a feature that needs them unless this is {@code true}.
+     *
+     * @return {@code true} if pictures are sent along
+     */
+    default boolean kannBilder() {
+        return false;
+    }
+
+    /**
      * Sends one request and waits for the complete answer (no streaming).
      *
      * @param anfrage the request; {@code quelle} names the calling module for the statistics

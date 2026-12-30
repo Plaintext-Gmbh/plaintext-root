@@ -55,6 +55,9 @@
   not access: the page guard decides about pages as before. Who may get in (ways, self-registration, password-reset link,
   the mail of the e-mail way) and whether sessions are recorded is set only by ROOT under `setup.html`, for the whole
   application (card 3388, 29.12.2026); an ADMIN has no switch of access any more.
+- Browser rights (`Permissions-Policy`): camera, microphone, location and payment are off on every page. Only the pages
+  named in `plaintext.security.mikrofon-seiten` (empty by default) get `microphone=(self)` (card 3413). The browser reads
+  the header once per document: after a full load of such a page the right lasts until the next full load.
 
 ## Secrets
 
