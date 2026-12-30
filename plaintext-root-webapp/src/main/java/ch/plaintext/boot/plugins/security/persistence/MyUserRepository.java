@@ -4,6 +4,7 @@
 package ch.plaintext.boot.plugins.security.persistence;
 
 
+import java.util.Collection;
 import java.util.List;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     MyUserEntity findByUsername(String username);
+    List<MyUserEntity> findByUsernameIn(Collection<String> usernames);
     MyUserEntity findByOidcSubject(String oidcSubject);
 
     /** Karte 3425: the open accounts with the tick «Nur über OpenID anmelden». */

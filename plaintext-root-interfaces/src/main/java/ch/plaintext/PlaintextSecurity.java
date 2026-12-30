@@ -9,6 +9,7 @@ import org.springframework.security.core.Authentication;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -219,6 +220,20 @@ public interface PlaintextSecurity {
      */
     default List<String> getUsernamesWithMandatAccess(String mandat) {
         return getUsersForMandat(mandat);
+    }
+
+    /**
+     * First and last name of the people who have access to a tenant (Karte 3422), for choosing somebody by name.
+     *
+     * <p>Answers only for a tenant from {@link #getAllowedMandate()} and only for people from
+     * {@link #getUsernamesWithMandatAccess(String)}. Anything else is simply missing: a foreign or unknown tenant, an
+     * account without a name, a login name without an account. The caller cannot tell these cases apart.
+     *
+     * @param mandat tenant
+     * @return login name to "first last"; empty by default
+     */
+    default Map<String, String> getNamenMitMandatAccess(String mandat) {
+        return Map.of();
     }
 
 }

@@ -3,8 +3,10 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.menuesteuerung.web;
 
+import ch.plaintext.MenuRegistry;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
+import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
@@ -24,6 +26,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -281,6 +284,27 @@ class MandateMenuBackingBeanAdditionalTest {
             when(service.getOrCreateConfig("default")).thenReturn(defaultConfig);
 
             assertDoesNotThrow(() -> backingBean.init());
+        }
+
+        @Test
+        @DisplayName("Karte 3422: a list that could not be read cannot be saved as an empty one")
+        void unreadableListIsNeverSavedAsEmpty() {
+            MandateMenuConfigRepository repository = mock(MandateMenuConfigRepository.class);
+            MandateMenuConfig stored = new MandateMenuConfig();
+            stored.setMandateName("default");
+            stored.setHiddenMenus(new HashSet<>(Set.of("Secret")));
+            when(repository.findByMandateName("default")).thenThrow(new IllegalStateException("DB error"))
+                    .thenReturn(Optional.of(stored));
+            when(plaintextSecurity.getAllMandate()).thenReturn(Set.of());
+            backingBean.setService(new MandateMenuVisibilityService(repository, plaintextSecurity, mock(MenuRegistry.class)));
+
+            backingBean.init();
+            backingBean.initDetail();
+            backingBean.save();
+
+            assertEquals(Set.of("Secret"), stored.getHiddenMenus());
+            verify(repository, never()).save(any());
+            verify(facesContext).addMessage(isNull(), argThat(msg -> msg.getDetail().equals("Menüliste nicht gelesen: default")));
         }
 
         @Test
