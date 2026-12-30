@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.241.0] - 2026-12-30
+
 ### Fixed
 - Karte 3401: dialog of pages without JSF (`.pt-dialog`) on the phone: title and the last button row stay visible, the
   content scrolls between them, also with the keyboard open. Fields in it use 16px there, so iOS no longer zooms in.
