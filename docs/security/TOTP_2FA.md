@@ -33,7 +33,7 @@ Optional fine-tuning (with defaults):
 ## Setting it up (self-service)
 
 When the feature is active, the section **"Zwei-Faktor-Authentifizierung"** appears in your own
-profile (`myuser.xhtml`) — for non-`passwordless` users only:
+profile (`myuser.html`) — for non-`passwordless` users only:
 
 1. Click **Einrichten** ("set up") → a fresh Base32 secret and a QR code are generated.
    At this point 2FA is **not yet** active.

@@ -590,13 +590,7 @@ Letzter Aufruf;en;Last view
 Letzter Aufruf;fr;Dernière consultation
 Letzter Aufruf;it;Ultima visualizzazione
 #
-# --- myuser.xhtml
-Benutzerinformationen;en;User Information
-Benutzerinformationen;fr;Informations sur l'utilisateur
-Benutzerinformationen;it;Informazioni sull'utente
-Basis Informationen;en;Basic Information
-Basis Informationen;fr;Informations de base
-Basis Informationen;it;Informazioni di base
+# --- myuser.html
 Passwort ändern;en;Change Password
 Passwort ändern;fr;Changer le mot de passe
 Passwort ändern;it;Cambia la password
@@ -663,9 +657,6 @@ Passwort zur Bestätigung;it;Password di conferma
 Zwei-Faktor deaktivieren;en;Disable two-factor
 Zwei-Faktor deaktivieren;fr;Désactiver l'authentification à deux facteurs
 Zwei-Faktor deaktivieren;it;Disattiva l'autenticazione a due fattori
-Account Status;en;Account Status
-Account Status;fr;État du compte
-Account Status;it;Stato dell'account
 Authentifiziert;en;Authenticated
 Authentifiziert;fr;Authentifié
 Authentifiziert;it;Autenticato
@@ -696,12 +687,60 @@ Keine weiteren Eigenschaften;it;Nessuna altra proprietà
 Magic-Link;en;Magic Link
 Magic-Link;fr;Magic-Link
 Magic-Link;it;Magic-Link
-Magic-Link an meine Adresse senden;en;Send magic link to my address
-Magic-Link an meine Adresse senden;fr;Envoyer le Magic-Link à mon adresse
-Magic-Link an meine Adresse senden;it;Invia il Magic-Link al mio indirizzo
-Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;en;We will send a one-time login link to your e-mail address.
-Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;fr;Nous vous envoyons un lien de connexion à usage unique à votre adresse e-mail.
-Wir senden Ihnen einen einmaligen Anmelde-Link an Ihre E-Mail-Adresse.;it;Le inviamo un link di accesso monouso al suo indirizzo e-mail.
+Anmelden und Sicherheit;en;Sign-in and security
+Anmelden und Sicherheit;fr;Connexion et sécurité
+Anmelden und Sicherheit;it;Accesso e sicurezza
+Ändern und danach alte Zugänge prüfen;en;Change it, then review old access
+Ändern und danach alte Zugänge prüfen;fr;Le modifier, puis vérifier les anciens accès
+Ändern und danach alte Zugänge prüfen;it;Modificarla, poi verificare i vecchi accessi
+Code aus einer App zusätzlich zum Passwort;en;Code from an app in addition to the password
+Code aus einer App zusätzlich zum Passwort;fr;Code d'une application en plus du mot de passe
+Code aus einer App zusätzlich zum Passwort;it;Codice da un'app oltre alla password
+Senden;en;Send
+Senden;fr;Envoyer
+Senden;it;Invia
+Zugänge für Programme;en;Access for programs
+Zugänge für Programme;fr;Accès pour les programmes
+Zugänge für Programme;it;Accessi per programmi
+%1 gültig, %2 abgelaufen;en;%1 valid, %2 expired
+%1 gültig, %2 abgelaufen;fr;%1 valables, %2 expirés
+%1 gültig, %2 abgelaufen;it;%1 validi, %2 scaduti
+läuft bald ab;en;expires soon
+läuft bald ab;fr;expire bientôt
+läuft bald ab;it;scade presto
+Anzeige;en;Display
+Anzeige;fr;Affichage
+Anzeige;it;Visualizzazione
+Vorgabe der Anwendung;en;Application default
+Vorgabe der Anwendung;fr;Valeur par défaut de l'application
+Vorgabe der Anwendung;it;Predefinita dell'applicazione
+Technische Angaben;en;Technical information
+Technische Angaben;fr;Informations techniques
+Technische Angaben;it;Informazioni tecniche
+Andere Geräte werden danach abgemeldet.;en;Other devices are signed out afterwards.
+Andere Geräte werden danach abgemeldet.;fr;Les autres appareils seront ensuite déconnectés.
+Andere Geräte werden danach abgemeldet.;it;Gli altri dispositivi verranno poi disconnessi.
+Schwach;en;Weak
+Schwach;fr;Faible
+Schwach;it;Debole
+Mittel;en;Medium
+Mittel;fr;Moyen
+Mittel;it;Medio
+Stark;en;Strong
+Stark;fr;Fort
+Stark;it;Forte
+Passwort zeigen;en;Show password
+Passwort zeigen;fr;Afficher le mot de passe
+Passwort zeigen;it;Mostra password
+Alle kopieren;en;Copy all
+Alle kopieren;fr;Tout copier
+Alle kopieren;it;Copia tutto
+Ich habe sie gesichert;en;I have saved them
+Ich habe sie gesichert;fr;Je les ai enregistrés
+Ich habe sie gesichert;it;Li ho salvati
+Beim Anmelden mit Passwort braucht es den Code aus der App.;en;Signing in with the password requires the code from the app.
+Beim Anmelden mit Passwort braucht es den Code aus der App.;fr;La connexion avec le mot de passe exige le code de l'application.
+Beim Anmelden mit Passwort braucht es den Code aus der App.;it;L'accesso con password richiede il codice dell'app.
 #
 # --- topbar.xhtml
 Suchen… (⌘K);en;Search… (⌘K)

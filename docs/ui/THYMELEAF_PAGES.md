@@ -67,6 +67,8 @@ attribute would store it in the session (`ApiTokenSeite`).
 | `class="pt-kasten"` with `<details>` and `<summary class="pt-eintrag">` | list whose entries unfold, details as `<dl class="pt-daten">` |
 | `<fieldset class="pt-wahl">`, `class="pt-eingabe"` | choice as cards, field with label above and hint below |
 | `data-pt-kopie="<id>"`, `data-pt-kopiert="…"` on a button | copies the text of that element, then shows the second text |
+| `data-pt-auge="<id>"` on a button, `data-pt-staerke="<id>"` | shows a password; bar with its strength (`profil/mein-profil.html`) |
+| `<input type="checkbox" class="pt-schalter">` in a form with `hx-trigger="change"` | switch that saves at once |
 | `<input type="search" data-pt-filter>` before `label.pt-haken` | search in a list of checkboxes |
 | `class="pt-tabelle"`, `th:data-titel`, `pt-mobil-aus` | table that turns into cards on a phone |
 

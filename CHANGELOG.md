@@ -12,6 +12,12 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3403: «Mein Profil» is a page without JSF: rows for password, passkeys, two-factor authentication, sign-in by
+  e-mail, API tokens and tours, each opening its dialog. Every function and check stays; what `Ctrl+Shift+D` showed is now
+  under «Technische Angaben». The address is `myuser.html`; `myuser.xhtml` leads there. An application that overrides
+  `myuser.xhtml` must drop that. `MyUserInfoBackingBean` keeps only `navigateToStartpage()`.
+
 ## [3.242.0] - 2026-12-30
 
 ### Changed

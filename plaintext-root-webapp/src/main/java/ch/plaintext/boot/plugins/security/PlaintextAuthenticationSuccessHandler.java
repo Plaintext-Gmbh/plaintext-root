@@ -46,7 +46,7 @@ public class PlaintextAuthenticationSuccessHandler implements AuthenticationSucc
      */
     // NOSONAR (S2068): no password, but the file name of the self-service page. Sonar
     // trips merely because of the component "PASSWORD" in the constant name (card 458).
-    static final String MUST_CHANGE_PASSWORD_PAGE = "myuser.xhtml"; // NOSONAR
+    static final String MUST_CHANGE_PASSWORD_PAGE = "myuser.html?dialog=passwort"; // NOSONAR
 
     private final ApplicationEventPublisher eventPublisher;
     private final TotpAuthenticationService totpAuthenticationService;

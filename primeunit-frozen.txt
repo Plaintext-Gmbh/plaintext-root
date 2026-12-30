@@ -85,8 +85,6 @@
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | button style
 2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | div style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | h:graphicImage style
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/myuser.xhtml | p:inputText style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style
 0 keine-media-query *
 1 keine-media-query plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | style

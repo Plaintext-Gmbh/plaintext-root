@@ -102,6 +102,23 @@ details[open] > .pt-eintrag > .pi-chevron-down { transform: rotate(180deg); }
 #inhalt textarea.pt-code { box-sizing: border-box; width: 100%; resize: none; }
 pre.pt-code { margin: 0 0 var(--pt-abstand-2); padding: var(--pt-abstand-3); border-radius: var(--pt-radius); background: var(--pt-flaeche-leise); white-space: pre-wrap; overflow-wrap: anywhere; }
 .pt-knopf-breit { width: 100%; min-height: 3rem; margin: var(--pt-abstand-2) 0; }
+/* Karte 3403: Mein Profil */
+.pt-person { display: flex; align-items: center; gap: var(--pt-abstand-3); margin-bottom: var(--pt-abstand-4); }
+.pt-person h1 { margin: 0; color: var(--pt-text); font-size: var(--pt-schrift-gross); font-weight: 600; overflow-wrap: anywhere; }
+.pt-person p { margin: var(--pt-abstand-1) 0 0; overflow-wrap: anywhere; }
+.pt-kuerzel { flex: none; display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--pt-akzent); color: var(--pt-akzent-text); font-size: 1.4rem; font-weight: 600; }
+.pt-spalten { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 0 var(--pt-abstand-4); max-width: 76rem; }
+.pt-spalten h2 { margin: 0 0 var(--pt-abstand-2); color: var(--pt-text); font-size: var(--pt-schrift-normal); font-weight: 600; }
+a.pt-eintrag { text-decoration: none; }
+a.pt-eintrag:hover { background: var(--pt-akzent-leise); }
+#inhalt a.pt-eintrag:focus-visible { outline: 2px solid var(--pt-akzent); outline-offset: -2px; }
+#inhalt input[type="checkbox"].pt-schalter { appearance: none; width: 2.75rem; height: 1.5rem; padding: 0; border: 0; border-radius: 1rem; background: radial-gradient(circle at .75rem 50%, #fff .55rem, transparent .6rem) var(--pt-surface-400); cursor: pointer; }
+#inhalt input[type="checkbox"].pt-schalter:checked { background: radial-gradient(circle at 2rem 50%, #fff .55rem, transparent .6rem) var(--pt-akzent); }
+.pt-mitknopf { display: flex; }
+#inhalt .pt-mitknopf > input { box-sizing: border-box; flex: 1; min-width: 0; font-size: 16px; }
+.pt-staerke { margin-bottom: var(--pt-abstand-3); }
+.pt-staerke span { display: block; height: 4px; border-radius: 2px; background: linear-gradient(var(--pt-akzent) 0 0) 0 / calc(var(--pt-stufe, 0) * 33.4%) no-repeat var(--pt-flaeche-rand); }
+.pt-qr { display: block; padding: var(--pt-abstand-2); border-radius: var(--pt-radius); background: #fff; }
 #inhalt [hidden] { display: none; }
 
 .pt-meldung {
