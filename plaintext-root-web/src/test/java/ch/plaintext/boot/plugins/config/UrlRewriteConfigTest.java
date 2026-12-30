@@ -111,6 +111,29 @@ class UrlRewriteConfigTest {
         verify(chain, never()).doFilter(request, response);
     }
 
+    /** Karte 3403: a page that moved from JSF to a controller. */
+    @Test
+    void alteXhtmlAdresseEinerControllerSeiteLeitetWeiter() throws Exception {
+        when(request.getContextPath()).thenReturn("/app");
+        when(request.getRequestURI()).thenReturn("/app/vertraege-neu.xhtml");
+        when(request.getQueryString()).thenReturn("wahl=7");
+
+        filter.doFilter(request, response, chain);
+
+        verify(response).sendRedirect("/app/vertraege-neu.html?wahl=7");
+        verify(chain, never()).doFilter(request, response);
+    }
+
+    @Test
+    void xhtmlAdresseEinerJsfSeiteBleibt() throws Exception {
+        when(request.getRequestURI()).thenReturn("/kontakte.xhtml");
+
+        filter.doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        verify(response, never()).sendRedirect(anyString());
+    }
+
     @Test
     void facesServletBekommtKeineHtmlAdressenMehr() {
         var faces = new ServletRegistrationBean<>(mock(Servlet.class), "*.jsf", "*.xhtml", "*.html", "*.htm", "/faces/*");

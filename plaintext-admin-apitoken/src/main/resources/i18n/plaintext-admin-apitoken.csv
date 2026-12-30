@@ -50,15 +50,6 @@ Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?;it
 API Tokens;en;API Tokens
 API Tokens;fr;Jetons API
 API Tokens;it;Token API
-Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;en;Create API tokens to retrieve data via the REST API. Tokens are displayed only once and cannot be retrieved afterwards.
-Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;fr;Créez des jetons API pour récupérer des données via l'API REST. Les jetons ne s'affichent qu'une seule fois et ne peuvent plus être consultés ensuite.
-Erstellen Sie API-Tokens um Daten über die REST-API abzurufen. Tokens werden nur einmalig angezeigt und können danach nicht mehr abgerufen werden.;it;Crei token API per recuperare dati tramite l'API REST. I token vengono mostrati una sola volta e in seguito non possono più essere richiamati.
-Token erstellt - Jetzt kopieren!;en;Token created - copy it now!
-Token erstellt - Jetzt kopieren!;fr;Jeton créé - copiez-le maintenant!
-Token erstellt - Jetzt kopieren!;it;Token creato - lo copi ora!
-Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;en;Copy this token now! It will no longer be displayed after this dialog is closed.
-Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;fr;Copiez ce jeton maintenant! Il ne s'affichera plus après la fermeture de cette fenêtre.
-Kopieren Sie dieses Token jetzt! Es wird nach dem Schliessen dieses Dialogs nicht mehr angezeigt.;it;Copi ora questo token! Dopo la chiusura di questa finestra non verrà più mostrato.
 Ihr neues Token;en;Your new token
 Ihr neues Token;fr;Votre nouveau jeton
 Ihr neues Token;it;Il Suo nuovo token
@@ -68,21 +59,9 @@ Token kopieren;it;Copia token
 curl kopieren;en;Copy curl
 curl kopieren;fr;Copier curl
 curl kopieren;it;Copia curl
-Beispiel curl-Befehl;en;Example curl command
-Beispiel curl-Befehl;fr;Exemple de commande curl
-Beispiel curl-Befehl;it;Esempio di comando curl
-Verstanden, Dialog schliessen;en;Got it, close dialog
-Verstanden, Dialog schliessen;fr;Compris, fermer la fenêtre
-Verstanden, Dialog schliessen;it;Capito, chiudi la finestra
-Neues Token erstellen;en;Create new token
-Neues Token erstellen;fr;Créer un nouveau jeton
-Neues Token erstellen;it;Crea nuovo token
 Name;en;Name
 Name;fr;Nom
 Name;it;Nome
-z.B. Mein API-Client, Backup-Script...;en;e.g. My API client, backup script...
-z.B. Mein API-Client, Backup-Script...;fr;p. ex. Mon client API, script de sauvegarde...
-z.B. Mein API-Client, Backup-Script...;it;p. es. Il mio client API, script di backup...
 Gültigkeit;en;Validity
 Gültigkeit;fr;Validité
 Gültigkeit;it;Validità
@@ -92,15 +71,9 @@ Tage;it;Giorni
 Zugriff;en;Access
 Zugriff;fr;Accès
 Zugriff;it;Accesso
-READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;en;READ = read only · WRITE = create/change · ADMIN = incl. delete
-READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;fr;READ = lecture seule · WRITE = saisir/modifier · ADMIN = suppression comprise
-READ = nur lesen · WRITE = erfassen/ändern · ADMIN = inkl. löschen;it;READ = sola lettura · WRITE = inserire/modificare · ADMIN = inclusa l'eliminazione
 Token erstellen;en;Create token
 Token erstellen;fr;Créer le jeton
 Token erstellen;it;Crea token
-Ihre API-Tokens;en;Your API tokens
-Ihre API-Tokens;fr;Vos jetons API
-Ihre API-Tokens;it;I Suoi token API
 Sie haben noch keine API-Tokens erstellt.;en;You have not created any API tokens yet.
 Sie haben noch keine API-Tokens erstellt.;fr;Vous n'avez pas encore créé de jeton API.
 Sie haben noch keine API-Tokens erstellt.;it;Non ha ancora creato alcun token API.
@@ -113,18 +86,6 @@ Aktionen;it;Azioni
 Token erneuern;en;Renew token
 Token erneuern;fr;Renouveler le jeton
 Token erneuern;it;Rinnova token
-Token erneuern?;en;Renew token?
-Token erneuern?;fr;Renouveler le jeton?
-Token erneuern?;it;Rinnovare il token?
-Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;en;The old token will become invalid. A new token will be created. Continue?
-Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;fr;L'ancien jeton ne sera plus valable. Un nouveau jeton sera créé. Continuer?
-Der alte Token wird ungültig. Ein neues Token wird erstellt. Fortfahren?;it;Il vecchio token non sarà più valido. Verrà creato un nuovo token. Continuare?
-Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;en;The token «%1» is irrevocably invalidated. Continue?
-Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;fr;Le token «%1» sera invalidé de manière irréversible. Continuer?
-Der Token «%1» wird unwiderruflich invalidiert. Fortfahren?;it;Il token «%1» viene invalidato in modo irrevocabile. Continuare?
-Token-Details;en;Token details
-Token-Details;fr;Détails du jeton
-Token-Details;it;Dettagli del token
 Technische Details;en;Technical details
 Technische Details;fr;Détails techniques
 Technische Details;it;Dettagli tecnici
@@ -209,3 +170,150 @@ Leer = alle Module. Mit Auswahl gilt das Token nur für die MCP-Werkzeuge dieser
 Unbekanntes Modul in der Auswahl.;en;Unknown module in the selection.
 Unbekanntes Modul in der Auswahl.;fr;Module inconnu dans la sélection.
 Unbekanntes Modul in der Auswahl.;it;Modulo sconosciuto nella selezione.
+API-Tokens;en;API tokens
+API-Tokens;fr;Jetons API
+API-Tokens;it;Token API
+Ein Token gibt einem Programm Zugriff in Ihrem Namen, ohne Ihr Passwort.;en;A token gives a program access in your name, without your password.
+Ein Token gibt einem Programm Zugriff in Ihrem Namen, ohne Ihr Passwort.;fr;Un jeton donne à un programme un accès en votre nom, sans votre mot de passe.
+Ein Token gibt einem Programm Zugriff in Ihrem Namen, ohne Ihr Passwort.;it;Un token dà a un programma l'accesso a Suo nome, senza la Sua password.
+Neues Token;en;New token
+Neues Token;fr;Nouveau jeton
+Neues Token;it;Nuovo token
+Mit «Neues Token» legen Sie das erste an.;en;Create the first one with «New token».
+Mit «Neues Token» legen Sie das erste an.;fr;Créez le premier avec «Nouveau jeton».
+Mit «Neues Token» legen Sie das erste an.;it;Crei il primo con «Nuovo token».
+gültig bis %1;en;valid until %1
+gültig bis %1;fr;valable jusqu'au %1
+gültig bis %1;it;valido fino al %1
+abgelaufen am %1;en;expired on %1
+abgelaufen am %1;fr;expiré le %1
+abgelaufen am %1;it;scaduto il %1
+läuft heute ab;en;expires today
+läuft heute ab;fr;expire aujourd'hui
+läuft heute ab;it;scade oggi
+läuft morgen ab;en;expires tomorrow
+läuft morgen ab;fr;expire demain
+läuft morgen ab;it;scade domani
+läuft in %1 Tagen ab;en;expires in %1 days
+läuft in %1 Tagen ab;fr;expire dans %1 jours
+läuft in %1 Tagen ab;it;scade tra %1 giorni
+noch %1 Tage;en;%1 days left
+noch %1 Tage;fr;encore %1 jours
+noch %1 Tage;it;ancora %1 giorni
+Nur lesen;en;Read only
+Nur lesen;fr;Lecture seule
+Nur lesen;it;Sola lettura
+Lesen und ändern;en;Read and change
+Lesen und ändern;fr;Lire et modifier
+Lesen und ändern;it;Leggere e modificare
+Alles, auch löschen;en;Everything, including delete
+Alles, auch löschen;fr;Tout, y compris supprimer
+Alles, auch löschen;it;Tutto, anche eliminare
+Zugriff unbekannt;en;Access unknown
+Zugriff unbekannt;fr;Accès inconnu
+Zugriff unbekannt;it;Accesso sconosciuto
+Erneuern;en;Renew
+Erneuern;fr;Renouveler
+Erneuern;it;Rinnova
+«%1» erneuern? Das alte Token gilt sofort nicht mehr. Name, Rechte, Module und Dauer bleiben gleich.;en;Renew «%1»? The old token stops working at once. Name, rights, modules and duration stay the same.
+«%1» erneuern? Das alte Token gilt sofort nicht mehr. Name, Rechte, Module und Dauer bleiben gleich.;fr;Renouveler «%1»? L'ancien jeton n'est plus valable immédiatement. Nom, droits, modules et durée restent identiques.
+«%1» erneuern? Das alte Token gilt sofort nicht mehr. Name, Rechte, Module und Dauer bleiben gleich.;it;Rinnovare «%1»? Il vecchio token non vale più da subito. Nome, diritti, moduli e durata restano uguali.
+«%1» widerrufen? Wer dieses Token benutzt, verliert sofort den Zugang. Das lässt sich nicht rückgängig machen.;en;Revoke «%1»? Whoever uses this token loses access at once. This cannot be undone.
+«%1» widerrufen? Wer dieses Token benutzt, verliert sofort den Zugang. Das lässt sich nicht rückgängig machen.;fr;Révoquer «%1»? Quiconque utilise ce jeton perd immédiatement l'accès. Cette action est irréversible.
+«%1» widerrufen? Wer dieses Token benutzt, verliert sofort den Zugang. Das lässt sich nicht rückgängig machen.;it;Revocare «%1»? Chi usa questo token perde subito l'accesso. L'operazione non può essere annullata.
+Token widerrufen;en;Token revoked
+Token widerrufen;fr;Jeton révoqué
+Token widerrufen;it;Token revocato
+Token erstellt;en;Token created
+Token erstellt;fr;Jeton créé
+Token erstellt;it;Token creato
+Ihr Token ist erneuert;en;Your token has been renewed
+Ihr Token ist erneuert;fr;Votre jeton est renouvelé
+Ihr Token ist erneuert;it;Il Suo token è stato rinnovato
+Nicht erneuert;en;Not renewed
+Nicht erneuert;fr;Non renouvelé
+Nicht erneuert;it;Non rinnovato
+Wofür brauchen Sie es?;en;What do you need it for?
+Wofür brauchen Sie es?;fr;Pourquoi en avez-vous besoin?
+Wofür brauchen Sie es?;it;A cosa Le serve?
+z.B. Backup-Skript;en;e.g. backup script
+z.B. Backup-Skript;fr;p. ex. script de sauvegarde
+z.B. Backup-Skript;it;p. es. script di backup
+Der Name hilft Ihnen später, das Token wiederzuerkennen.;en;The name helps you recognise the token later.
+Der Name hilft Ihnen später, das Token wiederzuerkennen.;fr;Le nom vous aide à reconnaître le jeton plus tard.
+Der Name hilft Ihnen später, das Token wiederzuerkennen.;it;Il nome La aiuta a riconoscere il token in seguito.
+Was darf das Token?;en;What may the token do?
+Was darf das Token?;fr;Que peut faire le jeton?
+Was darf das Token?;it;Cosa può fare il token?
+Daten abrufen, nichts verändern (READ);en;Retrieve data, change nothing (READ)
+Daten abrufen, nichts verändern (READ);fr;Consulter des données, ne rien modifier (READ)
+Daten abrufen, nichts verändern (READ);it;Consultare i dati, senza modificare nulla (READ)
+Zusätzlich erfassen und ändern (WRITE);en;Also create and change (WRITE)
+Zusätzlich erfassen und ändern (WRITE);fr;En plus, saisir et modifier (WRITE)
+Zusätzlich erfassen und ändern (WRITE);it;Inoltre inserire e modificare (WRITE)
+Voller Zugriff (ADMIN). Nur wählen, wenn es wirklich nötig ist.;en;Full access (ADMIN). Choose only if really necessary.
+Voller Zugriff (ADMIN). Nur wählen, wenn es wirklich nötig ist.;fr;Accès complet (ADMIN). À choisir seulement si c'est vraiment nécessaire.
+Voller Zugriff (ADMIN). Nur wählen, wenn es wirklich nötig ist.;it;Accesso completo (ADMIN). Da scegliere solo se davvero necessario.
+Sie sehen nur Stufen, die Ihre Rolle erlaubt.;en;You only see levels your role allows.
+Sie sehen nur Stufen, die Ihre Rolle erlaubt.;fr;Vous ne voyez que les niveaux autorisés par votre rôle.
+Sie sehen nur Stufen, die Ihre Rolle erlaubt.;it;Vede solo i livelli consentiti dal Suo ruolo.
+Wie lange gilt es?;en;How long is it valid?
+Wie lange gilt es?;fr;Quelle est sa durée de validité?
+Wie lange gilt es?;it;Per quanto tempo vale?
+30 Tage;en;30 days
+30 Tage;fr;30 jours
+30 Tage;it;30 giorni
+90 Tage;en;90 days
+90 Tage;fr;90 jours
+90 Tage;it;90 giorni
+1 Jahr;en;1 year
+1 Jahr;fr;1 an
+1 Jahr;it;1 anno
+Andere;en;Other
+Andere;fr;Autre
+Andere;it;Altro
+Tage (7 bis 365);en;Days (7 to 365)
+Tage (7 bis 365);fr;Jours (7 à 365)
+Tage (7 bis 365);it;Giorni (da 7 a 365)
+Läuft ab am %1.;en;Expires on %1.
+Läuft ab am %1.;fr;Expire le %1.
+Läuft ab am %1.;it;Scade il %1.
+Auf Module begrenzen;en;Limit to modules
+Auf Module begrenzen;fr;Limiter à des modules
+Auf Module begrenzen;it;Limita a moduli
+begrenzt;en;limited
+begrenzt;fr;limité
+begrenzt;it;limitato
+Modul suchen;en;Search module
+Modul suchen;fr;Rechercher un module
+Modul suchen;it;Cerca modulo
+Jetzt kopieren.;en;Copy it now.
+Jetzt kopieren.;fr;Copiez-le maintenant.
+Jetzt kopieren.;it;Lo copi ora.
+Aus Sicherheitsgründen sehen Sie dieses Token nur dieses eine Mal.;en;For security reasons you see this token only this once.
+Aus Sicherheitsgründen sehen Sie dieses Token nur dieses eine Mal.;fr;Pour des raisons de sécurité, vous ne voyez ce jeton que cette fois-ci.
+Aus Sicherheitsgründen sehen Sie dieses Token nur dieses eine Mal.;it;Per motivi di sicurezza vede questo token solo questa volta.
+Kopiert;en;Copied
+Kopiert;fr;Copié
+Kopiert;it;Copiato
+Beispiel mit curl;en;Example with curl
+Beispiel mit curl;fr;Exemple avec curl
+Beispiel mit curl;it;Esempio con curl
+Ich habe es kopiert, schliessen;en;I have copied it, close
+Ich habe es kopiert, schliessen;fr;Je l'ai copié, fermer
+Ich habe es kopiert, schliessen;it;L'ho copiato, chiudi
+Der Name ist zu lang.;en;The name is too long.
+Der Name ist zu lang.;fr;Le nom est trop long.
+Der Name ist zu lang.;it;Il nome è troppo lungo.
+Dieser Zugriff ist für Ihre Rollen nicht erlaubt.;en;Your roles do not allow this access.
+Dieser Zugriff ist für Ihre Rollen nicht erlaubt.;fr;Vos rôles n'autorisent pas cet accès.
+Dieser Zugriff ist für Ihre Rollen nicht erlaubt.;it;I Suoi ruoli non consentono questo accesso.
+Dieser Zugriff ist für Ihre Rollen nicht mehr erlaubt. Bitte ein neues Token erstellen.;en;Your roles no longer allow this access. Please create a new token.
+Dieser Zugriff ist für Ihre Rollen nicht mehr erlaubt. Bitte ein neues Token erstellen.;fr;Vos rôles n'autorisent plus cet accès. Veuillez créer un nouveau jeton.
+Dieser Zugriff ist für Ihre Rollen nicht mehr erlaubt. Bitte ein neues Token erstellen.;it;I Suoi ruoli non consentono più questo accesso. Crei un nuovo token.
+Bitte 7 bis 365 Tage eingeben.;en;Please enter 7 to 365 days.
+Bitte 7 bis 365 Tage eingeben.;fr;Veuillez saisir de 7 à 365 jours.
+Bitte 7 bis 365 Tage eingeben.;it;Inserisca da 7 a 365 giorni.
+Diesen Namen hat schon eines Ihrer Tokens. Erneuern Sie jenes oder wählen Sie einen anderen Namen.;en;One of your tokens already has this name. Renew that one or choose another name.
+Diesen Namen hat schon eines Ihrer Tokens. Erneuern Sie jenes oder wählen Sie einen anderen Namen.;fr;L'un de vos jetons porte déjà ce nom. Renouvelez-le ou choisissez un autre nom.
+Diesen Namen hat schon eines Ihrer Tokens. Erneuern Sie jenes oder wählen Sie einen anderen Namen.;it;Uno dei Suoi token ha già questo nome. Rinnovi quello o scelga un altro nome.

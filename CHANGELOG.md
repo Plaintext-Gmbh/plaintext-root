@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3403: «API-Tokens» is a page without JSF: list first, the token's rights in words, creating in a dialog,
+  renewing and revoking as labelled buttons with a question. Every function, limit and check stays. The address is
+  `api-token.html`; `api-token.xhtml` leads there. `ApiTokenBackingBean` and the view `api-token.xhtml` are gone: an
+  application that overrides or includes them must drop that. The module no longer brings `primefaces-extensions`.
+- Karte 3403: `UrlRewriteConfig` leads the `.xhtml` address of any page that a controller serves under `.html` to its new
+  address, query included.
+
 ## [3.241.0] - 2026-12-30
 
 ### Fixed

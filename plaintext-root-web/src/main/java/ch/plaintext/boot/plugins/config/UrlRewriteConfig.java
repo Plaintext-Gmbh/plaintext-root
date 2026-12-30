@@ -38,7 +38,7 @@ public class UrlRewriteConfig {
         FilterRegistrationBean<HtmlToXhtmlRewriteFilter> registration = new FilterRegistrationBean<>();
         registration.setFilter(new HtmlToXhtmlRewriteFilter(
                 SingletonSupplier.of(() -> controllerSeiten(controller.getIfAvailable()))));
-        registration.addUrlPatterns("*.html", "*.htm");
+        registration.addUrlPatterns("*.html", "*.htm", "*.xhtml");
         // Card 612 (08.08.2026): + 30 instead of + 1.
         //
         // This filter has to run AFTER the pathParameterFilter, so that a URL such as
@@ -88,7 +88,7 @@ public class UrlRewriteConfig {
     }
 
     /**
-     * Rewrites .html requests to .xhtml for JSF pages only
+     * Rewrites .html requests to .xhtml for JSF pages only, and leads the .xhtml address of a controller page to its .html address
      * Excludes Swagger and other technical URLs
      */
     @RequiredArgsConstructor
@@ -121,6 +121,17 @@ public class UrlRewriteConfig {
                 path.contains("/login/oauth2/")) {
                 chain.doFilter(request, response);
                 return;
+            }
+
+            // Karte 3403: a page that moved from JSF to a controller keeps its old address (bookmarks, links in
+            // applications). Only addresses of controllers match, so the target is never taken from the request.
+            if (path.endsWith(".xhtml")) {
+                String html = path.substring(httpRequest.getContextPath().length()).replaceAll("\\.xhtml$", ".html");
+                if (istControllerSeite(httpRequest, html)) {
+                    String query = httpRequest.getQueryString();
+                    ((HttpServletResponse) response).sendRedirect(httpRequest.getContextPath() + html + (query == null ? "" : "?" + query));
+                    return;
+                }
             }
 
             // Rewrite .html/.htm to .xhtml for JSF pages

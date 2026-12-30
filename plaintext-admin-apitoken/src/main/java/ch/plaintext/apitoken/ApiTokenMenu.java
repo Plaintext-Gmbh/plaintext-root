@@ -20,7 +20,9 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     order = 90,
     parent = "Admin",
     icon = "pi pi-key",
-    roles = {"USER", "ADMIN", "ROOT"}
+    roles = {"USER", "ADMIN", "ROOT"},
+    moduleId = "apitoken",
+    menuId = "admin_api_token" // the id derived so far, ROLE_MENU_* and placements refer to it
 )
 public class ApiTokenMenu {
 }
