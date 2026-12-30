@@ -115,6 +115,7 @@ public class PasswordResetService {
         }
         Instant now = Instant.now();
         return tokenRepository.findByTokenHash(SelfServiceTokenHash.sha256Hex(tokenValue))
+                .filter(t -> setupConfigService.isPasswordResetLinkEnabled(t.getMandat())) // Karte 3425: off ends sent links
                 .filter(t -> !t.isConsumed() && t.getExpiresAt() != null && t.getExpiresAt().isAfter(now))
                 .map(t -> userRepository.findByUsername(t.getUsername()))
                 .filter(u -> !u.isGesperrt())
@@ -133,6 +134,9 @@ public class PasswordResetService {
             return ResetResult.invalid();
         }
         PasswordResetToken token = tokenOpt.get();
+        if (!setupConfigService.isPasswordResetLinkEnabled(token.getMandat())) {
+            return ResetResult.invalid();
+        }
         Instant now = Instant.now();
         // SECURITY (card 307, K2.3): redeem ATOMICALLY (conditional UPDATE) instead of check-then-set — prevents
         // TOCTOU/replay on parallel calls. n==1 => we have consumed the token exclusively.

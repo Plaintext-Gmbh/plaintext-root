@@ -693,12 +693,9 @@ Anmelden und Sicherheit;it;Accesso e sicurezza
 Ändern und danach alte Zugänge prüfen;en;Change it, then review old access
 Ändern und danach alte Zugänge prüfen;fr;Le modifier, puis vérifier les anciens accès
 Ändern und danach alte Zugänge prüfen;it;Modificarla, poi verificare i vecchi accessi
-Code aus einer App zusätzlich zum Passwort;en;Code from an app in addition to the password
-Code aus einer App zusätzlich zum Passwort;fr;Code d'une application en plus du mot de passe
-Code aus einer App zusätzlich zum Passwort;it;Codice da un'app oltre alla password
-Senden;en;Send
-Senden;fr;Envoyer
-Senden;it;Invia
+Beim Anmelden zusätzlich ein Code aus einer App;en;A code from an app in addition when signing in
+Beim Anmelden zusätzlich ein Code aus einer App;fr;À la connexion, un code d'une application en plus
+Beim Anmelden zusätzlich ein Code aus einer App;it;All'accesso, anche un codice da un'app
 Zugänge für Programme;en;Access for programs
 Zugänge für Programme;fr;Accès pour les programmes
 Zugänge für Programme;it;Accessi per programmi
@@ -738,9 +735,9 @@ Alle kopieren;it;Copia tutto
 Ich habe sie gesichert;en;I have saved them
 Ich habe sie gesichert;fr;Je les ai enregistrés
 Ich habe sie gesichert;it;Li ho salvati
-Beim Anmelden mit Passwort braucht es den Code aus der App.;en;Signing in with the password requires the code from the app.
-Beim Anmelden mit Passwort braucht es den Code aus der App.;fr;La connexion avec le mot de passe exige le code de l'application.
-Beim Anmelden mit Passwort braucht es den Code aus der App.;it;L'accesso con password richiede il codice dell'app.
+Beim Anmelden braucht es zusätzlich den Code aus der App.;en;Signing in also requires the code from the app.
+Beim Anmelden braucht es zusätzlich den Code aus der App.;fr;La connexion exige en plus le code de l'application.
+Beim Anmelden braucht es zusätzlich den Code aus der App.;it;L'accesso richiede anche il codice dell'app.
 #
 # --- topbar.xhtml
 Suchen… (⌘K);en;Search… (⌘K)
@@ -2424,18 +2421,15 @@ Der letzte aktive Anbieter bleibt: OpenID Connect ist der Anmeldeweg, über den 
 Anmelden per E-Mail-Adresse;en;Sign in by e-mail address
 Anmelden per E-Mail-Adresse;fr;Connexion par adresse e-mail
 Anmelden per E-Mail-Adresse;it;Accesso tramite indirizzo e-mail
-Link an meine E-Mail-Adresse senden;en;Send link to my e-mail address
-Link an meine E-Mail-Adresse senden;fr;Envoyer le lien à mon adresse e-mail
-Link an meine E-Mail-Adresse senden;it;Invia il link al mio indirizzo e-mail
-Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;en;You receive a one-time link to sign in at your e-mail address.
-Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;fr;Vous recevez un lien de connexion à usage unique à votre adresse e-mail.
-Sie erhalten einen einmaligen Link zum Anmelden an Ihre E-Mail-Adresse.;it;Riceve un link monouso per accedere al suo indirizzo e-mail.
-Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;en;Link to sign in sent to your e-mail address.
-Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;fr;Lien de connexion envoyé à votre adresse e-mail.
-Link zum Anmelden an Ihre E-Mail-Adresse gesendet.;it;Link per accedere inviato al suo indirizzo e-mail.
 Link zum Anmelden an %1 gesendet.;en;Link to sign in sent to %1.
 Link zum Anmelden an %1 gesendet.;fr;Lien de connexion envoyé à %1.
 Link zum Anmelden an %1 gesendet.;it;Link per accedere inviato a %1.
-Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;en;Not sent: the way «E-mail address» is switched off, or there is no system mail account.
-Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;fr;Pas d'envoi : la voie «Adresse e-mail» est désactivée ou il manque un compte e-mail système.
-Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto.;it;Nessun invio: la via «Indirizzo e-mail» è disattivata oppure manca un account e-mail di sistema.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, das Konto darf ihn nicht benutzen, oder es fehlt ein System-Mailkonto.;en;Not sent: the way «E-mail address» is switched off, the account may not use it, or there is no system mail account.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, das Konto darf ihn nicht benutzen, oder es fehlt ein System-Mailkonto.;fr;Pas d'envoi : la voie «Adresse e-mail» est désactivée, le compte ne peut pas l'utiliser ou il manque un compte e-mail système.
+Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, das Konto darf ihn nicht benutzen, oder es fehlt ein System-Mailkonto.;it;Nessun invio: la via «Indirizzo e-mail» è disattivata, l'account non può usarla oppure manca un account e-mail di sistema.
+Anmeldung per E-Mail nicht möglich;en;Signing in by e-mail is not possible
+Anmeldung per E-Mail nicht möglich;fr;Connexion par e-mail impossible
+Anmeldung per E-Mail nicht möglich;it;Accesso tramite e-mail non possibile
+Dieses Konto kann sich nicht per E-Mail anmelden. Bitte wählen Sie eine andere Anmeldung oder wenden Sie sich an Ihre Administration.;en;This account cannot sign in by e-mail. Please choose another way to sign in or contact your administration.
+Dieses Konto kann sich nicht per E-Mail anmelden. Bitte wählen Sie eine andere Anmeldung oder wenden Sie sich an Ihre Administration.;fr;Ce compte ne peut pas se connecter par e-mail. Veuillez choisir une autre connexion ou vous adresser à votre administration.
+Dieses Konto kann sich nicht per E-Mail anmelden. Bitte wählen Sie eine andere Anmeldung oder wenden Sie sich an Ihre Administration.;it;Questo account non può accedere tramite e-mail. Scelga un altro accesso o si rivolga alla Sua amministrazione.

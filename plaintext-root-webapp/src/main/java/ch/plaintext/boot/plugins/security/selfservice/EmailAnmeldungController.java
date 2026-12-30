@@ -36,7 +36,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.AccountStatusUserDetailsChecker;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.WebAttributes;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -97,7 +97,7 @@ public class EmailAnmeldungController {
 
     private final EmailAnmeldungService service;
     private final SelfServiceController selbstbedienung;
-    private final UserDetailsService userDetailsService;
+    private final MyUserDetailsService userDetailsService;
     private final SessionLoginFinalizer sessionLoginFinalizer;
     private final ObjectProvider<AnmeldeRahmen> rahmen;
     private final Oberflaeche oberflaeche;
@@ -109,7 +109,7 @@ public class EmailAnmeldungController {
     private final AccountStatusUserDetailsChecker statusPruefer = new AccountStatusUserDetailsChecker();
 
     public EmailAnmeldungController(EmailAnmeldungService service, SelfServiceController selbstbedienung,
-                                    UserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
+                                    MyUserDetailsService userDetailsService, SessionLoginFinalizer sessionLoginFinalizer,
                                     ObjectProvider<AnmeldeRahmen> rahmen, Oberflaeche oberflaeche,
                                     @Value("${plaintext.email-anmeldung.name:${spring.application.name:Plaintext}}") String anwendung,
                                     EmailAnmeldungProperties props, ObjectProvider<OidcConfigService> oidc,
@@ -398,7 +398,7 @@ public class EmailAnmeldungController {
      * that asked, so the recipient uses the link.
      */
     public boolean linkSenden(String email) {
-        if (!offen()) {
+        if (!offen() || !service.darfAnmelden(email)) {
             return false;
         }
         // shortcut: the limits per address (ZU_VIELE, TAGESGRENZE) show the same warning as a closed way, upgrade when admins ask
@@ -433,7 +433,7 @@ public class EmailAnmeldungController {
 
     private ResponseEntity<String> anmelden(Geprueft g, HttpServletRequest request, HttpServletResponse response) {
         try {
-            UserDetails user = userDetailsService.loadUserByUsername(g.username());
+            UserDetails user = userDetailsService.loadUser(g.username(), Weg.EMAIL);
             KontoBestaetigen konto = zuBestaetigen(request);
             request.getSession(true).removeAttribute(WebAttributes.AUTHENTICATION_EXCEPTION);
             if (konto != null && user.getUsername().equals(konto.getBenutzername())) {
@@ -467,6 +467,13 @@ public class EmailAnmeldungController {
 
     /** Used up, expired or locked: always with the way to a new code. */
     private ResponseEntity<String> zustand(Pruefung p, EmailAnmeldung a, String token, HttpServletRequest request) {
+        if (p == Pruefung.NICHT_MOEGLICH) { // code or link were right, so the address is proven; trying again never helps
+            return seite(request, HttpStatus.FORBIDDEN, """
+                    <h1>{{Anmeldung per E-Mail nicht möglich}}</h1>
+                    <p class="text">{{Dieses Konto kann sich nicht per E-Mail anmelden. Bitte wählen Sie eine andere Anmeldung oder wenden Sie sich an Ihre Administration.}}</p>
+                    <div class="knoepfe"><a class="haupt" href="/login.html">{{Zur Anmeldung}}</a>%s</div>
+                    """.formatted(anrufen()));
+        }
         String titel = switch (p) {
             case GESPERRT -> "{{Neuer Code nötig}}";
             case BENUTZT -> "{{Dieser Code wurde schon benutzt}}";

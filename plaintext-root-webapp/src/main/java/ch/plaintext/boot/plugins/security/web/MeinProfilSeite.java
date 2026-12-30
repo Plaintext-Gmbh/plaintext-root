@@ -12,7 +12,7 @@ import ch.plaintext.boot.plugins.jsf.userprofile.UserPreferencesBackingBean;
 import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.boot.plugins.security.PasskeyKonten;
 import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
-import ch.plaintext.boot.plugins.security.PlaintextSecurityProperties;
+import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
@@ -78,8 +78,7 @@ public class MeinProfilSeite {
     private final ISetupConfigService setup;
     private final TotpService totp;
     private final TotpAuthenticationService zweiFaktor;
-    private final PlaintextSecurityProperties eigenschaften;
-    private final EmailAnmeldungController emailAnmeldung;
+    private final AccountLockoutService sperre;
     private final AnmeldedatenWiderruf widerruf;
     private final ApiTokenService apiTokens;
     private final UserCredentialRepository passkeys;
@@ -118,9 +117,9 @@ public class MeinProfilSeite {
                 .addAttribute("rollen", rechte("ROLE_")).addAttribute("eigenschaften", rechte("PROPERTY_"))
                 .addAttribute("status", status())
                 .addAttribute("passwort", passwort).addAttribute("ohneAktuelles", perEmailAngemeldet(anfrage))
-                .addAttribute("passkeys", liste).addAttribute("passkeyGrund", liste == null ? null : passkeyVerwaltung.grund(anfrage))
+                .addAttribute("passkeyFehlt", passkeyFehlt()).addAttribute("passkeys", liste).addAttribute("passkeyGrund", liste == null ? null : passkeyVerwaltung.grund(anfrage))
                 .addAttribute("totp", totpBereich).addAttribute("totpAktiv", totpBereich && konto.isTotpEnabled())
-                .addAttribute("email", emailAnmeldung.offen()).addAttribute("tourAn", einstellungen.isTourAn())
+                .addAttribute("codeStattPasswort", ohneNutzbaresPasswort(konto)).addAttribute("tourAn", einstellungen.isTourAn())
                 .addAttribute("zugaenge", new Zugaenge(tokens.stream().filter(t -> !t.isExpired()).count(),
                         tokens.stream().filter(ApiToken::isExpired).count(),
                         tokens.stream().anyMatch(t -> !t.isExpired() && apiTokens.willExpireSoon(t, Duration.ofDays(7)))));
@@ -252,30 +251,30 @@ public class MeinProfilSeite {
         return seite("zweifaktor", model, anfrage, antwort);
     }
 
-    /** The password keeps an attacker with a foreign open session from silently switching off the second factor. */
+    /**
+     * The password keeps an attacker with a foreign open session from silently switching off the second factor. Where there is
+     * none to ask for (Karte 3425), the code of the app does.
+     */
     @PostMapping(params = "aktion=zweifaktor-deaktivieren")
-    String zweiFaktorDeaktivieren(@RequestParam(required = false) String aktuell, Model model, RedirectAttributes ziel,
-                                  HttpServletRequest anfrage, HttpServletResponse antwort) {
+    String zweiFaktorDeaktivieren(@RequestParam(required = false) String aktuell, @RequestParam(required = false) String code,
+                                  Model model, RedirectAttributes ziel, HttpServletRequest anfrage, HttpServletResponse antwort) {
         MyUserEntity konto = konten.findByUsername(name());
         verlange(totpBereich(konto) && konto.isTotpEnabled());
-        if (aktuell == null || !passwordEncoder.matches(aktuell, konto.getPassword())) {
-            return mitFehler("zweifaktor", "Das Passwort ist nicht korrekt.", model, anfrage, antwort);
+        String fehler;
+        if (ohneNutzbaresPasswort(konto)) {
+            fehler = codeFehler(konto.getUsername(), code);
+        } else {
+            fehler = aktuell != null && passwordEncoder.matches(aktuell, konto.getPassword()) ? null : "Das Passwort ist nicht korrekt.";
+        }
+        if (fehler != null) {
+            return mitFehler("zweifaktor", fehler, model, anfrage, antwort);
         }
         zweiFaktor.disable(konto.getUsername());
         ziel.addFlashAttribute("meldung", Meldung.info(TITEL_2FA, "Zwei-Faktor-Authentifizierung wurde deaktiviert."));
         return zurueck(null);
     }
 
-    // ---------- sign-in link and tours ----------
-
-    @PostMapping(params = "aktion=link")
-    String linkSenden(RedirectAttributes ziel) {
-        ziel.addFlashAttribute("meldung", emailAnmeldung.linkSenden(name())
-                ? Meldung.info(FacesMessages.TITEL_ERFOLG, "Link zum Anmelden an Ihre E-Mail-Adresse gesendet.")
-                : Meldung.fehler(FacesMessages.TITEL_WARNUNG,
-                "Kein Versand: Der Anmeldeweg «E-Mail-Adresse» ist ausgeschaltet, oder es fehlt ein System-Mailkonto."));
-        return zurueck(null);
-    }
+    // ---------- tours ----------
 
     @PostMapping(params = "aktion=touren")
     String touren(@RequestParam(defaultValue = "false") boolean an, RedirectAttributes ziel) {
@@ -300,13 +299,38 @@ public class MeinProfilSeite {
         return sitzung != null && name().equals(sitzung.getAttribute(EmailAnmeldungController.PER_EMAIL)) && !security.isImpersonating();
     }
 
-    /** Only when the way is on and for accounts that may have passkeys (not «OpenID only», not impersonated). */
+    /** Only when the way is on and never while impersonating; since Karte 3425 for «OpenID only» accounts too. */
     private boolean passkeyBereich(MyUserEntity konto) {
-        return wege.offen(Weg.PASSKEY) && konto != null && !konto.isPasswordless() && !security.isImpersonating();
+        return wege.offen(Weg.PASSKEY) && konto != null && !security.isImpersonating();
     }
 
+    /** Karte 3425: ROOT reads why the section is missing although the switch is on; everybody else just does not see it. */
+    private boolean passkeyFehlt() {
+        return !rechte("ROLE_ROOT").isEmpty() && wege.gespeichert(Weg.PASSKEY) && wege.fehlt(Weg.PASSKEY) != null;
+    }
+
+    /** Setting up needs the feature on; whoever has the second factor on can always switch it off. */
     private boolean totpBereich(MyUserEntity konto) {
-        return eigenschaften.getTotp().isEnabled() && konto != null && !konto.isPasswordless();
+        return konto != null && (konto.isTotpEnabled() || zweiFaktor.isFeatureEnabled() && !konto.isPasswordless());
+    }
+
+    /** Karte 3425: no password can be asked for here: the way is off or the account is «OpenID only». */
+    private boolean ohneNutzbaresPasswort(MyUserEntity konto) {
+        return !passwortErlaubt() || konto != null && konto.isPasswordless();
+    }
+
+    /** The code of the app or a recovery code, counted together with the tries at the sign-in. */
+    private String codeFehler(String name, String code) {
+        String zaehler = "totp:" + name;
+        if (sperre.isLocked(zaehler)) {
+            return "Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.";
+        }
+        if (!zweiFaktor.verifySecondFactor(name, code)) {
+            sperre.recordFailure(zaehler);
+            return "Der Code ist nicht korrekt. Bitte erneut versuchen.";
+        }
+        sperre.recordSuccess(zaehler);
+        return null;
     }
 
     /** Never over an active second factor: that would replace it without the password. */

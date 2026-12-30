@@ -12,6 +12,7 @@ import jakarta.inject.Named;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -23,11 +24,19 @@ import java.util.Optional;
 @ModulApiUmsetzung(beschreibung = "Reads the login and security settings that ROOT maintains under \"Root → Einstellungen\".",
         seiteneffekte = ModulApiUmsetzung.Seiteneffekte.KEINE,
         hinweise = {"Without any entry: password management and session tracking on; OIDC redirect, root user, self-registration, reset link and e-mail sign-in off",
-                "Karte 3388: self-registration, password-reset link, e-mail sign-in (isMagicLinkEnabled) and session tracking answer for the whole application, the tenant argument is ignored"},
+                "Karte 3388: password way, self-registration, password-reset link, e-mail sign-in (isMagicLinkEnabled) and session tracking answer for the whole application, the tenant argument is ignored"},
         beispiele = {})
 public class SetupConfigService implements ISetupConfigService {
 
     private final SetupConfigRepository repository;
+
+    /** Card 2042: {@code false} switches the password off for this instance, below the setting. */
+    @Value("${plaintext.login.form:true}")
+    private boolean formular = true;
+
+    /** Karte 3156: on such an instance the e-mail way is always on. */
+    @Value("#{'${plaintext.login.art:}' == 'email-code'}")
+    private boolean emailCode;
 
     @Override
     public boolean isOidcAutoRedirectEnabled(String mandat) {
@@ -43,11 +52,10 @@ public class SetupConfigService implements ISetupConfigService {
                 .orElse(null);
     }
 
+    /** Karte 3425: the way «Benutzername und Passwort», whole application, {@code mandat} is ignored; off = no password anywhere. */
     @Override
     public boolean isPasswordManagementEnabled(String mandat) {
-        return repository.findByMandat(mandat)
-                .map(SetupConfig::isPasswordManagementEnabled)
-                .orElse(true);
+        return formular && !isPasswordManagementDisabledAnywhere();
     }
 
     @Override
@@ -112,12 +120,16 @@ public class SetupConfigService implements ISetupConfigService {
         return repository.findFirstByPasswordManagementEnabledFalse().isPresent();
     }
 
+    /** Karte 3425: belongs to the password or, without it, to the e-mail way; with both off the stored switch has no effect. */
     public boolean isSelfRegistrationEnabledAnywhere() {
-        return repository.findFirstBySelfRegistrationEnabledTrue().isPresent();
+        return repository.findFirstBySelfRegistrationEnabledTrue().isPresent()
+                && (isPasswordManagementEnabled(DEFAULT)
+                || (emailCode || isEmailLoginEnabledAnywhere()) && getSystemMailAccountId() != null);
     }
 
+    /** Karte 3425: belongs to the password; with that way off the stored switch has no effect. */
     public boolean isPasswordResetLinkEnabledAnywhere() {
-        return repository.findFirstByPasswordResetLinkEnabledTrue().isPresent();
+        return repository.findFirstByPasswordResetLinkEnabledTrue().isPresent() && isPasswordManagementEnabled(DEFAULT);
     }
 
 
@@ -153,7 +165,7 @@ public class SetupConfigService implements ISetupConfigService {
     private static final String DEFAULT = "default";
 
     /**
-     * What counts for the whole application, as it takes effect (Karte 3340): the readers look for one row of any tenant
+     * What is stored for the whole application (Karte 3340): the readers look for one row of any tenant
      * that has the switch set, so the page must not show only the row of the active tenant. A detached copy.
      */
     public SetupConfig appweit() {
@@ -174,8 +186,8 @@ public class SetupConfigService implements ISetupConfigService {
         app.setOidcLoginEnabled(!isOidcLoginDisabledAnywhere());
         app.setPasskeyLoginEnabled(isPasskeyLoginEnabledAnywhere());
         // Karte 3388: the former block «Zugang», now for the whole application
-        app.setSelfRegistrationEnabled(isSelfRegistrationEnabledAnywhere());
-        app.setPasswordResetLinkEnabled(isPasswordResetLinkEnabledAnywhere());
+        app.setSelfRegistrationEnabled(repository.findFirstBySelfRegistrationEnabledTrue().isPresent()); // as stored, see above
+        app.setPasswordResetLinkEnabled(repository.findFirstByPasswordResetLinkEnabledTrue().isPresent());
         app.setSessionTrackingEnabled(isSessionTrackingEnabled(DEFAULT));
         return app;
     }

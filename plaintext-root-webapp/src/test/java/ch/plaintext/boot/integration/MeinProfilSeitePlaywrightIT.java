@@ -123,7 +123,7 @@ class MeinProfilSeitePlaywrightIT {
         assertTrue(seite.url().endsWith("/myuser.html?a=b"), seite.url());
         assertThat(seite.locator("h1")).hasText("Anna Muster");
         assertThat(seite.locator("#rollen")).containsText("ADMIN");
-        assertThat(seite.locator("#zeile-link button")).isVisible();
+        assertThat(seite.locator("#zeile-link")).hasCount(0); // Karte 3425
         assertThat(seite.locator("#zeile-tokens")).containsText("1 gültig, 0 abgelaufen");
         assertThat(seite.locator("#zeile-tokens .pt-chip")).hasText("läuft bald ab");
         assertEquals(true, seite.evaluate("document.documentElement.scrollWidth <= innerWidth"), "kein Querscrollen");

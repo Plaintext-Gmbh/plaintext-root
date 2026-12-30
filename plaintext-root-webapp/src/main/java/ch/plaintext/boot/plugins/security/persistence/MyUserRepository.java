@@ -48,5 +48,12 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query(value = "UPDATE my_user_entity SET gesperrt = :gesperrt WHERE id = :id", nativeQuery = true)
     int setzeGesperrt(@Param("id") long id, @Param("gesperrt") boolean gesperrt);
-}
 
+    /** Karte 3425: all passkeys of the instance; asked before their address changes. */
+    @Query(value = "SELECT count(*) FROM user_credentials", nativeQuery = true)
+    long anzahlPasskeys();
+
+    /** Karte 3425: passkeys of one account, by its {@code passkeyKennung}. */
+    @Query(value = "SELECT count(*) FROM user_credentials WHERE user_entity_user_id = :kennung", nativeQuery = true)
+    long anzahlPasskeys(@Param("kennung") String kennung);
+}

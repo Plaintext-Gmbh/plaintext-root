@@ -797,12 +797,32 @@ Bitte melden Sie sich an.;it;Effettui l'accesso.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;en;Only the user manages passkeys, not somebody acting as that user.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;fr;Seul l'utilisateur gère ses clés d'accès, pas celui qui agit en son nom.
 Passkeys verwaltet nur der Benutzer selbst, nicht wer gerade als er handelt.;it;Le passkey le gestisce solo l'utente stesso, non chi agisce a suo nome.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;en;This account signs in through OpenID Connect only and has no passkeys.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;fr;Ce compte se connecte uniquement via OpenID Connect et n'a pas de clés d'accès.
-Dieses Konto meldet sich nur über OpenID Connect an und hat keine Passkeys.;it;Questo account accede solo tramite OpenID Connect e non ha passkey.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;en;To create or delete passkeys, please sign in again.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;fr;Pour créer ou supprimer des clés d'accès, veuillez vous reconnecter.
 Zum Erstellen oder Löschen von Passkeys melden Sie sich bitte neu an.;it;Per creare o eliminare passkey, effettui di nuovo l'accesso.
 Passkey gelöscht.;en;Passkey deleted.
 Passkey gelöscht.;fr;Clé d'accès supprimée.
 Passkey gelöscht.;it;Passkey eliminata.
+
+# Karte 3425: Anmeldewege wirken sofort, das Fehlende wird am Schalter erfragt
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;en;Please enter a public address with https, without a path, for example https://app.example.com.
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;fr;Veuillez saisir une adresse publique en https, sans chemin, par exemple https://app.example.com.
+Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;it;Inserisca un indirizzo pubblico con https, senza percorso, per esempio https://app.example.com.
+Kein Passwort. Ein eigener Passkey geht trotzdem: Bei einem Austritt das Konto auch hier sperren.;en;No password. A passkey of their own still works: when somebody leaves, lock the account here as well.
+Kein Passwort. Ein eigener Passkey geht trotzdem: Bei einem Austritt das Konto auch hier sperren.;fr;Pas de mot de passe. Une clé d'accès personnelle fonctionne quand même : lors d'un départ, bloquez aussi le compte ici.
+Kein Passwort. Ein eigener Passkey geht trotzdem: Bei einem Austritt das Konto auch hier sperren.;it;Nessuna password. Una passkey propria funziona comunque: in caso di uscita bloccare l'account anche qui.
+Dieses Konto hat Passkeys:;en;This account has passkeys:
+Dieses Konto hat Passkeys:;fr;Ce compte a des clés d'accès :
+Dieses Konto hat Passkeys:;it;Questo account ha passkey:
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;en;The way "User name and password" is off: the account needs no password.
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;fr;Le mode « Nom d'utilisateur et mot de passe » est désactivé : le compte n'a pas besoin de mot de passe.
+Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.;it;Il modo «Nome utente e password» è disattivato: l'account non ha bisogno di password.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;en;Switched on, but the address of this instance is missing. Enter it at the switch in the settings.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;fr;Activé, mais l'adresse de cette instance manque. Indiquez-la dans les paramètres, à côté de l'option.
+Eingeschaltet, aber es fehlt die Adresse dieser Instanz. Geben Sie sie in den Einstellungen am Schalter an.;it;Attivato, ma manca l'indirizzo di questa istanza. Lo inserisca nelle impostazioni accanto all'opzione.
+Code aus der App oder Recovery-Code;en;Code from the app or recovery code
+Code aus der App oder Recovery-Code;fr;Code de l'application ou code de récupération
+Code aus der App oder Recovery-Code;it;Codice dell'app o codice di recupero
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;en;Too many wrong codes. Please try again later.
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;fr;Trop de codes erronés. Veuillez réessayer plus tard.
+Zu viele falsche Codes. Bitte versuchen Sie es später nochmals.;it;Troppi codici errati. Riprovi più tardi.

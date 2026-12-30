@@ -48,7 +48,7 @@ class PasskeyVerwaltungTest {
     }
 
     @Test
-    @DisplayName("Nur das frisch angemeldete Konto selbst, nie OpenID-only, nie bei Impersonation")
+    @DisplayName("Nur das frisch angemeldete Konto selbst, auch OpenID-only, nie bei Impersonation")
     void grund() {
         assertNotNull(verwaltung.grund(new MockHttpServletRequest()), "anonym");
 
@@ -61,7 +61,7 @@ class PasskeyVerwaltungTest {
         assertNotNull(verwaltung.grund(impersoniert), "wer als a handelt, verwaltet a's Passkeys nicht");
 
         when(konten.findByUsername("o")).thenReturn(konto(true));
-        assertNotNull(verwaltung.grund(angemeldet("o", 0)), "OpenID-only hat keine Passkeys");
+        assertNull(verwaltung.grund(angemeldet("o", 0)), "Karte 3425: auch OpenID-only erstellt eigene Passkeys");
         assertNotNull(verwaltung.grund(angemeldet("niemand", 0)));
     }
 
@@ -93,7 +93,11 @@ class PasskeyVerwaltungTest {
     @DisplayName("Adresse: rpId ist der Host, ohne brauchbare Adresse bleibt der Weg aus")
     void adresse() {
         ch.plaintext.boot.plugins.adresse.AdressenService adressen = mock(ch.plaintext.boot.plugins.adresse.AdressenService.class);
-        PasskeyAdresse a = new PasskeyAdresse(adressen);
+        ch.plaintext.settings.ISettingsService settings = mock(ch.plaintext.settings.ISettingsService.class);
+        @SuppressWarnings("unchecked")
+        org.springframework.beans.factory.ObjectProvider<ch.plaintext.settings.ISettingsService> quelle = mock(org.springframework.beans.factory.ObjectProvider.class);
+        when(quelle.getIfAvailable()).thenReturn(settings);
+        PasskeyAdresse a = new PasskeyAdresse(adressen, quelle);
         org.springframework.test.util.ReflectionTestUtils.setField(a, "adresse", "https://app.example:8443/");
         assertEquals("app.example", a.rpId());
         assertEquals("https://app.example:8443", a.origin());
@@ -105,11 +109,25 @@ class PasskeyVerwaltungTest {
         assertFalse(a.hier(r), "Mandatsadresse (Karte 3280)");
         when(adressen.ort(r)).thenReturn(new ch.plaintext.boot.plugins.adresse.AdressenService.Ort(null, true));
 
-        for (String leer : new String[] {"", "   ", "app.example", "https://", "http://[::x"}) {
+        for (String leer : new String[] {"", "   ", "app.example", "https://", "http://[::x", "http://app.example"}) {
             org.springframework.test.util.ReflectionTestUtils.setField(a, "adresse", leer);
             assertFalse(a.konfiguriert(), "'" + leer + "'");
             assertNull(a.origin());
             assertFalse(a.hier(r));
         }
+
+        // Karte 3425: baseurl is only proposed, what ROOT entered counts at once, the configuration wins
+        org.springframework.test.util.ReflectionTestUtils.setField(a, "baseurl", "http://192.0.2.7:1132");
+        assertEquals("", a.vorschlag(), "keine IP vorschlagen");
+        org.springframework.test.util.ReflectionTestUtils.setField(a, "baseurl", "https://App.Example.com/");
+        assertEquals("https://app.example.com", a.vorschlag());
+        assertFalse(a.konfiguriert(), "der Vorschlag gilt nicht ungefragt");
+        when(settings.getString("login.passkey.adresse", "global")).thenReturn("https://neu.example.com");
+        assertEquals("neu.example.com", a.rpId());
+        assertEquals("https://neu.example.com", a.vorschlag());
+        assertFalse(a.fest());
+        org.springframework.test.util.ReflectionTestUtils.setField(a, "adresse", "https://fest.example.com");
+        assertEquals("fest.example.com", a.rpId());
+        assertTrue(a.fest());
     }
 }

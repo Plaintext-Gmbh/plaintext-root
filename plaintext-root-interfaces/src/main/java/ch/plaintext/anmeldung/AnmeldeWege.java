@@ -18,6 +18,30 @@ public interface AnmeldeWege {
     /** {@code PASSKEY} (part 2) never counts in {@link #nutzbar()}: one has to sign in another way to create one. */
     enum Weg { PASSWORT, EMAIL, OIDC, PASSKEY }
 
+    /** What a way lacks, although its switch may be on (Karte 3425): the settings page says so beside the switch. */
+    enum Fehlt {
+        /** {@code plaintext.login.form=false} on this instance. */
+        FORMULAR,
+        /** The module that sends the mail is not loaded. */
+        MAILMODUL,
+        /** No system mail account is chosen. */
+        MAILKONTO,
+        /** No active OpenID provider. */
+        ANBIETER,
+        /** No address for the passkeys. */
+        ADRESSE
+    }
+
+    /**
+     * An address for the passkeys as it would be stored.
+     *
+     * @param origin     {@code https://host[:port]}
+     * @param andereSeite the page is open under another host right now, there the passkeys would not work
+     * @param betroffen  existing passkeys that stop working with it
+     */
+    record PasskeyPruefung(String origin, boolean andereSeite, long betroffen) {
+    }
+
     /** Session attribute with the name of the {@link Weg} this session signed in with; absent for remember-me. */
     String SESSION_WEG = "plaintext.anmeldung.weg";
 
@@ -26,9 +50,32 @@ public interface AnmeldeWege {
 
     /**
      * The address (rpId) passkeys of this instance are bound to, from {@code plaintext.login.passkey.adresse}, else
-     * {@code plaintext.app.ownhost}; {@code null} when neither is set, then the passkey way stays off.
+     * {@code plaintext.app.ownhost}, else what ROOT entered beside the switch; {@code null} without any of them, then the
+     * passkey way stays off.
      */
     String passkeyAdresse();
+
+    /** The address comes from the configuration of the instance: it wins and the page only shows it. */
+    boolean passkeyAdresseFest();
+
+    /** What the field for the address starts with: the entered one, else {@code plaintext.baseurl} when public, else empty. */
+    String passkeyVorschlag();
+
+    /**
+     * Checks an address ROOT entered: https, a public host name, no path.
+     *
+     * @throws IllegalStateException with the sentence to show
+     */
+    PasskeyPruefung pruefePasskeyAdresse(String eingabe);
+
+    /** The switch as ROOT stored it, also when the way does not work. */
+    boolean gespeichert(Weg weg);
+
+    /** What {@code weg} lacks right now, {@code null} = nothing. */
+    Fehlt fehlt(Weg weg);
+
+    /** The switch is on and nothing is missing; only then the settings page shows «Ein». */
+    boolean wirkt(Weg weg);
 
     /** {@code plaintext.login.notzugang=true}: ROOT accounts may use the password although the way is off. */
     boolean notzugang();

@@ -17,14 +17,23 @@ graph LR
 
 | Way | Switch | Needs | Off means |
 |---|---|---|---|
-| Passkey | `PASSKEY_LOGIN_ENABLED` (off after the update) | the address `plaintext.login.passkey.adresse`, default `plaintext.app.ownhost`; a passkey the user created under «Mein Benutzer» | no button, no section on the profile; `/login/webauthn` and `/webauthn/**` are refused |
-| Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, no «Passwort vergessen», no «Passwort ändern»; `POST /login` and `/password-reset` are refused |
-| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; self-registration for new addresses. The one switch for the mail: every open account of every tenant receives it | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
+| Passkey | `PASSKEY_LOGIN_ENABLED` (off after the update) | the address of the instance (see *Passkeys*); a passkey the user created under «Mein Profil» | no button, no section on the profile; `/login/webauthn` and `/webauthn/**` are refused |
+| Name and password | `PASSWORD_MANAGEMENT_ENABLED` (and `plaintext.login.form`) | an account with a password | no form, and no way to set a password (see *Password off*); `POST /login` and `/password-reset` are refused |
+| E-mail address | `EMAIL_LOGIN_ENABLED` | a system mail account; self-registration for new addresses. The one switch for the mail: every open account of every tenant receives it. Which way an «OpenID only» account may use besides OpenID stands in one place, `MyUserDetailsService.NUR_OPENID`: the passkey, not the e-mail | `/anmelden` and `/ott/generate` are refused; links that were sent (`/login/ott`) still work |
 | OpenID Connect | `OIDC_LOGIN_ENABLED` | an active provider | no button; `/oauth2/authorization/**` and `/login/oauth2/**` are refused |
 
 - **What is off is refused by the server** (`AnmeldeWegeFilter`, before the sign-in filters of Spring Security), not only
   missing on the page. The browser lands on `/login.html?error=weg`. The filter compares the path the way Spring Security
   does: path parameters removed, percent-decoded (`RateLimitFilter.vergleichspfad`).
+- **The switches count at once and show what works** (card 3425). They need no «Speichern». A way that lacks something is not
+  switched on; the page asks for it at the switch: the address for passkeys, the system mail account for the e-mail way,
+  an active provider for OpenID Connect (`AnmeldeWege.fehlt`). If the missing part goes away later, the switch shows «Aus»
+  with the reason, although «Ein» is stored; the way works again as soon as the part is back. `gespeichert` is the stored
+  value, `offen` what the filter lets through, `wirkt` what the switch shows.
+- **Switches below a way.** «Passwort-Reset per Link» belongs to the password. «Selbst-Registrierung» belongs to the password or,
+  while that is off, to the e-mail way. Without their way they are hidden and have no effect (`SetupConfigService`); the stored
+  value stays and is shown again when the way is back. Links sent before then set no password and create no account;
+  invitations by an administrator still work.
 - **Nobody locks themselves out.** The page refuses to save when no way would stay usable (`AnmeldeWege.pruefeSchalter`), and a
   way can be switched off only by somebody signed in through another way: the session remembers how it came in
   (`AnmeldeWege.SESSION_WEG`). The same holds for the last active provider while OpenID Connect is the only or the own way.
@@ -33,6 +42,11 @@ graph LR
 - **Emergency access.** `plaintext.login.notzugang=true` at startup lets ROOT accounts sign in with their password although the
   way is off; everybody else is refused as before. The log warns at startup and at every such sign-in, the settings page shows
   it. Switch it off after the repair.
+- **Password off** means nobody sets, changes or resets one, neither on the page nor by a request sent by hand: profile, «Passwort
+  vergessen», links sent before, the user administration (a new account goes without), and the page behind the link of a
+  registration or invitation, which then creates the account without asking for a password. The forced change waits: there is no
+  form for it, so emergency access is not blocked. Stored passwords stay and work again when the way is back on.
+- **Second factor.** It is asked after password, e-mail and OpenID Connect, so it stays in effect with the password off.
 - **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant has the
   magic link on, otherwise off (`EMAIL_LOGIN_ENABLED` is empty in old rows and follows the magic link until ROOT saves the switch
   once). An instance with `plaintext.login.art=email-code` has the e-mail way always on.
@@ -70,16 +84,20 @@ Example: `https://app.example.com/login.html?modus=oidc&lang=en&theme=dunkel`
 Spring Security WebAuthn does the protocol (`spring-security-webauthn`); root adds the account binding, the gates and the
 pages. What is ours and why:
 
-- **One address.** A passkey belongs to a relying party id, the host of `plaintext.login.passkey.adresse` (default
-  `plaintext.app.ownhost`), and works only there; the allowed origin is that address. Without one the way stays off and
-  the settings page says so. Under a tenant address (card 3280) the login page shows no passkey button. Changing the
-  address afterwards invalidates every passkey.
+- **One address.** A passkey belongs to a relying party id, the host of the address of the instance, and works only there; the
+  allowed origin is that address. `plaintext.login.passkey.adresse`, else `plaintext.app.ownhost`, wins and is only shown.
+  Without them ROOT enters it at the switch; it is stored as the global setting `login.passkey.adresse` and counts without
+  a restart (`PasskeyOperationen`). `plaintext.baseurl` is only the suggestion in the field, and the address never comes from the
+  request. It has to be https, a host without a path, no IP address and no internal name; `http://localhost` only for
+  development. The same check holds for the general settings, REST and MCP, for ROOT alone. The page warns when it is open
+  under another host. Changing the address invalidates every passkey, so it names their number and asks first. Under
+  a tenant address (card 3280) the login page shows no passkey button.
 - **User verification is required**, when a passkey is created and when it is used (`PlaintextSecurityConfig.passkeyOperations`).
   An assertion without the UV flag is refused by the library. That is the condition under which **no second factor** is
   asked after a passkey (`PlaintextAuthenticationSuccessHandler`, way `PASSKEY`); password, e-mail code and OpenID keep
   asking for the TOTP code as before.
 - **The session is built like for the form login.** Spring's filter keeps nothing of its own; `PasskeyAnmeldung` loads
-  the account through `MyUserDetailsService` (locked and «OpenID only» accounts are refused as unknown) and hands over
+  the account through `MyUserDetailsService` (locked accounts are refused as unknown) and hands over
   to `SessionLoginFinalizer`: account status, new session id, saved context, login event. A refusal invalidates the
   session and answers 401.
 - **Passkeys die with the account.** The user handle is a random id in `my_user_entity.passkey_kennung`
@@ -87,7 +105,8 @@ pages. What is ours and why:
   with the same name never inherits old passkeys. The authenticator sees the random id and the display name, never a
   password.
 - **Who manages passkeys.** Only the account itself, signed in at most 15 minutes ago (`SESSION_ZEIT`), never while
-  impersonating, never an «OpenID only» account (`PasskeyVerwaltung`). The same check hides the buttons on the profile
+  impersonating (`PasskeyVerwaltung`). «OpenID only» accounts may have passkeys too (card 3425): when somebody leaves, lock the
+  account here, blocking it at the provider is not enough. The user administration says so and shows how many passkeys an account has. The same check hides the buttons on the profile
   and refuses `/webauthn/register/**` on the server with 403. Creating runs in the browser (`js/passkey.js`, no inline
   script) against Spring's endpoints, deleting is an action of the page with an ownership check; the name is given
   when the passkey is created.
@@ -104,8 +123,8 @@ pages. What is ours and why:
 
 `/anmelden` is the way «Per E-Mail-Adresse anmelden» of the login page: enter the address, then the code or the button of the
 mail. It appears in the look of the login card, with «Andere Anmeldung» leading back; the former form and button «Link senden»
-of the login page are gone, the magic link lives on here. The buttons «Link senden» of the user administration and of «Mein
-Benutzer» send this mail too and are hidden while the way is off (Karte 3393).
+of the login page are gone, the magic link lives on here. The button «Link senden» of the user administration
+sends this mail too and is hidden while the way is off (Karte 3393).
 
 `plaintext.login.art: email-code` instead replaces the whole login page by `/anmelden` with pages of its own: `/login.html`
 leads there, `?modus=` and `?idp=` still open the former page. The setting is read at startup.

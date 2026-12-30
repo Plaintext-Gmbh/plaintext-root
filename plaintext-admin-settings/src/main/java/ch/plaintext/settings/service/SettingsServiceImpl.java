@@ -6,6 +6,7 @@ package ch.plaintext.settings.service;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.framework.EigeneAdresse;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.settings.SettingsKeys;
 import ch.plaintext.settings.entity.Setting;
@@ -45,6 +46,22 @@ public class SettingsServiceImpl implements ISettingsService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     void setEreignisse(org.springframework.context.ApplicationEventPublisher ereignisse) {
         this.ereignisse = ereignisse;
+    }
+
+    /**
+     * Karte 3425: every way of writing ends here (page, general settings, MCP, modules). The address decides for which host
+     * passkeys sign in, so only ROOT sets it, for the whole application, and only a public one.
+     */
+    private void pruefePasskeyAdresse(String key, String mandat, String neu) {
+        if (!SettingsKeys.LOGIN_PASSKEY_ADRESSE.equals(key)) {
+            return;
+        }
+        if (!security.ifGranted("ROLE_ROOT")) {
+            throw new IllegalStateException("Nur ROOT darf das ändern");
+        }
+        if (neu != null && (!SettingsKeys.MANDAT_GLOBAL.equals(mandat) || !neu.equals(EigeneAdresse.oeffentlich(neu)))) {
+            throw new IllegalStateException("Die Adresse für Passkeys gilt nur im Mandat «global» und als öffentliche Adresse mit https, ohne Pfad.");
+        }
     }
 
     private void melden(String key, String mandat, String alt, String neu) {
@@ -169,6 +186,7 @@ public class SettingsServiceImpl implements ISettingsService {
             throw new IllegalArgumentException("Mandat cannot be null or empty");
         }
 
+        pruefePasskeyAdresse(key, mandat, value);
         Setting setting = repository.findByKeyAndMandat(key, mandat)
                 .orElse(new Setting());
         String alt = setting.getValue();
@@ -193,6 +211,7 @@ public class SettingsServiceImpl implements ISettingsService {
     @Override
     @Transactional
     public void deleteSetting(String key, String mandat) {
+        pruefePasskeyAdresse(key, mandat, null);
         String alt = repository.findByKeyAndMandat(key, mandat).map(Setting::getValue).orElse(null);
         repository.deleteByKeyAndMandat(key, mandat);
         log.info("Deleted setting: key={}, mandat={}", key, mandat);

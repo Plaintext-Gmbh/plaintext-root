@@ -12,6 +12,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.web.webauthn.management.WebAuthnRelyingPartyOperations;
+import org.springframework.security.web.webauthn.authentication.WebAuthnAuthenticationProvider;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.security.config.ObjectPostProcessor;
@@ -46,8 +50,11 @@ public class PasskeyAnmeldung implements ObjectPostProcessor<WebAuthnAuthenticat
 
     private final SessionLoginFinalizer finalizer;
     private final MyUserDetailsService konten;
+    private final ObjectProvider<WebAuthnRelyingPartyOperations> operationen; // comes from the configuration that uses this class
 
-    public PasskeyAnmeldung(SessionLoginFinalizer finalizer, MyUserDetailsService konten) {
+    public PasskeyAnmeldung(SessionLoginFinalizer finalizer, MyUserDetailsService konten,
+                            ObjectProvider<WebAuthnRelyingPartyOperations> operationen) {
+        this.operationen = operationen;
         this.finalizer = finalizer;
         this.konten = konten;
     }
@@ -56,6 +63,9 @@ public class PasskeyAnmeldung implements ObjectPostProcessor<WebAuthnAuthenticat
     public <O extends WebAuthnAuthenticationFilter> O postProcess(O filter) {
         filter.setSecurityContextRepository(new RequestAttributeSecurityContextRepository());
         filter.setAuthenticationSuccessHandler(this);
+        // Karte 3425: Spring's own provider asks loadUserByUsername, which refuses «OpenID only» accounts
+        filter.setAuthenticationManager(new ProviderManager(
+                new WebAuthnAuthenticationProvider(operationen.getObject(), name -> konten.loadUser(name, Weg.PASSKEY))));
         return filter;
     }
 
@@ -66,7 +76,7 @@ public class PasskeyAnmeldung implements ObjectPostProcessor<WebAuthnAuthenticat
         response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from(COOKIE, COOKIE_WERT).path(pfad(request))
                 .maxAge(Duration.ofDays(365)).httpOnly(true).secure(true).sameSite("Lax").build().toString());
         try {
-            UserDetails konto = konten.loadUserByUsername(authentication.getName());
+            UserDetails konto = konten.loadUser(authentication.getName(), Weg.PASSKEY);
             finalizer.finalizeLogin(konto, konto.getAuthorities(), "Passkey", request, response);
         } catch (AuthenticationException e) {
             // locked or unknown: the same answer as a wrong passkey, and nothing of this request stays behind

@@ -130,4 +130,22 @@ class SettingsGlobalScopeTest {
         verify(repository, never()).deleteByKeyAndMandat(eq("app.ownhost"), eq("global"));
         verify(repository, never()).existsByKeyAndMandat("app.ownhost", "global");
     }
+
+    /** Karte 3425: whichever way the address for passkeys is written, only ROOT, only globally, only a public address. */
+    @Test
+    void passkeyAdresseNurRootGlobalUndGeprueft() {
+        String key = SettingsKeys.LOGIN_PASSKEY_ADRESSE;
+        assertThatThrownBy(() -> service.setSetting(key, "global", "https://app.example.com", "STRING", null)).hasMessageContaining("Nur ROOT");
+        assertThatThrownBy(() -> service.deleteSetting(key, "global")).hasMessageContaining("Nur ROOT");
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        assertThatThrownBy(() -> service.setSetting(key, "alpha", "https://app.example.com", "STRING", null)).hasMessageContaining("global");
+        for (String falsch : new String[] {"", "http://app.example.com", "https://192.0.2.7", "https://app.example.com/x"}) {
+            assertThatThrownBy(() -> service.setSetting(key, "global", falsch, "STRING", null)).as(falsch).hasMessageContaining("https");
+        }
+        verify(repository, never()).save(org.mockito.ArgumentMatchers.any());
+        service.setSetting(key, "global", "https://app.example.com", "STRING", null);
+        verify(repository).save(org.mockito.ArgumentMatchers.any());
+        service.deleteSetting(key, "global");
+        verify(repository).deleteByKeyAndMandat(key, "global");
+    }
 }

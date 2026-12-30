@@ -8,7 +8,12 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.SystemMailAccount;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeWege;
+import ch.plaintext.anmeldung.AnmeldeWege.Fehlt;
+import ch.plaintext.anmeldung.AnmeldeWege.PasskeyPruefung;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
+import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.settings.RootUserToggleEvent;
+import ch.plaintext.settings.SettingsKeys;
 import ch.plaintext.settings.entity.BrandingLogo;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.BrandingService;
@@ -72,6 +77,8 @@ public class SetupBackingBean implements Serializable {
     @Autowired
     private transient SetupConfigService setupConfigService;
     @Autowired
+    private transient ISettingsService settingsService;
+    @Autowired
     private transient PlaintextSecurity security;
     @Autowired
     private transient ApplicationContext applicationContext;
@@ -113,6 +120,21 @@ public class SetupBackingBean implements Serializable {
     private boolean emailLoginEnabled = false;
     private boolean oidcLoginEnabled = true;
     private boolean passkeyLoginEnabled = false;
+    /** The ways of the login page and the two switches below them, as the page names them. */
+    private enum Schalter {
+        PASSWORT, EMAIL, OIDC, PASSKEY, REGISTRIERUNG, RESET;
+
+        /** {@code null} for the two switches that belong to a way. */
+        Weg weg() {
+            return this == REGISTRIERUNG || this == RESET ? null : Weg.valueOf(name());
+        }
+    }
+
+    // Karte 3425: the switch ROOT just tried to switch on, the fields beside its switch, and an address that waits for «Trotzdem»
+    private Schalter versucht;
+    private String passkeyEingabe;
+    private Long mailkontoWahl;
+    private PasskeyPruefung passkeyRueckfrage;
 
     // Card 627: recording of the session information. Preset ON — a setup page that shows
     // "off" before loading would silently switch it off on save.
@@ -122,7 +144,7 @@ public class SetupBackingBean implements Serializable {
     @Autowired(required = false)
     private transient SystemMailSender systemMailSender;
 
-    /** Karte 3388: refuses switches that would leave nobody a way in; absent only in unit tests. */
+    /** Karte 3388: refuses switches that would leave nobody a way in, and says what a way lacks (Karte 3425). */
     @Autowired(required = false)
     private transient AnmeldeWege anmeldeWege;
 
@@ -203,18 +225,181 @@ public class SetupBackingBean implements Serializable {
         });
 
         SetupConfig app = setupConfigService.appweit();
-        selfRegistrationEnabled = app.isSelfRegistrationEnabled();
-        passwordResetLinkEnabled = app.isPasswordResetLinkEnabled();
         sessionTrackingEnabled = app.isSessionTrackingEnabled();
         oidcAutoRedirectEnabled = app.isOidcAutoRedirectEnabled();
         oidcAutoRedirectConfigId = app.getOidcAutoRedirectConfigId();
-        passwordManagementEnabled = app.isPasswordManagementEnabled();
         rootUserEnabled = app.isRootUserEnabled();
         totpEnabled = app.isTotpEnabled();
         systemMailAccountId = app.getSystemMailAccountId();
-        emailLoginEnabled = Boolean.TRUE.equals(app.getEmailLoginEnabled()) || emailCode;
-        oidcLoginEnabled = app.isOidcLoginEnabled();
-        passkeyLoginEnabled = app.isPasskeyLoginEnabled();
+        versucht = null;
+        ladeWege();
+    }
+
+    /** Karte 3425: the switches show what works, not what is stored; the fields beside them start fresh. */
+    private void ladeWege() {
+        passwordManagementEnabled = wirkt(Schalter.PASSWORT);
+        emailLoginEnabled = wirkt(Schalter.EMAIL);
+        oidcLoginEnabled = wirkt(Schalter.OIDC);
+        passkeyLoginEnabled = wirkt(Schalter.PASSKEY);
+        selfRegistrationEnabled = wirkt(Schalter.REGISTRIERUNG);
+        passwordResetLinkEnabled = wirkt(Schalter.RESET);
+        passkeyEingabe = anmeldeWege == null ? "" : anmeldeWege.passkeyVorschlag();
+        passkeyRueckfrage = null;
+        mailkontoWahl = null;
+    }
+
+    private boolean gespeichert(Schalter s) {
+        return switch (s) {
+            case REGISTRIERUNG -> setupConfigService.appweit().isSelfRegistrationEnabled();
+            case RESET -> setupConfigService.appweit().isPasswordResetLinkEnabled();
+            default -> anmeldeWege != null && anmeldeWege.gespeichert(s.weg());
+        };
+    }
+
+    /** Registration and password link send a mail, so they lack what the e-mail way lacks. */
+    private Fehlt fehlt(Schalter s) {
+        return anmeldeWege == null ? null : anmeldeWege.fehlt(s.weg() == null ? Weg.EMAIL : s.weg());
+    }
+
+    private boolean wirkt(Schalter s) {
+        return s.weg() == null ? gespeichert(s) && fehlt(s) == null : anmeldeWege != null && anmeldeWege.wirkt(s.weg());
+    }
+
+    /**
+     * Karte 3425: a switch of the login page counts at once, without «Speichern». What lacks something is not switched on;
+     * {@link #hinweis} then says at the switch what is missing.
+     */
+    public void schalte(String name) {
+        Schalter s = Schalter.valueOf(name);
+        boolean an = switch (s) {
+            case PASSWORT -> passwordManagementEnabled;
+            case EMAIL -> emailLoginEnabled;
+            case OIDC -> oidcLoginEnabled;
+            case PASSKEY -> passkeyLoginEnabled;
+            case REGISTRIERUNG -> selfRegistrationEnabled;
+            case RESET -> passwordResetLinkEnabled;
+        };
+        versucht = null;
+        if (an && fehlt(s) != null) {
+            versucht = s;
+            ladeWege();
+            return;
+        }
+        speichere(s, an, setupConfigService.getSystemMailAccountId());
+    }
+
+    /** Switches off what is stored as on and waits for what it lacks. */
+    public void vergiss(String name) {
+        versucht = null;
+        speichere(Schalter.valueOf(name), false, setupConfigService.getSystemMailAccountId());
+    }
+
+    /** «Speichern und einschalten» beside a switch that lacks the mail account. */
+    public void mitMailkonto(String name) {
+        Schalter s = Schalter.valueOf(name);
+        if (mailkontoWahl == null) {
+            versucht = s;
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Bitte ein Mailkonto auswählen.");
+            return;
+        }
+        if (speichere(s, true, mailkontoWahl)) {
+            systemMailAccountId = setupConfigService.getSystemMailAccountId();
+        }
+    }
+
+    /**
+     * «Speichern und einschalten» beside the passkey switch, and changing the address later. When the page is open under
+     * another host or passkeys would stop working, nothing is saved before ROOT has confirmed exactly this address.
+     */
+    public void passkeyMitAdresse(boolean trotzdem) {
+        if (verweigert()) {
+            return;
+        }
+        try {
+            PasskeyPruefung p = anmeldeWege.pruefePasskeyAdresse(passkeyEingabe);
+            if ((p.andereSeite() || p.betroffen() > 0) && !(trotzdem && p.equals(passkeyRueckfrage))) {
+                passkeyRueckfrage = p;
+                versucht = Schalter.PASSKEY;
+                return;
+            }
+            settingsService.setSetting(SettingsKeys.LOGIN_PASSKEY_ADRESSE, SettingsKeys.MANDAT_GLOBAL, p.origin(), "STRING",
+                    "Address the passkeys of this instance are bound to");
+        } catch (IllegalStateException e) {
+            versucht = Schalter.PASSKEY;
+            passkeyRueckfrage = null;
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
+            return;
+        }
+        versucht = null;
+        speichere(Schalter.PASSKEY, true, setupConfigService.getSystemMailAccountId());
+    }
+
+    private boolean speichere(Schalter s, boolean an, Long mailkonto) {
+        if (verweigert()) {
+            return false;
+        }
+        boolean gespeichert = false;
+        try {
+            anmeldeWege.pruefeSchalter(s == Schalter.PASSWORT ? an : anmeldeWege.gespeichert(Weg.PASSWORT),
+                    s == Schalter.EMAIL ? an : anmeldeWege.gespeichert(Weg.EMAIL),
+                    s == Schalter.OIDC ? an : anmeldeWege.gespeichert(Weg.OIDC), mailkonto);
+            setupConfigService.speichereAppweit(security.getMandat(), config -> {
+                config.setSystemMailAccountId(mailkonto);
+                switch (s) {
+                    case PASSWORT -> config.setPasswordManagementEnabled(an);
+                    case EMAIL -> config.setEmailLoginEnabled(an);
+                    case OIDC -> config.setOidcLoginEnabled(an);
+                    case PASSKEY -> config.setPasskeyLoginEnabled(an);
+                    case REGISTRIERUNG -> config.setSelfRegistrationEnabled(an);
+                    case RESET -> config.setPasswordResetLinkEnabled(an);
+                }
+            });
+            gespeichert = true;
+            versucht = null;
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, an ? "Eingeschaltet, gilt ab sofort." : "Ausgeschaltet, gilt ab sofort.");
+        } catch (IllegalStateException e) {
+            // Karte 3388: refused; the switches show what counts
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
+        } catch (Exception e) {
+            log.error("Error saving switch {}", s, e);
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
+        }
+        ladeWege();
+        return gespeichert;
+    }
+
+    /** What is missing ({@link Fehlt}), when ROOT just tried to switch it on or it is stored as on; else {@code null}. */
+    public String hinweis(String name) {
+        Schalter s = Schalter.valueOf(name);
+        Fehlt fehlt = s == versucht || gespeichert(s) || s == Schalter.EMAIL && emailCode ? fehlt(s) : null;
+        return fehlt == null ? null : fehlt.name();
+    }
+
+    /** Stored as on, but something is missing: it opens by itself as soon as that is there. */
+    public boolean wartet(String name) {
+        Schalter s = Schalter.valueOf(name);
+        return gespeichert(s) && fehlt(s) != null;
+    }
+
+    /** The chosen account was deleted or deactivated in the mailbox. */
+    public boolean isMailkontoWeg() {
+        Long id = setupConfigService.getSystemMailAccountId();
+        return id != null && systemMailSender != null
+                && systemMailSender.listGlobalAccounts().stream().noneMatch(a -> id.equals(a.id()));
+    }
+
+    public void aenderePasskeyAdresse() {
+        versucht = Schalter.PASSKEY;
+    }
+
+    /** The way works and ROOT wants another address. */
+    public boolean isPasskeyAendern() {
+        return versucht == Schalter.PASSKEY && passkeyLoginEnabled && !isPasskeyAdresseFest();
+    }
+
+    /** The address comes from the configuration: shown, not editable. */
+    public boolean isPasskeyAdresseFest() {
+        return anmeldeWege != null && anmeldeWege.passkeyAdresseFest();
     }
 
     /** Karte 3388 (Teil 2): the address passkeys are bound to, null when not configured (then the way stays off). */
@@ -394,7 +579,8 @@ public class SetupBackingBean implements Serializable {
         }
         try {
             if (anmeldeWege != null) {
-                anmeldeWege.pruefeSchalter(passwordManagementEnabled, emailLoginEnabled, oidcLoginEnabled, systemMailAccountId);
+                anmeldeWege.pruefeSchalter(anmeldeWege.gespeichert(Weg.PASSWORT), anmeldeWege.gespeichert(Weg.EMAIL),
+                        anmeldeWege.gespeichert(Weg.OIDC), systemMailAccountId);
             }
             boolean bisher = setupConfigService.appweit().isRootUserEnabled();
             if (bisher != rootUserEnabled && !schalteRootUser()) {
@@ -404,16 +590,11 @@ public class SetupBackingBean implements Serializable {
             setupConfigService.speichereAppweit(security.getMandat(), config -> {
                 config.setOidcAutoRedirectEnabled(oidcAutoRedirectEnabled);
                 config.setOidcAutoRedirectConfigId(oidcAutoRedirectConfigId);
-                config.setPasswordManagementEnabled(passwordManagementEnabled);
-                config.setEmailLoginEnabled(emailLoginEnabled);
-                config.setOidcLoginEnabled(oidcLoginEnabled);
-                config.setPasskeyLoginEnabled(passkeyLoginEnabled);
-                config.setSelfRegistrationEnabled(selfRegistrationEnabled);
-                config.setPasswordResetLinkEnabled(passwordResetLinkEnabled);
                 config.setRootUserEnabled(rootUserEnabled);
                 config.setTotpEnabled(totpEnabled);
                 config.setSystemMailAccountId(systemMailAccountId);
             });
+            ladeWege(); // the mail account decides about the e-mail way
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Login-Einstellungen gespeichert");
         } catch (IllegalStateException e) {
             // Karte 3388: refused; the switches show what is stored

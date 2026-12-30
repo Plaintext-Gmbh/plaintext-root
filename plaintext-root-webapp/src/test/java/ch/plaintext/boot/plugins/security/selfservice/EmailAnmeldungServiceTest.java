@@ -3,6 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.selfservice;
 
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.ParameterizedTest;
+import static org.mockito.Mockito.after;
+import ch.plaintext.boot.plugins.security.service.MyUserDetailsService;
+import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Anbieter;
 import ch.plaintext.anmeldung.AnmeldeRahmen.Vorhaben;
@@ -176,10 +181,32 @@ class EmailAnmeldungServiceTest {
         MyUserEntity user = new MyUserEntity();
         user.setMandat("salon");
         when(users.findByUsername(EMAIL)).thenReturn(user);
-        assertEquals(Pruefung.FALSCH, service.mitCode(VORGANG, CODE).pruefung());
+        assertEquals(Pruefung.NICHT_MOEGLICH, service.mitCode(VORGANG, CODE).pruefung());
+        assertEquals(Pruefung.FALSCH, service.mitCode(VORGANG, "000000").pruefung(), "only the right code tells");
         when(setup.isMagicLinkEnabled("salon")).thenReturn(true);
         assertEquals(Pruefung.OK, service.mitCode(VORGANG, CODE).pruefung());
         verify(registration, never()).kontoOhnePasswort(any(), any());
+    }
+
+    /** Karte 3425: sending and redeeming follow one rule, whichever way it answers; a locked account never gets in. */
+    @ParameterizedTest
+    @CsvSource({"false,false", "true,false", "false,true", "true,true"})
+    void versandUndEinloesenNachDerselbenRegel(boolean nurOpenId, boolean gesperrt) {
+        MyUserEntity user = new MyUserEntity();
+        user.setMandat("salon");
+        user.setPasswordless(nurOpenId);
+        user.setGesperrt(gesperrt);
+        when(users.findByUsername(EMAIL)).thenReturn(user);
+        when(setup.isMagicLinkEnabled("salon")).thenReturn(true);
+        boolean darf = MyUserDetailsService.darf(user, Weg.EMAIL);
+        assertFalse(gesperrt && darf);
+
+        assertEquals(Start.GESENDET, starten().start(), "the page never tells");
+        verify(sender, darf ? timeout(5000) : after(300).never()).sendSystemMail(any(), any(), any(), any(), anyBoolean());
+        offen();
+        Pruefung erwartet = darf ? Pruefung.OK : Pruefung.NICHT_MOEGLICH;
+        assertEquals(erwartet, service.mitCode(VORGANG, CODE).pruefung());
+        assertEquals(erwartet, service.mitLink("link").pruefung());
     }
 
     @Test

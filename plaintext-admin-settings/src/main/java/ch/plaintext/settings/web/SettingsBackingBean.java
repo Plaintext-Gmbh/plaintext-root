@@ -203,6 +203,8 @@ public class SettingsBackingBean implements Serializable {
                              selected.getValueType(), selected.getDescription());
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Einstellung gespeichert");
             loadData();
+        } catch (IllegalStateException e) { // Karte 3425: refused with a sentence
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, FacesMessages.grund(e));
         } catch (Exception e) {
             log.error("Error saving setting", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, "Speichern fehlgeschlagen");

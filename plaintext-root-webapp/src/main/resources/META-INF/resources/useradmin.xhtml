@@ -306,6 +306,11 @@
                             <p:ajax process="@this" update=":fm:pwLabelZelle :fm:pwFeldZelle :fm:eintrag"/>
                         </p:selectBooleanCheckbox>
                         <h:outputText value=" #{i18n.t('Login nur über OIDC möglich')}" styleClass="pt-klein pt-leise"/>
+                        <!-- Karte 3425 (Daniel, 30.12.2026): passkeys for every account, so an exit at the provider alone is not enough -->
+                        <div class="pt-klein pt-leise">#{i18n.t('Kein Passwort. Ein eigener Passkey geht trotzdem: Bei einem Austritt das Konto auch hier sperren.')}</div>
+                        <h:panelGroup layout="block" id="passkeyAnzahl" styleClass="pt-klein" rendered="#{myUserBackingBean.anzahlPasskeys gt 0}">
+                            <strong>#{i18n.t('Dieses Konto hat Passkeys:')} #{myUserBackingBean.anzahlPasskeys}</strong>
+                        </h:panelGroup>
                     </h:panelGroup>
 
                     <!-- Both cells ALWAYS stay in the grid (only their content depends on the checkbox);
@@ -313,10 +318,10 @@
                          two-column panelGrid, as happened in setup.xhtml. -->
                     <h:panelGroup id="pwLabelZelle">
                         <h:outputText value="#{i18n.t('Passwort')}:"
-                                      rendered="#{not myUserBackingBean.selected.passwordless}"/>
+                                      rendered="#{not myUserBackingBean.selected.passwordless and myUserBackingBean.passwortWeg}"/>
                     </h:panelGroup>
                     <h:panelGroup id="pwFeldZelle">
-                      <h:panelGroup rendered="#{not myUserBackingBean.selected.passwordless}">
+                      <h:panelGroup rendered="#{not myUserBackingBean.selected.passwordless and myUserBackingBean.passwortWeg}">
                         <p:password size="45" value="#{myUserBackingBean.selected.password}" required="#{(myUserBackingBean.myUserPw == null or myUserBackingBean.myUserPw == '') and not myUserBackingBean.selected.passwordless}" requiredMessage="#{i18n.t('Passwort ist bei einem neuen Benutzer erforderlich')}"/>
                         <h:outputText value="&#x2705; #{i18n.t('Passwort gesetzt')}"
                                       rendered="#{not empty myUserBackingBean.myUserPw and myUserBackingBean.myUserPw.startsWith('$2a$')}"
@@ -325,6 +330,8 @@
                                       rendered="#{empty myUserBackingBean.myUserPw or not myUserBackingBean.myUserPw.startsWith('$2a$')}"
                                       styleClass="block mt-1 pt-klein pt-text-warnung"/>
                       </h:panelGroup>
+                      <h:outputText value="#{i18n.t('Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.')}"
+                                    rendered="#{not myUserBackingBean.passwortWeg}" styleClass="pt-klein pt-leise"/>
                     </h:panelGroup>
 
                     <h:outputText value="#{i18n.t('Rollen')}:"/>

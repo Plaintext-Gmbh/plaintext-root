@@ -73,88 +73,159 @@
                     <!-- Karte 3388: a way that is off is missing on the login page and refused by the server (AnmeldeWegeFilter). -->
                     <h3>#{i18n.t('Wege auf der Login-Seite')}</h3>
                     <small>#{i18n.t('Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.')}</small>
+                    <!-- Karte 3425: these switches count at once and show what works, not what is stored. What a way lacks is
+                         asked for right here (AnmeldeWege.fehlt); the button «Speichern» below does not touch them. -->
+                    <h:panelGroup id="wege" layout="block">
                     <!-- Karte 3388 (Teil 2): passkeys never count as a usable way, so this switch is free of the lockout check -->
                     <div class="pt-einst-zeile">
                         <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('Passkey')}"/>
-                            <small>#{i18n.t('Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Benutzer», darum zählt der Weg beim Aussperr-Schutz nicht.')}</small>
-                            <h:panelGroup rendered="#{setupBackingBean.passkeyAdresse == null}">
-                                <small class="pt-text-fehler">#{i18n.t('Es fehlt die Adresse der Instanz (plaintext.login.passkey.adresse oder plaintext.app.ownhost). Ohne sie bleibt der Weg aus.')}</small>
-                            </h:panelGroup>
+                            <p:outputLabel for="passkeyLoginEnabled" value="#{i18n.t('Passkey')}"/>
+                            <small>#{i18n.t('Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Profil», darum zählt der Weg beim Aussperr-Schutz nicht.')}</small>
                             <h:panelGroup rendered="#{setupBackingBean.passkeyAdresse != null}">
                                 <small>#{i18n.t('Gilt nur unter der Adresse')} #{setupBackingBean.passkeyAdresse}. #{i18n.t('Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.')}</small>
                             </h:panelGroup>
+                            <h:panelGroup id="passkeyHinweis" layout="block" styleClass="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis" rendered="#{setupBackingBean.hinweis('PASSKEY') == 'ADRESSE'}">
+                                <p><strong>#{i18n.t('Es fehlt die Adresse dieser Instanz. Geben Sie sie hier an, dann ist der Weg sofort offen.')}</strong></p>
+                                    <p:outputLabel for="passkeyAdresse" value="#{i18n.t('Adresse dieser Instanz')} *"/>
+                                    <p:inputText id="passkeyAdresse" value="#{setupBackingBean.passkeyEingabe}" type="url" maxlength="200" placeholder="https://app.example.com"/>
+                                    <small>#{i18n.t('Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.')}</small>
+                                    <h:panelGroup layout="block" rendered="#{setupBackingBean.passkeyRueckfrage != null}">
+                                        <h:panelGroup layout="block" styleClass="pt-text-fehler" rendered="#{setupBackingBean.passkeyRueckfrage.andereSeite()}">
+                                            <strong>#{i18n.t('Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter')} #{setupBackingBean.passkeyRueckfrage.origin()}</strong>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" styleClass="pt-text-fehler" rendered="#{setupBackingBean.passkeyRueckfrage.betroffen() gt 0}">
+                                            <strong>#{i18n.t('Bestehende Passkeys, die danach nicht mehr funktionieren:')} #{setupBackingBean.passkeyRueckfrage.betroffen()}</strong>
+                                        </h:panelGroup>
+                                        <p:commandButton id="passkeyTrotzdem" value="#{i18n.t('Trotzdem speichern')}" icon="pi pi-exclamation-triangle" styleClass="ui-button-danger"
+                                                         actionListener="#{setupBackingBean.passkeyMitAdresse(true)}" process="passkeyAdresse @this" update="wege"/>
+                                    </h:panelGroup>
+                                    <p:commandButton id="passkeySpeichern" value="#{i18n.t('Speichern und einschalten')}" icon="pi pi-check" rendered="#{setupBackingBean.passkeyRueckfrage == null}"
+                                                     actionListener="#{setupBackingBean.passkeyMitAdresse(false)}" process="passkeyAdresse @this" update="wege"/>
+                                <h:panelGroup rendered="#{setupBackingBean.wartet('PASSKEY')}">
+                                    <p>#{i18n.t('Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.')}
+                                        <p:commandLink id="vergiss_passkeyHinweis" value="#{i18n.t('Ausgeschaltet lassen')}" actionListener="#{setupBackingBean.vergiss('PASSKEY')}"
+                                                       process="@this" update="wege"/></p>
+                                </h:panelGroup>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{setupBackingBean.passkeyLoginEnabled and not setupBackingBean.passkeyAdresseFest and not setupBackingBean.passkeyAendern}">
+                                <p:commandLink id="passkeyAendern" value="#{i18n.t('Adresse ändern')}" actionListener="#{setupBackingBean.aenderePasskeyAdresse()}" process="@this" update="wege"/>
+                            </h:panelGroup>
+                            <h:panelGroup id="passkeyNeu" layout="block" styleClass="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis" rendered="#{setupBackingBean.passkeyAendern}">
+                                    <p:outputLabel for="passkeyNeueAdresse" value="#{i18n.t('Adresse dieser Instanz')} *"/>
+                                    <p:inputText id="passkeyNeueAdresse" value="#{setupBackingBean.passkeyEingabe}" type="url" maxlength="200" placeholder="https://app.example.com"/>
+                                    <small>#{i18n.t('Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.')}</small>
+                                    <h:panelGroup layout="block" rendered="#{setupBackingBean.passkeyRueckfrage != null}">
+                                        <h:panelGroup layout="block" styleClass="pt-text-fehler" rendered="#{setupBackingBean.passkeyRueckfrage.andereSeite()}">
+                                            <strong>#{i18n.t('Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter')} #{setupBackingBean.passkeyRueckfrage.origin()}</strong>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" styleClass="pt-text-fehler" rendered="#{setupBackingBean.passkeyRueckfrage.betroffen() gt 0}">
+                                            <strong>#{i18n.t('Bestehende Passkeys, die danach nicht mehr funktionieren:')} #{setupBackingBean.passkeyRueckfrage.betroffen()}</strong>
+                                        </h:panelGroup>
+                                        <p:commandButton id="passkeyNeueTrotzdem" value="#{i18n.t('Trotzdem speichern')}" icon="pi pi-exclamation-triangle" styleClass="ui-button-danger"
+                                                         actionListener="#{setupBackingBean.passkeyMitAdresse(true)}" process="passkeyNeueAdresse @this" update="wege"/>
+                                    </h:panelGroup>
+                                    <p:commandButton id="passkeyNeueSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check" rendered="#{setupBackingBean.passkeyRueckfrage == null}"
+                                                     actionListener="#{setupBackingBean.passkeyMitAdresse(false)}" process="passkeyNeueAdresse @this" update="wege"/>
+                            </h:panelGroup>
                         </div>
-                        <p:toggleSwitch id="passkeyLoginEnabled" value="#{setupBackingBean.passkeyLoginEnabled}"/>
+                        <p:toggleSwitch id="passkeyLoginEnabled" value="#{setupBackingBean.passkeyLoginEnabled}">
+                            <p:ajax event="change" listener="#{setupBackingBean.schalte('PASSKEY')}" process="@this" update="wege"/>
+                        </p:toggleSwitch>
                     </div>
                     <div class="pt-einst-zeile">
                         <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('E-Mail-Adresse')}"/>
+                            <p:outputLabel for="emailLoginEnabled" value="#{i18n.t('E-Mail-Adresse')}"/>
                             <small>#{i18n.t('Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.')}</small>
-                            <h:panelGroup rendered="#{setupBackingBean.systemMailAccountId == null}">
-                                <small class="pt-text-fehler">#{i18n.t('Es fehlt ein System-Mailkonto. Unten auswählen, dann lässt sich der Weg einschalten.')}</small>
-                            </h:panelGroup>
                             <h:panelGroup rendered="#{setupBackingBean.emailCode}">
                                 <small>#{i18n.t('Diese Instanz meldet immer per E-Mail an (plaintext.login.art).')}</small>
                             </h:panelGroup>
+                            <h:panelGroup rendered="#{setupBackingBean.emailLoginEnabled and setupBackingBean.mailkontoWeg}">
+                                <small class="pt-text-fehler">#{i18n.t('Das gewählte System-Mailkonto gibt es nicht mehr, oder es ist inaktiv. Wählen Sie unten ein anderes.')}</small>
+                            </h:panelGroup>
+                            <ui:include src="/includes/setup-mailkonto.xhtml">
+                                <ui:param name="schalter" value="EMAIL"/>
+                                <ui:param name="kennung" value="emailLogin"/>
+                            </ui:include>
                         </div>
-                        <p:toggleSwitch id="emailLoginEnabled" value="#{setupBackingBean.emailLoginEnabled}" disabled="#{setupBackingBean.emailCode}"/>
+                        <p:toggleSwitch id="emailLoginEnabled" value="#{setupBackingBean.emailLoginEnabled}" disabled="#{setupBackingBean.emailCode}">
+                            <p:ajax event="change" listener="#{setupBackingBean.schalte('EMAIL')}" process="@this" update="wege"/>
+                        </p:toggleSwitch>
                     </div>
+                    <h:panelGroup layout="block" rendered="#{setupBackingBean.emailLoginEnabled and not setupBackingBean.passwordManagementEnabled}">
+                    <ui:include src="/includes/setup-unterpunkt.xhtml">
+                        <ui:param name="schalter" value="REGISTRIERUNG"/>
+                        <ui:param name="kennung" value="registrierungEmail"/>
+                        <ui:param name="feld" value="selfRegistrationEnabled"/>
+                        <ui:param name="titel" value="Selbst-Registrierung"/>
+                        <ui:param name="text" value="Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate."/>
+                    </ui:include>
+                    </h:panelGroup>
                     <div class="pt-einst-zeile">
                         <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('Benutzername und Passwort')}"/>
+                            <p:outputLabel for="passwordManagementEnabled" value="#{i18n.t('Benutzername und Passwort')}"/>
                             <small>#{i18n.t('Aus: Auch «Passwort vergessen» und «Passwort ändern» fallen weg.')}</small>
                             <h:panelGroup rendered="#{setupBackingBean.letzterWeg('PASSWORT')}">
                                 <small class="pt-text-fehler">#{i18n.t('Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.')}</small>
                             </h:panelGroup>
+                            <h:panelGroup id="formularHinweis" layout="block" styleClass="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis" rendered="#{setupBackingBean.hinweis('PASSWORT') == 'FORMULAR'}">
+                                <p><strong>#{i18n.t('Diese Instanz zeigt das Formular nicht (plaintext.login.form). Das ändert nur, wer den Server betreibt.')}</strong></p>
+                                <h:panelGroup rendered="#{setupBackingBean.wartet('PASSWORT')}">
+                                    <p>#{i18n.t('Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.')}
+                                        <p:commandLink id="vergiss_formularHinweis" value="#{i18n.t('Ausgeschaltet lassen')}" actionListener="#{setupBackingBean.vergiss('PASSWORT')}"
+                                                       process="@this" update="wege"/></p>
+                                </h:panelGroup>
+                            </h:panelGroup>
                         </div>
-                        <p:toggleSwitch id="passwordManagementEnabled" value="#{setupBackingBean.passwordManagementEnabled}"/>
+                        <p:toggleSwitch id="passwordManagementEnabled" value="#{setupBackingBean.passwordManagementEnabled}">
+                            <p:ajax event="change" listener="#{setupBackingBean.schalte('PASSWORT')}" process="@this" update="wege"/>
+                        </p:toggleSwitch>
                     </div>
+                    <h:panelGroup layout="block" rendered="#{setupBackingBean.passwordManagementEnabled}">
+                    <ui:include src="/includes/setup-unterpunkt.xhtml">
+                        <ui:param name="schalter" value="RESET"/>
+                        <ui:param name="kennung" value="passwordResetLinkEnabled"/>
+                        <ui:param name="feld" value="passwordResetLinkEnabled"/>
+                        <ui:param name="titel" value="Passwort-Reset per Link"/>
+                        <ui:param name="text" value="«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse."/>
+                    </ui:include>
+                    <ui:include src="/includes/setup-unterpunkt.xhtml">
+                        <ui:param name="schalter" value="REGISTRIERUNG"/>
+                        <ui:param name="kennung" value="selfRegistrationEnabled"/>
+                        <ui:param name="feld" value="selfRegistrationEnabled"/>
+                        <ui:param name="titel" value="Selbst-Registrierung"/>
+                        <ui:param name="text" value="Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate."/>
+                    </ui:include>
+                    </h:panelGroup>
                     <div class="pt-einst-zeile">
                         <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('OpenID Connect')}"/>
+                            <p:outputLabel for="oidcLoginEnabled" value="#{i18n.t('OpenID Connect')}"/>
                             <small>#{i18n.t('Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.')}</small>
-                            <h:panelGroup rendered="#{empty oidcConfigService.activeConfigs}">
-                                <small class="pt-text-fehler">#{i18n.t('Kein aktiver Anbieter.')} <a href="oidcconfig.html">#{i18n.t('Anbieter einrichten')}</a></small>
-                            </h:panelGroup>
                             <h:panelGroup rendered="#{not empty oidcConfigService.activeConfigs}">
                                 <small>#{oidcConfigService.activeConfigs.size()} #{i18n.t('aktive Anbieter.')} <a href="oidcconfig.html">#{i18n.t('Anbieter verwalten')}</a></small>
                             </h:panelGroup>
                             <h:panelGroup rendered="#{setupBackingBean.letzterWeg('OIDC')}">
                                 <small class="pt-text-fehler">#{i18n.t('Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.')}</small>
                             </h:panelGroup>
+                            <h:panelGroup id="oidcHinweis" layout="block" styleClass="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis" rendered="#{setupBackingBean.hinweis('OIDC') == 'ANBIETER'}">
+                                <p><strong>#{i18n.t('Es fehlt ein aktiver Anbieter. Richten Sie zuerst einen ein.')}</strong> <a href="oidcconfig.html">#{i18n.t('Anbieter einrichten')}</a></p>
+                                <h:panelGroup rendered="#{setupBackingBean.wartet('OIDC')}">
+                                    <p>#{i18n.t('Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.')}
+                                        <p:commandLink id="vergiss_oidcHinweis" value="#{i18n.t('Ausgeschaltet lassen')}" actionListener="#{setupBackingBean.vergiss('OIDC')}"
+                                                       process="@this" update="wege"/></p>
+                                </h:panelGroup>
+                            </h:panelGroup>
                         </div>
-                        <p:toggleSwitch id="oidcLoginEnabled" value="#{setupBackingBean.oidcLoginEnabled}"/>
+                        <p:toggleSwitch id="oidcLoginEnabled" value="#{setupBackingBean.oidcLoginEnabled}">
+                            <p:ajax event="change" listener="#{setupBackingBean.schalte('OIDC')}" process="@this" update="wege"/>
+                        </p:toggleSwitch>
                     </div>
+                    </h:panelGroup>
                     <h:panelGroup rendered="#{setupBackingBean.notzugang}">
                         <p class="pt-text-fehler">
                             <i class="pi pi-exclamation-triangle mr-1"/>
                             #{i18n.t('Notzugang ist an: ROOT-Konten melden sich mit Passwort an, auch wenn der Weg aus ist. Nach der Reparatur plaintext.login.notzugang wieder ausschalten.')}
                         </p>
                     </h:panelGroup>
-
-                    <!-- Karte 3388 (Entscheid Daniel 29.12.2026): the former block «Zugang» of the tenant page, now for the whole application -->
-                    <h3>#{i18n.t('Konto und Passwort')}</h3>
-                    <div class="pt-einst-zeile">
-                        <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('Selbst-Registrierung')}"/>
-                            <small>#{i18n.t('Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.')}</small>
-                            <h:panelGroup rendered="#{setupBackingBean.systemMailAccountId == null}">
-                                <small class="pt-text-fehler">#{i18n.t('Ohne System-Mailkonto (unten) geht keine Mail hinaus.')}</small>
-                            </h:panelGroup>
-                        </div>
-                        <p:toggleSwitch id="selfRegistrationEnabled" value="#{setupBackingBean.selfRegistrationEnabled}"/>
-                    </div>
-                    <div class="pt-einst-zeile">
-                        <div>
-                            <p:outputLabel for="@next" value="#{i18n.t('Passwort-Reset per Link')}"/>
-                            <small>#{i18n.t('«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.')}</small>
-                            <h:panelGroup rendered="#{setupBackingBean.systemMailAccountId == null}">
-                                <small class="pt-text-fehler">#{i18n.t('Ohne System-Mailkonto (unten) geht keine Mail hinaus.')}</small>
-                            </h:panelGroup>
-                        </div>
-                        <p:toggleSwitch id="passwordResetLinkEnabled" value="#{setupBackingBean.passwordResetLinkEnabled}"/>
-                    </div>
 
                     <h3>#{i18n.t('Weitere Einstellungen')}</h3>
                     <div class="pt-einst-zeile">
@@ -195,7 +266,7 @@
                     </div>
                     <p:commandButton id="anmeldungSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
                                      actionListener="#{setupBackingBean.saveLoginSettings()}" update="anmeldung"
-                                     process="passkeyLoginEnabled emailLoginEnabled passwordManagementEnabled oidcLoginEnabled selfRegistrationEnabled passwordResetLinkEnabled oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
+                                     process="oidcAutoRedirect totpEnabled systemMailAccountId rootUserEnabled @this"/>
                 </h:panelGroup>
             </details>
 

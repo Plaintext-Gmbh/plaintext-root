@@ -7,6 +7,7 @@ import ch.plaintext.oidc.entity.OidcConfig;
 import ch.plaintext.oidc.repository.OidcConfigRepository;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeRahmen;
+import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
 import ch.plaintext.testsupport.EmbeddedPg;
@@ -43,6 +44,7 @@ import java.util.regex.Pattern;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -68,6 +70,8 @@ class EmailAnmeldungPlaywrightIT {
     int port;
     @Autowired
     SetupConfigService setup;
+    @Autowired
+    ch.plaintext.boot.plugins.security.persistence.MyUserRepository konten;
     @Autowired
     JdbcTemplate jdbc;
     @Autowired
@@ -323,5 +327,55 @@ class EmailAnmeldungPlaywrightIT {
             p.locator("summary").click();
             assertTrue(p.locator("main section").innerText().matches("(?s)(?!.*(\\bSie\\b|\\bE-Mail\\b|\\bund\\b)).*"), p.locator("main section").innerText());
         }
+    }
+
+    /** Karte 3425: password off on such an instance: registration stands below «E-Mail-Adresse», shown and in effect. */
+    @Test
+    void passwortAus_selbstRegistrierungStehtBeiEmailUndWirkt() throws Exception {
+        setup.speichereAppweit("default", c -> c.setPasswordResetLinkEnabled(true));
+        try {
+            MyUserEntity root = new MyUserEntity();
+            root.setUsername("as-root@example.com");
+            root.setPassword("");
+            root.setMandat("default");
+            root.addRole("ROOT");
+            konten.save(root);
+            Page p = handy("de-CH", ColorScheme.LIGHT);
+            meldeAn(p, "as-root@example.com");
+            p.navigate(url("/setup.html"));
+            p.locator("summary").getByText("Anmeldung", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).click();
+            assertThat(p.locator("#fm\\:selfRegistrationEnabled_input")).isChecked();
+            assertThat(p.locator("#fm\\:passwordResetLinkEnabled_input")).isChecked();
+            assertThat(p.locator("#fm\\:registrierungEmail")).hasCount(0);
+            // no reload: the page follows the switch
+            p.click("#fm\\:passwordManagementEnabled .ui-toggleswitch-slider");
+            assertThat(p.locator("#fm\\:registrierungEmail_input")).isChecked();
+            assertThat(p.locator("#fm\\:selfRegistrationEnabled")).hasCount(0);
+            assertThat(p.locator("#fm\\:passwordResetLinkEnabled")).hasCount(0);
+            meldeAn(handy("de-CH", ColorScheme.LIGHT), "neu3425@example.com");
+            assertNotNull(konten.findByUsername("neu3425@example.com"));
+
+            p.click("#fm\\:registrierungEmail .ui-toggleswitch-slider");
+            assertThat(p.locator("#fm\\:registrierungEmail_input")).not().isChecked();
+            p.waitForCondition(() -> !setup.isSelfRegistrationEnabled("default"));
+
+            assertFalse(setup.isPasswordResetLinkEnabled("default"));
+            p.click("#fm\\:passwordManagementEnabled .ui-toggleswitch-slider");
+            assertThat(p.locator("#fm\\:passwordResetLinkEnabled_input")).isChecked(); // stored, shown again
+            assertThat(p.locator("#fm\\:selfRegistrationEnabled_input")).not().isChecked();
+        } finally {
+            setup.speichereAppweit("default", c -> {
+                c.setPasswordManagementEnabled(true);
+                c.setPasswordResetLinkEnabled(false);
+            });
+        }
+    }
+
+    private void meldeAn(Page p, String adresse) throws Exception {
+        p.navigate(url("/login.html"));
+        p.locator("#email").fill(adresse);
+        p.keyboard().press("Enter");
+        p.locator("#code").fill(mail("([0-9]{3} [0-9]{3})</p>"));
+        p.waitForURL("**/myuser.html?wahl=7");
     }
 }
