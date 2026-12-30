@@ -29,6 +29,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextImpl;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.webauthn.api.Bytes;
@@ -105,8 +106,8 @@ class MeinProfilSeiteTest {
 
     private static void anmelden(String... rechte) {
         var liste = AuthorityUtils.createAuthorityList(rechte);
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(new User(ANNA, "x", true, true, true, false, liste), null, liste));
+        SecurityContextHolder.setContext(new SecurityContextImpl(
+                new UsernamePasswordAuthenticationToken(new User(ANNA, "x", true, true, true, false, liste), null, liste)));
     }
 
     private MvcResult sende(String aktion, String... felder) throws Exception {
