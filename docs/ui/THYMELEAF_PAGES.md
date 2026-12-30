@@ -58,7 +58,7 @@ attribute would store it in the session (`ApiTokenSeite`).
 | Block | Use |
 |---|---|
 | `kopf(titel, untertitel, aktion)` | page header with one main action; without one pass `~{}`, never `null` |
-| `leer(text, weg)`, `blaettern(blatt, adresse)` | empty list, pages of a list (`Blatt.von(list, seite, zeilen)`) |
+| `leer(text, weg)`, `blaettern(blatt, adresse)` | empty list, pages of a list (`Blatt.von(list, seite, zeilen)`); parameters in `adresse` stay, their values already encoded |
 | `dialog(titel, zurueck, inhalt)` | dialog with ✕ at the top right; `zurueck` is the address without the dialog. On the phone the title and the closing `.pt-reihe` stay visible: put the buttons last, directly in the dialog, its form or its one wrapping element |
 | `datum(feld)` | date as TT.MM.JJJJ on every device, with the calendar of the browser; needs `Formular.binde` |
 | `fehler(feld)` | error below a field |

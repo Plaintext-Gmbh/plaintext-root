@@ -13,14 +13,13 @@
     <p class="pt-leer-weg" th:text="${weg}"></p>
 </div>
 
-<!--/* blatt: ch.plaintext.boot.web.Blatt; adresse: Pfad der Seite mit Parametern seite und zeilen */-->
+<!--/* blatt: ch.plaintext.boot.web.Blatt; adresse: Pfad der Seite, eigene Parameter wie ?filter=x bleiben; seite und zeilen kommen dazu.
+      Kein Formular um die Auswahl: ein GET-Formular verwirft die Parameter seiner Adresse. */-->
 <nav th:fragment="blaettern(blatt, adresse)" th:if="${blatt.total > 20}" class="pt-reihe pt-blaettern" th:aria-label="${i18n.text('Blättern')}">
     <a th:if="${blatt.nr > 1}" class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Vorige Seite')}" th:href="@{${adresse}(seite=${blatt.nr - 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-left"></i></a>
     <span th:text="|${blatt.nr} / ${blatt.letztes} (${blatt.total})|"></span>
     <a th:if="${blatt.nr < blatt.letztes}" class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Nächste Seite')}" th:href="@{${adresse}(seite=${blatt.nr + 1},zeilen=${blatt.groesse})}"><i class="pi pi-angle-right"></i></a>
-    <form method="get" th:action="@{${adresse}}" hx-trigger="change">
-        <select name="zeilen" th:aria-label="${i18n.text('Zeilen pro Seite')}"><option th:each="n : ${ {20, 50, 100} }" th:text="${n}" th:selected="${n == blatt.groesse}"></option></select>
-    </form>
+    <select name="zeilen" th:hx-get="@{${adresse}}" hx-push-url="true" th:aria-label="${i18n.text('Zeilen pro Seite')}"><option th:each="n : ${ {20, 50, 100} }" th:text="${n}" th:selected="${n == blatt.groesse}"></option></select>
 </nav>
 
 <!--/* zurueck: Adresse der Seite ohne Dialog, Ziel von ✕ und Esc; «Abbrechen» der Seite zeigt auf dieselbe */-->
