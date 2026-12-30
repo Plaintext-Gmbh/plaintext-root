@@ -45,7 +45,8 @@ graph LR
 - **Password off** means nobody sets, changes or resets one, neither on the page nor by a request sent by hand: profile, «Passwort
   vergessen», links sent before, the user administration (a new account goes without), and the page behind the link of a
   registration or invitation, which then creates the account without asking for a password. The forced change waits: there is no
-  form for it, so emergency access is not blocked. Stored passwords stay and work again when the way is back on.
+  form for it, so emergency access is not blocked. Stored passwords stay and work again when the way is back on. Switching it
+  off on the page ends «angemeldet bleiben» for every account, whichever way it came from; open sessions stay.
 - **Second factor.** It is asked after password, e-mail and OpenID Connect, so it stays in effect with the password off.
 - **Existing instances keep their behaviour** after the update: password as before, OpenID on, e-mail on where a tenant has the
   magic link on, otherwise off (`EMAIL_LOGIN_ENABLED` is empty in old rows and follows the magic link until ROOT saves the switch

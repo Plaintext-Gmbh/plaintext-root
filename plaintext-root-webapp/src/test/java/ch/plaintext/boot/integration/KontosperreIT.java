@@ -11,6 +11,7 @@ import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
 import ch.plaintext.boot.plugins.security.service.KontosperreService;
 import ch.plaintext.boot.plugins.security.service.KontosperreService.Ergebnis;
+import ch.plaintext.settings.PasswortWegAusEvent;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.service.SetupConfigService;
 import ch.plaintext.testsupport.EmbeddedPg;
@@ -23,6 +24,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.security.authentication.ott.GenerateOneTimeTokenRequest;
@@ -102,6 +104,8 @@ class KontosperreIT {
     AnmeldedatenWiderruf widerruf;
     @Autowired
     TransactionTemplate transaktion;
+    @Autowired
+    ApplicationEventPublisher ereignisse;
 
     private MyUserEntity konto;
 
@@ -221,6 +225,24 @@ class KontosperreIT {
         nurInDerDatenbankSperren();
 
         assertThat(b.angemeldet()).isFalse();
+    }
+
+    /** Karte 3393: the password way goes off. Remembered sign-ins of every account end, open sessions stay. */
+    @Test
+    void passwortWegAus_beendetAngemeldetBleibenAllerKonten() throws Exception {
+        Browser gemerkt = new Browser();
+        gemerkt.passwort(konto.getUsername(), PASSWORT);
+        gemerkt.vergiss("JSESSIONID");
+        assertThat(gemerkt.angemeldet()).as("Positivkontrolle: das Cookie meldet an").isTrue();
+        gemerkt.vergiss("JSESSIONID");
+        Browser offen = new Browser();
+        offen.passwort(anlegen("user").getUsername(), PASSWORT);
+
+        ereignisse.publishEvent(new PasswortWegAusEvent());
+
+        assertThat(gemerkt.angemeldet()).isFalse();
+        assertThat(offen.angemeldet()).as("offene Sitzung").isTrue();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM persistent_logins", Integer.class)).isZero();
     }
 
     @Test

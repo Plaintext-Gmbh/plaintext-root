@@ -7,6 +7,7 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.settings.ISettingsService;
+import ch.plaintext.settings.PasswortWegAusEvent;
 import jakarta.faces.application.FacesMessage;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.settings.entity.SetupConfig;
@@ -15,6 +16,7 @@ import ch.plaintext.settings.service.BrandingService;
 import ch.plaintext.settings.service.SetupConfigService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 import org.mockito.MockedStatic;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -140,6 +142,33 @@ class SetupBackingBeanRechteTest {
         assertFalse(alpha.isPasswordManagementEnabled() || standard.isPasswordManagementEnabled());
         assertFalse(alpha.isTotpEnabled(), "wartet auf «Speichern»");
         assertTrue(bean.isTotpEnabled(), "die offene Eingabe bleibt stehen");
+    }
+
+    /** Karte 3393: «angemeldet bleiben» ends with the password way, before the switch is stored; a refused or another switch ends nothing. */
+    @Test
+    void passwortAusBeendetGemerkteAnmeldungen() {
+        ApplicationContext kontext = mock(ApplicationContext.class);
+        ReflectionTestUtils.setField(bean, "applicationContext", kontext);
+        alsRootMitAllenWegen();
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.setOidcLoginEnabled(false);
+            bean.schalte("OIDC");
+            bean.setPasswordManagementEnabled(true);
+            bean.schalte("PASSWORT");
+            doThrow(new IllegalStateException("abgelehnt")).when(wege).pruefeSchalter(eq(false), anyBoolean(), anyBoolean(), any());
+            bean.setPasswordManagementEnabled(false);
+            bean.schalte("PASSWORT");
+            verify(kontext, never()).publishEvent(any(Object.class));
+
+            doNothing().when(wege).pruefeSchalter(eq(false), anyBoolean(), anyBoolean(), any());
+            clearInvocations(repository);
+            bean.setPasswordManagementEnabled(false);
+            bean.schalte("PASSWORT");
+        }
+        InOrder reihenfolge = inOrder(kontext, repository);
+        reihenfolge.verify(kontext).publishEvent(new PasswortWegAusEvent());
+        reihenfolge.verify(repository, atLeastOnce()).save(any());
+        assertFalse(standard.isPasswordManagementEnabled());
     }
 
     /** Karte 3425: registration and password link count at once too, and ask for the mail account like the e-mail way. */
