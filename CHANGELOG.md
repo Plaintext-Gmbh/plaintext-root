@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.240.0] - 2026-12-30
+
 ### Fixed
 - Karte 3419: with a remembered language (cookie `plaintext-lang`) and no session the login page broke off before its
   form. The CSRF token, and with it the session, now exists before a JSF page is sent (`CsrfVorRendern`).
