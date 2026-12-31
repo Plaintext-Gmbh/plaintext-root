@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.245.0] - 2026-12-31
+
 ### Changed
 - Karte 3426: a link can open the settings with a system mail account preselected (`setup.html?mailkonto=<id>`). It is stored only with
   «Speichern».
