@@ -20,6 +20,8 @@ exhaustive.
   overwriting the change.
 - Karte 3448: the settings pages write only what changed; an untouched field is no longer written into the tenant. Creating a key that
   already exists in the tenant is refused. A logo is uploaded with «Speichern», no longer right after choosing the file.
+- Karte 3448: the settings pages hide the value of a setting whose key names a password, token, API key or other secret; an empty field
+  keeps it, emptying it is an action of its own.
 - Karte 3448: the JSON download of an OIDC provider contains the saved state, not what is still unsaved in the dialog.
 - Karte 3448: the converted pages share spacing, buttons and headings. On the phone the main action fills the width, «Speichern» of a long
   dialog stays in view and a value without content is left out. German pages say «Vorlage überschreiben», «Standardtext» and
@@ -29,10 +31,6 @@ exhaustive.
 - Karte 3448: the first requests of a new session may arrive at the same time without ending it.
 - Karte 3448: an invalid cron expression is no longer stored, menu control keeps entries that have no counterpart in the menu, and a
   failed deletion of a Flyway history entry is reported.
-
-### Security
-- Karte 3448: the value of a setting whose key names a password, token, API key or other secret is no longer shown on the settings pages
-  or written to the log. An empty field keeps it, emptying it is an action of its own.
 
 ## [3.251.0] - 2026-12-31
 
