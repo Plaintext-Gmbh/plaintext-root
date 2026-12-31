@@ -16,8 +16,8 @@ exhaustive.
 - Karte 3448: the pages under Admin and Root run without JSF, in the design of «API Token»: addresses, deep links, debug, tenants, both
   settings pages, tokens, sessions, Flyway, deletion life cycle, mail texts, OIDC providers, menu diagnosis, menu control, cron,
   translations and data management. Addresses, menu entries, roles and everybody's table settings stay; no function is lost.
-- Karte 3448: settings, tenants and data management refuse a form that was open while somebody else changed the entry, instead of
-  overwriting the change.
+- Karte 3448: settings, tenants and data management refuse a form that was open while somebody else changed the entry, so that
+  the change is kept.
 - Karte 3448: the settings pages write only what changed; an untouched field is no longer written into the tenant. Creating a key that
   already exists in the tenant is refused. A logo is uploaded with «Speichern», no longer right after choosing the file.
 - Karte 3448: the settings pages hide the value of a setting whose key names a password, token, API key or other secret; an empty field

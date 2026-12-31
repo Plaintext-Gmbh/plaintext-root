@@ -12,7 +12,7 @@ graph LR
     R --> G["whole application<br/>Home, dashboard, sign-in,<br/>all keys"]
 ```
 
-- **Rights** are checked in the controllers, not only by hiding: `AdminEinstellungenSeite` (`TopbarJeMandat.isSetzbar`: ADMIN or ROOT, tenant
+- **Rights** are checked in the controllers: `AdminEinstellungenSeite` (`TopbarJeMandat.isSetzbar`: ADMIN or ROOT, tenant
   `global` only ROOT; logo, footer and language switch only ROOT) and `SetupSeite` (ROOT at every display and every action).
 - **Only changes are written.** The page sends what it showed (`war_…`) next to what was entered; an untouched field keeps following its default.
 - **Secrets:** `Geheim` recognises them by the end of the key (password, token, secret, API key, private key, credentials). Such a value reaches

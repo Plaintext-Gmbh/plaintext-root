@@ -7,7 +7,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 |-------|-------|----------|
 | 2026-12-31 | 3448 | `SetupSeite`, `AdminEinstellungenSeite` (admin-settings) and `StartseiteSetup` (webapp) replace the settings pages and their beans. `Geheim` decides which value stays hidden, `Eingaben` what changed. Old addresses lead on. No migration |
 | 2026-12-31 | 3448 | `MandateSeite` replaces `mandate.xhtml` and `MandateBackingBean`; the users are an adjustable table `mandate`, the rules of removing a tenant are unchanged. The tests of `pt:zeilenFeld` and the row key moved to the test page `nosec/zeilen-probe.xhtml` |
-| 2026-12-31 | 3448 | `MandatAdressenSeite`, `DeepLinkSeite` and `DebugSeite` replace their xhtml pages and beans. The server on the debug page comes from `EigeneAdresse`, no longer from the request |
+| 2026-12-31 | 3448 | `MandatAdressenSeite`, `DeepLinkSeite` and `DebugSeite` replace their xhtml pages and beans. The server on the debug page comes from `EigeneAdresse` |
 | 2026-12-31 | 3448 | Token lists, sessions, Flyway, deletion life cycle and mail texts are Thymeleaf pages; an entry is only looked up in the list the caller may see. The tenant has to be typed next to the button of the same tenant before offboarding and deletion |
 | 2026-12-31 | 3448 | `OidcConfigSeite` replaces the OIDC provider page; an empty secret field keeps the stored value |
 | 2026-12-31 | 3448 | `MenuDiagnoseSeite`, `CronSeite`, `MandateMenuSeite`, `MandateMenuDetailSeite`, `MenuAnleitungSeite`, `UebersetzungenSeite` and `DatenverwaltungSeite` (`AdminEntitiesSeite`, `RootEntitiesSeite`) replace the backing beans, the converter and the xhtml pages. The preview of the next cron runs looks ahead ten years at most |
