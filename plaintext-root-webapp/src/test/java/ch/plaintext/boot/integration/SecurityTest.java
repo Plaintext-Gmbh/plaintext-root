@@ -772,7 +772,7 @@ class SecurityTest {
     @Test
     void gesperrteSeiteBleibtInJederSchreibweiseGesperrt() {
         AngemeldeteSession session = meldeAn(GUARD_USER, GUARD_PASSWORD, "user");
-        for (String pfad : new String[]{"/oidcconfig.xhtml", "/oidcconfig.xhtm%6c", "/faces/oidcconfig.xhtml", "/faces/oidcconfig.xhtm%6c",
+        for (String pfad : new String[]{"/oidcconfig.html", "/oidcconfig.htm%6c", "/oidcconfig.xhtml", "/oidcconfig.xhtm%6c", "/faces/oidcconfig.xhtml", "/faces/oidcconfig.xhtm%6c",
                 "/faces/faces/oidcconfig.xhtml", "/setup.html", "/setup.htm%6c", "/admin-einstellungen.html", "/faces/sessions.xhtm%6c", "/demo.xhtm%6c"}) {
             ResponseEntity<String> antwort = lenientClient().post()
                     .uri(java.net.URI.create("http://localhost:" + port + pfad))
@@ -780,6 +780,10 @@ class SecurityTest {
                     .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                     .body("_csrf=" + session.csrfToken())
                     .retrieve().toEntity(String.class);
+            if (antwort.getStatusCode() == HttpStatus.FOUND) { // Karte 3448: the old address only leads to the new one, which is locked above
+                assertEquals("/oidcconfig.html", antwort.getHeaders().getLocation().getPath(), pfad);
+                continue;
+            }
             assertEquals(HttpStatus.FORBIDDEN, antwort.getStatusCode(), pfad);
         }
     }
