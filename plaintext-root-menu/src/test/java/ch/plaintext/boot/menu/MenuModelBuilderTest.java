@@ -773,6 +773,25 @@ class MenuModelBuilderTest {
             }
         }
 
+        /** An entry that does not come from the registry belongs to the rest, it must not take the whole menu down. */
+        @Test
+        void fremderEintragZaehltZumRest() {
+            AbstractMenuItem fremd = mock(AbstractMenuItem.class);
+            when(fremd.getTitle()).thenReturn("Fremd");
+            PrimefacesSubmenu ordner = new PrimefacesSubmenu(fremd);
+            ordner.getElements().add(new PrimefacesMenuItem(fremd));
+            for (Boolean an : new Boolean[]{false, true}) {
+                beans.clear();
+                menue("Zeiten", "", 1);
+                menue("Home", "", 2);
+                List<MenuElement> oben = baue(an, "de");
+                oben.add(0, ordner);
+                oben.add(0, new PrimefacesMenuItem(fremd));
+                menuModelBuilder.ordne(oben, () -> "de");
+                assertEquals(List.of("Home", "Fremd", "Fremd", "Zeiten"), beschriftung(oben));
+            }
+        }
+
         private List<String> kinder(List<MenuElement> elemente, int i) {
             return beschriftung(((PrimefacesSubmenu) elemente.get(i)).getElements());
         }

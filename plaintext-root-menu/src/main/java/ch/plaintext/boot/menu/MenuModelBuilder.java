@@ -197,7 +197,7 @@ public class MenuModelBuilder {
      * top level see {@link #ordne}. The matching name rule is {@code einstellungsseiteHeisstEinstellungen} in plaintext-root-archtests.
      */
     static int rang(MenuItemImpl item) {
-        String parent = item.getParent();
+        String parent = item == null ? null : item.getParent();
         if (parent == null || parent.isBlank() || item.isUnderRootMenu() || ADMIN_MENU_TITLE.equals(parent)) {
             return 0;
         }
@@ -212,7 +212,7 @@ public class MenuModelBuilder {
      * Karte 3435 (Daniel, 31.12.2026): Home, Root, Admin always on top. The rest keeps its order or, if ROOT switched it on,
      * goes by the title as shown. Runs on the finished model, so the choice among duplicate titles stays the same.
      */
-    private void ordne(List<MenuElement> oben, Supplier<String> sprache) {
+    void ordne(List<MenuElement> oben, Supplier<String> sprache) {
         if (einstellungen != null && Boolean.TRUE.equals(
                 einstellungen.getBoolean(SettingsKeys.MENUE_ALPHABETISCH, SettingsKeys.MANDAT_GLOBAL))) {
             String lang = sprache.get();
@@ -227,7 +227,7 @@ public class MenuModelBuilder {
         for (MenuElement e : elemente) {
             titel.put(e, collator.getCollationKey(
                     e instanceof PrimefacesSubmenu s ? s.getLabel() : String.valueOf(((PrimefacesMenuItem) e).getValue())));
-            if (e instanceof PrimefacesSubmenu s && !RAHMEN.contains(eintrag(e).getEffectiveMenuId())) {
+            if (e instanceof PrimefacesSubmenu s && rahmenPlatz(eintrag(e)) == RAHMEN.size()) {
                 alphabetisch(s.getElements(), collator);
             }
         }
@@ -235,10 +235,11 @@ public class MenuModelBuilder {
     }
 
     private static int rahmenPlatz(MenuItemImpl item) {
-        int platz = RAHMEN.indexOf(item.getEffectiveMenuId());
+        int platz = item == null ? -1 : RAHMEN.indexOf(item.getEffectiveMenuId());
         return platz < 0 ? RAHMEN.size() : platz;
     }
 
+    /** {@code null} for an entry that does not come from the registry; it belongs to the rest. */
     private static MenuItemImpl eintrag(MenuElement e) {
         return e instanceof PrimefacesSubmenu s ? s.getMenuItem() : ((PrimefacesMenuItem) e).getMenuItem();
     }
