@@ -482,7 +482,7 @@ class RootPagesPlaywrightIT {
         page.navigate(url("/mailtemplates.html"));
         page.waitForLoadState();
         assertTrue(page.url().contains("mailtemplates"), "ADMIN wurde umgeleitet nach " + page.url());
-        assertTrue(page.content().contains("Mailtext-Overrides"), "Mailtexte-Seite nicht gerendert");
+        assertTrue(page.locator("h1").innerText().contains("Mailtexte"), "Mailtexte-Seite nicht gerendert");
     }
 
     // ------------------------------------------------------------------ 7. sidecar cockpit (Karte 1413)

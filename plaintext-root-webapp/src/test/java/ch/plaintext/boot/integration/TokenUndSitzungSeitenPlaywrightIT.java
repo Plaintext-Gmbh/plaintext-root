@@ -11,6 +11,7 @@ import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.testsupport.EmbeddedPg;
+import ch.plaintext.mailtemplate.service.MailTemplateService;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
@@ -69,6 +70,7 @@ class TokenUndSitzungSeitenPlaywrightIT {
     @Autowired ApiTokenService service;
     @Autowired ApiTokenRepository tokens;
     @Autowired JdbcTemplate jdbc;
+    @Autowired MailTemplateService mailtexte;
 
     private Playwright playwright;
     private Browser browser;
@@ -324,6 +326,70 @@ class TokenUndSitzungSeitenPlaywrightIT {
         assertEquals(403, http.post(url("/loeschung.html"), formular("aktion", "lauf")).status());
         assertEquals(403, http.post(url("/flyway.html"), formular("aktion", "loeschen", "rang", "1")).status());
         root.context().close();
+    }
+
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void mailtexte(String modus, int breite) {
+        jsFehler.clear();
+        String mandat = "mailtexte" + modus + breite;
+        mailtexte.save("fremd" + mandat, "fremder.key", "Fremd", "Fremd", false);
+        Page seite = angemeldet("cora.muster@" + mandat + ".example.ch", modus, "de", breite, "USER", "ADMIN");
+        seite.navigate(url("/mailtemplates.xhtml"));
+        assertTrue(seite.url().endsWith("/mailtemplates.html"), seite.url());
+        assertThat(seite.locator(".pt-leer")).containsText("Noch keine Overrides");
+        seite.click("#anlegen");
+        seite.fill("#key", "auth.registration");
+        seite.fill("#betreff", "Willkommen bei Beispiel");
+        seite.fill("#body", " ");
+        seite.click("#formular button.pt-knopf:not(.pt-knopf-leise)");
+        assertThat(seite.locator("#formular [role=alert]")).hasText("Betreff und Body erforderlich.");
+        assertThat(seite.locator("#key")).hasValue("auth.registration");
+        bild(seite, "mailtexte-dialog", modus, breite);
+        seite.fill("#body", "Hallo {name}\nIhr Konto ist bereit.");
+        seite.click("#formular button.pt-knopf:not(.pt-knopf-leise)");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("Mailtext gespeichert");
+        long a = mailtexte.save(mandat, "a.erster", "Betreff A", "Body A", true).getId();
+        long b = mailtexte.save(mandat, "b.zweiter", "Betreff B", "Body B", false).getId();
+        seite.navigate(url("/mailtemplates.html"));
+        assertThat(seite.locator("#pt-ts-mailtemplates tbody tr")).hasCount(3);
+        assertThat(seite.locator("#pt-ts-mailtemplates")).not().containsText("fremder.key");
+        ohneQuerscrollen(seite);
+        bild(seite, "mailtexte", modus, breite);
+
+        // Karte 3173: another tab removes a; this tab still shows it and has to hit the row it shows.
+        mailtexte.deleteOverride(a);
+        seite.click("a[href*='id=" + b + "']");
+        assertThat(seite.locator("#key")).hasValue("b.zweiter");
+        seite.fill("#betreff", "Betreff B2");
+        seite.click("#formular button.pt-knopf:not(.pt-knopf-leise)");
+        Locator zeile = seite.locator("#pt-ts-mailtemplates tbody tr").filter(new Locator.FilterOptions().setHasText("b.zweiter"));
+        assertThat(zeile).containsText("Betreff B2");
+        zeile.locator("button.pt-knopf-gefahr").click();
+        assertThat(seite.locator("#pt-rueckfrage")).containsText("Override «b.zweiter» entfernen");
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("Override entfernt");
+        assertThat(seite.locator("#pt-ts-mailtemplates tbody tr")).hasCount(1);
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @Test
+    void mailtexteNurMitRolleCsrfUndImEigenenMandat() {
+        long fremd = mailtexte.save("mailandere", "geheim.key", "Fremd", "Fremd", false).getId();
+        Page ohne = angemeldet("ida.muster@mailrechte.example.ch", "light", "de", 1440, "USER");
+        assertFalse(ohne.context().request().get(url("/mailtemplates.html")).text().contains("id=\"anlegen\""));
+        ohne.context().close();
+        Page admin = angemeldet("cora.muster@mailrechte.example.ch", "light", "en", 1440, "USER", "ADMIN");
+        admin.navigate(url("/mailtemplates.html?aktion=bearbeiten&id=" + fremd));
+        assertThat(admin.locator("h1")).hasText("Mail Texts");
+        assertThat(admin.locator("#formular")).hasCount(0);
+        admin.navigate(url("/mailtemplates.html?aktion=neu"));
+        var http = admin.context().request();
+        assertEquals(403, http.post(url("/mailtemplates.html"), formular("aktion", "entfernen", "id", "" + fremd)).status());
+        http.post(url("/mailtemplates.html"), formular("aktion", "entfernen", "id", "" + fremd, "_csrf", csrf(admin)));
+        assertEquals(1, mailtexte.getOverrides("mailandere").size());
+        admin.context().close();
     }
 
     private long token(String mandat, String name, int tage) {

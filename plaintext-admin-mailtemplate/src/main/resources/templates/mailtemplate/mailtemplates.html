@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Mailtexte je Mandat. Controller: MailTemplateSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Mailtexte')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Mailtexte')}, |${i18n.text('Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).')} ${i18n.text('Ohne Eintrag gilt weiterhin der Code-Default.')} ${#strings.replace(i18n.text('Platzhalter im Text stehen als %1.'), '%1', '{platzhalter}')}|, ~{::#anlegen})}">
+        <a id="anlegen" class="pt-knopf" th:href="@{${adresse}(aktion=neu)}"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Override anlegen')}"></span></a>
+    </header>
+
+    <div th:if="${leer}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Noch keine Overrides — es gelten überall die Code-Defaults')}, null)}"></div></div>
+    <div th:unless="${leer}"><div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <span th:case="'format'" class="pt-chip" th:text="${zeile.html ? 'HTML' : i18n.text('Text')}"></span>
+            <th:block th:case="'geaendert'" th:text="${zeile.lastModifiedDate == null ? '' : #dates.format(zeile.lastModifiedDate, 'dd.MM.yyyy HH:mm')}"></th:block>
+            <a th:case="'bearbeiten'" class="pt-knopf pt-knopf-leise" th:href="@{${adresse}(aktion=bearbeiten,id=${zeile.id})}" th:title="${i18n.text('Override ändern')}" th:aria-label="|${zeile.templateKey}: ${i18n.text('Override ändern')}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
+            <form th:case="'entfernen'" method="post" th:action="@{${adresse}}"
+                  th:hx-confirm="${#strings.replace(i18n.text('Override «%1» entfernen — künftig gilt wieder der Code-Default?'), '%1', zeile.templateKey)}">
+                <input type="hidden" name="aktion" value="entfernen"/><input type="hidden" name="id" th:value="${zeile.id}"/>
+                <button class="pt-knopf pt-knopf-gefahr" th:title="${i18n.text('Override entfernen (Code-Default gilt wieder)')}" th:aria-label="|${zeile.templateKey}: ${i18n.text('Entfernen')}|"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </form>
+        </th:block>
+    </div></div>
+
+    <th:block th:if="${formular}"><dialog th:replace="~{huelle/bausteine :: dialog(${formular.id == null ? i18n.text('Override anlegen') : i18n.text('Override ändern')}, @{${adresse}}, ~{::#formular})}">
+        <form id="formular" method="post" th:action="@{${adresse}}">
+            <input type="hidden" name="aktion" value="speichern"/><input th:if="${formular.id != null}" type="hidden" name="id" th:value="${formular.id}"/>
+            <p th:if="${fehler}" class="pt-hinweisbox pt-hinweisbox-warnung" role="alert"><span th:text="${i18n.meldung(fehler.titel)}"></span> <span th:if="${fehler.text}" th:text="${i18n.meldung(fehler.text)}"></span></p>
+            <div class="pt-eingabe">
+                <label for="key" th:text="${i18n.text('Template-Key')}"></label>
+                <input type="text" id="key" name="templateKey" maxlength="500" required autocomplete="off" autocapitalize="none" spellcheck="false" th:value="${formular.templateKey}"/>
+            </div>
+            <div class="pt-eingabe">
+                <label for="betreff" th:text="${i18n.text('Betreff')}"></label>
+                <input type="text" id="betreff" name="betreff" maxlength="500" required autocomplete="off" th:value="${formular.betreff}"/>
+            </div>
+            <div class="pt-eingabe">
+                <label for="body" th:text="${i18n.text('Body')}"></label>
+                <textarea id="body" name="body" class="pt-code" rows="10" maxlength="8000" required th:text="${formular.body}"></textarea>
+            </div>
+            <label class="pt-haken"><input type="checkbox" name="html" value="true" th:checked="${formular.html}"/><span>HTML</span></label>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+</th:block>
+</html>

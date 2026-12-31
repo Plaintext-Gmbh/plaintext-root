@@ -31,6 +31,12 @@
             <artifactId>plaintext-root-menu</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Pages without JSF -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-web</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Spring Boot -->
         <dependency>
