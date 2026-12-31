@@ -6,6 +6,7 @@ package ch.plaintext.freigabe;
 import ch.plaintext.modules.ModulApi;
 
 import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Creates and revokes share links from a module's own code (card 1498), e.g. when a page is made public or an
@@ -40,4 +41,28 @@ public interface FreigabeLinks {
      * @return number of revoked links
      */
     int widerrufeAlle(String typ, Long objektId);
+
+    /**
+     * The links on one object, newest first, expired ones included; never the token or the address (only the hash is stored).
+     * Not called {@code liste}: implementations up to freigabe 4.x have a method of that name and signature with
+     * another element type, which would take the place of this default.
+     *
+     * @return empty for {@code null}, an unknown type and an object the user may not share
+     * @throws UnsupportedOperationException if the installed implementation does not support it
+     */
+    default List<FreigabeLinkInfo> linksVon(String typ, Long objektId) {
+        throw new UnsupportedOperationException("The installed freigabe module cannot list the links of an object");
+    }
+
+    /**
+     * Revokes one link of an object; it answers 404 at once.
+     *
+     * @param linkId {@link FreigabeLinkInfo#id()}; a running number, therefore it only counts together with its object
+     * @throws java.util.NoSuchElementException if the link is not in the user's tenant, belongs to another object or
+     *                                          the user may not share the object; the cases look the same
+     * @throws UnsupportedOperationException    if the installed implementation does not support it
+     */
+    default void widerrufe(String typ, Long objektId, Long linkId) {
+        throw new UnsupportedOperationException("The installed freigabe module cannot revoke a single link");
+    }
 }
