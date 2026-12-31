@@ -25,6 +25,11 @@
             <groupId>ch.plaintext</groupId>
             <artifactId>plaintext-root-interfaces</artifactId>
         </dependency>
+        <!-- Karte 3448: Seiten ohne JSF (Hülle, Tabelle, Meldung) -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-web</artifactId>
+        </dependency>
 
         <!-- Spring Boot Starters. dependency:analyze meldet alle vier als "unused declared":
              das sind Aggregat-POMs ohne eigene Klassen, das Werkzeug kann ihre Nutzung

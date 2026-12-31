@@ -143,3 +143,18 @@ This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.;i
 Schliessen;en;Close
 Schliessen;fr;Fermer
 Schliessen;it;Chiudi
+Letzte Dauer (s);en;Last duration (s)
+Letzte Dauer (s);fr;Dernière durée (s)
+Letzte Dauer (s);it;Ultima durata (s)
+Der Cron Job läuft bereits.;en;The cron job is already running.
+Der Cron Job läuft bereits.;fr;La tâche cron est déjà en cours.
+Der Cron Job läuft bereits.;it;Il cron job è già in esecuzione.
+Cron Job konnte nicht gestartet werden: %1;en;The cron job could not be started: %1
+Cron Job konnte nicht gestartet werden: %1;fr;La tâche cron n'a pas pu être démarrée : %1
+Cron Job konnte nicht gestartet werden: %1;it;Impossibile avviare il cron job: %1
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla
+Keine Ausführung in den nächsten zehn Jahren;en;No run within the next ten years
+Keine Ausführung in den nächsten zehn Jahren;fr;Aucune exécution au cours des dix prochaines années
+Keine Ausführung in den nächsten zehn Jahren;it;Nessuna esecuzione nei prossimi dieci anni

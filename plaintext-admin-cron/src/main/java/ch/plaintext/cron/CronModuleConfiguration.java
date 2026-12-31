@@ -3,14 +3,14 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.cron;
 
+import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.web.Tabellen;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Scope;
-import org.springframework.context.annotation.ScopedProxyMode;
 
 /**
  * Wires the cron module's replaceable parts, and makes the module usable outside plaintext-root.
@@ -80,18 +80,13 @@ public class CronModuleConfiguration {
     }
 
     /**
-     * Backing bean of the cron overview ({@code cron.xhtml}).
-     * <p>
-     * Session scope as annotated on the class — and necessarily so: its {@code @PostConstruct}
-     * asks {@link ch.plaintext.PlaintextSecurity} for the logged-in user's role. As a singleton
-     * that would run at application startup, where there is no security context yet.
+     * The page «Cron» ({@code cron.html}, menu entry {@link CronMenu}).
      *
-     * @return the backing bean
+     * @return the page
      */
     @Bean
     @ConditionalOnMissingBean
-    @Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
-    public CronBackingBean cronBackingBean() {
-        return new CronBackingBean();
+    public CronSeite cronSeite(CronController cronController, PlaintextSecurity plaintextSecurity, Tabellen tabellen) {
+        return new CronSeite(cronController, plaintextSecurity, tabellen);
     }
 }
