@@ -3,7 +3,6 @@
  * file, You can obtain one at https://www.mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
-import ch.plaintext.mailtemplate.service.MailTemplateService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -56,9 +55,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Zwei Seiten, die beiden Uebergabearten aus der Messung auf 3173:</p>
  * <ul>
- *   <li><b>Objekt-Uebergabe</b> (Modul-Seite): mailtemplates.xhtml,
- *       {@code actionListener="#{mailTemplateBean.edit(t)"} — das Objekt wird beim Decodieren
- *       ueber den Zeilenindex neu aufgeloest, die Referenz schuetzt nicht.</li>
+ *   <li><b>Objekt-Uebergabe</b> (Modul-Seite): war mailtemplates.xhtml, seit Karte 3448 ohne JSF und
+ *       geprueft in {@link TokenUndSitzungSeitenPlaywrightIT}.</li>
  *   <li><b>Selektion / kein Argument</b> (root-Seite): mandate.xhtml,
  *       {@code p:commandLink} mit {@code f:setPropertyActionListener value="#{mandat}"} und
  *       {@code action="#{mandateBackingBean.selectMandat()}"} — dasselbe in Gruen.</li>
@@ -100,7 +98,6 @@ class ZeilenklickZweiTabsPlaywrightIT {
     @Autowired MyUserRepository userRepository;
     @Autowired UserMandateRepository userMandateRepository;
     @Autowired PasswordEncoder passwordEncoder;
-    @Autowired MailTemplateService mailTemplateService;
     @Autowired MandateMenuVisibilityService menuService;
 
     private Playwright playwright;
@@ -153,60 +150,6 @@ class ZeilenklickZweiTabsPlaywrightIT {
             texte.add(roh.strip());
         }
         return texte;
-    }
-
-    // ------------------------------------------------------------------ Objekt-Uebergabe (Modul-Seite)
-
-    @Test
-    @DisplayName("Objekt-Uebergabe: Stift auf Zeile B laedt nach Loeschung in Tab 2 den falschen Override")
-    void objektUebergabeModulMailtexte() {
-        String a = "mt-3173-a", b = "mt-3173-b", c = "mt-3173-c";
-        mailTemplateService.save("default", a, "Betreff A", "Body A", false);
-        mailTemplateService.save("default", b, "Betreff B", "Body B", false);
-        mailTemplateService.save("default", c, "Betreff C", "Body C", false);
-
-        try (BrowserContext ctx = browser.newContext()) {
-            Page tabA = anmelden(ctx);
-            tabA.navigate(url("/mailtemplates.html"));
-            tabA.locator("#fm\\:tbl").waitFor();
-
-            List<String> reihen = zeilenTexte(tabA.locator("#fm\\:tbl_data tr"));
-            int idxB = indexMitPrefix(reihen, b);
-            String w = prefix(reihen.get(idxB - 1));
-            String erwarteterFalscher = prefix(reihen.get(idxB + 1));
-
-            // Tab 2, dieselbe Sitzung: Vorgaenger W loeschen (frisches DOM = aktuelle Liste)
-            Page tabB = ctx.newPage();
-            tabB.navigate(url("/mailtemplates.html"));
-            tabB.locator("#fm\\:tbl").waitFor();
-            tabB.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .locator("button[title*='entfernen']")
-                    .click();
-            tabB.locator(".ui-confirmdialog-yes:visible").click();
-            tabB.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
-
-            // Tab 1, veraltetes DOM: Stift auf der Zeile, die noch B zeigt
-            tabA.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(b))
-                    .locator("button[title='Override ändern']")
-                    .click();
-            String geladen = warteAufFeld(tabA, "#fm\\:key");
-
-            // Karte 3173: genau ein Klick = genau ein Durchlauf — die Aktion darf nicht doppelt
-            // laufen (FacesMessage pro Lauf; zwei Laeufe haetten zwei Meldungen geschrieben).
-            assertEquals(1, tabA.locator(".ui-growl-item").count(),
-                    "Die Aktion lief nicht genau einmal — Growl-Meldungen: "
-                            + tabA.locator(".ui-growl-item").allTextContents());
-
-            assertEquals(b, geladen,
-                    "Karte 3173 reproduziert: Stift auf '" + b + "' laedt nach dem Loeschen von '"
-                            + w + "' im zweiten Tab den Eintrag auf dessen Platz ('"
-                            + erwarteterFalscher + "') statt '" + b + "'");
-            assertNotEquals(erwarteterFalscher, geladen);
-        }
     }
 
     // ------------------------------------------------------------------ Selektion / kein Argument (root-Seite)
@@ -467,15 +410,6 @@ class ZeilenklickZweiTabsPlaywrightIT {
         return zeile.split("\\s+", 2)[0];
     }
 
-    private static int indexMitPrefix(List<String> reihen, String name) {
-        for (int i = 0; i < reihen.size(); i++) {
-            if (prefix(reihen.get(i)).equals(name)) {
-                return i;
-            }
-        }
-        throw new AssertionError(name + " nicht in " + reihen);
-    }
-
     private static int[] tripelMitLoeschbaremVorgaenger(List<String> reihen) {
         for (int i = 0; i + 2 < reihen.size(); i++) {
             if (!"default".equals(prefix(reihen.get(i)))) {
@@ -483,18 +417,5 @@ class ZeilenklickZweiTabsPlaywrightIT {
             }
         }
         throw new AssertionError("kein Tripel mit loeschbarem Vorgaenger in " + reihen);
-    }
-
-    /** Pollt ein Eingabefeld, bis es einen Wert traegt (Ajax-Update nach dem Klick). */
-    private static String warteAufFeld(Page seite, String selector) {
-        String wert = "";
-        for (int i = 0; i < 100; i++) {
-            wert = seite.locator(selector).inputValue();
-            if (!wert.isEmpty()) {
-                return wert;
-            }
-            seite.waitForTimeout(100);
-        }
-        throw new AssertionError("Feld " + selector + " blieb leer");
     }
 }
