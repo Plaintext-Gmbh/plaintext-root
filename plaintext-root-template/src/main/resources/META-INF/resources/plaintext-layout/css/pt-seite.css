@@ -97,7 +97,7 @@ details[open] > .pt-eintrag > .pi-chevron-down { transform: rotate(180deg); }
 .pt-wahl-quer { grid-template-columns: repeat(4, 1fr); }
 .pt-wahl-quer legend { grid-column: 1 / -1; }
 .pt-wahl-quer label { gap: var(--pt-abstand-2); padding: var(--pt-abstand-2); }
-.pt-haken { display: flex; align-items: center; gap: var(--pt-abstand-2); min-height: 2.5rem; }
+.pt-haken { display: flex; align-items: center; gap: var(--pt-abstand-2); min-height: 2.5rem; padding-block: var(--pt-abstand-1); }
 .pt-aufklappen:has(:checked) .pt-ohne-wahl, .pt-aufklappen:not(:has(:checked)) .pt-mit-wahl { display: none; }
 #inhalt textarea.pt-code { box-sizing: border-box; width: 100%; resize: none; }
 pre.pt-code { margin: 0 0 var(--pt-abstand-2); padding: var(--pt-abstand-3); border-radius: var(--pt-radius); background: var(--pt-flaeche-leise); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -116,6 +116,8 @@ a.pt-eintrag:hover { background: var(--pt-akzent-leise); }
 #inhalt input[type="checkbox"].pt-schalter:checked { background: radial-gradient(circle at 2rem 50%, #fff .55rem, transparent .6rem) var(--pt-akzent); }
 .pt-mitknopf { display: flex; }
 #inhalt .pt-mitknopf > input { box-sizing: border-box; flex: 1; min-width: 0; font-size: 16px; }
+form:has([data-pt-verbirgt]:checked) [data-pt-verborgen] { display: none; }
+.pt-knopf:disabled { opacity: .4; cursor: default; }
 .pt-staerke { margin-bottom: var(--pt-abstand-3); }
 .pt-staerke span { display: block; height: 4px; border-radius: 2px; background: linear-gradient(var(--pt-akzent) 0 0) 0 / calc(var(--pt-stufe, 0) * 33.4%) no-repeat var(--pt-flaeche-rand); }
 .pt-qr { display: block; padding: var(--pt-abstand-2); border-radius: var(--pt-radius); background: #fff; }

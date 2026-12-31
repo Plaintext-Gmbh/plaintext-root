@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -39,13 +40,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Karte 1336, Pruefung 6: der Tabellenstand ({@code TableState}) gehoert der Person — im
  * Browser, mit zwei Benutzern und zwei Sitzungen fuer denselben Benutzer.
  *
- * <p><b>Warum die Benutzerverwaltung.</b> Die einzige Seite in root, die ihren Tabellenstand
- * ueber {@code TableSettings} und die mitgelieferte Ablage ({@code UserPreferenceTableStateStore})
- * haelt, ist {@code useradmin.xhtml} — seit Karte 1904 ueber das Tag {@code pt:tableSettings}
- * (vorher ein eigenes Spaltenmenue). Die Ablage ist fuer beide dieselbe: der ganze Stand als JSON in {@code UserPreference}, je
- * Benutzer und Mandant. Was hier fuer die Spaltenwahl gilt, gilt deshalb fuer jedes Feld des
- * Stands; dass Paginator und Seitengroesse (Karte 1336) den Weg durch das JSON ueberstehen, zeigt
- * {@code TabellenStandZweiBenutzerTest} in plaintext-root-common.</p>
+ * <p><b>Seite.</b> {@code nosec/tabellen-probe.xhtml} mit {@code beispiel.TabellenProbe}, bis Karte 3446 die Benutzerverwaltung: das Tag
+ * {@code pt:tableSettings} und die mitgelieferte Ablage ({@code UserPreferenceTableStateStore}), der ganze Stand als JSON in
+ * {@code UserPreference}, je Benutzer und Mandant. Dass Paginator und Seitengroesse (Karte 1336) den Weg durch das JSON ueberstehen,
+ * zeigt {@code TabellenStandZweiBenutzerTest} in plaintext-root-common.</p>
  *
  * <p><b>Ablauf.</b> A blendet die Spalte "ID" aus. B meldet sich an und sieht sie. A meldet sich in
  * einem neuen Browser-Kontext (neue Session, neues Session-Bean) wieder an und sieht sie nicht —
@@ -64,6 +62,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         }
 )
 @ActiveProfiles("test")
+@Import(beispiel.TabellenProbe.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TabellenstandZweiBenutzerPlaywrightIT {
 
@@ -73,7 +72,7 @@ class TabellenstandZweiBenutzerPlaywrightIT {
     private static final String DORA = "pw-tabelle-dora";     // Karte 2160, Breite fix
     private static final String PASSWORT = "Playwright-2026!";
 
-    /** Ablageschluessel: Mandant + "/" + Seitenschluessel von MyUserBackingBean. */
+    /** Ablageschluessel: Mandant + "/" + Seitenschluessel von TabellenProbe. */
     private static final String SCHLUESSEL = "default/useradmin";
 
     @DynamicPropertySource
@@ -490,9 +489,9 @@ TableState mitReihenfolge = warteAufStand(seite, ANNA, st -> st.getColumnOrder()
         seite.fill("#password", PASSWORT);
         seite.locator("#password").press("Enter");
         seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
-        seite.navigate(url("/useradmin.html"));
+        seite.navigate(url("/nosec/tabellen-probe.xhtml"));
         seite.waitForLoadState();
-        assertTrue(seite.url().contains("useradmin"), "umgeleitet nach " + seite.url());
+        assertTrue(seite.url().contains("tabellen-probe"), "umgeleitet nach " + seite.url());
         seite.locator("#fm\\:tbl").waitFor();
         return seite;
     }

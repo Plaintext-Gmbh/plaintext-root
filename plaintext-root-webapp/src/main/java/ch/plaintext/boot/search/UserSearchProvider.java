@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Root's own {@link SearchProvider}: finds users by user name or ID and links to the
- * user administration ({@code useradmin.xhtml}).
+ * user administration ({@code useradmin.html}).
  * <p>
  * <b>For ROOT/ADMIN only</b> and cross-cutting ({@link #isMenuScoped()} {@code = false}); the
  * role/tenant visibility is enforced here by the provider itself - exactly as in the user
@@ -97,7 +97,7 @@ public class UserSearchProvider implements SearchProvider {
         return new SearchHitDTO(
                 user.getUsername(),
                 (mandat != null && !mandat.isBlank()) ? "Mandant: " + mandat : "Benutzer #" + user.getId(),
-                "useradmin.xhtml",
+                "useradmin.html",
                 "pi pi-user",
                 score);
     }

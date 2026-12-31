@@ -1,0 +1,85 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns:pt="http://plaintext.ch/ui"
+                xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
+    <!-- Karte 3446: test page for pt:tableSettings; until then the tests used the user administration. Bean: beispiel.TabellenProbe -->
+    <ui:define name="content">
+        <h:form id="fm">
+            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <pt:tableSettings anzeige="#{tabellenProbe.anzeige}" tabelle=":fm:tbl"/>
+            <p:dataTable emptyMessage="-"
+                         widgetVar="tbl"
+                         id="tbl"
+                         reflow="true"
+                         var="obj"
+                         rowKey="#{obj.id}"
+                         value="#{tabellenProbe.users}"
+                         sortBy="#{tabellenProbe.anzeige.sortMeta}"
+                         paginator="#{tabellenProbe.anzeige.paginator}"
+                         paginatorPosition="#{tabellenProbe.anzeige.paginatorPosition}"
+                         rows="#{tabellenProbe.anzeige.rows}"
+                         rowsPerPageTemplate="#{tabellenProbe.anzeige.rowsPerPageTemplate}"
+                         draggableColumns="#{tabellenProbe.anzeige.verschiebenAktiv}"
+                         resizableColumns="#{tabellenProbe.anzeige.groesseAendernAktiv}"
+                         resizeMode="expand"
+                         tableStyle="#{tabellenProbe.anzeige.tabellenBreite}"
+                         rowIndexVar="ri" styleClass="pt-tabelle">
+
+                <p:ajax event="sort" listener="#{tabellenProbe.anzeige.onSort}"/>
+                <p:ajax event="page" listener="#{tabellenProbe.anzeige.onPage}"/>
+                <p:ajax event="colResize" listener="#{tabellenProbe.anzeige.onColumnResize}"/>
+                <p:ajax event="colReorder" listener="#{tabellenProbe.anzeige.onColReorder(event, ':fm:tbl')}" update="fm:anz-bereich :fm:tbl"/>
+
+                <p:column headerText="ID"
+                          visible="#{tabellenProbe.anzeige.isVisible('id')}"
+                          width="#{tabellenProbe.anzeige.breite('id')}"
+                          sortBy="#{obj.id}" styleClass="pt-mobil-aus">
+                    <h:outputText value=" #{obj.id}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Benutzername')}"
+                          visible="#{tabellenProbe.anzeige.isVisible('username')}"
+                          width="#{tabellenProbe.anzeige.breite('username')}"
+                          sortBy="#{obj.username}">
+                    <h:outputText value=" #{obj.username} "/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Mandat')}"
+                          visible="#{tabellenProbe.anzeige.isVisible('mandat')}"
+                          width="#{tabellenProbe.anzeige.breite('mandat')}"
+                          sortBy="#{obj.mandat}">
+                    <h:outputText value=" #{obj.mandat}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Bearbeiten')}"
+                          width="#{tabellenProbe.anzeige.breite('bearbeiten')}">
+                    
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Vorname')}"
+                          visible="#{tabellenProbe.anzeige.isVisible('vorname')}"
+                          width="#{tabellenProbe.anzeige.breite('vorname')}"
+                          sortBy="#{obj.vorname}">
+                    <h:outputText value=" #{obj.vorname}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Nachname')}"
+                          visible="#{tabellenProbe.anzeige.isVisible('nachname')}"
+                          width="#{tabellenProbe.anzeige.breite('nachname')}"
+                          sortBy="#{obj.nachname}">
+                    <h:outputText value=" #{obj.nachname}"/>
+                </p:column>
+
+                <p:column headerText="#{i18n.t('Startseite')}"
+                          visible="#{tabellenProbe.anzeige.isVisible('startpage')}"
+                          width="#{tabellenProbe.anzeige.breite('startpage')}"
+                          sortBy="#{obj.startpage}" styleClass="pt-mobil-aus">
+                    <h:outputText value=" #{obj.startpage}"/>
+                </p:column>
+
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

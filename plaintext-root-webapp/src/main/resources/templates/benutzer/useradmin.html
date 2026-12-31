@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--/* Karte 3446: Benutzerverwaltung. Controller: BenutzerSeite, Regeln: BenutzerVerwaltung. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Benutzer Liste')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Benutzer Liste')}, null, ~{::#neuerBenutzer})}">
+        <a id="neuerBenutzer" class="pt-knopf" th:href="@{${adresse}(neu)}"><i class="pi pi-user-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neuer Benutzer')}"></span></a>
+    </header>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <th:block th:case="'username'"><span th:text="${zeile.username}"></span>
+                <span th:if="${zeile.gesperrt}" class="pt-chip pt-chip-fehler" th:text="${i18n.text('Gesperrt')}"></span></th:block>
+            <a th:case="'bearbeiten'" class="pt-knopf pt-knopf-leise" th:id="|bearbeiten-${zeile.id}|" th:href="@{${adresse}(id=${zeile.id})}" th:title="${i18n.text('Bearbeiten')}" th:aria-label="|${zeile.username}: ${i18n.text('Bearbeiten')}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
+            <!--/* zwei Knöpfe statt eines Umschalters, damit eine alte Liste nie das Gegenteil auslöst */-->
+            <th:block th:case="'sperre'">
+                <th:block th:unless="${zeile.gesperrt}"><form th:replace="~{:: knopf(${zeile}, 'sperren', 'pi-lock', ${i18n.text('Konto sperren')}, ${i18n.text('Die Person kann sich nicht mehr anmelden, ihre Sitzungen enden und ihre API-Tokens gelten nicht mehr. Auch ihre Zugänge für Kalender und Kontakte (CalDAV, CardDAV) enden. Die Daten bleiben erhalten. Konto sperren?')}, ${verwaltung.istEigenes(zeile.id)})}"></form></th:block>
+                <th:block th:if="${zeile.gesperrt}"><form th:replace="~{:: knopf(${zeile}, 'entsperren', 'pi-lock-open', ${i18n.text('Konto entsperren')}, ${i18n.text('Die Person kann sich wieder anmelden, auch ihre API-Tokens gelten wieder. Konto entsperren?')}, ${false})}"></form></th:block>
+            </th:block>
+            <th:block th:case="'remember'"><form th:replace="~{:: knopf(${zeile}, 'vergessen', 'pi-trash', ${i18n.text('«Angemeldet bleiben» aufheben')}, null, ${!gemerkte.contains(zeile.username)})}"></form></th:block>
+            <th:block th:case="'impersonate'"><form th:replace="~{:: knopf(${zeile}, 'wechseln', 'pi-user-edit', ${i18n.text('Als dieser Benutzer anmelden')}, ${i18n.text('Wollen Sie sich wirklich als dieser Benutzer anmelden?')}, ${verwaltung.istEigenes(zeile.id)})}"></form></th:block>
+        </th:block>
+    </div>
+
+    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text(gespeichert == null ? 'Neuer Benutzer' : 'Benutzer Details')}, @{${adresse}}, ~{::#benutzer})}">
+        <div id="benutzer">
+            <form id="kontoForm" method="post" th:action="@{${adresse}}">
+                <input type="hidden" name="aktion" value="speichern"/><input type="hidden" name="stand" th:value="${stand}"/>
+                <input th:if="${gespeichert}" type="hidden" name="id" th:value="${gespeichert.id}"/>
+                <p th:if="${fehler}" id="fehler" class="pt-feldfehler" role="alert" th:text="${i18n.meldung(fehler)}"></p>
+                <!--/* ROOT entzieht privilegierte Rollen: der Knopf trägt genau diese Rollen als Bestätigung. Er steht im Formular, sonst schickt htmx ihn nicht mit. */-->
+                <div th:if="${entzug}" id="entzug" class="pt-hinweisbox pt-hinweisbox-warnung" role="alert" tabindex="-1" autofocus>
+                    <p th:text="${#strings.replace(#strings.replace(i18n.text('Dem Benutzer %1 werden die Rollen %2 entzogen — fortfahren?'), '%1', konto.username), '%2', entzug)}"></p>
+                    <button name="bestaetigt" th:value="${entzug}" class="pt-knopf" th:text="${i18n.text('Fortfahren')}"></button>
+                </div>
+                <p th:if="${passwortNochmals}" class="pt-hinweis" th:text="${i18n.text('Bitte geben Sie das Passwort nochmals ein.')}"></p>
+
+                <div class="pt-eingabe">
+                    <label for="username" th:text="${i18n.text('Benutzername')}"></label>
+                    <input type="email" id="username" name="username" required maxlength="255" autocomplete="off" th:value="${konto.username}"/>
+                    <small th:text="${i18n.text('Eine E-Mail-Adresse')}"></small>
+                </div>
+                <div class="pt-eingabe"><label for="vorname" th:text="${i18n.text('Vorname')}"></label><input type="text" id="vorname" name="vorname" maxlength="255" autocomplete="off" th:value="${konto.vorname}"/></div>
+                <div class="pt-eingabe"><label for="nachname" th:text="${i18n.text('Nachname')}"></label><input type="text" id="nachname" name="nachname" maxlength="255" autocomplete="off" th:value="${konto.nachname}"/></div>
+
+                <div class="pt-eingabe">
+                    <label class="pt-haken"><input type="checkbox" id="passwordless" name="passwordless" value="true" data-pt-verbirgt th:checked="${konto.passwordless}"/> <span th:text="${i18n.text('Nur über OpenID anmelden')}"></span></label>
+                    <small th:text="${i18n.text('Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.')}"></small>
+                    <p th:if="${passkeys > 0}" id="passkeyAnzahl"><strong th:text="|${i18n.text('Dieses Konto hat Passkeys:')} ${passkeys}|"></strong></p>
+                </div>
+
+                <div th:if="${passwortWeg}" class="pt-eingabe" data-pt-verborgen th:with="gesetzt=${gespeichert != null and !#strings.isEmpty(gespeichert.password)}">
+                    <label for="passwort" th:text="${gesetzt ? i18n.text('Neues Passwort') : i18n.text('Passwort')}"></label>
+                    <span class="pt-mitknopf"><input type="password" id="passwort" name="passwort" autocomplete="new-password"/>
+                        <button type="button" class="pt-knopf pt-knopf-leise" data-pt-auge="passwort" aria-pressed="false" th:title="${i18n.text('Passwort zeigen')}" th:aria-label="${i18n.text('Passwort zeigen')}"><i class="pi pi-eye" aria-hidden="true"></i></button></span>
+                    <small th:if="${gesetzt}" th:text="${i18n.text('Passwort gesetzt')} + '. ' + ${i18n.text('Leer lassen, um es zu behalten.')}"></small>
+                    <small th:if="${gespeichert != null and !gesetzt}" th:text="${i18n.text('Kein Passwort (OIDC-User)')}"></small>
+                </div>
+                <p th:unless="${passwortWeg}" class="pt-hinweis" th:text="${i18n.text('Der Anmeldeweg «Benutzername und Passwort» ist aus: Das Konto braucht kein Passwort.')}"></p>
+
+                <details class="pt-aufklappen" id="rollen" th:open="${gespeichert == null}">
+                    <summary><span th:text="${i18n.text('Rollen')}"></span> <span class="pt-chip pt-chip-info" th:unless="${konto.rollen.isEmpty()}" th:text="${#strings.listJoin(konto.rollen, ', ')}"></span></summary>
+                    <p class="pt-hinweis" th:text="${i18n.text('Von den Modulen deklarierte Rollen. Bereits zugewiesene Rollen ohne Deklaration bleiben in der Auswahl erhalten.')}"></p>
+                    <input type="search" data-pt-filter autocomplete="off" th:placeholder="${i18n.text('Suchen')}" th:aria-label="|${i18n.text('Rollen')}: ${i18n.text('Suchen')}|"/>
+                    <label th:each="r : ${rollen}" class="pt-haken"><input type="checkbox" name="rollen" th:value="${r.name}" th:checked="${konto.rollen.contains(r.name)}"/> <span th:text="${r.label}"></span></label>
+                </details>
+
+                <div class="pt-eingabe">
+                    <label for="mandat" th:text="${i18n.text('Mandat')}"></label>
+                    <input type="text" id="mandat" name="mandat" maxlength="100" autocomplete="off" list="mandate" th:value="${konto.mandat}" th:disabled="${!root}" th:placeholder="${i18n.text('Mandat wählen oder neu eingeben')}"/>
+                    <datalist th:if="${root}" id="mandate"><option th:each="m : ${mandate}" th:value="${m}"></option></datalist>
+                </div>
+                <details th:if="${root}" class="pt-aufklappen" id="zusatz">
+                    <summary><span th:text="${i18n.text('Zusätzliche Mandate')}"></span> <span class="pt-chip pt-chip-info" th:unless="${konto.zusatz.isEmpty()}" th:text="${#strings.listJoin(konto.zusatz, ', ')}"></span></summary>
+                    <p class="pt-hinweis" th:text="${i18n.text('Weitere Mandate, zwischen denen dieser Benutzer wechseln darf (zusätzlich zum Heimat-Mandanten oben).')}"></p>
+                    <input type="search" data-pt-filter autocomplete="off" th:placeholder="${i18n.text('Suchen')}" th:aria-label="|${i18n.text('Zusätzliche Mandate')}: ${i18n.text('Suchen')}|"/>
+                    <label th:each="m : ${mandate}" class="pt-haken"><input type="checkbox" name="zusatz" th:value="${m}" th:checked="${konto.zusatz.contains(m)}"/> <span th:text="${m}"></span></label>
+                </details>
+
+                <div class="pt-eingabe"><label for="startpage" th:text="${i18n.text('Startseite')}"></label><input type="text" id="startpage" name="startpage" maxlength="255" autocomplete="off" th:value="${konto.startpage}"/></div>
+            </form>
+
+            <dl th:if="${gespeichert}" class="pt-daten">
+                <dt>ID</dt><dd th:text="${gespeichert.id}"></dd>
+                <dt>OIDC</dt><dd th:text="${#strings.isEmpty(gespeichert.oidcSubject) ? i18n.text('Nicht verknüpft') : i18n.text('Verknüpft mit') + ' ' + gespeichert.oidcSubject}"></dd>
+                <th:block th:if="${linkMoeglich}"><dt th:text="${i18n.text('Anmelden per E-Mail-Adresse')}"></dt>
+                    <dd><form method="post" th:action="@{${adresse}}"><input type="hidden" name="id" th:value="${gespeichert.id}"/>
+                        <button name="aktion" value="link" class="pt-knopf pt-knopf-leise"><i class="pi pi-envelope" aria-hidden="true"></i> <span th:text="${i18n.text('Link senden')}"></span></button></form></dd></th:block>
+            </dl>
+            <form th:if="${gespeichert}" id="loeschen" method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('Wollen Sie den Benutzer wirklich löschen?')}">
+                <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="id" th:value="${gespeichert.id}"/></form>
+            <div class="pt-reihe">
+                <button th:if="${gespeichert}" form="loeschen" class="pt-knopf pt-knopf-gefahr"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Benutzer löschen')}"></span></button>
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button form="kontoForm" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+            </div>
+        </div>
+    </dialog></th:block>
+</th:block>
+
+<form th:fragment="knopf(zeile, was, icon, titel, frage, aus)" method="post" th:action="@{${adresse}}" th:hx-confirm="${frage}">
+    <input type="hidden" name="aktion" th:value="${was}"/><input type="hidden" name="id" th:value="${zeile.id}"/>
+    <button class="pt-knopf" th:classappend="${was == 'sperren' or was == 'vergessen'} ? 'pt-knopf-gefahr' : 'pt-knopf-leise'" th:id="|${was}-${zeile.id}|" th:disabled="${aus}" th:title="${titel}" th:aria-label="|${zeile.username}: ${titel}|"><i class="pi" th:classappend="${icon}" aria-hidden="true"></i></button>
+</form>
+</html>
