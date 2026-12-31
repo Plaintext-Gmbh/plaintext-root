@@ -21,6 +21,9 @@
   and link; rows are removed about a day after they expire, the limit per day needs them that long ([security/LOGIN_PATHS.md](security/LOGIN_PATHS.md)).
 - With one address per tenant, the host decides the tenant by comparison with a table; unknown hosts get 404 ([security/TENANT_ADDRESSES.md](security/TENANT_ADDRESSES.md)).
 - The audit log is append-only ([security/LOGS.md](security/LOGS.md#audit-log-of-destructive-actions)).
+- Profile picture (card 3445): an upload is hostile. The kind is read from the content (JPEG, PNG, WebP), size and pixels are
+  limited before decoding, and only a newly drawn 256 px JPEG is stored, so no metadata. `/api/profil/bild` takes no name or id
+  and serves the signed-in account only. No change while impersonating.
 
 ## Trust boundaries
 

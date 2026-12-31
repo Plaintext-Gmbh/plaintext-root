@@ -823,3 +823,36 @@ Nur über OpenID anmelden;it;Accesso solo tramite OpenID
 Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;en;This account signs in only through the OpenID provider. Password and sign-in by e-mail do not work, even if they are switched on in the settings. A passkey of their own works: when somebody leaves, lock the account here as well.
 Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;fr;Ce compte se connecte uniquement par le fournisseur OpenID. Le mot de passe et la connexion par e-mail ne fonctionnent pas, même s'ils sont activés dans les paramètres. Une clé d'accès personnelle fonctionne : lors d'un départ, bloquez aussi le compte ici.
 Dieses Konto meldet sich nur über den OpenID-Anbieter an. Passwort und Anmeldung per E-Mail gehen nicht, auch wenn sie in den Einstellungen eingeschaltet sind. Ein eigener Passkey geht: Bei einem Austritt das Konto auch hier sperren.;it;Questo account accede solo tramite il fornitore OpenID. La password e l'accesso tramite e-mail non funzionano, anche se sono attivati nelle impostazioni. Una passkey propria funziona: in caso di uscita bloccare l'account anche qui.
+Profilbild;en;Profile picture
+Profilbild;fr;Photo de profil
+Profilbild;it;Immagine del profilo
+Ihr eigenes Bild als Icon, nur für Sie sichtbar;en;Your own picture as icon, visible only to you
+Ihr eigenes Bild als Icon, nur für Sie sichtbar;fr;Votre propre image comme icône, visible par vous seul
+Ihr eigenes Bild als Icon, nur für Sie sichtbar;it;La sua immagine come icona, visibile solo a Lei
+Bild wählen;en;Choose image
+Bild wählen;fr;Choisir une image
+Bild wählen;it;Scegli immagine
+JPEG, PNG oder WebP bis %1 MB. Gezeigt wird die Mitte des Bildes. Aufnahmeort und andere Angaben werden nicht gespeichert.;en;JPEG, PNG or WebP up to %1 MB. The middle of the picture is shown. Location and other details are not stored.
+JPEG, PNG oder WebP bis %1 MB. Gezeigt wird die Mitte des Bildes. Aufnahmeort und andere Angaben werden nicht gespeichert.;fr;JPEG, PNG ou WebP jusqu’à %1 Mo. Le centre de l’image est affiché. Le lieu de prise de vue et les autres données ne sont pas enregistrés.
+JPEG, PNG oder WebP bis %1 MB. Gezeigt wird die Mitte des Bildes. Aufnahmeort und andere Angaben werden nicht gespeichert.;it;JPEG, PNG o WebP fino a %1 MB. Viene mostrata la parte centrale. Il luogo dello scatto e altri dati non vengono salvati.
+Entfernen;en;Remove
+Entfernen;fr;Retirer
+Entfernen;it;Rimuovi
+Bild entfernt;en;Picture removed
+Bild entfernt;fr;Image supprimée
+Bild entfernt;it;Immagine rimossa
+Bitte wählen Sie ein Bild.;en;Please choose a picture.
+Bitte wählen Sie ein Bild.;fr;Veuillez choisir une image.
+Bitte wählen Sie ein Bild.;it;Scelga un’immagine.
+Diese Datei ist zu gross.;en;This file is too large.
+Diese Datei ist zu gross.;fr;Ce fichier est trop volumineux.
+Diese Datei ist zu gross.;it;Questo file è troppo grande.
+Dieses Bild lässt sich nicht lesen. Möglich sind JPEG, PNG und WebP.;en;This picture cannot be read. JPEG, PNG and WebP are possible.
+Dieses Bild lässt sich nicht lesen. Möglich sind JPEG, PNG und WebP.;fr;Cette image est illisible. JPEG, PNG et WebP sont possibles.
+Dieses Bild lässt sich nicht lesen. Möglich sind JPEG, PNG und WebP.;it;Questa immagine non è leggibile. Sono possibili JPEG, PNG e WebP.
+Dieses Bild hat zu viele Bildpunkte. Bitte wählen Sie ein kleineres.;en;This picture has too many pixels. Please choose a smaller one.
+Dieses Bild hat zu viele Bildpunkte. Bitte wählen Sie ein kleineres.;fr;Cette image a trop de pixels. Veuillez en choisir une plus petite.
+Dieses Bild hat zu viele Bildpunkte. Bitte wählen Sie ein kleineres.;it;Questa immagine ha troppi pixel. Ne scelga una più piccola.
+Gerade werden andere Bilder verarbeitet. Bitte versuchen Sie es gleich nochmals.;en;Other pictures are being processed right now. Please try again in a moment.
+Gerade werden andere Bilder verarbeitet. Bitte versuchen Sie es gleich nochmals.;fr;D’autres images sont en cours de traitement. Veuillez réessayer dans un instant.
+Gerade werden andere Bilder verarbeitet. Bitte versuchen Sie es gleich nochmals.;it;Altre immagini sono in elaborazione. Riprovi tra un momento.

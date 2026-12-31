@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-31 | 3445 | Everybody can store an own picture as icon under «Mein Profil», replace it and remove it | A row with a dialog under «Anzeige», the page stays as it is. The server draws the picture anew and small; only the person sees it. Interactive cropping left out, the middle of the picture is taken | in review |
 | 2026-12-31 | 3446 | User administration in the new design without JSF, and the adjustable table rebuilt with htmx so that other pages can follow | The table first, as a building block of its own that keeps every saved setting; the page follows in a second change | table in review |
 | 2026-12-31 | 3443 | Modules shall show their menus in another tenant without using inner classes of the framework; the check for the last way in shall respect an instance without the login form | One method with exactly what two modules need, instead of a readable and writable list. The rule «only ROOT» is checked in the framework | in review |
 | 2026-12-31 | 3442 | Named accounts shall see an application with one click as the different people who use it, with invented data only, without gaining rights | The existing impersonation with a list per instance instead of a second mechanism; invented people are locked accounts, so nothing new keeps them from signing in. ROOT needs no invented counterpart: the way back leads there | in review |
