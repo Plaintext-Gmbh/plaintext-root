@@ -47,6 +47,7 @@ class MenuClassesTest {
         HomeMenu menu = new HomeMenu(new org.springframework.beans.factory.support.StaticListableBeanFactory(java.util.Map.of("s", seite))
                 .getBeanProvider(ch.plaintext.boot.web.HomeSeite.class));
         assertEquals("Home", menu.getTitle());
+        assertEquals("home", menu.getEffectiveMenuId(), "Karte 3435: MenuModelBuilder puts this id on top");
         assertEquals("home.html", menu.getCommand());
         assertFalse(menu.isSichtbar());
         org.mockito.Mockito.when(seite.isHomeSichtbar()).thenReturn(true);

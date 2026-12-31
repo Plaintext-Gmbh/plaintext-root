@@ -82,6 +82,12 @@ public final class SettingsKeys {
     public static final String STARTSEITE_PREFIX = "startseite.";
 
     /**
+     * {@code true} = the menu goes by the alphabet instead of the configured order (Karte 3435); only the global value counts,
+     * and only ROOT may write it.
+     */
+    public static final String MENUE_ALPHABETISCH = "menue.alphabetisch";
+
+    /**
      * Top bar shown ({@code true}, default) or hidden, per tenant (Karte 3282). ADMIN sets it for the own tenant, the
      * value for all tenants only ROOT. Who keeps the bar anyway: {@code ch.plaintext.TopbarAnzeige}.
      */

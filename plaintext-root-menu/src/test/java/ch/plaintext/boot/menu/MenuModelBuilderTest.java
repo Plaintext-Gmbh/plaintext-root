@@ -3,6 +3,8 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.menu;
 
+import ch.plaintext.I18nProvider;
+import ch.plaintext.settings.ISettingsService;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
@@ -19,6 +21,7 @@ import org.primefaces.model.menu.MenuElement;
 import org.primefaces.model.menu.MenuModel;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -356,11 +359,9 @@ class MenuModelBuilderTest {
 
             MenuModel model = menuModelBuilder.buildMenuModel();
 
-            assertEquals(List.of("Admin", "Einstellungen", "Root", "Eintragen"), model.getElements().stream()
-                    .map(e -> e instanceof PrimefacesSubmenu s ? s.getLabel() : (String) ((PrimefacesMenuItem) e).getValue())
-                    .toList());
-            assertEquals(List.of("Einstellungen", "Cron"), titel((PrimefacesSubmenu) model.getElements().get(0)));
-            assertEquals(List.of("Einstellungen", "Mandate"), titel((PrimefacesSubmenu) model.getElements().get(2)));
+            assertEquals(List.of("Root", "Admin", "Einstellungen", "Eintragen"), beschriftung(model.getElements()));
+            assertEquals(List.of("Einstellungen", "Cron"), titel((PrimefacesSubmenu) model.getElements().get(1)));
+            assertEquals(List.of("Einstellungen", "Mandate"), titel((PrimefacesSubmenu) model.getElements().get(0)));
         }
 
         private List<String> titel(PrimefacesSubmenu submenu) {
@@ -683,6 +684,128 @@ class MenuModelBuilderTest {
                     .map(ILoggingEvent::getFormattedMessage)
                     .toList();
         }
+    }
+
+    /** Karte 3435: Home, Root, Admin on top whatever their order; the rest by order or, switched on, by the shown title. */
+    @Nested
+    class Reihenfolge {
+
+        private final Map<String, MenuItemImpl> beans = new LinkedHashMap<>();
+
+        private MenuItemImpl menue(String titel, String parent, int order) {
+            MenuItemImpl item = createMenuItem(titel, parent, order, "/" + beans.size() + ".html", "");
+            beans.put("m" + beans.size(), item);
+            return item;
+        }
+
+        private List<MenuElement> baue(Boolean alphabetisch, String sprache) {
+            when(applicationContext.getBeansOfType(MenuItemImpl.class)).thenReturn(beans);
+            ISettingsService einstellungen = mock(ISettingsService.class);
+            when(einstellungen.getBoolean("menue.alphabetisch", "global")).thenReturn(alphabetisch);
+            ReflectionTestUtils.setField(menuModelBuilder, "einstellungen", einstellungen);
+            I18nProvider i18n = mock(I18nProvider.class);
+            lenient().when(i18n.isI18nEnabled()).thenReturn(true);
+            lenient().when(i18n.translate(any(), eq("en"))).thenAnswer(a ->
+                    Map.of("Übungen", "Exercises", "Zeiten", "Attendance", "Einstellungen", "Settings").getOrDefault(a.getArgument(0), a.getArgument(0)));
+            ReflectionTestUtils.setField(menuModelBuilder, "i18nProvider", i18n);
+            lenient().when(applicationContext.getBean("userPreferencesBackingBean")).thenReturn(new Benutzer(sprache));
+            return menuModelBuilder.buildMenuModel().getElements();
+        }
+
+        private void beispiel() {
+            menue("Zeiten", "", 0);
+            menue("Übungen", "", 3);
+            menue("Admin", "", 90);
+            menue("Cron", "Admin", 1);
+            menue("Benutzer", "Admin", 2);
+            menue("Werkzeug", "Admin", 3);
+            menue("Zange", "Werkzeug", 1);
+            menue("Ahle", "Werkzeug", 2);
+            menue("Root", "", 95);
+            menue("Mandate", "Root", 1);
+            menue("Flyway", "Root", 2);
+            menue("Home", "", 99);
+            menue("Velo", "", 4);
+            menue("Skripte", "Velo", 0);
+            menue("Einstellungen", "Velo", 1);
+            menue("Touren", "Velo", 2);
+            menue("Äpfel", "Velo", 3);
+            menue("Bilder", "Velo", 4);
+        }
+
+        @Test
+        void ausBleibtDieOrderUnterDenRahmenmenues() {
+            beispiel();
+            List<MenuElement> oben = baue(null, "de");
+            assertEquals(List.of("Home", "Root", "Admin", "Zeiten", "Übungen", "Velo"), beschriftung(oben));
+            assertEquals(List.of("Touren", "Äpfel", "Bilder", "Einstellungen", "Skripte"), kinder(oben, 5));
+        }
+
+        @Test
+        void alphabetischMitUmlautenOhneRootUndAdmin() {
+            beispiel();
+            List<MenuElement> oben = baue(true, "de");
+            assertEquals(List.of("Home", "Root", "Admin", "Übungen", "Velo", "Zeiten"), beschriftung(oben));
+            assertEquals(List.of("Äpfel", "Bilder", "Touren", "Einstellungen", "Skripte"), kinder(oben, 4));
+            assertEquals(List.of("Mandate", "Flyway"), kinder(oben, 1));
+            assertEquals(List.of("Cron", "Benutzer", "Werkzeug"), kinder(oben, 2));
+            assertEquals(List.of("Zange", "Ahle"), kinder(((PrimefacesSubmenu) oben.get(2)).getElements(), 2));
+        }
+
+        @Test
+        void alphabetischNachDemUebersetztenTitel() {
+            beispiel();
+            List<MenuElement> oben = baue(true, "en");
+            assertEquals(List.of("Home", "Root", "Admin", "Attendance", "Exercises", "Velo"), beschriftung(oben));
+            assertEquals(List.of("Settings", "Skripte"), kinder(oben, 5).subList(3, 5));
+        }
+
+        /** The entry with the lowest order wins as before; its replacement would sort first by its label. */
+        @Test
+        void doppelterTitelGewinntWieBisher() {
+            menue("Karte", "", 5).setCommand("/zweite.html");
+            menue("Karte", "", 1).setCommand("/erste.html");
+            menue("Admin", "", 7);
+            for (Boolean an : new Boolean[]{false, true}) {
+                List<MenuElement> oben = baue(an, "de");
+                assertEquals(List.of("Admin", "Karte"), beschriftung(oben));
+                assertEquals("/erste.html", ((PrimefacesMenuItem) oben.get(1)).getUrl());
+            }
+        }
+
+        /** An entry that does not come from the registry belongs to the rest, it must not take the whole menu down. */
+        @Test
+        void fremderEintragZaehltZumRest() {
+            AbstractMenuItem fremd = mock(AbstractMenuItem.class);
+            when(fremd.getTitle()).thenReturn("Fremd");
+            PrimefacesSubmenu ordner = new PrimefacesSubmenu(fremd);
+            ordner.getElements().add(new PrimefacesMenuItem(fremd));
+            for (Boolean an : new Boolean[]{false, true}) {
+                beans.clear();
+                menue("Zeiten", "", 1);
+                menue("Home", "", 2);
+                List<MenuElement> oben = baue(an, "de");
+                oben.add(0, ordner);
+                oben.add(0, new PrimefacesMenuItem(fremd));
+                menuModelBuilder.ordne(oben, () -> "de");
+                assertEquals(List.of("Home", "Fremd", "Fremd", "Zeiten"), beschriftung(oben));
+            }
+        }
+
+        private List<String> kinder(List<MenuElement> elemente, int i) {
+            return beschriftung(((PrimefacesSubmenu) elemente.get(i)).getElements());
+        }
+    }
+
+    /** Stands in for the session bean the builder asks by reflection. */
+    public record Benutzer(String language) {
+        public String getLanguage() {
+            return language;
+        }
+    }
+
+    private static List<String> beschriftung(List<MenuElement> elemente) {
+        return elemente.stream().map(e -> e instanceof PrimefacesSubmenu s ? s.getLabel() : (String) ((PrimefacesMenuItem) e).getValue()).toList();
     }
 
     private MenuItemImpl createMenuItem(String title, String parent, int order, String command, String icon) {

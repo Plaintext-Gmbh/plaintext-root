@@ -286,6 +286,7 @@ class SettingsMcpToolsTest {
 
         assertThat(tools.setSetting(" startseite.seite", "home.html", null, null)).contains("erfordern die Rolle ROOT");
         assertThat(tools.deleteSetting("startseite.inhalt.de")).contains("erfordern die Rolle ROOT");
+        assertThat(tools.setSetting("menue.alphabetisch", "true", null, null)).as("Karte 3435").contains("erfordern die Rolle ROOT");
         verify(settingsService, never()).setSetting(anyString(), anyString(), anyString(), anyString(), anyString());
         verify(settingsService, never()).deleteSetting(anyString(), anyString());
     }

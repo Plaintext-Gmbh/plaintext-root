@@ -55,6 +55,11 @@ public class PrimefacesMenuItem extends DefaultMenuItem {
         this.aktiv = aktiv;
     }
 
+    /** The registry entry, {@code null} for any other kind of item. */
+    MenuItemImpl getMenuItem() {
+        return item instanceof MenuItemImpl m ? m : null;
+    }
+
     /** The registered link; {@link #getUrl()} may show another one ({@link MenuLinkZiel}). */
     String getCommandLink() {
         return item.getCommand();

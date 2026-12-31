@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * root, app, schuetu und iot; guild und fwtool hatten ihn nicht. Die Kopien suchten nur eine
  * Modulebene unter der Repo-Wurzel ({@code Files.list}); diese Fassung sucht ueber
  * {@link ReactorLayout#sourceRoots(String)} in jedem, auch geschachtelten Modul. Die Untergrenze
- * der Dateisuche bleibt je Repo die gemessene (root 40, app 50, schuetu 35, iot 2 — siehe
+ * der Dateisuche bleibt je Repo die gemessene (root 40, app 30, schuetu 35, iot 2 — siehe
  * {@link #MINDESTENS_JE_REACTOR}); die kleinste fuer alle zu nehmen, haette die schwaechste Kopie
  * gewinnen lassen. Der app-eigene Fall „die reparierte Seite ist wohlgeformt" ist im
  * Hauptdurchgang enthalten: {@code auszahlungeinstellungen.xhtml} liegt in app unter
@@ -82,10 +82,11 @@ class XhtmlWohlgeformtVertragTest {
      * Untergrenze der gefundenen XHTML-Dateien je Reactor (Schluessel = artifactId der Wurzel-pom).
      * Die Werte der vier Kopien uebernommen (dort als {@code > n} formuliert, hier {@code >= n+1});
      * guild und fwtool am 22.09.2026 gezaehlt (21 bzw. 6 Dateien) und mit Abstand darunter gesetzt.
+     * app am 31.12.2026 von 51 auf 31 gesenkt: Seiten wandern nach HTML, drei Module sind archiviert (Karte 3436).
      */
     static final Map<String, Integer> MINDESTENS_JE_REACTOR = Map.of(
             "plaintext-root-parent", 41,
-            "plaintext-parent", 51,
+            "plaintext-parent", 31,
             "plaintext-guild-parent", 15,
             "plaintext-schuetu-parent", 36,
             "plaintext-iot-parent", 3,
