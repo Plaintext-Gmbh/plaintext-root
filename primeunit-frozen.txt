@@ -48,11 +48,11 @@
 4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | a style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | div style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | form style
-4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | h:form style
-8 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | i style
+3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | h:form style
+7 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | i style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | img style
 6 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | li style
-3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | p:commandLink style
+2 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | p:commandLink style
 3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | span style
 3 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/topbar.xhtml | ul style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/tags/colAmount.xhtml | p:column style
