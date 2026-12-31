@@ -181,7 +181,8 @@
                         <a href="#" id="user-menu-button" aria-haspopup="true" aria-expanded="false"
                            data-pt-dropdown="user-menu-dropdown" data-pt-dropdown-align="edge"
                            style="display:flex; align-items:center; justify-content:center;">
-                            <i class="topbar-icon pi pi-user" style="font-size:1.5rem"/>
+                            <ui:fragment rendered="#{profilBild.adresse != null}"><img class="pt-profilbild" src="#{request.contextPath}#{profilBild.adresse}" width="28" height="28" alt=""/></ui:fragment>
+                            <ui:fragment rendered="#{profilBild.adresse == null}"><i class="topbar-icon pi pi-user" style="font-size:1.5rem"/></ui:fragment>
                         </a>
                         <ul id="user-menu-dropdown" class="topbar-dropdown" role="menu"
                             style="display:none; position:absolute; left:0; top:100%; min-width:180px;

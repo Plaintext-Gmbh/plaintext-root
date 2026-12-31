@@ -113,3 +113,6 @@
 }
 .pt-wechsel :is(a, button):focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
 body:has(.pt-wechsel) .layout-main { padding-bottom: 4.5rem; }
+
+/* Karte 3445: eigenes Bild statt Icon, in beiden Kopfzeilen */
+.pt-profilbild { display: block; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }

@@ -3,6 +3,25 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
+import ch.plaintext.boot.plugins.security.model.BenutzerBild;
+import ch.plaintext.boot.plugins.security.persistence.BenutzerBildRepository;
+import com.microsoft.playwright.APIResponse;
+import com.microsoft.playwright.BrowserContext;
+import com.microsoft.playwright.options.FilePayload;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import javax.imageio.ImageIO;
+import java.awt.BasicStroke;
+import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import ch.plaintext.apitoken.ApiTokenService;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
@@ -70,6 +89,7 @@ class MeinProfilSeitePlaywrightIT {
 
     @LocalServerPort int port;
     @Autowired MyUserRepository userRepository;
+    @Autowired BenutzerBildRepository bilder;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired UserPrefsSimpleStorage einstellungen;
     @Autowired ApiTokenService tokens;
@@ -211,6 +231,132 @@ class MeinProfilSeitePlaywrightIT {
         seite.fill("#aktuell", PASSWORT);
         seite.click("button[value=zweifaktor-deaktivieren]");
         assertThat(seite.locator("#zeile-zweifaktor .pt-chip")).hasText("Nicht aktiviert");
+    }
+
+    /** Karte 3445: own picture in the profile and in both headers, for nobody else, gone with the account. */
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void eigenesBild(String modus, int breite) {
+        jsFehler.clear();
+        String name = "bea.muster." + modus + breite + "@example.ch";
+        Page seite = angemeldet(name, modus, "de", breite, "USER", "ADMIN");
+        seite.navigate(url("/myuser.html"));
+        assertThat(seite.locator("span.pt-kuerzel")).hasText("AM");
+        assertThat(seite.locator("#user-menu-button i.pi-user")).hasCount(1);
+        assertEquals(404, seite.context().request().get(url("/api/profil/bild")).status(), "no picture yet");
+        bild(seite, "bild-ohne", modus, breite);
+
+        // refused in the browser because of its size, on the server because of its content
+        seite.click("#zeile-bild");
+        seite.setInputFiles("#datei", new FilePayload("gross.jpg", "image/jpeg", new byte[9 * 1024 * 1024 + 1]));
+        assertEquals("Diese Datei ist zu gross.", seite.evaluate("document.querySelector('#datei').validationMessage"));
+        seite.setInputFiles("#datei", new FilePayload("anna.png", "image/png", "<svg/>".getBytes(StandardCharsets.UTF_8)));
+        seite.click("button[value=bild]");
+        assertThat(seite.locator("dialog .pt-feldfehler")).containsText("Dieses Bild lässt sich nicht lesen");
+        assertThat(seite.locator("dialog button[value=bild-entfernen]")).hasCount(0);
+
+        seite.setInputFiles("#datei", new FilePayload("anna.png", "image/png", gesicht()));
+        bild(seite, "bild-dialog", modus, breite);
+        seite.click("button[value=bild]");
+        assertThat(seite.locator("dialog[data-pt-dialog]")).hasCount(0);
+        geladen(seite, "#bild");
+        geladen(seite, "#user-menu-button img"); // the header is renewed without loading the page
+        assertThat(seite.locator("span.pt-kuerzel")).hasCount(0);
+        assertEquals(true, seite.evaluate("document.documentElement.scrollWidth <= innerWidth"), "kein Querscrollen");
+        bild(seite, "bild-mit", modus, breite);
+        APIResponse antwort = seite.context().request().get(url("/api/profil/bild"));
+        assertEquals("image/jpeg", antwort.headers().get("content-type"));
+        assertEquals("nosniff", antwort.headers().get("x-content-type-options"));
+        assertTrue(antwort.headers().get("cache-control").contains("private"), antwort.headers().toString());
+        seite.click("#user-menu-button");
+        assertThat(seite.locator("#user-menu-dropdown")).isVisible();
+        seite.navigate(url("/sessions.html")); // the JSF header
+        geladen(seite, "#user-menu-button img");
+        bild(seite, "bild-jsf", modus, breite);
+
+        String andere = "carla.muster." + modus + breite + "@example.ch";
+        Page zweite = angemeldet(andere, modus, "de", breite, "USER");
+        assertThat(zweite.locator("#user-menu-button i.pi-user")).hasCount(1);
+        assertEquals(404, zweite.context().request().get(url("/api/profil/bild?name=" + name)).status(), "never somebody else's");
+        zweite.context().close();
+        try (BrowserContext fremd = browser.newContext()) {
+            APIResponse ohne = fremd.request().get(url("/api/profil/bild"), RequestOptions.create().setMaxRedirects(0));
+            assertEquals(302, ohne.status(), "signed in only");
+            assertTrue(ohne.headers().get("location").contains("/login"), ohne.headers().toString());
+        }
+
+        seite.navigate(url("/myuser.html?dialog=bild"));
+        seite.click("button[value=bild-entfernen]");
+        assertThat(seite.locator("span.pt-kuerzel")).hasText("AM");
+        assertThat(seite.locator("#user-menu-button i.pi-user")).hasCount(1);
+        MyUserEntity konto = userRepository.findByUsername(name);
+        bilder.save(new BenutzerBild(konto.getId(), new byte[]{1}, 1));
+        seite.context().close();
+        userRepository.delete(konto);
+        assertFalse(bilder.existsById(konto.getId()), "gone with the account");
+        assertEquals(List.of(), jsFehler);
+    }
+
+    /** Karte 3445: a double click on «Speichern» or «Entfernen» sends two requests at once, neither may fail. */
+    @Test
+    void doppelklickBeimErstenBild() throws Exception {
+        String name = "dora.muster@example.ch";
+        benutzer(name, "light", "de", "USER");
+        long konto = userRepository.findByUsername(name).getId();
+        try (ExecutorService zugleich = Executors.newFixedThreadPool(8)) {
+            for (int runde = 0; runde < 20; runde++) {
+                CyclicBarrier start = new CyclicBarrier(8);
+                List<Future<?>> alle = new ArrayList<>();
+                for (int i = 0; i < 8; i++) {
+                    byte wer = (byte) i;
+                    alle.add(zugleich.submit(() -> {
+                        start.await();
+                        bilder.speichere(konto, new byte[]{wer}, 1L);
+                        return null;
+                    }));
+                }
+                for (Future<?> f : alle) {
+                    f.get();
+                }
+                assertTrue(bilder.bild(name).isPresent());
+                List<Future<?>> weg = List.of(zugleich.submit(() -> bilder.entferne(konto)), zugleich.submit(() -> bilder.entferne(konto)));
+                for (Future<?> f : weg) {
+                    f.get();
+                }
+                assertTrue(bilder.bild(name).isEmpty());
+            }
+        }
+    }
+
+    private static void geladen(Page seite, String bild) {
+        seite.waitForFunction("s => { const b = document.querySelector(s); return b && b.complete && b.naturalWidth === 256; }", bild);
+    }
+
+    /** A drawn face, no photo. */
+    private static byte[] gesicht() {
+        BufferedImage b = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g = b.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setColor(new Color(0x8EC5E8));
+        g.fillRect(0, 0, 800, 600);
+        g.setColor(new Color(0x2F6B4F));
+        g.fillOval(180, 430, 440, 400);
+        g.setColor(new Color(0xF2C9A1));
+        g.fillOval(270, 130, 260, 320);
+        g.setColor(new Color(0x5A3A22));
+        g.fillArc(255, 100, 290, 260, 0, 180);
+        g.fillOval(340, 260, 26, 26);
+        g.fillOval(434, 260, 26, 26);
+        g.setStroke(new BasicStroke(10));
+        g.drawArc(340, 300, 120, 80, 200, 140);
+        g.dispose();
+        ByteArrayOutputStream aus = new ByteArrayOutputStream();
+        try {
+            ImageIO.write(b, "png", aus);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return aus.toByteArray();
     }
 
     /** Card 306: the target of a forced change is the password dialog itself. */

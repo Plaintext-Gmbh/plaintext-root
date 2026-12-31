@@ -14,6 +14,7 @@ import ch.plaintext.boot.plugins.security.PasskeyKonten;
 import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
 import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.BenutzerBildRepository;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
@@ -41,9 +42,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.Instant;
@@ -78,6 +81,9 @@ public class MeinProfilSeite {
     private static final String PASSKEYS = "passkeys";
     private static final String ZWEIFAKTOR = "zweifaktor";
     private static final String TOKENS = "tokens";
+    private static final String BILD = "bild";
+    /** Shown in the dialog and checked in the browser too (data-pt-max), before a long upload. */
+    static final int BILD_MAX_MB = 9;
 
     private final MyUserRepository konten;
     private final PlaintextSecurity security;
@@ -93,6 +99,7 @@ public class MeinProfilSeite {
     private final AnmeldeWegeImpl wege;
     private final PasswordEncoder passwordEncoder;
     private final UserPreferencesBackingBean einstellungen;
+    private final BenutzerBildRepository bilder;
 
     /** {@code konto}: whose setup it is; after another sign-in in the same session it does not count. */
     record Einrichtung(String konto, String schluessel) implements Serializable {
@@ -125,6 +132,7 @@ public class MeinProfilSeite {
                 .addAttribute(PASSWORT, passwort).addAttribute("ohneAktuelles", perEmailAngemeldet(anfrage))
                 .addAttribute("passkeyFehlt", passkeyFehlt()).addAttribute(PASSKEYS, liste).addAttribute("passkeyGrund", liste == null ? null : passkeyVerwaltung.grund(anfrage))
                 .addAttribute("totp", totpBereich).addAttribute("totpAktiv", totpBereich && konto.isTotpEnabled())
+                .addAttribute("bildAendern", bildAendern(konto)).addAttribute("bildMaxMb", BILD_MAX_MB)
                 .addAttribute("codeStattPasswort", ohneNutzbaresPasswort(konto)).addAttribute("tourAn", einstellungen.isTourAn())
                 .addAttribute("zugaenge", new Zugaenge(tokens.stream().filter(t -> !t.isExpired()).count(),
                         tokens.stream().filter(ApiToken::isExpired).count(),
@@ -135,6 +143,7 @@ public class MeinProfilSeite {
             case PASSKEYS -> liste != null;
             case ZWEIFAKTOR -> zweiFaktorDialog(konto, model, anfrage, antwort);
             case TOKENS -> tokensDialog(konto, model);
+            case BILD -> bildAendern(konto);
             default -> false;
         };
         model.addAttribute("dialog", offen ? dialog : null);
@@ -289,6 +298,37 @@ public class MeinProfilSeite {
         return zurueck(null);
     }
 
+    // ---------- picture (Karte 3445) ----------
+
+    @PostMapping(params = "aktion=bild")
+    String bildSpeichern(@RequestParam(required = false) MultipartFile datei, Model model, RedirectAttributes ziel,
+                         HttpServletRequest anfrage, HttpServletResponse antwort) throws IOException {
+        MyUserEntity konto = konten.findByUsername(name());
+        verlange(bildAendern(konto));
+        if (datei == null || datei.isEmpty()) {
+            return mitFehler(BILD, "Bitte wählen Sie ein Bild.", model, anfrage, antwort);
+        }
+        if (datei.getSize() > BILD_MAX_MB * 1024L * 1024L) {
+            return mitFehler(BILD, "Diese Datei ist zu gross.", model, anfrage, antwort);
+        }
+        try {
+            bilder.speichere(konto.getId(), BildZuschnitt.zeichne(datei.getBytes()), System.currentTimeMillis());
+        } catch (BildZuschnitt.UngueltigesBild e) {
+            return mitFehler(BILD, e.getMessage(), model, anfrage, antwort);
+        }
+        ziel.addFlashAttribute(MELDUNG, Meldung.info("Gespeichert"));
+        return zurueck(null);
+    }
+
+    @PostMapping(params = "aktion=bild-entfernen")
+    String bildEntfernen(RedirectAttributes ziel) {
+        MyUserEntity konto = konten.findByUsername(name());
+        verlange(bildAendern(konto));
+        bilder.entferne(konto.getId());
+        ziel.addFlashAttribute(MELDUNG, Meldung.info("Bild entfernt"));
+        return zurueck(null);
+    }
+
     // ---------- tours ----------
 
     @PostMapping(params = "aktion=touren")
@@ -312,6 +352,11 @@ public class MeinProfilSeite {
     private boolean perEmailAngemeldet(HttpServletRequest anfrage) {
         HttpSession sitzung = anfrage.getSession(false);
         return sitzung != null && name().equals(sitzung.getAttribute(EmailAnmeldungController.PER_EMAIL)) && !security.isImpersonating();
+    }
+
+    /** The own picture only: whoever acts as somebody else sees that person's picture but leaves it alone. */
+    private boolean bildAendern(MyUserEntity konto) {
+        return konto != null && !security.isImpersonating();
     }
 
     /** Only when the way is on and never while impersonating; since Karte 3425 for «OpenID only» accounts too. */
