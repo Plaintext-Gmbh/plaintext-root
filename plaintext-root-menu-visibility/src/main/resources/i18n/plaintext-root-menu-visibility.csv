@@ -581,3 +581,9 @@ Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht 
 Falls doch: fehlt Ihnen die Rolle %1ROOT;en;If it does after all: you lack the role %1ROOT
 Falls doch: fehlt Ihnen die Rolle %1ROOT;fr;Si cela arrive quand même: il vous manque le rôle %1ROOT
 Falls doch: fehlt Ihnen die Rolle %1ROOT;it;Se succede comunque: manca il ruolo %1ROOT
+Dieses Mandat hat schon eine Menükonfiguration. Bitte bearbeiten Sie sie in der Übersicht.;en;This tenant already has a menu configuration. Please edit it in the overview.
+Dieses Mandat hat schon eine Menükonfiguration. Bitte bearbeiten Sie sie in der Übersicht.;fr;Ce mandant a déjà une configuration de menu. Veuillez la modifier dans la vue d'ensemble.
+Dieses Mandat hat schon eine Menükonfiguration. Bitte bearbeiten Sie sie in der Übersicht.;it;Questo mandante ha già una configurazione del menu. La modifichi nella panoramica.
+Abbrechen;en;Cancel
+Abbrechen;fr;Annuler
+Abbrechen;it;Annulla

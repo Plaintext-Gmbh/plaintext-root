@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Menüliste eines Mandats. Controller: MandateMenuDetailSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(|${i18n.text('Menüsteuerung')} - ${i18n.text('Mandat anpassen')}|, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Mandat-spezifische Menükonfiguration')}, null, ~{::#wege})}">
+        <div id="wege" class="pt-reihe">
+            <a id="anleitung" class="pt-knopf pt-knopf-leise" th:href="@{/menuesteuerung-anleitung.html}" th:title="${i18n.text('Anleitung zur Menüsteuerung öffnen')}"><i class="pi pi-info-circle" aria-hidden="true"></i> <span th:text="${i18n.text('Anleitung')}"></span></a>
+        </div>
+    </header>
+
+    <form id="menueliste" class="pt-karte" method="post" th:action="@{/mandatemenudetail.html}">
+        <input type="hidden" name="stand" th:value="${stand}"/><input type="hidden" name="whitelist" th:value="${auswahl.whitelist}"/><input type="hidden" name="neu" th:value="${neu}"/>
+        <!--/* Die Eingabetaste löst den ersten Knopf aus, das soll nicht «Alle an» sein. */-->
+        <button name="aktion" value="speichern" hidden></button>
+        <div class="pt-eingabe">
+            <label for="mandat" th:text="${i18n.text('Mandatsname')}"></label>
+            <input type="text" id="mandat" name="mandat" maxlength="255" autocomplete="off" th:value="${auswahl.mandat}" th:readonly="${!neu}" th:attr="list=${neu ? 'mandate' : null}"
+                   th:placeholder="${neu ? i18n.text('Mandat wählen oder neu eingeben') : null}"/>
+            <datalist th:if="${neu}" id="mandate"><option th:each="m : ${mandate}" th:value="${m}"></option></datalist>
+        </div>
+
+        <h2 id="modus" th:text="${#strings.replace(i18n.text(auswahl.whitelist ? '%1 (Whitelist)' : '%1 (Blacklist)'), '%1', i18n.text(auswahl.whitelist ? 'Menüpunkte einblenden' : 'Menüpunkte ausblenden'))}"></h2>
+        <div class="pt-reihe">
+            <button name="aktion" value="alle" class="pt-knopf pt-knopf-leise"><i class="pi pi-check-square" aria-hidden="true"></i> <span th:text="${i18n.text('Alle an')}"></span></button>
+            <button name="aktion" value="keine" class="pt-knopf pt-knopf-leise"><i class="pi pi-stop" aria-hidden="true"></i> <span th:text="${i18n.text('Alle aus')}"></span></button>
+            <button name="aktion" value="umkehren" class="pt-knopf pt-knopf-leise"><i class="pi pi-sort-alt" aria-hidden="true"></i> <span th:text="${i18n.text('Invertieren')}"></span></button>
+            <button name="aktion" value="modus" class="pt-knopf pt-knopf-leise"><i class="pi" th:classappend="${auswahl.whitelist} ? 'pi-ban' : 'pi-check-circle'" aria-hidden="true"></i>
+                <span th:text="${auswahl.whitelist ? i18n.text('Zu Blacklist wechseln') : i18n.text('Zu Whitelist wechseln')}"></span></button>
+        </div>
+
+        <fieldset class="pt-hakenliste" id="module">
+            <legend th:with="s=${i18n.text('Module %1(empfohlen)').split('%[0-9]')}">[[${s[0]}]]<small class="pt-leise">[[${s[1]}]]</small></legend>
+            <p class="pt-hinweis"><th:block th:with="s=${i18n.text('Ein Modul-Eintrag (%1) schaltet das ganze Modul mit allen Untermenüs.').split('%[0-9]')}">[[${s[0]}]]<code>modul:&lt;id&gt;</code>[[${s[1]}]]</th:block>
+                [[${i18n.text('Er überlebt Umbenennungen von Menüpunkten — deshalb ist er für neue Einträge die bessere Wahl als der einzelne Titel.')}]]</p>
+            <div><th:block th:replace="~{:: haken(${module})}"/></div>
+            <p th:if="${#lists.isEmpty(module)}" class="pt-hinweis" th:text="${i18n.text('Keine Modul-Keys erkannt.')}"></p>
+        </fieldset>
+
+        <fieldset class="pt-hakenliste" id="menuepunkte">
+            <legend th:text="${i18n.text('Einzelne Menüpunkte')}"></legend>
+            <div><th:block th:replace="~{:: haken(${menuepunkte})}"/></div>
+        </fieldset>
+
+        <fieldset th:unless="${#sets.isEmpty(tote)}" class="pt-hakenliste" id="tote">
+            <legend th:text="${i18n.text('Einträge ohne Entsprechung im Menübaum')}"></legend>
+            <p class="pt-hinweisbox pt-hinweisbox-warnung">[[${i18n.text('Diese gespeicherten Einträge passen auf keinen heutigen Menüpunkt und kein Modul (typisch nach einer Umbenennung) — sie wirken nicht. Sie bleiben ausgewählt und damit erhalten')}]]; [[${i18n.text('zum Bereinigen abwählen und speichern.')}]]</p>
+            <div><th:block th:replace="~{:: haken(${tote})}"/></div>
+        </fieldset>
+
+        <p class="pt-hinweis">[[${i18n.text('Verfügbare Module')}]]: [[${module.size()}]] · [[${i18n.text('Verfügbare Menüpunkte')}]]: [[${menuepunkte.size()}]] · [[${i18n.text('Tote Einträge')}]]: [[${tote.size()}]]</p>
+
+        <p class="pt-hinweisbox"><i class="pi pi-info-circle" aria-hidden="true"></i>
+            <th:block th:if="${auswahl.whitelist}">[[${i18n.text('Whitelist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat SICHTBAR sein sollen. Alle anderen werden ausgeblendet.')}]]</th:block>
+            <th:block th:unless="${auswahl.whitelist}">[[${i18n.text('Blacklist-Modus: Wählen Sie die Menüpunkte aus, die für dieses Mandat AUSGEBLENDET werden sollen.')}]]</th:block>
+            <th:block th:text="${i18n.text('%1 Die Änderungen werden sofort wirksam, sobald Sie speichern.').split('%[0-9]')[1]}"></th:block></p>
+
+        <div class="pt-reihe">
+            <button name="aktion" value="speichern" class="pt-knopf"><i class="pi pi-check" aria-hidden="true"></i> <span th:text="${i18n.text('Speichern')}"></span></button>
+            <a class="pt-knopf pt-knopf-leise" th:href="@{/mandatemenu.html}" th:text="${i18n.text('Abbrechen')}"></a>
+        </div>
+    </form>
+
+    <form th:if="${!neu and auswahl.vorhanden}" id="loeschen" method="post" th:action="@{/mandatemenudetail.html}" th:hx-confirm="${i18n.text('Sind Sie sicher, dass Sie diese Konfiguration löschen möchten?')}">
+        <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="mandat" th:value="${auswahl.mandat}"/>
+        <button class="pt-knopf pt-knopf-gefahr"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Löschen')}"></span></button>
+    </form>
+</th:block>
+
+<th:block th:fragment="haken(liste)"><label th:each="e : ${liste}" class="pt-haken"><input type="checkbox" name="eintrag" th:value="${e}" th:checked="${#sets.contains(auswahl.eintraege, e)}"/> <span th:text="${e}"></span></label></th:block>
+</html>
