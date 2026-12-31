@@ -16,6 +16,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import org.junit.jupiter.api.AfterAll;
@@ -28,6 +29,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -66,6 +68,7 @@ class TokenUndSitzungSeitenPlaywrightIT {
     @Autowired UserPrefsSimpleStorage einstellungen;
     @Autowired ApiTokenService service;
     @Autowired ApiTokenRepository tokens;
+    @Autowired JdbcTemplate jdbc;
 
     private Playwright playwright;
     private Browser browser;
@@ -159,6 +162,170 @@ class TokenUndSitzungSeitenPlaywrightIT {
         ohne.context().close();
     }
 
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void sitzungenAnsehenUndBeenden(String modus, int breite) {
+        jsFehler.clear();
+        String mandat = "sitzung" + modus + breite;
+        String kollege = "beat.beispiel@" + mandat + ".example.ch";
+        Page anderer = angemeldet(kollege, "light", "de", 1440, "USER");
+        Page seite = angemeldet("anna.muster@" + mandat + ".example.ch", modus, "de", breite, "USER", "ADMIN", "ROOT");
+        seite.navigate(url("/sessions.xhtml"));
+        assertTrue(seite.url().endsWith("/sessions.html"), seite.url());
+        assertEquals("sessions.html", seite.locator(".layout-menu [aria-current=page]").getAttribute("href"));
+        ohneQuerscrollen(seite);
+        bild(seite, "sessions", modus, breite);
+        seite.getByLabel(kollege + ": Details anzeigen").click();
+        assertThat(seite.locator("#sitzung .pt-daten")).containsText(kollege);
+        assertThat(seite.locator("#sitzung .pt-daten")).containsText("HeadlessChrome");
+        bild(seite, "sessions-details", modus, breite);
+
+        // what the colleague's session holds: names and sizes, the choice survives a filter
+        seite.navigate(url("/sessioninsights.html"));
+        assertThat(seite.locator("#sitzung option:checked")).containsText("anna.muster@" + mandat);
+        String wert = (String) seite.evaluate("k => [...document.querySelectorAll('#sitzung option')].find(o => o.textContent.includes(k)).value", kollege);
+        seite.selectOption("#sitzung", wert);
+        assertThat(seite.locator("#sitzung option:checked")).containsText(kollege);
+        ohneQuerscrollen(seite);
+        bild(seite, "sessioninsights", modus, breite);
+        if (breite > 640) {
+            seite.fill("#sitzungsInhalt-name-filter", "spring_security_con");
+            assertThat(seite.locator("#pt-ts-sitzungsInhalt tbody tr")).hasCount(1);
+            assertThat(seite.locator("#pt-ts-sitzungsInhalt tbody")).containsText("SPRING_SECURITY_CONTEXT");
+            assertThat(seite.locator("#sitzung option:checked")).containsText(kollege);
+        }
+
+        seite.navigate(url("/sessions.html"));
+        seite.getByLabel(kollege + ": Abmelden").click();
+        seite.click("#pt-rueckfrage button[value=nein]");
+        seite.getByLabel(kollege + ": Abmelden").click();
+        assertThat(seite.locator("#pt-rueckfrage")).containsText(kollege + ": Benutzer wirklich abmelden?");
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator(".pt-meldung strong").first()).hasText("Benutzer wurde abgemeldet");
+        assertThat(seite.getByLabel(kollege + ": Abmelden")).hasCount(0);
+        anderer.navigate(url("/index.html"));
+        assertTrue(anderer.url().contains("login"), anderer.url());
+        anderer.context().close();
+
+        // the own session: straight to the sign-in
+        seite.getByLabel("anna.muster@" + mandat + ".example.ch: Abmelden").click();
+        seite.click("#pt-rueckfrage button[value=ja]");
+        seite.waitForURL(u -> u.contains("/login"));
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @Test
+    void sitzungenNurMitRolleCsrfUndImEigenenMandat() {
+        Page fremd = angemeldet("emil.beispiel@sitzungfremd.example.ch", "light", "de", 1440, "USER");
+        Page root = angemeldet("rosa.muster@sitzungrecht.example.ch", "light", "de", 1440, "USER", "ROOT");
+        Page admin = angemeldet("cora.muster@sitzungrecht.example.ch", "light", "en", 1440, "USER", "ADMIN");
+        admin.navigate(url("/sessions.html"));
+        assertThat(admin.locator("h1")).hasText("Active Sessions");
+        assertThat(admin.locator("#inhalt")).not().containsText("emil.beispiel");
+        assertThat(admin.locator("#inhalt")).not().containsText("rosa.muster");
+        root.navigate(url("/sessions.html"));
+        String id = root.locator("form", new Page.LocatorOptions().setHas(root.getByLabel("emil.beispiel@sitzungfremd.example.ch: Abmelden"))).locator("input[name=id]").inputValue();
+        var http = admin.context().request();
+        assertEquals(403, http.post(url("/sessions.html"), formular("aktion", "abmelden", "id", id)).status());
+        http.post(url("/sessions.html"), formular("aktion", "abmelden", "id", id, "_csrf", csrf(admin)));
+        assertFalse(http.get(url("/sessioninsights.html")).text().contains("sitzungsInhalt"));
+        assertFalse(fremd.context().request().get(url("/sessions.html")).text().contains("sitzungen"));
+        fremd.navigate(url("/index.html"));
+        assertFalse(fremd.url().contains("login"), "die fremde Sitzung lebt weiter");
+        for (Page p : List.of(fremd, root, admin)) {
+            p.context().close();
+        }
+    }
+
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void flywayEintragLoeschen(String modus, int breite) {
+        jsFehler.clear();
+        jdbc.update("DELETE FROM flyway_schema_history WHERE installed_rank = 999999");
+        jdbc.update("INSERT INTO flyway_schema_history (installed_rank, version, description, type, script, checksum, installed_by, installed_on, execution_time, success)"
+                + " VALUES (999999, '9999999999', 'beispiel eintrag', 'SQL', 'V9999999999__beispiel_eintrag.sql', 1, 'test', now(), 1, false)");
+        Page seite = angemeldet("rosa.muster@flyway" + modus + breite + ".example.ch", modus, "de", breite, "USER", "ROOT");
+        seite.navigate(url("/flyway.xhtml"));
+        assertTrue(seite.url().endsWith("/flyway.html"), seite.url());
+        ohneQuerscrollen(seite);
+        bild(seite, "flyway", modus, breite);
+        if (breite > 640) {
+            seite.fill("#flyway-beschreibung-filter", "beispiel ein");
+            assertThat(seite.locator("#pt-ts-flyway tbody tr")).hasCount(1);
+            assertThat(seite.locator("#pt-ts-flyway tbody .pt-chip-fehler")).hasText("Nein");
+        } else {
+            seite.navigate(url("/flyway.html?tabelle=flyway&seite=99"));
+        }
+        Locator knopf = seite.locator("#loeschen-999999");
+        knopf.click();
+        assertThat(seite.locator("#pt-rueckfrage")).containsText("Migrationseintrag der Version 9999999999 wirklich löschen?");
+        seite.click("#pt-rueckfrage button[value=nein]");
+        assertThat(knopf).hasCount(1);
+        knopf.click();
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator(".pt-meldung strong").first()).hasText("Migrationseintrag gelöscht");
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE installed_rank = 999999", Integer.class));
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void loeschLebenszyklus(String modus, int breite) {
+        jsFehler.clear();
+        String kunde = "kunde-beispiel-" + modus + breite;
+        jdbc.update("INSERT INTO mandate_menu_config (mandate_name) VALUES (?)", kunde);
+        Page seite = angemeldet("rosa.muster@loeschung" + modus + breite + ".example.ch", modus, "de", breite, "USER", "ROOT");
+        seite.navigate(url("/loeschung.xhtml"));
+        assertTrue(seite.url().endsWith("/loeschung.html"), seite.url());
+        assertThat(seite.locator("#probelauf")).containsText("plaintext.loeschung.aktiv ist aus.");
+        Locator zeile = seite.locator("#kunden > details").filter(new Locator.FilterOptions().setHas(seite.getByText(kunde, new Page.GetByTextOptions().setExact(true))));
+        assertThat(zeile.locator(".pt-chip")).hasText("aktiv");
+        klick(zeile, "Kündigung erfassen");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("Kündigung erfasst");
+        klick(zeile, "Ausnehmen");
+        assertThat(zeile.locator(".pt-chip")).hasText("ausgenommen");
+        klick(zeile, "Nicht mehr ausnehmen");
+        assertThat(zeile.locator(".pt-chip")).hasText("aktiv");
+        klick(zeile, "Kündigung zurück");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("Kündigung zurückgenommen");
+        zeile.locator("summary").click();
+        assertThat(zeile.locator("pre")).containsText("Kündigung zurückgenommen");
+        ohneQuerscrollen(seite);
+        bild(seite, "loeschung", modus, breite);
+        zeile.locator("input[name=bestaetigung]").fill("falsch");
+        zeile.locator("button.pt-knopf-gefahr").click();
+        assertThat(seite.locator(".pt-meldung-fehler").first()).containsText("Der eingetippte Mandant stimmt nicht überein");
+        assertThat(zeile.locator(".pt-chip")).hasText("aktiv");
+        seite.click("#lauf button");
+        assertThat(seite.locator(".pt-meldung strong").first()).hasText("Probelauf, nichts verschickt");
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    private static void klick(Locator zeile, String knopf) {
+        zeile.locator("summary").click();
+        zeile.getByRole(AriaRole.BUTTON, new Locator.GetByRoleOptions().setName(knopf).setExact(true)).click();
+    }
+
+    @Test
+    void rootSeitenNurFuerRootUndMitCsrf() {
+        Page admin = angemeldet("cora.muster@rootseiten.example.ch", "light", "de", 1440, "USER", "ADMIN");
+        for (String seite : List.of("/flyway.html", "/loeschung.html")) {
+            String text = admin.context().request().get(url(seite)).text();
+            assertFalse(text.contains("pt-ts-flyway") || text.contains("id=\"lauf\""), seite);
+        }
+        admin.context().close();
+        Page root = angemeldet("rosa.muster@rootseiten.example.ch", "light", "en", 1440, "USER", "ROOT");
+        root.navigate(url("/loeschung.html"));
+        assertThat(root.locator("h1")).hasText("Deletion life cycle");
+        var http = root.context().request();
+        assertEquals(403, http.post(url("/loeschung.html"), formular("aktion", "lauf")).status());
+        assertEquals(403, http.post(url("/flyway.html"), formular("aktion", "loeschen", "rang", "1")).status());
+        root.context().close();
+    }
+
     private long token(String mandat, String name, int tage) {
         service.createToken(4711L, mandat, name, "beat@example.ch", 90, "READ");
         ApiToken t = tokens.findByMandatAndDeletedOrderByCreatedAtDesc(mandat, false).stream()
@@ -174,7 +341,7 @@ class TokenUndSitzungSeitenPlaywrightIT {
     }
 
     private static String csrf(Page seite) {
-        return (String) seite.evaluate("document.querySelector('main input[name=_csrf]').value");
+        return (String) seite.evaluate("document.querySelector('#inhalt input[name=_csrf]').value");
     }
 
     private static RequestOptions formular(String... paare) {

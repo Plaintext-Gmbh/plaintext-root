@@ -74,3 +74,48 @@ Offboarding und Löschung jetzt;it;Offboarding e cancellazione ora
 Protokoll;en;Log
 Protokoll;fr;Journal
 Protokoll;it;Registro
+aktiv;en;active
+aktiv;fr;actif
+aktiv;it;attivo
+angefragt;en;asked
+angefragt;fr;demandé
+angefragt;it;interpellato
+ausgenommen;en;exempt
+ausgenommen;fr;exempté
+ausgenommen;it;escluso
+gelöscht;en;deleted
+gelöscht;fr;supprimé
+gelöscht;it;eliminato
+Offboarding ab %1;en;offboarding from %1
+Offboarding ab %1;fr;offboarding dès le %1
+Offboarding ab %1;it;offboarding dal %1
+Lauf ausgeführt;en;Run finished
+Lauf ausgeführt;fr;Exécution terminée
+Lauf ausgeführt;it;Esecuzione terminata
+Probelauf, nichts verschickt;en;Dry run, nothing sent
+Probelauf, nichts verschickt;fr;Essai, rien envoyé
+Probelauf, nichts verschickt;it;Prova, nulla inviato
+nichts fällig;en;nothing due
+nichts fällig;fr;rien à faire
+nichts fällig;it;nulla in scadenza
+Anfrage verschickt;en;Request sent
+Anfrage verschickt;fr;Demande envoyée
+Anfrage verschickt;it;Richiesta inviata
+Kündigung erfasst;en;Cancellation recorded
+Kündigung erfasst;fr;Résiliation enregistrée
+Kündigung erfasst;it;Disdetta registrata
+Kündigung zurückgenommen;en;Cancellation withdrawn
+Kündigung zurückgenommen;fr;Résiliation retirée
+Kündigung zurückgenommen;it;Disdetta ritirata
+Ausgenommen;en;Exempted
+Ausgenommen;fr;Exempté
+Ausgenommen;it;Escluso
+Nicht mehr ausgenommen;en;No longer exempted
+Nicht mehr ausgenommen;fr;Plus exempté
+Nicht mehr ausgenommen;it;Non più escluso
+Export verschickt, Mandant gelöscht;en;Export sent, tenant deleted
+Export verschickt, Mandant gelöscht;fr;Export envoyé, mandant supprimé
+Export verschickt, Mandant gelöscht;it;Export inviato, mandante eliminato
+Nicht gelöscht: Der eingetippte Mandant stimmt nicht überein.;en;Not deleted: the tenant you typed does not match.
+Nicht gelöscht: Der eingetippte Mandant stimmt nicht überein.;fr;Non supprimé: le mandant saisi ne correspond pas.
+Nicht gelöscht: Der eingetippte Mandant stimmt nicht überein.;it;Non eliminato: il mandante digitato non corrisponde.

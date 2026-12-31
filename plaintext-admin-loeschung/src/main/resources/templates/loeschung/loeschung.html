@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Lösch-Lebenszyklus der Kundenmandanten. Controller: LoeschungSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Lösch-Lebenszyklus')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Lösch-Lebenszyklus')}, ${i18n.text('Nach 3 Monaten (Inaktivität, Gratis ohne Bezahlung oder nach einer Kündigung) bekommt der Kunde eine Mail mit dem Knopf «Gratis-Konto verlängern». Ohne Antwort folgen nach 3 Tagen die Offboarding-Mail mit allen Foliensätzen als PowerPoint und die Löschung von Konto, Daten und Mandant. Zahlende Kunden werden nur nach einer Kündigung angefragt.')}, ~{::#lauf})}">
+        <form id="lauf" method="post" th:action="@{${adresse}}"><input type="hidden" name="aktion" value="lauf"/>
+            <button class="pt-knopf"><i class="pi pi-play" aria-hidden="true"></i> <span th:text="${i18n.text('Lauf jetzt ausführen')}"></span></button></form>
+    </header>
+
+    <p th:unless="${aktiv}" id="probelauf" class="pt-hinweisbox"><strong th:text="|${i18n.text('Probelauf')}:|"></strong>
+        <span th:text="|${#strings.replace(i18n.text('%1 ist aus.'), '%1', 'plaintext.loeschung.aktiv')} ${i18n.text('Der tägliche Lauf rechnet nur.')} ${i18n.text('Die Knöpfe je Zeile wirken trotzdem.')}|"></span></p>
+
+    <div th:if="${zeilen.isEmpty()}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Keine Kunden im Lösch-Lebenszyklus.')}, null)}"></div></div>
+    <div th:unless="${zeilen.isEmpty()}" class="pt-kasten" id="kunden">
+        <details th:each="z,i : ${zeilen}">
+            <summary class="pt-eintrag">
+                <span class="pt-eintrag-icon"><i class="pi pi-building" aria-hidden="true"></i></span>
+                <span class="pt-eintrag-text">
+                    <strong th:text="${z.kunde}"></strong>
+                    <small th:text="|${i18n.text('Personen')}: ${z.personen}, ${i18n.text('Letzte Anmeldung')}: ${z.anmeldung}|"></small>
+                    <small th:text="|${i18n.text('Nächste Frist')}: ${z.naechster}|"></small>
+                </span>
+                <span class="pt-chip" th:classappend="${z.zustand == 'aktiv' ? 'pt-chip-ok' : (z.zustand == 'angefragt' ? 'pt-chip-warnung' : (z.zustand == 'ausgenommen' ? 'pt-chip-info' : 'pt-chip-fehler'))}"
+                      th:text="|${i18n.text(z.zustand)}${z.seit == null ? '' : ' ' + z.seit}|"></span>
+                <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="pt-eintrag-inhalt">
+                <dl class="pt-daten">
+                    <dt th:text="${i18n.text('Personen')}"></dt><dd th:text="${z.personen}"></dd>
+                    <dt th:text="${i18n.text('Erfasst')}"></dt><dd th:text="${z.erfasst}"></dd>
+                    <dt th:text="${i18n.text('Letzte Anmeldung')}"></dt><dd th:text="${z.anmeldung}"></dd>
+                    <dt th:text="${i18n.text('Bezahlt bis')}"></dt><dd th:text="${z.bezahltBis}"></dd>
+                    <dt th:text="${i18n.text('Gekündigt')}"></dt><dd th:text="${z.gekuendigt}"></dd>
+                    <dt th:text="${i18n.text('Zustand')}"></dt><dd th:text="|${i18n.text(z.zustand)}${z.seit == null ? '' : ' ' + z.seit}${z.offboarding == null ? '' : ', ' + #strings.replace(i18n.text('Offboarding ab %1'), '%1', z.offboarding)}|"></dd>
+                    <dt th:text="${i18n.text('Nächste Frist')}"></dt><dd th:text="${z.naechster}"></dd>
+                    <dt th:text="${i18n.text('Protokoll')}"></dt><dd><pre class="pt-code pt-klein m-0 pt-umbruch" th:text="${z.protokoll}"></pre></dd>
+                </dl>
+                <th:block th:if="${z.offen}">
+                    <div class="pt-reihe">
+                        <form th:replace="~{:: knopf(${z.kunde}, 'anfragen', ${i18n.text('Jetzt anfragen')}, null)}"></form>
+                        <form th:replace="~{:: knopf(${z.kunde}, 'kuendigen', ${i18n.text('Kündigung erfassen')}, null)}"></form>
+                        <form th:replace="~{:: knopf(${z.kunde}, 'kuendigung-zurueck', ${i18n.text('Kündigung zurück')}, null)}"></form>
+                        <form th:replace="~{:: knopf(${z.kunde}, 'ausnehmen', ${z.ausgenommen ? i18n.text('Nicht mehr ausnehmen') : i18n.text('Ausnehmen')}, ${!z.ausgenommen})}"></form>
+                    </div>
+                    <form method="post" th:action="@{${adresse}}" class="pt-eingabe">
+                        <input type="hidden" name="aktion" value="offboarding"/><input type="hidden" name="kunde" th:value="${z.kunde}"/>
+                        <label th:for="|bestaetigung-${i.index}|" th:text="${i18n.text('Für «Offboarding und Löschung jetzt» den Mandanten hier eintippen')}"></label>
+                        <div class="pt-reihe">
+                            <input type="text" name="bestaetigung" required autocomplete="off" autocapitalize="none" spellcheck="false" th:id="|bestaetigung-${i.index}|"/>
+                            <button class="pt-knopf pt-knopf-gefahr"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Offboarding und Löschung jetzt')}"></span></button>
+                        </div>
+                    </form>
+                </th:block>
+            </div>
+        </details>
+    </div>
+</th:block>
+
+<form th:fragment="knopf(kunde, was, titel, ja)" method="post" th:action="@{${adresse}}">
+    <input type="hidden" name="aktion" th:value="${was}"/><input type="hidden" name="kunde" th:value="${kunde}"/><input th:if="${ja != null}" type="hidden" name="ja" th:value="${ja}"/>
+    <button class="pt-knopf pt-knopf-leise" th:text="${titel}"></button>
+</form>
+</html>

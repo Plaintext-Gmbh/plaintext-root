@@ -36,8 +36,6 @@
 0 kein-inline-script *
 0 kein-resources-pfad *
 0 kein-style *
-1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | h:outputText style
-1 kein-style plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:column style
 6 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | a style
 4 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | div style
 1 kein-style plaintext-root-template/src/main/resources/META-INF/resources/includes/config.xhtml | h5 style
@@ -87,7 +85,6 @@
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style
 0 keine-media-query *
-1 keine-media-query plaintext-admin-sessions/src/main/resources/META-INF/resources/sessioninsights.xhtml | style
 1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | style
 1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
@@ -114,6 +111,5 @@
 0 uebersetzung-it *
 0 wohlgeformt *
 0 wortliste *
-1 wortliste plaintext-admin-sessions/src/main/resources/META-INF/resources/sessions.xhtml | p:commandButton
 1 wortliste plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton
 1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:commandButton

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Verlauf der Datenbank-Migrationen. Controller: FlywaySeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Flyway')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Flyway')}, null, ~{})}"></header>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}" th:with="e=${zeile.eintrag}">
+            <span th:case="'erfolgreich'" class="pt-chip" th:classappend="${e.success ? 'pt-chip-ok' : 'pt-chip-fehler'}" th:text="${e.success ? i18n.text('Ja') : i18n.text('Nein')}"></span>
+            <small th:case="'datei'" class="pt-code" th:text="${e.script}"></small>
+            <th:block th:case="'ausgefuehrt'" th:text="${e.installedOn == null ? '' : #dates.format(e.installedOn, 'dd.MM.yyyy HH:mm:ss')}"></th:block>
+            <form th:case="'aktion'" method="post" th:action="@{${adresse}}"
+                  th:hx-confirm="${#strings.replace(i18n.text('Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.'), '%1', e.version ?: e.script)}">
+                <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="rang" th:value="${e.installedRank}"/>
+                <button class="pt-knopf pt-knopf-gefahr" th:id="|loeschen-${e.installedRank}|" th:title="${i18n.text('Löschen')}" th:aria-label="|${e.version ?: e.script}: ${i18n.text('Löschen')}|"><i class="pi pi-trash" aria-hidden="true"></i></button>
+            </form>
+        </th:block>
+    </div>
+</th:block>
+</html>

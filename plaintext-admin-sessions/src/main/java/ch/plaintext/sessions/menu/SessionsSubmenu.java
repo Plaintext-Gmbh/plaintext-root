@@ -16,7 +16,9 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     parent = "Admin",
     order = 4,
     icon = "pi pi-users",
-    roles = {"ADMIN", "ROOT"}
+    roles = {"ADMIN", "ROOT"},
+    moduleId = "admin", // the key it already has from its parent menu: a new one could lock the page
+    menuId = "admin_sessions" // the id derived so far, ROLE_MENU roles and placements refer to it
 )
 public class SessionsSubmenu {
 }

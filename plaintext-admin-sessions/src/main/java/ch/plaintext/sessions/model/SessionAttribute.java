@@ -37,7 +37,7 @@ public class SessionAttribute {
      * server's locale, so the same session renders as "2.00 KB" or "2,00 KB" depending on where
      * the application happens to run — and the tests only pass on an English machine.
      */
-    private String formatSize(long bytes) {
+    public static String formatSize(long bytes) {
         if (bytes < 1024) {
             return bytes + " B";
         } else if (bytes < 1024 * 1024) {

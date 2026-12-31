@@ -658,34 +658,14 @@ class SecurityTest {
         assertTrue(String.valueOf(antwort.getHeaders().getFirst(HttpHeaders.LOCATION)).contains("/login"));
     }
 
-    /** Clicks a row and then "Abmelden", exactly as the browser does. */
     private void meldeAbUeberSeite(AngemeldeteSession admin, long zeile) {
-        ResponseEntity<String> seite = hole(admin.cookie(), "/sessions.xhtml");
-        String html = String.valueOf(seite.getBody());
-        String knopf = Pattern.compile("<button[^>]*>").matcher(html).results().map(java.util.regex.MatchResult::group)
-                .filter(b -> b.contains("ui-button-danger")).findFirst().orElse("");
-        Matcher knopfId = Pattern.compile(" id=\"([^\"]+)\"").matcher(knopf);
-        assertTrue(knopfId.find(), "Knopf «Abmelden» fehlt");
-        JsfSeite jsf = holeJsfSeite(admin.cookie(), "/sessions.xhtml");
-        String basis = "jakarta.faces.partial.ajax=true&fm=fm&_csrf=" + jsf.csrfToken()
-                + "&jakarta.faces.ViewState=" + java.net.URLEncoder.encode(jsf.viewState(), java.nio.charset.StandardCharsets.UTF_8)
-                + "&fm%3Atbl_selection=" + zeile;
-        ajax(admin, basis + "&jakarta.faces.source=fm%3Atbl&jakarta.faces.partial.execute=fm%3Atbl"
-                + "&jakarta.faces.partial.render=fm&jakarta.faces.behavior.event=rowSelect"
-                + "&jakarta.faces.partial.event=rowSelect&fm%3Atbl_instantSelectedRowKey=" + zeile);
-        String name = java.net.URLEncoder.encode(knopfId.group(1), java.nio.charset.StandardCharsets.UTF_8);
-        ajax(admin, basis + "&jakarta.faces.source=" + name + "&jakarta.faces.partial.execute=" + name
-                + "&jakarta.faces.partial.render=fm%3Atbl&" + name + "=" + name);
-    }
-
-    private void ajax(AngemeldeteSession session, String body) {
-        ResponseEntity<String> antwort = lenientClient().post().uri("/sessions.xhtml")
-                .header(HttpHeaders.COOKIE, session.cookie())
-                .header("Faces-Request", "partial/ajax")
-                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
-                .body(body).retrieve().toEntity(String.class);
-        assertEquals(HttpStatus.OK, antwort.getStatusCode());
-        assertFalse(String.valueOf(antwort.getBody()).contains("<error>"), String.valueOf(antwort.getBody()));
+        String html = String.valueOf(hole(admin.cookie(), "/sessions.html").getBody());
+        Matcher csrf = Pattern.compile("name=\"_csrf\" value=\"([^\"]+)\"").matcher(html);
+        assertTrue(csrf.find(), "Formular fehlt");
+        ResponseEntity<String> antwort = lenientClient().post().uri("/sessions.html")
+                .header(HttpHeaders.COOKIE, admin.cookie()).contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .body("aktion=abmelden&id=" + zeile + "&_csrf=" + csrf.group(1)).retrieve().toEntity(String.class);
+        assertTrue(antwort.getStatusCode().is3xxRedirection(), "Abmelden: " + antwort.getStatusCode());
     }
 
     @Test
@@ -697,12 +677,12 @@ class SecurityTest {
         zeile(kollege);
         zeile(root);
 
-        String alsAdmin = String.valueOf(hole(admin.cookie(), "/sessions.xhtml").getBody());
+        String alsAdmin = String.valueOf(hole(admin.cookie(), "/sessions.html").getBody());
         assertTrue(alsAdmin.contains("sitzung-kollege"), "Kollege muss in der Liste stehen");
         assertFalse(alsAdmin.contains("sitzung-root"), "ADMIN darf keine ROOT-Sitzung sehen");
-        String alsRoot = String.valueOf(hole(root.cookie(), "/sessions.xhtml").getBody());
+        String alsRoot = String.valueOf(hole(root.cookie(), "/sessions.html").getBody());
         assertTrue(alsRoot.contains("sitzung-root") && alsRoot.contains("sitzung-kollege"));
-        String insights = String.valueOf(hole(root.cookie(), "/sessioninsights.xhtml").getBody());
+        String insights = String.valueOf(hole(root.cookie(), "/sessioninsights.html").getBody());
         assertTrue(insights.contains("sitzung-kollege"));
 
         for (AngemeldeteSession s : java.util.List.of(admin, kollege, root)) {

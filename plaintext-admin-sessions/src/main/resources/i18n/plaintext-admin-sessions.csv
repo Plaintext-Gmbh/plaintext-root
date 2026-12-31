@@ -101,3 +101,12 @@ Sitzung Details;it;Dettagli della sessione
 Schließen;en;Close
 Schließen;fr;Fermer
 Schließen;it;Chiudi
+Schliessen;en;Close
+Schliessen;fr;Fermer
+Schliessen;it;Chiudi
+Grösse (Bytes);en;Size (bytes)
+Grösse (Bytes);fr;Taille (octets)
+Grösse (Bytes);it;Dimensione (byte)
+Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;en;The selected session was not found. The user may no longer be signed in.
+Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;fr;La session choisie n'a pas été trouvée. L'utilisateur n'est peut-être plus connecté.
+Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;it;La sessione scelta non è stata trovata. Forse l'utente non è più connesso.

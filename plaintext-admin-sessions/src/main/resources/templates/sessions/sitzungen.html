@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: aktive Sitzungen. Controller: SitzungenSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Aktive Sitzungen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Aktive Sitzungen')}, null, ~{::#aktualisieren})}">
+        <a id="aktualisieren" class="pt-knopf pt-knopf-leise" th:href="@{${adresse}}"><i class="pi pi-refresh" aria-hidden="true"></i> <span th:text="${i18n.text('Aktualisieren')}"></span></a>
+    </header>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <th:block th:case="'aktiv'"><span class="pt-chip" th:classappend="${zeile.active ? 'pt-chip-ok' : 'pt-chip-fehler'}" th:text="${zeile.active ? i18n.text('✓ Ja') : i18n.text('✗ Nein')}"></span></th:block>
+            <th:block th:case="'anmeldung'" th:text="${#temporals.format(zeile.loginTime, 'dd.MM.yyyy HH:mm:ss')}"></th:block>
+            <th:block th:case="'aktivitaet'" th:text="${#temporals.format(zeile.lastActivityTime, 'dd.MM.yyyy HH:mm:ss')}"></th:block>
+            <span th:case="'userAgent'" th:title="${zeile.userAgent}" th:text="${#strings.abbreviate(zeile.userAgent ?: '', 40)}"></span>
+            <a th:case="'details'" class="pt-knopf pt-knopf-leise" th:id="|details-${zeile.id}|" th:href="@{${adresse}(id=${zeile.id})}" th:title="${i18n.text('Details anzeigen')}" th:aria-label="|${zeile.username}: ${i18n.text('Details anzeigen')}|"><i class="pi pi-info-circle" aria-hidden="true"></i></a>
+            <th:block th:case="'abmelden'"><form th:replace="~{:: abmelden(${zeile}, ${true})}"></form></th:block>
+        </th:block>
+    </div>
+
+    <th:block th:if="${details}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Sitzung Details')}, @{${adresse}}, ~{::#sitzung})}">
+        <div id="sitzung">
+            <dl class="pt-daten">
+                <dt th:text="${i18n.text('User ID')}"></dt><dd th:text="${details.userId}"></dd>
+                <dt th:text="${i18n.text('Benutzername')}"></dt><dd th:text="${details.username}"></dd>
+                <dt th:text="${i18n.text('Mandat')}"></dt><dd th:text="${details.mandat}"></dd>
+                <dt th:text="${i18n.text('Aktiv')}"></dt><dd th:text="${details.active ? i18n.text('✓ Ja') : i18n.text('✗ Nein')}"></dd>
+                <dt th:text="${i18n.text('Anmeldung')}"></dt><dd th:text="${#temporals.format(details.loginTime, 'dd.MM.yyyy HH:mm:ss')}"></dd>
+                <dt th:text="${i18n.text('Letzte Aktivität')}"></dt><dd th:text="${#temporals.format(details.lastActivityTime, 'dd.MM.yyyy HH:mm:ss')}"></dd>
+                <dt th:text="${i18n.text('User Agent')}"></dt><dd class="pt-umbruch" th:text="${details.userAgent}"></dd>
+            </dl>
+            <div class="pt-reihe">
+                <form th:replace="~{:: abmelden(${details}, ${false})}"></form>
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Schliessen')}"></a>
+            </div>
+        </div>
+    </dialog></th:block>
+</th:block>
+
+<form th:fragment="abmelden(s, nurIcon)" method="post" th:action="@{${adresse}}" th:hx-confirm="|${s.username}: ${i18n.text('Benutzer wirklich abmelden?')}|">
+    <input type="hidden" name="aktion" value="abmelden"/><input type="hidden" name="id" th:value="${s.id}"/>
+    <button class="pt-knopf pt-knopf-gefahr" th:title="${i18n.text('Abmelden')}" th:aria-label="|${s.username}: ${i18n.text('Abmelden')}|"><i class="pi pi-sign-out" aria-hidden="true"></i><span th:unless="${nurIcon}" th:text="| ${i18n.text('Abmelden')}|"></span></button>
+</form>
+</html>
