@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.253.0] - 2026-12-31
+
 ### Changed
 - Karte 3448: the pages under Admin and Root run without JSF, in the design of «API Token»: addresses, deep links, debug, tenants, both
   settings pages, tokens, sessions, Flyway, deletion life cycle, mail texts, OIDC providers, menu diagnosis, menu control, cron,
