@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.248.0] - 2026-12-31
+
 ### Added
 - Karte 3446: adjustable table for pages without JSF (`Tabelle`, `Tabellen`, `huelle/tabelle.html`), the counterpart of
   `pt:tableSettings` with the same saved state per person and tenant. Guide with the steps to convert a JSF table:
