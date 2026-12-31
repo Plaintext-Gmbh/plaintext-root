@@ -53,10 +53,10 @@ class PlaintextControllerSeiteTest {
             "ch.plaintext.boot.web.Meldung");
 
     /**
-     * Pages of root without a menu entry: {@code myuser} is open to every signed-in user, the two of the menu control are for ROOT only
-     * (alias and allowlist of the {@code PageAccessGuardService}, {@code ROOT_ONLY_PAGES}).
+     * Pages of root without a menu entry: {@code myuser} and {@code useradmin} are in the header, the two of the menu control belong to
+     * {@code mandatemenu} (alias and allowlist of the {@code PageAccessGuardService}).
      */
-    private static final Set<String> OHNE_MENUE = Set.of("myuser.html", "mandatemenudetail.html", "menuesteuerung-anleitung.html");
+    private static final Set<String> OHNE_MENUE = Set.of("myuser.html", "useradmin.html", "mandatemenudetail.html", "menuesteuerung-anleitung.html");
 
     @ArchTest
     static final ArchRule controllerSeitenSindGeschuetzt = classes()

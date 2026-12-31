@@ -65,4 +65,9 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     /** Karte 3425: passkeys of one account, by its {@code passkeyKennung}. */
     @Query(value = "SELECT count(*) FROM user_credentials WHERE user_entity_user_id = :kennung", nativeQuery = true)
     long anzahlPasskeys(@Param("kennung") String kennung);
+
+    /** Karte 3446: one after the other for whoever changes accounts, in the order of {@code KontosperreService}. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    @Query(value = "SELECT id FROM my_user_entity ORDER BY id FOR UPDATE", nativeQuery = true)
+    List<Long> sperreZeilen();
 }

@@ -264,15 +264,15 @@ class AnmeldeSchalterPlaywrightIT {
         bild(root, "ausgenommen", modus, breite);
 
         root.click("#fm\\:ausgenommen_email a");
-        assertThat(root.locator("#fm\\:username")).isVisible();
-        assertThat(root.locator("#fm\\:username")).hasValue("nur-openid@example.com");
-        assertThat(root.locator("#fm\\:passwordlessChk_input")).isChecked();
-        assertThat(root.locator("#fm\\:dlg")).containsText("Passwort und Anmeldung per E-Mail gehen nicht");
-        assertThat(root.locator("#fm\\:dlg")).not().containsText("Link senden");
+        assertThat(root.locator("#username")).isVisible();
+        assertThat(root.locator("#username")).hasValue("nur-openid@example.com");
+        assertThat(root.locator("#passwordless")).isChecked();
+        assertThat(root.locator("dialog[data-pt-dialog]")).containsText("Passwort und Anmeldung per E-Mail gehen nicht");
+        assertThat(root.locator("dialog[data-pt-dialog]")).not().containsText("Link senden");
         root.waitForTimeout(400);
         root.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/anmeldeschalter", "benutzer-" + modus + "-" + breite + ".png")));
         root.navigate(url("/useradmin.html?id=999999999"));
-        assertThat(root.locator("#fm\\:username")).not().isVisible();
+        assertThat(root.locator("#username")).not().isVisible();
     }
 
     private MyUserEntity nurOpenId(String name) {

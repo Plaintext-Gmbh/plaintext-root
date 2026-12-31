@@ -798,6 +798,34 @@ Passkey gelöscht.;en;Passkey deleted.
 Passkey gelöscht.;fr;Clé d'accès supprimée.
 Passkey gelöscht.;it;Passkey eliminata.
 
+# Karte 3446: Benutzerverwaltung ohne JSF
+Bitte geben Sie das Passwort nochmals ein.;en;Please enter the password again.
+Bitte geben Sie das Passwort nochmals ein.;fr;Veuillez saisir à nouveau le mot de passe.
+Bitte geben Sie das Passwort nochmals ein.;it;Inserisca di nuovo la password.
+Das Konto wurde inzwischen geändert. Bitte öffnen Sie es neu.;en;The account has been changed in the meantime. Please open it again.
+Das Konto wurde inzwischen geändert. Bitte öffnen Sie es neu.;fr;Le compte a été modifié entre-temps. Veuillez l'ouvrir à nouveau.
+Das Konto wurde inzwischen geändert. Bitte öffnen Sie es neu.;it;L'account è stato modificato nel frattempo. Lo apra di nuovo.
+Dem Benutzer %1 werden die Rollen %2 entzogen — fortfahren?;en;The roles %2 will be withdrawn from user %1 — continue?
+Dem Benutzer %1 werden die Rollen %2 entzogen — fortfahren?;fr;Les rôles %2 seront retirés à l'utilisateur %1 — continuer ?
+Dem Benutzer %1 werden die Rollen %2 entzogen — fortfahren?;it;All'utente %1 saranno revocati i ruoli %2 — continuare?
+Dieses Konto gibt es nicht mehr oder es gehört nicht zu Ihrem Mandanten.;en;This account no longer exists or does not belong to your tenant.
+Dieses Konto gibt es nicht mehr oder es gehört nicht zu Ihrem Mandanten.;fr;Ce compte n'existe plus ou n'appartient pas à votre mandant.
+Dieses Konto gibt es nicht mehr oder es gehört nicht zu Ihrem Mandanten.;it;Questo account non esiste più o non appartiene al suo mandante.
+Ein gewählter Mandant steht nicht zur Auswahl.;en;A selected tenant is not available.
+Ein gewählter Mandant steht nicht zur Auswahl.;fr;Un mandant choisi n'est pas disponible.
+Ein gewählter Mandant steht nicht zur Auswahl.;it;Un mandante scelto non è disponibile.
+Eine E-Mail-Adresse;en;An e-mail address
+Eine E-Mail-Adresse;fr;Une adresse e-mail
+Eine E-Mail-Adresse;it;Un indirizzo e-mail
+Leer lassen, um es zu behalten.;en;Leave empty to keep it.
+Leer lassen, um es zu behalten.;fr;Laisser vide pour le conserver.
+Leer lassen, um es zu behalten.;it;Lasciare vuoto per mantenerla.
+Link zum Anmelden gesendet.;en;Sign-in link sent.
+Link zum Anmelden gesendet.;fr;Lien de connexion envoyé.
+Link zum Anmelden gesendet.;it;Link di accesso inviato.
+«Angemeldet bleiben» aufgehoben.;en;“Stay signed in” cancelled.
+«Angemeldet bleiben» aufgehoben.;fr;« Rester connecté » annulé.
+«Angemeldet bleiben» aufgehoben.;it;«Resta connesso» annullato.
 # Karte 3425: Anmeldewege wirken sofort, das Fehlende wird am Schalter erfragt
 Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;en;Please enter a public address with https, without a path, for example https://app.example.com.
 Bitte eine öffentliche Adresse mit https angeben, ohne Pfad, zum Beispiel https://app.example.com.;fr;Veuillez saisir une adresse publique en https, sans chemin, par exemple https://app.example.com.

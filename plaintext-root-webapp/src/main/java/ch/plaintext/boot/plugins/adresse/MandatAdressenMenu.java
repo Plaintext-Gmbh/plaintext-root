@@ -14,7 +14,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
     parent = "Admin",
     order = 62,
     icon = "pi pi-globe",
-    roles = {"ADMIN", "ROOT"}
+    roles = {"ADMIN", "ROOT"},
+    moduleId = "admin", // as before through the parent menu, no key of its own
+    menuId = "admin_adressen" // the id derived so far, ROLE_MENU roles and placements refer to it
 )
 @ConditionalOnProperty("plaintext.adressen.endung")
 public class MandatAdressenMenu {

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--/* Karten 3280, 3448: eigene Adressen des Mandanten. Controller: MandatAdressenSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Adressen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Adressen')}, ${i18n.text('Unter dieser Adresse sehen Ihre Kundinnen und Kunden nur Ihre Seiten. Die Links in Mails führen auf die Hauptadresse.')}, ~{})}"></header>
+
+    <p th:if="${adressen.isEmpty()}" class="pt-hinweis" th:text="${i18n.text('Sie haben noch keine eigene Adresse.')}"></p>
+    <div th:unless="${adressen.isEmpty()}" class="pt-kasten" id="adressen">
+        <details th:each="a : ${adressen}">
+            <summary class="pt-eintrag" th:with="s=${a.status.name()}">
+                <span class="pt-eintrag-icon"><i class="pi pi-globe" aria-hidden="true"></i></span>
+                <span class="pt-eintrag-text"><strong th:text="${a.adresse}"></strong></span>
+                <span th:if="${a.haupt}" class="pt-chip pt-chip-info" th:text="${i18n.text('Hauptadresse')}"></span>
+                <span th:if="${s == 'AKTIV'}" class="pt-chip pt-chip-ok" th:text="${i18n.text('Aktiv')}"></span>
+                <span th:if="${s == 'WARTET'}" class="pt-chip pt-chip-warnung" th:text="${i18n.text('Wartet auf die Prüfung')}"></span>
+                <span th:if="${s == 'STILLGELEGT'}" class="pt-chip pt-chip-warnung" th:text="${i18n.text('Stillgelegt, führt nicht mehr hierher')}"></span>
+                <span th:if="${s == 'ENTFERNT' and !a.ohneMandat}" class="pt-chip" th:text="${i18n.text('Entfernt, der Name bleibt für Sie reserviert')}"></span>
+                <span th:if="${a.ohneMandat}" class="pt-chip" th:text="${i18n.text('Gesperrt, der Mandant ist gelöscht')}"></span>
+                <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="pt-eintrag-inhalt" th:with="s=${a.status.name()}"><div class="pt-reihe">
+                <th:block th:if="${s != 'ENTFERNT'}"><form th:replace="~{:: knopf(${a.adresse}, 'pruefen', 'pi-refresh', ${i18n.text('Jetzt prüfen')}, null)}"></form></th:block>
+                <th:block th:if="${s == 'AKTIV' and !a.haupt}"><form th:replace="~{:: knopf(${a.adresse}, 'hauptadresse', 'pi-star', ${i18n.text('Als Hauptadresse')}, null)}"></form></th:block>
+                <th:block th:if="${s != 'ENTFERNT'}"><form th:replace="~{:: knopf(${a.adresse}, 'entfernen', 'pi-times', ${i18n.text('Entfernen')}, ${i18n.text('Die Adresse zeigt danach nichts mehr, auch Links in schon gesendeten Mails nicht. Entfernen?')})}"></form></th:block>
+                <th:block th:if="${s == 'ENTFERNT' and darfFreigeben}"><form th:replace="~{:: knopf(${a.adresse}, 'freigeben', 'pi-times', ${i18n.text('Reservierung aufheben')}, ${i18n.text('Danach kann jeder Mandant diesen Namen eintragen, und alte Links führen zu ihm. Aufheben?')})}"></form></th:block>
+                <p th:if="${s == 'ENTFERNT' and !darfFreigeben}" class="pt-hinweis" th:text="${i18n.text('Entfernt, der Name bleibt für Sie reserviert')}"></p>
+            </div></div>
+        </details>
+    </div>
+
+    <section th:unless="${#strings.isEmpty(endung)}" class="pt-karte">
+        <form method="post" th:action="@{${adresse}}" class="pt-eingabe">
+            <input type="hidden" name="aktion" value="hinzufuegen"/>
+            <label for="name" th:text="${i18n.text('Neue Adresse')}"></label>
+            <div class="pt-reihe">
+                <input type="text" id="name" name="name" required maxlength="80" autocomplete="off" autocapitalize="none" spellcheck="false" th:value="${eingabe}" aria-describedby="endung"/>
+                <span id="endung" th:text="${endung}"></span>
+                <button id="hinzufuegen" class="pt-knopf"><i class="pi pi-plus" aria-hidden="true"></i><span th:text="${i18n.text('Hinzufügen')}"></span></button>
+            </div>
+        </form>
+    </section>
+</th:block>
+
+<form th:fragment="knopf(name, was, icon, titel, frage)" method="post" th:action="@{${adresse}}" th:hx-confirm="${frage}">
+    <input type="hidden" name="aktion" th:value="${was}"/><input type="hidden" name="name" th:value="${name}"/>
+    <button class="pt-knopf" th:classappend="${frage == null ? 'pt-knopf-leise' : 'pt-knopf-gefahr'}"><i class="pi" th:classappend="${icon}" aria-hidden="true"></i><span th:text="${titel}"></span></button>
+</form>
+</html>

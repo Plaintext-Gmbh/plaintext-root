@@ -72,7 +72,7 @@ public class PageAccessGuardService implements MenuSeitenAlias {
             "login-totp",
             // Own profile — linked in includes/topbar.xhtml for EVERY user.
             "myuser",
-            // User administration: has a gate of its own (MyUserBackingBean.checkAccess) AND is
+            // User administration: has a gate of its own (BenutzerVerwaltung) AND is
             // hard-wired to ADMIN/ROOT in PlaintextSecurityConfig. The menu guard has nothing to
             // decide here.
             "useradmin",
