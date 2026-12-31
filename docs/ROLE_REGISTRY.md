@@ -80,6 +80,9 @@ plaintext:
 menu title such as `Wiki | Projekte` (exactly this entry). A renamed entry no longer matches: in a blacklist it no longer hides,
 in a whitelist it silently disappears. The startup log lists such dead entries.
 
+A module that shares something with another tenant shows its menus there with `MenueListe.einblenden`; only ROOT may, and no role is
+granted.
+
 ## Granting roles
 
 `PrivilegedRoleRules` decides for the user administration and the role assignment alike:

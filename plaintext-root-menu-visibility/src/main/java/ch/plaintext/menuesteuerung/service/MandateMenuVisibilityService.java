@@ -5,9 +5,12 @@ package ch.plaintext.menuesteuerung.service;
 
 import ch.plaintext.MenuRegistry;
 import ch.plaintext.MenuVisibilityProvider;
+import ch.plaintext.MenueListe;
+import ch.plaintext.PlaintextRoles;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.menuesteuerung.model.MandateMenuConfig;
 import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
+import ch.plaintext.modules.ModulApiUmsetzung;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +19,7 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -29,7 +33,11 @@ import java.util.TreeSet;
  */
 @Service
 @Slf4j
-public class MandateMenuVisibilityService implements MenuVisibilityProvider {
+@ModulApiUmsetzung(beschreibung = "Shows the menus of a module in a tenant by changing the menu list of that tenant.",
+        seiteneffekte = ModulApiUmsetzung.Seiteneffekte.INTERN,
+        hinweise = {"Only ROOT, everyone else gets an IllegalStateException", "Takes effect at once, other entries of the list stay"},
+        beispiele = {"einblenden(\"kunde\", \"wiki\", List.of(\"Wiki\", \"Wiki | Seiten\"))"})
+public class MandateMenuVisibilityService implements MenuVisibilityProvider, MenueListe {
 
     private static final String REQUEST_KEY = MandateMenuVisibilityService.class.getName() + ".config.";
 
@@ -281,6 +289,37 @@ public class MandateMenuVisibilityService implements MenuVisibilityProvider {
     @org.springframework.transaction.annotation.Transactional
     public MandateMenuConfig saveConfig(String mandateName, java.util.Set<String> hiddenMenus) {
         return speichere(mandateName, hiddenMenus, false);
+    }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public void einblenden(String mandat, String modulKey, Collection<String> menues) {
+        if (!PlaintextRoles.isRoot(plaintextSecurity)) {
+            throw new IllegalStateException("Nur ROOT ändert die Menüliste eines Mandats.");
+        }
+        String modul = MandateMenuConfig.moduleEntryOf(modulKey);
+        if (mandat == null || mandat.isBlank() || modul.isEmpty()) {
+            throw new IllegalArgumentException("Mandat und Modul müssen angegeben sein");
+        }
+        String name = mandat.toLowerCase(); // as in findConfigFor
+        MandateMenuConfig config = repository.findByMandateName(name).orElse(null);
+        if (config == null) {
+            return; // no list: everything is visible
+        }
+        boolean nurGenannte = Boolean.TRUE.equals(config.getWhitelistMode());
+        Set<String> eintraege = new HashSet<>(config.getHiddenMenus());
+        if (nurGenannte) {
+            if (!menues.isEmpty() && menues.stream().allMatch(m -> config.isListed(m, List.of(modulKey)))) {
+                return;
+            }
+            eintraege.add(modul);
+        } else {
+            eintraege.removeIf(e -> menues.contains(e) || modul.equals(MandateMenuConfig.moduleEntryOf(MandateMenuConfig.moduleKeyOf(e))));
+        }
+        if (!eintraege.equals(config.getHiddenMenus())) {
+            speichere(name, eintraege, nurGenannte);
+            log.info("Menüs des Moduls {} im Mandat {} eingeblendet", modulKey, name);
+        }
     }
 
     /**
