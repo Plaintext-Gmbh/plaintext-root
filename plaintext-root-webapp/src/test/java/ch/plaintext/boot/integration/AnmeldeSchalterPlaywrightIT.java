@@ -194,11 +194,11 @@ class AnmeldeSchalterPlaywrightIT {
         for (String adresse : List.of("/setup.html", "/setup.html?mailkonto=8")) {
             root.navigate(url(adresse));
             assertThat(root.locator("#fm\\:systemMailAccountId")).not().isVisible();
-            assertThat(root.locator("#fm\\:systemMailAccountId")).not().containsText("Versand");
+            assertThat(root.locator("#fm\\:systemMailAccountId_label")).hasText("-- Auswählen --");   // the box itself also holds the text of all options
         }
         root.navigate(url("/setup.html?mailkonto=7"));
         assertThat(root.locator("#fm\\:systemMailAccountId")).isVisible();
-        assertThat(root.locator("#fm\\:systemMailAccountId")).containsText("Versand");
+        assertThat(root.locator("#fm\\:systemMailAccountId_label")).hasText("Versand (post@example.com)");
         assertThat(root.locator("#fm\\:anmeldung")).containsText("Es gilt erst nach «Speichern»");
         assertNull(setup.getSystemMailAccountId());
 
