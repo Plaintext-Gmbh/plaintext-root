@@ -266,4 +266,12 @@
         anzeige.style.setProperty('--pt-stufe', stufe);
         anzeige.querySelector('small').textContent = anzeige.dataset.ptStufen.split(';')[stufe - 1];
     });
+
+    // Dateifeld mit data-pt-max-mb: eine zu grosse Datei gar nicht erst senden; der Server bräche die Verbindung ohne Meldung ab.
+    document.addEventListener('change', function (e) {
+        if (!e.target.matches('input[type="file"][data-pt-max-mb]')) { return; }
+        var datei = e.target.files[0];
+        e.target.setCustomValidity(datei && datei.size > e.target.dataset.ptMaxMb * 1024 * 1024 ? e.target.dataset.ptZuGross : '');
+        e.target.reportValidity();
+    });
 })();

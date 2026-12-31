@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3445: own picture as icon. «Mein Profil» has a row «Profilbild» to store, replace and remove it; the profile and the top bar of
+  every page then show it instead of initials and icon. Only the person sees it. Nothing changes without a picture. New table
+  `benutzer_bild`, new dependency `imageio-webp` (TwelveMonkeys, BSD).
+
 ## [3.247.0] - 2026-12-31
 
 ### Changed

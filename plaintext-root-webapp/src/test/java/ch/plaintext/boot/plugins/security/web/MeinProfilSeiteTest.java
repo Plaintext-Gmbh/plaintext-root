@@ -13,6 +13,7 @@ import ch.plaintext.boot.plugins.security.PasskeyKonten;
 import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
 import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
+import ch.plaintext.boot.plugins.security.persistence.BenutzerBildRepository;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -45,11 +47,13 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
@@ -75,6 +79,7 @@ class MeinProfilSeiteTest {
     private final PasskeyVerwaltung passkeyVerwaltung = mock(PasskeyVerwaltung.class);
     private final AnmeldeWegeImpl wege = mock(AnmeldeWegeImpl.class);
     private final UserPreferencesBackingBean einstellungen = mock(UserPreferencesBackingBean.class);
+    private final BenutzerBildRepository bilder = mock(BenutzerBildRepository.class);
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final MockHttpSession sitzung = new MockHttpSession();
     private final MyUserEntity anna = new MyUserEntity();
@@ -83,7 +88,7 @@ class MeinProfilSeiteTest {
     @BeforeEach
     void seite() {
         mvc = MockMvcBuilders.standaloneSetup(new MeinProfilSeite(konten, security, setup, totp, zweiFaktor, sperre,
-                        widerruf, tokens, passkeys, passkeyKonten, passkeyVerwaltung, wege, encoder, einstellungen))
+                        widerruf, tokens, passkeys, passkeyKonten, passkeyVerwaltung, wege, encoder, einstellungen, bilder))
                 .setViewResolvers((name, sprache) -> name.startsWith("redirect:") ? new RedirectView(name.substring(9))
                         : (m, anfrage, antwort) -> { }).build();
         anna.setId(5L);
@@ -334,5 +339,43 @@ class MeinProfilSeiteTest {
         verify(einstellungen).setTourAn(true);
         sende("touren");
         verify(einstellungen).setTourAn(false);
+    }
+
+    // ---------- picture (Karte 3445) ----------
+
+    private MvcResult bild(byte[] inhalt) throws Exception {
+        return mvc.perform(multipart("/myuser.html").file(new MockMultipartFile("datei", "anna.png", "image/png", inhalt))
+                .session(sitzung).param("aktion", "bild")).andReturn();
+    }
+
+    @Test
+    void bildWirdNeuGezeichnetGespeichert() throws Exception {
+        byte[] png = BildZuschnittTest.png(40, 30);
+        assertThat(bild(png).getResponse().getRedirectedUrl()).isEqualTo("/myuser.html");
+        verify(bilder).save(argThat(b -> b.getKontoId() == 5L && b.getBild()[0] == (byte) 0xFF && b.getBild()[1] == (byte) 0xD8));
+    }
+
+    @Test
+    void falscheDateiNenntDenGrundUndSpeichertNichts() throws Exception {
+        assertThat(model(bild("<svg onload='x'/>".getBytes()), "fehler")).isEqualTo(BildZuschnitt.UNBEKANNT);
+        assertThat(model(bild(new byte[0]), "fehler")).isEqualTo("Bitte wählen Sie ein Bild.");
+        assertThat(model(bild(new byte[MeinProfilSeite.BILD_MAX_MB * 1024 * 1024 + 1]), "fehler")).isEqualTo("Diese Datei ist zu gross.");
+        verify(bilder, never()).save(any());
+    }
+
+    @Test
+    void entfernenTrifftNurDasEigeneKonto() throws Exception {
+        sende("bild-entfernen", "id", "6");
+        verify(bilder).deleteById(5L);
+    }
+
+    @Test
+    void alsAnderePersonBleibtDasBildUnveraendert() throws Exception {
+        when(security.isImpersonating()).thenReturn(true);
+        assertThat(bild(BildZuschnittTest.png(40, 30)).getResponse().getStatus()).isEqualTo(403);
+        assertThat(sende("bild-entfernen").getResponse().getStatus()).isEqualTo(403);
+        assertThat(model(zeige("bild"), "dialog")).isNull();
+        verify(bilder, never()).save(any());
+        verify(bilder, never()).deleteById(any());
     }
 }

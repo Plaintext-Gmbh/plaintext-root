@@ -3,8 +3,9 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Mein Profil')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt">
 
-    <div class="pt-person">
-        <span class="pt-kuerzel" aria-hidden="true" th:text="${kuerzel}"></span>
+    <div class="pt-person" th:with="bild=${@profilBild.adresse}">
+        <img th:if="${bild}" class="pt-kuerzel" id="bild" th:src="@{${bild}}" width="64" height="64" alt=""/>
+        <span th:unless="${bild}" class="pt-kuerzel" aria-hidden="true" th:text="${kuerzel}"></span>
         <div>
             <h1 th:text="${name}"></h1>
             <p th:if="${name != benutzername}" th:text="${benutzername}"></p>
@@ -56,6 +57,10 @@
             <section>
                 <h2 th:text="${i18n.text('Anzeige')}"></h2>
                 <div class="pt-kasten">
+                    <a th:if="${bildAendern}" id="zeile-bild" class="pt-eintrag" th:href="@{${adresse}(dialog=bild)}">
+                        <span class="pt-eintrag-icon"><i class="pi pi-image" aria-hidden="true"></i></span>
+                        <span class="pt-eintrag-text"><strong th:text="${i18n.text('Profilbild')}"></strong><small th:text="${i18n.text('Ihr eigenes Bild als Icon, nur für Sie sichtbar')}"></small></span>
+                        <i class="pi pi-chevron-right" aria-hidden="true"></i></a>
                     <form class="pt-eintrag" method="post" th:action="@{${adresse}}" hx-trigger="change">
                         <input type="hidden" name="aktion" value="touren"/>
                         <span class="pt-eintrag-icon"><i class="pi pi-map" aria-hidden="true"></i></span>
@@ -94,6 +99,24 @@
             <div class="pt-reihe">
                 <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
                 <button name="aktion" value="passwort" class="pt-knopf" th:text="${i18n.text('Passwort ändern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+
+    <!--/* Karte 3445: hx-select-oob erneuert auch das Icon in der Kopfzeile */-->
+    <th:block th:if="${dialog == 'bild'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Profilbild')}, @{${adresse}}, ~{::#profilbild})}">
+        <form id="profilbild" method="post" enctype="multipart/form-data" th:action="@{${adresse}}" hx-select-oob="#user-menu-button">
+            <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
+            <div class="pt-eingabe">
+                <label for="datei" th:text="${i18n.text('Bild wählen')}"></label>
+                <input type="file" id="datei" name="datei" accept="image/jpeg,image/png,image/webp" required aria-describedby="datei-hilfe"
+                       th:data-pt-max-mb="${bildMaxMb}" th:data-pt-zu-gross="${i18n.text('Diese Datei ist zu gross.')}"/>
+                <small id="datei-hilfe" th:text="${i18n.text('JPEG, PNG oder WebP bis %1 MB. Gezeigt wird die Mitte des Bildes. Aufnahmeort und andere Angaben werden nicht gespeichert.').replace('%1', '' + bildMaxMb)}"></small>
+            </div>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button th:if="${@profilBild.adresse}" name="aktion" value="bild-entfernen" class="pt-knopf pt-knopf-gefahr" formnovalidate th:text="${i18n.text('Entfernen')}"></button>
+                <button name="aktion" value="bild" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
             </div>
         </form>
     </dialog></th:block>

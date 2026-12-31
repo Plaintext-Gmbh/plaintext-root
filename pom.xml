@@ -114,6 +114,8 @@
              die Apps 3.5.4 (dazu org.jcommander 1.85). Nur in root-webapp benutzt, darum nicht im
              dependencyManagement (sonst wuerden die harten 3.5.4-Pins der Apps zu PlaintextZentralerPinTest-Befunden). -->
         <zxing.version>3.5.4</zxing.version>
+        <!-- Karte 3445: reads WebP for the profile picture (root-webapp) -->
+        <twelvemonkeys.version>3.15.3</twelvemonkeys.version>
 
         <!-- Misc -->
         <commons-compress.version>1.28.0</commons-compress.version>

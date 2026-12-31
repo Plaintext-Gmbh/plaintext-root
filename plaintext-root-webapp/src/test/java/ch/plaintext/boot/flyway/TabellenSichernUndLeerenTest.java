@@ -38,6 +38,7 @@ class TabellenSichernUndLeerenTest {
 
     private static final Map<String, String> AUSGELASSEN = Map.ofEntries(
             entry("api_token", "access: hashes of tokens"),
+            entry("benutzer_bild", "part of my_user_entity, deleted with the account (Karte 3445)"),
             entry("cron_state", "left over, no code uses it"),
             entry("dbauth_properties", "left over, no code uses it"),
             entry("dbauth_user", "left over, no code uses it"),
