@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
+
 @Service
 @Primary
 @Slf4j
@@ -29,5 +31,16 @@ public class DelegatingMenuVisibilityProvider implements MenuVisibilityProvider 
     @Override
     public boolean isMenuVisibleForMandate(String menuTitle, String mandate) {
         return mandateMenuVisibilityService.isMenuVisibleForMandate(menuTitle, mandate);
+    }
+
+    // Karte 3422: the defaults of the interface drop the module keys, entries «modul:<key>» then have no effect.
+    @Override
+    public boolean isMenuVisible(String menuTitle, Collection<String> moduleKeys) {
+        return mandateMenuVisibilityService.isMenuVisible(menuTitle, moduleKeys);
+    }
+
+    @Override
+    public boolean isMenuVisibleForMandate(String menuTitle, Collection<String> moduleKeys, String mandate) {
+        return mandateMenuVisibilityService.isMenuVisibleForMandate(menuTitle, moduleKeys, mandate);
     }
 }

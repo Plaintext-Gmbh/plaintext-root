@@ -4,6 +4,9 @@
 package ch.plaintext.boot.dashboard;
 
 import ch.plaintext.MenuVisibilityProvider;
+import ch.plaintext.boot.menu.MenuItemImpl;
+import ch.plaintext.boot.menu.ModuleRoleProperties;
+import ch.plaintext.boot.menu.ModuleRoleService;
 import ch.plaintext.boot.menu.SecurityProvider;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
@@ -14,6 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.BeanFactory;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -115,6 +119,25 @@ class TileItemImplTest {
             tile.setMenuVisibilityProvider(menuVisibilityProvider);
             when(menuVisibilityProvider.isMenuVisible("Lauftage")).thenReturn(false);
 
+            assertFalse(tile.isOn());
+        }
+
+        /** Karte 3422: the tile asks with the module keys of the menu item behind its link. */
+        @Test
+        void shouldPassModuleKeysOfItsMenuItem() {
+            MenuItemImpl wiki = new MenuItemImpl();
+            wiki.setTitle("Wiki");
+            wiki.setCommand("wiki.html");
+            wiki.setModuleId("wiki");
+            ModuleRoleService modules = new ModuleRoleService(null, new ModuleRoleProperties());
+            modules.resolve(List.of(wiki));
+            tile.setTitle("Notes");
+            tile.setLink("/wiki.html");
+            tile.setModuleRoleService(modules);
+            tile.setMenuVisibilityProvider(menuVisibilityProvider);
+            when(menuVisibilityProvider.isMenuVisible("Notes", Set.of("wiki"))).thenReturn(true, false);
+
+            assertTrue(tile.isOn());
             assertFalse(tile.isOn());
         }
 

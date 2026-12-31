@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2026-12-31 | 3422 | `DelegatingMenuVisibilityProvider` passes the module keys on, `TileItemImpl` asks with the keys of its link (`ModuleRoleService.getModuleKeysForLink`). Entries `modul:<key>` of a tenant list take effect. Tests in `DelegatingMenuVisibilityProviderTest` and `TileItemImplTest` |
 | 2026-12-31 | 3422 | `PlaintextSecurity.getNamenMitMandatAccess` (empty default) and `MyUserRepository.findByUsernameIn`: names for people of a tenant the signed-in user may use. `MandateMenuVisibilityService.getOrCreateConfig` passes a database error on, `MandateMenuBackingBean` names the tenant. Tests in `PlaintextSecurityImplTest`, `MandateMenuVisibilityServiceTest` and `MandateMenuBackingBeanAdditionalTest` |
 | 2026-12-31 | 3397 | ADR 0013: addendum, a module may convert its pages in its own jar instead of script pages; the presenting part keeps its browser script. Documentation only |
 | 2026-12-30 | 3426 | `setup.html?mailkonto=<id>` unfolds «Anmeldung» and preselects that system mail account (`SetupBackingBean.waehleVor`). Nothing is stored before «Speichern», the page says so; an id outside the selection has no effect. Tests in `SetupBackingBeanRechteTest` and `AnmeldeSchalterPlaywrightIT` |

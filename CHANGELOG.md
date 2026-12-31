@@ -21,6 +21,9 @@ exhaustive.
   access to a tenant, only for tenants the signed-in user may use. Everything else is missing without a reason given.
 
 ### Fixed
+- Karte 3422: an entry `modul:<key>` in the menu list of a tenant now takes effect, for menu, page access and dashboard tiles, in both
+  modes. **Before the update, look through the lists under *Root → Menüsteuerung*:** in a blacklist such an entry now hides the
+  module, in a whitelist it shows it.
 - Karte 3422: `MandateMenuVisibilityService.getOrCreateConfig` passes a database error on instead of answering with an empty
   list. The page *Menüsteuerung* names the tenant whose list it could not read and does not offer it for saving.
 
