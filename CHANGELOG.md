@@ -12,10 +12,6 @@ exhaustive.
 
 ## [Unreleased]
 
-### Changed
-- Karte 3448: the pages Adressen, Deep-Links and Debug under Admin and Root are pages without JSF in the look of «API Token».
-  Addresses, menu entries and roles stay; the list of the deep link targets is now an adjustable table.
-
 ## [3.248.0] - 2026-12-31
 
 ### Added
