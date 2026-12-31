@@ -519,3 +519,12 @@ Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:;it;Non vale 
 Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;en;The account is preselected. It takes effect only after "Save".
 Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;fr;Le compte est présélectionné. Il ne vaut qu'après « Enregistrer ».
 Das Konto ist vorgewählt. Es gilt erst nach «Speichern».;it;L'account è preselezionato. Vale solo dopo «Salva».
+Menüs alphabetisch sortieren;en;Sort menus alphabetically
+Menüs alphabetisch sortieren;fr;Trier les menus par ordre alphabétique
+Menüs alphabetisch sortieren;it;Ordina i menu alfabeticamente
+Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuoberst, «Einstellungen» am Schluss. Aus: Reihenfolge der App.;en;By the title in the language of the user. Home, Root and Admin stay on top, “Settings” at the end. Off: order of the app.
+Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuoberst, «Einstellungen» am Schluss. Aus: Reihenfolge der App.;fr;D'après le titre dans la langue de l'utilisateur. Home, Root et Admin restent en haut, « Paramètres » à la fin. Désactivé : ordre de l'application.
+Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuoberst, «Einstellungen» am Schluss. Aus: Reihenfolge der App.;it;Secondo il titolo nella lingua dell'utente. Home, Root e Admin restano in alto, «Impostazioni» alla fine. Disattivato: ordine dell'app.
+Gespeichert, das Menü folgt ab der nächsten Seite.;en;Saved, the menu follows from the next page on.
+Gespeichert, das Menü folgt ab der nächsten Seite.;fr;Enregistré, le menu suivra dès la page suivante.
+Gespeichert, das Menü folgt ab der nächsten Seite.;it;Salvato, il menu seguirà dalla prossima pagina.

@@ -4,6 +4,8 @@
 package ch.plaintext.boot.menu;
 
 import ch.plaintext.I18nProvider;
+import ch.plaintext.settings.ISettingsService;
+import ch.plaintext.settings.SettingsKeys;
 import lombok.extern.slf4j.Slf4j;
 import org.primefaces.model.menu.DefaultMenuModel;
 import org.primefaces.model.menu.MenuElement;
@@ -11,6 +13,8 @@ import org.primefaces.model.menu.MenuModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 
+import java.text.CollationKey;
+import java.text.Collator;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -26,12 +30,17 @@ public class MenuModelBuilder {
     static final String TITEL_SKRIPTE = "Skripte";
     /** The Admin menu of root is a framework menu like Root, not a module menu. */
     private static final String ADMIN_MENU_TITLE = "Admin";
+    /** Always on top of the menu, in this order (Karte 3435); by menuId, which a placement with another title keeps. */
+    private static final List<String> RAHMEN = List.of("home", "root", "admin");
 
     @Autowired
     private ApplicationContext applicationContext;
 
     @Autowired(required = false)
     private I18nProvider i18nProvider;
+
+    @Autowired(required = false)
+    private ISettingsService einstellungen;
 
     private MenuLinkZiel menuLinkZiel;
 
@@ -172,6 +181,8 @@ public class MenuModelBuilder {
             }
         }
 
+        ordne(menuModel.getElements(), langSupplier);
+
         // Runs on every page request of every user (MenuBean is view-scoped) — debug like the
         // individual steps above, otherwise it hides real INFO messages in the operations log.
         log.debug("Built menu model with {} top-level elements", menuModel.getElements().size());
@@ -182,8 +193,8 @@ public class MenuModelBuilder {
      * Karte 3396 (Entscheid Daniel, 30.12.2026): within a module menu the settings page «Einstellungen» stands last
      * and only «Skripte» (the entry of plaintext-modul-skripte) below it, whatever {@code order} the module or a
      * placement gives them. Decided on the untranslated title, which is the i18n key, so it holds in every language
-     * and for the entries of the script modules too. The top level and the framework menus Root and Admin keep their
-     * plain order. The matching name rule is {@code einstellungsseiteHeisstEinstellungen} in plaintext-root-archtests.
+     * and for the entries of the script modules too. The framework menus Root and Admin keep their plain order, for the
+     * top level see {@link #ordne}. The matching name rule is {@code einstellungsseiteHeisstEinstellungen} in plaintext-root-archtests.
      */
     static int rang(MenuItemImpl item) {
         String parent = item.getParent();
@@ -195,6 +206,41 @@ public class MenuModelBuilder {
             case TITEL_SKRIPTE -> 2;
             default -> 0;
         };
+    }
+
+    /**
+     * Karte 3435 (Daniel, 31.12.2026): Home, Root, Admin always on top. The rest keeps its order or, if ROOT switched it on,
+     * goes by the title as shown. Runs on the finished model, so the choice among duplicate titles stays the same.
+     */
+    private void ordne(List<MenuElement> oben, Supplier<String> sprache) {
+        if (einstellungen != null && Boolean.TRUE.equals(
+                einstellungen.getBoolean(SettingsKeys.MENUE_ALPHABETISCH, SettingsKeys.MANDAT_GLOBAL))) {
+            String lang = sprache.get();
+            alphabetisch(oben, Collator.getInstance(Locale.forLanguageTag(lang == null ? "de" : lang)));
+        }
+        oben.sort(Comparator.comparingInt(e -> rahmenPlatz(eintrag(e))));
+    }
+
+    /** All levels except below Home, Root and Admin; {@link #rang} still puts «Einstellungen» and «Skripte» last. */
+    private static void alphabetisch(List<MenuElement> elemente, Collator collator) {
+        Map<MenuElement, CollationKey> titel = new IdentityHashMap<>(); // translated once each, not per comparison
+        for (MenuElement e : elemente) {
+            titel.put(e, collator.getCollationKey(
+                    e instanceof PrimefacesSubmenu s ? s.getLabel() : String.valueOf(((PrimefacesMenuItem) e).getValue())));
+            if (e instanceof PrimefacesSubmenu s && !RAHMEN.contains(eintrag(e).getEffectiveMenuId())) {
+                alphabetisch(s.getElements(), collator);
+            }
+        }
+        elemente.sort(Comparator.comparingInt((MenuElement e) -> rang(eintrag(e))).thenComparing(titel::get));
+    }
+
+    private static int rahmenPlatz(MenuItemImpl item) {
+        int platz = RAHMEN.indexOf(item.getEffectiveMenuId());
+        return platz < 0 ? RAHMEN.size() : platz;
+    }
+
+    private static MenuItemImpl eintrag(MenuElement e) {
+        return e instanceof PrimefacesSubmenu s ? s.getMenuItem() : ((PrimefacesMenuItem) e).getMenuItem();
     }
 
     /** The submenu registered in the first pass for an item with children, otherwise a plain menu item. */

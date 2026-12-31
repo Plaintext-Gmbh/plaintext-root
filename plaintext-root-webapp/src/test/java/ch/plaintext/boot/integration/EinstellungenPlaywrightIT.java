@@ -4,6 +4,7 @@
 package ch.plaintext.boot.integration;
 
 import beispiel.BeispielSeite;
+import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
@@ -24,7 +25,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -46,7 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         "plaintext.menu.scan-package=ch.plaintext,beispiel", "plaintext.oberflaeche.topbar-rollen=KASSE",
         "plaintext.oberflaeche.farbwahl=false"})
 @ActiveProfiles("test")
-@Import(BeispielSeite.class)
+@Import({BeispielSeite.class, EinstellungenPlaywrightIT.Menues.class})
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class EinstellungenPlaywrightIT {
 
@@ -210,6 +213,78 @@ class EinstellungenPlaywrightIT {
         assertThat(zeile).hasCount(0);
         assertNull(settings.getString("probe.karte3340", "alpha"));
         assertEquals(List.of(), jsFehler);
+    }
+
+    /** Karte 3435: the switch holds on the next page, with JSF and without; the framework menus stay on top. */
+    @Test
+    void rootSortiertDasMenueAlphabetisch() {
+        Page seite = angemeldet("ei-root-menue", "alpha", "light", 1440, "USER", "ADMIN", "ROOT");
+        seite.navigate(url("/setup.html"));
+        List<String> vorher = menue(seite);
+        assertEquals(List.of("Home", "Root", "Admin"), vorher.subList(0, 3));
+        assertEquals(List.of("Zeiten", "Übungen"), vorher.stream().filter(List.of("Zeiten", "Übungen")::contains).toList());
+        List<String> unterRoot = kinder(seite, "Root");
+        assertEquals(List.of("Touren", "Äpfel", "Einstellungen"), kinder(seite, "Zeiten"));
+        bildMenue(seite, "menue-vorher");
+
+        seite.click("#fm\\:menueAlphabetisch");
+        seite.click("#fm\\:menueSpeichern");
+        assertThat(seite.locator(".ui-growl-item")).containsText("ab der nächsten Seite");
+        for (String adresse : List.of("/myuser.html", "/setup.html")) {
+            seite.navigate(url(adresse));
+            List<String> nachher = menue(seite);
+            assertEquals(List.of("Home", "Root", "Admin"), nachher.subList(0, 3), adresse);
+            assertEquals(List.of("Übungen", "Zeiten"), nachher.stream().filter(List.of("Zeiten", "Übungen")::contains).toList(), adresse);
+            assertEquals(unterRoot, kinder(seite, "Root"), adresse);
+            assertEquals(List.of("Äpfel", "Touren", "Einstellungen"), kinder(seite, "Zeiten"), adresse);
+        }
+        assertThat(seite.locator("#fm\\:menueAlphabetisch_input")).isChecked();
+        bildMenue(seite, "menue-nachher");
+        seite.click("#fm\\:menueAlphabetisch");
+        seite.click("#fm\\:menueSpeichern");
+        assertThat(seite.locator(".ui-growl-item")).containsText("ab der nächsten Seite");
+        seite.navigate(url("/setup.html"));
+        assertEquals(vorher, menue(seite));
+        assertEquals(List.of(), jsFehler);
+    }
+
+    private static final String TITEL = "e => [...e.children].map(li => li.querySelector(':scope > a > span').textContent.trim())";
+
+    @SuppressWarnings("unchecked")
+    private static List<String> menue(Page seite) {
+        return (List<String>) seite.locator("ul.layout-menu").evaluate(TITEL);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<String> kinder(Page seite, String menue) {
+        return (List<String>) seite.locator("ul.layout-menu > li").filter(new Locator.FilterOptions().setHas(
+                seite.locator(":scope > a > span", new Page.LocatorOptions().setHasText(menue)))).locator("> ul").evaluate(TITEL);
+    }
+
+    private static void bildMenue(Page seite, String name) {
+        seite.locator("ul.layout-menu > li > a", new Page.LocatorOptions().setHasText("Zeiten")).click();
+        bild(seite, name, "light", 1440);
+    }
+
+    /** Module menus whose order is not the alphabet. */
+    @TestConfiguration
+    static class Menues {
+        @Bean MenuItemImpl zeiten() { return punkt("Zeiten", "", 40); }
+        @Bean MenuItemImpl uebungen() { return punkt("Übungen", "", 41); }
+        @Bean MenuItemImpl touren() { return punkt("Touren", "Zeiten", 1); }
+        @Bean MenuItemImpl aepfel() { return punkt("Äpfel", "Zeiten", 2); }
+        @Bean MenuItemImpl zeitenEinstellungen() { return punkt("Einstellungen", "Zeiten", 0); }
+
+        private static MenuItemImpl punkt(String titel, String eltern, int order) {
+            MenuItemImpl m = new MenuItemImpl();
+            m.setTitle(titel);
+            m.setParent(eltern);
+            m.setOrder(order);
+            m.setCommand("beispiel.html");
+            m.setIcon("pi pi-star");
+            m.setRoles(List.of("BEISPIEL"));
+            return m;
+        }
     }
 
     private static Locator knopf(Page seite, String text) {

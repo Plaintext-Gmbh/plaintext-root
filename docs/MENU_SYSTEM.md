@@ -23,7 +23,7 @@ public class UsersMenu {
 | `title` | label, and the name other entries use as `parent` |
 | `link` | the page, always ending in `.html`, never `.xhtml` (`MenuLinkInvariantTest`) |
 | `parent` | title of the parent entry; empty = top level |
-| `order` | lower numbers first |
+| `order` | lower numbers first; for the top level see [order](#order-of-the-menu) |
 | `icon` | PrimeFaces icon class |
 | `roles` | who sees it, without `ROLE_`; empty = everybody who is signed in |
 | `roleStartsWith` | a role that starts with one of these prefixes is enough |
@@ -41,6 +41,17 @@ public class UsersMenu {
   untranslated title; the rule `einstellungsseiteHeisstEinstellungen` (archtests) refuses any other title that names
   settings. Root and Admin are framework menus and keep their plain order. One settings page per module: several
   become tabs of one page, old addresses lead on (alias in `PageGuardProperties` plus a redirecting view).
+
+## Order of the menu
+
+- **Home, Root, Admin** always stand on top, in this order, whatever `order` or a placement says (Karte 3435). Who may not see one of
+  them simply sees the rest after Home.
+- The rest goes by `order`. ROOT can switch to the alphabet under *Root → Einstellungen → Menü* (global setting `menue.alphabetisch`,
+  default off). It holds from the next page on, without a restart.
+- With the alphabet the title counts as the user sees it, in their language. `Einstellungen` and `Skripte` stay last. The entries below
+  Root and Admin keep their `order`.
+- Among duplicate titles the lowest `order` wins, with the alphabet too. Dashboard tiles, search and the start page do not depend on this
+  order. If a page without an entry of its own fits several entries equally well, the first one in the shown menu is marked.
 
 ## A JSF page
 

@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3435: Home, Root and Admin always stand on top of the menu, in this order. Until now `order` decided, usually Root, Admin, Home.
+
+### Added
+- Karte 3435: ROOT can sort the menus alphabetically under *Root → Einstellungen → Menü*, by the title in the language of the user
+  (global setting `menue.alphabetisch`, default off, no restart). See `docs/MENU_SYSTEM.md`.
+
 ## [3.245.0] - 2026-12-31
 
 ### Changed

@@ -142,6 +142,7 @@ public class SetupBackingBean implements Serializable {
     // Card 627: recording of the session information. Preset ON — a setup page that shows
     // "off" before loading would silently switch it off on save.
     private boolean sessionTrackingEnabled = true;
+    private boolean menueAlphabetisch;
 
     /** Optional: supplied by the app (plaintext-z-mailbox); null when the app/mailbox is not present. */
     @Autowired(required = false)
@@ -247,6 +248,7 @@ public class SetupBackingBean implements Serializable {
 
         SetupConfig app = setupConfigService.appweit();
         sessionTrackingEnabled = app.isSessionTrackingEnabled();
+        menueAlphabetisch = Boolean.TRUE.equals(settingsService.getBoolean(SettingsKeys.MENUE_ALPHABETISCH, SettingsKeys.MANDAT_GLOBAL));
         oidcAutoRedirectEnabled = app.isOidcAutoRedirectEnabled();
         oidcAutoRedirectConfigId = app.getOidcAutoRedirectConfigId();
         rootUserEnabled = app.isRootUserEnabled();
@@ -664,6 +666,21 @@ public class SetupBackingBean implements Serializable {
             addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Sitzungs-Einstellungen gespeichert");
         } catch (Exception e) {
             log.error("Error saving session settings", e);
+            addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
+        }
+    }
+
+    /** Karte 3435: read by the menu on every page, so it holds at once. */
+    public void saveMenuSettings() {
+        if (verweigert()) {
+            return;
+        }
+        try {
+            settingsService.setSetting(SettingsKeys.MENUE_ALPHABETISCH, SettingsKeys.MANDAT_GLOBAL, String.valueOf(menueAlphabetisch),
+                    "BOOLEAN", "Menüs alphabetisch sortieren (Root, Einstellungen)");
+            addMessage(FacesMessage.SEVERITY_INFO, FacesMessages.TITEL_ERFOLG, "Gespeichert, das Menü folgt ab der nächsten Seite.");
+        } catch (Exception e) {
+            log.error("Error saving menu settings", e);
             addMessage(FacesMessage.SEVERITY_ERROR, FacesMessages.TITEL_FEHLER, SPEICHERN_FEHLGESCHLAGEN);
         }
     }

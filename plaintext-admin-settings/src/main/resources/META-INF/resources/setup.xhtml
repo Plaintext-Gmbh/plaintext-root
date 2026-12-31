@@ -68,6 +68,21 @@
                     </div>
                 </h:panelGroup>
 
+                <h:panelGroup id="menue" layout="block" styleClass="pt-karte">
+                    <h2>#{i18n.t('Menü')}</h2>
+                    <div class="pt-einst-zeile">
+                        <div>
+                            <p:outputLabel for="@next" value="#{i18n.t('Menüs alphabetisch sortieren')}"/>
+                            <small>#{i18n.t('Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuoberst, «Einstellungen» am Schluss. Aus: Reihenfolge der App.')}</small>
+                        </div>
+                        <p:toggleSwitch id="menueAlphabetisch" value="#{setupBackingBean.menueAlphabetisch}"/>
+                    </div>
+                    <div class="pt-knopfleiste">
+                        <p:commandButton id="menueSpeichern" value="#{i18n.t('Speichern')}" icon="pi pi-check"
+                                         actionListener="#{setupBackingBean.saveMenuSettings()}" update="menue" process="menueAlphabetisch @this"/>
+                    </div>
+                </h:panelGroup>
+
             <!-- jsf:id: only so an «open» without a value is left out -->
             <details jsf:id="anmeldungBereich" class="pt-karte" open="#{setupBackingBean.mailkontoVorgewaehlt ? 'open' : null}">
                 <summary><h2>#{i18n.t('Anmeldung')}</h2><small>#{i18n.t('Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer')}</small></summary>

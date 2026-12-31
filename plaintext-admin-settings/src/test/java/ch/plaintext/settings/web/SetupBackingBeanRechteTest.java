@@ -50,6 +50,8 @@ class SetupBackingBeanRechteTest {
         return config;
     }
 
+    private final ISettingsService einstellungen = mock(ISettingsService.class);
+
     @BeforeEach
     void aufbau() {
         ReflectionTestUtils.setField(bean, "security", security);
@@ -57,6 +59,7 @@ class SetupBackingBeanRechteTest {
         ReflectionTestUtils.setField(bean, "setupConfigService", new SetupConfigService(repository));
         ReflectionTestUtils.setField(bean, "applicationContext", mock(ApplicationContext.class));
         ReflectionTestUtils.setField(bean, "anmeldeWege", wege);
+        ReflectionTestUtils.setField(bean, "settingsService", einstellungen);
         when(security.getMandat()).thenReturn("alpha");
         when(repository.findByMandat("alpha")).thenReturn(Optional.of(alpha));
         when(repository.findByMandat("default")).thenReturn(Optional.of(standard));
@@ -113,6 +116,20 @@ class SetupBackingBeanRechteTest {
         }
         verifyNoInteractions(branding);
         verify(repository, never()).save(any());
+    }
+
+    /** Karte 3435: the order of the menu holds for the whole application, only ROOT stores it. */
+    @Test
+    void nurRootSortiertDasMenue() {
+        bean.setMenueAlphabetisch(true);
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            when(security.ifGranted("ROLE_ADMIN")).thenReturn(true);
+            bean.saveMenuSettings();
+            verify(einstellungen, never()).setSetting(any(), any(), any(), any(), any());
+            when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+            bean.saveMenuSettings();
+        }
+        verify(einstellungen).setSetting(eq("menue.alphabetisch"), eq("global"), eq("true"), eq("BOOLEAN"), any());
     }
 
     /** Karte 3388: session recording is written into every row like the other switches. */
