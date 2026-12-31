@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2026-12-31 | 3443 | Modules shall show their menus in another tenant without using inner classes of the framework; the check for the last way in shall respect an instance without the login form | One method with exactly what two modules need, instead of a readable and writable list. The rule «only ROOT» is checked in the framework | in review |
 | 2026-12-31 | 3435 | Home, then Root, then Admin always on top of the menu; the menus can be sorted alphabetically, as a setting for ROOT | The finished menu is sorted in `MenuModelBuilder`, so both page kinds follow and the choice among duplicate titles stays. Alphabet by the translated title, off by default, one global setting | in review |
 | 2026-12-30 | 3403 | Make «Mein Profil» and «API-Tokens» clearer and more pleasant, on phone and desktop, without losing a function or a protection | Two drafts per page, the list-first one was chosen for both. Built with Thymeleaf and htmx, old addresses lead on. API-Tokens first, «Mein Profil» in a release of its own | in review |
 | 2026-12-30 | 3413 | Fill a shopping list from a photo; existing callers of the AI interface stay as they are | Optional images per message in `ClaudeAnfrage`, support asked through `ClaudeClient.kannBilder()` | implemented, sent by `plaintext-modul-claude` |

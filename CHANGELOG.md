@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3443: a module can show its menus in another tenant through the contract `ch.plaintext.MenueListe`, without inner classes of
+  `plaintext-root-menu-visibility`. Only ROOT may; every other entry of the tenant's list stays.
+
+### Fixed
+- Karte 3443: on an instance without the login form (`plaintext.login.form=false`) the password no longer counts as a usable way in, so
+  the last way that works cannot be switched off.
+
 ## [3.246.0] - 2026-12-31
 
 ### Changed

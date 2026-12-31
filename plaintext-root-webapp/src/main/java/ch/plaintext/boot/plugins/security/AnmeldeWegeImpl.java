@@ -179,7 +179,7 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
 
     private Set<Weg> nutzbar(boolean passwort, boolean email, boolean oidcAn, Long mailkonto, int anbieter) {
         Set<Weg> wege = EnumSet.noneOf(Weg.class);
-        if (passwort) {
+        if (passwort && formular) {
             wege.add(Weg.PASSWORT);
         }
         if ((email || emailCode) && mailkonto != null && mail.getIfAvailable() != null) {
@@ -198,7 +198,8 @@ public class AnmeldeWegeImpl implements AnmeldeWege {
 
     @Override
     public void pruefeSchalter(boolean passwort, boolean email, boolean oidcAn, Long mailkonto) {
-        if (nutzbar(passwort, email, oidcAn, mailkonto, aktiveAnbieter()).isEmpty()) {
+        // An instance with none to begin with (the demo) can still save its settings.
+        if (nutzbar(passwort, email, oidcAn, mailkonto, aktiveAnbieter()).isEmpty() && !nutzbar().isEmpty()) {
             throw new IllegalStateException("Mindestens ein Anmeldeweg muss nutzbar bleiben.");
         }
         Weg eigener = aktuellerWeg();

@@ -373,6 +373,71 @@ class MandateMenuVisibilityServiceTest {
     }
 
     @Nested
+    @DisplayName("Karte 3443: einblenden")
+    class Einblenden {
+
+        private static final List<String> MENUES = List.of("Wiki", "Wiki | Seiten");
+
+        private void liste(boolean nurGenannte, String... eintraege) {
+            testConfig.setWhitelistMode(nurGenannte);
+            testConfig.setHiddenMenus(new HashSet<>(List.of(eintraege)));
+            when(repository.findByMandateName("test-mandate")).thenReturn(Optional.of(testConfig));
+        }
+
+        private void alsRoot() {
+            when(plaintextSecurity.ifGranted(anyString())).thenReturn(true);
+        }
+
+        @Test
+        @DisplayName("Ausgeblendete: Titel und Modul-Eintrag gehen weg, der Rest bleibt; das Mandat zählt in jeder Schreibweise")
+        void ausgeblendete() {
+            alsRoot();
+            liste(false, "Wiki", "Wiki | Seiten", "Modul:Wiki", "modul:kalender", "Rechnungen");
+            service.einblenden("Test-Mandate", "wiki", MENUES);
+            assertEquals(Set.of("modul:kalender", "Rechnungen"), testConfig.getHiddenMenus());
+            assertTrue(service.isMenuVisibleForMandate("Wiki", List.of("wiki"), "test-mandate"));
+        }
+
+        @Test
+        @DisplayName("Nur Genannte: das Modul kommt dazu, die Betriebsart bleibt")
+        void nurGenannte() {
+            alsRoot();
+            liste(true, "Kalender");
+            service.einblenden("test-mandate", "wiki", MENUES);
+            assertEquals(Set.of("Kalender", "modul:wiki"), testConfig.getHiddenMenus());
+            assertTrue(testConfig.getWhitelistMode());
+            assertTrue(service.isMenuVisibleForMandate("Wiki | Seiten", List.of("wiki"), "test-mandate"));
+        }
+
+        @Test
+        @DisplayName("Schon sichtbar oder ohne Liste: nichts wird gespeichert oder angelegt")
+        void schonSichtbar() {
+            alsRoot();
+            liste(false, "Rechnungen");
+            service.einblenden("test-mandate", "wiki", MENUES);
+            liste(true, "Wiki", "Wiki | Seiten");
+            service.einblenden("test-mandate", "wiki", MENUES);
+            service.einblenden("ohne-liste", "wiki", MENUES);
+            verify(repository, never()).save(any());
+            verify(repository, never()).createIfMissing(any());
+        }
+
+        @Test
+        @DisplayName("Nur ROOT; ohne Mandat oder Modul und bei einem Lesefehler wird nichts gespeichert")
+        void abgelehnt() {
+            assertThrows(IllegalStateException.class, () -> service.einblenden("test-mandate", "wiki", MENUES));
+            verifyNoInteractions(repository);
+
+            alsRoot();
+            assertThrows(IllegalArgumentException.class, () -> service.einblenden(" ", "wiki", MENUES));
+            assertThrows(IllegalArgumentException.class, () -> service.einblenden("test-mandate", " ", MENUES));
+            when(repository.findByMandateName("test-mandate")).thenThrow(new IllegalStateException("DB error"));
+            assertThrows(IllegalStateException.class, () -> service.einblenden("test-mandate", "wiki", MENUES));
+            verify(repository, never()).save(any());
+        }
+    }
+
+    @Nested
     @DisplayName("saveConfig - Single Entity")
     class SaveConfigSingleEntity {
 

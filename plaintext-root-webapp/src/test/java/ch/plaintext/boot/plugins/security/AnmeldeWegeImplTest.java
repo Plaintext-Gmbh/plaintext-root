@@ -169,6 +169,19 @@ class AnmeldeWegeImplTest {
     }
 
     @Test
+    @DisplayName("Karte 3443: ohne Formular zaehlt ein eingeschaltetes Passwort nicht als nutzbarer Weg")
+    void ohneFormularZaehltPasswortNicht() {
+        ReflectionTestUtils.setField(wege, "formular", false);
+        angemeldetUeber(Weg.EMAIL);
+        assertEquals(EnumSet.of(Weg.OIDC), wege.nutzbar());
+        assertThrows(IllegalStateException.class, () -> wege.pruefeSchalter(true, false, false, null), "OpenID ist der letzte Weg");
+
+        when(oidc.getActiveConfigs()).thenReturn(List.of());
+        assertEquals(EnumSet.noneOf(Weg.class), wege.nutzbar());
+        assertDoesNotThrow(() -> wege.pruefeSchalter(true, true, true, null), "war schon keiner nutzbar, bleibt das Speichern moeglich");
+    }
+
+    @Test
     @DisplayName("Der letzte Anbieter bleibt, solange OpenID der einzige nutzbare oder der eigene Weg ist")
     void anbieterPruefen() {
         assertDoesNotThrow(() -> wege.pruefeAnbieter(1));
