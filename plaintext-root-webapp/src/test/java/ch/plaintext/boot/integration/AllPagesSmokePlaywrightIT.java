@@ -215,8 +215,8 @@ class AllPagesSmokePlaywrightIT {
                 "Nur " + seiten.size() + " Views auf dem Klassenpfad gefunden — die Ableitung "
                         + "greift ins Leere, das Ergebnis des Durchgangs waere wertlos: " + seiten);
         assertTrue(seiten.contains("/login.xhtml"), "Login-Seite fehlt in " + seiten);
-        assertTrue(seiten.contains("/oidcconfig.xhtml"),
-                "Die Seite aus plaintext-admin-oidc fehlt — dann erfasst der Scan nur das eigene "
+        assertTrue(seiten.contains("/menu.xhtml"),
+                "Die Seite aus plaintext-root-template fehlt — dann erfasst der Scan nur das eigene "
                         + "Modul und die Luecke aus Karte 1012 bleibt offen: " + seiten);
     }
 

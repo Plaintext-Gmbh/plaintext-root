@@ -19,9 +19,6 @@
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | -
 0 fester-text *
-6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel
-1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | h:outputText value
-3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
 0 formular-csrf *
 0 formular-id *
 0 formular-id-eindeutig *

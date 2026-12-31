@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Anbieter für OpenID Connect und Login-Links. Controller: OidcConfigSeite. Das Client-Secret kommt nie in die Seite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('OIDC / OpenID Connect Konfiguration')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('OIDC / OpenID Connect Konfiguration')}, null, ~{::#neu})}">
+        <a id="neu" class="pt-knopf" th:href="@{${adresse}(aktion=neu)}"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neue Konfiguration')}"></span></a>
+    </header>
+
+    <div th:if="${leer}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Keine OIDC-Konfiguration vorhanden')}, null)}"></div></div>
+    <div th:unless="${leer}"><div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <span th:case="'aktiv'" class="pt-chip" th:classappend="${zeile.aktiv ? 'pt-chip-ok' : 'pt-chip-fehler'}" th:text="${zeile.aktiv ? i18n.text('Ja') : i18n.text('Nein')}"></span>
+            <th:block th:case="'geaendert'" th:text="${zeile.geaendert == null ? '' : #temporals.format(zeile.geaendert, 'dd.MM.yyyy HH:mm')}"></th:block>
+            <a th:case="'bearbeiten'" class="pt-knopf pt-knopf-leise" th:href="@{${adresse}(aktion=bearbeiten,id=${zeile.id})}" th:title="${i18n.text('Bearbeiten')}" th:aria-label="|${zeile.name}: ${i18n.text('Bearbeiten')}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
+        </th:block>
+    </div></div>
+
+    <!--/* Karte 2608: Login-Links mit Parametern (Doku: docs/security/LOGIN_PATHS.md) */-->
+    <section class="pt-karte" id="login-links">
+        <h2 th:text="${i18n.text('Login-Links erstellen')}"></h2>
+        <form method="get" th:action="@{${adresse}}" class="pt-reihe" data-pt-sofort>
+            <div class="pt-eingabe"><label for="modus" th:text="${i18n.text('Anmeldeweg')}"></label>
+                <select id="modus" name="modus">
+                    <option value="" th:text="${i18n.text('Standard der Instanz')}"></option>
+                    <option value="oidc" th:selected="${modus == 'oidc'}" th:text="${i18n.text('Nur SSO (OIDC)')}"></option>
+                    <option value="lokal" th:selected="${modus == 'lokal'}" th:text="${i18n.text('Nur lokales Konto')}"></option>
+                    <option value="beide" th:selected="${modus == 'beide'}" th:text="${i18n.text('Beides')}"></option>
+                </select></div>
+            <div class="pt-eingabe"><label for="idp" th:text="${i18n.text('Anbieter (Keycloak-Alias)')}"></label>
+                <input type="text" id="idp" name="idp" th:value="${idp}" placeholder="google, microsoft, github" autocomplete="off" autocapitalize="none" spellcheck="false"/></div>
+            <div class="pt-eingabe"><label for="theme" th:text="${i18n.text('Hell/Dunkel')}"></label>
+                <select id="theme" name="theme">
+                    <option value="" th:text="${i18n.text('Wie gespeichert')}"></option>
+                    <option value="hell" th:selected="${theme == 'hell'}" th:text="${i18n.text('Hell')}"></option>
+                    <option value="dunkel" th:selected="${theme == 'dunkel'}" th:text="${i18n.text('Dunkel')}"></option>
+                </select></div>
+            <div class="pt-eingabe"><label for="sprache" th:text="${i18n.text('Sprache')}"></label>
+                <select id="sprache" name="sprache">
+                    <option value="" th:text="${i18n.text('Wie gespeichert')}"></option>
+                    <option th:each="s : ${ {'de:Deutsch', 'en:English', 'fr:Français', 'it:Italiano'} }" th:value="${#strings.substringBefore(s, ':')}" th:selected="${sprache == #strings.substringBefore(s, ':')}" th:text="${#strings.substringAfter(s, ':')}"></option>
+                </select></div>
+        </form>
+        <p><code id="login-link" class="pt-code pt-umbruch" th:text="${loginLink}"></code></p>
+        <button type="button" class="pt-knopf pt-knopf-leise" data-pt-kopie="login-link" th:data-pt-kopiert="${i18n.text('Kopiert')}"><i class="pi pi-copy" aria-hidden="true"></i><span aria-live="polite" th:text="${i18n.text('Kopieren')}"></span></button>
+    </section>
+
+    <th:block th:if="${formular}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('OIDC Konfiguration')}, @{${adresse}}, ~{::#dialog-inhalt})}">
+        <div id="dialog-inhalt">
+            <p th:if="${hinweis}" id="hinweis" class="pt-hinweisbox pt-umbruch" th:classappend="${hinweis.fehler} ? 'pt-hinweisbox-warnung'" role="alert"><strong th:text="${i18n.meldung(hinweis.titel)}"></strong> <span th:if="${hinweis.text}" th:text="${i18n.meldung(hinweis.text)}"></span></p>
+            <form id="formular" method="post" enctype="multipart/form-data" th:action="@{${adresse}}">
+                <input th:if="${formular.id != null}" type="hidden" name="id" th:value="${formular.id}"/>
+                <input th:if="${formular.vorgemerkt != null}" type="hidden" name="vorgemerkt" th:value="${formular.vorgemerkt}"/>
+                <label class="pt-haken"><input type="checkbox" name="enabled" value="true" th:checked="${formular.enabled}"/><span th:text="${i18n.text('Aktiv')}"></span></label>
+                <div class="pt-eingabe"><label for="name" th:text="${i18n.text('Name')}"></label>
+                    <input type="text" id="name" name="name" required autocomplete="off" th:value="${formular.name}"/></div>
+                <div class="pt-eingabe"><label for="issuerUrl" th:text="${i18n.text('Issuer URL')}"></label>
+                    <input type="text" id="issuerUrl" name="issuerUrl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://login.plaintext.ch/auth/realms/plaintext" th:value="${formular.issuerUrl}"/></div>
+                <div class="pt-eingabe"><label for="clientId" th:text="${i18n.text('Client ID')}"></label>
+                    <input type="text" id="clientId" name="clientId" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="plaintext-app" th:value="${formular.clientId}"/></div>
+                <div class="pt-eingabe"><label for="neuesSecret" th:text="${i18n.text('Client Secret')}"></label>
+                    <span class="pt-mitknopf"><input type="password" id="neuesSecret" name="neuesSecret" autocomplete="new-password" aria-describedby="secret-stand" th:placeholder="${secretGesetzt ? i18n.text('Leer lassen, um das Secret zu behalten') : ''}"/>
+                        <button type="button" class="pt-knopf pt-knopf-leise" data-pt-auge="neuesSecret" aria-pressed="false" th:title="${i18n.text('Secret zeigen')}" th:aria-label="${i18n.text('Secret zeigen')}"><i class="pi pi-eye" aria-hidden="true"></i></button></span>
+                    <small id="secret-stand" th:text="${secretGesetzt ? i18n.text('Secret gesetzt (Confidential Client)') : i18n.text('Kein Secret (Public Client + PKCE)')}"></small></div>
+                <div class="pt-eingabe"><label for="scopes">Scopes</label>
+                    <input type="text" id="scopes" name="scopes" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="scopes-hilfe" th:value="${formular.scopes}"/>
+                    <small id="scopes-hilfe" th:text="${i18n.text('Mehrere mit Komma trennen.')}"></small></div>
+                <div class="pt-eingabe"><label for="usernameAttribute" th:text="${i18n.text('Username Attribute')}"></label>
+                    <select id="usernameAttribute" name="usernameAttribute"><option th:each="a : ${attribute}" th:value="${a}" th:text="${a}" th:selected="${a == formular.usernameAttribute}"></option></select></div>
+                <div class="pt-eingabe"><label for="buttonLabel" th:text="${i18n.text('Button Label')}"></label>
+                    <input type="text" id="buttonLabel" name="buttonLabel" autocomplete="off" th:value="${formular.buttonLabel}"/></div>
+                <div class="pt-eingabe"><label for="buttonIcon" th:text="${i18n.text('Button Icon')}"></label>
+                    <input type="text" id="buttonIcon" name="buttonIcon" autocomplete="off" placeholder="pi pi-sign-in" th:value="${formular.buttonIcon}"/></div>
+                <label class="pt-haken"><input type="checkbox" name="autoCreateUsers" value="true" th:checked="${formular.autoCreateUsers}"/><span th:text="${i18n.text('Benutzer automatisch anlegen')}"></span></label>
+                <div class="pt-eingabe"><label for="defaultRoles" th:text="${i18n.text('Standard-Rollen')}"></label>
+                    <input type="text" id="defaultRoles" name="defaultRoles" autocomplete="off" placeholder="user" th:value="${formular.defaultRoles}"/></div>
+                <div class="pt-eingabe"><label for="defaultMandat" th:text="${i18n.text('Standard-Mandat')}"></label>
+                    <input type="text" id="defaultMandat" name="defaultMandat" autocomplete="off" th:placeholder="${i18n.text('default')}" th:value="${formular.defaultMandat}"/></div>
+                <div class="pt-reihe">
+                    <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                    <button name="aktion" value="speichern" class="pt-knopf" id="speichern" th:text="${i18n.text('Speichern')}"></button>
+                    <button name="aktion" value="testen" class="pt-knopf pt-knopf-leise" id="testen"><i class="pi pi-bolt" aria-hidden="true"></i> <span th:text="${i18n.text('Verbindung testen')}"></span></button>
+                </div>
+                <details class="pt-aufklappen" id="import">
+                    <summary th:text="${i18n.text('JSON importieren')}"></summary>
+                    <div class="pt-eingabe"><label for="datei" th:text="${i18n.text('JSON-Datei')}"></label>
+                        <input type="file" id="datei" name="datei" accept=".json,application/json"/></div>
+                    <button name="aktion" value="import" class="pt-knopf pt-knopf-leise" formnovalidate><i class="pi pi-upload" aria-hidden="true"></i> <span th:text="${i18n.text('Importieren')}"></span></button>
+                </details>
+            </form>
+            <div class="pt-reihe" th:if="${formular.id != null}">
+                <form method="post" id="download" th:action="@{${adresse}}" hx-boost="false"><input type="hidden" name="aktion" value="download"/><input type="hidden" name="id" th:value="${formular.id}"/>
+                    <button class="pt-knopf pt-knopf-leise"><i class="pi pi-download" aria-hidden="true"></i> <span th:text="${i18n.text('Download JSON')}"></span></button></form>
+                <form method="post" id="loeschen" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('OIDC-Konfiguration wirklich löschen?')}"><input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="id" th:value="${formular.id}"/>
+                    <button class="pt-knopf pt-knopf-gefahr"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Löschen')}"></span></button></form>
+            </div>
+        </div>
+    </dialog></th:block>
+</th:block>
+</html>
