@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--/* Karte 3448: Cron Jobs. Controller: CronSeite. */-->
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Cron Jobs Liste')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Cron-Jobs')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt">
 
-    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Cron Jobs Liste')}, null, ~{})}"></header>
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Cron-Jobs')}, null, ~{})}"></header>
 
     <!--/* Holt nur die Zeilen und diesen Takt neu: Filter, Dialog und Meldung bleiben stehen. Schneller, solange ein Job läuft.
           hx-sync: sonst verwürfe #inhalt einen Klick, der während des Abrufs kommt. */-->
@@ -59,7 +59,7 @@
             <input type="hidden" name="name" th:value="${cron.cronName}"/><input type="hidden" name="mandat" th:value="${cron.mandat}"/>
             <p class="pt-leise" th:text="|${cron.displayName} (${cron.mandat})|"></p>
             <div class="pt-eingabe">
-                <label for="ausdruck" th:text="${i18n.text('Cron Ausdruck')}"></label>
+                <label for="ausdruck" th:text="${i18n.text('Cron-Ausdruck')}"></label>
                 <input type="text" id="ausdruck" name="ausdruck" required autocomplete="off" th:value="${ausdruck}" aria-describedby="vorschau"
                        th:hx-get="@{/cron.html(bearbeiten=${cron.cronName},mandat=${cron.mandat})}" hx-trigger="input changed delay:300ms"
                        hx-target="#vorschau" hx-select="#vorschau" hx-swap="outerHTML" hx-sync="this:replace" hx-indicator="this"/>
@@ -70,7 +70,7 @@
                 <th:block th:unless="${fehler != null or #lists.isEmpty(naechste)}"><p th:text="${i18n.text('Nächste Ausführungen:')}"></p><ul><li th:each="n : ${naechste}" th:text="${n}"></li></ul></th:block>
             </div>
             <details class="pt-aufklappen" id="hilfe">
-                <summary th:text="${i18n.text('Hilfe zur Cron Notation')}"></summary>
+                <summary th:text="${i18n.text('Hilfe zur Cron-Notation')}"></summary>
                 <dl>
                     <dt><code>5 * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).')}"></dd>
                     <dt><code>* * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute.')}"></dd>

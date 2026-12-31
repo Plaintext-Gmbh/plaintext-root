@@ -9,7 +9,7 @@
     <div th:if="${leer}"><div th:replace="~{huelle/bausteine :: leer(${i18n.text('Keine OIDC-Konfiguration vorhanden')}, null)}"></div></div>
     <div th:unless="${leer}"><div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
         <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
-            <span th:case="'aktiv'" class="pt-chip" th:classappend="${zeile.aktiv ? 'pt-chip-ok' : 'pt-chip-fehler'}" th:text="${zeile.aktiv ? i18n.text('Ja') : i18n.text('Nein')}"></span>
+            <span th:case="'aktiv'" class="pt-chip" th:classappend="${zeile.aktiv} ? 'pt-chip-ok'" th:text="${zeile.aktiv ? i18n.text('Ja') : i18n.text('Nein')}"></span>
             <th:block th:case="'geaendert'" th:text="${zeile.geaendert == null ? '' : #temporals.format(zeile.geaendert, 'dd.MM.yyyy HH:mm')}"></th:block>
             <a th:case="'bearbeiten'" class="pt-knopf pt-knopf-leise" th:href="@{${adresse}(aktion=bearbeiten,id=${zeile.id})}" th:title="${i18n.text('Bearbeiten')}" th:aria-label="|${zeile.name}: ${i18n.text('Bearbeiten')}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
         </th:block>
@@ -27,7 +27,7 @@
                     <option value="beide" th:selected="${modus == 'beide'}" th:text="${i18n.text('Beides')}"></option>
                 </select></div>
             <div class="pt-eingabe"><label for="idp" th:text="${i18n.text('Anbieter (Keycloak-Alias)')}"></label>
-                <input type="text" id="idp" name="idp" th:value="${idp}" placeholder="google, microsoft, github" autocomplete="off" autocapitalize="none" spellcheck="false"/></div>
+                <input type="text" id="idp" name="idp" th:value="${idp}" size="26" placeholder="google, microsoft, github" autocomplete="off" autocapitalize="none" spellcheck="false"/></div>
             <div class="pt-eingabe"><label for="theme" th:text="${i18n.text('Hell/Dunkel')}"></label>
                 <select id="theme" name="theme">
                     <option value="" th:text="${i18n.text('Wie gespeichert')}"></option>
@@ -54,7 +54,7 @@
                 <div class="pt-eingabe"><label for="name" th:text="${i18n.text('Name')}"></label>
                     <input type="text" id="name" name="name" required autocomplete="off" th:value="${formular.name}"/></div>
                 <div class="pt-eingabe"><label for="issuerUrl" th:text="${i18n.text('Issuer URL')}"></label>
-                    <input type="text" id="issuerUrl" name="issuerUrl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://login.plaintext.ch/auth/realms/plaintext" th:value="${formular.issuerUrl}"/></div>
+                    <input type="text" id="issuerUrl" name="issuerUrl" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://login.example.com/auth/realms/muster" th:value="${formular.issuerUrl}"/></div>
                 <div class="pt-eingabe"><label for="clientId" th:text="${i18n.text('Client ID')}"></label>
                     <input type="text" id="clientId" name="clientId" required autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="plaintext-app" th:value="${formular.clientId}"/></div>
                 <div class="pt-eingabe"><label for="neuesSecret" th:text="${i18n.text('Client Secret')}"></label>
@@ -75,7 +75,7 @@
                     <input type="text" id="defaultRoles" name="defaultRoles" autocomplete="off" placeholder="user" th:value="${formular.defaultRoles}"/></div>
                 <div class="pt-eingabe"><label for="defaultMandat" th:text="${i18n.text('Standard-Mandat')}"></label>
                     <input type="text" id="defaultMandat" name="defaultMandat" autocomplete="off" th:placeholder="${i18n.text('default')}" th:value="${formular.defaultMandat}"/></div>
-                <div class="pt-reihe">
+                <div class="pt-reihe pt-fest">
                     <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
                     <button name="aktion" value="speichern" class="pt-knopf" id="speichern" th:text="${i18n.text('Speichern')}"></button>
                     <button name="aktion" value="testen" class="pt-knopf pt-knopf-leise" id="testen"><i class="pi pi-bolt" aria-hidden="true"></i> <span th:text="${i18n.text('Verbindung testen')}"></span></button>
@@ -87,12 +87,12 @@
                     <button name="aktion" value="import" class="pt-knopf pt-knopf-leise" formnovalidate><i class="pi pi-upload" aria-hidden="true"></i> <span th:text="${i18n.text('Importieren')}"></span></button>
                 </details>
             </form>
-            <div class="pt-reihe" th:if="${formular.id != null}">
+            <div th:if="${formular.id != null}"><div class="pt-reihe">
                 <form method="post" id="download" th:action="@{${adresse}}" hx-boost="false"><input type="hidden" name="aktion" value="download"/><input type="hidden" name="id" th:value="${formular.id}"/>
                     <button class="pt-knopf pt-knopf-leise"><i class="pi pi-download" aria-hidden="true"></i> <span th:text="${i18n.text('Download JSON')}"></span></button></form>
                 <form method="post" id="loeschen" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('OIDC-Konfiguration wirklich löschen?')}"><input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="id" th:value="${formular.id}"/>
                     <button class="pt-knopf pt-knopf-gefahr"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Löschen')}"></span></button></form>
-            </div>
+            </div></div>
         </div>
     </dialog></th:block>
 </th:block>

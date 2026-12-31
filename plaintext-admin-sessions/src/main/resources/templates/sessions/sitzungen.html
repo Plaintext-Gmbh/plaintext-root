@@ -17,7 +17,7 @@
         </th:block>
     </div>
 
-    <th:block th:if="${details}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Sitzung Details')}, @{${adresse}}, ~{::#sitzung})}">
+    <th:block th:if="${details}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Sitzungsdetails')}, @{${adresse}}, ~{::#sitzung})}">
         <div id="sitzung">
             <dl class="pt-daten">
                 <dt th:text="${i18n.text('User ID')}"></dt><dd th:text="${details.userId}"></dd>

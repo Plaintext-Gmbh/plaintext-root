@@ -18,7 +18,7 @@
                 <span class="pt-eintrag-text">
                     <strong th:text="${z.kunde}"></strong>
                     <small th:text="|${i18n.text('Personen')}: ${z.personen}, ${i18n.text('Letzte Anmeldung')}: ${z.anmeldung}|"></small>
-                    <small th:text="|${i18n.text('Nächste Frist')}: ${z.naechster}|"></small>
+                    <small th:text="|${i18n.text('Nächste Frist')}: ${z.grund == null ? '' : i18n.text(z.grund) + ' '}${z.naechster}|"></small>
                 </span>
                 <span class="pt-chip" th:classappend="${z.zustand == 'aktiv' ? 'pt-chip-ok' : (z.zustand == 'angefragt' ? 'pt-chip-warnung' : (z.zustand == 'ausgenommen' ? 'pt-chip-info' : 'pt-chip-fehler'))}"
                       th:text="|${i18n.text(z.zustand)}${z.seit == null ? '' : ' ' + z.seit}|"></span>
@@ -32,7 +32,7 @@
                     <dt th:text="${i18n.text('Bezahlt bis')}"></dt><dd th:text="${z.bezahltBis}"></dd>
                     <dt th:text="${i18n.text('Gekündigt')}"></dt><dd th:text="${z.gekuendigt}"></dd>
                     <dt th:text="${i18n.text('Zustand')}"></dt><dd th:text="|${i18n.text(z.zustand)}${z.seit == null ? '' : ' ' + z.seit}${z.offboarding == null ? '' : ', ' + #strings.replace(i18n.text('Offboarding ab %1'), '%1', z.offboarding)}|"></dd>
-                    <dt th:text="${i18n.text('Nächste Frist')}"></dt><dd th:text="${z.naechster}"></dd>
+                    <dt th:text="${i18n.text('Nächste Frist')}"></dt><dd th:text="|${z.grund == null ? '' : i18n.text(z.grund) + ' '}${z.naechster}|"></dd>
                     <dt th:text="${i18n.text('Protokoll')}"></dt><dd><pre class="pt-code pt-klein m-0 pt-umbruch" th:text="${z.protokoll}"></pre></dd>
                 </dl>
                 <th:block th:if="${z.offen}">

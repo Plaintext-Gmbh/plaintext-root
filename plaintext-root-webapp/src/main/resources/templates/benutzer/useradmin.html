@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!--/* Karte 3446: Benutzerverwaltung. Controller: BenutzerSeite, Regeln: BenutzerVerwaltung. */-->
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Benutzer Liste')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Benutzerliste')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt">
 
-    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Benutzer Liste')}, null, ~{::#neuerBenutzer})}">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Benutzerliste')}, null, ~{::#neuerBenutzer})}">
         <a id="neuerBenutzer" class="pt-knopf" th:href="@{${adresse}(neu)}"><i class="pi pi-user-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neuer Benutzer')}"></span></a>
     </header>
 
@@ -22,7 +22,7 @@
         </th:block>
     </div>
 
-    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text(gespeichert == null ? 'Neuer Benutzer' : 'Benutzer Details')}, @{${adresse}}, ~{::#benutzer})}">
+    <th:block th:if="${dialog}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text(gespeichert == null ? 'Neuer Benutzer' : 'Benutzerdetails')}, @{${adresse}}, ~{::#benutzer})}">
         <div id="benutzer">
             <form id="kontoForm" method="post" th:action="@{${adresse}}">
                 <input type="hidden" name="aktion" value="speichern"/><input type="hidden" name="stand" th:value="${stand}"/>

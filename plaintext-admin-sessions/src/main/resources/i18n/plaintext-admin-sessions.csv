@@ -14,9 +14,9 @@ Bitte wählen;it;Selezionare
 Aktualisieren;en;Refresh
 Aktualisieren;fr;Actualiser
 Aktualisieren;it;Aggiorna
-Session Übersicht;en;Session Overview
-Session Übersicht;fr;Aperçu des sessions
-Session Übersicht;it;Panoramica delle sessioni
+Session-Übersicht;en;Session Overview
+Session-Übersicht;fr;Aperçu des sessions
+Session-Übersicht;it;Panoramica delle sessioni
 Anzahl Objekte;en;Number of Objects
 Anzahl Objekte;fr;Nombre d'objets
 Anzahl Objekte;it;Numero di oggetti
@@ -89,9 +89,9 @@ Letzte Aktivität;it;Ultima attività
 User Agent;en;User agent
 User Agent;fr;Agent utilisateur
 User Agent;it;User agent
-Sitzung Details;en;Session Details
-Sitzung Details;fr;Détails de la session
-Sitzung Details;it;Dettagli della sessione
+Sitzungsdetails;en;Session Details
+Sitzungsdetails;fr;Détails de la session
+Sitzungsdetails;it;Dettagli della sessione
 ✓ Ja;en;✓ Yes
 ✓ Ja;fr;✓ Oui
 ✓ Ja;it;✓ Sì

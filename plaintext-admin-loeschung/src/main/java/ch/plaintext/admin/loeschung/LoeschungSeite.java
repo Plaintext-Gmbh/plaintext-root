@@ -33,9 +33,10 @@ public class LoeschungSeite {
     private static final String MELDUNG = "meldung";
     private static final DateTimeFormatter D = DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(ZoneId.of("Europe/Zurich"));
 
-    /** {@code zustand}: word to translate; {@code seit}: its date, {@code offboarding}: when it follows; {@code null} without one. */
+    /** {@code zustand}: word to translate; {@code seit}: its date, {@code offboarding}: when it follows; {@code grund}: word to
+     *  translate, why the next deadline runs; {@code null} without one. */
     public record Zeile(String kunde, int personen, String erfasst, String anmeldung, String bezahltBis, String gekuendigt, String zustand,
-                        String seit, String offboarding, String naechster, boolean ausgenommen, boolean offen, String protokoll) {
+                        String seit, String offboarding, String grund, String naechster, boolean ausgenommen, boolean offen, String protokoll) {
     }
 
     private final LoeschungDienst dienst;
@@ -126,7 +127,12 @@ public class LoeschungSeite {
         }
         return new Zeile(z.kunde(), u.benutzer(), d(z.erfasst()), d(z.letzteAnmeldung()), d(u.bezahltBis()), d(z.gekuendigt()), zustand,
                 seit == null ? null : d(seit), "angefragt".equals(zustand) ? d(seit.plus(p.getBedenkzeit())) : null,
-                u.naechster().map(f -> f.ausloeser() + " " + d(f.am())).orElse("–"), z.ausgenommen(), z.geloescht() == null, z.protokoll());
+                u.naechster().map(f -> switch (f.ausloeser()) {
+                    case KUENDIGUNG -> "Kündigung";
+                    case INAKTIVITAET -> "Inaktivität";
+                    case GRATIS -> "Gratis";
+                }).orElse(null),
+                u.naechster().map(f -> d(f.am())).orElse("–"), z.ausgenommen(), z.geloescht() == null, z.protokoll());
     }
 
     private void root() {

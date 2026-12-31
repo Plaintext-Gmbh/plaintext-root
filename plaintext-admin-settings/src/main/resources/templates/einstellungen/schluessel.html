@@ -29,7 +29,7 @@
         <div class="pt-knopfleiste"><button class="pt-knopf" name="aktion" value="geheimnis" id="geheimnisSetzen"><i class="pi pi-lock" aria-hidden="true"></i> <span th:text="${i18n.text('Geheimnis setzen')}"></span></button></div>
     </form>
 
-    <th:block th:if="${eingabe}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Einstellung Details')}, @{${adresse}}, ~{:: #eintrag})}">
+    <th:block th:if="${eingabe}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Einstellungsdetails')}, @{${adresse}}, ~{:: #eintrag})}">
         <div id="eintrag" th:with="e=${eingabe}">
             <form id="eintragFormular" method="post" th:action="@{${adresse}}">
                 <input type="hidden" name="aktion" value="eintrag"/><input type="hidden" name="id" th:value="${e.id}"/><input type="hidden" name="stand" th:value="${e.stand}"/>

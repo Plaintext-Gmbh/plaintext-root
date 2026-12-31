@@ -12,7 +12,7 @@
 
     <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
         <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
-            <span th:case="'modus'" class="pt-chip" th:classappend="${zeile.whitelist} ? 'pt-chip-ok' : 'pt-chip-fehler'" th:text="${zeile.whitelist ? i18n.text('Whitelist') : i18n.text('Blacklist')}"></span>
+            <span th:case="'modus'" class="pt-chip" th:classappend="${zeile.whitelist} ? 'pt-chip-info'" th:text="${zeile.whitelist ? i18n.text('Whitelist') : i18n.text('Blacklist')}"></span>
             <th:block th:case="'menues'"><th:block th:each="m : ${zeile.eintraege}"><span class="pt-chip" th:text="${m}"></span> </th:block>
                 <span th:if="${#sets.isEmpty(zeile.eintraege)}" class="pt-leise" th:text="${i18n.text('Keine')}"></span></th:block>
             <a th:case="'pt-aktionen'" class="pt-knopf pt-knopf-leise" th:href="@{/mandatemenudetail.html(mandat=${zeile.mandat})}" th:aria-label="|${i18n.text('Bearbeiten')}: ${zeile.mandat}|"><i class="pi pi-pencil" aria-hidden="true"></i> <span th:text="${i18n.text('Bearbeiten')}"></span></a>
