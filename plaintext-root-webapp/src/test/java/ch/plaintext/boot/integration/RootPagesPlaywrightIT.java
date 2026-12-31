@@ -685,13 +685,13 @@ class RootPagesPlaywrightIT {
         // Karte 2377 ROOT-5: RollenBedarf, das Enum RollenArt fuehrt der Katalog nicht;
         // Karte 2987: McpAufruf; Karte 3117: DateiEintrag entfernt; Karte 3190: I18nSeedsRead;
         // Karte 3197: VerbindungsAngebot, VerbindungsKontext und VerbundenesElement; Karte 3222: SystemMail;
-        // Karte 3195: ElementAenderung)
+        // Karte 3195: ElementAenderung; Karte 3397: FreigabeLinkInfo)
         page.locator("#fm\\:schnittstellenSuche").fill("");
         page.locator("#fm\\:schnittstellenSuche").press("End");
         page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length >= 20");
         ruhig();
         page.locator("#fm\\:schnittstellenArt").getByText("DTOs").click();
-        page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length === 18");
+        page.waitForFunction("() => document.querySelectorAll('[id=\"fm:schnittstellen_data\"] > tr').length === 19");
         ruhig();
         String dtos = tabelle.innerText();
         assertTrue(dtos.contains("MailAccountRef") && dtos.contains("MailAttachment") && dtos.contains("ITokenValidationOutcome")
@@ -700,7 +700,8 @@ class RootPagesPlaywrightIT {
                 && dtos.contains("LinkToken") && dtos.contains("LinkTokenAntrag")
                 && dtos.contains("RollenBedarf") && dtos.contains("McpAufruf") && dtos.contains("I18nSeedsRead")
                 && dtos.contains("VerbindungsAngebot") && dtos.contains("VerbindungsKontext") && dtos.contains("VerbundenesElement")
-                && dtos.contains("SystemMail") && dtos.contains("ElementAenderung"),
+                && dtos.contains("SystemMail") && dtos.contains("ElementAenderung")
+                && dtos.contains("FreigabeLinkInfo"),
                 "DTO-Filter: " + dtos);
         // Gegenprobe: ein Suchbegriff ohne Treffer leert die Liste
         page.locator("#fm\\:schnittstellenSuche").fill("gibtesnirgends");
