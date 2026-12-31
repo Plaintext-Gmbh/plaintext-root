@@ -234,7 +234,7 @@ class EntityMetadataServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"password", "passwort", "token", "secret", "hash", "encrypted", "chiffre", "session-id", "recovery-codes",
+    @ValueSource(strings = {"password", "passwort", "kennwort", "credential", "credentials", "token", "secret", "hash", "encrypted", "chiffre", "session-id", "recovery-codes",
             "api-key", "private-key", "webhook-key", "autologin-key", "ticket-code", "token-signal"})
     void istVerborgen_kenntJedeEndung(String endung) {
         String ohneStrich = endung.replace("-", "");
@@ -249,6 +249,9 @@ class EntityMetadataServiceTest {
         assertTrue(EntityMetadataService.istVerborgen("dienst.api-key"));
         assertTrue(EntityMetadataService.istVerborgen("dienst.webhook-key"));
         assertTrue(EntityMetadataService.istVerborgen("apiKey"));
+        assertTrue(EntityMetadataService.istVerborgen("dienst.api.key"));
+        assertTrue(EntityMetadataService.istVerborgen("dienst.private_key"));
+        assertFalse(EntityMetadataService.istVerborgen("dienst.public_key"));
         assertFalse(EntityMetadataService.istVerborgen("dienst.key-name"));
     }
 

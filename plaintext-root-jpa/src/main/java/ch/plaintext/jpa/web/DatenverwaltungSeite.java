@@ -14,9 +14,9 @@ import ch.plaintext.boot.web.Tabelle.Spalte;
 import ch.plaintext.boot.web.Tabellen;
 import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.model.FieldMetadata;
-import ch.plaintext.jpa.service.EntityMetadataService;
 import ch.plaintext.jpa.service.EntityRegistryService;
 import ch.plaintext.jpa.service.JpaEntityService;
+import ch.plaintext.security.Geheim;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
@@ -381,9 +381,9 @@ abstract class DatenverwaltungSeite {
         return Meldung.fehler("Dieser Wert ist geschützt", "Bitte auf der Seite Einstellungen pflegen.");
     }
 
-    /** Bei einer Einstellung zeigt erst der Schluessel, ob ihr Wert verborgen bleibt. «…-secret» ist nur ein Verweis (Karte 2425). */
+    /** Bei einer Einstellung zeigen erst Schluessel und Wert, ob sie verborgen bleibt: ein Verweis in den Secret-Store ist lesbar (Karte 2425). */
     protected boolean istVerborgeneEinstellung(EntityDescriptor art, Object eintrag) {
         return eintrag != null && "Setting".equals(art.getEntityName()) && entityService.getFieldValue(eintrag, "key") instanceof String key
-                && EntityMetadataService.istVerborgen(key) && !key.endsWith("-secret");
+                && Geheim.ist(key, (String) entityService.getFieldValue(eintrag, "value"));
     }
 }
