@@ -32,6 +32,8 @@ exhaustive.
 - Karte 3448: an invalid cron expression is no longer stored, menu control keeps entries that have no counterpart in the menu, and a
   failed deletion of a Flyway history entry is reported.
 
+## [3.252.0] - 2026-12-31
+
 ## [3.251.0] - 2026-12-31
 
 ## [3.250.0] - 2026-12-31
