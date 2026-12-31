@@ -1024,6 +1024,36 @@ class PlaintextSecurityImplTest {
                 "PROPERTY_STARTPAGE_wiki.html"), Set.copyOf(rechte));
     }
 
+    /** Karte 3442: without a record no switch, for ROOT too. */
+    @Test
+    void startImpersonation_withoutRecordNoSwitch() {
+        MockHttpServletRequest request = requestWithSession();
+        authWith("root@x.ch", "ROLE_ROOT", "PROPERTY_MYUSERID_1");
+        MyUserEntity target = new MyUserEntity();
+        target.setId(2L);
+        target.setUsername("target@x.ch");
+        when(userRepository.findById(2L)).thenReturn(Optional.of(target));
+        when(impersonationAuditRepository.save(any())).thenThrow(new IllegalStateException("database away"));
+
+        plaintextSecurity.startImpersonation(2L);
+
+        verify(securityContext, never()).setAuthentication(any());
+        assertNull(request.getSession().getAttribute("impersonation.originalUserId"));
+        assertFalse(plaintextSecurity.isImpersonating());
+    }
+
+    /** Karte 3442: otherwise the way back ends at the person in between, and the record names that one. */
+    @Test
+    void startImpersonation_notFromASwitch() {
+        MockHttpServletRequest request = requestWithSession();
+        request.getSession().setAttribute("impersonation.originalUserId", 1L);
+        plaintextSecurity.startImpersonation(2L);
+
+        verify(impersonationAuditRepository, never()).save(any());
+        verify(securityContext, never()).setAuthentication(any());
+        assertEquals(1L, request.getSession().getAttribute("impersonation.originalUserId"));
+    }
+
     @Test
     void stopImpersonation_closesOpenAuditEntry() {
         MockHttpServletRequest request = requestWithSession();

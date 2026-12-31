@@ -12,6 +12,7 @@ import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.SystemMailSender;
 import ch.plaintext.apitoken.IApiTokenService;
 import ch.plaintext.boot.plugins.adresse.MandatAdresse.Status;
+import ch.plaintext.boot.plugins.security.impersonation.PersonenwechselProperties;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.framework.EigeneAdresse;
@@ -36,6 +37,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.CookieManager;
@@ -90,6 +92,22 @@ class AdressenIT {
         String mandat() {
             return security.getMandat() + " " + security.getAllowedMandate();
         }
+
+        /** Karte 3442: what the page of a module does. */
+        @GetMapping("/nosec/probe-wechsel")
+        String wechsel(@RequestParam(required = false) Long id) {
+            if (id == null) {
+                security.stopImpersonation();
+            } else {
+                security.startImpersonation(id);
+            }
+            return security.getUser() + " " + security.getMandat() + " " + security.isImpersonating();
+        }
+
+        @GetMapping("/nosec/probe-ziele")
+        String ziele() {
+            return security.getWechselziele().stream().map(z -> z.name() + z.roles()).toList().toString();
+        }
     }
 
     @DynamicPropertySource
@@ -119,6 +137,8 @@ class AdressenIT {
     EntityManagerFactory emf;
     @Autowired
     MandantLoescher loescher;
+    @Autowired
+    PersonenwechselProperties wechselliste;
     @MockitoBean
     AdressPruefung pruefung;
     @MockitoBean
@@ -146,6 +166,10 @@ class AdressenIT {
 
     @AfterEach
     void abmelden() {
+        wechselliste.setMandat("");
+        wechselliste.setKonten(Map.of());
+        jdbc.update("DELETE FROM user_mandate WHERE username LIKE '%.invalid'");
+        users.deleteAll(users.findAll().stream().filter(u -> u.getUsername().endsWith(".invalid")).toList());
         SecurityContextHolder.clearContext();
     }
 
@@ -312,6 +336,119 @@ class AdressenIT {
         konto(KUNDIN, "studio-a");
         registrierungAus();
         assertThat(new Browser(B).anfordern(KUNDIN)).isNull();
+    }
+
+    // ------------------------------------------------------------------ Karte 3442: acting as invented people
+
+    private long person(String name, String mandat, boolean gesperrt, String... rollen) {
+        konto(name, mandat, rollen);
+        long id = users.findByUsername(name).getId();
+        jdbc.update("UPDATE my_user_entity SET gesperrt = ? WHERE id = ?", gesperrt, id);
+        return id;
+    }
+
+    /** The account that runs the business, listed for customers and staff, and signed in at the given address. */
+    private Browser gelistet(String host, String email, String mandat, String... rollen) {
+        konto(email, mandat, rollen);
+        wechselliste.setMandat("erfunden");
+        wechselliste.setKonten(Map.of(users.findByUsername(email).getId(), List.of("terminstudio", "terminbuchung")));
+        Browser b = new Browser(host);
+        b.mitPasswort(email);
+        assertThat(b.angemeldet()).isTrue();
+        return b;
+    }
+
+    private int wechsel(long ziel) {
+        return jdbc.queryForObject("SELECT count(*) FROM impersonation_audit WHERE target_user_id = ?", Integer.class, ziel);
+    }
+
+    @Test
+    void werAufDerListeSteht_wechseltNurInErfundenePersonen() {
+        long kundin = person("mia@x.invalid", "erfunden", true, "terminbuchung");
+        long studio = person("sam@x.invalid", "erfunden", true, "terminstudio");
+        Map<String, Long> nie = Map.of(
+                "ADMIN", person("admin@x.invalid", "erfunden", true, "admin"),
+                "ROOT", person("root@x.invalid", "erfunden", true, "root", "terminbuchung"),
+                "Betreiberrolle", person("betreiber@x.invalid", "erfunden", true, "terminbuchung", "herdr"),
+                "nicht freigegebene Rolle", person("lager@x.invalid", "erfunden", true, "lager"),
+                "offenes Konto", person("offen@x.invalid", "erfunden", false, "terminbuchung"),
+                "echtes Mandat", person("echt@x.invalid", "default", true, "terminbuchung"),
+                "zweites Mandat unter den Rollen", person("doppelt@x.invalid", "erfunden", true, "terminbuchung", "PROPERTY_MANDAT_default"),
+                "zustellbare Adresse", person("kundin@example.com", "erfunden", true, "terminbuchung"));
+        long zusatz = person("zusatz@x.invalid", "erfunden", true, "terminbuchung");
+        jdbc.update("INSERT INTO user_mandate (username, mandat, active) VALUES ('zusatz@x.invalid', 'default', false)");
+
+        Browser b = gelistet(HAUPT, "leitung@example.com", "default", "admin", "terminstudio");
+        assertThat(b.get("/nosec/probe-ziele").body()).isEqualTo("[mia@x.invalid[terminbuchung], sam@x.invalid[terminstudio]]");
+        nie.forEach((grund, id) -> {
+            assertThat(b.get("/nosec/probe-wechsel?id=" + id).body()).as(grund).isEqualTo("leitung@example.com default false");
+            assertThat(wechsel(id)).as(grund).isZero();
+        });
+        assertThat(b.get("/nosec/probe-wechsel?id=" + zusatz).body()).endsWith("false");
+
+        assertThat(b.get("/nosec/probe-wechsel?id=" + kundin).body()).isEqualTo("mia@x.invalid erfunden true");
+        assertThat(b.mandat()).as("auch bei der nächsten Anfrage").isEqualTo("erfunden [erfunden]");
+        assertThat(b.get("/useradmin.html").statusCode()).as("die eigenen Rechte ruhen").isNotEqualTo(200);
+        assertThat(b.get("/nosec/probe-ziele").body()).as("kein Wechsel aus einem Wechsel").isEqualTo("[]");
+        assertThat(b.get("/nosec/probe-wechsel?id=" + studio).body()).isEqualTo("mia@x.invalid erfunden true");
+        assertThat(b.get("/nosec/probe-wechsel").body()).isEqualTo("leitung@example.com default false");
+        assertThat(b.get("/nosec/probe-wechsel?id=" + studio).body()).isEqualTo("sam@x.invalid erfunden true");
+        assertThat(wechsel(kundin) + wechsel(studio)).isEqualTo(2);
+
+        // locking the real account ends a running switch at once
+        jdbc.update("UPDATE my_user_entity SET gesperrt = true WHERE username = 'leitung@example.com'");
+        assertThat(b.angemeldet()).isFalse();
+    }
+
+    @Test
+    void ohneEintragInDerListe_wechseltNiemand() {
+        long kundin = person("mia@x.invalid", "erfunden", true, "terminbuchung");
+        gelistet(HAUPT, "leitung@example.com", "default", "admin");
+        konto("andere@example.com", "default", "admin", "terminstudio");
+        Browser b = new Browser(HAUPT);
+        b.mitPasswort("andere@example.com");
+        assertThat(b.get("/nosec/probe-ziele").body()).isEqualTo("[]");
+        assertThat(b.get("/nosec/probe-wechsel?id=" + kundin).body()).isEqualTo("andere@example.com default false");
+        assertThat(new Browser(HAUPT).get("/nosec/probe-wechsel?id=" + kundin).body()).endsWith("false");
+        assertThat(wechsel(kundin)).isZero();
+    }
+
+    /** At the address of a studio the invented customer would book with that studio. */
+    @Test
+    void anDerAdresseEinesStudios_keinWechsel_auchNichtFuerRoot() {
+        long kundin = person("mia@x.invalid", "erfunden", true, "terminbuchung");
+        Browser b = gelistet(A, "leitung@example.com", "studio-a", "admin");
+        assertThat(b.get("/nosec/probe-ziele").body()).isEqualTo("[]");
+        assertThat(b.get("/nosec/probe-wechsel?id=" + kundin).body()).isEqualTo("leitung@example.com studio-a false");
+
+        Browser root = gelistet(A, "wurzel@example.com", "studio-a", "root");
+        assertThat(root.get("/nosec/probe-wechsel?id=" + kundin).body()).isEqualTo("wurzel@example.com studio-a false");
+
+        Browser haupt = gelistet(HAUPT, "zweite@example.com", "default", "admin");
+        adresse("erfunden-studio.example", "erfunden", Status.AKTIV);
+        assertThat(haupt.get("/nosec/probe-wechsel?id=" + kundin).body()).as("das erfundene Mandat hat eine Adresse").endsWith("false");
+        assertThat(wechsel(kundin)).isZero();
+    }
+
+    @Test
+    void rootMitAdminInDerListe_auchDieErfundeneAdminPerson_nieRoot() {
+        long admin = person("admin@x.invalid", "erfunden", true, "admin");
+        person("root@x.invalid", "erfunden", true, "root");
+        Browser b = gelistet(HAUPT, "wurzel@example.com", "default", "root");
+        assertThat(b.get("/nosec/probe-ziele").body()).isEqualTo("[]");
+        wechselliste.setKonten(Map.of(users.findByUsername("wurzel@example.com").getId(), List.of("admin", "root")));
+        assertThat(b.get("/nosec/probe-ziele").body()).isEqualTo("[admin@x.invalid[admin]]");
+        assertThat(b.get("/nosec/probe-wechsel?id=" + admin).body()).isEqualTo("admin@x.invalid erfunden true");
+        assertThat(b.mandat()).isEqualTo("erfunden [erfunden]");
+    }
+
+    @Test
+    void erfundenePerson_meldetSichNieSelbstAn() throws Exception {
+        person("mia@x.invalid", "erfunden", true, "terminbuchung");
+        Browser b = new Browser(HAUPT);
+        b.mitPasswort("mia@x.invalid");
+        assertThat(b.angemeldet()).isFalse();
+        assertThat(new Browser(HAUPT).anfordern("mia@x.invalid")).as("keine Mail").isNull();
     }
 
     private void registrierungAus() {

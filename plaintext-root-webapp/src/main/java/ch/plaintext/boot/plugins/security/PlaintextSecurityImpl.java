@@ -10,9 +10,11 @@ import ch.plaintext.security.Systemlauf;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.Wechselziel;
 import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.plugins.security.impersonation.ImpersonationAudit;
 import ch.plaintext.boot.plugins.security.impersonation.ImpersonationAuditRepository;
+import ch.plaintext.boot.plugins.security.impersonation.Personenwechsel;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -94,6 +96,10 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     /** Card 3280, a provider because the addresses need beans that need this one; absent in lean contexts. */
     @Setter(onMethod_ = @Autowired(required = false))
     private ObjectProvider<AdressenService> adressen;
+
+    /** Karte 3442, a provider for the same reason. */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private ObjectProvider<Personenwechsel> personenwechsel;
 
     public PlaintextSecurityImpl(MyUserRepository userRepository,
                                   MandateMenuConfigRepository mandateMenuConfigRepository,
@@ -704,59 +710,61 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             log.warn("Cannot start impersonation with null userId");
             return;
         }
-        // Second line of defence: MyUserBackingBean.impersonateUser() checks isRoot() before
-        // this call already, but that is only the so far ONLY caller -- no @PreAuthorize possible
-        // (no @EnableMethodSecurity in the framework, so it would be annotated silently without effect), hence
-        // an explicit check here directly in the security-critical method itself.
-        if (!ifGranted("ROOT")) {
+        // Checked here and not only in the callers: no @PreAuthorize is possible (no @EnableMethodSecurity in the framework, it
+        // would be annotated silently without effect).
+        if (isImpersonating()) {
+            log.warn("SECURITY: startImpersonation abgelehnt - bereits im Wechsel (Ziel-User {})", userId);
+            return;
+        }
+        Personenwechsel wechsel = personenwechsel == null ? null : personenwechsel.getIfAvailable();
+        boolean root = ifGranted("ROOT");
+        if (!root && (wechsel == null || !wechsel.steht(getId()))) {
             log.warn("SECURITY: startImpersonation abgelehnt - Aufrufer ist nicht ROOT (Ziel-User {})", userId);
             return;
         }
 
         try {
-            // Get current authentication and user ID
             Authentication currentAuth = SecurityContextHolder.getContext().getAuthentication();
             Long currentUserId = getId();
-
             if (currentUserId == null || currentUserId <= 0) {
                 log.warn("Cannot start impersonation - invalid current user ID");
                 return;
             }
 
-            // Get the user to impersonate
             MyUserEntity targetUser = userRepository.findById(userId).orElse(null);
             if (targetUser == null) {
                 log.warn("Cannot start impersonation - user {} not found", userId);
                 return;
             }
+            if (!root && !wechsel.darf(currentUserId, false, targetUser)
+                    || root && wechsel != null && wechsel.gehoertZumErfundenenMandat(targetUser) && !wechsel.istHierMoeglich()) {
+                log.warn("SECURITY: startImpersonation abgelehnt - User {} darf hier nicht zu User {} wechseln", currentUserId, userId);
+                return;
+            }
 
-            // Get session and clear all attributes except security-related ones
             HttpSession session = getCurrentSession();
             if (session == null) {
                 log.warn("Cannot start impersonation - no session available");
                 return;
             }
 
-            // Store original authentication in session
-            session.setAttribute(SESSION_ORIGINAL_USER_ID, currentUserId);
-            session.setAttribute(SESSION_ORIGINAL_AUTH, currentAuth);
-
-            // Create new authentication for target user
             Authentication newAuth = new UsernamePasswordAuthenticationToken(
                     targetUser.getUsername(),
                     currentAuth.getCredentials(),
                     rechteVon(targetUser)
             );
 
-            // Update security context
+            // Karte 3442: first the record, without it no switch
+            recordImpersonationStart(currentUserId, currentAuth.getName(), userId, targetUser.getUsername(),
+                    session.getId());
+
+            session.setAttribute(SESSION_ORIGINAL_USER_ID, currentUserId);
+            session.setAttribute(SESSION_ORIGINAL_AUTH, currentAuth);
             SecurityContextHolder.getContext().setAuthentication(newAuth);
 
             // Only after the switch: a bean that rebuilds itself in between would otherwise
             // see the old identity again.
             verwerfeSessionBeans();
-
-            recordImpersonationStart(currentUserId, currentAuth.getName(), userId, targetUser.getUsername(),
-                    session.getId());
 
             log.info("Started impersonation: original user {} is now impersonating user {} ({})",
                     currentUserId, userId, Log.mail(targetUser.getUsername()));
@@ -764,6 +772,18 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         } catch (Exception e) {
             log.error("Error starting impersonation for user {}", userId, e);
         }
+    }
+
+    @Override
+    public String getAnzeigename() {
+        MyUserEntity konto = userRepository.findByUsername(getUser());
+        return konto == null || konto.getAnzeigename().isEmpty() ? getUser() : konto.getAnzeigename();
+    }
+
+    @Override
+    public List<Wechselziel> getWechselziele() {
+        Personenwechsel wechsel = personenwechsel == null ? null : personenwechsel.getIfAvailable();
+        return wechsel == null || isImpersonating() ? List.of() : wechsel.ziele(getId(), ifGranted("ROOT"));
     }
 
     /** The authorities of the impersonated user, with the same logic as MyUserDetailsService. */
@@ -793,21 +813,17 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
         return rechte;
     }
 
-    /** Audits the start of an impersonation (a queryable history instead of only a log). Best effort. */
+    /** Audits the start of an impersonation (a queryable history instead of only a log). */
     private void recordImpersonationStart(Long adminUserId, String adminUsername, Long targetUserId,
                                           String targetUsername, String sessionId) {
-        try {
-            ImpersonationAudit audit = new ImpersonationAudit();
-            audit.setAdminUserId(adminUserId);
-            audit.setAdminUsername(adminUsername);
-            audit.setTargetUserId(targetUserId);
-            audit.setTargetUsername(targetUsername);
-            audit.setStartedAt(LocalDateTime.now());
-            audit.setSessionId(HttpSessionRegistry.hash(sessionId));
-            impersonationAuditRepository.save(audit);
-        } catch (Exception e) {
-            log.error("Konnte Impersonation-Audit-Eintrag (Start) nicht speichern", e);
-        }
+        ImpersonationAudit audit = new ImpersonationAudit();
+        audit.setAdminUserId(adminUserId);
+        audit.setAdminUsername(adminUsername);
+        audit.setTargetUserId(targetUserId);
+        audit.setTargetUsername(targetUsername);
+        audit.setStartedAt(LocalDateTime.now());
+        audit.setSessionId(HttpSessionRegistry.hash(sessionId));
+        impersonationAuditRepository.save(audit);
     }
 
     @Override

@@ -187,7 +187,7 @@ public class AdressenService implements MandatAdressen, MandantDaten {
         return setup.isSelfRegistrationEnabled(mandat);
     }
 
-    boolean hatAdresse(String mandat) {
+    public boolean hatAdresse(String mandat) {
         return isAn() && tabelle().values().stream().anyMatch(a -> a.getStatus() != Status.ENTFERNT && a.getMandat().equalsIgnoreCase(mandat));
     }
 

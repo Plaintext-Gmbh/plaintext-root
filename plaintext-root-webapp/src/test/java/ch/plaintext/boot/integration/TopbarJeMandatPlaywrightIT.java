@@ -8,6 +8,7 @@ import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
@@ -22,6 +23,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
@@ -29,6 +31,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -131,6 +136,49 @@ class TopbarJeMandatPlaywrightIT {
             assertThat(seite.locator(".layout-menu")).hasCount(1);
             assertThat(seite.locator(".pt-konto")).hasCount(0);
         }
+        seite.context().close();
+    }
+
+    /** Finds the switch without the user administration; the condition keeps it out of every other test. */
+    @RestController
+    @ConditionalOnProperty("plaintext.oberflaeche.topbar-rollen")
+    static class WechselProbe {
+        @Autowired PlaintextSecurity security;
+
+        @GetMapping("/nosec/probe-wechsel-bild")
+        String wechsel(@RequestParam long id) {
+            security.startImpersonation(id);
+            return "" + security.isImpersonating();
+        }
+    }
+
+    /** Karte 3442: who one is and the way back, on both kinds of pages, even where the tenant hides the bar. */
+    @ParameterizedTest(name = "{0} {1}px {2}")
+    @CsvSource({"/myuser.html, 1440, light", "/myuser.html, 390, dark", "/beispiel.html, 1440, dark", "/beispiel.html, 390, light"})
+    void imWechselStehtWerManIst_undDerWegZurueck(String adresse, int breite, String modus) {
+        String person = "wechsel-ziel-" + modus;
+        benutzer(person, "alpha", modus, "USER", "BEISPIEL");
+        MyUserEntity ziel = userRepository.findByUsername(person);
+        ziel.setVorname("Mia");
+        ziel.setNachname("Muster");
+        userRepository.save(ziel);
+        String ich = "tb-wechsel-" + modus + breite;
+        Page seite = angemeldet(ich, "alpha", modus, breite, "USER", "BEISPIEL", "ROOT");
+        seite.navigate(url(adresse));
+        assertThat(seite.locator(".pt-wechsel")).hasCount(0);
+        seite.navigate(url("/nosec/probe-wechsel-bild?id=" + ziel.getId()));
+        seite.navigate(url(adresse));
+
+        assertThat(seite.locator(".pt-wechsel strong")).hasText("Mia Muster");
+        assertEquals(true, seite.locator(".pt-wechsel").evaluate("w => { const r = w.getBoundingClientRect(), k = w.querySelector('a, button').getBoundingClientRect();"
+                + " return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.top > innerHeight / 2 && k.height >= 44 && k.width >= 44 && r.height < 60; }"), "im Bild, antippbar und auf einer Zeile");
+        assertEquals(true, seite.evaluate("document.documentElement.scrollWidth <= innerWidth"), "kein Querscrollen");
+        bild(seite, "wechsel-" + adresse.substring(1).replace(".html", ""), modus, breite);
+
+        seite.locator(".pt-wechsel").locator("a, button").click();
+        assertThat(seite.locator(".pt-wechsel")).hasCount(0);
+        assertThat(seite.locator(".layout-topbar")).isVisible();
+        assertEquals(List.of(), jsFehler);
         seite.context().close();
     }
 

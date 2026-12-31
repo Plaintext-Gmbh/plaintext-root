@@ -84,6 +84,7 @@ random password is shown nowhere. On a local development database:
 | Page | What it answers |
 |------|-----------------|
 | [Sign-in](docs/security/LOGIN_PATHS.md), [two-factor](docs/security/TOTP_2FA.md) | Ways to sign in, login links, second factor |
+| [Acting as somebody else](docs/security/PERSON_SWITCH.md) | Impersonation, invented people |
 | [Logs](docs/security/LOGS.md) | Security events for monitoring, audit log |
 | [Start page](docs/ui/STARTSEITE.md) | What «Home» opens |
 | [Settings pages](docs/ui/SETTINGS_PAGES.md) | What ADMIN and ROOT set where |

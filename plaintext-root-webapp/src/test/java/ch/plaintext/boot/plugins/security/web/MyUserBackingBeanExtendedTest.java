@@ -690,11 +690,40 @@ class MyUserBackingBeanExtendedTest {
 
             when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
             when(plaintextSecurity.getId()).thenReturn(99L);
+            when(plaintextSecurity.isImpersonating()).thenReturn(false, true);
 
             bean.impersonateUser(testUser);
 
             verify(plaintextSecurity).startImpersonation(1L);
             verify(externalContext).redirect("index.xhtml");
+        }
+    }
+
+    /** Karte 3442: refused or not recorded, so no page may claim that the switch worked. */
+    @Test
+    void impersonateUser_saysWhenTheSwitchDidNotHappen() throws IOException {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+            when(plaintextSecurity.getId()).thenReturn(99L);
+
+            bean.impersonateUser(testUser);
+
+            verify(externalContext, never()).redirect(anyString());
+            verify(facesContext).addMessage(isNull(), argThat(msg -> msg.getSeverity() == FacesMessage.SEVERITY_ERROR));
+        }
+    }
+
+    @Test
+    void impersonateUser_notFromASwitch() {
+        try (MockedStatic<FacesContext> mocked = mockStatic(FacesContext.class)) {
+            mocked.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+            when(plaintextSecurity.isImpersonating()).thenReturn(true);
+
+            bean.impersonateUser(testUser);
+
+            verify(plaintextSecurity, never()).startImpersonation(anyLong());
         }
     }
 
