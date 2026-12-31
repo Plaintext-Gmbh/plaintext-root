@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Debug. Controller: DebugSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Debug')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Debug')}, null, ~{})}"></header>
+
+    <section class="pt-karte">
+        <h2 th:text="${i18n.text('Debug Information')}"></h2>
+        <dl class="pt-daten">
+            <dt th:text="${i18n.text('Application Name')}"></dt><dd>Plaintext Boot</dd>
+            <dt>Server</dt><dd id="server" th:text="${server}"></dd>
+            <dt th:text="${i18n.text('Context Path')}"></dt><dd th:text="${#strings.isEmpty(kontext) ? '/' : kontext}"></dd>
+            <dt th:text="${i18n.text('Project Stage')}"></dt><dd th:text="${stufe}"></dd>
+            <dt th:text="${i18n.text('View ID')}"></dt><dd th:text="${ansicht}"></dd>
+        </dl>
+    </section>
+
+    <h2 class="pt-hinweis" th:text="${i18n.text('Debug Tools')}"></h2>
+    <!--/* Antworten ohne die Hülle, darum am htmx vorbei */-->
+    <nav class="pt-kasten" id="werkzeuge" hx-boost="false">
+        <a class="pt-eintrag" th:href="@{/debug/menu-scan}"><span class="pt-eintrag-icon"><i class="pi pi-list" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('Menu Annotation Scanner')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+        <a class="pt-eintrag" th:href="@{/debug/xhtml-resources}"><span class="pt-eintrag-icon"><i class="pi pi-file" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('XHTML Resources Scanner')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+        <a class="pt-eintrag" th:href="@{/api-docs}"><span class="pt-eintrag-icon"><i class="pi pi-code" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('API Docs (JSON)')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+        <a class="pt-eintrag" th:href="@{/debug/menu-registry-test}"><span class="pt-eintrag-icon"><i class="pi pi-sitemap" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('Menu Registry Test')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+        <a class="pt-eintrag" th:href="@{/debug/mandate-menu-config}"><span class="pt-eintrag-icon"><i class="pi pi-cog" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('Mandate Menu Config')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>
+    </nav>
+</th:block>
+</html>

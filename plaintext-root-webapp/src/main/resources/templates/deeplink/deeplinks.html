@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--/* Karten 345, 3448: registrierte Deep-Link-Ziele. Controller: DeepLinkSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Deep-Links')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Deep-Links')}, ${i18n.text('Ein Deep-Link führt aus einer Mail direkt auf einen Datensatz und schaltet dabei auf dessen Mandant um. Er verleiht keine Berechtigung: beim Öffnen wird geprüft, ob der angemeldete Benutzer Zugriff auf Mandant und Datensatz hat.')}, ~{})}"></header>
+
+    <section class="pt-karte" id="ziele">
+        <h2 th:text="${i18n.text('Registrierte Deep-Link-Ziele')}"></h2>
+        <p th:if="${ziele.isEmpty()}" class="pt-hinweis" th:text="${i18n.text('Kein Modul hat bisher ein Deep-Link-Ziel registriert.')}"></p>
+        <th:block th:unless="${ziele.isEmpty()}"><div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{})}"></div></th:block>
+    </section>
+
+    <section class="pt-karte" id="erzeugen">
+        <h2 id="erzeugen-titel" th:text="${i18n.text('Link erzeugen')}"></h2>
+        <p class="pt-hinweis" th:text="${i18n.text('Zum Nachvollziehen und Testen. Der erzeugte Link ist kein Token — wer ihn öffnet, braucht weiterhin ein Konto mit Zugriff auf diesen Mandanten und diesen Datensatz.')}"></p>
+        <form method="get" th:action="@{${adresse}}">
+            <div class="pt-formular">
+                <label for="typ" th:text="${i18n.text('Typ')}"></label>
+                <select id="typ" name="typ" required><option value="" th:text="${i18n.text('-- bitte wählen --')}"></option>
+                    <option th:each="z : ${ziele}" th:value="${z.type}" th:text="${z.type}" th:selected="${z.type == typ}"></option></select>
+                <label for="mandat" th:text="${i18n.text('Mandant')}"></label>
+                <select id="mandat" name="mandat" required><option value="" th:text="${i18n.text('-- bitte wählen --')}"></option>
+                    <option th:each="m : ${mandate}" th:value="${m}" th:text="${m}" th:selected="${m == mandat}"></option></select>
+                <label for="id" th:text="${i18n.text('Datensatz-Id')}"></label>
+                <input type="text" id="id" name="id" required autocomplete="off" th:value="${id}"/>
+            </div>
+            <div class="pt-reihe"><button class="pt-knopf"><i class="pi pi-link" aria-hidden="true"></i><span th:text="${i18n.text('Link erzeugen')}"></span></button></div>
+        </form>
+        <textarea th:if="${link}" id="link" class="pt-code" rows="2" readonly aria-labelledby="erzeugen-titel" th:text="${link}"></textarea>
+    </section>
+</th:block>
+</html>
