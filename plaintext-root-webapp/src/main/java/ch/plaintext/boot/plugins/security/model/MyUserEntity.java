@@ -6,6 +6,7 @@ package ch.plaintext.boot.plugins.security.model;
 import ch.plaintext.boot.plugins.security.helpers.MyUserSetConverter;
 import ch.plaintext.boot.plugins.security.helpers.RecoveryCodesConverter;
 import ch.plaintext.boot.plugins.security.helpers.TotpSecretConverter;
+import ch.plaintext.boot.plugins.security.impersonation.ErfundeneKonten;
 import ch.plaintext.security.Systemlauf;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -15,6 +16,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
+@EntityListeners(ErfundeneKonten.class)
 @Data
 public class MyUserEntity implements Serializable {
 

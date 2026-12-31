@@ -33,7 +33,17 @@ A switch needs all of this, checked by the server each time (`Personenwechsel`):
 - The page is open at the instance's own address, and the tenant has no address of its own
   ([Tenant addresses](TENANT_ADDRESSES.md)): an address decides the tenant of a customer.
 
+**Accounts of this tenant.** Only `ROOT` creates them, not from a switch, and only with a user name on `.invalid`; they are locked from the
+start. This holds for every way: administration, import, registration, OIDC, moving an account here, an additional tenant
+(`ErfundeneKonten`, on the entities). Only `ROOT` unlocks one, not from a switch either.
+
+The same the other way round: whoever acts as an invented person creates, changes and unlocks no account of another tenant, moves none
+out and gives no additional tenant.
+
 ## For a module
+
+Whatever leaves the application asks `PlaintextSecurity.isErfundenesMandat(mandat)` first, with the tenant of the **data**: it also holds in a
+cron job and for a link opened without sign-in. If `true`, nothing is sent and no link opens. `false` without the setting.
 
 `PlaintextSecurity.getWechselziele()` lists the people for the signed-in account, empty for everybody else.
 `startImpersonation(id)` checks again; `isImpersonating()` tells whether it worked.

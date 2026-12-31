@@ -2382,6 +2382,12 @@ Das eigene Konto kann nicht gesperrt werden.;it;Non può bloccare il proprio acc
 Das letzte offene ROOT-Konto kann nicht gesperrt werden.;en;The last open ROOT account cannot be locked.
 Das letzte offene ROOT-Konto kann nicht gesperrt werden.;fr;Le dernier compte ROOT actif ne peut pas être bloqué.
 Das letzte offene ROOT-Konto kann nicht gesperrt werden.;it;L'ultimo account ROOT attivo non può essere bloccato.
+Diese Person kann nur ROOT entsperren.;en;Only ROOT can unlock this person.
+Diese Person kann nur ROOT entsperren.;fr;Seul ROOT peut déverrouiller cette personne.
+Diese Person kann nur ROOT entsperren.;it;Solo ROOT può sbloccare questa persona.
+In diesem Mandat legt nur ROOT Konten an, mit einem Benutzernamen auf .invalid.;en;In this tenant only ROOT creates accounts, with a user name ending in .invalid.
+In diesem Mandat legt nur ROOT Konten an, mit einem Benutzernamen auf .invalid.;fr;Dans ce mandant, seul ROOT crée des comptes, avec un nom d'utilisateur se terminant par .invalid.
+In diesem Mandat legt nur ROOT Konten an, mit einem Benutzernamen auf .invalid.;it;In questo mandante solo ROOT crea account, con un nome utente che termina con .invalid.
 Dieses Konto gehört nicht zu Ihrem Mandanten.;en;This account does not belong to your tenant.
 Dieses Konto gehört nicht zu Ihrem Mandanten.;fr;Ce compte n'appartient pas à votre mandant.
 Dieses Konto gehört nicht zu Ihrem Mandanten.;it;Questo account non appartiene al Suo mandante.

@@ -775,6 +775,12 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
     }
 
     @Override
+    public boolean isErfundenesMandat(String mandat) {
+        Personenwechsel wechsel = personenwechsel == null ? null : personenwechsel.getIfAvailable();
+        return wechsel != null && wechsel.istErfundenesMandat(mandat);
+    }
+
+    @Override
     public String getAnzeigename() {
         MyUserEntity konto = userRepository.findByUsername(getUser());
         return konto == null || konto.getAnzeigename().isEmpty() ? getUser() : konto.getAnzeigename();

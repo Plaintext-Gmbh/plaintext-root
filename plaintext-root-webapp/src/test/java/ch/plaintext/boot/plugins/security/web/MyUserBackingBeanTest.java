@@ -25,6 +25,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -539,6 +540,37 @@ class MyUserBackingBeanTest {
 
         verify(repo).save(any(MyUserEntity.class));
         verify(facesContext, never()).validationFailed();
+    }
+
+    /** Karte 3442: an account that moves into the tenant of the invented people is refused at commit, so the reason arrives wrapped. */
+    @Test
+    void save_erstBeimCommitAbgelehnt_nenntDenGrund() {
+        speichernScheitertAn(new IllegalStateException("commit", new AccessDeniedException("nur ROOT")));
+        verify(facesContext).validationFailed();
+        assertEquals("", testUser.getPassword(), "das Formular lässt sich nochmals speichern");
+    }
+
+    @Test
+    void save_andererFehlerBleibtEinFehler() {
+        IllegalStateException weg = new IllegalStateException("Datenbank weg");
+        assertSame(weg, assertThrows(IllegalStateException.class, () -> speichernScheitertAn(weg)));
+        verify(facesContext, never()).validationFailed();
+    }
+
+    private void speichernScheitertAn(RuntimeException fehler) {
+        when(plaintextSecurity.ifGranted("ROLE_root")).thenReturn(true);
+        testUser.setMandat("test_mandat");
+        backingBean.setSelected(testUser);
+        backingBean.setSelectedRolesList(new ArrayList<>(List.of("user")));
+        MyUserEntity persisted = new MyUserEntity();
+        persisted.setId(1L);
+        persisted.setUsername("test@example.com");
+        when(repo.findById(1L)).thenReturn(Optional.of(persisted));
+        when(repo.save(any(MyUserEntity.class))).thenThrow(fehler);
+        try (MockedStatic<FacesContext> facesContextMock = mockStatic(FacesContext.class)) {
+            facesContextMock.when(FacesContext::getCurrentInstance).thenReturn(facesContext);
+            backingBean.save();
+        }
     }
 
     // ---- Separation of responsibilities: admin grants module roles, root grants administration rights ----
