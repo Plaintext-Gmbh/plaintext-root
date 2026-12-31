@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.246.0] - 2026-12-31
+
 ### Changed
 - Karte 3435: Home, Root and Admin always stand on top of the menu, in this order. Until now `order` decided, usually Root, Admin, Home.
 
