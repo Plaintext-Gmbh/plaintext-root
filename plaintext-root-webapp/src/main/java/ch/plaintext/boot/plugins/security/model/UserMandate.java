@@ -3,7 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.model;
 
+import ch.plaintext.boot.plugins.security.impersonation.ErfundeneKonten;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,6 +20,7 @@ import lombok.Data;
  * @since 2026
  */
 @Entity
+@EntityListeners(ErfundeneKonten.class)
 @Data
 public class UserMandate {
 

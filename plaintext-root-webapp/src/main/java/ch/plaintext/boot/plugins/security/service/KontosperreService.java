@@ -3,8 +3,11 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.plugins.security.service;
 
+import ch.plaintext.boot.plugins.security.impersonation.ErfundeneKonten;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.stereotype.Service;
@@ -32,7 +35,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Slf4j
 public class KontosperreService {
 
-    public enum Ergebnis { GEAENDERT, UNVERAENDERT, LETZTES_ROOT, UNBEKANNT }
+    public enum Ergebnis { GEAENDERT, UNVERAENDERT, LETZTES_ROOT, UNBEKANNT, NUR_ROOT }
 
     private record Konto(long id, String username, boolean root, boolean gesperrt) {
     }
@@ -56,6 +59,9 @@ public class KontosperreService {
     private final Set<Long> gesperrtGesehen = ConcurrentHashMap.newKeySet();
     /** Changes to one account's entry and to {@link #gesperrtGesehen} happen together, inside {@code compute}. */
     private final Map<Long, Abfrage> laufend = new ConcurrentHashMap<>();
+    /** Karte 3442 */
+    @Setter(onMethod_ = @Autowired(required = false))
+    private ErfundeneKonten erfundeneKonten;
     private final AtomicLong letzteWarnung = new AtomicLong(System.nanoTime() - EINE_MINUTE);
 
     public KontosperreService(JdbcTemplate jdbc, MyUserRepository userRepository, AnmeldedatenWiderruf anmeldedatenWiderruf) {
@@ -79,6 +85,9 @@ public class KontosperreService {
         }
         if (sperren && istLetztesOffenesRoot(konten, userId)) {
             return Ergebnis.LETZTES_ROOT;
+        }
+        if (!sperren && erfundeneKonten != null && !userRepository.findById(userId).map(erfundeneKonten::darfEntsperren).orElse(false)) {
+            return Ergebnis.NUR_ROOT;
         }
         userRepository.setzeGesperrt(userId, sperren);
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

@@ -22,4 +22,9 @@ public class PersonenwechselProperties {
 
     /** Account id to the roles an invented person may have at most, for example {@code 12: [terminbuchung]}. */
     private Map<Long, List<String>> konten = new HashMap<>();
+
+    /** Nothing is invented without the setting. */
+    public boolean istErfunden(String einMandat) {
+        return einMandat != null && !mandat.isBlank() && mandat.strip().equalsIgnoreCase(einMandat.strip());
+    }
 }

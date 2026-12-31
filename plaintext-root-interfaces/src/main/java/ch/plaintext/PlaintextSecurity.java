@@ -148,6 +148,15 @@ public interface PlaintextSecurity {
      */
     void startImpersonation(Long userId);
 
+    /**
+     * Karte 3442: does this tenant hold only invented people and data? Whatever leaves the application asks this first, with the tenant
+     * of the data and not of the session, so that it also holds in a cron job and for a link opened without sign-in. Then nothing is
+     * sent and no link opens. Without the setting of the instance always {@code false}.
+     */
+    default boolean isErfundenesMandat(String mandat) {
+        return false;
+    }
+
     /** First and last name of the current user, without them the user name. */
     default String getAnzeigename() {
         return getUser();

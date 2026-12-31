@@ -36,6 +36,8 @@ import jakarta.transaction.Transactional;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.Nullable;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -464,6 +466,7 @@ public class MyUserBackingBean implements Serializable {
             grund = switch (kontosperre.setze(konto.getId(), sperren)) {
                 case LETZTES_ROOT -> "Das letzte offene ROOT-Konto kann nicht gesperrt werden.";
                 case UNBEKANNT -> "Der Benutzer existiert nicht mehr.";
+                case NUR_ROOT -> "Diese Person kann nur ROOT entsperren.";
                 case UNVERAENDERT -> null;
                 case GEAENDERT -> {
                     protokolliereSperre(konto, sperren);
@@ -599,15 +602,25 @@ public class MyUserBackingBean implements Serializable {
 
         passwortSetzen();
         // Karte 3243: somebody has to be left who can administer everything
-        if (istRootKonto(alt.rollen()) && !istRootKonto(selected.getRoles())) {
-            if (!kontosperre.wennNichtLetztesRoot(selected.getId(), () -> repo.save(selected))) {
-                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.");
-                context.validationFailed();
-                resetRollenEntzug();
-                return;
+        try {
+            if (istRootKonto(alt.rollen()) && !istRootKonto(selected.getRoles())) {
+                if (!kontosperre.wennNichtLetztesRoot(selected.getId(), () -> repo.save(selected))) {
+                    FacesMessages.error(FacesMessages.TITEL_FEHLER, "Dem letzten offenen ROOT-Konto kann die Rolle ROOT nicht entzogen werden.");
+                    context.validationFailed();
+                    resetRollenEntzug();
+                    return;
+                }
+            } else {
+                repo.save(selected);
             }
-        } else {
-            repo.save(selected);
+        } catch (RuntimeException e) { // Karte 3442: tenant of the invented people; wrapped when the change is refused at commit
+            if (!(NestedExceptionUtils.getMostSpecificCause(e) instanceof AccessDeniedException abgelehnt)) {
+                throw e;
+            }
+            selected.setPassword(""); // passwortSetzen has changed it, the form is saved again
+            FacesMessages.error(FacesMessages.TITEL_FEHLER, abgelehnt.getMessage());
+            context.validationFailed();
+            return;
         }
         // Card 1495 (S-5): a password set by the admin ends the account's remember-me logins and sessions.
         if (passwordChanged && alt.username() != null && anmeldedatenWiderruf != null) {

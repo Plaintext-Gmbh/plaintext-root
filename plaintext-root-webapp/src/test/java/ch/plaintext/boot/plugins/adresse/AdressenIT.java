@@ -6,6 +6,11 @@ package ch.plaintext.boot.plugins.adresse;
 import ch.plaintext.admin.loeschung.MandantLoescher;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
+import ch.plaintext.boot.plugins.security.service.KontosperreService;
+import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
+import ch.plaintext.boot.plugins.security.model.UserMandate;
+import org.springframework.core.NestedExceptionUtils;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.orm.jpa.EntityManagerHolder;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import ch.plaintext.PlaintextSecurity;
@@ -22,6 +27,16 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import ch.plaintext.boot.plugins.security.web.MyUserBackingBean;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import org.assertj.core.api.SoftAssertions;
+import org.mockito.MockedStatic;
+import org.springframework.beans.factory.ObjectProvider;
+import java.util.ArrayList;
+import java.util.TreeSet;
+import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,6 +64,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -63,6 +79,10 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /** Card 3280 through the real filter chain: two studios on one instance and a customer both of them know. */
@@ -70,7 +90,7 @@ import static org.mockito.Mockito.when;
         "spring.docker.compose.enabled=false", "plaintext.login.art=email-code", "plaintext.baseurl=http://haupt.example",
         "plaintext.adressen.endung=-studio.example", "plaintext.adressen.gesperrt=reserviert",
         "plaintext.selfservice.public-base-url=http://haupt.example", "plaintext.selfservice.default-mandat=default",
-        "plaintext.rate-limit.login.max-requests=1000", "server.forward-headers-strategy=framework",
+        "plaintext.rate-limit.login.max-requests=1000", "plaintext.rate-limit.nosec-public.max-requests=1000", "server.forward-headers-strategy=framework",
         "PLAINTEXT_COOKIE_SECURE=false",
         "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false"}) // AdressenCron would count failures of its own
 @ActiveProfiles("test")
@@ -102,6 +122,109 @@ class AdressenIT {
                 security.startImpersonation(id);
             }
             return security.getUser() + " " + security.getMandat() + " " + security.isImpersonating();
+        }
+
+        @Autowired
+        MyUserRepository konten;
+        @Autowired
+        UserMandateRepository zusatzMandate;
+        @Autowired
+        KontosperreService sperre;
+        @Autowired
+        TransactionTemplate tx;
+
+        /** The ways an account comes into being: administration, import, registration and OIDC (name first), move, additional tenant. */
+        @GetMapping("/nosec/probe-konto")
+        String konto(@RequestParam String weg, @RequestParam String name, @RequestParam String mandat) {
+            MyUserEntity u = new MyUserEntity();
+            u.setUsername(name);
+            u.setMandat(mandat);
+            try {
+                switch (weg) {
+                    case "verwaltung" -> konten.save(u);
+                    case "import" -> konten.saveAll(List.of(u));
+                    case "registrierung" -> tx.executeWithoutResult(t -> {
+                        MyUserEntity neu = konten.neuesKonto(name);
+                        neu.setMandat(mandat);
+                        konten.save(neu);
+                    });
+                    case "umzug" -> {
+                        MyUserEntity da = konten.findByUsername(name);
+                        da.setMandat(mandat);
+                        konten.save(da);
+                    }
+                    case "zusatz" -> {
+                        UserMandate z = new UserMandate();
+                        z.setUsername(name);
+                        z.setMandat(mandat);
+                        zusatzMandate.save(z);
+                    }
+                    default -> throw new IllegalArgumentException(weg);
+                }
+                return "angelegt";
+            } catch (RuntimeException e) {
+                return NestedExceptionUtils.getMostSpecificCause(e) instanceof AccessDeniedException ? "abgelehnt" : e.toString();
+            }
+        }
+
+        @Autowired
+        ObjectProvider<MyUserBackingBean> verwaltung;
+
+        /** The user administration itself: first the dialog, then in a request of its own what the form can send, offered or not. */
+        @GetMapping("/nosec/probe-verwaltung")
+        String verwaltung(@RequestParam String was, @RequestParam String name, @RequestParam String mandat) {
+            MyUserEntity da = konten.findByUsername(name);
+            FacesContext faces = mock(FacesContext.class);
+            ExternalContext anfrage = mock(ExternalContext.class);
+            when(faces.getExternalContext()).thenReturn(anfrage);
+            when(anfrage.getRequestParameterMap()).thenReturn(da == null ? Map.of() : Map.of(ZeilenSchluessel.PARAM, name));
+            List<String> meldungen = new ArrayList<>();
+            doAnswer(x -> meldungen.add(x.<FacesMessage>getArgument(1).getSummary() + " " + x.<FacesMessage>getArgument(1).getDetail()))
+                    .when(faces).addMessage(any(), any());
+            try (MockedStatic<FacesContext> jsf = mockStatic(FacesContext.class)) {
+                jsf.when(FacesContext::getCurrentInstance).thenReturn(faces);
+                MyUserBackingBean bean = verwaltung.getObject();
+                switch (was) {
+                    case "dialog" -> {
+                        bean.setSelected(null);
+                        bean.init();
+                        if (da == null) {
+                            bean.newUser();
+                        } else {
+                            bean.edit(da);
+                        }
+                    }
+                    case "entsperren" -> {
+                        bean.init();
+                        bean.entsperrenBySchluessel();
+                    }
+                    default -> {
+                        if (bean.getSelected() == null) {
+                            return "kein Dialog";
+                        }
+                        bean.getSelected().setUsername(name);
+                        bean.getSelected().setPassword(da == null ? "ein-passwort" : "");
+                        switch (was) {
+                            case "konto" -> bean.getSelected().setMandat(mandat);
+                            case "rolle" -> bean.setSelectedRolesList(new ArrayList<>(List.of("user", "terminbuchung", "PROPERTY_MANDAT_" + mandat)));
+                            case "zusatz" -> bean.setSelectedZusatzMandate(new ArrayList<>(List.of(mandat)));
+                            default -> throw new IllegalArgumentException(was);
+                        }
+                        bean.save();
+                    }
+                }
+            }
+            return meldungen.toString();
+        }
+
+        @GetMapping("/nosec/probe-entsperren")
+        String entsperren(@RequestParam long id) {
+            return sperre.setze(id, false).name();
+        }
+
+        @GetMapping("/nosec/probe-erfunden")
+        String erfunden(@RequestParam String mandat) {
+            return String.valueOf(security.isErfundenesMandat(mandat));
         }
 
         @GetMapping("/nosec/probe-ziele")
@@ -449,6 +572,148 @@ class AdressenIT {
         b.mitPasswort("mia@x.invalid");
         assertThat(b.angemeldet()).isFalse();
         assertThat(new Browser(HAUPT).anfordern("mia@x.invalid")).as("keine Mail").isNull();
+    }
+
+    private static final List<String> WEGE = List.of("verwaltung", "import", "registrierung", "umzug", "zusatz");
+
+    /** Whether a tenant is invented depends on the tenant asked for, not on who asks: also without sign-in. */
+    @Test
+    void erfundenesMandat_gefragtNachDemMandatDerDaten_ohneEinstellungNie() {
+        Browser ohneAnmeldung = new Browser(HAUPT);
+        assertThat(ohneAnmeldung.get("/nosec/probe-erfunden?mandat=erfunden").body()).isEqualTo("false");
+        assertThat(ohneAnmeldung.get("/nosec/probe-erfunden?mandat=").body()).as("leere Einstellung").isEqualTo("false");
+        wechselliste.setMandat("erfunden");
+        assertThat(ohneAnmeldung.get("/nosec/probe-erfunden?mandat=Erfunden").body()).isEqualTo("true");
+        assertThat(ohneAnmeldung.get("/nosec/probe-erfunden?mandat=default").body()).isEqualTo("false");
+        assertThat(ohneAnmeldung.get("/nosec/probe-erfunden?mandat=").body()).isEqualTo("false");
+    }
+
+    @Test
+    void imErfundenenMandat_entstehtKeinKonto_aufKeinemWeg() {
+        long admin = person("admin@x.invalid", "erfunden", true, "admin");
+        long zweitesRoot = person("zweite@example.com", "default", false, "root");
+        Browser leitung = gelistet(HAUPT, "wurzel@example.com", "default", "root");
+        wechselliste.setKonten(Map.of(users.findByUsername("wurzel@example.com").getId(), List.of("admin")));
+        konto("umzug@example.com", "default");
+
+        keinKonto("ohne Anmeldung", new Browser(HAUPT));
+        assertThat(leitung.get("/nosec/probe-wechsel?id=" + admin).body()).isEqualTo("admin@x.invalid erfunden true");
+        keinKonto("als erfundene Person", leitung);
+        assertThat(leitung.get("/nosec/probe-entsperren?id=" + admin).body()).isEqualTo("NUR_ROOT");
+        leitung.get("/nosec/probe-wechsel");
+        assertThat(leitung.get("/nosec/probe-wechsel?id=" + zweitesRoot).body()).isEqualTo("zweite@example.com default true");
+        keinKonto("als anderes ROOT im Wechsel", leitung);
+        assertThat(leitung.get("/nosec/probe-entsperren?id=" + admin).body()).isEqualTo("NUR_ROOT");
+        assertThat(gesperrt("admin@x.invalid")).isTrue();
+
+        assertThat(leitung.get("/nosec/probe-konto?weg=verwaltung&name=frei@example.com&mandat=default").body())
+                .as("andere Mandate wie bisher").isEqualTo("angelegt");
+        assertThat(gesperrt("frei@example.com")).isFalse();
+    }
+
+    /** The other direction: whoever acts as the invented administrator reaches no account outside the tenant and lets none out. */
+    @Test
+    void erfundeneAdminPerson_wirktNichtUeberDasMandatHinaus() {
+        long admin = person("admin@x.invalid", "erfunden", true, "admin");
+        person("mia@x.invalid", "erfunden", true, "terminbuchung");
+        long fremd = person("fremd@example.com", "default", true, "terminbuchung");
+        Browser b = gelistet(HAUPT, "wurzel@example.com", "default", "root");
+        wechselliste.setKonten(Map.of(users.findByUsername("wurzel@example.com").getId(), List.of("admin")));
+        List<String> versuche = List.of("konto&name=neu@example.com", "konto&name=neu@x.invalid", "konto&name=mia@x.invalid",
+                "konto&name=fremd@example.com", "rolle&name=mia@x.invalid", "zusatz&name=mia@x.invalid", "zusatz&name=admin@x.invalid",
+                "entsperren&name=mia@x.invalid", "entsperren&name=admin@x.invalid", "entsperren&name=fremd@example.com");
+
+        assertThat(b.get("/nosec/probe-wechsel?id=" + admin).body()).isEqualTo("admin@x.invalid erfunden true");
+        SoftAssertions.assertSoftly(je -> {
+            for (String versuch : versuche) {
+                String vorher = kontenstand();
+                String antwort = verwaltung(b, versuch);
+                je.assertThat(kontenstand()).as("Verwaltung " + versuch + ": " + antwort).isEqualTo(vorher);
+            }
+            // past the administration, as any other code could
+            for (String weg : WEGE) {
+                String name = "umzug".equals(weg) ? "mia@x.invalid" : "neu-" + weg + "@x.invalid";
+                String vorher = kontenstand();
+                je.assertThat(b.get("/nosec/probe-konto?weg=" + weg + "&name=" + name + "&mandat=default").body()).as(weg).isEqualTo("abgelehnt");
+                je.assertThat(kontenstand()).as(weg).isEqualTo(vorher);
+            }
+            je.assertThat(b.get("/nosec/probe-entsperren?id=" + fremd).body()).as("fremdes Konto").isEqualTo("NUR_ROOT");
+        });
+
+        // the same requests by the real ROOT take effect, so the attempts above did arrive
+        assertThat(b.get("/nosec/probe-wechsel").body()).isEqualTo("wurzel@example.com default false");
+        for (String versuch : List.of("konto&name=neu@example.com", "zusatz&name=mia@x.invalid", "konto&name=mia@x.invalid",
+                "entsperren&name=mia@x.invalid", "entsperren&name=fremd@example.com")) {
+            String stand = kontenstand();
+            String antwort = verwaltung(b, versuch);
+            assertThat(kontenstand()).as(versuch + ": " + antwort).isNotEqualTo(stand);
+        }
+        assertThat(users.findByUsername("mia@x.invalid").getMandat()).isEqualTo("default");
+        assertThat(gesperrt("mia@x.invalid")).isFalse();
+    }
+
+    private String verwaltung(Browser b, String versuch) {
+        if (!versuch.startsWith("entsperren")) {
+            b.get("/nosec/probe-verwaltung?mandat=default&was=dialog&name=" + versuch.split("name=")[1]);
+        }
+        return b.get("/nosec/probe-verwaltung?mandat=default&was=" + versuch).body();
+    }
+
+    private String kontenstand() {
+        return users.findAll().stream().map(u -> u.getUsername() + new TreeSet<>(u.getRoles()).toString().toLowerCase(Locale.ROOT) + gesperrt(u.getUsername())).sorted().toList()
+                + jdbc.queryForList("SELECT username, mandat, active FROM user_mandate ORDER BY 1, 2").toString();
+    }
+
+    private void keinKonto(String wer, Browser b) {
+        for (String weg : WEGE) {
+            for (String endung : List.of("example.com", "x.invalid")) {
+                String name = "umzug".equals(weg) ? "umzug@example.com" : "neu-" + weg + "@" + endung;
+                assertThat(b.get("/nosec/probe-konto?weg=" + weg + "&name=" + name + "&mandat=erfunden").body())
+                        .as(wer + ", " + weg + ", " + endung).isEqualTo("abgelehnt");
+            }
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM my_user_entity WHERE username LIKE 'neu-%'", Integer.class)).as(wer).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_mandate WHERE mandat = 'erfunden'", Integer.class)).as(wer).isZero();
+        assertThat(users.findByUsername("umzug@example.com").getMandat()).as(wer).isEqualTo("default");
+    }
+
+    private boolean gesperrt(String name) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT gesperrt FROM my_user_entity WHERE username = ?", Boolean.class, name));
+    }
+
+    @Test
+    void echtesRoot_legtErfundenePersonenAn_sofortGesperrt() {
+        Browser root = gelistet(HAUPT, "wurzel@example.com", "default", "root");
+        for (String weg : List.of("verwaltung", "import", "registrierung")) {
+            String name = weg + "@x.invalid";
+            assertThat(root.get("/nosec/probe-konto?weg=" + weg + "&name=" + name + "&mandat=erfunden").body()).as(weg).isEqualTo("angelegt");
+            assertThat(gesperrt(name)).as(weg).isTrue();
+            assertThat(root.get("/nosec/probe-konto?weg=" + weg + "&name=" + weg + "@example.com&mandat=erfunden").body())
+                    .as(weg + " mit zustellbarer Adresse").isEqualTo("abgelehnt");
+        }
+        long id = users.findByUsername("import@x.invalid").getId();
+        assertThat(root.get("/nosec/probe-entsperren?id=" + id).body()).isEqualTo("GEAENDERT");
+    }
+
+    /** The real pages: self-registration into the invented tenant ends without an account. */
+    @Test
+    void selbstregistrierungInsErfundeneMandat_ohneKonto() throws Exception {
+        wechselliste.setMandat("default");
+        registrieren("neu-seite@example.com");
+        assertThat(users.findByUsername("neu-seite@example.com")).isNull();
+        wechselliste.setMandat("anderes");
+        registrieren("neu-seite@example.com");
+        assertThat(users.findByUsername("neu-seite@example.com")).as("in einem normalen Mandat wie bisher").isNotNull();
+    }
+
+    private void registrieren(String email) throws Exception {
+        Browser b = new Browser(HAUPT);
+        b.get("/register");
+        b.post("/register", Map.of("email", email));
+        Matcher m = Pattern.compile("/register/verify\\?token=([A-Za-z0-9._~-]+)").matcher(String.valueOf(post.poll(2, TimeUnit.SECONDS)));
+        assertThat(m.find()).as("Verifikationsmail").isTrue();
+        b.get("/register/verify?token=" + m.group(1));
+        b.post("/register/verify", Map.of("token", m.group(1), "password", "ein-passwort"));
     }
 
     private void registrierungAus() {

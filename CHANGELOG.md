@@ -21,6 +21,9 @@ exhaustive.
 - Karte 3442: accounts named in `plaintext.personenwechsel` may act as invented people of one tenant, through the existing
   impersonation with its record and way back (`docs/security/PERSON_SWITCH.md`). Empty by default, nothing changes then.
   `PlaintextSecurity.getWechselziele()` gives a module the people for the signed-in account, `getAnzeigename()` its name.
+- Karte 3442: `PlaintextSecurity.isErfundenesMandat(mandat)` tells a module whether a tenant holds only invented people and data. Accounts
+  there are created and unlocked by ROOT only and are locked from the start, and whoever acts as such a person changes none elsewhere.
+  Always `false` without the setting.
 - Karte 3443: a module can show its menus in another tenant through the contract `ch.plaintext.MenueListe`, without inner classes of
   `plaintext-root-menu-visibility`. Only ROOT may; every other entry of the tenant's list stays.
 

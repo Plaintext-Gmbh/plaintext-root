@@ -61,9 +61,13 @@ public class Personenwechsel {
                 .sorted(Comparator.comparing(Wechselziel::name)).toList();
     }
 
+    public boolean istErfundenesMandat(String mandat) {
+        return liste.istErfunden(mandat);
+    }
+
     /** Belongs to the tenant of the invented people, whoever asks. */
     public boolean gehoertZumErfundenenMandat(MyUserEntity ziel) {
-        return !liste.getMandat().isBlank() && liste.getMandat().equalsIgnoreCase(ziel.getMandat());
+        return liste.istErfunden(ziel.getMandat());
     }
 
     /**
