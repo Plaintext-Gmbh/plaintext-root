@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -54,6 +56,8 @@ import java.util.Set;
 @RequestMapping("/api/i18n")
 @Slf4j
 public class I18nExportController {
+
+    private static final String LESEFEHLER = "Error reading file: ";
 
     private static final String CSV_SEPARATOR = ";";
     private static final String CSV_HEADER = "defaultLabel;languageCode;translatedText";
@@ -172,13 +176,23 @@ public class I18nExportController {
                     .body(new ImportResult(0, 0, List.of("File is empty")));
         }
 
+        try {
+            ImportResult ergebnis = importiere(file.getInputStream());
+            return ergebnis.abgebrochen() ? ResponseEntity.internalServerError().body(ergebnis) : ResponseEntity.ok(ergebnis);
+        } catch (Exception e) {
+            log.error("Error importing CSV", e);
+            return ResponseEntity.internalServerError()
+                    .body(new ImportResult(0, 0, List.of(LESEFEHLER + e.getMessage())));
+        }
+    }
+
+    /** Also behind the upload of the page ({@link UebersetzungenSeite}), which checks its own role. */
+    ImportResult importiere(InputStream csv) {
         int imported = 0;
         int skipped = 0;
         List<String> errors = new ArrayList<>();
 
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
-
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(csv, StandardCharsets.UTF_8))) {
             String line;
             int lineNumber = 0;
 
@@ -203,15 +217,13 @@ public class I18nExportController {
                     skipped++;
                 }
             }
-
-        } catch (Exception e) {
+        } catch (IOException e) {
             log.error("Error importing CSV", e);
-            return ResponseEntity.internalServerError()
-                    .body(new ImportResult(imported, skipped, List.of("Error reading file: " + e.getMessage())));
+            return new ImportResult(imported, skipped, List.of(LESEFEHLER + e.getMessage()));
         }
 
         log.info("CSV import completed: {} imported, {} skipped, {} errors", imported, skipped, errors.size());
-        return ResponseEntity.ok(new ImportResult(imported, skipped, errors));
+        return new ImportResult(imported, skipped, errors);
     }
 
     /** Speichert eine Datenzeile; liefert die Fehlermeldung oder {@code null}, wenn sie gespeichert ist. */
@@ -284,5 +296,10 @@ public class I18nExportController {
      * Result DTO for CSV import.
      */
     public record ImportResult(int imported, int skipped, List<String> errors) {
+
+        /** The file could not be read to its end; the lines before that are stored. */
+        boolean abgebrochen() {
+            return errors.size() == 1 && errors.getFirst().startsWith(LESEFEHLER);
+        }
     }
 }

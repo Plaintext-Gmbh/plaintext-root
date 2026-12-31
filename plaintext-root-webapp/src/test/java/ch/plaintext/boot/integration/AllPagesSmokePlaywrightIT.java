@@ -25,8 +25,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.context.annotation.Import;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -76,7 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 )
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@Import(beispiel.TabellenProbe.class) // bean of a test page under nosec/
+@Import({beispiel.BlaetternProbe.class, beispiel.TabellenProbe.class}) // beans of the test pages under nosec/
 class AllPagesSmokePlaywrightIT {
 
     private static final String BENUTZER = "pw-alleseiten";
@@ -114,16 +114,8 @@ class AllPagesSmokePlaywrightIT {
      * Bekannte, <b>gemeldete</b> JS-Konsolenfehler. Jeder Eintrag ist ein offener Befund mit
      * Karte, kein Freibrief: die Seite wird weiterhin geladen und auf Serverfehler geprueft, nur
      * die Konsolenmeldung ist hier vorgemerkt.
-     *
-     * <p>{@code /cron.xhtml} meldet in plaintext-app zweimal
-     * {@code Widget for var 'blockIt' not available!} (gefunden vom app-Durchgang am 01.09.2026,
-     * Karte 1029). Die Seite liegt in {@code plaintext-admin-cron}, also hier. Der Eintrag steht
-     * vorsorglich: der Fehler haengt an den gerenderten Tabellenzeilen, und die Testdatenbank
-     * dieses Laufs hat keine Cron-Jobs — er wird hier also voraussichtlich gar nicht auftreten.
-     * Ohne den Eintrag waere der Durchgang bei der ersten gefuellten Datenbank rot.
      */
-    private static final Map<String, String> BEKANNTE_JS_FEHLER = Map.of(
-            "/cron.xhtml", "Widget for var 'blockIt' not available!");
+    private static final Map<String, String> BEKANNTE_JS_FEHLER = Map.of();
 
     @LocalServerPort
     int port;
@@ -217,15 +209,14 @@ class AllPagesSmokePlaywrightIT {
     @DisplayName("die Seitenliste stammt aus dem Klassenpfad und deckt mehrere Module ab")
     void dieSeitenlisteGreift() {
         List<String> seiten = Seitenliste.alle();
-        // 35 Seiten am 04.09.2026: die 53 XHTML-Dateien des Repos minus Bausteine
-        // (includes/, template*). Die Grenze liegt darunter, aber weit genug oben, dass ein
-        // leerer oder halber Klassenpfad-Scan auffaellt.
-        assertTrue(seiten.size() > 30,
+        // Karte 3448: die Seiten ziehen eine um die andere auf Thymeleaf um, die Zahl sinkt also gewollt.
+        // Die Grenze faengt nur noch den leeren Klassenpfad-Scan ab.
+        assertTrue(seiten.size() > 10,
                 "Nur " + seiten.size() + " Views auf dem Klassenpfad gefunden — die Ableitung "
                         + "greift ins Leere, das Ergebnis des Durchgangs waere wertlos: " + seiten);
         assertTrue(seiten.contains("/login.xhtml"), "Login-Seite fehlt in " + seiten);
-        assertTrue(seiten.contains("/cron.xhtml"),
-                "Die Seite aus plaintext-admin-cron fehlt — dann erfasst der Scan nur das eigene "
+        assertTrue(seiten.contains("/oidcconfig.xhtml"),
+                "Die Seite aus plaintext-admin-oidc fehlt — dann erfasst der Scan nur das eigene "
                         + "Modul und die Luecke aus Karte 1012 bleibt offen: " + seiten);
     }
 

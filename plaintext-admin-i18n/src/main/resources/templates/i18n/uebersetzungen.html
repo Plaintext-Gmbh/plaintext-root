@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Übersetzungen. Controller: UebersetzungenSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Übersetzungen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Übersetzungen')}, null, ~{::#neu})}">
+        <a id="neu" class="pt-knopf" th:href="@{/i18n-translations.html(dialog='neu')}"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neue Übersetzung')}"></span></a>
+    </header>
+
+    <section class="pt-karte">
+        <div class="pt-reihe">
+            <form method="get" th:action="@{/i18n-translations.html}" hx-trigger="change">
+                <select id="sprache" name="sprache" th:aria-label="${i18n.text('Sprache')}">
+                    <option value="" th:text="|-- ${i18n.text('Alle Sprachen')} --|"></option>
+                    <option th:each="s : ${sprachen}" th:value="${s}" th:text="${s}" th:selected="${s == gewaehlt}"></option>
+                </select>
+            </form>
+            <a id="export" class="pt-knopf pt-knopf-leise" th:href="@{/api/i18n/export}" hx-boost="false" download><i class="pi pi-download" aria-hidden="true"></i> <span th:text="${i18n.text('CSV Export')}"></span></a>
+            <a id="exportOffen" class="pt-knopf pt-knopf-leise" th:href="@{/api/i18n/export(untranslated=true)}" hx-boost="false" download><i class="pi pi-download" aria-hidden="true"></i> <span th:text="${i18n.text('Nur X_ Export')}"></span></a>
+            <a id="import" class="pt-knopf pt-knopf-leise" th:href="@{/i18n-translations.html(dialog='import')}"><i class="pi pi-upload" aria-hidden="true"></i> <span th:text="${i18n.text('CSV Import')}"></span></a>
+            <form method="post" th:action="@{/i18n-translations.html}">
+                <button id="cache" name="aktion" value="cache" class="pt-knopf pt-knopf-leise"><i class="pi pi-refresh" aria-hidden="true"></i> <span th:text="${i18n.text('Cache leeren')}"></span></button>
+            </form>
+        </div>
+    </section>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <span th:case="'translation'" th:text="${zeile.translatedText}" th:classappend="${#strings.startsWith(zeile.translatedText, 'X_')} ? 'pt-feldfehler'"></span>
+            <div th:case="'aktionen'" class="pt-reihe" th:with="wer=|${zeile.defaultLabel} (${zeile.languageCode})|">
+                <a class="pt-knopf pt-knopf-leise" th:href="@{/i18n-translations.html(bearbeiten=${zeile.id})}" th:title="${i18n.text('Bearbeiten')}" th:aria-label="|${i18n.text('Bearbeiten')}: ${wer}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
+                <form method="post" th:action="@{/i18n-translations.html}"
+                      th:hx-confirm="${#strings.replace(#strings.replace(i18n.text('Übersetzung «%1» (%2) wirklich löschen?'), '%2', zeile.languageCode), '%1', zeile.defaultLabel)}">
+                    <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="id" th:value="${zeile.id}"/>
+                    <button class="pt-knopf pt-knopf-gefahr" th:title="${i18n.text('Löschen')}" th:aria-label="|${i18n.text('Löschen')}: ${wer}|"><i class="pi pi-trash" aria-hidden="true"></i></button>
+                </form>
+            </div>
+        </th:block>
+    </div>
+
+    <th:block th:if="${dialog == 'neu'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Neue Übersetzung')}, @{/i18n-translations.html}, ~{::#neuerEintrag})}">
+        <form id="neuerEintrag" method="post" th:action="@{/i18n-translations.html}">
+            <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
+            <div class="pt-eingabe">
+                <label for="label" th:text="${i18n.text('Default Label')}"></label>
+                <input type="text" id="label" name="label" list="menuetitel" maxlength="500" required autocomplete="off" th:value="${label}" th:placeholder="${i18n.text('Label eingeben oder aus Menü wählen')}"/>
+                <datalist id="menuetitel"><option th:each="v : ${vorschlaege}" th:value="${v}"></option></datalist>
+            </div>
+            <div class="pt-eingabe">
+                <label for="neueSprache" th:text="${i18n.text('Sprache')}"></label>
+                <select id="neueSprache" name="sprache" required>
+                    <option value="" th:text="|-- ${i18n.text('Sprache wählen')} --|"></option>
+                    <option th:each="s : ${sprachen}" th:value="${s}" th:text="${s}" th:selected="${s == neueSprache}"></option>
+                </select>
+            </div>
+            <div class="pt-eingabe">
+                <label for="uebersetzung" th:text="${i18n.text('Übersetzung')}"></label>
+                <textarea id="uebersetzung" name="uebersetzung" rows="3" maxlength="2000" required th:text="${uebersetzung}" th:placeholder="${i18n.text('Übersetzten Text eingeben')}"></textarea>
+            </div>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{/i18n-translations.html}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button name="aktion" value="neu" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+
+    <th:block th:if="${eintrag}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Übersetzung bearbeiten')}, @{/i18n-translations.html}, ~{::#eintrag})}">
+        <form id="eintrag" method="post" th:action="@{/i18n-translations.html}">
+            <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
+            <input type="hidden" name="id" th:value="${eintrag.id}"/><input type="hidden" name="stand" th:value="${stand}"/>
+            <dl class="pt-daten">
+                <dt th:text="${i18n.text('Default Label')}"></dt><dd th:text="${eintrag.defaultLabel}"></dd>
+                <dt th:text="${i18n.text('Sprache')}"></dt><dd th:text="${eintrag.languageCode}"></dd>
+            </dl>
+            <div class="pt-eingabe">
+                <label for="uebersetzung" th:text="${i18n.text('Übersetzung')}"></label>
+                <textarea id="uebersetzung" name="uebersetzung" rows="3" maxlength="2000" required th:text="${uebersetzung}"></textarea>
+            </div>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{/i18n-translations.html}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button name="aktion" value="aendern" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+
+    <th:block th:if="${dialog == 'import'}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('CSV Import')}, @{/i18n-translations.html}, ~{::#importdatei})}">
+        <form id="importdatei" method="post" enctype="multipart/form-data" th:action="@{/i18n-translations.html}">
+            <p th:text="|${i18n.text('CSV-Datei hochladen (Format: defaultLabel')};languageCode;${i18n.text('translatedText). Bestehende Übersetzungen werden überschrieben.')}|"></p>
+            <div class="pt-eingabe">
+                <label for="datei" th:text="${i18n.text('CSV wählen')}"></label>
+                <input type="file" id="datei" name="datei" accept=".csv,.txt" required data-pt-max-mb="10" th:data-pt-zu-gross="${i18n.text('Diese Datei ist zu gross.')}"/>
+            </div>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{/i18n-translations.html}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button name="aktion" value="import" class="pt-knopf" th:text="${i18n.text('Importieren')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+</th:block>
+</html>

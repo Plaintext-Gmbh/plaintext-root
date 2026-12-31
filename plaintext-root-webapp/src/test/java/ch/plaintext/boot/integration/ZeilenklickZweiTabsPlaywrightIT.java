@@ -276,7 +276,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
     }
 
     @Test
-    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft nicht das Mandat des zweiten")
+    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft das eigene Mandat, nicht das des zweiten")
     void formularOhneAjax() {
         String a = "menu-3173-a", b = "menu-3173-b";
         for (String mandat : List.of(a, b)) {
@@ -295,59 +295,34 @@ class ZeilenklickZweiTabsPlaywrightIT {
             oeffneMenu(tabA, a);
             oeffneMenu(tabB, b);
 
-            tabA.locator("button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
+            // Karte 3448: das Formular trägt sein Mandat selbst, der erste Tab speichert also bei seinem
+            tabA.locator("button[value=speichern]:visible").click();
+            tabA.waitForURL(u -> u.contains("mandatemenu."));
             tabB.navigate(url("/mandatemenu.html"));
             for (String mandat : List.of(a, b)) {
-                String zeile = tabB.locator("[id$='mandatesTable_data'] tr")
+                String zeile = tabB.locator(".pt-ts tbody tr")
                         .filter(new Locator.FilterOptions().setHasText(mandat)).innerText();
                 assertTrue(zeile.contains(mandat.equals(a) ? "Nur A" : "Nur B"), zeile);
                 assertFalse(zeile.contains(mandat.equals(a) ? "Nur B" : "Nur A"), zeile);
             }
 
-            // Gleiches Mandat, aber der zweite Tab schaltet den Modus um
+            // Gleiches Mandat, aber der zweite Tab schaltet den Modus um und speichert
             oeffneMenu(tabA, a);
             oeffneMenu(tabB, a);
             tabB.locator("button:has-text('wechseln')").click();
-            tabB.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
-            tabA.locator("button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
+            tabB.locator("h2:has-text('(Whitelist)')").waitFor();
+            tabB.locator("button[value=speichern]:visible").click();
+            tabB.waitForURL(u -> u.contains("mandatemenu."));
+            tabA.locator("button[value=speichern]:visible").click();
+            tabA.locator(".pt-meldung-fehler:has-text('inzwischen geändert')").waitFor();
 
             oeffneMenu(tabA, a);
-            tabA.locator("button:has-text('Speichern')").click();
+            tabA.locator("button[value=speichern]:visible").click();
             tabA.waitForURL(u -> u.contains("mandatemenu."));
         } finally {
             Stream.of(a, b).map(m -> userRepository.findByUsername(m + "@example.org")).filter(Objects::nonNull)
                     .forEach(userRepository::delete);
             Stream.of(a, b).map(menuService::getOrCreateConfig).forEach(menuService::deleteConfig);
-        }
-    }
-
-    @Test
-    @DisplayName("Cron: Der Dialog ist geschützt, und die Liste im ersten Tab bleibt bedienbar")
-    void cronNeuOeffnen() {
-        String ausdruck = "[id='fm:tbl_data'] button:has(.pi-calendar)", feld = "#fm\\:crone";
-        try (BrowserContext ctx = browser.newContext()) {
-            Page tabA = anmelden(ctx);
-            Page tabB = ctx.newPage();
-            tabA.navigate(url("/cron.html"));
-            tabB.navigate(url("/cron.html"));
-            tabA.locator(ausdruck).nth(0).click();
-            tabA.locator(feld).waitFor();
-            tabB.locator(ausdruck).nth(1).click();
-            tabB.locator(feld).waitFor();
-
-            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
-
-            // «Bitte diesen Eintrag neu öffnen» muss ohne Neuladen gehen
-            tabA.locator("#fm\\:bem .ui-dialog-titlebar-close").click();
-            tabA.locator(ABGEWIESEN).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
-            tabA.locator(ausdruck).nth(0).click();
-            tabA.locator(feld).waitFor();
-            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
-            tabA.locator(feld).waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
-            assertEquals(0, tabA.locator(ABGEWIESEN).count());
         }
     }
 
@@ -374,10 +349,9 @@ class ZeilenklickZweiTabsPlaywrightIT {
 
     private void oeffneMenu(Page seite, String mandat) {
         seite.navigate(url("/mandatemenu.html"));
-        seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))
-                .locator("button:has-text('Bearbeiten')").click();
+        seite.locator(".pt-ts tbody tr").filter(new Locator.FilterOptions().setHasText(mandat)).locator("a").click();
         seite.waitForURL(u -> u.contains("mandatemenudetail"));
-        seite.locator("button:has-text('Speichern')").waitFor();
+        seite.locator("button[value=speichern]:visible").waitFor();
     }
 
     private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";

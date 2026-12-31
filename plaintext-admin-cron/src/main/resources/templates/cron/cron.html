@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Cron Jobs. Controller: CronSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Cron Jobs Liste')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Cron Jobs Liste')}, null, ~{})}"></header>
+
+    <!--/* Holt nur die Zeilen und diesen Takt neu: Filter, Dialog und Meldung bleiben stehen. Schneller, solange ein Job läuft.
+          hx-sync: sonst verwürfe #inhalt einen Klick, der während des Abrufs kommt. */-->
+    <div id="cronTakt" th:hx-get="@{/cron.html}" th:hx-trigger="${laeuftEiner} ? 'every 3s' : 'every 10s'" hx-target=".pt-ts tbody" hx-select=".pt-ts tbody"
+         hx-select-oob="#cronTakt" hx-swap="outerHTML" hx-sync="this:drop" hx-indicator="this" hidden></div>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}" th:with="wer=|${zeile.titel} (${zeile.mandat})|, ziel=|${zeile.name}-${zeile.mandat}|">
+            <span th:case="'name'" th:text="${zeile.titel}" th:classappend="${zeile.global} ? 'pt-feldfehler'"></span>
+            <a th:case="'ausfuehrung'" class="pt-knopf pt-knopf-leise" th:id="|ausdruck-${ziel}|" th:href="@{/cron.html(bearbeiten=${zeile.name},mandat=${zeile.mandat})}"
+               th:title="${i18n.text('Ausführungszeit anpassen')}" th:aria-label="|${zeile.ausdruck} ${i18n.text('Ausführungszeit anpassen')}: ${wer}|"><i class="pi pi-calendar" aria-hidden="true"></i> <span th:text="${zeile.ausdruck}"></span></a>
+            <th:block th:case="'letzter'">
+                <progress th:if="${zeile.laeuft}" max="100" th:value="${zeile.prozent}" th:text="|${zeile.prozent}%|" th:aria-label="|${zeile.prozent}%|"></progress>
+                <div th:if="${zeile.aktiv and !zeile.laeuft}" class="pt-reihe">
+                    <form method="post" th:action="@{/cron.html}"><th:block th:replace="~{:: ziel('starten', ${zeile})}"/>
+                        <button class="pt-knopf pt-knopf-leise" th:id="|starten-${ziel}|" th:title="${i18n.text('Jetzt ausführen')}" th:aria-label="|${i18n.text('Jetzt ausführen')}: ${wer}|"><i class="pi pi-clock" aria-hidden="true"></i></button></form>
+                    <span th:text="${zeile.letzterText}"></span>
+                </div>
+            </th:block>
+            <span th:case="'zaehler'" th:text="${zeile.aktiv ? zeile.zaehler : ''}"></span>
+            <span th:case="'dauer'" th:text="${zeile.aktiv ? zeile.dauer : ''}"></span>
+            <th:block th:case="'naechster'"><th:block th:if="${zeile.aktiv}"><span th:text="${zeile.naechsterText}"></span> <small class="pt-leise" th:text="|(${zeile.wann})|"></small></th:block></th:block>
+            <form th:case="'autostart'" th:if="${zeile.aktiv}" method="post" th:action="@{/cron.html}" hx-trigger="change"><th:block th:replace="~{:: ziel('autostart', ${zeile})}"/>
+                <input type="checkbox" role="switch" class="pt-schalter" name="an" value="true" th:id="|autostart-${ziel}|" th:checked="${zeile.autostart}" th:aria-label="|${i18n.text('Autostart')}: ${wer}|"/></form>
+            <form th:case="'aktiv'" method="post" th:action="@{/cron.html}" hx-trigger="change"><th:block th:replace="~{:: ziel('aktiv', ${zeile})}"/>
+                <input type="checkbox" role="switch" class="pt-schalter" name="an" value="true" th:id="|aktiv-${ziel}|" th:checked="${zeile.aktiv}" th:aria-label="|${i18n.text('Aktiv')}: ${wer}|"/></form>
+        </th:block>
+    </div>
+
+    <section class="pt-karte" id="verwaist">
+        <form method="post" th:action="@{/cron.html}" hx-trigger="change">
+            <input type="hidden" name="aktion" value="verwaiste"/>
+            <label class="pt-haken"><input type="checkbox" role="switch" class="pt-schalter" id="verwaisteAusblenden" name="ausblenden" value="true" th:checked="${!verwaisteZeigen}"/>
+                <span th:text="|${i18n.text('Verwaiste ausblenden')} (${verwaiste.size()})|"></span></label>
+        </form>
+        <table th:if="${verwaisteZeigen and !#lists.isEmpty(verwaiste)}" class="pt-tabelle">
+            <thead><tr>
+                <th scope="col" th:text="${i18n.text('Name')}"></th><th th:if="${root}" scope="col" th:text="${i18n.text('Mandant')}"></th>
+                <th scope="col" th:text="${i18n.text('Ausführung')}"></th><th scope="col" th:text="${i18n.text('Aktiv')}"></th><th scope="col" th:text="${i18n.text('Hinweis')}"></th>
+            </tr></thead>
+            <tbody><tr th:each="w : ${verwaiste}">
+                <td th:data-titel="${i18n.text('Name')}" th:text="${w.cronName}"></td>
+                <td th:if="${root}" th:data-titel="${i18n.text('Mandant')}" th:text="${w.mandat}"></td>
+                <td th:data-titel="${i18n.text('Ausführung')}" th:text="${w.cronExpression}"></td>
+                <td th:data-titel="${i18n.text('Aktiv')}" th:text="${w.enabled ? i18n.text('Ja') : i18n.text('Nein')}"></td>
+                <td th:data-titel="${i18n.text('Hinweis')}" th:text="${i18n.text('Cron-Klasse nicht geladen, wird nicht gestartet')}"></td>
+            </tr></tbody>
+        </table>
+    </section>
+
+    <th:block th:if="${cron}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Ausführungszeit anpassen')}, @{/cron.html}, ~{::#ausfuehrungszeit})}">
+        <form id="ausfuehrungszeit" method="post" th:action="@{/cron.html}">
+            <input type="hidden" name="name" th:value="${cron.cronName}"/><input type="hidden" name="mandat" th:value="${cron.mandat}"/>
+            <p class="pt-leise" th:text="|${cron.displayName} (${cron.mandat})|"></p>
+            <div class="pt-eingabe">
+                <label for="ausdruck" th:text="${i18n.text('Cron Ausdruck')}"></label>
+                <input type="text" id="ausdruck" name="ausdruck" required autocomplete="off" th:value="${ausdruck}" aria-describedby="vorschau"
+                       th:hx-get="@{/cron.html(bearbeiten=${cron.cronName},mandat=${cron.mandat})}" hx-trigger="input changed delay:300ms"
+                       hx-target="#vorschau" hx-select="#vorschau" hx-swap="outerHTML" hx-sync="this:replace" hx-indicator="this"/>
+            </div>
+            <div id="vorschau" aria-live="polite">
+                <p th:if="${fehler}" class="pt-feldfehler" th:text="${i18n.text(fehler)}"></p>
+                <p th:if="${fehler == null and #lists.isEmpty(naechste)}" th:text="${i18n.text('Keine Ausführung in den nächsten zehn Jahren')}"></p>
+                <th:block th:unless="${fehler != null or #lists.isEmpty(naechste)}"><p th:text="${i18n.text('Nächste Ausführungen:')}"></p><ul><li th:each="n : ${naechste}" th:text="${n}"></li></ul></th:block>
+            </div>
+            <details class="pt-aufklappen" id="hilfe">
+                <summary th:text="${i18n.text('Hilfe zur Cron Notation')}"></summary>
+                <dl>
+                    <dt><code>5 * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).')}"></dd>
+                    <dt><code>* * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute.')}"></dd>
+                    <dt><code>* 12 * * Mon</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute during the 12th hour of Monday.')}"></dd>
+                    <dt><code>* 12 16 * Mon</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute during the 12th hour of Monday, 16th, but only if the day is the 16th of the month.')}"></dd>
+                    <dt th:text="${i18n.text('Komma-separierte Werte')}"></dt><dd th:text="${i18n.text('Every sub-pattern can contain two or more comma separated values.')}"></dd>
+                    <dt><code>59 11 * * 1,2,3,4,5</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched at 11:59AM on Monday, Tuesday, Wednesday, Thursday and Friday.')}"></dd>
+                    <dt th:text="${i18n.text('Werte-Intervalle')}"></dt><dd th:text="${i18n.text('Values intervals are admitted and defined using the minus character.')}"></dd>
+                    <dt><code>59 11 * * 1-5</code></dt><dd th:text="${i18n.text('This pattern is equivalent to the previous one.')}"></dd>
+                    <dt th:text="${i18n.text('Step-Werte')}"></dt><dd th:text="${i18n.text('The slash character can be used to identify step values within a range. It can be used both in the form */c and a-b/c.')}"></dd>
+                    <dt><code>*/5 * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every 5 minutes (0:00, 0:05, 0:10, 0:15 and so on).')}"></dd>
+                    <dt><code>3-18/5 * * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every 5 minutes starting from the third minute of the hour, up to the 18th (0:03, 0:08, 0:13, 0:18, 1:03, 1:08 and so on).')}"></dd>
+                    <dt><code>*/15 9-17 * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every 15 minutes between the 9th and 17th hour of the day (9:00, 9:15, 9:30, 9:45 and so on... note that the last execution will be at 17:45).')}"></dd>
+                    <dt th:text="${i18n.text('Kombinierte Regeln')}"></dt><dd th:text="${i18n.text('All the fresh described syntax rules can be used together.')}"></dd>
+                    <dt><code>* 12 10-16/2 * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute during the 12th hour of the day, but only if the day is the 10th, the 12th, the 14th or the 16th of the month.')}"></dd>
+                    <dt><code>* 12 1-15,17,20-25 * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every minute during the 12th hour of the day, but the day of the month must be between the 1st and the 15th, the 20th and the 25, or at least it must be the 17th.')}"></dd>
+                    <dt th:text="${i18n.text('Pipe-Character')}"></dt><dd th:text="${i18n.text('Finally cron4j lets you combine more scheduling patterns into one, with the pipe character')}"></dd>
+                    <dt><code>0 5 * * *|8 10 * * *|22 17 * * *</code></dt><dd th:text="${i18n.text('This pattern causes a task to be launched every day at 05:00, 10:08 and 17:22.')}"></dd>
+                </dl>
+            </details>
+            <div class="pt-reihe">
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{/cron.html}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button name="aktion" value="speichern" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+            </div>
+        </form>
+    </dialog></th:block>
+</th:block>
+
+<th:block th:fragment="ziel(was, z)"><input type="hidden" name="aktion" th:value="${was}"/><input type="hidden" name="name" th:value="${z.name}"/><input type="hidden" name="mandat" th:value="${z.mandat}"/></th:block>
+</html>

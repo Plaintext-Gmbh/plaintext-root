@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Menü-Diagnose. Controller: MenuDiagnoseSeite, Auswertung: MenuDiagnoseService. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Menü-Diagnose')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Menü-Diagnose')}, null, ~{::#wege})}">
+        <div id="wege" class="pt-reihe">
+            <a class="pt-knopf pt-knopf-leise" th:href="@{/menuesteuerung-anleitung.html}"><i class="pi pi-question-circle" aria-hidden="true"></i> <span th:text="${i18n.text('Anleitung')}"></span></a>
+            <a class="pt-knopf pt-knopf-leise" th:href="@{/mandatemenu.html}"><i class="pi pi-list" aria-hidden="true"></i> <span th:text="${i18n.text('Zur Menüsteuerung')}"></span></a>
+        </div>
+    </header>
+
+    <section class="pt-karte">
+        <dl class="pt-daten">
+            <dt th:text="${i18n.text('Sicht von')}"></dt><dd id="benutzer" th:text="${benutzer}"></dd>
+            <dt th:text="${i18n.text('Mandant')}"></dt><dd id="mandant" th:text="${mandant}"></dd>
+            <dt th:text="${i18n.text('Sichtbar')}"></dt><dd id="anzahl" th:text="|${anzahlSichtbar} / ${gesamt}|"></dd>
+        </dl>
+        <p th:if="${impersonate}" id="impersonate" class="pt-hinweisbox pt-hinweisbox-warnung"><i class="pi pi-user-edit" aria-hidden="true"></i>
+            <span th:text="${i18n.text('Impersonate aktiv — die Tabelle zeigt die Sicht des impersonierten Benutzers.')}"></span></p>
+        <p class="pt-hinweis" th:text="${i18n.text('Ein Menüpunkt ist sichtbar, wenn ALLE vier Filter Ja sagen. Rolle und Modul-Rolle beantworten «wer darf das benutzen» (admin), die Mandanten-Spalte beantwortet «gehört das Modul zu diesem Mandanten» (root). Eine Rolle hebt den Mandantenfilter nicht auf.')}"></p>
+        <div class="pt-reihe">
+            <form method="post" th:action="@{/menudiagnose.html}" hx-trigger="change">
+                <input type="hidden" name="aktion" value="nur-ausgeblendete"/>
+                <label class="pt-haken"><input type="checkbox" role="switch" class="pt-schalter" id="nurAusgeblendete" name="an" value="true" th:checked="${nurAusgeblendete}"/>
+                    <span th:text="${i18n.text('Nur ausgeblendete Menüpunkte')}"></span></label>
+            </form>
+            <a id="neuAuswerten" class="pt-knopf pt-knopf-leise" th:href="@{/menudiagnose.html}"><i class="pi pi-refresh" aria-hidden="true"></i> <span th:text="${i18n.text('Neu auswerten')}"></span></a>
+        </div>
+    </section>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <th:block th:case="'menuepunkt'"><span th:text="${zeile.titel}"></span>
+                <small class="pt-leise" th:text="${zeile.link}"></small>
+                <small th:unless="${#strings.isEmpty(zeile.platzVorgabe)}" class="pt-leise" th:text="${zeile.platzVorgabe}"></small></th:block>
+            <th:block th:case="'rolle'"><th:block th:replace="~{:: jaNein(${zeile.rolleOk}, ${zeile.rolleGrund})}"/></th:block>
+            <th:block th:case="'modulrolle'"><th:block th:replace="~{:: jaNein(${zeile.modulRolleOk}, ${zeile.modulRolleGrund})}"/></th:block>
+            <th:block th:case="'modulaktiv'"><th:block th:replace="~{:: jaNein(${zeile.modulOk}, ${zeile.modulGrund})}"/></th:block>
+            <th:block th:case="'mandant'"><th:block th:replace="~{:: jaNein(${zeile.mandantOk}, ${zeile.mandantGrund})}"/></th:block>
+            <th:block th:case="'sichtbar'"><th:block th:replace="~{:: jaNein(${zeile.sichtbar}, ${zeile.ersterGrund})}"/>
+                <span th:unless="${zeile.sichtbar}" data-pt-hervor></span></th:block>
+        </th:block>
+    </div>
+</th:block>
+
+<th:block th:fragment="jaNein(ok, grund)"><span class="pt-chip" th:classappend="${ok} ? 'pt-chip-ok' : 'pt-chip-fehler'" th:text="${ok ? i18n.text('Ja') : i18n.text('Nein')}"></span>
+    <small th:unless="${#strings.isEmpty(grund)}" class="pt-leise" th:text="${grund}"></small></th:block>
+</html>

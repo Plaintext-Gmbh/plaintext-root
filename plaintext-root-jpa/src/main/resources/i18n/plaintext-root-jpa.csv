@@ -107,3 +107,30 @@ Diese Art lässt sich nicht importieren;it;Questo tipo non può essere importato
 Es wurde nichts importiert.;en;Nothing was imported.
 Es wurde nichts importiert.;fr;Rien n'a été importé.
 Es wurde nichts importiert.;it;Non è stato importato nulla.
+Import erfolgreich;en;Import successful
+Import erfolgreich;fr;Importation réussie
+Import erfolgreich;it;Importazione riuscita
+%1 Einträge importiert.;en;%1 entries imported.
+%1 Einträge importiert.;fr;%1 entrées importées.
+%1 Einträge importiert.;it;%1 voci importate.
+Fehler beim Import;en;Error during import
+Fehler beim Import;fr;Erreur lors de l'importation
+Fehler beim Import;it;Errore durante l'importazione
+Fehler beim Export;en;Error during export
+Fehler beim Export;fr;Erreur lors de l'exportation
+Fehler beim Export;it;Errore durante l'esportazione
+Keine Daten zum Exportieren vorhanden.;en;There is no data to export.
+Keine Daten zum Exportieren vorhanden.;fr;Aucune donnée à exporter.
+Keine Daten zum Exportieren vorhanden.;it;Nessun dato da esportare.
+Bitte wählen Sie eine JSON-Datei aus.;en;Please select a JSON file.
+Bitte wählen Sie eine JSON-Datei aus.;fr;Veuillez choisir un fichier JSON.
+Bitte wählen Sie eine JSON-Datei aus.;it;Selezioni un file JSON.
+Die importierte Datei enthält keine Daten.;en;The imported file contains no data.
+Die importierte Datei enthält keine Daten.;fr;Le fichier importé ne contient aucune donnée.
+Die importierte Datei enthält keine Daten.;it;Il file importato non contiene dati.
+Der Eintrag wurde inzwischen geändert. Bitte öffnen Sie ihn neu.;en;The entry has been changed in the meantime. Please open it again.
+Der Eintrag wurde inzwischen geändert. Bitte öffnen Sie ihn neu.;fr;L'entrée a été modifiée entre-temps. Veuillez la rouvrir.
+Der Eintrag wurde inzwischen geändert. Bitte öffnen Sie ihn neu.;it;La voce è stata modificata nel frattempo. La riapra.
+Dieses Feld lässt sich hier nicht bearbeiten.;en;This field cannot be edited here.
+Dieses Feld lässt sich hier nicht bearbeiten.;fr;Ce champ ne peut pas être modifié ici.
+Dieses Feld lässt sich hier nicht bearbeiten.;it;Questo campo non può essere modificato qui.

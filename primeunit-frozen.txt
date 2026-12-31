@@ -19,13 +19,9 @@
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/table.xhtml | -
 1 el-im-kommentar plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | -
 0 fester-text *
-2 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | h:outputText value
-1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p #text
 6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel
 1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | h:outputText value
 3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
-2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
-2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
 0 formular-csrf *
 0 formular-id *
 0 formular-id-eindeutig *
@@ -81,8 +77,6 @@
 2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | div style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
 0 keine-media-query *
-1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | style
-1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | style

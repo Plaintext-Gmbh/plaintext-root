@@ -61,7 +61,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * of package naming, not of layering.
  *
  * <p><b>Why L2 lets a web segment in the same package pass.</b> The module name must not
- * count against the class. {@code ch.plaintext.jpa.web.AdminEntityBackingBean} carries the segment
+ * count against the class. A backing bean in {@code ch.plaintext.jpa.web} carries the segment
  * {@code jpa} because the module is called {@code plaintext-root-jpa} — the bean itself lies in
  * {@code .web}, that is exactly where a backing bean belongs. A rule that reports this
  * measures the module namespace instead of the layer and would start out with three exceptions for

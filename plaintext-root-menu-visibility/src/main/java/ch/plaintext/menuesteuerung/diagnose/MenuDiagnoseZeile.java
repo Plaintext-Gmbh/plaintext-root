@@ -41,13 +41,6 @@ public record MenuDiagnoseZeile(
         boolean sichtbar,
         String platzVorgabe) implements Serializable {
 
-    // Order from Daniel, 29.08.2026: the two derived values are deliberately NOT named getXxx().
-    // This class is a record, and the RecordELResolver (Jakarta EL 6) resolves #{z.modulKeysText}
-    // exclusively through a parameterless method NAMED modulKeysText() — it does not know about
-    // bean getters. With getModulKeysText() the diagnostics page blew up while rendering with a
-    // PropertyNotFoundException and stayed empty (guild PROD, 29.08.2026).
-    // MenuDiagnoseZeileElTest pins this promise down.
-
     /**
      * The module keys as text for the table.
      *

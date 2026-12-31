@@ -32,6 +32,9 @@ table.pt-tabelle :is(th, td) { padding: var(--pt-abstand-2) var(--pt-abstand-3);
 table.pt-tabelle th { background: var(--pt-flaeche-leise); }
 table.pt-tabelle .pt-zahl, table.pt-tabelle .pt-zeilenaktionen { text-align: right; }
 table.pt-tabelle form { display: inline; }
+/* Karte 3448: zweite Angabe unter dem Wert, und die ganze Zeile hervorheben (ein Element mit data-pt-hervor in einer Zelle). */
+table.pt-tabelle td small { display: block; }
+table.pt-tabelle tr:has([data-pt-hervor]) { background: var(--pt-status-warnung-flaeche); }
 .pt-blaettern { justify-content: center; margin-top: var(--pt-abstand-3); }
 
 /* Mass ist die sichtbare Fläche aus pt-seite.js, sonst 100% der Anzeigefläche. Kein vh oder dvh: auf dem Telefon meinen
@@ -198,3 +201,10 @@ button.topbar-dropdown-item, .pt-kopf-knopf { border: 0; background: transparent
     table.pt-tabelle td[data-titel]::before { content: attr(data-titel) ": "; color: var(--pt-text-leise); }
     table.pt-tabelle td.pt-mobil-aus { display: none; }
 }
+
+/* Karte 3448: lange Liste von Haken, je nach Breite in mehreren Spalten. */
+.pt-hakenliste { min-width: 0; margin: var(--pt-abstand-3) 0; padding: 0; border: 0; }
+.pt-hakenliste legend { padding: 0; font-weight: 600; }
+.pt-hakenliste > div { columns: 18rem; }
+.pt-hakenliste label { break-inside: avoid; overflow-wrap: anywhere; }
+#inhalt .pt-eingabe > textarea { box-sizing: border-box; width: 100%; font-size: 16px; }

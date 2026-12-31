@@ -190,6 +190,7 @@
     // Sitzung abgelaufen, kein Zugriff oder JSF-Seite: die Antwort hat kein #inhalt, also richtig dorthin gehen.
     document.addEventListener('htmx:beforeSwap', function (e) {
         var x = e.detail.xhr, id = e.detail.target.id;
+        if (e.detail.target.closest('#inhalt')) { id = 'inhalt'; } // Karte 3448: auch ein Teil der Seite, der sich selbst erneuert
         if (x.status < 400 && (id === 'inhalt' || id === 'pt-glocke') && x.responseText.indexOf('id="' + id + '"') < 0) {
             e.detail.shouldSwap = false;
             if (id === 'inhalt') { window.location.assign(x.responseURL); }

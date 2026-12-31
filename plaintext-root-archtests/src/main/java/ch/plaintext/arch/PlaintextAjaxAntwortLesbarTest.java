@@ -128,7 +128,7 @@ class PlaintextAjaxAntwortLesbarTest {
                 + "<h:form id=\"fm\">ohne Script</h:form>";
         assertTrue(cdataEndenInFormular(harmlos).isEmpty(),
                 "Vor dem Formular ist ein CDATA-Ende unkritisch — hier darf nichts anschlagen. "
-                        + "Genau darauf beruht die Abhilfe in myuser.xhtml und cron.xhtml.");
+                        + "Genau darauf beruht die Abhilfe in myuser.xhtml.");
     }
 
     /** Demonstrates the mechanism on the XML parser instead of merely asserting it. */
