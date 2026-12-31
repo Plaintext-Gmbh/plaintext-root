@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Mandate und das Heimat-Mandat jedes Benutzers. Controller: MandateSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Mandate')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Mandate')}, null, ~{})}"></header>
+
+    <section class="pt-karte">
+        <form method="post" th:action="@{${adresse}}" class="pt-reihe">
+            <input type="hidden" name="aktion" value="erstellen"/>
+            <input type="text" id="name" name="name" required maxlength="100" autocomplete="off" autocapitalize="none" th:placeholder="${i18n.text('Neues Mandat...')}" th:aria-label="${i18n.text('Neues Mandat...')}"/>
+            <button id="erstellen" class="pt-knopf"><i class="pi pi-plus" aria-hidden="true"></i><span th:text="${i18n.text('Erstellen')}"></span></button>
+        </form>
+    </section>
+
+    <div class="pt-kasten" id="mandate">
+        <p th:if="${mandate.isEmpty()}" class="pt-hinweis" th:text="${i18n.text('Keine Mandate vorhanden')}"></p>
+        <details th:each="m : ${mandate}">
+            <summary class="pt-eintrag">
+                <span class="pt-eintrag-icon"><i class="pi pi-folder" aria-hidden="true"></i></span>
+                <span class="pt-eintrag-text"><strong th:text="${m}"></strong></span>
+                <span th:if="${m == aktiv}" class="pt-chip pt-chip-ok" th:text="${i18n.text('aktiv')}"></span>
+                <i class="pi pi-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <div class="pt-eintrag-inhalt">
+                <p class="pt-hinweis" th:text="${i18n.text('Entfernt nur, was das Framework verwaltet: Menükonfiguration und Auswahlliste. Eine vollständige Löschung der Mandantendaten liegt bei der jeweiligen Anwendung.')}"></p>
+                <form method="post" th:action="@{${adresse}}" class="pt-reihe" th:hx-confirm="|${m}: ${i18n.text('Der Mandant wird aus der Auswahlliste entfernt und seine Menükonfiguration gelöscht. Die Fachdaten der Anwendung (Zeiterfassung, Rechnungen, ...) bleiben bestehen und müssen separat bereinigt werden. Fortfahren?')}|">
+                    <input type="hidden" name="aktion" value="entfernen"/><input type="hidden" name="name" th:value="${m}"/>
+                    <button class="pt-knopf pt-knopf-gefahr" th:disabled="${m == 'default'}"><i class="pi pi-trash" aria-hidden="true"></i><span th:text="${i18n.text('Aus Verwaltung entfernen')}"></span></button>
+                </form>
+            </div>
+        </details>
+    </div>
+
+    <section class="pt-karte" id="benutzer">
+        <h2 th:text="${i18n.text('Benutzer und Mandate-Zuordnung')}"></h2>
+        <p class="pt-hinweis" th:text="|${i18n.text('Ändern Sie das Mandat eines Benutzers, indem Sie es in der Dropdown-Liste auswählen. Die Änderung wird automatisch gespeichert.')} ${i18n.text('Benutzer ohne zugewiesenes Mandat erhalten automatisch das default Mandat.')}|"></p>
+        <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+            <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+                <th:block th:case="'username'"><span th:text="${zeile.username}"></span> <span th:if="${zeile.id == ich}" class="pt-chip pt-chip-info" th:text="${i18n.text('Sie')}"></span></th:block>
+                <form th:case="'mandat'" method="post" th:action="@{${adresse}}" data-pt-sofort>
+                    <input type="hidden" name="aktion" value="zuordnen"/><input type="hidden" name="id" th:value="${zeile.id}"/><input type="hidden" name="bisher" th:value="${zeile.mandat}"/>
+                    <select name="mandat" th:id="|mandat-${zeile.id}|" th:aria-label="|${zeile.username}: ${i18n.text('Mandat')}|">
+                        <option value="" th:text="|-- ${i18n.text('Kein Mandat')} --|"></option>
+                        <option th:each="m : ${mandate}" th:value="${m}" th:text="${m}" th:selected="${m == zeile.mandat}"></option>
+                    </select>
+                </form>
+            </th:block>
+        </div>
+    </section>
+</th:block>
+</html>
