@@ -54,6 +54,6 @@ class RootEntityExportVertragTest {
     @Test
     @DisplayName("Export einer Entity-Liste: byte-gleich zum Stand mit Jackson 2")
     void export() throws Exception {
-        vergleiche("root-entity-export.json", RootEntityBackingBean.exportMapper().writeValueAsString(List.of(new Probe())));
+        vergleiche("root-entity-export.json", EntityJson.exportMapper().writeValueAsString(List.of(new Probe())));
     }
 }

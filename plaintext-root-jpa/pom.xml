@@ -34,6 +34,12 @@
             <artifactId>plaintext-root-menu</artifactId>
         </dependency>
 
+        <!-- Karte 3448: Seiten ohne JSF (Hülle, Tabelle, Meldung) -->
+        <dependency>
+            <groupId>ch.plaintext</groupId>
+            <artifactId>plaintext-root-web</artifactId>
+        </dependency>
+
         <!-- KEINE Abhaengigkeit auf plaintext-admin-sessions (Zustandsbericht 29.08.2026,
              Massnahme 12): sie war eine Schichtungsinversion — ein Basismodul (generische
              JPA-Entitaetsverwaltung) haengte an einem Admin-Modul, das umgekehrt auf dem Unterbau

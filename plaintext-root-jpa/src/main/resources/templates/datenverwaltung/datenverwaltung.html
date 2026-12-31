@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Datenverwaltung für Admin (eigenes Mandat) und Root (alles, mit Export und Import). Controller: DatenverwaltungSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Datenverwaltung')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${#strings.replace(i18n.text(root ? '%1 (Root)' : '%1 (Admin)'), '%1', i18n.text('Datenverwaltung'))}, null, ~{})}"></header>
+
+    <section class="pt-karte">
+        <form method="get" th:action="@{${pfad}}" hx-trigger="change" class="pt-eingabe">
+            <label for="art" th:text="${i18n.text('Entitätstyp auswählen')}"></label>
+            <select id="art" name="art" data-pt-suche>
+                <option value="" th:text="|-- ${i18n.text('Bitte wählen')} --|"></option>
+                <option th:each="a : ${arten}" th:value="${a.entityName}" th:text="${a.displayName}" th:selected="${art != null and a.entityName == art.entityName}"></option>
+            </select>
+        </form>
+    </section>
+
+    <th:block th:if="${art}">
+        <section class="pt-karte">
+            <h2 id="gewaehlt" th:text="${art.displayName}"></h2>
+            <p th:if="${konto}" class="pt-hinweisbox" th:text="|${i18n.text('Benutzerkonten lassen sich hier nur lesen')}. ${i18n.text('Bitte die Benutzerverwaltung verwenden.')}|"></p>
+            <p th:if="${auditLog}" class="pt-hinweisbox" th:text="${i18n.text('Audit-Log ist anhängend: Einträge können hier nur gelesen, nicht erstellt, geändert oder gelöscht werden.')}"></p>
+            <div class="pt-reihe">
+                <a th:unless="${nurLesen}" id="neu" class="pt-knopf" th:href="@{${pfad}(art=${art.entityName},dialog='neu')}"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neu')}"></span></a>
+                <a id="aktualisieren" class="pt-knopf pt-knopf-leise" th:href="@{${pfad}(art=${art.entityName})}"><i class="pi pi-refresh" aria-hidden="true"></i> <span th:text="${i18n.text('Aktualisieren')}"></span></a>
+                <th:block th:if="${root}">
+                    <!--/* ohne htmx: die Antwort ist eine Datei */-->
+                    <form method="post" th:action="@{${pfad}}" hx-boost="false">
+                        <input type="hidden" name="art" th:value="${art.entityName}"/>
+                        <button id="export" name="aktion" value="export" class="pt-knopf pt-knopf-leise"><i class="pi pi-download" aria-hidden="true"></i> <span th:text="${i18n.text('Herunterladen')}"></span></button>
+                    </form>
+                    <a th:if="${importErlaubt}" id="import" class="pt-knopf pt-knopf-leise" th:href="@{${pfad}(art=${art.entityName},dialog='import')}"><i class="pi pi-upload" aria-hidden="true"></i> <span th:text="${i18n.text('Import')}"></span></a>
+                </th:block>
+            </div>
+        </section>
+
+        <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+            <th:block th:fragment="zelle"><div class="pt-reihe" th:unless="${nurLesen}" th:with="nr=${zeilenArt.id(zeile)}">
+                <a th:unless="${zeilenArt.verborgen(zeile)}" class="pt-knopf pt-knopf-leise" th:href="@{${pfad}(art=${art.entityName},bearbeiten=${nr})}" th:title="${i18n.text('Bearbeiten')}" th:aria-label="|${i18n.text('Bearbeiten')} ${nr}|"><i class="pi pi-pencil" aria-hidden="true"></i></a>
+                <form th:if="${loeschbar}" method="post" th:action="@{${pfad}}" th:hx-confirm="${i18n.text('Möchten Sie diesen Eintrag wirklich löschen?')}">
+                    <input type="hidden" name="aktion" value="loeschen"/><input type="hidden" name="art" th:value="${art.entityName}"/><input type="hidden" name="id" th:value="${nr}"/>
+                    <button class="pt-knopf pt-knopf-gefahr" th:title="${i18n.text('Löschen')}" th:aria-label="|${i18n.text('Löschen')} ${nr}|"><i class="pi pi-trash" aria-hidden="true"></i></button>
+                </form>
+            </div></th:block>
+        </div>
+
+        <th:block th:if="${felder}"><dialog th:replace="~{huelle/bausteine :: dialog(${#strings.replace(i18n.text('%1 Details'), '%1', art.displayName)}, @{${pfad}(art=${art.entityName})}, ~{::#eintrag})}">
+            <form id="eintrag" method="post" th:action="@{${pfad}}">
+                <input type="hidden" name="art" th:value="${art.entityName}"/>
+                <input th:if="${eintragId}" type="hidden" name="id" th:value="${eintragId}"/>
+                <input type="hidden" name="stand" th:value="${stand}"/>
+                <div th:each="e : ${felder}" class="pt-eingabe" th:with="feldId=|feld_${e.name}|" th:switch="${e.eingabe}">
+                    <label th:if="${e.eingabe != 'haken' and e.eingabe != 'keine'}" th:for="${feldId}" th:text="${e.titel}"></label>
+                    <select th:case="'auswahl'" th:id="${feldId}" th:name="${feldId}" th:required="${e.pflicht}">
+                        <option th:if="${ohneMandat or #strings.isEmpty(e.wert)}" value="" th:text="|-- ${i18n.text('Kein Mandat')} --|"></option>
+                        <option th:each="m : ${mandate}" th:value="${m}" th:text="${m}" th:selected="${m == e.wert}"></option>
+                    </select>
+                    <textarea th:case="'gross'" th:id="${feldId}" th:name="${feldId}" rows="5" th:required="${e.pflicht}" th:text="${e.wert}"></textarea>
+                    <input th:case="'text'" type="text" th:id="${feldId}" th:name="${feldId}" autocomplete="off" th:required="${e.pflicht}" th:value="${e.wert}"/>
+                    <input th:case="'ganzzahl'" type="number" step="1" th:id="${feldId}" th:name="${feldId}" th:required="${e.pflicht}" th:value="${e.wert}"/>
+                    <input th:case="'zahl'" type="number" step="any" th:id="${feldId}" th:name="${feldId}" th:required="${e.pflicht}" th:value="${e.wert}"/>
+                    <label th:case="'haken'" class="pt-haken"><input type="checkbox" th:id="${feldId}" th:name="${feldId}" value="true" th:checked="${e.wert == 'true'}"/> <span th:text="${e.titel}"></span></label>
+                    <th:block th:case="'keine'"><span th:text="${e.titel}"></span> <small th:text="${i18n.text('Dieses Feld lässt sich hier nicht bearbeiten.')}"></small></th:block>
+                    <input th:case="'date'" type="date" th:id="${feldId}" th:name="${feldId}" th:required="${e.pflicht}" th:value="${e.wert}"/>
+                    <input th:case="*" th:type="${e.eingabe}" step="1" th:id="${feldId}" th:name="${feldId}" th:required="${e.pflicht}" th:value="${e.wert}"/>
+                    <p th:if="${e.fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(e.fehler)}"></p>
+                </div>
+                <div class="pt-reihe">
+                    <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${pfad}(art=${art.entityName})}" th:text="${i18n.text('Abbrechen')}"></a>
+                    <button name="aktion" value="speichern" class="pt-knopf" th:text="${i18n.text('Speichern')}"></button>
+                </div>
+            </form>
+        </dialog></th:block>
+
+        <th:block th:if="${importieren}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Daten importieren')}, @{${pfad}(art=${art.entityName})}, ~{::#importdatei})}">
+            <form id="importdatei" method="post" enctype="multipart/form-data" th:action="@{${pfad}}">
+                <input type="hidden" name="art" th:value="${art.entityName}"/>
+                <div class="pt-eingabe">
+                    <label for="datei" th:text="${i18n.text('JSON-Datei auswählen')}"></label>
+                    <input type="file" id="datei" name="datei" accept=".json" required data-pt-max-mb="10" th:data-pt-zu-gross="${i18n.text('Diese Datei ist zu gross.')}"/>
+                </div>
+                <p class="pt-hinweisbox pt-hinweisbox-warnung"><strong th:text="|${i18n.text('Warnung')}:|"></strong>
+                    <span th:text="${i18n.text('Beim Import werden bestehende Daten überschrieben, wenn dieselbe ID vorhanden ist.')}"></span></p>
+                <div class="pt-reihe">
+                    <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${pfad}(art=${art.entityName})}" th:text="${i18n.text('Abbrechen')}"></a>
+                    <button name="aktion" value="import" class="pt-knopf" th:text="${i18n.text('Importieren')}"></button>
+                </div>
+            </form>
+        </dialog></th:block>
+    </th:block>
+</th:block>
+</html>
