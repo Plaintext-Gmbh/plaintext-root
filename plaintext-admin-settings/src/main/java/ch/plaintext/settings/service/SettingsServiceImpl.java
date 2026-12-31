@@ -115,7 +115,7 @@ public class SettingsServiceImpl implements ISettingsService {
         try {
             return Integer.parseInt(value);
         } catch (NumberFormatException e) {
-            log.warn("Cannot parse int value for key={}, mandat={}, value={}", key, mandat, value);
+            log.warn("Cannot parse int value for key={}, mandat={}, value={}", key, mandat, Geheim.ist(key, null) ? "(verborgen)" : value);
             return null;
         }
     }
@@ -149,7 +149,7 @@ public class SettingsServiceImpl implements ISettingsService {
         try {
             return LocalDateTime.parse(value, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
         } catch (Exception e) {
-            log.warn("Cannot parse date value for key={}, mandat={}, value={}", key, mandat, value);
+            log.warn("Cannot parse date value for key={}, mandat={}, value={}", key, mandat, Geheim.ist(key, null) ? "(verborgen)" : value);
             return null;
         }
     }

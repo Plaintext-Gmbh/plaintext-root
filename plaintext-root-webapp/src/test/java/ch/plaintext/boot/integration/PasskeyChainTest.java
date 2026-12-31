@@ -396,12 +396,12 @@ class PasskeyChainTest {
             assertThat(passkey.passkeyAnmelden(UserVerificationRequirement.REQUIRED).statusCode()).isEqualTo(302);
             assertThat(passkey.angemeldet()).isTrue();
 
-            String seite = passkey.get("/setup.xhtml").body(); // the area of the ways; further down all settings are listed
-            seite = seite.substring(seite.indexOf("id=\"fm:wege\""), seite.indexOf("id=\"fm:anmeldungSpeichern\""));
-            assertThat(seite).contains("Gilt nur unter der Adresse localhost").contains("id=\"fm:passkeyLoginEnabled\"")
-                    .doesNotContain("andere.example.com").doesNotContain("id=\"fm:passkeyHinweis\"")
-                    .doesNotContain("id=\"fm:passkeyAendern\"").doesNotContain("id=\"fm:passkeyAdresse\"");
-            assertThat(seite).containsPattern("id=\"fm:passkeyLoginEnabled_input\"[^>]*checked");
+            String seite = passkey.get("/setup.html").body(); // the area of the ways; further down all settings are listed
+            seite = seite.substring(seite.indexOf("id=\"wege\""), seite.indexOf("id=\"weitere\""));
+            assertThat(seite).contains("Gilt nur unter der Adresse localhost").contains("id=\"passkeyLoginEnabled\"")
+                    .doesNotContain("andere.example.com").doesNotContain("id=\"passkeyHinweis\"")
+                    .doesNotContain("id=\"passkeyAendern\"").doesNotContain("id=\"passkeyAdresse\"");
+            assertThat(seite).containsPattern("id=\"passkeyLoginEnabled\"[^>]*checked");
         } finally {
             jdbc.update("DELETE FROM setting WHERE setting_key = ?", schluessel);
         }

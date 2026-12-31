@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--/* Karten 3340, 3334, 3448: was für die ganze App gilt, nur ROOT. Was je Mandat gilt, steht in admin-einstellungen.html. Controller: SetupSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Einstellungen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+<link rel="stylesheet" th:href="@{/jakarta.faces.resource/css/einstellungen.css.xhtml?ln=plaintext-root}"/>
+<div class="pt-einst">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Einstellungen')}, ${i18n.text('Gilt für die ganze App, alle Mandate.')}, ~{})}"></header>
+    <div th:replace="~{einstellungen/bausteine :: hinweis}"></div>
+    <!--/* ROOT ohne die Rolle ADMIN hat kein Menü «Admin» und käme sonst nicht zu Logo und Fusszeile. */-->
+    <p><a th:href="@{/admin-einstellungen.html}" th:text="${i18n.text('Logo, Fusszeile und Sprachwechsel des Mandats')}"></a></p>
+
+    <!--/* aus der Webapp (StartseiteSetup); ohne sie gibt es keine Startseite einzustellen */-->
+    <th:block th:if="${startseite}"><section th:replace="~{startseite/einstellungen :: startseite}"></section></th:block>
+
+    <section id="menue" class="pt-karte" hx-target="#menue" hx-select="#menue" hx-select-oob="#einst-hinweis">
+        <h2 th:text="${i18n.text('Menü')}"></h2>
+        <form method="post" th:action="@{${adresse}}">
+            <div th:replace="~{einstellungen/bausteine :: schalter('menueAlphabetisch', ${menueAlphabetisch}, 'Menüs alphabetisch sortieren', 'Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuoberst, «Einstellungen» am Schluss. Aus: Reihenfolge der App.')}"></div>
+            <div class="pt-knopfleiste"><button th:replace="~{einstellungen/bausteine :: speichern('menueSpeichern', 'menue')}"></button></div>
+        </form>
+    </section>
+
+    <details id="anmeldungBereich" class="pt-karte" th:open="${vorwahl != null or versucht != null}">
+        <summary><h2 th:text="${i18n.text('Anmeldung')}"></h2><small th:text="${i18n.text('Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer')}"></small></summary>
+        <div id="anmeldung">
+            <h3 th:text="${i18n.text('Wege auf der Login-Seite')}"></h3>
+            <small th:text="${i18n.text('Was aus ist, fehlt auf der Login-Seite und wird auch vom Server abgelehnt.')}"></small>
+            <section th:replace="~{einstellungen/wege :: wege}"></section>
+
+            <h3 th:text="${i18n.text('Weitere Einstellungen')}"></h3>
+            <!--/* Zeichnet auch die Wege neu: das Mailkonto entscheidet über den Weg «E-Mail-Adresse». */-->
+            <form id="weitere" method="post" th:action="@{${adresse}}" hx-target="#anmeldung" hx-select="#anmeldung" hx-select-oob="#einst-hinweis">
+                <div class="pt-einst-zeile">
+                    <div><label for="oidcAutoRedirect" th:text="${i18n.text('Ohne Login-Seite direkt zum Anbieter')}"></label>
+                        <small th:text="${i18n.text('Wer die Login-Seite öffnet, landet sofort bei diesem Anbieter. Mit ?modus=lokal zeigt sie sich trotzdem.')}"></small></div>
+                    <input type="hidden" name="war_oidcAutoRedirect" th:value="${oidcAuto}"/>
+                    <select id="oidcAutoRedirect" name="oidcAutoRedirect" th:with="alle=${@oidcConfigService.findAll()}">
+                        <option value="" th:text="${i18n.text('Aus')}"></option>
+                        <option th:each="o : ${alle}" th:value="${o.id}" th:text="${o.name}" th:selected="${o.id == oidcAuto}"></option>
+                        <option th:if="${oidcAuto != null and #lists.isEmpty(alle.?[id == #root.oidcAuto])}" th:value="${oidcAuto}" selected th:text="${i18n.text('Nicht mehr vorhanden')}"></option>
+                    </select>
+                </div>
+                <div th:replace="~{einstellungen/bausteine :: schalter('totpEnabled', ${app.totpEnabled}, 'Zwei-Faktor (TOTP)', 'Verlangt nach Passwort, E-Mail und OpenID den Code aus der App, wenn der Benutzer ihn eingerichtet hat.')}"></div>
+                <div class="pt-einst-zeile">
+                    <div><label for="systemMailAccountId" th:text="${i18n.text('System-Mailkonto')}"></label>
+                        <small th:text="${i18n.text('Verschickt Codes, Links und Bestätigungen.')}"></small>
+                        <small th:if="${vorwahl != null}"><strong th:text="${i18n.text('Das Konto ist vorgewählt. Es gilt erst nach «Speichern».')}"></strong></small>
+                        <small th:if="${wege.mailkonten.isEmpty()}" class="pt-text-fehler" th:text="${i18n.text('Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in der Mailbox an.')}"></small></div>
+                    <span id="mailkontoFeld">
+                        <input type="hidden" name="war_systemMailAccountId" th:value="${app.systemMailAccountId}"/>
+                        <select id="systemMailAccountId" name="systemMailAccountId">
+                            <option value="" th:text="${i18n.text('-- Auswählen --')}"></option>
+                            <option th:each="k : ${wege.mailkonten}" th:value="${k.id}" th:text="|${k.name} (${k.emailAddress})|" th:selected="${k.id == mailkonto}"></option>
+                            <option th:if="${wege.mailkontoWeg and vorwahl == null}" th:value="${mailkonto}" selected th:text="${i18n.text('Nicht mehr vorhanden')}"></option>
+                        </select></span>
+                </div>
+                <div th:replace="~{einstellungen/bausteine :: schalter('rootUserEnabled', ${app.rootUserEnabled}, 'Root-Benutzer', 'Aus: Das Konto root@root.root wird sofort gelöscht. An: Es wird neu erstellt, ohne bekanntes Passwort. Zugang über «Passwort vergessen» oder einen anderen Root-Benutzer.')}"></div>
+                <div class="pt-knopfleiste"><button th:replace="~{einstellungen/bausteine :: speichern('anmeldungSpeichern', 'anmeldung')}"></button></div>
+            </form>
+        </div>
+    </details>
+
+    <details class="pt-karte">
+        <summary><h2 th:text="${i18n.text('Sitzungen')}"></h2><small th:text="${i18n.text('Aufzeichnung der Sitzungs-Informationen')}"></small></summary>
+        <form id="sitzungen" method="post" th:action="@{${adresse}}" hx-target="#sitzungen" hx-select="#sitzungen" hx-select-oob="#einst-hinweis">
+            <div th:replace="~{einstellungen/bausteine :: schalter('sessionTrackingEnabled', ${app.sessionTrackingEnabled}, 'Sitzungs-Informationen aufzeichnen', 'Aufgezeichnet werden je Sitzung: Benutzer, Mandant, Sitzungs-Id, Browserkennung (User-Agent), Anmeldezeit und letzte Aktivität — keine Inhalte und keine Klickpfade.')}"></div>
+            <small th:text="${i18n.text('Wenn deaktiviert, bleibt die Sitzungsübersicht (Root → Sitzungen) leer, weil keine neuen Einträge mehr entstehen. Bereits aufgezeichnete Sitzungen bleiben erhalten und werden nicht gelöscht. Das Beenden einer laufenden Sitzung funktioniert weiterhin. Die Umstellung wirkt sofort, ohne Neustart.')}"></small>
+            <div class="pt-knopfleiste"><button th:replace="~{einstellungen/bausteine :: speichern('sitzungenSpeichern', 'sitzungen')}"></button></div>
+        </form>
+    </details>
+
+    <details id="erweitert" class="pt-karte" th:open="${schluesselOffen or eingabe != null}">
+        <summary><h2 th:text="${i18n.text('Erweitert')}"></h2><small th:text="${i18n.text('Alle Schlüssel mit Suche, Geheimnis eines Speichers setzen')}"></small></summary>
+        <section th:replace="~{einstellungen/schluessel :: schluessel}"></section>
+    </details>
+</div>
+</th:block>
+</html>

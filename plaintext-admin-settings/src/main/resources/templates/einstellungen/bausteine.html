@@ -1,0 +1,11 @@
+<!--/* Karte 3448: Zeilen der Seiten «Einstellungen» (Admin, Root). war_…: was die Seite zeigte, geschrieben wird nur Geändertes. */-->
+<div th:fragment="schalter(id, an, titel, text)" class="pt-einst-zeile" xmlns:th="http://www.thymeleaf.org">
+    <div><label th:for="${id}" th:text="${i18n.text(titel)}"></label><small th:if="${text}" th:id="|${id}-text|" th:text="${i18n.text(text)}"></small></div>
+    <input type="hidden" th:name="|war_${id}|" th:value="${an}"/>
+    <input type="checkbox" role="switch" class="pt-schalter" th:id="${id}" th:name="${id}" value="true" th:checked="${an}" th:aria-describedby="${text} ? |${id}-text|"/>
+</div>
+
+<!--/* Meldung der Abschnitte: jeder zeichnet nur sich selbst neu und holt sie mit hx-select-oob dazu. */-->
+<div th:fragment="hinweis" id="einst-hinweis"><div th:if="${hinweis}" class="pt-meldung" th:classappend="${hinweis.fehler} ? 'pt-meldung-fehler'" role="alert"><strong th:text="${i18n.meldung(hinweis.titel)}"></strong> <span th:if="${hinweis.text}" th:text="${i18n.meldung(hinweis.text)}"></span></div></div>
+
+<button th:fragment="speichern(id, aktion)" class="pt-knopf" name="aktion" th:id="${id}" th:value="${aktion}"><i class="pi pi-check" aria-hidden="true"></i> <span th:text="${i18n.text('Speichern')}"></span></button>

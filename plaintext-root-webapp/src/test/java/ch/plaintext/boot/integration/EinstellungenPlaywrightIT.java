@@ -98,13 +98,13 @@ class EinstellungenPlaywrightIT {
         assertThat(seite.locator("#nurRoot")).hasCount(0);
         assertThat(seite.locator(".layout-menu a[href='admin-einstellungen.html']")).hasCount(1);
         assertThat(seite.locator(".layout-menu a[href='setup.html']")).hasCount(0);
-        seite.click("#fm\\:topbar");
-        seite.locator("#fm\\:farbe label", new Page.LocatorOptions().setHasText("Orange")).click();
+        seite.click("#topbar");
+        seite.locator("#farbe label", new Page.LocatorOptions().setHasText("Orange")).click();
         assertThat(seite.locator(".pt-einst-muster")).isVisible();
         bild(seite, "admin", "light", 1440);
-        seite.click("#fm\\:eigeneErlaubt");
-        seite.click("#fm\\:speichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("Gespeichert");
+        seite.click("#eigeneErlaubt");
+        seite.click("#speichern");
+        assertThat(seite.locator("#inhalt .pt-meldung")).containsText("Gespeichert");
         assertEquals("false", settings.getString(KEY, "beta"));
         assertEquals("orange", settings.getString("oberflaeche.farbe", "beta"));
         assertEquals("false", settings.getString("oberflaeche.eigene-farbe", "beta"));
@@ -121,11 +121,11 @@ class EinstellungenPlaywrightIT {
 
         seite.navigate(url(ADMIN));
         bild(seite, "admin-gespeichert", "light", 1440);
-        seite.locator("#fm\\:farbe label", new Page.LocatorOptions().setHasText("Vorgabe der App")).click();
+        seite.locator("#farbe label", new Page.LocatorOptions().setHasText("Vorgabe der App")).click();
         assertThat(seite.locator(".pt-einst-muster")).hasCount(0);
-        seite.click("#fm\\:eigeneErlaubt");
-        seite.click("#fm\\:speichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("Gespeichert");
+        seite.click("#eigeneErlaubt");
+        seite.click("#speichern");
+        assertThat(seite.locator("#inhalt .pt-meldung")).containsText("Gespeichert");
         kundin.navigate(url("/myuser.html"));
         assertEquals("#123456", farbe(kundin), "die frühere Wahl gilt wieder");
         assertEquals(List.of(), jsFehler);
@@ -138,14 +138,14 @@ class EinstellungenPlaywrightIT {
         for (String adresse : List.of(ADMIN, "/setup.html")) {
             seite.navigate(url(adresse));
             bild(seite, adresse.substring(1).replace(".html", ""), modus, breite);
-            for (Locator bereich : seite.locator(".pt-einst summary").all()) {
+            for (Locator bereich : seite.locator(".pt-einst details.pt-karte > summary, #inhaltBereich > summary").all()) {
                 bereich.click();
             }
             seite.evaluate("scrollTo(0, 0)");
             bild(seite, adresse.substring(1).replace(".html", "") + "-offen", modus, breite);
             assertEquals("", seite.evaluate("""
                     [...document.querySelectorAll('.pt-einst, .pt-einst *')]
-                        .filter(e => e.checkVisibility() && !e.closest('.ui-datatable') && e.getBoundingClientRect().right > innerWidth + 1)
+                        .filter(e => e.checkVisibility() && !e.closest('.pt-ts') && e.getBoundingClientRect().right > innerWidth + 1)
                         .map(e => e.tagName + '.' + e.className).join(' ')"""), adresse);
         }
         assertEquals(List.of(), jsFehler);
@@ -156,27 +156,29 @@ class EinstellungenPlaywrightIT {
         Page seite = angemeldet("ei-root", "alpha", "light", 1440, "USER", "ROOT");
         seite.navigate(url(ADMIN));
         seite.locator("summary", new Page.LocatorOptions().setHasText("Erscheinungsbild")).click();
-        seite.fill("#nurRoot\\:footerText", "Fuss 3340");
-        seite.locator("#nurRoot button[id]:below(#nurRoot\\:showBuildTimestamp)").first().click();
-        assertThat(seite.locator(".ui-growl-item").first()).isVisible();
+        seite.fill("#footerText", "Fuss 3340");
+        seite.click("#fusszeile-speichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Footer-Einstellungen gespeichert");
+        assertEquals("Fuss 3340", settings.getString("branding.footer.text", "alpha"));
+        assertNull(settings.getString("branding.footer.showVersion", "alpha"), "nicht angefasst, nicht geschrieben");
         seite.navigate(url(ADMIN));
         assertThat(seite.locator(".layout-footer")).containsText("Fuss 3340");
 
         seite.navigate(url("/settings.html"));
         assertTrue(seite.url().endsWith("/setup.html"), seite.url());
-        assertThat(seite.locator(".pt-einst a[href='admin-einstellungen.html']")).isVisible();
+        assertThat(seite.locator(".pt-einst a[href$='/admin-einstellungen.html']")).isVisible();
         seite.locator("summary", new Page.LocatorOptions().setHasText("Erweitert")).click();
-        seite.locator("#erweitert button", new Page.LocatorOptions().setHasText("Neue Einstellung")).click();
-        assertThat(seite.locator(".ui-dialog:visible")).hasCount(1);
+        seite.click("#neuerEintrag");
+        assertThat(seite.locator("dialog[open] #key")).isVisible();
         seite.navigate(url("/setup.html"));
-        seite.click("#fm\\:home");
-        seite.click("#fm\\:speichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("gespeichert");
+        seite.click("#home");
+        seite.click("#startseiteSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("gespeichert");
         seite.navigate(url("/setup.html"));
         assertThat(seite.locator(".layout-menu a:has(.pi-home)")).hasCount(0);
-        seite.click("#fm\\:home");
-        seite.click("#fm\\:speichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("gespeichert");
+        seite.click("#home");
+        seite.click("#startseiteSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("gespeichert");
         seite.navigate(url("/setup.html"));
         assertThat(seite.locator(".layout-menu a:has(.pi-home)")).hasCount(1);
         assertEquals(List.of(), jsFehler);
@@ -187,28 +189,31 @@ class EinstellungenPlaywrightIT {
         Page seite = angemeldet("ei-root-erweitert", "alpha", "light", 1440, "USER", "ROOT");
         seite.navigate(url("/setup.html"));
         seite.locator("summary", new Page.LocatorOptions().setHasText("Erweitert")).click();
-        Locator dialog = seite.locator("#erweitert\\:settingDialog");
-        Locator zeile = seite.locator("#erweitert\\:tbl tbody tr", new Page.LocatorOptions().setHasText("probe.karte3340"));
+        Locator dialog = seite.locator("dialog[open]");
+        Locator zeile = seite.locator("#schluessel tbody tr", new Page.LocatorOptions().setHasText("probe.karte3340"));
 
-        knopf(seite, "Neue Einstellung").click();
-        dialog.locator("input[type=text]").first().fill("probe.karte3340");
-        dialog.locator("textarea").first().fill("eins");
-        dialog.locator("button", new Locator.LocatorOptions().setHasText("Speichern")).click();
-        assertThat(dialog).isHidden();
+        seite.click("#neuerEintrag");
+        seite.fill("#key", "probe.karte3340");
+        seite.fill("#wert", "eins");
+        seite.click("#eintragSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Einstellung gespeichert");
+        assertThat(dialog).hasCount(0);
+        seite.fill("#suche", "karte3340");
+        seite.click("#suchen");
+        assertThat(seite.locator("#schluessel tbody tr")).hasCount(1);
         assertThat(zeile).containsText("eins");
         assertEquals("eins", settings.getString("probe.karte3340", "alpha"));
 
-        zeile.click();
-        assertThat(knopf(seite, "Bearbeiten")).isEnabled();
-        knopf(seite, "Bearbeiten").click();
-        dialog.locator("textarea").first().fill("zwei");
-        dialog.locator("button", new Locator.LocatorOptions().setHasText("Speichern")).click();
-        assertThat(dialog).isHidden();
+        zeile.locator("a").first().click();
+        assertThat(seite.locator("#key[readonly]")).isVisible();
+        seite.fill("#wert", "zwei");
+        seite.click("#eintragSpeichern");
         assertThat(zeile).containsText("zwei");
         assertEquals("zwei", settings.getString("probe.karte3340", "alpha"));
 
-        knopf(seite, "Löschen").click();
-        seite.locator(".ui-confirmdialog-yes").first().click();
+        zeile.locator("a").first().click();
+        seite.click("#loeschen");
+        seite.click("#pt-rueckfrage button[value=ja]");
         assertThat(zeile).hasCount(0);
         assertNull(settings.getString("probe.karte3340", "alpha"));
         assertEquals(List.of(), jsFehler);
@@ -226,9 +231,9 @@ class EinstellungenPlaywrightIT {
         assertEquals(List.of("Touren", "Äpfel", "Einstellungen"), kinder(seite, "Zeiten"));
         bildMenue(seite, "menue-vorher");
 
-        seite.click("#fm\\:menueAlphabetisch");
-        seite.click("#fm\\:menueSpeichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("ab der nächsten Seite");
+        seite.click("#menueAlphabetisch");
+        seite.click("#menueSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("ab der nächsten Seite");
         for (String adresse : List.of("/myuser.html", "/setup.html")) {
             seite.navigate(url(adresse));
             List<String> nachher = menue(seite);
@@ -237,11 +242,11 @@ class EinstellungenPlaywrightIT {
             assertEquals(unterRoot, kinder(seite, "Root"), adresse);
             assertEquals(List.of("Äpfel", "Touren", "Einstellungen"), kinder(seite, "Zeiten"), adresse);
         }
-        assertThat(seite.locator("#fm\\:menueAlphabetisch_input")).isChecked();
+        assertThat(seite.locator("#menueAlphabetisch")).isChecked();
         bildMenue(seite, "menue-nachher");
-        seite.click("#fm\\:menueAlphabetisch");
-        seite.click("#fm\\:menueSpeichern");
-        assertThat(seite.locator(".ui-growl-item")).containsText("ab der nächsten Seite");
+        seite.click("#menueAlphabetisch");
+        seite.click("#menueSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("ab der nächsten Seite");
         seite.navigate(url("/setup.html"));
         assertEquals(vorher, menue(seite));
         assertEquals(List.of(), jsFehler);
@@ -283,10 +288,6 @@ class EinstellungenPlaywrightIT {
             m.setRoles(List.of("BEISPIEL"));
             return m;
         }
-    }
-
-    private static Locator knopf(Page seite, String text) {
-        return seite.locator("#erweitert button", new Page.LocatorOptions().setHasText(text)).first();
     }
 
     private void waehleFarbe(Page seite) {

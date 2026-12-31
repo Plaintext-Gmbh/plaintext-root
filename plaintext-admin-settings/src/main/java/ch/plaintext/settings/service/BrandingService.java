@@ -140,15 +140,19 @@ public class BrandingService {
         return val == null || val; // default true
     }
 
+    /** Karte 3448: {@code null} = unchanged, not written; so a value from «global» keeps counting for the tenant. */
     @Transactional
-    public void saveFooterSettings(String mandat, String footerText,
-                                   boolean showVersion, boolean showRootVersion,
-                                   boolean showBuildTimestamp) {
-        settingsService.setSetting(KEY_FOOTER_TEXT, mandat, footerText, "STRING", "Custom footer text");
-        settingsService.setSetting(KEY_SHOW_VERSION, mandat, String.valueOf(showVersion), TYP_BOOLEAN, "Show app version in footer");
-        settingsService.setSetting(KEY_SHOW_ROOT_VERSION, mandat, String.valueOf(showRootVersion), TYP_BOOLEAN, "Show root version in footer");
-        settingsService.setSetting(KEY_SHOW_BUILD_TIMESTAMP, mandat, String.valueOf(showBuildTimestamp), TYP_BOOLEAN, "Show build timestamp in footer");
-        log.info("Saved branding footer settings: mandat={}", mandat);
+    public void saveFooterSettings(String mandat, String footerText, Boolean showVersion, Boolean showRootVersion, Boolean showBuildTimestamp) {
+        setze(KEY_FOOTER_TEXT, mandat, footerText, "STRING", "Custom footer text");
+        setze(KEY_SHOW_VERSION, mandat, showVersion, TYP_BOOLEAN, "Show app version in footer");
+        setze(KEY_SHOW_ROOT_VERSION, mandat, showRootVersion, TYP_BOOLEAN, "Show root version in footer");
+        setze(KEY_SHOW_BUILD_TIMESTAMP, mandat, showBuildTimestamp, TYP_BOOLEAN, "Show build timestamp in footer");
+    }
+
+    private void setze(String key, String mandat, Object wert, String typ, String beschreibung) {
+        if (wert != null) {
+            settingsService.setSetting(key, mandat, wert.toString(), typ, beschreibung);
+        }
     }
 
     public boolean isI18nEnabled(String mandat) {
@@ -165,11 +169,11 @@ public class BrandingService {
         return val != null && !val.isBlank() ? val : "pi pi-globe";
     }
 
+    /** {@code null} = unchanged, not written. */
     @Transactional
-    public void saveI18nSettings(String mandat, boolean enabled, String icon) {
-        settingsService.setSetting(SettingsKeys.I18N_ENABLED, mandat, String.valueOf(enabled), TYP_BOOLEAN, "Enable language switcher in topbar");
-        settingsService.setSetting(KEY_I18N_ICON, mandat, icon, "STRING", "Icon class for language switcher");
-        log.info("Saved i18n settings: mandat={}, enabled={}, icon={}", mandat, enabled, icon);
+    public void saveI18nSettings(String mandat, Boolean enabled, String icon) {
+        setze(SettingsKeys.I18N_ENABLED, mandat, enabled, TYP_BOOLEAN, "Enable language switcher in topbar");
+        setze(KEY_I18N_ICON, mandat, icon, "STRING", "Icon class for language switcher");
     }
 
     public Integer getLogoWidth(String mandat, String theme) {

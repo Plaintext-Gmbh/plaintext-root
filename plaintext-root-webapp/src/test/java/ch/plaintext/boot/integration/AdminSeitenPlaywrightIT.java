@@ -61,6 +61,7 @@ class AdminSeitenPlaywrightIT {
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired UserPrefsSimpleStorage einstellungen;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ch.plaintext.settings.ISettingsService settings;
 
     private Playwright playwright;
     private Browser browser;
@@ -210,6 +211,95 @@ class AdminSeitenPlaywrightIT {
             assertEquals(url("/" + name + ".html"), admin.url());
         }
         admin.context().close();
+    }
+
+    /** A secret is in no answer of the page, stays with an empty field and can be emptied on purpose; the dialog opens for shown entries only. */
+    @Test
+    void setup_geheimerWertBleibtVerborgen() {
+        String wert = "streng-geheim-4711";
+        settings.setSetting("probe.API-Token", "alpha", wert, "STRING", "Probe");
+        settings.setSetting("probe.fremd", "beta", "von beta", "STRING", "Probe");
+        Page seite = offen("/setup.html", "leitung-e@example.com", "alpha", "light", 1440, "ROOT", "USER");
+        List<String> antworten = new ArrayList<>();
+        seite.onResponse(r -> {
+            if (r.url().contains("/setup.html") && r.status() == 200) {
+                antworten.add(r.text());
+            }
+        });
+        seite.locator("#erweitert > summary").click();
+        seite.fill("#suche", "probe.");
+        seite.click("#suchen");
+        assertThat(seite.locator(".htmx-request")).hasCount(0);
+        Locator zeile = seite.locator("#schluessel tbody tr");
+        assertThat(zeile).hasCount(1);
+        assertThat(zeile).containsText("gesetzt, verborgen");
+        zeile.locator("a").first().click();
+        assertThat(seite.locator("#wert")).hasValue("");
+        seite.fill("#beschreibung", "Neuer Text");
+        seite.click("#eintragSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Einstellung gespeichert");
+        assertEquals(wert, settings.getString("probe.API-Token", "alpha"), "leeres Feld lässt ihn stehen");
+        assertThat(seite.locator("dialog[open]")).hasCount(0);
+        zeile.locator("a").first().click();
+        seite.check("#leeren");
+        seite.dblclick("#eintragSpeichern"); // counts once
+        assertThat(seite.locator("dialog[open]")).hasCount(0);
+        assertThat(zeile).containsText("(leer)");
+        assertThat(seite.locator("#einst-hinweis .pt-meldung-fehler")).hasCount(0);
+        assertFalse(antworten.isEmpty());
+        assertFalse(String.join("", antworten).contains(wert));
+
+        seite.navigate(url("/setup.html?eintrag=beta%7Cprobe.fremd"));
+        assertThat(seite.locator("dialog[open]")).hasCount(0);
+        String token = seite.locator("input[name=_csrf]").first().inputValue();
+        seite.context().request().post(url("/setup.html"), formular("_csrf", token, "aktion", "eintrag-loeschen", "key", "probe.fremd", "mandat", "beta"));
+        assertEquals("von beta", settings.getString("probe.fremd", "beta"));
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @Test
+    void einstellungen_ohneRolleOderCsrfGehtNichts() {
+        Page admin = offen("/admin-einstellungen.html", "admin-f@example.com", "alpha", "light", 1440, "ADMIN", "USER");
+        String token = admin.locator("input[name=_csrf]").first().inputValue();
+        for (String aktion : List.of("logo", "logo-entfernen", "sprache", "fusszeile")) {
+            assertEquals(403, admin.context().request().post(url("/admin-einstellungen.html"), formular("_csrf", token, "aktion", aktion,
+                    "thema", "light", "breite", "100", "hoehe", "40", "footerText", "x", "war_footerText", "")).status(), aktion);
+        }
+        for (String aktion : List.of("menue", "sitzungen", "anmeldung", "schalten", "eintrag", "eintrag-loeschen", "geheimnis", "startseite", "startseite-zuruecksetzen")) {
+            assertEquals(403, admin.context().request().post(url("/setup.html"), formular("_csrf", token, "aktion", aktion, "schalter", "PASSWORT",
+                    "key", "x", "mandat", "alpha")).status(), aktion);
+        }
+        assertNull(settings.getString("branding.footer.text", "alpha"));
+        admin.context().close();
+
+        Page person = angemeldet(browser, "person-f@example.com", "alpha", "light", 1440, "USER");
+        assertEquals(403, person.context().request().get(url("/admin-einstellungen.html")).status());
+        person.context().close();
+        Page root = offen("/setup.html", "leitung-f@example.com", "alpha", "light", 1440, "ROOT", "USER");
+        for (String pfad : List.of("/setup.html", "/admin-einstellungen.html")) {
+            assertEquals(403, root.context().request().post(url(pfad), formular("aktion", "menue", "menueAlphabetisch", "true")).status(), pfad);
+        }
+        for (String alt : List.of("setup.xhtml", "settings.xhtml", "startseite-setup.xhtml", "startseite-setup.html")) {
+            root.navigate(url("/" + alt));
+            assertEquals(url("/setup.html"), root.url(), alt);
+        }
+        root.context().close();
+    }
+
+    /** What stands unsaved in another section stays; an expired session leads to the login and not into the section. */
+    @Test
+    void setup_abschnitteFuerSich() {
+        Page seite = offen("/setup.html", "leitung-g@example.com", "alpha", "light", 1440, "ROOT", "USER");
+        seite.locator("#erweitert > summary").click();
+        seite.fill("#speicher", "angefangen");
+        seite.click("#menueSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Gespeichert");
+        assertThat(seite.locator("#speicher")).hasValue("angefangen");
+        seite.context().clearCookies();
+        seite.click("#neuerEintrag");
+        seite.waitForURL(u -> !u.contains("setup"));
+        seite.context().close();
     }
 
     @ParameterizedTest(name = "{0} {1}px")
