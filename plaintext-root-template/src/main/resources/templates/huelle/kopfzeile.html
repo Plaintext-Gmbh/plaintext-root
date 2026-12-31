@@ -26,8 +26,9 @@
         <div th:replace="${menue}"></div>
         <div class="layout-topbar-right">
             <ul class="layout-topbar-actions">
-                <li th:if="${s.impersonating}" class="topbar-item">
-                    <button type="button" class="pt-kopf-knopf" th:hx-post="@{/api/kopfzeile/impersonation-beenden}" th:title="${i18n.text('Impersonation beenden')}" th:aria-label="${i18n.text('Impersonation beenden')}"><i class="topbar-icon pi pi-circle-fill"></i></button>
+                <li th:if="${s.impersonating}" class="pt-wechsel">
+                    <span>[[${i18n.text('Sie sind gerade')}]] <strong th:text="${s.anzeigename}"></strong></span>
+                    <button type="button" th:hx-post="@{/api/kopfzeile/impersonation-beenden}" th:text="${i18n.text('Zurück zu mir')}"></button>
                 </li>
                 <li th:if="${s.canSwitchMandat}" class="topbar-item">
                     <select name="mandat" class="pt-mandat" th:hx-post="@{/api/kopfzeile/mandat}" hx-trigger="change" th:title="${i18n.text('Mandant wechseln')}" th:aria-label="${i18n.text('Mandant wechseln')}">

@@ -12,7 +12,15 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3442: while acting as somebody else every page says so at the bottom, with «Zurück zu mir», instead of a dot in the top bar.
+- Karte 3442: impersonation starts only when it is recorded, and never from within another one. This holds for ROOT too: return to
+  yourself first, then switch again. The attempt says so.
+
 ### Added
+- Karte 3442: accounts named in `plaintext.personenwechsel` may act as invented people of one tenant, through the existing
+  impersonation with its record and way back (`docs/security/PERSON_SWITCH.md`). Empty by default, nothing changes then.
+  `PlaintextSecurity.getWechselziele()` gives a module the people for the signed-in account, `getAnzeigename()` its name.
 - Karte 3443: a module can show its menus in another tenant through the contract `ch.plaintext.MenueListe`, without inner classes of
   `plaintext-root-menu-visibility`. Only ROOT may; every other entry of the tenant's list stays.
 

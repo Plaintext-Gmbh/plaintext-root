@@ -2088,6 +2088,12 @@ Sie agieren jetzt als Benutzer: %1;it;Ora agisce come utente: %1
 Sie können sich nicht selbst impersonieren.;en;You cannot impersonate yourself.
 Sie können sich nicht selbst impersonieren.;fr;Vous ne pouvez pas vous impersonner vous-même.
 Sie können sich nicht selbst impersonieren.;it;Non può impersonare se stesso.
+Sie sind bereits im Wechsel. Kehren Sie zuerst zu sich zurück.;en;You are already acting as somebody else. Return to yourself first.
+Sie sind bereits im Wechsel. Kehren Sie zuerst zu sich zurück.;fr;Vous agissez déjà à la place de quelqu'un. Revenez d'abord à vous-même.
+Sie sind bereits im Wechsel. Kehren Sie zuerst zu sich zurück.;it;Sta già agendo come un'altra persona. Torni prima a sé.
+Der Wechsel wurde nicht ausgeführt.;en;The switch was not carried out.
+Der Wechsel wurde nicht ausgeführt.;fr;Le changement n'a pas été effectué.
+Der Wechsel wurde nicht ausgeführt.;it;Il cambio non è stato eseguito.
 Sitzung abgelaufen;en;Session expired
 Sitzung abgelaufen;fr;Session expirée
 Sitzung abgelaufen;it;Sessione scaduta

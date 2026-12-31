@@ -1333,6 +1333,11 @@ public class MyUserBackingBean implements Serializable {
             return;
         }
 
+        if (plaintextSecurity.isImpersonating()) { // Karte 3442: the way back must lead to the real account
+            FacesMessages.warn("Warnung", "Sie sind bereits im Wechsel. Kehren Sie zuerst zu sich zurück.");
+            return;
+        }
+
         // Check if user is trying to impersonate themselves
         Long currentUserId = plaintextSecurity.getId();
         if (user.getId().equals(currentUserId)) {
@@ -1343,6 +1348,10 @@ public class MyUserBackingBean implements Serializable {
 
         try {
             plaintextSecurity.startImpersonation(user.getId());
+            if (!plaintextSecurity.isImpersonating()) { // Karte 3442: refused or not recorded
+                FacesMessages.error(FacesMessages.TITEL_FEHLER, "Der Wechsel wurde nicht ausgeführt.");
+                return;
+            }
             log.info("Root user started impersonation of user {} ({})", user.getId(), Log.mail(user.getUsername()));
 
             FacesMessages.info(FacesMessages.TITEL_ERFOLG, "Sie agieren jetzt als Benutzer: " + user.getUsername());

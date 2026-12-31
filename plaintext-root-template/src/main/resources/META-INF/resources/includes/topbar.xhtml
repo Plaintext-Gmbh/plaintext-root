@@ -48,14 +48,11 @@
                 <ul class="layout-topbar-actions">
 
                     <ui:fragment rendered="#{plaintextSecurity.impersonating}">
-                        <li class="topbar-item">
-                            <h:form id="impersonationFm" style="margin:0; padding:0; display:inline;">
+                        <li class="pt-wechsel">
+                            <span>#{i18n.t('Sie sind gerade')} <strong>#{plaintextSecurity.anzeigename}</strong></span>
+                            <h:form id="impersonationFm">
                                 <p:commandLink actionListener="#{myUserBackingBean.stopImpersonation()}"
-                                               update="@none" process="@this"
-                                               title="#{i18n.t('Impersonation beenden')}"
-                                               style="text-decoration:none;">
-                                    <i class="topbar-icon pi pi-circle-fill" style="font-size:1.5rem"/>
-                                </p:commandLink>
+                                               update="@none" process="@this" value="#{i18n.t('Zurück zu mir')}"/>
                                 <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
                             </h:form>
                         </li>

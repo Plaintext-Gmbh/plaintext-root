@@ -141,10 +141,25 @@ public interface PlaintextSecurity {
     boolean isImpersonating();
 
     /**
-     * Starts impersonation of another user
+     * Starts impersonation of another user: ROOT anybody, an account of {@code plaintext.personenwechsel} the people of
+     * {@link #getWechselziele()} (Karte 3442). Refused while impersonating already, and when it cannot be recorded. A refusal throws
+     * nothing; {@link #isImpersonating()} tells whether it worked.
      * @param userId The ID of the user to impersonate
      */
     void startImpersonation(Long userId);
+
+    /** First and last name of the current user, without them the user name. */
+    default String getAnzeigename() {
+        return getUser();
+    }
+
+    /**
+     * Karte 3442: the invented people the signed-in account may act as here and now. Empty for every account that is not named in
+     * {@code plaintext.personenwechsel}, at the address of a tenant, and while impersonating.
+     */
+    default List<Wechselziel> getWechselziele() {
+        return List.of();
+    }
 
     /**
      * Stops impersonation and returns to original user

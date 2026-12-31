@@ -22,6 +22,9 @@ public interface MyUserRepository extends JpaRepository<MyUserEntity, Long> {
     /** Karte 3425: the open accounts with the tick «Nur über OpenID anmelden». */
     List<MyUserEntity> findByPasswordlessTrueAndGesperrtFalseOrderByUsername();
 
+    /** Karte 3442: invented people are locked accounts. */
+    List<MyUserEntity> findByGesperrtTrue();
+
     /** Karte 3388 (Teil 2): the account behind a passkey id (user handle). */
     MyUserEntity findByPasskeyKennung(String passkeyKennung);
 
