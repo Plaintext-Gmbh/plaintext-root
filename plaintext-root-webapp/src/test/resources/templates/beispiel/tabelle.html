@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Beispieltabelle')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Beispieltabelle')}, null, ~{})}"></header>
+    <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <a th:case="'name'" th:href="@{/beispieltabelle.html(id=${zeile.id})}" th:text="${zeile.name}"></a>
+            <button th:case="'aktion'" type="button" class="pt-knopf pt-knopf-leise" th:aria-label="${i18n.text('Bearbeiten')}"><i class="pi pi-pencil" aria-hidden="true"></i></button>
+        </th:block>
+    </div>
+</th:block>
+</html>
