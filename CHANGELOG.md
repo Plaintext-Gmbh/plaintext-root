@@ -12,6 +12,9 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Karte 3448: the shell provides `primefaces-extensions` again, pages of modules use `pe:clipboard`.
+
 ## [3.253.0] - 2026-12-31
 
 ### Changed

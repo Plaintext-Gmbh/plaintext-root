@@ -276,6 +276,13 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Karte 3448: root itself no longer uses it. The shell provides it for the modules: their pages use
+             pe:clipboard, and without the library the buttons vanish without an error. -->
+        <dependency>
+            <groupId>org.primefaces.extensions</groupId>
+            <artifactId>primefaces-extensions</artifactId>
+            <scope>runtime</scope>
+        </dependency>
         <!-- KEINE eigene <version> hier. Bis zum 30.08.2026 stand an dieser Stelle ein fest
              verdrahtetes 4.1.9, waehrend das Eltern-POM ueber <jakarta.faces.version> laengst
              4.1.14 verwaltete. Die beiden Stellen sind auseinandergelaufen, und weil die

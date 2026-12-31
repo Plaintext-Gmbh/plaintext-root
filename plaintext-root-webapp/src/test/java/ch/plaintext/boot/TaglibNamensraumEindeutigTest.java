@@ -41,4 +41,11 @@ class TaglibNamensraumEindeutigTest {
         jeNamensraum.forEach((ns, quellen) ->
                 assertThat(quellen).as("Namensraum %s mehrfach (Mojarra nimmt nur die erste)", ns).hasSize(1));
     }
+
+    /** Karte 3448: root has no pe: tag left, but pages of modules do. An unknown tag draws nothing and reports nothing. */
+    @Test
+    void dieHuelleLiefertPrimeFacesExtensionsFuerDieModule() {
+        assertThat(getClass().getResource("/META-INF/primefaces-extensions.taglib.xml"))
+                .as("primefaces-extensions in plaintext-root-webapp, for pe:clipboard in modules").isNotNull();
+    }
 }
