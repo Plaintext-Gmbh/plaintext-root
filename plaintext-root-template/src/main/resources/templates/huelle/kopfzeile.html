@@ -51,7 +51,7 @@
                     <a href="#" id="layout-config-button" th:title="${i18n.text('Einstellungen')}" th:aria-label="${i18n.text('Einstellungen')}"><i class="topbar-icon pi pi-cog"></i></a>
                 </li>
                 <li class="topbar-item pt-kopf-menue">
-                    <a href="#" id="user-menu-button" th:title="${i18n.text('Mein Profil')}" th:aria-label="${i18n.text('Mein Profil')}" aria-haspopup="true" aria-expanded="false" data-pt-dropdown="user-menu-dropdown" data-pt-dropdown-align="edge"><i class="topbar-icon pi pi-user"></i></a>
+                    <a href="#" id="user-menu-button" th:with="bild=${@profilBild.adresse}" th:title="${i18n.text('Mein Profil')}" th:aria-label="${i18n.text('Mein Profil')}" aria-haspopup="true" aria-expanded="false" data-pt-dropdown="user-menu-dropdown" data-pt-dropdown-align="edge"><img th:if="${bild}" class="pt-profilbild" th:src="@{${bild}}" width="28" height="28" alt=""/><i th:unless="${bild}" class="topbar-icon pi pi-user"></i></a>
                     <ul id="user-menu-dropdown" class="topbar-dropdown" style="display:none;">
                         <li><a th:href="@{/myuser.html}" class="topbar-dropdown-item"><i class="pi pi-user"></i><span th:text="${i18n.text('Mein Profil')}"></span></a></li>
                         <li th:each="e : ${o.benutzermenue}"><a th:href="${e.url}" class="topbar-dropdown-item"><i class="pi pi-link"></i><span th:text="${i18n.text(e.text)}"></span></a></li>

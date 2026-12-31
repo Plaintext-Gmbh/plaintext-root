@@ -77,8 +77,7 @@ public class MandateBackingBean implements Serializable {
     private List<MyUserEntity> users = new ArrayList<>();
     /**
      * Filled by the table (filteredValue) — without this field PrimeFaces loses the filter while sorting.
-     * {@code transient} (java:S1948, Karte 3379): like {@code gefilterteUsers} in MyUserBackingBean
-     * (Karte 1320) only a view of {@link #users} for the current filter. After a session restore it
+     * {@code transient} (java:S1948, Karte 3379): only a view of {@link #users} for the current filter. After a session restore it
      * is {@code null}, which PrimeFaces treats as "no filter" — the same state as a fresh bean;
      * {@link #users} itself survives because {@code MyUserEntity} is serializable since this card.
      */

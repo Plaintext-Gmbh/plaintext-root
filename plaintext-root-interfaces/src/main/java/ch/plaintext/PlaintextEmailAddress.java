@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
  */
 public final class PlaintextEmailAddress {
 
-    /** Same expression as in user management (MyUserBackingBean), so that both accept the same values. */
+    /** Same expression as in user management, so that both accept the same values. */
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
             "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
     );

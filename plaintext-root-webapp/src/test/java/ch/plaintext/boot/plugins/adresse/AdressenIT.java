@@ -27,7 +27,7 @@ import ch.plaintext.testsupport.EmbeddedPg;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ch.plaintext.boot.plugins.security.web.MyUserBackingBean;
+import ch.plaintext.boot.plugins.security.web.BenutzerVerwaltung;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
@@ -168,53 +168,31 @@ class AdressenIT {
         }
 
         @Autowired
-        ObjectProvider<MyUserBackingBean> verwaltung;
+        BenutzerVerwaltung verwaltung;
 
-        /** The user administration itself: first the dialog, then in a request of its own what the form can send, offered or not. */
+        /** The user administration itself, with what a form can send, offered or not. */
         @GetMapping("/nosec/probe-verwaltung")
         String verwaltung(@RequestParam String was, @RequestParam String name, @RequestParam String mandat) {
             MyUserEntity da = konten.findByUsername(name);
-            FacesContext faces = mock(FacesContext.class);
-            ExternalContext anfrage = mock(ExternalContext.class);
-            when(faces.getExternalContext()).thenReturn(anfrage);
-            when(anfrage.getRequestParameterMap()).thenReturn(da == null ? Map.of() : Map.of(ZeilenSchluessel.PARAM, name));
-            List<String> meldungen = new ArrayList<>();
-            doAnswer(x -> meldungen.add(x.<FacesMessage>getArgument(1).getSummary() + " " + x.<FacesMessage>getArgument(1).getDetail()))
-                    .when(faces).addMessage(any(), any());
-            try (MockedStatic<FacesContext> jsf = mockStatic(FacesContext.class)) {
-                jsf.when(FacesContext::getCurrentInstance).thenReturn(faces);
-                MyUserBackingBean bean = verwaltung.getObject();
-                switch (was) {
-                    case "dialog" -> {
-                        bean.setSelected(null);
-                        bean.init();
-                        if (da == null) {
-                            bean.newUser();
-                        } else {
-                            bean.edit(da);
-                        }
-                    }
-                    case "entsperren" -> {
-                        bean.init();
-                        bean.entsperrenBySchluessel();
-                    }
-                    default -> {
-                        if (bean.getSelected() == null) {
-                            return "kein Dialog";
-                        }
-                        bean.getSelected().setUsername(name);
-                        bean.getSelected().setPassword(da == null ? "ein-passwort" : "");
-                        switch (was) {
-                            case "konto" -> bean.getSelected().setMandat(mandat);
-                            case "rolle" -> bean.setSelectedRolesList(new ArrayList<>(List.of("user", "terminbuchung", "PROPERTY_MANDAT_" + mandat)));
-                            case "zusatz" -> bean.setSelectedZusatzMandate(new ArrayList<>(List.of(mandat)));
-                            default -> throw new IllegalArgumentException(was);
-                        }
-                        bean.save();
-                    }
-                }
+            BenutzerVerwaltung.Eingabe e = verwaltung.eingabe(da);
+            e.setUsername(name);
+            switch (was) {
+                case "konto" -> e.setMandat(mandat);
+                case "rolle" -> e.setRollen(List.of("user", "terminbuchung", "PROPERTY_MANDAT_" + mandat));
+                case "zusatz" -> e.setZusatz(List.of(mandat));
+                case "entsperren" -> { /* below */ }
+                default -> throw new IllegalArgumentException(was);
             }
-            return meldungen.toString();
+            try {
+                if ("entsperren".equals(was)) {
+                    verwaltung.sperre(da.getId(), false);
+                } else {
+                    verwaltung.speichere(da == null ? null : da.getId(), e, da == null ? "ein-passwort" : "", verwaltung.stand(da), null);
+                }
+                return "ausgeführt";
+            } catch (BenutzerVerwaltung.Abgelehnt abgelehnt) {
+                return abgelehnt.getMessage();
+            }
         }
 
         @GetMapping("/nosec/probe-entsperren")
@@ -653,9 +631,6 @@ class AdressenIT {
     }
 
     private String verwaltung(Browser b, String versuch) {
-        if (!versuch.startsWith("entsperren")) {
-            b.get("/nosec/probe-verwaltung?mandat=default&was=dialog&name=" + versuch.split("name=")[1]);
-        }
         return b.get("/nosec/probe-verwaltung?mandat=default&was=" + versuch).body();
     }
 

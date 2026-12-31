@@ -6,7 +6,7 @@
     <parent>
         <groupId>ch.plaintext</groupId>
         <artifactId>plaintext-root-parent</artifactId>
-        <version>3.248.0-SNAPSHOT</version>
+        <version>3.249.0-SNAPSHOT</version>
     </parent>
 
     <artifactId>plaintext-root-webapp</artifactId>
@@ -332,6 +332,13 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
+        </dependency>
+
+        <!-- Karte 3445: WebP reader in plain Java and the Exif reader it brings along; the JDK has neither. -->
+        <dependency>
+            <groupId>com.twelvemonkeys.imageio</groupId>
+            <artifactId>imageio-webp</artifactId>
+            <version>${twelvemonkeys.version}</version>
         </dependency>
 
         <!-- === TOTP / 2FA (Authenticator-App) ===

@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -44,13 +45,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * und einer neuen Sitzung fuer denselben Benutzer. Aufgebaut wie
  * {@link TabellenstandZweiBenutzerPlaywrightIT} (Karte 1336), auf derselben Seite.
  *
- * <p><b>Warum die Benutzerverwaltung.</b> {@code useradmin.xhtml} ist die einzige Seite in root,
- * die ihren Stand ueber {@code TableSettings} haelt, und bindet seit Karte 1346
- * {@code sortBy="#{myUserBackingBean.anzeige.sortMeta}"} und {@code <p:ajax event="sort">} — genau
- * so, wie es member.xhtml in guild tun wird. Bis Karte 1904 hatte die Tabelle {@code multiViewState="true"},
- * das die Sortierung innerhalb einer Sitzung ohnehin hielt. Jeder Schritt hier laeuft deshalb in einem
- * neuen Browser-Kontext (neue Sitzung); was dort sortiert ankommt, kann nur aus dem gespeicherten
- * Stand kommen.</p>
+ * <p><b>Seite.</b> {@code nosec/tabellen-probe.xhtml} mit {@code beispiel.TabellenProbe}, bis Karte 3446 die Benutzerverwaltung.
+ * {@code sortBy="#{…anzeige.sortMeta}"} und {@code <p:ajax event="sort">} wie auf jeder Seite der Anwendungen. Jeder Schritt laeuft in
+ * einem neuen Browser-Kontext (neue Sitzung); was dort sortiert ankommt, kann nur aus dem gespeicherten Stand kommen.</p>
  *
  * <p><b>Ablauf.</b> A sortiert "Nachname" aufsteigend. B sieht keine Sortierung. A sieht in einer
  * neuen Sitzung "Nachname" aufsteigend und die Zeilen in dieser Reihenfolge. Zuletzt ein veralteter
@@ -66,6 +63,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         }
 )
 @ActiveProfiles("test")
+@Import(beispiel.TabellenProbe.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class TabellenSortierungZweiBenutzerPlaywrightIT {
 
@@ -77,7 +75,7 @@ class TabellenSortierungZweiBenutzerPlaywrightIT {
     private static final String NACHNAME_ANNA = "Zeller-Sortiertest";
     private static final String NACHNAME_BRUNO = "Amsler-Sortiertest";
 
-    /** Ablageschluessel: Mandant + "/" + Seitenschluessel von MyUserBackingBean. */
+    /** Ablageschluessel: Mandant + "/" + Seitenschluessel von TabellenProbe. */
     private static final String SCHLUESSEL = "default/useradmin";
 
     @DynamicPropertySource
@@ -199,11 +197,11 @@ class TabellenSortierungZweiBenutzerPlaywrightIT {
         seite.fill("#password", PASSWORT);
         seite.locator("#password").press("Enter");
         seite.waitForURL(u -> !u.contains("login"), new Page.WaitForURLOptions().setTimeout(90_000));
-        Response antwort = seite.navigate(url("/useradmin.html"));
+        Response antwort = seite.navigate(url("/nosec/tabellen-probe.xhtml"));
         seite.waitForLoadState();
-        assertNotNull(antwort, "keine Antwort auf useradmin.html");
-        assertEquals(200, antwort.status(), "useradmin.html antwortet mit HTTP " + antwort.status());
-        assertTrue(seite.url().contains("useradmin"), "umgeleitet nach " + seite.url());
+        assertNotNull(antwort, "keine Antwort auf die Probeseite");
+        assertEquals(200, antwort.status(), "Probeseite antwortet mit HTTP " + antwort.status());
+        assertTrue(seite.url().contains("tabellen-probe"), "umgeleitet nach " + seite.url());
         seite.locator("#fm\\:tbl").waitFor();
         return seite;
     }
