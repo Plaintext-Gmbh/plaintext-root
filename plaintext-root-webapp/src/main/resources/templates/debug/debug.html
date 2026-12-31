@@ -6,17 +6,17 @@
     <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Debug')}, null, ~{})}"></header>
 
     <section class="pt-karte">
-        <h2 th:text="${i18n.text('Debug Information')}"></h2>
+        <h2 th:text="${i18n.text('Debug-Informationen')}"></h2>
         <dl class="pt-daten">
-            <dt th:text="${i18n.text('Application Name')}"></dt><dd>Plaintext Boot</dd>
+            <dt th:text="${i18n.text('Name der Anwendung')}"></dt><dd>Plaintext Boot</dd>
             <dt>Server</dt><dd id="server" th:text="${server}"></dd>
-            <dt th:text="${i18n.text('Context Path')}"></dt><dd th:text="${#strings.isEmpty(kontext) ? '/' : kontext}"></dd>
-            <dt th:text="${i18n.text('Project Stage')}"></dt><dd th:text="${stufe}"></dd>
-            <dt th:text="${i18n.text('View ID')}"></dt><dd th:text="${ansicht}"></dd>
+            <dt th:text="${i18n.text('Kontextpfad')}"></dt><dd th:text="${#strings.isEmpty(kontext) ? '/' : kontext}"></dd>
+            <dt th:text="${i18n.text('Projektstufe')}"></dt><dd th:text="${stufe}"></dd>
+            <dt th:text="${i18n.text('Kennung der Ansicht')}"></dt><dd th:text="${ansicht}"></dd>
         </dl>
     </section>
 
-    <h2 class="pt-hinweis" th:text="${i18n.text('Debug Tools')}"></h2>
+    <h2 class="pt-hinweis" th:text="${i18n.text('Debug-Werkzeuge')}"></h2>
     <!--/* Antworten ohne die Hülle, darum am htmx vorbei */-->
     <nav class="pt-kasten" id="werkzeuge" hx-boost="false">
         <a class="pt-eintrag" th:href="@{/debug/menu-scan}"><span class="pt-eintrag-icon"><i class="pi pi-list" aria-hidden="true"></i></span><span class="pt-eintrag-text"><strong th:text="${i18n.text('Menu Annotation Scanner')}"></strong></span><i class="pi pi-chevron-right" aria-hidden="true"></i></a>

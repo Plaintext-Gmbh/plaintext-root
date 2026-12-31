@@ -120,7 +120,7 @@ class UebersetzungenSeiteTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"' ', en, a, Default Label ist erforderlich", "Hecke, '', a, Sprache ist erforderlich", "Hecke, xx, a, Sprache ist erforderlich",
+    @CsvSource({"' ', en, a, Standardtext ist erforderlich", "Hecke, '', a, Sprache ist erforderlich", "Hecke, xx, a, Sprache ist erforderlich",
             "Hecke, en, ' ', Übersetzung ist erforderlich"})
     void unvollstaendigBleibtDerDialogStehen(String label, String sprache, String text, String fehler) throws Exception {
         sende("neu", "label", label, "sprache", sprache, "uebersetzung", text).andExpect(status().isOk()).andExpect(model().attribute("fehler", fehler))

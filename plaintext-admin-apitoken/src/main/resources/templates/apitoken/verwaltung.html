@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--/* Karte 3448: aktive API-Tokens des Mandats oder aller Mandate. Controller: ApiTokenVerwaltungSeite. */-->
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${alle ? i18n.text('API Tokens (Root)') : i18n.text('API Tokens (Admin)')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${alle ? i18n.text('API-Tokens (Root)') : i18n.text('API-Tokens (Admin)')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt">
-    <header th:replace="~{huelle/bausteine :: kopf(${alle ? i18n.text('API Tokens – Alle Mandate') : i18n.text('API Tokens – Mandatsübersicht')}, ${alle
+    <header th:replace="~{huelle/bausteine :: kopf(${alle ? i18n.text('API-Tokens – Alle Mandate') : i18n.text('API-Tokens – Mandatsübersicht')}, ${alle
         ? i18n.text('Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')
         : i18n.text('Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')}, ~{})}"></header>
 

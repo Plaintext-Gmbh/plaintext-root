@@ -18,6 +18,7 @@ import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
+import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.options.AriaRole;
 import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.FormData;
@@ -340,7 +341,7 @@ class TokenUndSitzungSeitenPlaywrightIT {
         Page seite = angemeldet("cora.muster@" + mandat + ".example.ch", modus, "de", breite, "USER", "ADMIN");
         seite.navigate(url("/mailtemplates.xhtml"));
         assertTrue(seite.url().endsWith("/mailtemplates.html"), seite.url());
-        assertThat(seite.locator(".pt-leer")).containsText("Noch keine Overrides");
+        assertThat(seite.locator(".pt-leer")).containsText("Noch keine eigenen Texte");
         seite.click("#anlegen");
         seite.fill("#key", "auth.registration");
         seite.fill("#betreff", "Willkommen bei Beispiel");
@@ -359,6 +360,10 @@ class TokenUndSitzungSeitenPlaywrightIT {
         assertThat(seite.locator("#pt-ts-mailtemplates")).not().containsText("fremder.key");
         ohneQuerscrollen(seite);
         bild(seite, "mailtexte", modus, breite);
+        // Karte 3448: an empty value disappears with its title on the phone, the column stays on the desktop.
+        seite.evaluate("() => { document.querySelector('#pt-ts-mailtemplates tbody td').textContent = ' '; document.dispatchEvent(new Event('htmx:afterSettle')); }");
+        assertThat(seite.locator("#pt-ts-mailtemplates tbody td").first()).isVisible(new LocatorAssertions.IsVisibleOptions().setVisible(breite > 640));
+        assertThat(seite.locator("#pt-ts-mailtemplates tbody tr").first().locator("a.pt-knopf")).isVisible();
 
         // Karte 3173: another tab removes a; this tab still shows it and has to hit the row it shows.
         mailtexte.deleteOverride(a);
@@ -369,9 +374,9 @@ class TokenUndSitzungSeitenPlaywrightIT {
         Locator zeile = seite.locator("#pt-ts-mailtemplates tbody tr").filter(new Locator.FilterOptions().setHasText("b.zweiter"));
         assertThat(zeile).containsText("Betreff B2");
         zeile.locator("button.pt-knopf-gefahr").click();
-        assertThat(seite.locator("#pt-rueckfrage")).containsText("Override «b.zweiter» entfernen");
+        assertThat(seite.locator("#pt-rueckfrage")).containsText("Eigenen Text «b.zweiter» entfernen");
         seite.click("#pt-rueckfrage button[value=ja]");
-        assertThat(seite.locator(".pt-meldung").first()).containsText("Override entfernt");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("Eigener Text entfernt");
         assertThat(seite.locator("#pt-ts-mailtemplates tbody tr")).hasCount(1);
         assertEquals(List.of(), jsFehler);
         seite.context().close();

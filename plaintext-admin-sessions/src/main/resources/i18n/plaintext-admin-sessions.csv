@@ -1,22 +1,25 @@
 defaultLabel;languageCode;translatedText
-Session Insights (Root);en;Session insights (Root)
-Session Insights (Root);fr;Aperçu des sessions (Root)
-Session Insights (Root);it;Analisi delle sessioni (Root)
+Sitzungs-Auswertung (Root);en;Session insights (Root)
+Sitzungs-Auswertung (Root);fr;Aperçu des sessions (Root)
+Sitzungs-Auswertung (Root);it;Analisi delle sessioni (Root)
 Session Insights;en;Session Insights
+Sitzungs-Auswertung;en;Session Insights
 Session Insights;fr;Analyse des sessions
+Sitzungs-Auswertung;fr;Analyse des sessions
 Session Insights;it;Analisi delle sessioni
-Benutzer-Session;en;User Session
-Benutzer-Session;fr;Session utilisateur
-Benutzer-Session;it;Sessione utente
+Sitzungs-Auswertung;it;Analisi delle sessioni
+Benutzersitzung;en;User Session
+Benutzersitzung;fr;Session utilisateur
+Benutzersitzung;it;Sessione utente
 Bitte wählen;en;Please select
 Bitte wählen;fr;Veuillez choisir
 Bitte wählen;it;Selezionare
 Aktualisieren;en;Refresh
 Aktualisieren;fr;Actualiser
 Aktualisieren;it;Aggiorna
-Session Übersicht;en;Session Overview
-Session Übersicht;fr;Aperçu des sessions
-Session Übersicht;it;Panoramica delle sessioni
+Sitzungsübersicht;en;Session Overview
+Sitzungsübersicht;fr;Aperçu des sessions
+Sitzungsübersicht;it;Panoramica delle sessioni
 Anzahl Objekte;en;Number of Objects
 Anzahl Objekte;fr;Nombre d'objets
 Anzahl Objekte;it;Numero di oggetti
@@ -35,9 +38,9 @@ von;it;di
 Objekten;en;objects
 Objekten;fr;objets
 Objekten;it;oggetti
-Keine Session-Objekte gefunden;en;No session objects found
-Keine Session-Objekte gefunden;fr;Aucun objet de session trouvé
-Keine Session-Objekte gefunden;it;Nessun oggetto di sessione trovato
+Keine Sitzungsobjekte gefunden;en;No session objects found
+Keine Sitzungsobjekte gefunden;fr;Aucun objet de session trouvé
+Keine Sitzungsobjekte gefunden;it;Nessun oggetto di sessione trovato
 Name;en;Name
 Name;fr;Nom
 Name;it;Nome
@@ -89,9 +92,9 @@ Letzte Aktivität;it;Ultima attività
 User Agent;en;User agent
 User Agent;fr;Agent utilisateur
 User Agent;it;User agent
-Sitzung Details;en;Session Details
-Sitzung Details;fr;Détails de la session
-Sitzung Details;it;Dettagli della sessione
+Sitzungsdetails;en;Session Details
+Sitzungsdetails;fr;Détails de la session
+Sitzungsdetails;it;Dettagli della sessione
 ✓ Ja;en;✓ Yes
 ✓ Ja;fr;✓ Oui
 ✓ Ja;it;✓ Sì
@@ -107,6 +110,6 @@ Schliessen;it;Chiudi
 Grösse (Bytes);en;Size (bytes)
 Grösse (Bytes);fr;Taille (octets)
 Grösse (Bytes);it;Dimensione (byte)
-Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;en;The selected session was not found. The user may no longer be signed in.
-Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;fr;La session choisie n'a pas été trouvée. L'utilisateur n'est peut-être plus connecté.
-Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;it;La sessione scelta non è stata trovata. Forse l'utente non è più connesso.
+Die ausgewählte Sitzung wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;en;The selected session was not found. The user may no longer be signed in.
+Die ausgewählte Sitzung wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;fr;La session choisie n'a pas été trouvée. L'utilisateur n'est peut-être plus connecté.
+Die ausgewählte Sitzung wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.;it;La sessione scelta non è stata trovata. Forse l'utente non è più connesso.

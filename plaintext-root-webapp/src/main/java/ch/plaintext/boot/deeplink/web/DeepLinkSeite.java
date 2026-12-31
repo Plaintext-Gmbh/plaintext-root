@@ -39,11 +39,11 @@ public class DeepLinkSeite {
     private static final String ADRESSE = "/deeplinks.html";
 
     private static final Tabelle<DeepLinkTarget> TABELLE = new Tabelle<>("deeplinks", PagingVorgabe.unten(20),
-            Spalte.wert(new TableColumn("typ", "Typ", 140), DeepLinkTarget::getType).mitFilter(Filter.TEXT),
-            Spalte.wert(new TableColumn("bezeichnung", "Bezeichnung", 180), DeepLinkTarget::getLabel).mitFilter(Filter.TEXT),
-            Spalte.wert(new TableColumn("seite", "Ziel-Seite", 180), DeepLinkTarget::getView),
-            Spalte.wert(new TableColumn("parameter", "Parameter", 120), DeepLinkTarget::getParamName),
-            Spalte.wert(new TableColumn("muster", "Link-Muster", 380), DeepLinkSeite::muster));
+            Spalte.wert(new TableColumn("typ", "Typ", 110), DeepLinkTarget::getType).mitFilter(Filter.TEXT),
+            Spalte.wert(new TableColumn("bezeichnung", "Bezeichnung", 130), DeepLinkTarget::getLabel).mitFilter(Filter.TEXT),
+            Spalte.wert(new TableColumn("seite", "Ziel-Seite", 150), DeepLinkTarget::getView),
+            Spalte.wert(new TableColumn("parameter", "Parameter", 90), DeepLinkTarget::getParamName),
+            Spalte.wert(new TableColumn("muster", "Link-Muster", 320), DeepLinkSeite::muster));
 
     private final DeepLinkService deepLinks;
     private final PlaintextSecurity security;

@@ -56,7 +56,8 @@ String einrichten(@RequestParam MultiValueMap<String, String> werte, RedirectAtt
 - Filter and page number are in the session, per person and tenant. The address carries at most `tabelle` and the page number.
 - The rows are a loaded list; only one page of them is rendered. Too many rows to load: page in the database with `Blatt` instead.
 - A page may hold several tables: give each its own key and call `aendere` for every one of them.
-- On the phone rows become cards; sorting and filtering are in the opened panel. `nichtAmTelefon()` leaves a column out there.
+- On the phone rows become cards; sorting and filtering are in the opened panel. `nichtAmTelefon()` leaves a column out there, a value
+  without content disappears by itself.
 
 ## Convert a JSF table
 

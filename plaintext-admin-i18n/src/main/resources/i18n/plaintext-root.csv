@@ -27,18 +27,18 @@ defaultLabel;languageCode;translatedText
 # (plaintext-admin-i18n).
 #
 # --- sessioninsights.xhtml
-Benutzer-Session;en;User Session
-Benutzer-Session;fr;Session utilisateur
-Benutzer-Session;it;Sessione utente
+Benutzersitzung;en;User Session
+Benutzersitzung;fr;Session utilisateur
+Benutzersitzung;it;Sessione utente
 Bitte wählen;en;Please select
 Bitte wählen;fr;Veuillez choisir
 Bitte wählen;it;Selezionare
 Aktualisieren;en;Refresh
 Aktualisieren;fr;Actualiser
 Aktualisieren;it;Aggiorna
-Session Übersicht;en;Session Overview
-Session Übersicht;fr;Aperçu des sessions
-Session Übersicht;it;Panoramica delle sessioni
+Sitzungsübersicht;en;Session Overview
+Sitzungsübersicht;fr;Aperçu des sessions
+Sitzungsübersicht;it;Panoramica delle sessioni
 Anzahl Objekte;en;Number of Objects
 Anzahl Objekte;fr;Nombre d'objets
 Anzahl Objekte;it;Numero di oggetti
@@ -57,9 +57,9 @@ von;it;di
 Objekten;en;objects
 Objekten;fr;objets
 Objekten;it;oggetti
-Keine Session-Objekte gefunden;en;No session objects found
-Keine Session-Objekte gefunden;fr;Aucun objet de session trouvé
-Keine Session-Objekte gefunden;it;Nessun oggetto di sessione trovato
+Keine Sitzungsobjekte gefunden;en;No session objects found
+Keine Sitzungsobjekte gefunden;fr;Aucun objet de session trouvé
+Keine Sitzungsobjekte gefunden;it;Nessun oggetto di sessione trovato
 Grösse;en;Size
 Grösse;fr;Taille
 Grösse;it;Dimensione
@@ -101,9 +101,9 @@ Anmeldung;it;Accesso
 Letzte Aktivität;en;Last Activity
 Letzte Aktivität;fr;Dernière activité
 Letzte Aktivität;it;Ultima attività
-Sitzung Details;en;Session Details
-Sitzung Details;fr;Détails de la session
-Sitzung Details;it;Dettagli della sessione
+Sitzungsdetails;en;Session Details
+Sitzungsdetails;fr;Détails de la session
+Sitzungsdetails;it;Dettagli della sessione
 Schließen;en;Close
 Schließen;fr;Fermer
 Schließen;it;Chiudi
@@ -353,9 +353,9 @@ Bei Fragen wenden Sie sich bitte an Ihren Administrator.;fr;Pour toute question,
 Bei Fragen wenden Sie sich bitte an Ihren Administrator.;it;Per domande si rivolga al suo amministratore.
 #
 # --- useradmin.xhtml
-Benutzer Liste;en;User List
-Benutzer Liste;fr;Liste des utilisateurs
-Benutzer Liste;it;Elenco degli utenti
+Benutzerliste;en;User List
+Benutzerliste;fr;Liste des utilisateurs
+Benutzerliste;it;Elenco degli utenti
 Neuer Benutzer;en;New User
 Neuer Benutzer;fr;Nouvel utilisateur
 Neuer Benutzer;it;Nuovo utente
@@ -377,9 +377,9 @@ Als dieser Benutzer anmelden;it;Accedi come questo utente
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;en;Do you really want to log in as this user?
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;fr;Voulez-vous vraiment vous connecter en tant que cet utilisateur?
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;it;Vuole davvero accedere come questo utente?
-Benutzer Details;en;User Details
-Benutzer Details;fr;Détails de l'utilisateur
-Benutzer Details;it;Dettagli dell'utente
+Benutzerdetails;en;User Details
+Benutzerdetails;fr;Détails de l'utilisateur
+Benutzerdetails;it;Dettagli dell'utente
 Benutzername ist erforderlich;en;Username is required
 Benutzername ist erforderlich;fr;Le nom d'utilisateur est obligatoire
 Benutzername ist erforderlich;it;Il nome utente è obbligatorio
@@ -787,9 +787,9 @@ Wert;it;Valore
 Ebene;en;Level
 Ebene;fr;Niveau
 Ebene;it;Livello
-Einstellung Details;en;Setting Details
-Einstellung Details;fr;Détails du paramètre
-Einstellung Details;it;Dettagli dell'impostazione
+Einstellungsdetails;en;Setting Details
+Einstellungsdetails;fr;Détails du paramètre
+Einstellungsdetails;it;Dettagli dell'impostazione
 Ganze Zahl eingeben;en;Enter an integer
 Ganze Zahl eingeben;fr;Saisir un nombre entier
 Ganze Zahl eingeben;it;Inserisca un numero intero
@@ -926,9 +926,9 @@ Footer speichern;it;Salva il piè di pagina
 Bitte warten...;en;Please wait...
 Bitte warten...;fr;Veuillez patienter...
 Bitte warten...;it;Attenda...
-Cron Jobs Liste;en;Cron Job List
-Cron Jobs Liste;fr;Liste des tâches cron
-Cron Jobs Liste;it;Elenco dei cron job
+Cron-Jobs;en;Cron Job List
+Cron-Jobs;fr;Liste des tâches cron
+Cron-Jobs;it;Elenco dei cron job
 Ausführung;en;Execution
 Ausführung;fr;Exécution
 Ausführung;it;Esecuzione
@@ -947,9 +947,9 @@ Nächster Lauf;it;Prossima esecuzione
 Ausführungszeit anpassen;en;Adjust execution time
 Ausführungszeit anpassen;fr;Modifier l'heure d'exécution
 Ausführungszeit anpassen;it;Modifica l'orario di esecuzione
-Cron Ausdruck;en;Cron Expression
-Cron Ausdruck;fr;Expression cron
-Cron Ausdruck;it;Espressione cron
+Cron-Ausdruck;en;Cron Expression
+Cron-Ausdruck;fr;Expression cron
+Cron-Ausdruck;it;Espressione cron
 Hilfe;en;Help
 Hilfe;fr;Aide
 Hilfe;it;Aiuto
@@ -1025,8 +1025,11 @@ API Tokens;en;API Tokens
 API Tokens;fr;Jetons API
 API Tokens;it;Token API
 API Tokens (Root);en;API Tokens (Root)
+API-Tokens (Root);en;API Tokens (Root)
 API Tokens (Root);fr;Jetons API (Root)
+API-Tokens (Root);fr;Jetons API (Root)
 API Tokens (Root);it;Token API (Root)
+API-Tokens (Root);it;Token API (Root)
 Benachrichtigungen;en;Notifications
 Benachrichtigungen;fr;Notifications
 Benachrichtigungen;it;Notifiche
@@ -1082,8 +1085,11 @@ Sidecars;en;Sidecars
 Sidecars;fr;Sidecars
 Sidecars;it;Sidecar
 Session Insights;en;Session Insights
+Sitzungs-Auswertung;en;Session Insights
 Session Insights;fr;Analyse des sessions
+Sitzungs-Auswertung;fr;Analyse des sessions
 Session Insights;it;Analisi delle sessioni
+Sitzungs-Auswertung;it;Analisi delle sessioni
 Sessions;en;Sessions
 Sessions;fr;Sessions
 Sessions;it;Sessioni
@@ -1785,9 +1791,9 @@ Daten wurden gelöscht.;it;I dati sono stati eliminati.
 Daten wurden gespeichert.;en;The data was saved.
 Daten wurden gespeichert.;fr;Les données ont été enregistrées.
 Daten wurden gespeichert.;it;I dati sono stati salvati.
-Default Label ist erforderlich;en;The default label is required
-Default Label ist erforderlich;fr;Le libellé par défaut est obligatoire
-Default Label ist erforderlich;it;L'etichetta predefinita è obbligatoria
+Standardtext ist erforderlich;en;The default label is required
+Standardtext ist erforderlich;fr;Le libellé par défaut est obligatoire
+Standardtext ist erforderlich;it;L'etichetta predefinita è obbligatoria
 Der Code ist nicht korrekt. Bitte erneut versuchen.;en;The code is not correct. Please try again.
 Der Code ist nicht korrekt. Bitte erneut versuchen.;fr;Le code n'est pas correct. Veuillez réessayer.
 Der Code ist nicht korrekt. Bitte erneut versuchen.;it;Il codice non è corretto. Riprovi.
@@ -2208,9 +2214,9 @@ CSV Import;it;Importazione CSV
 Keine Übersetzungen vorhanden;en;No translations available
 Keine Übersetzungen vorhanden;fr;Aucune traduction disponible
 Keine Übersetzungen vorhanden;it;Nessuna traduzione disponibile
-Default Label;en;Default label
-Default Label;fr;Libellé par défaut
-Default Label;it;Etichetta predefinita
+Standardtext;en;Default label
+Standardtext;fr;Libellé par défaut
+Standardtext;it;Etichetta predefinita
 Übersetzung «%1» (%2) wirklich löschen?;en;Really delete translation «%1» (%2)?
 Übersetzung «%1» (%2) wirklich löschen?;fr;Vraiment supprimer la traduction «%1» (%2)?
 Übersetzung «%1» (%2) wirklich löschen?;it;Eliminare davvero la traduzione «%1» (%2)?

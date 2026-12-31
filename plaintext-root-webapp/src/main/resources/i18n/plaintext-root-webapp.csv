@@ -29,27 +29,27 @@ Bei Fragen wenden Sie sich bitte an Ihren Administrator.;it;Per domande si rivol
 Debug;en;Debug
 Debug;fr;Débogage
 Debug;it;Debug
-Debug Information;en;Debug information
-Debug Information;fr;Informations de débogage
-Debug Information;it;Informazioni di debug
-Application Name;en;Application name
-Application Name;fr;Nom de l'application
-Application Name;it;Nome dell'applicazione
+Debug-Informationen;en;Debug information
+Debug-Informationen;fr;Informations de débogage
+Debug-Informationen;it;Informazioni di debug
+Name der Anwendung;en;Application name
+Name der Anwendung;fr;Nom de l'application
+Name der Anwendung;it;Nome dell'applicazione
 Server Time;en;Server time
 Server Time;fr;Heure du serveur
 Server Time;it;Ora del server
-Context Path;en;Context path
-Context Path;fr;Chemin de contexte
-Context Path;it;Percorso di contesto
-Project Stage;en;Project stage
-Project Stage;fr;Étape du projet
-Project Stage;it;Fase del progetto
-View ID;en;View ID
-View ID;fr;ID de la vue
-View ID;it;ID vista
-Debug Tools;en;Debug tools
-Debug Tools;fr;Outils de débogage
-Debug Tools;it;Strumenti di debug
+Kontextpfad;en;Context path
+Kontextpfad;fr;Chemin de contexte
+Kontextpfad;it;Percorso di contesto
+Projektstufe;en;Project stage
+Projektstufe;fr;Étape du projet
+Projektstufe;it;Fase del progetto
+Kennung der Ansicht;en;View ID
+Kennung der Ansicht;fr;ID de la vue
+Kennung der Ansicht;it;ID vista
+Debug-Werkzeuge;en;Debug tools
+Debug-Werkzeuge;fr;Outils de débogage
+Debug-Werkzeuge;it;Strumenti di debug
 Menu Annotation Scanner;en;Menu annotation scanner
 Menu Annotation Scanner;fr;Analyseur d'annotations de menu
 Menu Annotation Scanner;it;Scanner delle annotazioni di menu
@@ -515,9 +515,9 @@ Zurücksetzen;it;Ripristina
 Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;en;Delete the selection and the contents of all languages? The configuration of the instance then applies again.
 Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;fr;Supprimer la sélection et les contenus de toutes les langues ? La configuration de l’instance s’applique alors de nouveau.
 Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.;it;Eliminare la selezione e i contenuti di tutte le lingue? In seguito vale di nuovo la configurazione dell’istanza.
-Benutzer Liste;en;User List
-Benutzer Liste;fr;Liste des utilisateurs
-Benutzer Liste;it;Elenco degli utenti
+Benutzerliste;en;User List
+Benutzerliste;fr;Liste des utilisateurs
+Benutzerliste;it;Elenco degli utenti
 Neuer Benutzer;en;New User
 Neuer Benutzer;fr;Nouvel utilisateur
 Neuer Benutzer;it;Nuovo utente
@@ -542,9 +542,9 @@ Als dieser Benutzer anmelden;it;Accedi come questo utente
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;en;Do you really want to log in as this user?
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;fr;Voulez-vous vraiment vous connecter en tant que cet utilisateur?
 Wollen Sie sich wirklich als dieser Benutzer anmelden?;it;Vuole davvero accedere come questo utente?
-Benutzer Details;en;User Details
-Benutzer Details;fr;Détails de l'utilisateur
-Benutzer Details;it;Dettagli dell'utente
+Benutzerdetails;en;User Details
+Benutzerdetails;fr;Détails de l'utilisateur
+Benutzerdetails;it;Dettagli dell'utente
 Benutzername ist erforderlich;en;Username is required
 Benutzername ist erforderlich;fr;Le nom d'utilisateur est obligatoire
 Benutzername ist erforderlich;it;Il nome utente è obbligatorio

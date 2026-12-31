@@ -12,8 +12,11 @@ graph LR
     R --> G["whole application<br/>Home, dashboard, sign-in,<br/>all keys"]
 ```
 
-- **Rights** are checked in the beans, not only by hiding: `TopbarJeMandat.isSetzbar` (ADMIN or ROOT, tenant `global` only ROOT) and
-  `SetupBackingBean` (ROOT in every save method).
+- **Rights** are checked in the controllers: `AdminEinstellungenSeite` (`TopbarJeMandat.isSetzbar`: ADMIN or ROOT, tenant
+  `global` only ROOT; logo, footer and language switch only ROOT) and `SetupSeite` (ROOT at every display and every action).
+- **Only changes are written.** The page sends what it showed (`war_…`) next to what was entered; an untouched field keeps following its default.
+- **Secrets:** `Geheim` recognises them by the end of the key (password, token, secret, API key, private key, credentials). Such a value reaches
+  no page, message or log. An empty field keeps it, «Wert leeren» empties it.
 - **Colour:** own colour of the user, then the tenant (`oberflaeche.farbe`), then the instance. `oberflaeche.eigene-farbe` = `false` skips the first
   step; the choice of the user stays stored and counts again once it is allowed.
 - **Sign-in values** are one row per tenant in `setup_config`, but one row is enough to switch them on for everybody. The page shows the

@@ -2,18 +2,18 @@ defaultLabel;languageCode;translatedText
 Mailtexte;en;Mail Texts
 Mailtexte;fr;Textes d'e-mail
 Mailtexte;it;Testi e-mail
-Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;en;Overrides stored here replace the default text hard-coded for the respective mailing (identified by the template key).
-Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;fr;Les remplacements enregistrés ici remplacent le texte par défaut fixé dans le code pour l'envoi concerné (identifié par la clé du modèle).
-Hier hinterlegte Overrides ersetzen den im Code fest hinterlegten Standardtext für den jeweiligen Versand (identifiziert über den Template-Key).;it;Le sostituzioni salvate qui rimpiazzano il testo standard definito nel codice per il rispettivo invio (identificato tramite la chiave del modello).
-Ohne Eintrag gilt weiterhin der Code-Default.;en;Without an entry, the code default continues to apply.
-Ohne Eintrag gilt weiterhin der Code-Default.;fr;Sans entrée, la valeur par défaut du code reste valable.
-Ohne Eintrag gilt weiterhin der Code-Default.;it;Senza una voce continua a valere il valore predefinito del codice.
+Eigene Texte ersetzen den Standardtext für den jeweiligen Versand (erkennbar am Template-Key).;en;Overrides stored here replace the default text hard-coded for the respective mailing (identified by the template key).
+Eigene Texte ersetzen den Standardtext für den jeweiligen Versand (erkennbar am Template-Key).;fr;Les remplacements enregistrés ici remplacent le texte par défaut fixé dans le code pour l'envoi concerné (identifié par la clé du modèle).
+Eigene Texte ersetzen den Standardtext für den jeweiligen Versand (erkennbar am Template-Key).;it;Le sostituzioni salvate qui rimpiazzano il testo standard definito nel codice per il rispettivo invio (identificato tramite la chiave del modello).
+Ohne Eintrag gilt weiterhin der Standardtext.;en;Without an entry, the code default continues to apply.
+Ohne Eintrag gilt weiterhin der Standardtext.;fr;Sans entrée, la valeur par défaut du code reste valable.
+Ohne Eintrag gilt weiterhin der Standardtext.;it;Senza una voce continua a valere il valore predefinito del codice.
 Platzhalter im Text stehen als %1.;en;Placeholders in the text are written as %1.
 Platzhalter im Text stehen als %1.;fr;Les variables dans le texte sont notées %1.
 Platzhalter im Text stehen als %1.;it;I segnaposto nel testo sono indicati come %1.
-Noch keine Overrides — es gelten überall die Code-Defaults;en;No overrides yet — the code defaults apply everywhere
-Noch keine Overrides — es gelten überall die Code-Defaults;fr;Aucune surcharge pour le moment — les valeurs par défaut du code s'appliquent partout
-Noch keine Overrides — es gelten überall die Code-Defaults;it;Ancora nessun override — ovunque valgono i valori predefiniti del codice
+Noch keine eigenen Texte, überall gilt der Standardtext.;en;No overrides yet — the code defaults apply everywhere
+Noch keine eigenen Texte, überall gilt der Standardtext.;fr;Aucune surcharge pour le moment — les valeurs par défaut du code s'appliquent partout
+Noch keine eigenen Texte, überall gilt der Standardtext.;it;Ancora nessun override — ovunque valgono i valori predefiniti del codice
 Template-Key;en;Template key
 Template-Key;fr;Clé du modèle
 Template-Key;it;Chiave del modello
@@ -29,18 +29,18 @@ Text;it;Testo
 Geändert;en;Modified
 Geändert;fr;Modifié
 Geändert;it;Modificato
-Override ändern;en;Change override
-Override ändern;fr;Modifier la surcharge
-Override ändern;it;Modifica override
-Override entfernen (Code-Default gilt wieder);en;Remove override (code default applies again)
-Override entfernen (Code-Default gilt wieder);fr;Retirer la surcharge (la valeur par défaut du code s'applique à nouveau)
-Override entfernen (Code-Default gilt wieder);it;Rimuovi override (torna valido il valore predefinito del codice)
+Eigenen Text ändern;en;Change override
+Eigenen Text ändern;fr;Modifier la surcharge
+Eigenen Text ändern;it;Modifica override
+Eigenen Text entfernen (Standardtext gilt wieder);en;Remove override (code default applies again)
+Eigenen Text entfernen (Standardtext gilt wieder);fr;Retirer la surcharge (la valeur par défaut du code s'applique à nouveau)
+Eigenen Text entfernen (Standardtext gilt wieder);it;Rimuovi override (torna valido il valore predefinito del codice)
 Entfernen;en;Remove
 Entfernen;fr;Retirer
 Entfernen;it;Rimuovi
-Override «%1» entfernen — künftig gilt wieder der Code-Default?;en;Remove override «%1» — the code default will apply again?
-Override «%1» entfernen — künftig gilt wieder der Code-Default?;fr;Retirer le remplacement «%1» — la valeur par défaut du code s'appliquera à nouveau?
-Override «%1» entfernen — künftig gilt wieder der Code-Default?;it;Rimuovere la sostituzione «%1» — tornerà a valere il valore predefinito del codice?
+Eigenen Text «%1» entfernen? Danach gilt wieder der Standardtext.;en;Remove override «%1»? The code default then applies again.
+Eigenen Text «%1» entfernen? Danach gilt wieder der Standardtext.;fr;Retirer le remplacement «%1»? La valeur par défaut du code s'appliquera à nouveau.
+Eigenen Text «%1» entfernen? Danach gilt wieder der Standardtext.;it;Rimuovere la sostituzione «%1»? Tornerà a valere il valore predefinito del codice.
 Body;en;Body
 Body;fr;Corps du message
 Body;it;Corpo del messaggio
@@ -50,15 +50,15 @@ Speichern;it;Salva
 Abbrechen;en;Cancel
 Abbrechen;fr;Annuler
 Abbrechen;it;Annulla
-Override anlegen;en;Create override
-Override anlegen;fr;Créer un remplacement
-Override anlegen;it;Creare una sostituzione
+Vorlage überschreiben;en;Create override
+Vorlage überschreiben;fr;Créer un remplacement
+Vorlage überschreiben;it;Creare una sostituzione
 Mailtext gespeichert;en;Mail text saved
 Mailtext gespeichert;fr;Texte enregistré
 Mailtext gespeichert;it;Testo salvato
-Override entfernt, der Code-Default gilt wieder;en;Override removed, the code default applies again
-Override entfernt, der Code-Default gilt wieder;fr;Remplacement supprimé, le texte par défaut du code s’applique à nouveau
-Override entfernt, der Code-Default gilt wieder;it;Sostituzione rimossa, vale di nuovo il testo predefinito del codice
+Eigener Text entfernt, der Standardtext gilt wieder;en;Override removed, the code default applies again
+Eigener Text entfernt, der Standardtext gilt wieder;fr;Remplacement supprimé, le texte par défaut du code s’applique à nouveau
+Eigener Text entfernt, der Standardtext gilt wieder;it;Sostituzione rimossa, vale di nuovo il testo predefinito del codice
 Bearbeiten;en;Edit
 Bearbeiten;fr;Modifier
 Bearbeiten;it;Modifica

@@ -14,6 +14,8 @@
 .pt-ts-px { white-space: nowrap; }
 .pt-ts-gefiltert { margin-bottom: var(--pt-abstand-2); }
 .pt-ts .pt-blaettern { margin: var(--pt-abstand-2) 0; }
+.pt-ts { margin-bottom: var(--pt-abstand-3); }
+.pt-karte .pt-ts { margin-bottom: 0; }
 .pt-ts-rahmen { overflow-x: auto; }
 .pt-ts-sort { display: inline-flex; align-items: center; gap: var(--pt-abstand-1); max-width: 100%; min-height: 2.25rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .pt-ts-sort .pi { color: var(--pt-text-leise); font-size: .8rem; }
@@ -42,6 +44,7 @@ th[aria-sort] .pt-ts-sort .pi { color: var(--pt-akzent); }
     .pt-ts thead th:not(:has(.pt-ts-sort)), .pt-ts-filterzeile td:not(:has(input, button)), .pt-ts-rest { display: none !important; }
     .pt-ts-filterzeile td { flex: 1 1 100%; }
     .pt-ts-sort { min-height: 2.75rem; }
-    .pt-ts-px, .pt-ts-hinweis { display: none; }
+    .pt-ts tbody td:not([data-titel]):has(.pt-knopf) { display: inline-block; } /* Knöpfe ohne Titel nebeneinander */
+    .pt-ts-px, .pt-ts-hinweis, .pt-ts tbody td.pt-ts-leer { display: none; }
     #inhalt .pt-ts :is(input, select) { font-size: 16px; }
 }

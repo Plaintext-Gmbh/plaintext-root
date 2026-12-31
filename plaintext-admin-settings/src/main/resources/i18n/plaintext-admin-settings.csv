@@ -62,9 +62,9 @@ Feld;it;Campo
 Geheimnis setzen;en;Set secret
 Geheimnis setzen;fr;Définir le secret
 Geheimnis setzen;it;Imposta segreto
-Einstellung Details;en;Setting Details
-Einstellung Details;fr;Détails du paramètre
-Einstellung Details;it;Dettagli dell'impostazione
+Einstellungsdetails;en;Setting Details
+Einstellungsdetails;fr;Détails du paramètre
+Einstellungsdetails;it;Dettagli dell'impostazione
 Mandat wählen;en;Select tenant
 Mandat wählen;fr;Choisir le mandant
 Mandat wählen;it;Selezioni il mandante

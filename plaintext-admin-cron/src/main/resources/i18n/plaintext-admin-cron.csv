@@ -2,9 +2,9 @@ defaultLabel;languageCode;translatedText
 Bitte warten...;en;Please wait...
 Bitte warten...;fr;Veuillez patienter...
 Bitte warten...;it;Attenda...
-Cron Jobs Liste;en;Cron Job List
-Cron Jobs Liste;fr;Liste des tâches cron
-Cron Jobs Liste;it;Elenco dei cron job
+Cron-Jobs;en;Cron Job List
+Cron-Jobs;fr;Liste des tâches cron
+Cron-Jobs;it;Elenco dei cron job
 Name;en;Name
 Name;fr;Nom
 Name;it;Nome
@@ -62,18 +62,18 @@ Cron-Klasse nicht geladen, wird nicht gestartet;it;Classe cron non caricata, non
 Ausführungszeit anpassen;en;Adjust execution time
 Ausführungszeit anpassen;fr;Modifier l'heure d'exécution
 Ausführungszeit anpassen;it;Modifica l'orario di esecuzione
-Cron Ausdruck;en;Cron Expression
-Cron Ausdruck;fr;Expression cron
-Cron Ausdruck;it;Espressione cron
+Cron-Ausdruck;en;Cron Expression
+Cron-Ausdruck;fr;Expression cron
+Cron-Ausdruck;it;Espressione cron
 Speichern;en;Save
 Speichern;fr;Enregistrer
 Speichern;it;Salva
 Hilfe;en;Help
 Hilfe;fr;Aide
 Hilfe;it;Aiuto
-Hilfe zur Cron Notation;en;Help on cron notation
-Hilfe zur Cron Notation;fr;Aide sur la notation cron
-Hilfe zur Cron Notation;it;Guida alla notazione cron
+Hilfe zur Cron-Notation;en;Help on cron notation
+Hilfe zur Cron-Notation;fr;Aide sur la notation cron
+Hilfe zur Cron-Notation;it;Guida alla notazione cron
 This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;en;This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).
 This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;fr;Ce modèle lance une tâche une fois par heure, au début de la cinquième minute (00:05, 01:05, 02:05, etc.).
 This pattern causes a task to be launched once every hour, at the begin of the fifth minute (00:05, 01:05, 02:05 etc.).;it;Questo schema avvia un'attività una volta ogni ora, all'inizio del quinto minuto (00:05, 01:05, 02:05 ecc.).
