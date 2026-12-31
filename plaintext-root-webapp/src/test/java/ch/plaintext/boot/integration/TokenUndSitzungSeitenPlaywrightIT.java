@@ -45,19 +45,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Karte 3448: the pages of the menus Admin and Root without JSF in the running application, one application for all of them:
- * use, roles, CSRF, foreign tenant, phone. Invented data only. Screenshots: {@code target/admin-seiten/}.
+ * use, roles, CSRF, foreign tenant, phone. Invented data only. Screenshots: {@code target/token-und-sitzung-seiten/}.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.docker.compose.enabled=false", "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false"})
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-class AdminSeitenPlaywrightIT {
+class TokenUndSitzungSeitenPlaywrightIT {
 
     private static final String PASSWORT = "Playwright-2026!";
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
-        EmbeddedPg.registrieren(registry, "adminseitenplaywrightit");
+        EmbeddedPg.registrieren(registry, "tokenundsitzungseitenplaywrightit");
     }
 
     @LocalServerPort int port;
@@ -187,7 +187,7 @@ class AdminSeitenPlaywrightIT {
 
     private static void bild(Page seite, String name, String modus, int breite) {
         seite.waitForTimeout(400);
-        seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/admin-seiten", name + "-" + modus + "-" + breite + ".png")));
+        seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/token-und-sitzung-seiten", name + "-" + modus + "-" + breite + ".png")));
     }
 
     /** The part after the @ decides the tenant, so that every test has its own. */
