@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: aktive API-Tokens des Mandats oder aller Mandate. Controller: ApiTokenVerwaltungSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${alle ? i18n.text('API Tokens (Root)') : i18n.text('API Tokens (Admin)')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+    <header th:replace="~{huelle/bausteine :: kopf(${alle ? i18n.text('API Tokens – Alle Mandate') : i18n.text('API Tokens – Mandatsübersicht')}, ${alle
+        ? i18n.text('Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')
+        : i18n.text('Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).')}, ~{})}"></header>
+
+    <div th:if="${leer}"><div th:replace="~{huelle/bausteine :: leer(${alle ? i18n.text('Es gibt keine aktiven API-Tokens.') : i18n.text('Es gibt keine aktiven API-Tokens in diesem Mandat.')}, null)}"></div></div>
+    <th:block th:unless="${leer}"><div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <th:block th:case="'benutzer'"><span class="pt-umbruch" th:text="${zeile.email}"></span><br/><small class="pt-leise" th:text="|(ID: ${zeile.userId})|"></small></th:block>
+            <th:block th:case="'bis'"><span class="pt-chip" th:classappend="${zeile.abgelaufen ? 'pt-chip-fehler' : (zeile.bald ? 'pt-chip-warnung' : 'pt-chip-ok')}"
+                      th:text="${zeile.abgelaufen ? i18n.text('Abgelaufen') : (zeile.bis == null ? '-' : #temporals.format(zeile.bis, 'dd.MM.yyyy HH:mm'))}"></span>
+                <th:block th:if="${!zeile.abgelaufen and zeile.bis != null}"><br/><small class="pt-leise" th:text="${#strings.replace(i18n.text('(%1 Tage)'), '%1', zeile.tage)}"></small></th:block></th:block>
+            <th:block th:case="'zuletzt'" th:text="${zeile.zuletzt == null ? i18n.text('Noch nie') : #temporals.format(zeile.zuletzt, 'dd.MM.yyyy HH:mm')}"></th:block>
+            <th:block th:case="'anzahl'" th:text="|${zeile.anzahl}x|"></th:block>
+            <th:block th:case="'erstellt'" th:text="${zeile.erstellt == null ? '-' : #temporals.format(zeile.erstellt, 'dd.MM.yyyy HH:mm')}"></th:block>
+            <form th:case="'aktion'" method="post" th:action="@{${adresse}}"
+                  th:hx-confirm="${(alle ? i18n.text('Der Token «%1» von Benutzer %2 (Mandat: %3) wird unwiderruflich invalidiert. Fortfahren?') : i18n.text('Der Token «%1» von Benutzer %2 wird unwiderruflich invalidiert. Fortfahren?')).replace('%1', zeile.name).replace('%2', zeile.email).replace('%3', zeile.mandat ?: '-')}">
+                <input type="hidden" name="aktion" value="invalidieren"/><input type="hidden" name="id" th:value="${zeile.id}"/>
+                <button class="pt-knopf pt-knopf-gefahr" th:id="|invalidieren-${zeile.id}|" th:title="${i18n.text('Token invalidieren')}" th:aria-label="|${zeile.name}: ${i18n.text('Token invalidieren')}|"><i class="pi pi-ban" aria-hidden="true"></i></button>
+            </form>
+        </th:block>
+    </div></th:block>
+</th:block>
+</html>
