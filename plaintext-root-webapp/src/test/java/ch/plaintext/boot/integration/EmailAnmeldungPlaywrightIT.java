@@ -344,26 +344,26 @@ class EmailAnmeldungPlaywrightIT {
             meldeAn(p, "as-root@example.com");
             p.navigate(url("/setup.html"));
             p.locator("summary").getByText("Anmeldung", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).click();
-            assertThat(p.locator("#fm\\:selfRegistrationEnabled_input")).isChecked();
-            assertThat(p.locator("#fm\\:passwordResetLinkEnabled_input")).isChecked();
-            assertThat(p.locator("#fm\\:registrierungEmail")).hasCount(0);
+            assertThat(p.locator("#selfRegistrationEnabled")).isChecked();
+            assertThat(p.locator("#passwordResetLinkEnabled")).isChecked();
+            assertThat(p.locator("#registrierungEmail")).hasCount(0);
             // no reload: the page follows the switch
-            p.click("#fm\\:passwordManagementEnabled .ui-toggleswitch-slider");
-            assertThat(p.locator("#fm\\:registrierungEmail_input")).isChecked();
-            assertThat(p.locator("#fm\\:selfRegistrationEnabled")).hasCount(0);
-            assertThat(p.locator("#fm\\:passwordResetLinkEnabled")).hasCount(0);
+            p.click("#passwordManagementEnabled");
+            assertThat(p.locator("#registrierungEmail")).isChecked();
+            assertThat(p.locator("#selfRegistrationEnabled")).hasCount(0);
+            assertThat(p.locator("#passwordResetLinkEnabled")).hasCount(0);
             meldeAn(handy("de-CH", ColorScheme.LIGHT), "neu3425@example.com");
             assertNotNull(konten.findByUsername("neu3425@example.com"));
 
-            p.click("#fm\\:registrierungEmail .ui-toggleswitch-slider");
-            assertThat(p.locator("#fm\\:registrierungEmail_input")).not().isChecked();
+            p.click("#registrierungEmail");
+            assertThat(p.locator("#registrierungEmail")).not().isChecked();
             p.waitForCondition(() -> !setup.isSelfRegistrationEnabled("default"));
-            p.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()"); // stored is earlier than answered, and the answer draws the switches anew
+            assertThat(p.locator(".htmx-request")).hasCount(0); // stored is earlier than answered
 
             assertFalse(setup.isPasswordResetLinkEnabled("default"));
-            p.click("#fm\\:passwordManagementEnabled .ui-toggleswitch-slider");
-            assertThat(p.locator("#fm\\:passwordResetLinkEnabled_input")).isChecked(); // stored, shown again
-            assertThat(p.locator("#fm\\:selfRegistrationEnabled_input")).not().isChecked();
+            p.click("#passwordManagementEnabled");
+            assertThat(p.locator("#passwordResetLinkEnabled")).isChecked(); // stored, shown again
+            assertThat(p.locator("#selfRegistrationEnabled")).not().isChecked();
         } finally {
             setup.speichereAppweit("default", c -> {
                 c.setPasswordManagementEnabled(true);

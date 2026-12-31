@@ -28,6 +28,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.nio.file.Path;
 import java.util.List;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -87,27 +88,27 @@ class StartseiteSetupPlaywrightIT {
     void gestaltenUndZuruecksetzen() {
         Page seite = angemeldet("light", 1440);
         seite.navigate(url("/setup.html"));
+        assertThat(seite.locator(".pt-auswahl:has(#seite) input")).hasAttribute("placeholder", "Wie konfiguriert (index.html)");
         oeffne(seite);
-        seite.fill(id("sprachen:text_de"), TEXT);
-        seite.click(id("sprachen:zeigen_de"));
-        seite.locator(id("sprachen:vorschau_de") + " h1").waitFor();
-        String vorschau = seite.locator(id("sprachen:vorschau_de")).innerHTML().strip();
+        seite.fill(id("text_de"), TEXT);
+        seite.click(id("zeigen_de"));
+        seite.locator(id("vorschau_de") + " h1").waitFor();
+        assertEquals(TEXT, seite.locator(id("text_de")).inputValue(), "der getippte Text bleibt stehen");
+        String vorschau = seite.locator(id("vorschau_de")).innerHTML().strip();
         assertTrue(vorschau.contains("pt-start-knopf") && !vorschau.contains("boese"), vorschau);
         // Ein Tab ohne eigene Vorschau: der Text muss beim Speichern trotzdem mitkommen.
-        seite.locator(".ui-tabs-nav li").nth(1).click();
-        seite.fill(id("sprachen:text_en"), "<h1>Welcome</h1>");
-        seite.locator(".ui-tabs-nav li").nth(0).click();
+        seite.click("#sprache_en > summary");
+        seite.fill(id("text_en"), "<h1>Welcome</h1>");
 
-        seite.click(id("seite"));
-        seite.locator("#fm\\:seite_items li", new Page.LocatorOptions().setHasText("Eigene Seite")).click();
-        seite.click(id("speichern"));
-        seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("gespeichert")).waitFor();
+        waehle(seite, "home.html");
+        seite.click(id("startseiteSpeichern"));
+        assertThat(seite.locator("#einst-hinweis")).containsText("gespeichert");
         bild(seite, "hell-1440");
 
         seite.navigate(url("/setup.html"));
         oeffne(seite);
-        assertEquals("<h1>Welcome</h1>", seite.locator(id("sprachen:text_en")).inputValue());
-        assertEquals("home.html", seite.locator(id("seite_input")).inputValue());
+        assertEquals("<h1>Welcome</h1>", seite.locator(id("text_en")).inputValue());
+        assertEquals("home.html", seite.locator(id("seite")).inputValue());
 
         seite.navigate(url("/"));
         assertTrue(seite.url().endsWith("/home.html"), seite.url());
@@ -131,15 +132,20 @@ class StartseiteSetupPlaywrightIT {
         oeffne(seite);
 
         seite.click(id("zuruecksetzen"));
-        seite.locator(".ui-confirmdialog-yes").first().click();
-        seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("Zurückgesetzt")).waitFor();
-        assertEquals("", seite.locator(id("sprachen:text_de")).inputValue());
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Zurückgesetzt");
+        assertEquals("", seite.locator(id("text_de")).inputValue());
         seite.navigate(url("/"));
         assertTrue(seite.url().endsWith("/index.html"), seite.url());
     }
 
+    /** The field with search hides the selection it belongs to. */
+    private static void waehle(Page seite, String wert) {
+        seite.locator("#seite").evaluate("(s, w) => { s.value = w; s.dispatchEvent(new Event('change', {bubbles: true})); }", wert);
+    }
+
     private static void oeffne(Page seite) {
-        seite.locator("details", new Page.LocatorOptions().setHas(seite.locator(id("sprachen")))).locator("summary").click();
+        seite.click("#inhaltBereich > summary");
     }
 
     private Page angemeldet(String modus, int breite) {
@@ -159,7 +165,7 @@ class StartseiteSetupPlaywrightIT {
     }
 
     private static String id(String id) {
-        return "#fm\\:" + id.replace(":", "\\:");
+        return "#" + id;
     }
 
     private static void bild(Page seite, String name) {

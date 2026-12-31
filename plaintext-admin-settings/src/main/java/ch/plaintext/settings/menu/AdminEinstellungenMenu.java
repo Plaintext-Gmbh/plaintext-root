@@ -13,6 +13,7 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     order = 5,
     icon = "pi pi-cog",
     roles = {"ADMIN", "ROOT"},
+    moduleId = "admin",
     menuId = "admin-einstellungen"
 )
 public class AdminEinstellungenMenu {

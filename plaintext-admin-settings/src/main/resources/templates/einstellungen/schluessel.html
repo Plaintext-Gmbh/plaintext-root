@@ -1,0 +1,71 @@
+<!--/* Karten 1063, 2425, 3448: alle Schlüssel. Ein Geheimnis verlässt den Server nicht (Geheim), hier steht nur, ob eines gesetzt ist. */-->
+<section th:fragment="schluessel" id="schluessel" hx-target="#schluessel" hx-select="#schluessel" hx-select-oob="#einst-hinweis" xmlns:th="http://www.thymeleaf.org">
+    <div class="pt-reihe">
+        <form method="post" th:action="@{${adresse}}" class="pt-reihe" role="search">
+            <input type="hidden" name="aktion" value="suchen"/>
+            <input type="search" id="suche" name="suche" maxlength="200" autocomplete="off" th:value="${suche}" th:placeholder="${i18n.text('Suchen...')}" th:aria-label="${i18n.text('Suche in Schlüssel, Wert und Beschreibung')}"/>
+            <button class="pt-knopf pt-knopf-leise" id="suchen"><i class="pi pi-search" aria-hidden="true"></i> <span th:text="${i18n.text('Suchen')}"></span></button>
+        </form>
+        <a class="pt-knopf" id="neuerEintrag" th:href="@{${adresse}(neu)}"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Neue Einstellung')}"></span></a>
+    </div>
+
+    <div th:replace="~{huelle/tabelle :: tabelle(${schluessel}, ~{:: zelle})}">
+        <th:block th:fragment="zelle" th:switch="${spalte.schluessel}">
+            <th:block th:case="'schluessel'"><a th:href="@{${adresse}(eintrag=${zeile.id})}" th:text="${zeile.key}"></a> <small th:if="${zeile.vorgabe}" th:text="|(${i18n.text('Vorgabe des Moduls')})|"></small></th:block>
+            <th:block th:case="'wert'"><em th:if="${zeile.geheim}" th:text="${zeile.gesetzt ? i18n.text('gesetzt, verborgen') : i18n.text('(leer)')}"></em><div th:unless="${zeile.geheim}" class="pt-code pt-einst-wert" th:text="${zeile.wert}"></div></th:block>
+            <th:block th:case="'mandat'"><span th:text="${zeile.mandat}"></span> <small th:if="${zeile.global}" class="pt-text-ok" th:text="|(${i18n.text('gilt für alle Mandanten')})|"></small></th:block>
+            <span th:case="'geaendert'" th:text="${zeile.geaendert} ? ${#temporals.format(zeile.geaendert, 'dd.MM.yyyy HH:mm')}"></span>
+        </th:block>
+    </div>
+
+    <!--/* Karte 2425 PR C: nur schreiben, nie lesen; der Wert liegt im Secret-Store, in settings steht der Verweis. */-->
+    <form id="speicherGeheimnis" method="post" th:action="@{${adresse}}">
+        <h3 th:text="${i18n.text('Geheimnis eines Speichers setzen (nur schreiben)')}"></h3>
+        <div class="pt-formular">
+            <label for="speicher" th:text="${i18n.text('Speicher')}"></label><input type="text" id="speicher" name="speicher" required autocomplete="off" placeholder="files" th:value="${speicher}"/>
+            <label for="feld" th:text="${i18n.text('Feld')}"></label><input type="text" id="feld" name="feld" required autocomplete="off" th:value="${feld ?: 'passwort'}"/>
+            <label for="geheimnis" th:text="${i18n.text('Wert')}"></label><input type="password" id="geheimnis" name="geheimnis" required autocomplete="new-password"/>
+        </div>
+        <div class="pt-knopfleiste"><button class="pt-knopf" name="aktion" value="geheimnis" id="geheimnisSetzen"><i class="pi pi-lock" aria-hidden="true"></i> <span th:text="${i18n.text('Geheimnis setzen')}"></span></button></div>
+    </form>
+
+    <th:block th:if="${eingabe}"><dialog th:replace="~{huelle/bausteine :: dialog(${i18n.text('Einstellung Details')}, @{${adresse}}, ~{:: #eintrag})}">
+        <div id="eintrag" th:with="e=${eingabe}">
+            <form id="eintragFormular" method="post" th:action="@{${adresse}}">
+                <input type="hidden" name="aktion" value="eintrag"/><input type="hidden" name="id" th:value="${e.id}"/><input type="hidden" name="stand" th:value="${e.stand}"/>
+                <div class="pt-formular">
+                    <label for="key" th:text="${i18n.text('Schlüssel')}"></label>
+                    <input type="text" id="key" name="key" required maxlength="500" autocomplete="off" th:value="${e.key}" th:readonly="${!e.neu}"/>
+                    <label for="mandat" th:text="${i18n.text('Mandat')}"></label>
+                    <span><input type="text" id="mandat" name="mandat" required maxlength="100" autocomplete="off" list="mandate" th:value="${e.mandat}"/><datalist id="mandate"><option th:each="m : ${mandate}" th:value="${m}"></option></datalist></span>
+                    <label for="typ" th:text="${i18n.text('Typ')}"></label>
+                    <select id="typ" name="typ"><option th:each="t : ${typen}" th:value="${t}" th:text="${t}" th:selected="${t == e.typ}"></option></select>
+                </div>
+                <th:block th:if="${verborgen}">
+                    <div class="pt-formular">
+                        <label for="wert" th:text="${i18n.text('Neuer Wert')}"></label>
+                        <textarea id="wert" name="wert" rows="3" maxlength="5000" class="pt-einst-verdeckt" autocomplete="off" spellcheck="false" aria-describedby="wert-text"></textarea>
+                    </div>
+                    <small id="wert-text" th:text="${i18n.text('Der Wert ist geheim und wird nicht angezeigt. Leer lassen: Er bleibt, wie er ist.')}"></small>
+                    <label class="pt-haken"><input type="checkbox" id="leeren" name="leeren" value="true" th:checked="${e.leeren}"/> <span th:text="${i18n.text('Wert leeren')}"></span></label>
+                </th:block>
+                <!--/* Je Typ ein Feld, einstellungen.css zeigt das zum gewählten Typ. */-->
+                <th:block th:unless="${verborgen}">
+                    <div class="pt-formular" data-einst-typ="TEXT"><label for="wert" th:text="${i18n.text('Wert')}"></label><textarea id="wert" name="wert" rows="4" maxlength="5000" th:text="${e.wert}"></textarea></div>
+                    <div class="pt-formular" data-einst-typ="INTEGER"><label for="zahl" th:text="${i18n.text('Wert')}"></label><input type="text" id="zahl" name="zahl" inputmode="numeric" autocomplete="off" th:value="${e.zahl}" th:placeholder="${i18n.text('Ganze Zahl eingeben')}"/></div>
+                    <div class="pt-formular" data-einst-typ="BOOLEAN"><label for="an" th:text="${i18n.text('Wert')}"></label><span class="pt-haken"><input type="checkbox" id="an" name="an" value="true" th:checked="${e.an}"/> <span th:text="${i18n.text('Ja')}"></span></span></div>
+                    <div class="pt-formular" data-einst-typ="DATE"><label for="datum" th:text="${i18n.text('Wert')}"></label><input type="text" id="datum" name="datum" maxlength="16" autocomplete="off" th:value="${e.datum}" th:placeholder="${i18n.text('TT.MM.JJJJ HH:MM')}"/></div>
+                </th:block>
+                <div class="pt-formular"><label for="beschreibung" th:text="${i18n.text('Beschreibung')}"></label><textarea id="beschreibung" name="beschreibung" rows="3" maxlength="1000" th:text="${e.beschreibung}"></textarea></div>
+            </form>
+            <form th:unless="${e.neu}" id="eintragLoeschen" method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('Einstellung wirklich löschen?')}">
+                <input type="hidden" name="aktion" value="eintrag-loeschen"/><input type="hidden" name="key" th:value="${#strings.substringAfter(e.id, '|')}"/><input type="hidden" name="mandat" th:value="${#strings.substringBefore(e.id, '|')}"/>
+            </form>
+            <div class="pt-reihe">
+                <button th:unless="${e.neu}" form="eintragLoeschen" class="pt-knopf pt-knopf-gefahr" id="loeschen"><i class="pi pi-trash" aria-hidden="true"></i> <span th:text="${i18n.text('Löschen')}"></span></button>
+                <a class="pt-knopf pt-knopf-leise" data-pt-schliessen th:href="@{${adresse}}" th:text="${i18n.text('Abbrechen')}"></a>
+                <button form="eintragFormular" class="pt-knopf" id="eintragSpeichern"><i class="pi pi-check" aria-hidden="true"></i> <span th:text="${i18n.text('Speichern')}"></span></button>
+            </div>
+        </div>
+    </dialog></th:block>
+</section>
