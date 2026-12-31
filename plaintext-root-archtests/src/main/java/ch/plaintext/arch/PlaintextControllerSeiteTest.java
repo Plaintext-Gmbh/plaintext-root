@@ -52,8 +52,11 @@ class PlaintextControllerSeiteTest {
     private static final Set<String> BAUSTEINE = Set.of("ch.plaintext.boot.web.Blatt", "ch.plaintext.boot.web.Formular",
             "ch.plaintext.boot.web.Meldung");
 
-    /** Pages of root in the header instead of the menu, as in the allowlist of the {@code PageAccessGuardService}. */
-    private static final Set<String> OHNE_MENUE = Set.of("myuser.html", "useradmin.html");
+    /**
+     * Pages of root without a menu entry: {@code myuser} and {@code useradmin} are in the header, the two of the menu control belong to
+     * {@code mandatemenu} (alias and allowlist of the {@code PageAccessGuardService}).
+     */
+    private static final Set<String> OHNE_MENUE = Set.of("myuser.html", "useradmin.html", "mandatemenudetail.html", "menuesteuerung-anleitung.html");
 
     @ArchTest
     static final ArchRule controllerSeitenSindGeschuetzt = classes()

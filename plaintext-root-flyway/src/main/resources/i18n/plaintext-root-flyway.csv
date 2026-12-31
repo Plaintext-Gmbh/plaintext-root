@@ -41,3 +41,15 @@ Bestätigung;it;Conferma
 Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;en;Really delete the migration entry of version %1? This cannot be undone.
 Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;fr;Vraiment supprimer l'entrée de migration de la version %1? Cette action est irréversible.
 Migrationseintrag der Version %1 wirklich löschen? Das lässt sich nicht rückgängig machen.;it;Eliminare davvero la voce di migrazione della versione %1? L'operazione non può essere annullata.
+Ja;en;Yes
+Ja;fr;Oui
+Ja;it;Sì
+Nein;en;No
+Nein;fr;Non
+Nein;it;No
+Migrationseintrag gelöscht;en;Migration entry deleted
+Migrationseintrag gelöscht;fr;Entrée de migration supprimée
+Migrationseintrag gelöscht;it;Voce di migrazione eliminata
+Der Migrationseintrag wurde nicht gelöscht.;en;The migration entry was not deleted.
+Der Migrationseintrag wurde nicht gelöscht.;fr;L'entrée de migration n'a pas été supprimée.
+Der Migrationseintrag wurde nicht gelöscht.;it;La voce di migrazione non è stata eliminata.

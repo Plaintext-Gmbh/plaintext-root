@@ -17,7 +17,9 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     parent = "Root",
     order = 100,
     icon = "pi pi-database",
-    roles = {"ROOT"}
+    roles = {"ROOT"},
+    moduleId = "root", // the key it already has from its parent menu: a new one could lock the page
+    menuId = "root_flyway" // the id derived so far, ROLE_MENU roles and placements refer to it
 )
 public class FlywayMenu {
 

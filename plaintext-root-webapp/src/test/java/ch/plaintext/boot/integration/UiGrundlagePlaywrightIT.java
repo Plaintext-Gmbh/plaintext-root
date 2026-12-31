@@ -25,6 +25,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -68,6 +69,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 )
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Import(beispiel.BlaetternProbe.class) // bean of a test page under nosec/
 class UiGrundlagePlaywrightIT {
 
     private static final String BENUTZER = "pw-uigrundlage";
@@ -407,7 +409,7 @@ class UiGrundlagePlaywrightIT {
     @DisplayName("Oberer Paginator unter der Tabellenleiste: Blaettern mit der Maus und das Regler-Symbol gehen")
     void obererPaginatorBleibtBedienbar() {
         Page page = oeffne("light", 1440, 900);
-        page.navigate(url("/i18n-translations.html"));
+        page.navigate(url("/nosec/blaettern-probe.xhtml"));
         Locator oben = page.locator("[id='fm:tbl_paginator_top']");
         oben.waitFor();
 

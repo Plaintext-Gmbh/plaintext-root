@@ -332,8 +332,8 @@ class StartseitenSchleifeChainTest {
         assertEquals(403, get("/admin-einstellungen.html", login(benutzer("")), MediaType.TEXT_HTML_VALUE).getStatusCode().value());
         String seite = get("/admin-einstellungen.html", admin, MediaType.TEXT_HTML_VALUE).getBody();
         assertNotNull(seite);
-        assertTrue(seite.contains("fm:farbe") && !seite.contains("nurRoot"), "ADMIN sieht die Bereiche von ROOT nicht");
-        assertTrue(get("/admin-einstellungen.html", login(benutzer("", "root")), MediaType.TEXT_HTML_VALUE).getBody().contains("nurRoot:footerText"));
+        assertTrue(seite.contains("id=\"farbe\"") && !seite.contains("nurRoot"), "ADMIN sieht die Bereiche von ROOT nicht");
+        assertTrue(get("/admin-einstellungen.html", login(benutzer("", "root")), MediaType.TEXT_HTML_VALUE).getBody().contains("id=\"footerText\""));
     }
 
     @Test
@@ -350,7 +350,7 @@ class StartseitenSchleifeChainTest {
         ResponseEntity<String> maske = get("/setup.html", root, MediaType.TEXT_HTML_VALUE);
         assertEquals(200, maske.getStatusCode().value());
         assertNotNull(maske.getBody());
-        assertTrue(maske.getBody().contains("fm:sprachen:text_it"), "Textfeld je Sprache");
+        assertTrue(maske.getBody().contains("id=\"text_it\""), "Textfeld je Sprache");
         assertTrue(menueLinks(maske.getBody()).contains("setup.html"));
     }
 

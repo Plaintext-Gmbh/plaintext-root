@@ -113,17 +113,17 @@ class AnmeldeSchalterPlaywrightIT {
         assertThat(gast.locator("#login-weg-passkey")).hasCount(0);
 
         root.click(schalter("passkeyLoginEnabled"));
-        assertThat(root.locator("#fm\\:passkeyHinweis")).isVisible();
-        assertThat(root.locator("#fm\\:passkeyAdresse")).hasValue("https://vorschlag.example.com");
-        assertThat(root.locator("#fm\\:passkeyLoginEnabled_input")).not().isChecked();
-        root.fill("#fm\\:passkeyAdresse", "http://192.0.2.7");
-        root.click("#fm\\:passkeySpeichern");
-        assertThat(root.locator(".ui-growl-item").first()).containsText("öffentliche Adresse");
+        assertThat(root.locator("#passkeyHinweis")).isVisible();
+        assertThat(root.locator("#passkeyAdresse")).hasValue("https://vorschlag.example.com");
+        assertThat(root.locator("#passkeyLoginEnabled")).not().isChecked();
+        root.fill("#passkeyAdresse", "http://192.0.2.7");
+        root.click("#passkeySpeichern");
+        assertThat(root.locator("#einst-hinweis")).containsText("öffentliche Adresse");
         assertNull(settings.getString(SettingsKeys.LOGIN_PASSKEY_ADRESSE, "global"));
 
-        root.fill("#fm\\:passkeyAdresse", "http://localhost:" + port);
-        root.click("#fm\\:passkeySpeichern");
-        assertThat(root.locator("#fm\\:passkeyLoginEnabled_input")).isChecked();
+        root.fill("#passkeyAdresse", "http://localhost:" + port);
+        root.click("#passkeySpeichern");
+        assertThat(root.locator("#passkeyLoginEnabled")).isChecked();
         assertEquals("http://localhost:" + port, settings.getString(SettingsKeys.LOGIN_PASSKEY_ADRESSE, "global"));
         gast.navigate(url("/login.html"));
         assertThat(gast.locator("#login-weg-passkey")).isVisible();
@@ -150,15 +150,15 @@ class AnmeldeSchalterPlaywrightIT {
         // another address: the page names the passkeys that die and the other host, nothing is saved before «Trotzdem»
         root.navigate(url("/setup.html"));
         root.locator("summary").getByText("Anmeldung", new com.microsoft.playwright.Locator.GetByTextOptions().setExact(true)).click();
-        root.click("#fm\\:passkeyAendern");
-        root.fill("#fm\\:passkeyNeueAdresse", "https://app.example.com");
-        root.click("#fm\\:passkeyNeueSpeichern");
-        assertThat(root.locator("#fm\\:passkeyNeu")).containsText("nicht mehr funktionieren: 1");
-        assertThat(root.locator("#fm\\:passkeyNeu")).containsText("unter einer anderen Adresse");
+        root.click("#passkeyAendern > summary");
+        root.fill("#passkeyAdresse", "https://app.example.com");
+        root.click("#passkeySpeichern");
+        assertThat(root.locator("#passkeyAendern")).containsText("nicht mehr funktionieren: 1");
+        assertThat(root.locator("#passkeyAendern")).containsText("unter einer anderen Adresse");
         bild(root, "passkey-rueckfrage", "light", 1440);
         assertEquals("http://localhost:" + port, settings.getString(SettingsKeys.LOGIN_PASSKEY_ADRESSE, "global"));
-        root.click("#fm\\:passkeyNeueTrotzdem");
-        assertThat(root.locator("#fm\\:wege")).containsText("Gilt nur unter der Adresse app.example.com");
+        root.click("#passkeySpeichern");
+        assertThat(root.locator("#wege")).containsText("Gilt nur unter der Adresse app.example.com");
         assertEquals("https://app.example.com", settings.getString(SettingsKeys.LOGIN_PASSKEY_ADRESSE, "global"));
     }
 
@@ -167,21 +167,20 @@ class AnmeldeSchalterPlaywrightIT {
         when(sender.listGlobalAccounts()).thenReturn(List.of());
         Page root = einstellungen("as-root-mail", "light", 1440);
         root.click(schalter("emailLoginEnabled"));
-        assertThat(root.locator("#fm\\:mailKontoHinweis_emailLogin a[href='mailbox-konten.html']")).isVisible();
-        assertThat(root.locator("#fm\\:emailLoginEnabled_input")).not().isChecked();
+        assertThat(root.locator("#mailkonto-EMAIL a[href='/mailbox-konten.html']")).isVisible();
+        assertThat(root.locator("#emailLoginEnabled")).not().isChecked();
 
         when(sender.listGlobalAccounts()).thenReturn(List.of(new SystemMailAccount(7L, "Versand", "post@example.com")));
         root.click(schalter("emailLoginEnabled"));
-        root.click("#fm\\:mailkontoWahl_emailLogin");
-        root.locator("#fm\\:mailkontoWahl_emailLogin_panel li").getByText("Versand").click();
-        root.click("#fm\\:mailkontoSpeichern_emailLogin");
-        assertThat(root.locator("#fm\\:emailLoginEnabled_input")).isChecked();
-        assertThat(root.locator("#fm\\:systemMailAccountId")).containsText("Versand");
+        root.selectOption("#mailkontoWahl-EMAIL", "7");
+        root.click("#mailkontoSpeichern-EMAIL");
+        assertThat(root.locator("#emailLoginEnabled")).isChecked();
+        assertThat(root.locator("#systemMailAccountId")).hasValue("7");
         Page gast = browser.newContext().newPage();
         gast.navigate(url("/login.html"));
         assertThat(gast.locator("#login-weg-email")).isVisible();
         root.click(schalter("emailLoginEnabled"));
-        assertThat(root.locator(".ui-growl-item").last()).containsText("Ausgeschaltet");
+        assertThat(root.locator("#einst-hinweis")).containsText("Ausgeschaltet");
         gast.navigate(url("/login.html"));
         assertThat(gast.locator("#login-weg-email")).hasCount(0);
     }
@@ -193,17 +192,17 @@ class AnmeldeSchalterPlaywrightIT {
         Page root = einstellungen("as-root-vorwahl", "light", 1440);
         for (String adresse : List.of("/setup.html", "/setup.html?mailkonto=8")) {
             root.navigate(url(adresse));
-            assertThat(root.locator("#fm\\:systemMailAccountId")).not().isVisible();
-            assertThat(root.locator("#fm\\:systemMailAccountId_label")).hasText("-- Auswählen --");   // the box itself also holds the text of all options
+            assertThat(root.locator("#systemMailAccountId")).not().isVisible();
+            assertThat(root.locator("#systemMailAccountId")).hasValue("");
         }
         root.navigate(url("/setup.html?mailkonto=7"));
-        assertThat(root.locator("#fm\\:systemMailAccountId")).isVisible();
-        assertThat(root.locator("#fm\\:systemMailAccountId_label")).hasText("Versand (post@example.com)");
-        assertThat(root.locator("#fm\\:anmeldung")).containsText("Es gilt erst nach «Speichern»");
+        assertThat(root.locator("#systemMailAccountId")).isVisible();
+        assertThat(root.locator("#systemMailAccountId option:checked")).hasText("Versand (post@example.com)");
+        assertThat(root.locator("#anmeldung")).containsText("Es gilt erst nach «Speichern»");
         assertNull(setup.getSystemMailAccountId());
 
-        root.click("#fm\\:anmeldungSpeichern");
-        assertThat(root.locator("#fm\\:anmeldung")).not().containsText("Es gilt erst nach «Speichern»");
+        root.click("#anmeldungSpeichern");
+        assertThat(root.locator("#anmeldung")).not().containsText("Es gilt erst nach «Speichern»");
         assertEquals(7L, setup.getSystemMailAccountId());
     }
 
@@ -217,11 +216,11 @@ class AnmeldeSchalterPlaywrightIT {
         });
         Page root = einstellungen("as-unter@example.com", "light", 1440);
         root.click(schalter("selfRegistrationEnabled"));
-        assertThat(root.locator(".ui-growl-item").last()).containsText("Eingeschaltet");
+        assertThat(root.locator("#einst-hinweis")).containsText("Eingeschaltet");
         root.click(schalter("passwordResetLinkEnabled"));
         root.waitForCondition(() -> setup.isPasswordResetLinkEnabled("default"));
         bild(root, "unterpunkte-passwort", "light", 1440);
-        assertThat(root.locator("#fm\\:registrierungEmail")).hasCount(0);
+        assertThat(root.locator("#registrierungEmail")).hasCount(0);
     }
 
     @ParameterizedTest(name = "{0} {1}px")
@@ -231,12 +230,12 @@ class AnmeldeSchalterPlaywrightIT {
         Page root = einstellungen("as-" + modus + breite, modus, breite);
         for (String weg : List.of("passkey", "email", "oidc")) {
             root.click(schalter(weg + "LoginEnabled"));
-            String hinweis = "email".equals(weg) ? "mailKontoHinweis_emailLogin" : weg + "Hinweis";
-            assertThat(root.locator("#fm\\:" + hinweis)).isVisible();
-            assertThat(root.locator("#fm\\:" + weg + "LoginEnabled_input")).not().isChecked();
+            String hinweis = "email".equals(weg) ? "mailkonto-EMAIL" : weg + "Hinweis";
+            assertThat(root.locator("#" + hinweis)).isVisible();
+            assertThat(root.locator("#" + weg + "LoginEnabled")).not().isChecked();
             assertEquals("", root.evaluate("""
                     [...document.querySelectorAll('.pt-einst, .pt-einst *')]
-                        .filter(e => e.checkVisibility() && !e.closest('.ui-datatable') && e.getBoundingClientRect().right > innerWidth + 1)
+                        .filter(e => e.checkVisibility() && !e.closest('.pt-ts') && e.getBoundingClientRect().right > innerWidth + 1)
                         .map(e => e.tagName + '.' + e.className).join(' ')"""), weg);
             bild(root, weg, modus, breite);
         }
@@ -254,16 +253,16 @@ class AnmeldeSchalterPlaywrightIT {
         nurOpenId("nur-openid@example.com");
         jdbc.update("UPDATE my_user_entity SET gesperrt = TRUE WHERE id = ?", nurOpenId("zu@example.com").getId());
         Page root = einstellungen("as-nur-" + modus + breite, modus, breite);
-        assertThat(root.locator("#fm\\:ausgenommen_email")).hasCount(0);
+        assertThat(root.locator("#ausgenommen-EMAIL")).hasCount(0);
         root.click(schalter("passkeyLoginEnabled"));
-        assertThat(root.locator(".ui-growl-item").last()).containsText("Eingeschaltet"); // the answer draws the switches anew
+        assertThat(root.locator("#einst-hinweis")).containsText("Eingeschaltet"); // the answer draws the switches anew
         root.click(schalter("emailLoginEnabled"));
-        assertThat(root.locator("#fm\\:ausgenommen_email strong")).containsText(": 1");
-        assertThat(root.locator("#fm\\:ausgenommen_email li")).hasText("nur-openid@example.com (alpha)");
-        assertThat(root.locator("#fm\\:ausgenommen_passkey")).hasCount(0);
+        assertThat(root.locator("#ausgenommen-EMAIL strong")).containsText(": 1");
+        assertThat(root.locator("#ausgenommen-EMAIL li")).hasText("nur-openid@example.com (alpha)");
+        assertThat(root.locator("#ausgenommen-PASSKEY")).hasCount(0);
         bild(root, "ausgenommen", modus, breite);
 
-        root.click("#fm\\:ausgenommen_email a");
+        root.click("#ausgenommen-EMAIL a");
         assertThat(root.locator("#username")).isVisible();
         assertThat(root.locator("#username")).hasValue("nur-openid@example.com");
         assertThat(root.locator("#passwordless")).isChecked();
@@ -317,12 +316,12 @@ class AnmeldeSchalterPlaywrightIT {
     }
 
     private static String schalter(String id) {
-        return "#fm\\:" + id + " .ui-toggleswitch-slider";
+        return "#" + id;
     }
 
     private static void bild(Page seite, String name, String modus, int breite) {
         seite.waitForTimeout(400);
-        seite.locator("#fm\\:wege").screenshot(new com.microsoft.playwright.Locator.ScreenshotOptions()
+        seite.locator("#wege").screenshot(new com.microsoft.playwright.Locator.ScreenshotOptions()
                 .setPath(Path.of("target/anmeldeschalter", name + "-" + modus + "-" + breite + ".png")));
     }
 

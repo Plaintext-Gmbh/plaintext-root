@@ -1,0 +1,21 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:pt="http://plaintext.ch/ui"
+                xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
+    <!-- Karte 3448: test page for the bar of pt:tableSettings above the upper paginator; until then the test used the translations.
+         Bean: beispiel.BlaetternProbe -->
+    <ui:define name="content">
+        <h:form id="fm">
+            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <pt:tableSettings anzeige="#{blaetternProbe.anzeige}" tabelle=":fm:tbl"/>
+            <p:dataTable id="tbl" var="zahl" value="#{blaetternProbe.zahlen}" rowKey="#{zahl}" emptyMessage="-"
+                         paginator="#{blaetternProbe.anzeige.paginator}" paginatorPosition="#{blaetternProbe.anzeige.paginatorPosition}"
+                         rows="#{blaetternProbe.anzeige.rows}" reflow="true" styleClass="pt-tabelle">
+                <p:column headerText="#{i18n.t('Zahl')}" width="#{blaetternProbe.anzeige.breite('zahl')}">
+                    <h:outputText value="#{zahl}"/>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>

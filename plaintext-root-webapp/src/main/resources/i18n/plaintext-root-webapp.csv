@@ -702,6 +702,16 @@ Entfernen Sie die Adresse zuerst.;en;Remove the address first.
 Entfernen Sie die Adresse zuerst.;fr;Supprimez d’abord l’adresse.
 Entfernen Sie die Adresse zuerst.;it;Rimuovete prima l’indirizzo.
 
+# Karte 3448: Mandate ohne JSF
+Diesen Benutzer gibt es nicht mehr.;en;This user no longer exists.
+Diesen Benutzer gibt es nicht mehr.;fr;Cet utilisateur n'existe plus.
+Diesen Benutzer gibt es nicht mehr.;it;Questo utente non esiste più.
+Das Mandat dieses Benutzers wurde inzwischen geändert.;en;The tenant of this user has been changed in the meantime.
+Das Mandat dieses Benutzers wurde inzwischen geändert.;fr;Le mandant de cet utilisateur a été modifié entre-temps.
+Das Mandat dieses Benutzers wurde inzwischen geändert.;it;Il mandante di questo utente è stato modificato nel frattempo.
+Dieses Mandat gibt es nicht.;en;This tenant does not exist.
+Dieses Mandat gibt es nicht.;fr;Ce mandant n'existe pas.
+Dieses Mandat gibt es nicht.;it;Questo mandante non esiste.
 # Karte 3388: Login-Seite mit Knöpfen je Anmeldeweg
 Wie möchten Sie sich anmelden?;en;How would you like to sign in?
 Wie möchten Sie sich anmelden?;fr;Comment souhaitez-vous vous connecter ?

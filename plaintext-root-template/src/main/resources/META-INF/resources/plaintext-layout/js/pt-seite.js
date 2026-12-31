@@ -22,6 +22,7 @@
         ein.type = 'text';
         ein.id = basis;
         ein.autocomplete = 'off';
+        ein.placeholder = (sel.querySelector('option[value=""]') || {text: ''}).text; // was ohne Wahl gilt
         ein.required = sel.required;
         sel.required = false;
         liste.id = basis + '-liste';
@@ -189,10 +190,11 @@
 
     // Sitzung abgelaufen, kein Zugriff oder JSF-Seite: die Antwort hat kein #inhalt, also richtig dorthin gehen.
     document.addEventListener('htmx:beforeSwap', function (e) {
-        var x = e.detail.xhr, id = e.detail.target.id;
-        if (x.status < 400 && (id === 'inhalt' || id === 'pt-glocke') && x.responseText.indexOf('id="' + id + '"') < 0) {
+        // Karte 3448: verlangt ist die eigene id des Ziels und, bei jedem Teil der Seite (auch ohne id, etwa tbody), #inhalt.
+        var x = e.detail.xhr, ziel = e.detail.target, ids = [ziel.id, ziel.closest('#inhalt') && 'inhalt'];
+        if (x.status < 400 && ids.some(function (id) { return id && x.responseText.indexOf('id="' + id + '"') < 0; })) {
             e.detail.shouldSwap = false;
-            if (id === 'inhalt') { window.location.assign(x.responseURL); }
+            if (ziel.id !== 'pt-glocke') { window.location.assign(x.responseURL); }
         }
     });
 

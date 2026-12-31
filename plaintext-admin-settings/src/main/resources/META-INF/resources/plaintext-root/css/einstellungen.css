@@ -7,13 +7,14 @@
 .pt-einst-zeile { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem 1rem; padding: 1rem 0; }
 .pt-einst-zeile + .pt-einst-zeile, .pt-einst-vorschau + .pt-einst-zeile { border-top: 1px solid var(--pt-flaeche-rand); }
 .pt-einst-zeile > div:first-child { flex: 1 1 16rem; }
-.pt-einst-zeile > .ui-selectonemenu { flex: 0 1 20rem; min-width: 0; }
-.pt-einst .pt-karte > h2 + label { display: block; margin-top: 1rem; }
-.pt-einst summary { position: relative; min-height: 44px; padding-right: 2rem; cursor: pointer; list-style: none; }
-.pt-einst summary::-webkit-details-marker { display: none; }
-.pt-einst summary::after { content: ""; position: absolute; top: .5rem; right: .5rem; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.pt-einst details[open] > summary { margin-bottom: 1rem; }
-.pt-einst details[open] > summary::after { transform: rotate(225deg); }
+.pt-einst-zeile > :is(select, span) { flex: 0 1 20rem; min-width: 0; }
+.pt-einst-zeile > span > select { box-sizing: border-box; width: 100%; }
+.pt-einst .pt-knopfleiste { margin-top: 1rem; }
+.pt-einst details.pt-karte > summary { position: relative; min-height: 44px; padding-right: 2rem; cursor: pointer; list-style: none; }
+.pt-einst details.pt-karte > summary::-webkit-details-marker { display: none; }
+.pt-einst details.pt-karte > summary::after { content: ""; position: absolute; top: .5rem; right: .5rem; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.pt-einst details.pt-karte[open] > summary { margin-bottom: 1rem; }
+.pt-einst details.pt-karte[open] > summary::after { transform: rotate(225deg); }
 /* Karte 3425: was einem Weg fehlt, mit dem Feld gleich am Schalter. */
 .pt-einst .pt-einst-unter { margin-left: 1.5rem; }
 .pt-einst .pt-einst-hinweis { margin: .75rem 0 0; }
@@ -22,22 +23,21 @@
 .pt-einst .pt-einst-hinweis small { color: inherit; margin: .25rem 0 .5rem; }
 .pt-einst .pt-einst-hinweis a { color: inherit; text-decoration: underline; }
 .pt-einst .pt-einst-konten { margin: 0; padding-left: 1.25rem; max-height: 12rem; overflow-y: auto; overflow-wrap: anywhere; }
-.pt-einst .pt-einst-hinweis .ui-inputfield, .pt-einst .pt-einst-hinweis .ui-selectonemenu { width: 100%; max-width: 26rem; margin-bottom: .5rem; }
+.pt-einst .pt-einst-hinweis :is(input, select) { box-sizing: border-box; display: block; width: 100%; max-width: 26rem; margin-bottom: .5rem; }
 .pt-einst-root { margin: 1.5rem 0 .5rem; color: var(--pt-text-color-secondary); }
 /* Auswahl als Pillen: die Farbe steht im Kreis des Knopfs, die gewählte hat einen Rand in der Farbe der Seite. */
-.pt-einst .pt-einst-farben { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
-.pt-einst .pt-einst-farben > div { display: flex; align-items: center; min-height: 44px; padding: 0 .9rem 0 .6rem; border: 2px solid var(--pt-flaeche-rand); border-radius: 22px; }
-.pt-einst .pt-einst-farben > div:has(input:checked) { border-color: var(--pt-primary-color); }
-.pt-einst .pt-einst-farben > div label { margin: 0; padding: .6rem 0 .6rem .4rem; font-weight: 400; cursor: pointer; }
-.pt-einst .pt-einst-farben > div:has(input:checked) label { font-weight: 600; }
-.pt-einst .pt-einst-farben .ui-radiobutton .ui-radiobutton-box { border-color: transparent; background: var(--pt-einst-kreis, var(--pt-primary-color)); }
-.pt-einst .pt-einst-farben .ui-radiobutton-icon { visibility: hidden; }
+.pt-einst .pt-einst-farben { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; padding: 0; border: 0; min-width: 0; }
+.pt-einst .pt-einst-farben legend { margin-bottom: .5rem; padding: 0; font-weight: 600; }
+.pt-einst .pt-einst-farben label { display: flex; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .9rem 0 .6rem; border: 2px solid var(--pt-flaeche-rand); border-radius: 22px; font-weight: 400; cursor: pointer; }
+.pt-einst .pt-einst-farben label:has(:checked) { border-color: var(--pt-akzent); font-weight: 600; }
+.pt-einst .pt-einst-farben label:has(:focus-visible) { outline: 2px solid var(--pt-akzent); outline-offset: 1px; }
+.pt-einst #farbe input { appearance: none; border: 0; border-radius: 50%; background: var(--pt-einst-kreis, var(--pt-akzent)); }
 /* Ist die Seite selbst schon anders gefärbt, kennt sie die Vorgabe der App nicht: neutral statt falsch. */
-.pt-einst .pt-einst-andere > div { --pt-einst-kreis: var(--pt-flaeche-rand); }
-.pt-einst .pt-einst-farben > div:has(input[value=green]) { --pt-einst-kreis: #2E7D32; }
-.pt-einst .pt-einst-farben > div:has(input[value=blue]) { --pt-einst-kreis: #2196F3; }
-.pt-einst .pt-einst-farben > div:has(input[value=orange]) { --pt-einst-kreis: #FF9800; }
-.pt-einst .pt-einst-farben > div:has(input[value=eigene]) { --pt-einst-kreis: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }
+.pt-einst .pt-einst-andere label { --pt-einst-kreis: var(--pt-flaeche-rand); }
+.pt-einst #farbe label:has(input[value=green]) { --pt-einst-kreis: #2E7D32; }
+.pt-einst #farbe label:has(input[value=blue]) { --pt-einst-kreis: #2196F3; }
+.pt-einst #farbe label:has(input[value=orange]) { --pt-einst-kreis: #FF9800; }
+.pt-einst #farbe label:has(input[value=eigene]) { --pt-einst-kreis: conic-gradient(red, yellow, lime, aqua, blue, magenta, red); }
 .pt-einst-vorschau { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding: .75rem 0; }
 .pt-einst-vorschau input[type=color] { width: 44px; height: 44px; margin-left: .5rem; padding: 0; border: 0; background: none; vertical-align: middle; cursor: pointer; }
 .pt-einst-muster { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
@@ -47,10 +47,13 @@
 .pt-einst-hell { background: #f8f9fa; }
 .pt-einst-dunkel { background: #1e1e2f; }
 .pt-einst-logo { max-width: 100%; object-fit: contain; }
-/* Beschriftung und Feld nebeneinander, auf dem Handy untereinander (Wunsch Daniel, 29.08.2026). */
-.setup-grid.ui-panelgrid-blank .ui-panelgrid-cell { padding: 6px 8px; }
-.setup-grid .setup-label, .setup-grid .setup-field { display: flex; align-items: center; }
-@media screen and (max-width: 767px) {
-    .setup-grid .setup-label { padding-bottom: 0; }
-    .setup-grid .setup-field { padding-top: 2px; padding-bottom: 12px; }
-}
+/* Erweitert: ein langer Wert streckt die Zeile nicht, der Dialog zeigt ihn ganz. */
+.pt-einst-wert { max-height: 7rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pt-einst-verdeckt { -webkit-text-security: disc; }
+.pt-einst #eintragFormular > .pt-formular { margin-bottom: .5rem; }
+.pt-einst #mandat { box-sizing: border-box; width: 100%; }
+.pt-einst [data-einst-typ] { display: none; }
+.pt-einst form:has(#typ :is([value=STRING], [value=LIST]):checked) [data-einst-typ=TEXT],
+.pt-einst form:has(#typ [value=INTEGER]:checked) [data-einst-typ=INTEGER],
+.pt-einst form:has(#typ [value=BOOLEAN]:checked) [data-einst-typ=BOOLEAN],
+.pt-einst form:has(#typ [value=DATE]:checked) [data-einst-typ=DATE] { display: grid; }

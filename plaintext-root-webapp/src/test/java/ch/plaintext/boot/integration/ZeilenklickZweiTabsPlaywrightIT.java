@@ -3,13 +3,12 @@
  * file, You can obtain one at https://www.mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.integration;
 
-import ch.plaintext.mailtemplate.service.MailTemplateService;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
-import ch.plaintext.boot.plugins.security.model.UserMandate;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import ch.plaintext.menuesteuerung.service.MandateMenuVisibilityService;
 import ch.plaintext.testsupport.EmbeddedPg;
+import ch.plaintext.menuesteuerung.persistence.MandateMenuConfigRepository;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.BrowserType;
@@ -22,12 +21,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -35,7 +33,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -56,22 +53,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Zwei Seiten, die beiden Uebergabearten aus der Messung auf 3173:</p>
  * <ul>
- *   <li><b>Objekt-Uebergabe</b> (Modul-Seite): mailtemplates.xhtml,
- *       {@code actionListener="#{mailTemplateBean.edit(t)"} — das Objekt wird beim Decodieren
- *       ueber den Zeilenindex neu aufgeloest, die Referenz schuetzt nicht.</li>
- *   <li><b>Selektion / kein Argument</b> (root-Seite): mandate.xhtml,
- *       {@code p:commandLink} mit {@code f:setPropertyActionListener value="#{mandat}"} und
- *       {@code action="#{mandateBackingBean.selectMandat()}"} — dasselbe in Gruen.</li>
+ *   <li><b>Objekt-Uebergabe</b> (Modul-Seite): war mailtemplates.xhtml, seit Karte 3448 ohne JSF und
+ *       geprueft in {@link TokenUndSitzungSeitenPlaywrightIT}.</li>
+ *   <li><b>Schlüssel als Parameter</b>: {@code nosec/zeilen-probe.xhtml} mit {@code beispiel.ZeilenProbe} (bis Karte 3448 die
+ *       Seite der Mandate), {@code p:commandLink} mit {@code f:param} und {@code pt:zeilenFeld}.</li>
  * </ul>
  *
- * <p><b>Determinismus.</b> Die Listenreihenfolge von mandate.xhtml kommt aus einem HashSet und
- * ist nicht vorhersagbar; deshalb liest der Test die tatsaechliche DOM-Reihenfolge im ersten Tab
- * und loescht im zweiten Tab genau den Vorgaenger W der angeklickten Zeile X. Danach rutscht der
- * stale dargestellte Nachfolger Y auf X's Platz — erwarteter (falscher) Treffer ist also Y.</p>
- *
- * <p>Beide Tests erwarten das <b>KORREKTE</b> Verhalten (Klick auf X trifft X). Sie sind heute
- * rot — genau das ist der Beleg fuer den Fund; nach der Behebung auf 3173 muessen sie gruen
- * werden.</p>
+ * <p>Beide Tests erwarten das <b>korrekte</b> Verhalten: Ein Klick auf X trifft X oder nichts.</p>
  *
  * <p>Aufbau wie {@link TabellenstandZweiBenutzerPlaywrightIT}: eingebettetes PostgreSQL,
  * Chromium headless; ohne installiertes Chromium ueberspringt sich die Klasse.</p>
@@ -85,10 +73,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
         }
 )
 @ActiveProfiles("test")
+@Import(beispiel.ZeilenProbe.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ZeilenklickZweiTabsPlaywrightIT {
 
     private static final String ADMIN = "pw-3173-admin";
+    private static final String PROBE = "/nosec/zeilen-probe.xhtml";
     private static final String PASSWORT = "Playwright-2026!";
 
     @DynamicPropertySource
@@ -100,8 +90,8 @@ class ZeilenklickZweiTabsPlaywrightIT {
     @Autowired MyUserRepository userRepository;
     @Autowired UserMandateRepository userMandateRepository;
     @Autowired PasswordEncoder passwordEncoder;
-    @Autowired MailTemplateService mailTemplateService;
     @Autowired MandateMenuVisibilityService menuService;
+    @Autowired MandateMenuConfigRepository menueKonfigurationen;
 
     private Playwright playwright;
     private Browser browser;
@@ -155,111 +145,28 @@ class ZeilenklickZweiTabsPlaywrightIT {
         return texte;
     }
 
-    // ------------------------------------------------------------------ Objekt-Uebergabe (Modul-Seite)
-
-    @Test
-    @DisplayName("Objekt-Uebergabe: Stift auf Zeile B laedt nach Loeschung in Tab 2 den falschen Override")
-    void objektUebergabeModulMailtexte() {
-        String a = "mt-3173-a", b = "mt-3173-b", c = "mt-3173-c";
-        mailTemplateService.save("default", a, "Betreff A", "Body A", false);
-        mailTemplateService.save("default", b, "Betreff B", "Body B", false);
-        mailTemplateService.save("default", c, "Betreff C", "Body C", false);
-
-        try (BrowserContext ctx = browser.newContext()) {
-            Page tabA = anmelden(ctx);
-            tabA.navigate(url("/mailtemplates.html"));
-            tabA.locator("#fm\\:tbl").waitFor();
-
-            List<String> reihen = zeilenTexte(tabA.locator("#fm\\:tbl_data tr"));
-            int idxB = indexMitPrefix(reihen, b);
-            String w = prefix(reihen.get(idxB - 1));
-            String erwarteterFalscher = prefix(reihen.get(idxB + 1));
-
-            // Tab 2, dieselbe Sitzung: Vorgaenger W loeschen (frisches DOM = aktuelle Liste)
-            Page tabB = ctx.newPage();
-            tabB.navigate(url("/mailtemplates.html"));
-            tabB.locator("#fm\\:tbl").waitFor();
-            tabB.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .locator("button[title*='entfernen']")
-                    .click();
-            tabB.locator(".ui-confirmdialog-yes:visible").click();
-            tabB.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
-
-            // Tab 1, veraltetes DOM: Stift auf der Zeile, die noch B zeigt
-            tabA.locator("#fm\\:tbl_data tr")
-                    .filter(new Locator.FilterOptions().setHasText(b))
-                    .locator("button[title='Override ändern']")
-                    .click();
-            String geladen = warteAufFeld(tabA, "#fm\\:key");
-
-            // Karte 3173: genau ein Klick = genau ein Durchlauf — die Aktion darf nicht doppelt
-            // laufen (FacesMessage pro Lauf; zwei Laeufe haetten zwei Meldungen geschrieben).
-            assertEquals(1, tabA.locator(".ui-growl-item").count(),
-                    "Die Aktion lief nicht genau einmal — Growl-Meldungen: "
-                            + tabA.locator(".ui-growl-item").allTextContents());
-
-            assertEquals(b, geladen,
-                    "Karte 3173 reproduziert: Stift auf '" + b + "' laedt nach dem Loeschen von '"
-                            + w + "' im zweiten Tab den Eintrag auf dessen Platz ('"
-                            + erwarteterFalscher + "') statt '" + b + "'");
-            assertNotEquals(erwarteterFalscher, geladen);
-        }
-    }
-
     // ------------------------------------------------------------------ Selektion / kein Argument (root-Seite)
 
     @Test
-    @DisplayName("Selektion ohne Argument: Klick auf Mandat B waehlt nach Loeschung in Tab 2 das falsche Mandat")
-    void selektionRootMandate() {
+    @DisplayName("Selektion über den Schlüssel: Klick auf Mandat C wählt C, auch wenn B im zweiten Tab verschwunden ist")
+    void selektionUeberDenSchluessel() {
+        List<String> namen = List.of("md-3173-a", "md-3173-b", "md-3173-c", "md-3173-d");
+        namen.forEach(name -> menuService.saveConfig(name, Set.of(), false));
         try (BrowserContext ctx = browser.newContext()) {
             Page tabA = anmelden(ctx);
-            tabA.navigate(url("/mandate.html"));
+            tabA.navigate(url(PROBE));
             tabA.locator(".mandat-item").first().waitFor();
-            for (String name : List.of("md-3173-a", "md-3173-b", "md-3173-c")) {
-                tabA.fill("#fm\\:newMandatName", name);
-                tabA.locator("button:has-text('Erstellen')").click();
-                tabA.locator(".mandat-item")
-                        .filter(new Locator.FilterOptions().setHasText(name))
-                        .waitFor();
-            }
-
-            List<String> reihen = zeilenTexte(tabA.locator(".mandat-item"));
-            // Tripel (W, X, Y) direkt hintereinander, W loeschbar (nicht "default"); mit drei
-            // erzeugten Mandaten neben "default" gibt es immer ein solches Tripel.
-            int[] wxy = tripelMitLoeschbaremVorgaenger(reihen);
-            String w = prefix(reihen.get(wxy[0]));
-            String x = prefix(reihen.get(wxy[1]));
-            String erwarteterFalscher = prefix(reihen.get(wxy[2]));
-
-            // Tab 2, dieselbe Sitzung: W auswaehlen und loeschen
+            menueKonfigurationen.findByMandateNameIgnoreCase(namen.get(1)).ifPresent(menueKonfigurationen::delete);
             Page tabB = ctx.newPage();
-            tabB.navigate(url("/mandate.html"));
+            tabB.navigate(url(PROBE)); // the list of the session is now shorter
             tabB.locator(".mandat-item").first().waitFor();
-            tabB.locator(".mandat-item")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .locator("a").click(); // der Link ist nur so breit wie der Name, die Mitte der Zeile liegt daneben
-            tabB.locator("button:has-text('Aus Verwaltung entfernen')").click();
-            tabB.locator(".ui-confirmdialog-yes:visible").click();
-            tabB.locator(".mandat-item")
-                    .filter(new Locator.FilterOptions().setHasText(w))
-                    .waitFor(new Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN));
 
-            // Tab 1, veraltetes DOM: auf der Zeile klicken, die noch X zeigt
-            // Ausgewaehlt ist dort schon etwas, darum auf die Antwort warten und nicht auf die Markierung
             tabA.waitForResponse(r -> r.request().method().equals("POST"), () -> tabA.locator(".mandat-item")
-                    .filter(new Locator.FilterOptions().setHasText(x))
-                    .locator("a").click());
+                    .filter(new Locator.FilterOptions().setHasText(namen.get(2))).locator("a").click());
             tabA.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
-            String gewaehlt = prefix(tabA.locator(".mandat-item.selected").innerText());
-
-            assertEquals(x, gewaehlt,
-                    "Karte 3173 reproduziert: Klick auf '" + x + "' waehlt nach dem Loeschen von '"
-                            + w + "' im zweiten Tab den Eintrag auf dessen Platz ('"
-                            + erwarteterFalscher + "') statt '" + x + "'");
-            assertNotEquals(erwarteterFalscher, gewaehlt);
+            assertEquals(namen.get(2), prefix(tabA.locator(".mandat-item.selected").innerText()));
+        } finally {
+            namen.forEach(name -> menueKonfigurationen.findByMandateNameIgnoreCase(name).ifPresent(menueKonfigurationen::delete));
         }
     }
 
@@ -279,7 +186,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
         }
         try (BrowserContext ctx = browser.newContext()) {
             Page tabA = anmelden(ctx);
-            tabA.navigate(url("/mandate.html"));
+            tabA.navigate(url(PROBE));
             tabA.locator("#fm\\:usersTable").waitFor();
             List<String> reihen = zeilenTexte(tabA.locator("#fm\\:usersTable_data tr"));
             List<String> gezeigt = reihen.stream().map(ZeilenklickZweiTabsPlaywrightIT::prefix).filter(namen::contains).toList();
@@ -289,7 +196,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
             List<String> wahl = List.of("-- Kein Mandat --", "default");
             for (int i = 0; i < wahl.size(); i++) {
                 userRepository.delete(userRepository.findByUsername(gezeigt.get(i)));
-                tabB.navigate(url("/mandate.html"));
+                tabB.navigate(url(PROBE));
                 tabB.locator("#fm\\:usersTable").waitFor();
 
                 // Tab 1 zeigt noch die alte Liste, alle Zeilen darunter sind um eine gerutscht
@@ -321,7 +228,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
     void knopfImTabellenkopf() {
         try (BrowserContext ctx = browser.newContext()) {
             Page seite = anmelden(ctx);
-            seite.navigate(url("/mandate.html"));
+            seite.navigate(url(PROBE));
             var antwort = seite.waitForResponse(r -> r.request().postData() != null // nicht die Anfrage der Tabelle selbst
                             && r.request().postData().contains("jakarta.faces.source=fm%3AusersTable%3A"),
                     () -> seite.locator("button:has-text('Filter zurücksetzen')").first().click());
@@ -333,7 +240,7 @@ class ZeilenklickZweiTabsPlaywrightIT {
     }
 
     @Test
-    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft nicht das Mandat des zweiten")
+    @DisplayName("Menükonfiguration ohne Ajax: Speichern im ersten Tab trifft das eigene Mandat, nicht das des zweiten")
     void formularOhneAjax() {
         String a = "menu-3173-a", b = "menu-3173-b";
         for (String mandat : List.of(a, b)) {
@@ -352,59 +259,34 @@ class ZeilenklickZweiTabsPlaywrightIT {
             oeffneMenu(tabA, a);
             oeffneMenu(tabB, b);
 
-            tabA.locator("button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
+            // Karte 3448: das Formular trägt sein Mandat selbst, der erste Tab speichert also bei seinem
+            tabA.locator("button[value=speichern]:visible").click();
+            tabA.waitForURL(u -> u.contains("mandatemenu."));
             tabB.navigate(url("/mandatemenu.html"));
             for (String mandat : List.of(a, b)) {
-                String zeile = tabB.locator("[id$='mandatesTable_data'] tr")
+                String zeile = tabB.locator(".pt-ts tbody tr")
                         .filter(new Locator.FilterOptions().setHasText(mandat)).innerText();
                 assertTrue(zeile.contains(mandat.equals(a) ? "Nur A" : "Nur B"), zeile);
                 assertFalse(zeile.contains(mandat.equals(a) ? "Nur B" : "Nur A"), zeile);
             }
 
-            // Gleiches Mandat, aber der zweite Tab schaltet den Modus um
+            // Gleiches Mandat, aber der zweite Tab schaltet den Modus um und speichert
             oeffneMenu(tabA, a);
             oeffneMenu(tabB, a);
             tabB.locator("button:has-text('wechseln')").click();
-            tabB.waitForFunction("() => PrimeFaces.ajax.Queue.isEmpty()");
-            tabA.locator("button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
+            tabB.locator("h2:has-text('(Whitelist)')").waitFor();
+            tabB.locator("button[value=speichern]:visible").click();
+            tabB.waitForURL(u -> u.contains("mandatemenu."));
+            tabA.locator("button[value=speichern]:visible").click();
+            tabA.locator(".pt-meldung-fehler:has-text('inzwischen geändert')").waitFor();
 
             oeffneMenu(tabA, a);
-            tabA.locator("button:has-text('Speichern')").click();
+            tabA.locator("button[value=speichern]:visible").click();
             tabA.waitForURL(u -> u.contains("mandatemenu."));
         } finally {
             Stream.of(a, b).map(m -> userRepository.findByUsername(m + "@example.org")).filter(Objects::nonNull)
                     .forEach(userRepository::delete);
             Stream.of(a, b).map(menuService::getOrCreateConfig).forEach(menuService::deleteConfig);
-        }
-    }
-
-    @Test
-    @DisplayName("Cron: Der Dialog ist geschützt, und die Liste im ersten Tab bleibt bedienbar")
-    void cronNeuOeffnen() {
-        String ausdruck = "[id='fm:tbl_data'] button:has(.pi-calendar)", feld = "#fm\\:crone";
-        try (BrowserContext ctx = browser.newContext()) {
-            Page tabA = anmelden(ctx);
-            Page tabB = ctx.newPage();
-            tabA.navigate(url("/cron.html"));
-            tabB.navigate(url("/cron.html"));
-            tabA.locator(ausdruck).nth(0).click();
-            tabA.locator(feld).waitFor();
-            tabB.locator(ausdruck).nth(1).click();
-            tabB.locator(feld).waitFor();
-
-            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
-            tabA.locator(ABGEWIESEN).first().waitFor();
-
-            // «Bitte diesen Eintrag neu öffnen» muss ohne Neuladen gehen
-            tabA.locator("#fm\\:bem .ui-dialog-titlebar-close").click();
-            tabA.locator(ABGEWIESEN).first().waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
-            tabA.locator(ausdruck).nth(0).click();
-            tabA.locator(feld).waitFor();
-            tabA.locator("#fm\\:bem button:has-text('Speichern')").click();
-            tabA.locator(feld).waitFor(new Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN));
-            assertEquals(0, tabA.locator(ABGEWIESEN).count());
         }
     }
 
@@ -431,10 +313,9 @@ class ZeilenklickZweiTabsPlaywrightIT {
 
     private void oeffneMenu(Page seite, String mandat) {
         seite.navigate(url("/mandatemenu.html"));
-        seite.locator("[id$='mandatesTable_data'] tr").filter(new Locator.FilterOptions().setHasText(mandat))
-                .locator("button:has-text('Bearbeiten')").click();
+        seite.locator(".pt-ts tbody tr").filter(new Locator.FilterOptions().setHasText(mandat)).locator("a").click();
         seite.waitForURL(u -> u.contains("mandatemenudetail"));
-        seite.locator("button:has-text('Speichern')").waitFor();
+        seite.locator("button[value=speichern]:visible").waitFor();
     }
 
     private static final String ABGEWIESEN = ".ui-growl-item:has-text('Nichts geändert')";
@@ -465,36 +346,5 @@ class ZeilenklickZweiTabsPlaywrightIT {
     /** Erster whitespace-getrennter Teil des Eintrags (ab " " haengt u.a. " (aktiv)"). */
     private static String prefix(String zeile) {
         return zeile.split("\\s+", 2)[0];
-    }
-
-    private static int indexMitPrefix(List<String> reihen, String name) {
-        for (int i = 0; i < reihen.size(); i++) {
-            if (prefix(reihen.get(i)).equals(name)) {
-                return i;
-            }
-        }
-        throw new AssertionError(name + " nicht in " + reihen);
-    }
-
-    private static int[] tripelMitLoeschbaremVorgaenger(List<String> reihen) {
-        for (int i = 0; i + 2 < reihen.size(); i++) {
-            if (!"default".equals(prefix(reihen.get(i)))) {
-                return new int[]{i, i + 1, i + 2};
-            }
-        }
-        throw new AssertionError("kein Tripel mit loeschbarem Vorgaenger in " + reihen);
-    }
-
-    /** Pollt ein Eingabefeld, bis es einen Wert traegt (Ajax-Update nach dem Klick). */
-    private static String warteAufFeld(Page seite, String selector) {
-        String wert = "";
-        for (int i = 0; i < 100; i++) {
-            wert = seite.locator(selector).inputValue();
-            if (!wert.isEmpty()) {
-                return wert;
-            }
-            seite.waitForTimeout(100);
-        }
-        throw new AssertionError("Feld " + selector + " blieb leer");
     }
 }

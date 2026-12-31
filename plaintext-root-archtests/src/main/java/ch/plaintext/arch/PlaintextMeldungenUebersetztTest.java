@@ -31,8 +31,9 @@ class PlaintextMeldungenUebersetztTest {
 
     static final List<String> SPRACHEN = List.of("en", "fr", "it");
 
-    /** Lower bound per reactor; elsewhere "calls with a text, but none found" is the only bound. */
-    private static final Map<String, Integer> MINDESTENS = Map.of("plaintext-root-parent", 200);
+    /** Lower bound per reactor; elsewhere "calls with a text, but none found" is the only bound. root 150 instead of 200 (Karte 3448): 189 found, pages without JSF
+     *  have no separate title «Fehler» or «Erfolg». */
+    private static final Map<String, Integer> MINDESTENS = Map.of("plaintext-root-parent", 150);
 
     @Test
     void jedeMeldungIstUebersetzt() {

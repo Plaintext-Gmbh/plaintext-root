@@ -86,9 +86,6 @@ Verbindung testen;it;Prova la connessione
 Löschen;en;Delete
 Löschen;fr;Supprimer
 Löschen;it;Elimina
-Bestätigung;en;Confirmation
-Bestätigung;fr;Confirmation
-Bestätigung;it;Conferma
 OIDC-Konfiguration wirklich löschen?;en;Really delete this OIDC configuration?
 OIDC-Konfiguration wirklich löschen?;fr;Supprimer vraiment cette configuration OIDC?
 OIDC-Konfiguration wirklich löschen?;it;Eliminare davvero questa configurazione OIDC?
@@ -143,3 +140,27 @@ Sprache;it;Lingua
 Kopieren;en;Copy
 Kopieren;fr;Copier
 Kopieren;it;Copia
+Secret zeigen;en;Show secret
+Secret zeigen;fr;Afficher le secret
+Secret zeigen;it;Mostra il secret
+Mehrere mit Komma trennen.;en;Separate several with commas.
+Mehrere mit Komma trennen.;fr;Séparer plusieurs valeurs par des virgules.
+Mehrere mit Komma trennen.;it;Separare più valori con virgole.
+JSON-Datei;en;JSON file
+JSON-Datei;fr;Fichier JSON
+JSON-Datei;it;File JSON
+Kopiert;en;Copied
+Kopiert;fr;Copié
+Kopiert;it;Copiato
+Nur JSON-Dateien bis 100 KB.;en;JSON files up to 100 KB only.
+Nur JSON-Dateien bis 100 KB.;fr;Uniquement des fichiers JSON jusqu’à 100 Ko.
+Nur JSON-Dateien bis 100 KB.;it;Solo file JSON fino a 100 KB.
+Import fehlgeschlagen: Die Datei passt nicht.;en;Import failed: the file does not fit.
+Import fehlgeschlagen: Die Datei passt nicht.;fr;Échec de l’importation: le fichier ne convient pas.
+Import fehlgeschlagen: Die Datei passt nicht.;it;Importazione non riuscita: il file non è adatto.
+Nicht gespeichert. Bitte die Eingaben prüfen.;en;Not saved. Please check your input.
+Nicht gespeichert. Bitte die Eingaben prüfen.;fr;Non enregistré. Veuillez vérifier la saisie.
+Nicht gespeichert. Bitte die Eingaben prüfen.;it;Non salvato. Verificare i dati inseriti.
+Das neue Secret ist nicht mehr da. Bitte nochmals eingeben.;en;The new secret is gone. Please enter it again.
+Das neue Secret ist nicht mehr da. Bitte nochmals eingeben.;fr;Le nouveau secret n’est plus disponible. Veuillez le saisir à nouveau.
+Das neue Secret ist nicht mehr da. Bitte nochmals eingeben.;it;Il nuovo secret non è più disponibile. Inserirlo di nuovo.

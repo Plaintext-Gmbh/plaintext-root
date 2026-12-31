@@ -3,7 +3,6 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.flyway;
 
-import ch.plaintext.boot.plugins.jsf.ZeilenSchluessel;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.flywaydb.core.Flyway;
@@ -151,34 +150,4 @@ public class FlywayService {
             log.error("Error deleting Flyway schema history entry with installed_rank: " + installedRank, e);
         }
     }
-
-    /**
-     * Karte 3173: Zwei-Tab-sichere Variante — der installed_rank kommt als render-zeitfester
-     * Request-Parameter (f:param in flyway.xhtml). Der Eintrag wird nur gelöscht, wenn er in der
-     * Liste steht, die der Benutzer sehen darf ({@link #infoFromDatabase()}); nicht gefunden:
-     * nichts tun und Meldung zeigen (Sicherheitsbedingung Entscheid Daniel, 3173).
-     */
-    public void deleteHistoryEntryBySchluessel() {
-        String schluessel = ZeilenSchluessel.text();
-        final Integer rank = alsZahl(schluessel);
-        boolean sichtbar = rank != null
-                && infoFromDatabase().stream().anyMatch(e -> rank.equals(e.getInstalledRank()));
-        if (!sichtbar) {
-            ZeilenSchluessel.fehltMeldung();
-            return;
-        }
-        deleteHistoryEntry(rank);
-    }
-
-    private static Integer alsZahl(String wert) {
-        if (wert == null) {
-            return null;
-        }
-        try {
-            return Integer.valueOf(wert);
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
 }

@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  *       inside a {@code ui:define} (title/content/page). The template
  *       {@code /includes/template.xhtml} has no metadata insert; {@code preRenderView} listeners,
  *       {@code f:viewParam} and {@code f:viewAction} are ineffective resp. unreliable there.
- *       The block belongs directly below {@code <ui:composition ...>} (model: {@code menudiagnose.xhtml}).</li>
+ *       The block belongs directly below {@code <ui:composition ...>}.</li>
  *   <li><b>{@code <f:metadata>} inside {@code <h:form>}</b> — 16 of those 20 pages. On top of that
  *       the listener also runs on every Ajax postback of the form and overwrites data the user is
  *       currently editing.</li>
@@ -96,7 +96,7 @@ class PlaintextJsfViewLinterTest {
             StringBuilder msg = new StringBuilder("\n\n=== JSF-VIEW-FALLSTRICKE (Zustandsbericht 29.08.2026) ===\n");
             violations.forEach(v -> msg.append("  ! ").append(v).append("\n"));
             msg.append("\nf:metadata gehoert direkt unter <ui:composition ...>, vor das erste <ui:define> und\n")
-               .append("ausserhalb jedes <h:form> (Vorlage menudiagnose.xhtml). onchange=\"submit()\" an p:-\n")
+               .append("ausserhalb jedes <h:form>. onchange=\"submit()\" an p:-\n")
                .append("Komponenten loest in PrimeFaces 15 nichts aus -> <p:ajax listener/update>.\n")
                .append("Ein Suchausdruck darf in der Mitte nur NamingContainer passieren: p:dialog ist keiner,\n")
                .append("\":fm:dlg:feld\" wirft beim Rendern IllegalArgumentException -> \":fm:feld\".\n")
@@ -139,7 +139,7 @@ class PlaintextJsfViewLinterTest {
                                       onchange="this.form.submit()"/>
                 </h:form>
                 """);
-        // NO violation: metadata directly below ui:composition (model menudiagnose.xhtml), p:ajax instead of submit.
+        // NO violation: metadata directly below ui:composition, p:ajax instead of submit.
         Files.writeString(res.resolve("ok.xhtml"), """
                 <ui:composition template="/includes/template.xhtml">
                     <f:metadata>

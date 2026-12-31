@@ -22,7 +22,7 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     icon = "pi pi-key",
     roles = {"USER", "ADMIN", "ROOT"},
     moduleId = "apitoken",
-    menuId = "admin_api_token" // the id derived so far, ROLE_MENU_* and placements refer to it
+    menuId = "admin_api_token" // the id derived so far, ROLE_MENU roles and placements refer to it
 )
 public class ApiTokenMenu {
 }

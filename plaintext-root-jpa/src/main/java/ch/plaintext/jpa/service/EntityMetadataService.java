@@ -5,6 +5,7 @@ package ch.plaintext.jpa.service;
 
 import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.model.FieldMetadata;
+import ch.plaintext.security.Geheim;
 import jakarta.persistence.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -32,20 +32,9 @@ public class EntityMetadataService {
             "createdBy", "createdDate", "lastModifiedBy", "lastModifiedDate", "deleted"
     ));
 
-    /**
-     * SECURITY (Karte 307, MEDIUM): field names that must NEVER appear as a column or be editable in
-     * the generic data management — ciphertexts/secrets/hashes (e.g. {@code SecretEntry.wertEncrypted},
-     * documented in the code as "NIE im UI anzeigen (one-way)"). Defense in depth on top of the
-     * entity exclusion list in EntityRegistryService. Matched case-insensitively by suffix (Karte 3050):
-     * modules prefix the names ({@code imapPassword}, {@code publicToken}), an exact list missed those. Hyphens are ignored.
-     */
-    private static final List<String> SENSITIVE_SUFFIXES = List.of("password", "passwort", "token", "secret", "hash", "encrypted",
-            "chiffre", "sessionid", "recoverycodes", "apikey", "privatekey", "webhookkey", "autologinkey", "ticketcode", "tokensignal");
-
-    /** Karte 3255: ein Feld, das Tabelle, Dialog und Export der Datenverwaltung nicht zeigen. */
+    /** Ein Feld, das Tabelle, Dialog und Export der Datenverwaltung nicht zeigen (Karten 307, 3255). */
     public static boolean istVerborgen(String feldname) {
-        String name = feldname.replace("-", "").toLowerCase(Locale.ROOT);
-        return SENSITIVE_SUFFIXES.stream().anyMatch(name::endsWith);
+        return Geheim.ist(feldname);
     }
 
     public EntityDescriptor analyzeEntity(Class<?> entityClass) {

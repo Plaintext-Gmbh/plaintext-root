@@ -32,6 +32,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import java.nio.file.Path;
 import java.util.List;
 
+import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -136,31 +137,32 @@ class MenuMarkierungPlaywrightIT {
     void dashboardAusUndWiederAn() {
         Page seite = angemeldet("layout-sidebar", "light", 1440);
         seite.navigate(url("/setup.html"));
-        seite.locator("#fm\\:dashboard").click();
-        seite.click("#fm\\:speichern");
-        seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("Ohne Dashboard")).waitFor();
+        seite.uncheck("#dashboard");
+        seite.click("#startseiteSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Ohne Dashboard");
 
+        assertThat(seite.locator("#dashboard")).not().isChecked(); // what was typed stays
         waehle(seite, "setup.html");
-        seite.click("#fm\\:speichern");
-        seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("gespeichert")).waitFor();
+        seite.click("#startseiteSpeichern");
+        assertThat(seite.locator("#einst-hinweis")).containsText("gespeichert");
         seite.navigate(url("/index.html"));
         assertTrue(seite.url().endsWith("/setup.html"), seite.url());
         assertEquals(0, seite.locator(".layout-menu a[href='index.html']").count());
         assertEquals("setup.html", seite.locator(".layout-menu > li > a:has(.pi-home)").first().getAttribute("href"));
-        assertTrue(!seite.locator("#fm\\:dashboard_input").isChecked());
+        assertTrue(!seite.locator("#dashboard").isChecked());
         seite.screenshot(new Page.ScreenshotOptions().setPath(Path.of("target/menue-markierung/dashboard-aus.png")));
 
-        seite.click("#fm\\:zuruecksetzen");
-        seite.locator(".ui-confirmdialog-yes").first().click();
-        seite.locator(".ui-growl-item", new Page.LocatorOptions().setHasText("Zurückgesetzt")).waitFor();
+        seite.click("#zuruecksetzen");
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator("#einst-hinweis")).containsText("Zurückgesetzt");
         seite.navigate(url("/index.html"));
         assertTrue(seite.url().endsWith("/index.html"), seite.url());
         seite.context().close();
     }
 
+    /** The field with search hides the selection it belongs to. */
     private static void waehle(Page seite, String link) {
-        seite.click("#fm\\:seite");
-        seite.locator("#fm\\:seite_items li", new Page.LocatorOptions().setHasText("(" + link + ")")).click();
+        seite.locator("#seite").evaluate("(s, w) => { s.value = w; s.dispatchEvent(new Event('change', {bubbles: true})); }", link);
     }
 
     /** Computed value; a colour variable is resolved to rgb first. */

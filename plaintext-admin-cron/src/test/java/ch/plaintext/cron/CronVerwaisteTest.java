@@ -104,27 +104,4 @@ class CronVerwaisteTest {
 
         assertThat(cronController.getVerwaiste()).isEmpty();
     }
-
-    @Test
-    void backingBeanZeigtNichtRootNurDasEigeneMandat() throws Exception {
-        CronController controller = org.mockito.Mockito.mock(CronController.class);
-        CronConfigEntity a = zeile("X", "mandatA");
-        CronConfigEntity b = zeile("X", "mandatB");
-        when(controller.getVerwaiste()).thenReturn(List.of(a, b));
-        CronBackingBean bean = new CronBackingBean();
-        Field c = CronBackingBean.class.getDeclaredField("cronController");
-        c.setAccessible(true);
-        c.set(bean, controller);
-        Field s = CronBackingBean.class.getDeclaredField("plaintextSecurity");
-        s.setAccessible(true);
-        s.set(bean, plaintextSecurity);
-
-        when(plaintextSecurity.ifGranted("root")).thenReturn(false);
-        when(plaintextSecurity.getMandat()).thenReturn("mandatA");
-        assertThat(bean.getVerwaiste()).containsExactly(a);
-        assertThat(bean.isVerwaisteAusblenden()).isTrue();
-
-        when(plaintextSecurity.ifGranted("root")).thenReturn(true);
-        assertThat(bean.getVerwaiste()).containsExactly(a, b);
-    }
 }

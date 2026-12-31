@@ -17,7 +17,9 @@ import ch.plaintext.boot.menu.MenuAnnotation;
     parent = "Root",
     order = 61,
     icon = "pi pi-list",
-    roles = {"ROOT"}
+    roles = {"ROOT"},
+    moduleId = "root", // as before through the parent menu, no key of its own
+    menuId = "root_mandate" // the id derived so far, ROLE_MENU roles and placements refer to it
 )
 public class MandateMenu {
 

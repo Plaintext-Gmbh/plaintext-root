@@ -41,7 +41,7 @@ import java.util.regex.Pattern;
  * designs that page itself in {@code startseite.html} (optionally {@code startseite.<language>.html}) next to its
  * {@code application.yml}. The file is read on every call, a change needs no restart.
  *
- * <p>Karte 3042: what ROOT saves on the page «Startseite» ({@link StartseiteSetupBean}) takes precedence over both.
+ * <p>Karte 3042: what ROOT saves on the page «Startseite» ({@link StartseiteSetup}) takes precedence over both.
  * It lies in the global settings, is read per request and sanitized on output, whoever wrote it.
  */
 @Component("homeSeite")
@@ -229,6 +229,9 @@ public class HomeSeite implements MenuLinkZiel {
 
     private void setzen(String key, String wert, String beschreibung) {
         ISettingsService settings = einstellungen.getObject();
+        if (wert.equals(settings.getString(key, SettingsKeys.MANDAT_GLOBAL))) {
+            return; // Karte 3448: only what changed is written
+        }
         if (!wert.isBlank()) {
             settings.setSetting(key, SettingsKeys.MANDAT_GLOBAL, wert, "STRING", beschreibung);
         } else if (settings.exists(key, SettingsKeys.MANDAT_GLOBAL)) {

@@ -26,8 +26,7 @@ import java.util.stream.Stream;
  *       {@code f:viewAction} and {@code preRenderView} listeners are ineffective there resp. run
  *       only by chance, depending on how Mojarra evaluates the metadata facet. In root 20 pages
  *       looked like that. Correct: the block belongs directly below the opening
- *       {@code <ui:composition ...>}, before the first {@code <ui:define>} (template:
- *       {@code menudiagnose.xhtml}).</li>
+ *       {@code <ui:composition ...>}, before the first {@code <ui:define>}.</li>
  *   <li><b>{@code <f:metadata>} inside {@code <h:form>}</b> ({@link #RULE_METADATA_IN_FORM}):
  *       a special case of (1), but reported separately, because here the listener additionally
  *       runs along with every Ajax postback of the form and reloads data that the user is just
@@ -192,7 +191,7 @@ public final class JsfViewLinter {
                     "<f:metadata> steht nach dem ersten <ui:define>: das Template hat keinen Metadaten-"
                             + "Insert, viewParam/viewAction/preRenderView sind dort unwirksam bzw. unzuverlaessig. "
                             + "Fix: Block direkt unter das oeffnende <ui:composition ...> verschieben, vor das erste "
-                            + "<ui:define> (Vorlage menudiagnose.xhtml), oder mit <!-- " + EXEMPT_COMMENT
+                            + "<ui:define>, oder mit <!-- " + EXEMPT_COMMENT
                             + AUSNAHME_HINWEIS));
         }
 

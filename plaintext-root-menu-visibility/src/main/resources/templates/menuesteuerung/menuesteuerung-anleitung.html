@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!--/* Karte 3448: Anleitung zur Menüsteuerung. Controller: MenuAnleitungSeite. Ein Satz mit Auszeichnung ist ein Schlüssel mit den Stellen %1, %2 …;
+      s sind seine Teile. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Anleitung Menüsteuerung')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Anleitung Menüsteuerung')}, null, ~{})}"></header>
+
+    <article class="pt-karte">
+        <p class="pt-leise"><th:block th:with="s=${i18n.text('Diese Anleitung ist für %1root').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block>. <th:block th:with="s=${i18n.text('Sie erklärt, wie Sie steuern, %1welche Module zu einem Mandanten gehören%2 – und wie Sie herausfinden, warum ein Menüpunkt fehlt.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>
+            <th:block th:with="s=${i18n.text('Die Vergabe von Rollen an Benutzer ist %1nicht%2 Thema dieser Seite').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>; <th:block th:with="s=${i18n.text('dafür gibt es die Anleitung %1Admin → Anleitung Modul-Rollen').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block>.
+        </p>
+
+        <nav th:aria-label="${i18n.text('Anleitung Menüsteuerung')}"><ul>
+            <li><a href="#zustaendigkeit">[[${i18n.text('1. Wer entscheidet was')}]]</a></li>
+            <li><a href="#vierfilter">[[${i18n.text('2. Die vier Filter')}]]</a></li>
+            <li><a href="#listen">[[${i18n.text('3. White- oder Blacklist')}]]</a></li>
+            <li><a href="#eintraege">[[${i18n.text('4. Modul-Eintrag oder Titel')}]]</a></li>
+            <li><a href="#tot">[[${i18n.text('5. Einträge, die ins Leere zeigen')}]]</a></li>
+            <li><a href="#diagnose">[[${i18n.text('6. Die Diagnose-Ansicht lesen')}]]</a></li>
+            <li><a href="#impersonate">[[${i18n.text('7. Impersonate')}]]</a></li>
+            <li><a href="#mandanten">[[${i18n.text('8. Mandanten anlegen und entfernen')}]]</a></li>
+            <li><a href="#rezepte">[[${i18n.text('9. Kurzrezepte')}]]</a></li>
+        </ul></nav>
+
+        <h2 id="zustaendigkeit">[[${i18n.text('1. Wer entscheidet was')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Die Sichtbarkeit eines Menüpunkts hat %1zwei Zuständige%2, und sie beantworten verschiedene Fragen').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>:
+        </p>
+        <table class="pt-tabelle">
+            <thead><tr><th scope="col">[[${i18n.text('Frage')}]]</th><th scope="col">[[${i18n.text('Wer')}]]</th><th scope="col">[[${i18n.text('Wo')}]]</th></tr></thead>
+            <tbody>
+            <tr>
+                <td th:data-titel="${i18n.text('Frage')}"><b>[[${i18n.text('Welche Module gehören zu diesem Mandanten?')}]]</b></td>
+                <td th:data-titel="${i18n.text('Wer')}">root</td>
+                <td th:data-titel="${i18n.text('Wo')}">[[${i18n.text('Root → Menüsteuerung (Mandanten-White-/Blacklist)')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Frage')}"><b>[[${i18n.text('Wer darf sie benutzen?')}]]</b></td>
+                <td th:data-titel="${i18n.text('Wer')}">admin</td>
+                <td th:data-titel="${i18n.text('Wo')}">[[${i18n.text('Modul-Rollen an Benutzer vergeben (Benutzerverwaltung, Rollenzuteilung)')}]]</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="pt-hinweisbox pt-hinweisbox-warnung">
+            <th:block th:with="s=${i18n.text('Eine Rolle hebt den Mandantenfilter nicht auf.%1 Auch root und admin sehen einen Menüpunkt nicht, wenn er für den aktiven Mandanten nicht freigeschaltet ist.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block> <th:block th:with="s=${i18n.text('Die einzige Ausnahme ist der %1Root-Zweig%2 (Menü %3Root%4 und alles darunter): er ist für root vom Mandantenfilter ausgenommen.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]<code>[[${s[3]}]]</code>[[${s[4]}]]</th:block> [[${i18n.text('Sonst könnten Sie sich mit einer Whitelist aus der Menüsteuerung aussperren, mit der Sie sie korrigieren müssten – genau das war der Zustand, bevor es diese Ausnahme gab.')}]]
+        </div>
+
+        <h2 id="vierfilter">[[${i18n.text('2. Die vier Filter')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Ein Menüpunkt erscheint nur, wenn %1alle vier%2 Ja sagen (UND-Verknüpfung)').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>:</p>
+        <ol>
+            <li><th:block th:with="s=${i18n.text('Rolle%1 – die am Menüpunkt deklarierten Rollen (z.B. %2ADMIN, ROOT').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<code>[[${s[2]}]]</code></th:block>).</li>
+            <li><th:block th:with="s=${i18n.text('Modul-Rolle%1 – die pro Anwendung konfigurierte Rolle (%2plaintext.menu.module-roles%3). admin und root umgehen diesen Filter immer.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<code>[[${s[2]}]]</code>[[${s[3]}]]</th:block></li>
+            <li><th:block th:with="s=${i18n.text('Modul aktiv%1 – ist das Modul unter %2Root → Module%3 eingeschaltet?').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<b>[[${s[2]}]]</b>[[${s[3]}]]</th:block></li>
+            <li><th:block th:with="s=${i18n.text('Mandant%1 – steht der Punkt in der Liste dieses Mandanten (Whitelist) bzw. nicht darin (Blacklist)? %2Hier gibt es keinen Rollen-Bypass.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<b>[[${s[2]}]]</b></th:block></li>
+        </ol>
+        <p><th:block th:with="s=${i18n.text('Dieselbe Prüfung entscheidet auch über den %1Direktaufruf per URL%2 – der Seiten-Zugriffsschutz fragt exakt dieselbe Methode.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> [[${i18n.text('Ein ausgeblendeter Menüpunkt ist also nicht nur unsichtbar, sondern auch nicht erreichbar.')}]]
+        </p>
+
+        <h2 id="listen">[[${i18n.text('3. White- oder Blacklist')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Jeder Mandant hat %1eine%2 Liste und %3einen%4 Modus').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]<b>[[${s[3]}]]</b>[[${s[4]}]]</th:block>:</p>
+        <table class="pt-tabelle">
+            <thead><tr><th scope="col">[[${i18n.text('Modus')}]]</th><th scope="col">[[${i18n.text('Bedeutung der Liste')}]]</th><th scope="col">[[${i18n.text('Neues Modul erscheint …')}]]</th></tr></thead>
+            <tbody>
+            <tr>
+                <td th:data-titel="${i18n.text('Modus')}"><th:block th:with="s=${i18n.text('Blacklist%1 (Standard)').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block></td>
+                <td th:data-titel="${i18n.text('Bedeutung der Liste')}"><th:block th:with="s=${i18n.text('was drinsteht, ist %1ausgeblendet').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block></td>
+                <td th:data-titel="${i18n.text('Neues Modul erscheint …')}">[[${i18n.text('… automatisch. Nichts zu tun.')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Modus')}"><b>[[${i18n.text('Whitelist')}]]</b></td>
+                <td th:data-titel="${i18n.text('Bedeutung der Liste')}"><th:block th:with="s=${i18n.text('nur was drinsteht, ist %1sichtbar').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block></td>
+                <td th:data-titel="${i18n.text('Neues Modul erscheint …')}">… <b>[[${i18n.text('nicht')}]]</b>. [[${i18n.text('Es muss aufgenommen werden.')}]]</td>
+            </tr>
+            </tbody>
+        </table>
+        <h3>[[${i18n.text('Wann welcher Modus')}]]</h3>
+        <ul>
+            <li><th:block th:with="s=${i18n.text('Blacklist%1 für Mandanten, die im Grossen und Ganzen alles nutzen und bei denen nur einzelne Module wegsollen.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block> [[${i18n.text('Wartungsarm – neue Module sind sofort da.')}]]</li>
+            <li><th:block th:with="s=${i18n.text('Whitelist%1 für Mandanten mit einem eng umrissenen Auftrag (ein Verein, ein Anlass, ein Kunde mit genau zwei Modulen).').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block> [[${i18n.text('Sie ist die schärfere Aussage, kostet aber Pflege')}]]: <th:block th:with="s=${i18n.text('jedes%1 neue Modul muss aufgenommen werden, sonst fehlt es kommentarlos.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block></li>
+        </ul>
+        <div class="pt-hinweisbox pt-hinweisbox-warnung">
+            <th:block th:with="s=${i18n.text('Die Whitelist ist die häufigste Fehlerquelle.%1 Wenn ein Mandant weniger als etwa ein Fünftel aller Menüpunkte freigeschaltet hat, ist das meistens keine Absicht, sondern eine Liste, die beim Wachsen der Anwendung nicht mitgepflegt wurde.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block> <th:block th:with="s=${i18n.text('Prüfe im Zweifel mit der %1Diagnose-Ansicht%2, was tatsächlich ankommt.').split('%[0-9]')}">[[${s[0]}]]<a th:href="@{/menudiagnose.html}">[[${s[1]}]]</a>[[${s[2]}]]</th:block> </div>
+        <p><th:block th:with="s=${i18n.text('Der Knopf %1Zu Whitelist wechseln%2 bzw. %3Zu Blacklist wechseln%4 dreht Modus %5und%6 Auswahl gleichzeitig um – die sichtbaren Menüpunkte bleiben dabei dieselben.').split('%[0-9]')}">[[${s[0]}]]<code>[[${s[1]}]]</code>[[${s[2]}]]<code>[[${s[3]}]]</code>[[${s[4]}]]<b>[[${s[5]}]]</b>[[${s[6]}]]</th:block> </p>
+
+        <h2 id="eintraege">[[${i18n.text('4. Modul-Eintrag oder Titel')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Eine Liste kennt %1zwei Arten%2 von Einträgen').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>:</p>
+        <table class="pt-tabelle">
+            <thead><tr><th scope="col">[[${i18n.text('Form')}]]</th><th scope="col">[[${i18n.text('Beispiel')}]]</th><th scope="col">[[${i18n.text('Wirkung')}]]</th></tr></thead>
+            <tbody>
+            <tr>
+                <td th:data-titel="${i18n.text('Form')}"><b>[[${i18n.text('Modul')}]]</b></td>
+                <td th:data-titel="${i18n.text('Beispiel')}"><code>modul:wiki</code></td>
+                <td th:data-titel="${i18n.text('Wirkung')}">[[${i18n.text('das ganze Modul samt allen Untermenüs')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Form')}"><b>[[${i18n.text('Menü-Titel')}]]</b></td>
+                <td th:data-titel="${i18n.text('Beispiel')}"><code>Wiki | Projekte</code></td>
+                <td th:data-titel="${i18n.text('Wirkung')}">[[${i18n.text('genau dieser eine Menüpunkt')}]]</td>
+            </tr>
+            </tbody>
+        </table>
+        <div class="pt-hinweisbox">
+            <th:block th:with="s=${i18n.text('Nimm für neue Einträge das Modul.%1 Ein Modul-Eintrag überlebt Umbenennungen und deckt neue Untermenüs automatisch mit ab.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block> [[${i18n.text('Ein Titel-Eintrag ist eine Zeichenkette: wird der Menüpunkt umbenannt, passt der gespeicherte Titel auf nichts mehr – im Whitelist-Modus verschwindet der Punkt dann still.')}]]
+        </div>
+        <p>
+            <th:block th:with="s=${i18n.text('Bestehende Titel-Einträge bleiben gültig%1 und behalten ihre Wirkung').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]</th:block>; [[${i18n.text('Sie müssen nichts umstellen.')}]] <th:block th:with="s=${i18n.text('Der Modul-Key ist derselbe, den auch die Modul-Rollen benutzen und den %1Root → Module%2 in der Spalte %3Modul-Id%4 anzeigt.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]<i>[[${s[3]}]]</i>[[${s[4]}]]</th:block> </p>
+
+        <h2 id="tot">[[${i18n.text('5. Einträge, die ins Leere zeigen')}]]</h2>
+        <p>
+            [[${i18n.text('Auf der Detailseite gibt es eine dritte Gruppe')}]]: <b>[[${i18n.text('Einträge ohne Entsprechung im Menübaum')}]]</b>. [[${i18n.text('Das sind gespeicherte Titel, die auf keinen heutigen Menüpunkt und kein Modul mehr passen – fast immer die Folge einer Umbenennung.')}]]
+        </p>
+        <ul>
+            <li><th:block th:with="s=${i18n.text('Im %1Blacklist%2-Modus blenden sie nichts mehr aus – der Punkt, den sie einmal ausblendeten, ist wieder sichtbar.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block></li>
+            <li><th:block th:with="s=${i18n.text('Im %1Whitelist%2-Modus blenden sie den umbenannten Punkt %3aus%4, weil er nicht mehr in der Liste steht.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]<b>[[${s[3]}]]</b>[[${s[4]}]]</th:block></li>
+        </ul>
+        <p><th:block th:with="s=${i18n.text('Sie bleiben %1vorausgewählt%2, damit Speichern nichts wegwirft, was Sie nicht bewusst abgewählt haben.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> [[${i18n.text('Zum Bereinigen: abwählen und speichern.')}]] <th:block th:with="s=${i18n.text('Beim Start meldet die Anwendung ausserdem pro Mandant, welche Einträge betroffen sind – im Log unter %1Menuesteuerung: Mandant «…» hat … Listen-Eintraege ohne Entsprechung').split('%[0-9]')}">[[${s[0]}]]<code>[[${s[1]}]]</code></th:block>.
+        </p>
+
+        <h2 id="diagnose">[[${i18n.text('6. Die Diagnose-Ansicht lesen')}]]</h2>
+        <p>
+            <th:block th:with="s=${i18n.text('Root → Menü-Diagnose%1 zeigt jeden Menüpunkt mit den vier Filtern als eigene Spalten und nennt zu jedem %2Nein%3 den Grund.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<i>[[${s[2]}]]</i>[[${s[3]}]]</th:block> </p>
+        <p><a class="pt-knopf" th:href="@{/menudiagnose.html}">[[${i18n.text('Diagnose-Ansicht öffnen')}]]</a></p>
+        <table class="pt-tabelle">
+            <thead><tr><th scope="col">[[${i18n.text('Spalte sagt Nein')}]]</th><th scope="col">[[${i18n.text('Bedeutet')}]]</th><th scope="col">[[${i18n.text('Wer repariert es')}]]</th></tr></thead>
+            <tbody>
+            <tr>
+                <td th:data-titel="${i18n.text('Spalte sagt Nein')}"><th:block th:with="s=${i18n.text('Rolle – %1«Rolle WIKI fehlt»').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i></th:block></td>
+                <td th:data-titel="${i18n.text('Bedeutet')}">[[${i18n.text('Der Benutzer hat die am Menüpunkt deklarierte Rolle nicht.')}]]</td>
+                <td th:data-titel="${i18n.text('Wer repariert es')}">[[${i18n.text('admin (Rolle vergeben)')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Spalte sagt Nein')}"><th:block th:with="s=${i18n.text('Modul-Rolle – %1«Modul-Rolle WIKI fehlt»').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i></th:block></td>
+                <td th:data-titel="${i18n.text('Bedeutet')}">[[${i18n.text('Die Anwendung verlangt für dieses Modul eine Rolle, der Benutzer hat sie nicht.')}]]</td>
+                <td th:data-titel="${i18n.text('Wer repariert es')}">[[${i18n.text('admin (Rolle vergeben)')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Spalte sagt Nein')}"><th:block th:with="s=${i18n.text('Modul aktiv – %1„Modul «wiki» ist deaktiviert“').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i></th:block></td>
+                <td th:data-titel="${i18n.text('Bedeutet')}">[[${i18n.text('Das Modul ist global abgeschaltet.')}]]</td>
+                <td th:data-titel="${i18n.text('Wer repariert es')}">[[${i18n.text('root (Root → Module)')}]]</td>
+            </tr>
+            <tr>
+                <td th:data-titel="${i18n.text('Spalte sagt Nein')}"><th:block th:with="s=${i18n.text('Mandant – %1«nicht in Whitelist von lauftage2026»').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i></th:block></td>
+                <td th:data-titel="${i18n.text('Bedeutet')}">[[${i18n.text('Der Punkt gehört für diesen Mandanten nicht dazu.')}]]</td>
+                <td th:data-titel="${i18n.text('Wer repariert es')}">[[${i18n.text('root (Root → Menüsteuerung)')}]]</td>
+            </tr>
+            </tbody>
+        </table>
+        <p><th:block th:with="s=${i18n.text('Die Spalte %1Sichtbar%2 nennt den %3ersten%4 Filter, der Nein sagt – das ist die Ursache, die Sie zuerst beheben müssen.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]<b>[[${s[3]}]]</b>[[${s[4]}]]</th:block> [[${i18n.text('Es können mehrere gleichzeitig Nein sagen.')}]]
+            <th:block th:with="s=${i18n.text('Zeigt die Mandanten-Spalte %1«Root-Zweig: für root vom Mandantenfilter ausgenommen»%2, hat die Liste hier bewusst nicht entschieden.').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i>[[${s[2]}]]</th:block> </p>
+        <p><th:block th:with="s=${i18n.text('Der Schalter %1Nur ausgeblendete Menüpunkte%2 reduziert die Tabelle auf die Fälle, um die es geht.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> <th:block th:with="s=${i18n.text('Die Kopfzeile nennt Benutzer, Mandant und das Verhältnis %1sichtbar / gesamt%2 – eine sehr kleine Zahl ist der Hinweis auf eine ungepflegte Whitelist.').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i>[[${s[2]}]]</th:block> </p>
+
+        <h2 id="impersonate">[[${i18n.text('7. Impersonate')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Die Diagnose zeigt immer die Sicht %1des gerade angemeldeten Benutzers').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block>. <th:block th:with="s=${i18n.text('Um zu sehen, was ein bestimmter Benutzer sieht, übernehmen Sie in der %1Benutzerverwaltung%2 dessen Identität (Impersonate) und öffnen Sie dann die Diagnose.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> <th:block th:with="s=${i18n.text('Der gelbe Hinweis %1«Impersonate aktiv»%2 in der Kopfzeile bestätigt, dass die Tabelle jetzt dessen Sicht zeigt – inklusive seines Mandanten.').split('%[0-9]')}">[[${s[0]}]]<i>[[${s[1]}]]</i>[[${s[2]}]]</th:block> </p>
+        <div class="pt-hinweisbox">
+            [[${i18n.text('Das ist der schnellste Weg von einer Meldung wie «ich sehe die Rechnungen nicht mehr» zur Ursache: impersonieren, Diagnose öffnen, nach dem Menüpunkt filtern, Grund ablesen.')}]]
+        </div>
+        <p><th:block th:with="s=${i18n.text('Solange Impersonate aktiv ist, gelten %1dessen%2 Rollen – ist er nicht root, greift auch die Root-Zweig-Ausnahme nicht mehr.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> [[${i18n.text('Beenden Sie Impersonate, bevor Sie etwas ändern.')}]]
+        </p>
+
+        <h2 id="mandanten">[[${i18n.text('8. Mandanten anlegen und entfernen')}]]</h2>
+        <p><th:block th:with="s=${i18n.text('Unter %1Root → Mandate%2 legen Sie Mandanten an und ordnen Benutzer zu.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>
+            [[${i18n.text('Zwei Dinge, die dort regelmässig für Verwirrung sorgen')}]]:
+        </p>
+        <h3>[[${i18n.text('Mandantenzugehörigkeit gibt es zweimal')}]]</h3>
+        <ul>
+            <li><th:block th:with="s=${i18n.text('Heimat-Mandant%1 – steckt als Rollen-Property %2PROPERTY_MANDAT_&lt;NAME&gt;%3 am Benutzer.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<code>[[${s[2]}]]</code>[[${s[3]}]]</th:block></li>
+            <li><th:block th:with="s=${i18n.text('Zusatz-Mandate%1 – stehen in der Tabelle %2user_mandate%3 und erlauben den Mandanten-Wechsler.').split('%[0-9]')}"><b>[[${s[0]}]]</b>[[${s[1]}]]<code>[[${s[2]}]]</code>[[${s[3]}]]</th:block></li>
+        </ul>
+        <p><th:block th:with="s=${i18n.text('Wer prüfen will, ob einem Mandanten noch jemand zugeordnet ist, muss %1beide%2 ansehen.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> [[${i18n.text('Die Prüfung vor dem Entfernen tut das inzwischen.')}]]
+        </p>
+        <h3>[[${i18n.text('Mandantennamen sind nicht case-konsistent')}]]</h3>
+        <div class="pt-hinweisbox pt-hinweisbox-warnung"><th:block th:with="s=${i18n.text('In den Daten stehen Mandantennamen mal klein, mal gross – in %1user_session%2 etwa %3BUTSCHER%4, während derselbe Mandant überall sonst %5butscher%6 heisst. %7Vergleichen Sie beim Suchen nach Mandantendaten immer case-insensitiv%8, sonst halten Sie einen Mandanten für leer, der es nicht ist.').split('%[0-9]')}">[[${s[0]}]]<code>[[${s[1]}]]</code>[[${s[2]}]]<code>[[${s[3]}]]</code>[[${s[4]}]]<code>[[${s[5]}]]</code>[[${s[6]}]]<b>[[${s[7]}]]</b>[[${s[8]}]]</th:block> </div>
+        <h3>[[${i18n.text('«Aus Verwaltung entfernen» löscht keine Fachdaten')}]]</h3>
+        <p><th:block th:with="s=${i18n.text('Der Knopf entfernt genau das, was das Framework besitzt: die %1Menükonfiguration%2 des Mandanten und damit seinen Eintrag in der Auswahlliste.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> <th:block th:with="s=${i18n.text('Die %1Fachdaten der Anwendung%2 – Zeiterfassung, Rechnungen, Cron-Konfiguration und so weiter – bleiben bestehen.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block> [[${i18n.text('Das Framework kennt diese Tabellen nicht und kann sie nicht löschen.')}]]
+        </p>
+        <p><th:block th:with="s=${i18n.text('Eine %1vollständige%2 Löschung läuft deshalb so').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block>:</p>
+        <ol>
+            <li><th:block th:with="s=${i18n.text('Alle Benutzer vom Mandanten lösen – Heimat-Mandant %1und%2 Zusatz-Mandate.').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b>[[${s[2]}]]</th:block></li>
+            <li>[[${i18n.text('Die Fachdaten in der Anwendung bereinigen (dort, wo die Tabellen bekannt sind – case-insensitiv suchen, siehe oben).')}]]</li>
+            <li><th:block th:with="s=${i18n.text('Erst dann hier %1Aus Verwaltung entfernen').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block>.</li>
+        </ol>
+
+        <h2 id="rezepte">[[${i18n.text('9. Kurzrezepte')}]]</h2>
+        <div class="pt-hinweisbox">
+            <b>[[${i18n.text('«Ein Mandant soll ein Modul nicht sehen.»')}]]</b><br/><th:block th:with="s=${i18n.text('Menüsteuerung → Mandant wählen → im Blacklist-Modus %1modul:&lt;id&gt;%2 ankreuzen').split('%[0-9]')}">[[${s[0]}]]<code>[[${s[1]}]]</code>[[${s[2]}]]</th:block>; [[${i18n.text('im Whitelist-Modus abwählen.')}]] [[${i18n.text('Speichern, in der Diagnose gegenprüfen.')}]]
+        </div>
+        <div class="pt-hinweisbox">
+            <b>[[${i18n.text('«Ein Mandant sieht ein neues Modul nicht.»')}]]</b><br/>
+            [[${i18n.text('Fast sicher Whitelist-Modus. Menüsteuerung → Mandant → Modul-Eintrag ankreuzen.')}]]
+        </div>
+        <div class="pt-hinweisbox">
+            <b>[[${i18n.text('«Ein einzelner Benutzer sieht etwas nicht, seine Kollegen schon.»')}]]</b><br/>
+            [[${i18n.text('Dann ist es keine Mandanten-Sache, sondern eine Rolle.')}]] [[${i18n.text('Impersonieren, Diagnose öffnen – die Spalte Rolle oder Modul-Rolle sagt es.')}]] <th:block th:with="s=${i18n.text('Beheben tut das %1admin').split('%[0-9]')}">[[${s[0]}]]<b>[[${s[1]}]]</b></th:block>.
+        </div>
+        <div class="pt-hinweisbox">
+            <b>[[${i18n.text('«Ich komme selbst nicht mehr in die Menüsteuerung.»')}]]</b><br/>
+            [[${i18n.text('Der Root-Zweig ist für root vom Mandantenfilter ausgenommen – das kann nicht mehr passieren.')}]] <th:block th:with="s=${i18n.text('Falls doch: fehlt Ihnen die Rolle %1ROOT').split('%[0-9]')}">[[${s[0]}]]<code>[[${s[1]}]]</code></th:block>.
+        </div>
+    </article>
+</th:block>
+</html>
