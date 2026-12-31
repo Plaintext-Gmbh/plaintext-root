@@ -77,7 +77,7 @@ public interface ApiTokenRevocationLookup {
 
     /**
      * Card 1359: has the owner of a token been deleted? Users are hard-deleted
-     * ({@code MyUserBackingBean.delete()} removes the row), so "no row in {@code my_user_entity}"
+     * ({@code BenutzerVerwaltung.loesche} removes the row), so "no row in {@code my_user_entity}"
      * means the account no longer exists — and its tokens must stop working with it.
      *
      * @param userId {@code user_id} of the token (the {@code sub} claim)

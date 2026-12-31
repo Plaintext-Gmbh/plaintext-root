@@ -171,8 +171,7 @@ public class PlaintextSecurityConfig {
 
     /**
      * SECURITY (card 308, item 4): pages for ADMIN or ROOT — hard-wired.
-     * {@code /useradmin.*} replaces the previous gate {@code myUserBackingBean.checkAccess()},
-     * which hung in RENDER_RESPONSE.
+     * {@code /useradmin.*}: {@code BenutzerSeite} and {@code BenutzerVerwaltung} check again themselves.
      */
     private static final String[] ADMIN_PAGES = {
             "/useradmin.*",
