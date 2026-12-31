@@ -27,7 +27,6 @@
 3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
-1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | h:outputText value
 1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:column headerText
 0 formular-csrf *
 0 formular-id *
