@@ -35,7 +35,7 @@ The page also has to bind what it wants to use:
 | paginator and page size | `paginator`, `paginatorPosition`, `rows`, `rowsPerPageTemplate` from `x.anzeige`, plus `<p:ajax event="page" listener="#{x.anzeige.onPage}"/>` |
 | sorting | `sortBy="#{x.anzeige.sortMeta}"` and `<p:ajax event="sort" listener="#{x.anzeige.onSort}"/>` |
 
-Living example: `i18n-translations.xhtml` in `plaintext-admin-i18n`. For pages without JSF: [ui/ADJUSTABLE_TABLE.md](ui/ADJUSTABLE_TABLE.md).
+Living example: `nosec/tabellen-probe.xhtml` in the test resources of `plaintext-root-webapp`. For pages without JSF: [ui/ADJUSTABLE_TABLE.md](ui/ADJUSTABLE_TABLE.md).
 
 ## 2. How it behaves
 
