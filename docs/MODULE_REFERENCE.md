@@ -26,7 +26,7 @@ How they depend on each other: [Architecture](ARCHITECTURE.md).
 
 | Module | Purpose | Start with |
 |---|---|---|
-| `plaintext-root-web` | Reusable web parts: `.html` to `.xhtml`, `SecurityProvider`, menu model, session cookie, number format | `UrlRewriteConfig`, `SpringSecurityProvider` |
+| `plaintext-root-web` | Reusable web parts: `.html` to `.xhtml`, `SecurityProvider`, menu model, session cookie, number format, [adjustable table](ui/ADJUSTABLE_TABLE.md) without JSF | `UrlRewriteConfig`, `SpringSecurityProvider` |
 | `plaintext-root-template` | Layout, CSS, JavaScript and the `pt:` tags, light and dark ([UI foundation](ui/UI_GRUNDLAGE.md)). No Maven dependencies | `/includes/template.xhtml` |
 | `plaintext-root-webapp` | The runnable shell: security, sign-in, second factor, deep links, start page, MCP tool catalogue | `PlaintextSecurityConfig` |
 | `plaintext-root-lader` | Checks and loads runtime modules before Spring starts ([guide](OPTIONAL_MODULES.md#the-loader)) | `ModulLader` |

@@ -3,6 +3,9 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.web;
 
+import ch.plaintext.boot.table.TableStateOwner;
+import ch.plaintext.boot.table.TableStateStore;
+import jakarta.servlet.http.HttpServletRequest;
 import ch.plaintext.boot.menu.MenuAutoConfiguration;
 import ch.plaintext.boot.menu.MenuModelBuilder;
 import ch.plaintext.boot.menu.MenuSeitenAlias;
@@ -95,6 +98,13 @@ public class WebAutoConfiguration {
     public SeitenHuelle seitenHuelle(ObjectProvider<MenuModelBuilder> menue, ObjectProvider<MenuSeitenAlias> alias,
                                      BeanFactory beans) {
         return new SeitenHuelle(menue, alias, beans);
+    }
+
+    /** Karte 3446: adjustable tables for pages without JSF. */
+    @Bean
+    @ConditionalOnMissingBean
+    public Tabellen tabellen(ObjectProvider<TableStateStore> ablage, ObjectProvider<TableStateOwner> person, HttpServletRequest anfrage) {
+        return new Tabellen(ablage, person, anfrage);
     }
 
     /**

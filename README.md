@@ -72,6 +72,7 @@ random password is shown nowhere. On a local development database:
 | [UI foundation](docs/ui/UI_GRUNDLAGE.md) | Page header, tables, colours and spacing |
 | [Pages with Thymeleaf and htmx](docs/ui/THYMELEAF_PAGES.md) | Pages of new modules, without JSF |
 | [Translations](docs/TRANSLATIONS.md) | German as the key, the CSV for the other languages |
+| [Adjustable table without JSF](docs/ui/ADJUSTABLE_TABLE.md) | The same for Thymeleaf pages, and how to convert a JSF table |
 | [Table settings](docs/pt-tableSettings-einsetzen.md) | Columns, widths and profiles per user |
 | [Search](docs/SEARCH.md), [deep links](docs/DEEPLINKS.md), [tours](docs/ui/TOUREN.md) | Hits for the global search, links to one record, guided tours |
 | [Flyway migrations](docs/FLYWAY_MIGRATIONS.md) | Name and write a migration |

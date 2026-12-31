@@ -311,3 +311,97 @@ Nicht gespeichert, bitte die Seite neu laden.;it;Non salvato, ricarichi la pagin
 Benutzerkonto;en;User account
 Benutzerkonto;fr;Compte utilisateur
 Benutzerkonto;it;Account utente
+# Karte 3446: einstellbare Tabelle (templates/huelle/tabelle.html)
+Tabelle einrichten;en;Set up table
+Tabelle einrichten;fr;Configurer le tableau
+Tabelle einrichten;it;Configura la tabella
+Profil;en;Profile
+Profil;fr;Profil
+Profil;it;Profilo
+Nur das Profil wird gelöscht, die Tabelle bleibt, wie sie ist.;en;Only the profile is deleted, the table stays as it is.
+Nur das Profil wird gelöscht, die Tabelle bleibt, wie sie ist.;fr;Seul le profil est supprimé, le tableau reste tel quel.
+Nur das Profil wird gelöscht, die Tabelle bleibt, wie sie ist.;it;Viene eliminato solo il profilo, la tabella resta com’è.
+Profil löschen;en;Delete profile
+Profil löschen;fr;Supprimer le profil
+Profil löschen;it;Elimina profilo
+Name für ein neues Profil;en;Name for a new profile
+Name für ein neues Profil;fr;Nom d’un nouveau profil
+Name für ein neues Profil;it;Nome di un nuovo profilo
+Profil anlegen;en;Create profile
+Profil anlegen;fr;Créer le profil
+Profil anlegen;it;Crea profilo
+Alle Spalten ein;en;Show all columns
+Alle Spalten ein;fr;Afficher toutes les colonnes
+Alle Spalten ein;it;Mostra tutte le colonne
+Alle Spalten aus;en;Hide all columns
+Alle Spalten aus;fr;Masquer toutes les colonnes
+Alle Spalten aus;it;Nascondi tutte le colonne
+Pflichtspalten bleiben sichtbar;en;Required columns stay visible
+Pflichtspalten bleiben sichtbar;fr;Les colonnes obligatoires restent visibles
+Pflichtspalten bleiben sichtbar;it;Le colonne obbligatorie restano visibili
+Spalten wie zu Beginn;en;Reset columns
+Spalten wie zu Beginn;fr;Colonnes par défaut
+Spalten wie zu Beginn;it;Colonne predefinite
+Spalten;en;Columns
+Spalten;fr;Colonnes
+Spalten;it;Colonne
+Nach vorne;en;Move forward
+Nach vorne;fr;Vers l'avant
+Nach vorne;it;Sposta avanti
+Nach hinten;en;Move back
+Nach hinten;fr;Vers l'arrière
+Nach hinten;it;Sposta indietro
+Pflicht;en;Required
+Pflicht;fr;Obligatoire
+Pflicht;it;Obbligatorio
+Breite in Pixeln;en;Width in pixels
+Breite in Pixeln;fr;Largeur en pixels
+Breite in Pixeln;it;Larghezza in pixel
+Breite in Pixeln, leer für die Vorgabe;en;Width in pixels, empty for the default
+Breite in Pixeln, leer für die Vorgabe;fr;Largeur en pixels, vide pour la valeur par défaut
+Breite in Pixeln, leer für die Vorgabe;it;Larghezza in pixel, vuoto per il valore predefinito
+Blättern oben;en;Pagination at the top
+Blättern oben;fr;Pagination en haut
+Blättern oben;it;Paginazione in alto
+Blättern unten;en;Pagination at the bottom
+Blättern unten;fr;Pagination en bas
+Blättern unten;it;Paginazione in basso
+Ohne Blättern zeigt die Tabelle alle Zeilen.;en;Without pagination the table shows all rows.
+Ohne Blättern zeigt die Tabelle alle Zeilen.;fr;Sans pagination, le tableau affiche toutes les lignes.
+Ohne Blättern zeigt die Tabelle alle Zeilen.;it;Senza paginazione la tabella mostra tutte le righe.
+Jede Änderung gilt sofort und nur für Sie. Solange dieser Bereich offen ist, lassen sich Spaltenköpfe auch mit der Maus verschieben und am rechten Rand breiter ziehen.;en;Every change takes effect at once and only for you. While this area is open, column headers can also be dragged with the mouse and resized at their right edge.
+Jede Änderung gilt sofort und nur für Sie. Solange dieser Bereich offen ist, lassen sich Spaltenköpfe auch mit der Maus verschieben und am rechten Rand breiter ziehen.;fr;Chaque modification s’applique tout de suite et uniquement à vous. Tant que cette zone est ouverte, les en-têtes de colonnes peuvent aussi être déplacés à la souris et élargis par leur bord droit.
+Jede Änderung gilt sofort und nur für Sie. Solange dieser Bereich offen ist, lassen sich Spaltenköpfe auch mit der Maus verschieben und am rechten Rand breiter ziehen.;it;Ogni modifica vale subito e solo per Lei. Finché quest’area è aperta, le intestazioni delle colonne si possono anche spostare con il mouse e allargare dal bordo destro.
+Gefiltert: %1 Treffer;en;Filtered: %1 results
+Gefiltert: %1 Treffer;fr;Filtré : %1 résultats
+Gefiltert: %1 Treffer;it;Filtrato: %1 risultati
+Filter löschen;en;Clear filters
+Filter löschen;fr;Effacer les filtres
+Filter löschen;it;Cancella i filtri
+Sortieren, mit Ctrl zusätzlich zu den anderen;en;Sort, with Ctrl in addition to the others
+Sortieren, mit Ctrl zusätzlich zu den anderen;fr;Trier, avec Ctrl en plus des autres
+Sortieren, mit Ctrl zusätzlich zu den anderen;it;Ordina, con Ctrl in aggiunta alle altre
+filtern;en;filter
+filtern;fr;filtrer
+filtern;it;filtra
+Suchen;en;Search
+Suchen;fr;Rechercher
+Suchen;it;Cerca
+(leer);en;(empty)
+(leer);fr;(vide)
+(leer);it;(vuoto)
+Keine Einträge;en;No entries
+Keine Einträge;fr;Aucune entrée
+Keine Einträge;it;Nessuna voce
+oben;en;top
+oben;fr;haut
+oben;it;sopra
+unten;en;bottom
+unten;fr;bas
+unten;it;sotto
+Erste Seite;en;First page
+Erste Seite;fr;Première page
+Erste Seite;it;Prima pagina
+Letzte Seite;en;Last page
+Letzte Seite;fr;Dernière page
+Letzte Seite;it;Ultima pagina
