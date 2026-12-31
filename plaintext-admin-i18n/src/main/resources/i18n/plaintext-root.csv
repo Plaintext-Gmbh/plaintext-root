@@ -27,18 +27,18 @@ defaultLabel;languageCode;translatedText
 # (plaintext-admin-i18n).
 #
 # --- sessioninsights.xhtml
-Benutzer-Session;en;User Session
-Benutzer-Session;fr;Session utilisateur
-Benutzer-Session;it;Sessione utente
+Benutzersitzung;en;User Session
+Benutzersitzung;fr;Session utilisateur
+Benutzersitzung;it;Sessione utente
 Bitte wählen;en;Please select
 Bitte wählen;fr;Veuillez choisir
 Bitte wählen;it;Selezionare
 Aktualisieren;en;Refresh
 Aktualisieren;fr;Actualiser
 Aktualisieren;it;Aggiorna
-Session-Übersicht;en;Session Overview
-Session-Übersicht;fr;Aperçu des sessions
-Session-Übersicht;it;Panoramica delle sessioni
+Sitzungsübersicht;en;Session Overview
+Sitzungsübersicht;fr;Aperçu des sessions
+Sitzungsübersicht;it;Panoramica delle sessioni
 Anzahl Objekte;en;Number of Objects
 Anzahl Objekte;fr;Nombre d'objets
 Anzahl Objekte;it;Numero di oggetti
@@ -57,9 +57,9 @@ von;it;di
 Objekten;en;objects
 Objekten;fr;objets
 Objekten;it;oggetti
-Keine Session-Objekte gefunden;en;No session objects found
-Keine Session-Objekte gefunden;fr;Aucun objet de session trouvé
-Keine Session-Objekte gefunden;it;Nessun oggetto di sessione trovato
+Keine Sitzungsobjekte gefunden;en;No session objects found
+Keine Sitzungsobjekte gefunden;fr;Aucun objet de session trouvé
+Keine Sitzungsobjekte gefunden;it;Nessun oggetto di sessione trovato
 Grösse;en;Size
 Grösse;fr;Taille
 Grösse;it;Dimensione
@@ -1025,8 +1025,11 @@ API Tokens;en;API Tokens
 API Tokens;fr;Jetons API
 API Tokens;it;Token API
 API Tokens (Root);en;API Tokens (Root)
+API-Tokens (Root);en;API Tokens (Root)
 API Tokens (Root);fr;Jetons API (Root)
+API-Tokens (Root);fr;Jetons API (Root)
 API Tokens (Root);it;Token API (Root)
+API-Tokens (Root);it;Token API (Root)
 Benachrichtigungen;en;Notifications
 Benachrichtigungen;fr;Notifications
 Benachrichtigungen;it;Notifiche
@@ -1082,8 +1085,11 @@ Sidecars;en;Sidecars
 Sidecars;fr;Sidecars
 Sidecars;it;Sidecar
 Session Insights;en;Session Insights
+Sitzungs-Auswertung;en;Session Insights
 Session Insights;fr;Analyse des sessions
+Sitzungs-Auswertung;fr;Analyse des sessions
 Session Insights;it;Analisi delle sessioni
+Sitzungs-Auswertung;it;Analisi delle sessioni
 Sessions;en;Sessions
 Sessions;fr;Sessions
 Sessions;it;Sessioni
@@ -1785,9 +1791,9 @@ Daten wurden gelöscht.;it;I dati sono stati eliminati.
 Daten wurden gespeichert.;en;The data was saved.
 Daten wurden gespeichert.;fr;Les données ont été enregistrées.
 Daten wurden gespeichert.;it;I dati sono stati salvati.
-Default Label ist erforderlich;en;The default label is required
-Default Label ist erforderlich;fr;Le libellé par défaut est obligatoire
-Default Label ist erforderlich;it;L'etichetta predefinita è obbligatoria
+Standardtext ist erforderlich;en;The default label is required
+Standardtext ist erforderlich;fr;Le libellé par défaut est obligatoire
+Standardtext ist erforderlich;it;L'etichetta predefinita è obbligatoria
 Der Code ist nicht korrekt. Bitte erneut versuchen.;en;The code is not correct. Please try again.
 Der Code ist nicht korrekt. Bitte erneut versuchen.;fr;Le code n'est pas correct. Veuillez réessayer.
 Der Code ist nicht korrekt. Bitte erneut versuchen.;it;Il codice non è corretto. Riprovi.
@@ -2208,9 +2214,9 @@ CSV Import;it;Importazione CSV
 Keine Übersetzungen vorhanden;en;No translations available
 Keine Übersetzungen vorhanden;fr;Aucune traduction disponible
 Keine Übersetzungen vorhanden;it;Nessuna traduzione disponibile
-Default Label;en;Default label
-Default Label;fr;Libellé par défaut
-Default Label;it;Etichetta predefinita
+Standardtext;en;Default label
+Standardtext;fr;Libellé par défaut
+Standardtext;it;Etichetta predefinita
 Übersetzung «%1» (%2) wirklich löschen?;en;Really delete translation «%1» (%2)?
 Übersetzung «%1» (%2) wirklich löschen?;fr;Vraiment supprimer la traduction «%1» (%2)?
 Übersetzung «%1» (%2) wirklich löschen?;it;Eliminare davvero la traduzione «%1» (%2)?

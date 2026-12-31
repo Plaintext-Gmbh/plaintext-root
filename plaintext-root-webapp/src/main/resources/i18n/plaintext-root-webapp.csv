@@ -29,27 +29,27 @@ Bei Fragen wenden Sie sich bitte an Ihren Administrator.;it;Per domande si rivol
 Debug;en;Debug
 Debug;fr;Débogage
 Debug;it;Debug
-Debug Information;en;Debug information
-Debug Information;fr;Informations de débogage
-Debug Information;it;Informazioni di debug
-Application Name;en;Application name
-Application Name;fr;Nom de l'application
-Application Name;it;Nome dell'applicazione
+Debug-Informationen;en;Debug information
+Debug-Informationen;fr;Informations de débogage
+Debug-Informationen;it;Informazioni di debug
+Name der Anwendung;en;Application name
+Name der Anwendung;fr;Nom de l'application
+Name der Anwendung;it;Nome dell'applicazione
 Server Time;en;Server time
 Server Time;fr;Heure du serveur
 Server Time;it;Ora del server
-Context Path;en;Context path
-Context Path;fr;Chemin de contexte
-Context Path;it;Percorso di contesto
-Project Stage;en;Project stage
-Project Stage;fr;Étape du projet
-Project Stage;it;Fase del progetto
-View ID;en;View ID
-View ID;fr;ID de la vue
-View ID;it;ID vista
-Debug Tools;en;Debug tools
-Debug Tools;fr;Outils de débogage
-Debug Tools;it;Strumenti di debug
+Kontextpfad;en;Context path
+Kontextpfad;fr;Chemin de contexte
+Kontextpfad;it;Percorso di contesto
+Projektstufe;en;Project stage
+Projektstufe;fr;Étape du projet
+Projektstufe;it;Fase del progetto
+Kennung der Ansicht;en;View ID
+Kennung der Ansicht;fr;ID de la vue
+Kennung der Ansicht;it;ID vista
+Debug-Werkzeuge;en;Debug tools
+Debug-Werkzeuge;fr;Outils de débogage
+Debug-Werkzeuge;it;Strumenti di debug
 Menu Annotation Scanner;en;Menu annotation scanner
 Menu Annotation Scanner;fr;Analyseur d'annotations de menu
 Menu Annotation Scanner;it;Scanner delle annotazioni di menu

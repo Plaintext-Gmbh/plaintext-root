@@ -28,7 +28,7 @@ public class ApiTokenDeepLinkTarget implements DeepLinkTarget {
 
     @Override
     public String getLabel() {
-        return "API Token";
+        return "API-Token";
     }
 
     /** The own tokens in this tenant, without a difference for ADMIN and ROOT. */

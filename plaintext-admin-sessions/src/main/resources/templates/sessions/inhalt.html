@@ -1,20 +1,20 @@
 <!DOCTYPE html>
 <!--/* Karte 3448: was eine Sitzung enthält, mit Grösse. Controller: SitzungsInhaltSeite. */-->
-<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Session Insights (Root)')}, ~{::inhalt})}">
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Sitzungs-Auswertung (Root)')}, ~{::inhalt})}">
 <th:block th:fragment="inhalt">
-    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Session Insights')}, null, ~{})}"></header>
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Sitzungs-Auswertung')}, null, ~{})}"></header>
 
     <section class="pt-karte">
         <form method="get" th:action="@{${adresse}}" class="pt-reihe" data-pt-sofort>
-            <label for="sitzung" th:text="${i18n.text('Benutzer-Session')}"></label>
+            <label for="sitzung" th:text="${i18n.text('Benutzersitzung')}"></label>
             <select id="sitzung" name="id">
                 <option value="0" th:text="|-- ${i18n.text('Bitte wählen')} --|"></option>
                 <option th:each="s : ${aktive}" th:value="${s.id}" th:selected="${s.id == gewaehlt}" th:text="${s.loginTime == null ? s.username : s.username + ' (' + #temporals.format(s.loginTime, 'dd.MM.yyyy HH:mm:ss') + ')'}"></option>
             </select>
             <button class="pt-knopf pt-knopf-leise"><i class="pi pi-refresh" aria-hidden="true"></i> <span th:text="${i18n.text('Aktualisieren')}"></span></button>
         </form>
-        <p th:if="${weg}" id="weg" class="pt-hinweisbox pt-hinweisbox-warnung" role="status" th:text="${i18n.text('Die ausgewählte Session wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.')}"></p>
-        <h2 th:text="${i18n.text('Session-Übersicht')}"></h2>
+        <p th:if="${weg}" id="weg" class="pt-hinweisbox pt-hinweisbox-warnung" role="status" th:text="${i18n.text('Die ausgewählte Sitzung wurde nicht gefunden. Möglicherweise ist der Benutzer nicht mehr angemeldet.')}"></p>
+        <h2 th:text="${i18n.text('Sitzungsübersicht')}"></h2>
         <dl class="pt-daten">
             <dt th:text="${i18n.text('Anzahl Objekte')}"></dt><dd id="anzahl" th:text="${anzahl}"></dd>
             <dt th:text="${i18n.text('Gesamtgrösse')}"></dt><dd id="gesamt" th:text="${gesamt}"></dd>

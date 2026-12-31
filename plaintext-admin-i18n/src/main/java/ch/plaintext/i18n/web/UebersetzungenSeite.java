@@ -52,7 +52,7 @@ public class UebersetzungenSeite {
     static final String SPRACHE = UebersetzungenSeite.class.getName() + ".sprache";
 
     private static final Tabelle<I18nTranslation> TABELLE = new Tabelle<>("i18n-translations", PagingVorgabe.beides(20),
-            Spalte.wert(new TableColumn("defaultLabel", "Default Label", 300), I18nTranslation::getDefaultLabel).mitFilter(Filter.TEXT),
+            Spalte.wert(new TableColumn("defaultLabel", "Standardtext", 300), I18nTranslation::getDefaultLabel).mitFilter(Filter.TEXT),
             Spalte.wert(new TableColumn("language", "Sprache", 100), I18nTranslation::getLanguageCode),
             Spalte.wert(new TableColumn("translation", "Übersetzung", 360), I18nTranslation::getTranslatedText).eigeneZelle(),
             Spalte.knopf(new TableColumn("aktionen", "Aktionen", 110, true, false, false)));
@@ -125,7 +125,7 @@ public class UebersetzungenSeite {
                RedirectAttributes ziel, Model model) {
         String fehler = null;
         if (label.isBlank()) {
-            fehler = "Default Label ist erforderlich";
+            fehler = "Standardtext ist erforderlich";
         } else if (!i18nService.getAvailableLanguages().contains(sprache)) {
             fehler = "Sprache ist erforderlich";
         } else if (uebersetzung.isBlank()) {

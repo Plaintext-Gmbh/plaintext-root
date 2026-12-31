@@ -1,10 +1,10 @@
 defaultLabel;languageCode;translatedText
-API Tokens (Admin);en;API tokens (admin)
-API Tokens (Admin);fr;Jetons API (admin)
-API Tokens (Admin);it;Token API (admin)
-API Tokens – Mandatsübersicht;en;API tokens – tenant overview
-API Tokens – Mandatsübersicht;fr;Jetons API – aperçu du mandant
-API Tokens – Mandatsübersicht;it;Token API – panoramica del mandante
+API-Tokens (Admin);en;API tokens (admin)
+API-Tokens (Admin);fr;Jetons API (admin)
+API-Tokens (Admin);it;Token API (admin)
+API-Tokens – Mandatsübersicht;en;API tokens – tenant overview
+API-Tokens – Mandatsübersicht;fr;Jetons API – aperçu du mandant
+API-Tokens – Mandatsübersicht;it;Token API – panoramica del mandante
 Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;en;Overview of all active API tokens in your tenant. You can invalidate tokens but not delete them (audit trail).
 Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;fr;Aperçu de tous les jetons API actifs de votre mandant. Vous pouvez invalider des jetons, mais pas les supprimer (piste d'audit).
 Übersicht aller aktiven API-Tokens in Ihrem Mandat. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;it;Panoramica di tutti i token API attivi nel Suo mandante. Può invalidare i token, ma non eliminarli (audit trail).
@@ -102,11 +102,14 @@ Enthält: User-ID, Mandat, E-Mail, Token-Name;en;Contains: user ID, tenant, emai
 Enthält: User-ID, Mandat, E-Mail, Token-Name;fr;Contient: ID utilisateur, mandant, e-mail, nom du jeton
 Enthält: User-ID, Mandat, E-Mail, Token-Name;it;Contiene: ID utente, mandante, e-mail, nome del token
 API Tokens (Root);en;API Tokens (Root)
+API-Tokens (Root);en;API Tokens (Root)
 API Tokens (Root);fr;Jetons API (Root)
+API-Tokens (Root);fr;Jetons API (Root)
 API Tokens (Root);it;Token API (Root)
-API Tokens – Alle Mandate;en;API tokens – all tenants
-API Tokens – Alle Mandate;fr;Jetons API – tous les mandants
-API Tokens – Alle Mandate;it;Token API – tutti i mandanti
+API-Tokens (Root);it;Token API (Root)
+API-Tokens – Alle Mandate;en;API tokens – all tenants
+API-Tokens – Alle Mandate;fr;Jetons API – tous les mandants
+API-Tokens – Alle Mandate;it;Token API – tutti i mandanti
 Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;en;Overview of all active API tokens across all tenants. You can invalidate tokens but not delete them (audit trail).
 Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;fr;Aperçu de tous les jetons API actifs de tous les mandants. Vous pouvez invalider des jetons, mais pas les supprimer (piste d'audit).
 Übersicht aller aktiven API-Tokens über alle Mandate hinweg. Sie können Tokens invalidieren, aber nicht löschen (Audit-Trail).;it;Panoramica di tutti i token API attivi di tutti i mandanti. Può invalidare i token, ma non eliminarli (audit trail).

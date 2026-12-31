@@ -117,7 +117,7 @@ public class MailTemplateSeite {
         if (t.isPresent()) {
             try {
                 service.deleteOverride(id);
-                meldung = Meldung.info("Override entfernt, der Code-Default gilt wieder", t.get().getTemplateKey());
+                meldung = Meldung.info("Eigener Text entfernt, der Standardtext gilt wieder", t.get().getTemplateKey());
             } catch (RuntimeException e) {
                 meldung = Meldung.fehler("Fehler", FacesMessages.grund(e));
             }

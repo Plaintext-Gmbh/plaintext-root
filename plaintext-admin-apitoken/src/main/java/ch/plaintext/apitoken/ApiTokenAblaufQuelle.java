@@ -106,7 +106,7 @@ public class ApiTokenAblaufQuelle implements VerbindungsQuelle {
 
     @Override
     public String bezeichnung() {
-        return "API Tokens";
+        return "API-Tokens";
     }
 
     @Override

@@ -45,6 +45,6 @@ th[aria-sort] .pt-ts-sort .pi { color: var(--pt-akzent); }
     .pt-ts-filterzeile td { flex: 1 1 100%; }
     .pt-ts-sort { min-height: 2.75rem; }
     .pt-ts tbody td:not([data-titel]):has(.pt-knopf) { display: inline-block; } /* Knöpfe ohne Titel nebeneinander */
-    .pt-ts-px, .pt-ts-hinweis { display: none; }
+    .pt-ts-px, .pt-ts-hinweis, .pt-ts tbody td.pt-ts-leer { display: none; }
     #inhalt .pt-ts :is(input, select) { font-size: 16px; }
 }

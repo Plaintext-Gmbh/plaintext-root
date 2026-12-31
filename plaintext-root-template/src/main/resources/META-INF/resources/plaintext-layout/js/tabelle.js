@@ -10,6 +10,10 @@
     function griffe(t) { return t.querySelector('.pt-ts-panel').open; }
     function anwenden() {
         document.querySelectorAll('[data-pt-ts]').forEach(function (t) {
+            // Am Telefon fällt eine leere Angabe samt Titel weg. «:empty» sieht den Leerraum aus den Vorlagen als Inhalt.
+            t.querySelectorAll('tbody td[data-titel]').forEach(function (td) {
+                td.classList.toggle('pt-ts-leer', !td.textContent.trim() && !td.querySelector('button, input, select, a, i, img'));
+            });
             t.querySelectorAll('thead th').forEach(function (th) {
                 th.draggable = griffe(t) && !!zeile(t, th.dataset.spalte).querySelector('[name=reihe]');
             });

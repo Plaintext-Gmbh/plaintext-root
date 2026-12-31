@@ -42,7 +42,7 @@
         <form id="neuerEintrag" method="post" th:action="@{/i18n-translations.html}">
             <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
             <div class="pt-eingabe">
-                <label for="label" th:text="${i18n.text('Default Label')}"></label>
+                <label for="label" th:text="${i18n.text('Standardtext')}"></label>
                 <input type="text" id="label" name="label" list="menuetitel" maxlength="500" required autocomplete="off" th:value="${label}" th:placeholder="${i18n.text('Label eingeben oder aus Menü wählen')}"/>
                 <datalist id="menuetitel"><option th:each="v : ${vorschlaege}" th:value="${v}"></option></datalist>
             </div>
@@ -69,7 +69,7 @@
             <p th:if="${fehler}" class="pt-feldfehler" role="alert" th:text="${i18n.text(fehler)}"></p>
             <input type="hidden" name="id" th:value="${eintrag.id}"/><input type="hidden" name="stand" th:value="${stand}"/>
             <dl class="pt-daten">
-                <dt th:text="${i18n.text('Default Label')}"></dt><dd th:text="${eintrag.defaultLabel}"></dd>
+                <dt th:text="${i18n.text('Standardtext')}"></dt><dd th:text="${eintrag.defaultLabel}"></dd>
                 <dt th:text="${i18n.text('Sprache')}"></dt><dd th:text="${eintrag.languageCode}"></dd>
             </dl>
             <div class="pt-eingabe">
