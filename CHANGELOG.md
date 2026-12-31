@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.247.0] - 2026-12-31
+
 ### Changed
 - Karte 3442: while acting as somebody else every page says so at the bottom, with «Zurück zu mir», instead of a dot in the top bar.
 - Karte 3442: impersonation starts only when it is recorded, and never from within another one. This holds for ROOT too: return to
