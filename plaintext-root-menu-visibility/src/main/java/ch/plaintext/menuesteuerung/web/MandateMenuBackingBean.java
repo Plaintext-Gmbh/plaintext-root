@@ -131,7 +131,8 @@ public class MandateMenuBackingBean implements Serializable {
                     MandateMenuConfig config = service.getOrCreateConfig(mandateName);
                     mandates.add(config);
                 } catch (Exception e) {
-                    log.error("Error loading config for mandate '{}': {}", mandateName, e.getMessage());
+                    log.error("Error loading config for mandate '{}'", mandateName, e);
+                    FacesMessages.error(FacesMessages.TITEL_FEHLER, "Menüliste nicht gelesen: " + mandateName);
                 }
             }
 

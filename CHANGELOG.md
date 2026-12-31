@@ -12,6 +12,18 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3426: a link can open the settings with a system mail account preselected (`setup.html?mailkonto=<id>`). It is stored only with
+  «Speichern».
+
+### Added
+- Karte 3422: `PlaintextSecurity.getNamenMitMandatAccess(tenant)` gives a module the first and last names of the people with
+  access to a tenant, only for tenants the signed-in user may use. Everything else is missing without a reason given.
+
+### Fixed
+- Karte 3422: `MandateMenuVisibilityService.getOrCreateConfig` passes a database error on instead of answering with an empty
+  list. The page *Menüsteuerung* names the tenant whose list it could not read and does not offer it for saving.
+
 ## [3.244.0] - 2026-12-31
 
 ### Changed

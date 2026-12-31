@@ -4,6 +4,7 @@
                 xmlns:p="http://primefaces.org/ui"
                 xmlns:f="http://java.sun.com/jsf/core"
                 xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:jsf="http://xmlns.jcp.org/jsf"
                 xmlns="http://www.w3.org/1999/xhtml"
                 template="/includes/template.xhtml">
 
@@ -67,7 +68,8 @@
                     </div>
                 </h:panelGroup>
 
-            <details class="pt-karte">
+            <!-- jsf:id: only so an «open» without a value is left out -->
+            <details jsf:id="anmeldungBereich" class="pt-karte" open="#{setupBackingBean.mailkontoVorgewaehlt ? 'open' : null}">
                 <summary><h2>#{i18n.t('Anmeldung')}</h2><small>#{i18n.t('Wege auf der Login-Seite, Konto anlegen, Passwort-Link, Zwei-Faktor, Mailkonto, Root-Benutzer')}</small></summary>
                 <h:panelGroup id="anmeldung" layout="block">
                     <!-- Karte 3388: a way that is off is missing on the login page and refused by the server (AnmeldeWegeFilter). -->
@@ -257,6 +259,9 @@
                         <div>
                             <p:outputLabel for="@next" value="#{i18n.t('System-Mailkonto')}"/>
                             <small>#{i18n.t('Verschickt Codes, Links und Bestätigungen.')}</small>
+                            <h:panelGroup rendered="#{setupBackingBean.mailkontoVorgewaehlt}">
+                                <small><strong>#{i18n.t('Das Konto ist vorgewählt. Es gilt erst nach «Speichern».')}</strong></small>
+                            </h:panelGroup>
                             <h:panelGroup rendered="#{not setupBackingBean.systemMailAccountAvailable}">
                                 <small class="pt-text-fehler">#{i18n.t('Es gibt kein Konto mit Sichtbarkeit «Global – System». Legen Sie eines in der Mailbox an.')}</small>
                             </h:panelGroup>

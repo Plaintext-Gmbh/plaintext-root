@@ -4,11 +4,15 @@
 package ch.plaintext.settings.web;
 
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.SystemMailAccount;
+import ch.plaintext.SystemMailSender;
 import ch.plaintext.anmeldung.AnmeldeWege;
 import ch.plaintext.anmeldung.AnmeldeWege.Weg;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.settings.PasswortWegAusEvent;
 import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import ch.plaintext.boot.plugins.jsf.FacesMessages;
 import ch.plaintext.settings.entity.SetupConfig;
 import ch.plaintext.settings.repository.SetupConfigRepository;
@@ -22,6 +26,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -57,6 +62,45 @@ class SetupBackingBeanRechteTest {
         when(repository.findByMandat("default")).thenReturn(Optional.of(standard));
         when(repository.findAll()).thenReturn(List.of(alpha, standard));
         when(repository.save(any())).thenAnswer(a -> a.getArgument(0));
+    }
+
+    /** Karte 3426: the address chooses, only «Speichern» stores; an id outside the selection changes nothing. */
+    @Test
+    void adresseWaehltDasMailkontoNurVor() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
+        standard.setSystemMailAccountId(7L);
+        when(repository.findFirstBySystemMailAccountIdNotNull()).thenReturn(Optional.of(standard));
+        SystemMailSender sender = mock(SystemMailSender.class);
+        ReflectionTestUtils.setField(bean, "systemMailSender", sender);
+        when(sender.listGlobalAccounts()).thenReturn(List.of(new SystemMailAccount(7L, "Alt", "alt@example.com"),
+                new SystemMailAccount(8L, "Neu", "neu@example.com")));
+        for (String ohneWirkung : new String[]{null, "", "9", "x", "-1", "99999999999999999999"}) {
+            oeffne(ohneWirkung);
+            assertEquals(7L, bean.getSystemMailAccountId(), ohneWirkung);
+            assertFalse(bean.isMailkontoVorgewaehlt(), ohneWirkung);
+        }
+        oeffne("8");
+        assertEquals(8L, bean.getSystemMailAccountId());
+        assertEquals(8L, bean.getMailkontoWahl());
+        assertTrue(bean.isMailkontoVorgewaehlt());
+        verify(repository, never()).save(any());
+
+        try (MockedStatic<FacesMessages> meldungen = mockStatic(FacesMessages.class)) {
+            bean.saveLoginSettings();
+        }
+        assertEquals(8L, standard.getSystemMailAccountId());
+        assertFalse(bean.isMailkontoVorgewaehlt(), "gespeichert, der Hinweis ist weg");
+    }
+
+    private void oeffne(String mailkonto) {
+        FacesContext faces = mock(FacesContext.class);
+        ExternalContext ext = mock(ExternalContext.class);
+        when(faces.getExternalContext()).thenReturn(ext);
+        when(ext.getRequestParameterMap()).thenReturn(mailkonto == null ? Map.of() : Map.of("mailkonto", mailkonto));
+        try (MockedStatic<FacesContext> statisch = mockStatic(FacesContext.class)) {
+            statisch.when(FacesContext::getCurrentInstance).thenReturn(faces);
+            bean.onLoad();
+        }
     }
 
     @Test

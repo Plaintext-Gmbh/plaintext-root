@@ -47,7 +47,9 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Provides static access to security-related functionality.
@@ -492,6 +494,16 @@ public class PlaintextSecurityImpl implements PlaintextSecurity {
             }
         }
         return new ArrayList<>(users);
+    }
+
+    @Override
+    public Map<String, String> getNamenMitMandatAccess(String mandat) {
+        if (mandat == null || !getAllowedMandate().contains(mandat.toLowerCase(Locale.ROOT))) {
+            return Map.of();
+        }
+        return userRepository.findByUsernameIn(getUsernamesWithMandatAccess(mandat)).stream()
+                .filter(u -> !u.getAnzeigename().isEmpty())
+                .collect(Collectors.toMap(MyUserEntity::getUsername, MyUserEntity::getAnzeigename));
     }
 
 
