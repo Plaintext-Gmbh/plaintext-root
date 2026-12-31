@@ -71,6 +71,7 @@ attribute would store it in the session (`ApiTokenSeite`).
 | `<input type="checkbox" class="pt-schalter">` in a form with `hx-trigger="change"` | switch that saves at once |
 | `<input type="search" data-pt-filter>` before `label.pt-haken` | search in a list of checkboxes |
 | `class="pt-tabelle"`, `th:data-titel`, `pt-mobil-aus` | table that turns into cards on a phone |
+| `huelle/tabelle :: tabelle(sicht, zelle)` | table everyone can adjust, sort and filter: [ADJUSTABLE_TABLE.md](ADJUSTABLE_TABLE.md) |
 
 **4. Texts** in German through `${i18n.text('…')}`; en, fr and it in `src/main/resources/i18n/<module>.csv`.
 Write `i18n.text`, not `@i18n.t`: in

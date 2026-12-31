@@ -1,0 +1,47 @@
+/* Karte 3446: einstellbare Tabelle, templates/huelle/tabelle.html. Grundform der Tabelle: pt-seite.css. */
+.pt-ts-panel { margin-bottom: var(--pt-abstand-2); }
+.pt-ts-panel > summary { display: flex; margin-left: auto; width: max-content; list-style: none; }
+.pt-ts-panel > summary::-webkit-details-marker { display: none; }
+.pt-ts-panel[open] > summary { background: var(--pt-akzent-leise); }
+.pt-ts-panel > .pt-karte { margin-top: var(--pt-abstand-2); }
+.pt-ts-panel .pt-reihe, .pt-ts .pt-blaettern { flex-wrap: wrap; }
+.pt-ts-panel form { margin: 0; }
+.pt-ts-liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); align-content: start; gap: 0 var(--pt-abstand-4); min-height: 100px; margin: var(--pt-abstand-3) 0; padding: 0; overflow: auto; resize: vertical; list-style: none; }
+.pt-ts-liste li { display: flex; align-items: center; gap: var(--pt-abstand-1); min-height: 3rem; border-bottom: 1px solid var(--pt-flaeche-rand); }
+.pt-ts-liste li .pt-knopf { min-width: 2.25rem; padding: 0; }
+.pt-ts-name { flex: 1; display: flex; align-items: center; gap: var(--pt-abstand-2); min-width: 0; overflow-wrap: anywhere; }
+#inhalt .pt-ts-px input { box-sizing: border-box; width: 5rem; }
+.pt-ts-px { white-space: nowrap; }
+.pt-ts-gefiltert { margin-bottom: var(--pt-abstand-2); }
+.pt-ts .pt-blaettern { margin: var(--pt-abstand-2) 0; }
+.pt-ts-rahmen { overflow-x: auto; }
+.pt-ts-sort { display: inline-flex; align-items: center; gap: var(--pt-abstand-1); max-width: 100%; min-height: 2.25rem; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.pt-ts-sort .pi { color: var(--pt-text-leise); font-size: .8rem; }
+th[aria-sort] .pt-ts-sort .pi { color: var(--pt-akzent); }
+:is(.pt-ts-sort, .pt-ts-wahl, .pt-ts-panel > summary):focus-visible { outline: 2px solid var(--pt-akzent); outline-offset: 1px; }
+#inhalt .pt-ts-filterzeile input[type="search"] { box-sizing: border-box; width: 100%; }
+.pt-ts-wahl { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2.5rem; padding: var(--pt-abstand-2); border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text-leise); font: inherit; overflow: hidden; cursor: pointer; }
+.pt-ts-popover { position: fixed; inset: auto; box-sizing: border-box; width: min(20rem, calc(100vw - 16px)); max-height: 60vh; margin: 0; padding: var(--pt-abstand-3); overflow-y: auto; border: 1px solid var(--pt-flaeche-rand); border-radius: var(--pt-radius); background: var(--pt-flaeche); color: var(--pt-text); font-weight: 400; box-shadow: 0 4px 16px rgba(0, 0, 0, .2); }
+.pt-ts-popover > .pt-knopf { position: sticky; bottom: 0; width: 100%; margin-top: var(--pt-abstand-2); }
+.pt-ts-kopf { background: var(--pt-flaeche-leise); }
+.pt-ts-griff { display: none; }
+@media (min-width: 641px) {
+    .pt-ts table.pt-tabelle { min-width: var(--pt-ts-breite, 0); table-layout: fixed; }
+    .pt-ts table.pt-tabelle :is(th, td) { overflow-wrap: anywhere; }
+    .pt-ts th { position: relative; }
+    .pt-ts:has(.pt-ts-panel[open]) th[draggable="true"] { cursor: grab; }
+    .pt-ts:has(.pt-ts-panel[open]) .pt-ts-griff { position: absolute; inset: 0 0 0 auto; display: block; width: 12px; border-right: 3px solid var(--pt-akzent); cursor: col-resize; touch-action: none; }
+}
+@media (max-width: 640px) {
+    /* Karten statt Spalten: Sortieren und Filtern stehen im geöffneten Bereich, Breiten gelten nicht. */
+    .pt-ts table.pt-tabelle { display: block; }
+    .pt-ts colgroup { display: none; }
+    .pt-ts:has(.pt-ts-panel[open]) table.pt-tabelle thead { display: block; }
+    .pt-ts thead tr { display: flex !important; flex-wrap: wrap; gap: var(--pt-abstand-2) var(--pt-abstand-3); }
+    .pt-ts thead :is(th, td) { padding: 0 !important; border: 0 !important; background: transparent !important; }
+    .pt-ts thead th:not(:has(.pt-ts-sort)), .pt-ts-filterzeile td:not(:has(input, button)), .pt-ts-rest { display: none !important; }
+    .pt-ts-filterzeile td { flex: 1 1 100%; }
+    .pt-ts-sort { min-height: 2.75rem; }
+    .pt-ts-px, .pt-ts-hinweis { display: none; }
+    #inhalt .pt-ts :is(input, select) { font-size: 16px; }
+}

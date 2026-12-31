@@ -5,3 +5,16 @@ defaultLabel;languageCode;translatedText
 «%1» ist zweideutig. Bitte %2 oder %3 eingeben.;en;“%1” is ambiguous. Please enter %2 or %3.
 «%1» ist zweideutig. Bitte %2 oder %3 eingeben.;fr;« %1 » est ambigu. Veuillez saisir %2 ou %3.
 «%1» ist zweideutig. Bitte %2 oder %3 eingeben.;it;«%1» è ambiguo. Inserire %2 o %3.
+# Karte 3446: einstellbare Tabelle (Tabellen)
+Profil angelegt;en;Profile created
+Profil angelegt;fr;Profil créé
+Profil angelegt;it;Profilo creato
+Profil nicht angelegt;en;Profile not created
+Profil nicht angelegt;fr;Profil non créé
+Profil nicht angelegt;it;Profilo non creato
+Bitte einen Namen mit höchstens 60 Zeichen eingeben.;en;Please enter a name with at most 60 characters.
+Bitte einen Namen mit höchstens 60 Zeichen eingeben.;fr;Veuillez saisir un nom de 60 caractères au maximum.
+Bitte einen Namen mit höchstens 60 Zeichen eingeben.;it;Inserire un nome di al massimo 60 caratteri.
+Ein Profil mit diesem Namen gibt es schon.;en;A profile with this name already exists.
+Ein Profil mit diesem Namen gibt es schon.;fr;Un profil portant ce nom existe déjà.
+Ein Profil mit diesem Namen gibt es schon.;it;Esiste già un profilo con questo nome.

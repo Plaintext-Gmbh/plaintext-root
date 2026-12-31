@@ -16,7 +16,7 @@
     <title th:text="${titel}">Titel</title>
     <link rel="icon" th:href="@{'/jakarta.faces.resource/images/favicon.ico' + ${ln}}"/>
     <style th:text="|:root { ${f.css(t, 'light', c)} } html[data-theme=dark] { ${f.css(t, 'dark', c)} }|"></style>
-    <link rel="stylesheet" th:each="n : ${ {p.layout, 'layout', 'topbar', 'menu', 'tour', 'pt-seite'} }" th:href="@{${css + n + '.css' + ln}}"/>
+    <link rel="stylesheet" th:each="n : ${ {p.layout, 'layout', 'topbar', 'menu', 'tour', 'pt-seite', 'tabelle'} }" th:href="@{${css + n + '.css' + ln}}"/>
     <link rel="stylesheet" th:each="s : ${@oberflaeche.stylesheetAdressen}" th:href="${s}"/>
     <!--/* Karte 3086: die gewählte Farbe gewinnt gegen den Stil der Instanz, wie in template.xhtml. */-->
     <style th:if="${p.farbeGewaehlt}" id="pt-benutzerfarbe" th:text="|html:root:root:root { ${f.css(t, p.darkMode, c)} }|"></style>
@@ -24,7 +24,7 @@
           zu alt (kein pi-file-edit). Beides ersetzen, bevor PrimeFaces wegfällt. */-->
     <link rel="stylesheet" th:href="@{/jakarta.faces.resource/primeicons/primeicons.css.xhtml?ln=primefaces}"/>
     <script defer th:src="@{/jakarta.faces.resource/jquery/jquery.js.xhtml?ln=primefaces}"></script>
-    <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'global-search', 'config', 'farbwahl', 'tour', 'htmx.min', 'pt-seite'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
+    <script defer th:each="n : ${ {'layout', 'menu', 'topbar', 'global-search', 'config', 'farbwahl', 'tour', 'htmx.min', 'pt-seite', 'tabelle'} }" th:src="@{${'/jakarta.faces.resource/js/' + n + '.js' + ln}}"></script>
 </head>
 <body th:class="${p.inputStyleClass}" th:attr="data-pt-fehler=${i18n.text('Nicht ausgeführt. Bitte die Seite neu laden.')},data-pt-offline=${i18n.text('Keine Verbindung zum Server.')},data-pt-keine-treffer=${i18n.text('Keine Treffer')}">
 <div class="layout-wrapper" th:classappend="|layout-topbar-${p.topbarTheme} layout-menu-${p.menuTheme} ${p.menuMode} ${p.menuStaticClass}${sichtbar ? '' : ' pt-ohne-topbar'}|" th:with="sichtbar=${@topbarAnzeige.sichtbar}">

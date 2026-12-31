@@ -1,0 +1,131 @@
+<!--/* Karte 3446: einstellbare Tabelle für Seiten ohne JSF, Gegenstück zu pt:tableSettings. Anleitung: docs/ui/ADJUSTABLE_TABLE.md.
+      <div th:replace="~{huelle/tabelle :: tabelle(${tabelle}, ~{::zelle})}">
+          <th:block th:fragment="zelle" th:switch="${spalte.schluessel}"><a th:case="'name'" …th:text="${zeile.name}"></a></th:block>
+      </div>
+      tab: ch.plaintext.boot.web.Tabellen.Sicht; zelle: Inhalt der Spalten mit eigeneZelle() oder knopf(), sonst ~{}.
+      Jede Änderung geht als POST mit aktion=tabelle an die Seite und speichert sofort. js/tabelle.js füllt nur diese Formulare. */-->
+<section th:fragment="tabelle(tab, zelle)" xmlns:th="http://www.thymeleaf.org" class="pt-ts" data-pt-ts th:id="|pt-ts-${tab.schluessel}|"
+         th:with="id=${tab.schluessel}, a=${tab.anzeige}, blatt=${tab.blatt}, adresse=${@seitenHuelle.pfad()}">
+
+    <details class="pt-ts-panel" th:open="${tabelleOffen == id}">
+        <summary class="pt-knopf pt-knopf-leise" th:id="|${id}-oeffnen|" th:title="${i18n.text('Tabelle einrichten')}" th:aria-label="${i18n.text('Tabelle einrichten')}"><i class="pi pi-sliders-h" aria-hidden="true"></i></summary>
+        <div class="pt-karte">
+            <div class="pt-reihe">
+                <form method="post" th:action="@{${adresse}}" class="pt-reihe" data-pt-sofort>
+                    <th:block th:replace="~{:: felder(${id}, 'profil')}"/>
+                    <label th:for="|${id}-profil|" th:text="${i18n.text('Profil')}"></label>
+                    <select name="profil" th:id="|${id}-profil|"><option th:each="p : ${a.profileNames}" th:value="${p}" th:text="${p}" th:selected="${p == a.selectedProfile}"></option></select>
+                </form>
+                <form method="post" th:action="@{${adresse}}">
+                    <th:block th:replace="~{:: felder(${id}, 'profil-loeschen')}"/>
+                    <button class="pt-knopf pt-knopf-gefahr" th:id="|${id}-profil-loeschen|" th:title="${i18n.text('Nur das Profil wird gelöscht, die Tabelle bleibt, wie sie ist.')}" th:aria-label="${i18n.text('Profil löschen')}"><i class="pi pi-trash" aria-hidden="true"></i></button>
+                </form>
+                <form method="post" th:action="@{${adresse}}" class="pt-reihe">
+                    <th:block th:replace="~{:: felder(${id}, 'profil-neu')}"/>
+                    <input type="text" name="name" required maxlength="60" autocomplete="off" th:id="|${id}-profil-name|" th:placeholder="${i18n.text('Name für ein neues Profil')}" th:aria-label="${i18n.text('Name für ein neues Profil')}"/>
+                    <button class="pt-knopf pt-knopf-leise" th:id="|${id}-profil-neu|"><i class="pi pi-plus" aria-hidden="true"></i> <span th:text="${i18n.text('Profil anlegen')}"></span></button>
+                </form>
+            </div>
+            <form method="post" th:action="@{${adresse}}" class="pt-reihe">
+                <th:block th:replace="~{:: felder(${id}, null)}"/>
+                <button class="pt-knopf pt-knopf-leise" name="was" value="alle-ein" th:id="|${id}-alle-ein|"><i class="pi pi-check-square" aria-hidden="true"></i> <span th:text="${i18n.text('Alle Spalten ein')}"></span></button>
+                <button class="pt-knopf pt-knopf-leise" name="was" value="alle-aus" th:id="|${id}-alle-aus|" th:title="${i18n.text('Pflichtspalten bleiben sichtbar')}"><i class="pi pi-times" aria-hidden="true"></i> <span th:text="${i18n.text('Alle Spalten aus')}"></span></button>
+                <button class="pt-knopf pt-knopf-leise" name="was" value="standard" th:id="|${id}-standard|"><i class="pi pi-undo" aria-hidden="true"></i> <span th:text="${i18n.text('Spalten wie zu Beginn')}"></span></button>
+            </form>
+            <form method="post" th:action="@{${adresse}}" th:id="|${id}-einstellen|" hx-sync="closest main:replace" data-pt-sofort data-pt-ts-einstellen>
+                <th:block th:replace="~{:: felder(${id}, 'einstellen')}"/>
+                <input type="hidden" name="hoehe"/>
+                <ul class="pt-ts-liste" th:style="${a.listenHoehe} ? |height: ${a.listenHoehe}px|" th:aria-label="${i18n.text('Spalten')}">
+                    <li th:each="c : ${tab.panel}" th:data-spalte="${c.schluessel}" th:with="titel=${i18n.text(c.titel)}">
+                        <th:block th:if="${c.verschiebbar}">
+                            <input type="hidden" name="reihe" th:value="${c.schluessel}"/>
+                            <button type="button" class="pt-knopf pt-knopf-leise" data-pt-schritt="-1" th:id="|${id}-${c.schluessel}-vor|" th:title="${i18n.text('Nach vorne')}" th:aria-label="|${titel}: ${i18n.text('Nach vorne')}|"><i class="pi pi-angle-up" aria-hidden="true"></i></button>
+                            <button type="button" class="pt-knopf pt-knopf-leise" data-pt-schritt="1" th:id="|${id}-${c.schluessel}-zurueck|" th:title="${i18n.text('Nach hinten')}" th:aria-label="|${titel}: ${i18n.text('Nach hinten')}|"><i class="pi pi-angle-down" aria-hidden="true"></i></button>
+                        </th:block>
+                        <label class="pt-ts-name"><input th:if="${c.waehlbar}" type="checkbox" class="pt-schalter" name="sichtbar" th:value="${c.schluessel}" th:id="|${id}-${c.schluessel}-an|" th:checked="${c.sichtbar}" th:disabled="${c.pflicht}"/>
+                            <span th:text="${titel}"></span></label>
+                        <span th:if="${c.pflicht}" class="pt-chip pt-chip-info" th:text="${i18n.text('Pflicht')}"></span>
+                        <label th:if="${a.mitBreiten}" class="pt-ts-px"><input type="number" min="44" max="2000" inputmode="numeric" th:name="|breite_${c.schluessel}|" th:value="${c.breite}" th:id="|${id}-${c.schluessel}-breite|" th:aria-label="|${titel}: ${i18n.text('Breite in Pixeln')}|" th:title="${i18n.text('Breite in Pixeln, leer für die Vorgabe')}"/> px</label>
+                    </li>
+                </ul>
+                <div class="pt-reihe">
+                    <label class="pt-haken"><input type="checkbox" name="oben" th:id="|${id}-oben|" th:checked="${a.paginatorOben}"/> <span th:text="${i18n.text('Blättern oben')}"></span></label>
+                    <label class="pt-haken"><input type="checkbox" name="unten" th:id="|${id}-unten|" th:checked="${a.paginatorUnten}"/> <span th:text="${i18n.text('Blättern unten')}"></span></label>
+                    <small th:unless="${a.paginator}" class="pt-leise" th:text="${i18n.text('Ohne Blättern zeigt die Tabelle alle Zeilen.')}"></small>
+                </div>
+            </form>
+            <small class="pt-leise pt-ts-hinweis" th:text="${i18n.text('Jede Änderung gilt sofort und nur für Sie. Solange dieser Bereich offen ist, lassen sich Spaltenköpfe auch mit der Maus verschieben und am rechten Rand breiter ziehen.')}"></small>
+        </div>
+    </details>
+
+    <form th:if="${tab.gefiltert}" method="post" th:action="@{${adresse}}" class="pt-reihe pt-ts-gefiltert">
+        <th:block th:replace="~{:: felder(${id}, 'filter-loeschen')}"/>
+        <span class="pt-chip pt-chip-info" role="status" th:text="${#strings.replace(i18n.text('Gefiltert: %1 Treffer'), '%1', blatt.total)}"></span>
+        <button class="pt-knopf pt-knopf-leise" th:id="|${id}-filter-loeschen|"><i class="pi pi-filter-slash" aria-hidden="true"></i> <span th:text="${i18n.text('Filter löschen')}"></span></button>
+    </form>
+
+    <th:block th:if="${a.paginatorOben}"><nav th:replace="~{:: blaettern(${tab}, 'oben')}"></nav></th:block>
+
+    <form method="post" th:action="@{${adresse}}" th:id="|${id}-sortieren|"><th:block th:replace="~{:: felder(${id}, 'sortieren')}"/><input type="hidden" name="dazu"/></form>
+    <form method="post" th:action="@{${adresse}}" th:id="|${id}-filtern|" hx-sync="closest main:replace" data-pt-ts-filter><th:block th:replace="~{:: felder(${id}, 'filtern')}"/></form>
+
+    <div class="pt-ts-rahmen">
+        <table class="pt-tabelle" th:style="${tab.breite} ? |--pt-ts-breite: ${tab.breite}px|">
+            <colgroup><col th:each="s : ${tab.spalten}" th:style="${s.breite} ? |width: ${s.breite}px|"/><col th:if="${tab.breite}"/></colgroup>
+            <thead>
+            <tr>
+                <th th:each="s : ${tab.spalten}" scope="col" th:data-spalte="${s.schluessel}" th:aria-sort="${s.sortiert}" th:with="titel=${i18n.text(s.titel)}">
+                    <button th:if="${s.sortierbar}" type="submit" class="pt-ts-sort" name="spalte" th:value="${s.schluessel}" th:form="|${id}-sortieren|" th:id="|${id}-${s.schluessel}-sort|" th:title="${i18n.text('Sortieren, mit Ctrl zusätzlich zu den anderen')}"><span th:text="${titel}"></span>
+                        <i th:class="${s.sortiert == null ? 'pi pi-sort-alt' : (s.sortiert == 'ascending' ? 'pi pi-sort-up-fill' : 'pi pi-sort-down-fill')}" aria-hidden="true"></i><small th:if="${s.rang > 0}" th:text="${s.rang}"></small></button>
+                    <span th:unless="${s.sortierbar}" th:text="${titel}"></span>
+                    <span th:if="${s.breite}" class="pt-ts-griff" data-pt-ts-griff aria-hidden="true"></span>
+                </th>
+                <td th:if="${tab.breite}" class="pt-ts-rest pt-ts-kopf"></td>
+            </tr>
+            <tr th:if="${tab.filterbar}" class="pt-ts-filterzeile">
+                <td th:each="s : ${tab.spalten}" th:with="titel=${i18n.text(s.titel)}, fid=|${id}-${s.schluessel}-filter|" th:switch="${s.filter.name()}">
+                    <input th:case="'TEXT'" type="search" maxlength="200" autocomplete="off" data-pt-ts-text th:id="${fid}" th:name="|filter_${s.schluessel}|" th:value="${s.text}" th:form="|${id}-filtern|" th:placeholder="${titel}" th:aria-label="|${titel}: ${i18n.text('filtern')}|"/>
+                    <th:block th:case="'AUSWAHL'">
+                        <button type="button" class="pt-ts-wahl" th:id="|${fid}-knopf|" th:popovertarget="${fid}" th:aria-label="|${titel}: ${i18n.text('filtern')} (${s.gewaehlt})|"><span th:text="${s.gewaehlt > 0 ? titel + ' (' + s.gewaehlt + ')' : titel}"></span> <i class="pi pi-chevron-down" aria-hidden="true"></i></button>
+                        <div popover class="pt-ts-popover" th:id="${fid}" role="group" th:aria-label="${titel}">
+                            <input type="search" data-pt-filter autocomplete="off" th:placeholder="${i18n.text('Suchen')}" th:aria-label="${i18n.text('Suchen')}"/>
+                            <label th:each="o : ${s.optionen}" class="pt-haken"><input type="checkbox" th:name="|filter_${s.schluessel}|" th:value="${o.wert}" th:checked="${o.gewaehlt}" th:form="|${id}-filtern|"/> <span th:text="${o.wert.isEmpty() ? i18n.text('(leer)') : o.wert}"></span></label>
+                            <button type="button" class="pt-knopf" popovertargetaction="hide" th:popovertarget="${fid}" th:text="${i18n.text('Übernehmen')}"></button>
+                        </div>
+                    </th:block>
+                </td>
+                <td th:if="${tab.breite}" class="pt-ts-rest"></td>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="zeile : ${blatt.zeilen}">
+                <td th:each="spalte : ${tab.spalten}" th:data-titel="${i18n.text(spalte.titel)}" th:class="${spalte.mobilAus} ? 'pt-mobil-aus'"><th:block th:if="${spalte.eigen}"><th:block th:replace="${zelle}"/></th:block><th:block th:unless="${spalte.eigen}" th:text="${spalte.text(zeile)}"/></td>
+                <td th:if="${tab.breite}" class="pt-ts-rest"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <p th:if="${blatt.total == 0}" class="pt-hinweis" th:text="${tab.gefiltert ? i18n.text('Keine Treffer') : i18n.text('Keine Einträge')}"></p>
+
+    <th:block th:if="${a.paginatorUnten}"><nav th:replace="~{:: blaettern(${tab}, 'unten')}"></nav></th:block>
+</section>
+
+<!--/* Gemeinsame Felder der Formulare; was: null, wenn der Knopf es mitbringt. js/tabelle.js trägt in «offen» ein, ob der Bereich offen ist. */-->
+<th:block th:fragment="felder(id, was)"><input type="hidden" name="aktion" value="tabelle"/><input type="hidden" name="tabelle" th:value="${id}"/><input th:if="${was}" type="hidden" name="was" th:value="${was}"/><input type="hidden" name="offen" th:value="${tabelleOffen == id}"/></th:block>
+
+<nav th:fragment="blaettern(tab, ort)" class="pt-reihe pt-blaettern" th:aria-label="|${i18n.text('Blättern')} (${ort == 'oben' ? i18n.text('oben') : i18n.text('unten')})|"
+     th:with="id=${tab.schluessel}, blatt=${tab.blatt}, adresse=${@seitenHuelle.pfad()}">
+    <th:block th:if="${blatt.nr > 1}">
+        <a class="pt-knopf pt-knopf-leise" th:id="|${id}-${ort}-erste|" th:aria-label="${i18n.text('Erste Seite')}" th:href="@{${adresse}(tabelle=${id},seite=1)}"><i class="pi pi-angle-double-left" aria-hidden="true"></i></a>
+        <a class="pt-knopf pt-knopf-leise" th:id="|${id}-${ort}-vorige|" th:aria-label="${i18n.text('Vorige Seite')}" th:href="@{${adresse}(tabelle=${id},seite=${blatt.nr - 1})}"><i class="pi pi-angle-left" aria-hidden="true"></i></a>
+    </th:block>
+    <span th:text="|${blatt.nr} / ${blatt.letztes} (${blatt.total})|"></span>
+    <th:block th:if="${blatt.nr < blatt.letztes}">
+        <a class="pt-knopf pt-knopf-leise" th:id="|${id}-${ort}-naechste|" th:aria-label="${i18n.text('Nächste Seite')}" th:href="@{${adresse}(tabelle=${id},seite=${blatt.nr + 1})}"><i class="pi pi-angle-right" aria-hidden="true"></i></a>
+        <a class="pt-knopf pt-knopf-leise" th:id="|${id}-${ort}-letzte|" th:aria-label="${i18n.text('Letzte Seite')}" th:href="@{${adresse}(tabelle=${id},seite=${blatt.letztes})}"><i class="pi pi-angle-double-right" aria-hidden="true"></i></a>
+    </th:block>
+    <form method="post" th:action="@{${adresse}}" data-pt-sofort>
+        <th:block th:replace="~{:: felder(${id}, 'zeilen')}"/>
+        <select name="zeilen" th:id="|${id}-${ort}-zeilen|" th:aria-label="${i18n.text('Zeilen pro Seite')}"><option th:each="n : ${tab.anzeige.seitengroessen}" th:value="${n}" th:text="${n}" th:selected="${n == tab.anzeige.seitengroesse}"></option></select>
+    </form>
+</nav>
