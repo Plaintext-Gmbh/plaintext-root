@@ -25,7 +25,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -266,8 +265,7 @@ class EinstellungenPlaywrightIT {
         bild(seite, name, "light", 1440);
     }
 
-    /** Module menus whose order is not the alphabet. */
-    @TestConfiguration
+    /** Module menus whose order is not the alphabet. No {@code @TestConfiguration}: the package scan would bring them into every other test. */
     static class Menues {
         @Bean MenuItemImpl zeiten() { return punkt("Zeiten", "", 40); }
         @Bean MenuItemImpl uebungen() { return punkt("Übungen", "", 41); }
