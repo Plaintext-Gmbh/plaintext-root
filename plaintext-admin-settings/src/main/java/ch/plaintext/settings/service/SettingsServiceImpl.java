@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.settings.service;
 
+import ch.plaintext.security.Geheim;
 import ch.plaintext.modules.ModulApiUmsetzung;
 
 import ch.plaintext.PlaintextSecurity;

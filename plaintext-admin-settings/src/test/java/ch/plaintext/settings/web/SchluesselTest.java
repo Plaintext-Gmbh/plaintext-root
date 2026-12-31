@@ -8,7 +8,7 @@ import ch.plaintext.boot.web.Tabelle;
 import ch.plaintext.boot.web.Tabellen;
 import ch.plaintext.secrets.SecretWriter;
 import ch.plaintext.settings.entity.Setting;
-import ch.plaintext.settings.service.Geheim;
+import ch.plaintext.security.Geheim;
 import ch.plaintext.settings.service.ModulVorgaben;
 import ch.plaintext.settings.service.SettingsServiceImpl;
 import ch.plaintext.settings.web.Schluessel.Eingabe;
@@ -88,7 +88,11 @@ class SchluesselTest {
     @ParameterizedTest
     @CsvSource({"mail.password, x, true", "mail.PASSWORT, x, true", "a.app-passwort, x, true", "b.Token, x, true", "c.secret, x, true",
             "speicher.files.passwort-secret, speicher.files.passwort, false", "speicher.files.passwort-secret, klartext, true",
-            "token.dauer, x, false", "mail.host, x, false"})
+            "a.api-key, x, true", "a.api.key, x, true", "a.api_key, x, true", "a.apikey, x, true", "a.API_KEY, x, true",
+            "a.private-key, x, true", "a.private.key, x, true", "a.private_key, x, true", "a.privatekey, x, true",
+            "a.webhook-key, x, true", "a.autologin-key, x, true", "a.session-id, x, true", "a.ticket-code, x, true", "a.hash, x, true",
+            "a.kennwort, x, true", "a.credential, x, true", "a.credentials, x, true", "a.app_token, x, true",
+            "token.dauer, x, false", "mail.host, x, false", "a.key, x, false", "a.public-key, x, false", "a.api-key-dauer, x, false"})
     void geheimIstDerNameDesSchluessels(String key, String wert, boolean geheim) {
         assertEquals(geheim, Geheim.ist(key, wert));
     }

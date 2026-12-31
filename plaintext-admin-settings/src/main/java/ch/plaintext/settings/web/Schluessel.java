@@ -13,7 +13,7 @@ import ch.plaintext.boot.web.Tabellen;
 import ch.plaintext.secrets.SecretWriter;
 import ch.plaintext.settings.SettingsKeys;
 import ch.plaintext.settings.entity.Setting;
-import ch.plaintext.settings.service.Geheim;
+import ch.plaintext.security.Geheim;
 import ch.plaintext.settings.service.ModulVorgaben;
 import ch.plaintext.settings.service.SettingsServiceImpl;
 import jakarta.servlet.http.HttpServletRequest;
