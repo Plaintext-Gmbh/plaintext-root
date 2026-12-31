@@ -389,12 +389,14 @@ class DatenverwaltungSeiteTest {
         Setting offen = einstellung("mail.host", "garten", "a");
         Setting anderesMandat = einstellung("mail.host", "teich", "b");
         Setting verborgen = einstellung("mail.passwort", "garten", "geheim");
-        Setting verweis = einstellung("speicher.files.passwort-secret", "garten", "name");
-        when(ablagen.get("Setting").findAll()).thenReturn(List.of(offen, anderesMandat, verborgen, verweis));
+        Setting verweis = einstellung("speicher.files.passwort-secret", "garten", "speicher.files.passwort");
+        Setting keinVerweis = einstellung("speicher.files.client-secret", "garten", "geheim");
+        Setting kennwort = einstellung("dienst.kennwort", "garten", "geheim");
+        when(ablagen.get("Setting").findAll()).thenReturn(List.of(offen, anderesMandat, verborgen, verweis, keinVerweis, kennwort));
 
         Tabellen.Sicht<?> sicht = (Tabellen.Sicht<?>) zeige(root, "?art=Setting").andReturn().getModelAndView().getModel().get("tabelle");
         var spalte = sicht.spalten().stream().filter(s -> "value".equals(s.schluessel())).findFirst().orElseThrow();
-        assertThat(sicht.blatt().zeilen().stream().map(spalte::text)).containsExactly("a", "b", "•••", "name");
+        assertThat(sicht.blatt().zeilen().stream().map(spalte::text)).containsExactly("a", "b", "•••", "speicher.files.passwort", "•••", "•••");
 
         assertThat(meldung(zeige(root, "?art=Setting&bearbeiten=mail.passwort|garten")).titel()).isEqualTo("Dieser Wert ist geschützt");
         assertThat(meldung(sende(root, "speichern", "art", "Setting", "id", "mail.passwort|garten", "stand", "x")).titel()).isEqualTo("Dieser Wert ist geschützt");

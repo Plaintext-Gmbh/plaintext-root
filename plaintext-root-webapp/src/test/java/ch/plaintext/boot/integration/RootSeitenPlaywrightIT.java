@@ -342,6 +342,17 @@ class RootSeitenPlaywrightIT {
         seite.context().close();
     }
 
+    /** The rows renew themselves; without a session the whole page goes to the login instead of losing its rows. */
+    @Test
+    void cronGehtNachAbgelaufenerSitzungZurAnmeldung() {
+        Page seite = angemeldet("cron-ablauf", "light", 1440, "USER", "ADMIN", "ROOT");
+        seite.navigate(url("/cron.html"));
+        assertThat(seite.locator(".pt-ts tbody tr").first()).isVisible();
+        seite.context().clearCookies();
+        seite.waitForURL(u -> u.contains("login"), new Page.WaitForURLOptions().setTimeout(20_000));
+        seite.context().close();
+    }
+
     @Test
     void cronNurMitRolleUndNurMitCsrf() {
         Page benutzer = angemeldet("cron-user", "light", 1440, "USER");
