@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.244.0] - 2026-12-31
+
 ### Changed
 - Karte 3393: hardening of the OpenID Connect settings. With `plaintext.oidc.secret-verschluesseln=true` (default `false`) the client
   secret is encrypted on the next save, with the key of the TOTP secrets (`docs/security/TOTP_2FA.md`). An empty password field keeps
