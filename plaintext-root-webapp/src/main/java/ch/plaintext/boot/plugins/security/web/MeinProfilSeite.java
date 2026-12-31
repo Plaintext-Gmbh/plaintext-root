@@ -13,7 +13,6 @@ import ch.plaintext.boot.plugins.security.AnmeldeWegeImpl;
 import ch.plaintext.boot.plugins.security.PasskeyKonten;
 import ch.plaintext.boot.plugins.security.PasskeyVerwaltung;
 import ch.plaintext.boot.plugins.security.lockout.AccountLockoutService;
-import ch.plaintext.boot.plugins.security.model.BenutzerBild;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.BenutzerBildRepository;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
@@ -313,7 +312,7 @@ public class MeinProfilSeite {
             return mitFehler(BILD, "Diese Datei ist zu gross.", model, anfrage, antwort);
         }
         try {
-            bilder.save(new BenutzerBild(konto.getId(), BildZuschnitt.zeichne(datei.getBytes()), System.currentTimeMillis()));
+            bilder.speichere(konto.getId(), BildZuschnitt.zeichne(datei.getBytes()), System.currentTimeMillis());
         } catch (BildZuschnitt.UngueltigesBild e) {
             return mitFehler(BILD, e.getMessage(), model, anfrage, antwort);
         }
@@ -325,7 +324,7 @@ public class MeinProfilSeite {
     String bildEntfernen(RedirectAttributes ziel) {
         MyUserEntity konto = konten.findByUsername(name());
         verlange(bildAendern(konto));
-        bilder.deleteById(konto.getId());
+        bilder.entferne(konto.getId());
         ziel.addFlashAttribute(MELDUNG, Meldung.info("Bild entfernt"));
         return zurueck(null);
     }

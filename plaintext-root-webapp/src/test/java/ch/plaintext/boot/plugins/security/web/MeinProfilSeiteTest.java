@@ -47,7 +47,9 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -352,7 +354,7 @@ class MeinProfilSeiteTest {
     void bildWirdNeuGezeichnetGespeichert() throws Exception {
         byte[] png = BildZuschnittTest.png(40, 30);
         assertThat(bild(png).getResponse().getRedirectedUrl()).isEqualTo("/myuser.html");
-        verify(bilder).save(argThat(b -> b.getKontoId() == 5L && b.getBild()[0] == (byte) 0xFF && b.getBild()[1] == (byte) 0xD8));
+        verify(bilder).speichere(eq(5L), argThat(b -> b[0] == (byte) 0xFF && b[1] == (byte) 0xD8), anyLong());
     }
 
     @Test
@@ -360,13 +362,13 @@ class MeinProfilSeiteTest {
         assertThat(model(bild("<svg onload='x'/>".getBytes()), "fehler")).isEqualTo(BildZuschnitt.UNBEKANNT);
         assertThat(model(bild(new byte[0]), "fehler")).isEqualTo("Bitte wählen Sie ein Bild.");
         assertThat(model(bild(new byte[MeinProfilSeite.BILD_MAX_MB * 1024 * 1024 + 1]), "fehler")).isEqualTo("Diese Datei ist zu gross.");
-        verify(bilder, never()).save(any());
+        verify(bilder, never()).speichere(anyLong(), any(), anyLong());
     }
 
     @Test
     void entfernenTrifftNurDasEigeneKonto() throws Exception {
         sende("bild-entfernen", "id", "6");
-        verify(bilder).deleteById(5L);
+        verify(bilder).entferne(5L);
     }
 
     @Test
@@ -375,7 +377,7 @@ class MeinProfilSeiteTest {
         assertThat(bild(BildZuschnittTest.png(40, 30)).getResponse().getStatus()).isEqualTo(403);
         assertThat(sende("bild-entfernen").getResponse().getStatus()).isEqualTo(403);
         assertThat(model(zeige("bild"), "dialog")).isNull();
-        verify(bilder, never()).save(any());
-        verify(bilder, never()).deleteById(any());
+        verify(bilder, never()).speichere(anyLong(), any(), anyLong());
+        verify(bilder, never()).entferne(anyLong());
     }
 }

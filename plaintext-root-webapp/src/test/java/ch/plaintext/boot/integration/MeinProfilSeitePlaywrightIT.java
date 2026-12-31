@@ -8,6 +8,10 @@ import ch.plaintext.boot.plugins.security.persistence.BenutzerBildRepository;
 import com.microsoft.playwright.APIResponse;
 import com.microsoft.playwright.BrowserContext;
 import com.microsoft.playwright.options.FilePayload;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import javax.imageio.ImageIO;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -277,7 +281,8 @@ class MeinProfilSeitePlaywrightIT {
         zweite.context().close();
         try (BrowserContext fremd = browser.newContext()) {
             APIResponse ohne = fremd.request().get(url("/api/profil/bild"), RequestOptions.create().setMaxRedirects(0));
-            assertTrue(ohne.status() == 302 || ohne.status() == 401, "signed in only: " + ohne.status());
+            assertEquals(302, ohne.status(), "signed in only");
+            assertTrue(ohne.headers().get("location").contains("/login"), ohne.headers().toString());
         }
 
         seite.navigate(url("/myuser.html?dialog=bild"));
@@ -290,6 +295,37 @@ class MeinProfilSeitePlaywrightIT {
         userRepository.delete(konto);
         assertFalse(bilder.existsById(konto.getId()), "gone with the account");
         assertEquals(List.of(), jsFehler);
+    }
+
+    /** Karte 3445: a double click on «Speichern» or «Entfernen» sends two requests at once, neither may fail. */
+    @Test
+    void doppelklickBeimErstenBild() throws Exception {
+        String name = "dora.muster@example.ch";
+        benutzer(name, "light", "de", "USER");
+        long konto = userRepository.findByUsername(name).getId();
+        try (ExecutorService zugleich = Executors.newFixedThreadPool(8)) {
+            for (int runde = 0; runde < 20; runde++) {
+                CyclicBarrier start = new CyclicBarrier(8);
+                List<Future<?>> alle = new ArrayList<>();
+                for (int i = 0; i < 8; i++) {
+                    byte wer = (byte) i;
+                    alle.add(zugleich.submit(() -> {
+                        start.await();
+                        bilder.speichere(konto, new byte[]{wer}, 1L);
+                        return null;
+                    }));
+                }
+                for (Future<?> f : alle) {
+                    f.get();
+                }
+                assertTrue(bilder.bild(name).isPresent());
+                List<Future<?>> weg = List.of(zugleich.submit(() -> bilder.entferne(konto)), zugleich.submit(() -> bilder.entferne(konto)));
+                for (Future<?> f : weg) {
+                    f.get();
+                }
+                assertTrue(bilder.bild(name).isEmpty());
+            }
+        }
     }
 
     private static void geladen(Page seite, String bild) {

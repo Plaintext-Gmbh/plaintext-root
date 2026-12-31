@@ -18,6 +18,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.concurrent.CountDownLatch;
 import java.util.zip.CRC32;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -141,6 +142,29 @@ class BildZuschnittTest {
             assertThatThrownBy(() -> BildZuschnitt.zeichne(datei)).isInstanceOf(BildZuschnitt.UngueltigesBild.class)
                     .hasMessage(BildZuschnitt.UNBEKANNT);
         }
+    }
+
+    /** Nobody waits forever, and the next one gets through again. */
+    @Test
+    void besetztGibtEineAntwort() throws Exception {
+        CountDownLatch belegt = new CountDownLatch(1);
+        CountDownLatch frei = new CountDownLatch(1);
+        Thread anderer = Thread.ofVirtual().start(() -> {
+            BildZuschnitt.SPERRE.lock();
+            belegt.countDown();
+            try {
+                frei.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                BildZuschnitt.SPERRE.unlock();
+            }
+        });
+        belegt.await();
+        assertThatThrownBy(() -> BildZuschnitt.zeichne(png(20, 20))).hasMessage(BildZuschnitt.BESETZT);
+        frei.countDown();
+        anderer.join();
+        gezeichnet(png(20, 20));
     }
 
     /** A tiny file that claims 60000 x 60000 pixels is refused by its header. */

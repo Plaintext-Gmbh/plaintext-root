@@ -30,6 +30,8 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Karte 3445: turns an uploaded file into a small square JPEG. The upload counts as hostile: the kind is read from the content,
@@ -38,13 +40,18 @@ import java.util.List;
 final class BildZuschnitt {
 
     static final int KANTE = 256;
-    /** A phone photo with 48 megapixels fits. */
-    private static final long PIXEL_MAX = 50_000_000;
+    /** Phones take 12 or 24 megapixels by default. A progressive JPEG is held in memory as a whole, about 6 bytes per pixel. */
+    private static final long PIXEL_MAX = 25_000_000;
     /** The WebP reader always decodes the whole picture, whatever part is asked for. */
     private static final long PIXEL_MAX_WEBP = 16_000_000;
 
     static final String UNBEKANNT = "Dieses Bild lässt sich nicht lesen. Möglich sind JPEG, PNG und WebP.";
     static final String ZU_GROSS = "Dieses Bild hat zu viele Bildpunkte. Bitte wählen Sie ein kleineres.";
+    static final String BESETZT = "Gerade werden andere Bilder verarbeitet. Bitte versuchen Sie es gleich nochmals.";
+
+    /** One picture at a time: decoding needs a lot of memory for a moment. Whoever waits too long gets an answer, not a queue. */
+    static final ReentrantLock SPERRE = new ReentrantLock();
+    private static final long WARTEN_SEKUNDEN = 3;
 
     private BildZuschnitt() {
     }
@@ -58,8 +65,23 @@ final class BildZuschnitt {
         }
     }
 
-    /** One at a time: decoding needs a lot of memory for a moment. */
-    static synchronized byte[] zeichne(byte[] datei) throws UngueltigesBild {
+    static byte[] zeichne(byte[] datei) throws UngueltigesBild {
+        try {
+            if (!SPERRE.tryLock(WARTEN_SEKUNDEN, TimeUnit.SECONDS)) {
+                throw new UngueltigesBild(BESETZT);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new UngueltigesBild(BESETZT);
+        }
+        try {
+            return gezeichnet(datei);
+        } finally {
+            SPERRE.unlock();
+        }
+    }
+
+    private static byte[] gezeichnet(byte[] datei) throws UngueltigesBild {
         boolean webp = beginnt(datei, 0, "RIFF") && beginnt(datei, 8, "WEBP");
         boolean jpeg = beginnt(datei, 0, "\u00FF\u00D8\u00FF");
         if (!webp && !jpeg && !beginnt(datei, 0, "\u0089PNG\r\n\u001A\n")) {
