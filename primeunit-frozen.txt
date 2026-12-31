@@ -21,9 +21,6 @@
 0 fester-text *
 2 fester-text plaintext-admin-cron/src/main/resources/META-INF/resources/cron.xhtml | h:outputText value
 1 fester-text plaintext-admin-i18n/src/main/resources/META-INF/resources/i18n-translations.xhtml | p #text
-6 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | f:selectItem itemLabel
-1 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | h:outputText value
-3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
 0 formular-csrf *

@@ -35,8 +35,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import ch.plaintext.oidc.entity.OidcConfig;
-import ch.plaintext.oidc.service.OidcConfigService;
 import ch.plaintext.settings.ISettingsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -97,7 +95,6 @@ class RootPagesPlaywrightIT {
     @Autowired MailTemplateRepository mailTemplateRepository;
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired ISettingsService settingsService;
-    @Autowired OidcConfigService oidcConfigService;
     @Autowired SidecarRepository sidecarRepository;
     @Autowired ch.plaintext.cron.CronController cronController;
     @Autowired SpeicherAblageRepository ablageRepository;
@@ -436,37 +433,6 @@ class RootPagesPlaywrightIT {
         for (String schalter : List.of("selfRegistrationEnabled", "passwordResetLinkEnabled", "sessionTrackingEnabled")) {
             assertTrue(page.locator("#fm\\:" + schalter).count() > 0, schalter + " fehlt unter Root → Einstellungen");
         }
-    }
-
-    @Test
-    @DisplayName("OIDC: Speichern mit leerem Passwortfeld behält das Secret, ein neues ersetzt es (Karte 3393)")
-    void oidcSecretBleibtBeimSpeichern() {
-        OidcConfig c = new OidcConfig();
-        c.setName("pw-3393");
-        c.setIssuerUrl("https://idp.example.com");
-        c.setClientId("app");
-        c.setClientSecret("altes-geheimnis");
-        Long id = oidcConfigService.save(c).getId();
-        java.util.function.Supplier<String> secret = () -> oidcConfigService.findAll().stream()
-                .filter(o -> id.equals(o.getId())).findFirst().orElseThrow().getClientSecret();
-        Locator dialog = page.locator("#fm\\:detailDialog");
-        Locator feld = dialog.locator("input[type=password]");
-
-        anmelden(ROOT_USER);
-        page.navigate(url("/oidcconfig.html"));
-        page.locator("#fm\\:tbl button").first().click();
-        feld.waitFor();
-        assertEquals("", feld.inputValue(), "das Secret steht nicht in der Seite");
-        dialog.getByText("Speichern").click();
-        warteAufMeldung(page, "OIDC-Konfiguration gespeichert.");
-        assertEquals("altes-geheimnis", secret.get());
-
-        page.navigate(url("/oidcconfig.html"));
-        page.locator("#fm\\:tbl button").first().click();
-        feld.fill("neues-geheimnis");
-        dialog.getByText("Speichern").click();
-        warteAufMeldung(page, "OIDC-Konfiguration gespeichert.");
-        assertEquals("neues-geheimnis", secret.get());
     }
 
     // ------------------------------------------------------------------ 5. mail texts

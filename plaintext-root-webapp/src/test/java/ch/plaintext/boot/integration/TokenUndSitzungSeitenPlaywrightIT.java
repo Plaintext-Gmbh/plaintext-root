@@ -12,12 +12,14 @@ import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.testsupport.EmbeddedPg;
 import ch.plaintext.mailtemplate.service.MailTemplateService;
+import ch.plaintext.oidc.service.OidcConfigService;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import com.microsoft.playwright.options.AriaRole;
+import com.microsoft.playwright.options.FilePayload;
 import com.microsoft.playwright.options.FormData;
 import com.microsoft.playwright.options.RequestOptions;
 import org.junit.jupiter.api.AfterAll;
@@ -70,6 +72,7 @@ class TokenUndSitzungSeitenPlaywrightIT {
     @Autowired ApiTokenService service;
     @Autowired ApiTokenRepository tokens;
     @Autowired JdbcTemplate jdbc;
+    @Autowired OidcConfigService anbieter;
     @Autowired MailTemplateService mailtexte;
 
     private Playwright playwright;
@@ -390,6 +393,85 @@ class TokenUndSitzungSeitenPlaywrightIT {
         http.post(url("/mailtemplates.html"), formular("aktion", "entfernen", "id", "" + fremd, "_csrf", csrf(admin)));
         assertEquals(1, mailtexte.getOverrides("mailandere").size());
         admin.context().close();
+    }
+
+    /** Karte 3393: the secret stays when the field is empty, and it is never part of a page. */
+    @ParameterizedTest(name = "{0} {1}px")
+    @CsvSource({"light, 1440", "dark, 1440", "light, 390", "dark, 390"})
+    void oidcAnbieter(String modus, int breite) {
+        jsFehler.clear();
+        anbieter.findAll().forEach(anbieter::delete);
+        Page seite = angemeldet("rosa.muster@oidc" + modus + breite + ".example.ch", modus, "de", breite, "USER", "ROOT");
+        List<String> antworten = new java.util.concurrent.CopyOnWriteArrayList<>();
+        seite.navigate(url("/oidcconfig.xhtml"));
+        assertTrue(seite.url().endsWith("/oidcconfig.html"), seite.url());
+        seite.click("#neu");
+        seite.fill("#name", "beispiel");
+        seite.fill("#issuerUrl", url(""));
+        seite.fill("#clientId", "beispiel-app");
+        seite.fill("#neuesSecret", "erstes-geheimnis");
+        seite.click("#testen"); // the test server itself, no sign-in service
+        assertThat(seite.locator("#hinweis")).containsText("Verbindung fehlgeschlagen");
+        assertThat(seite.locator("#neuesSecret")).hasValue("");
+        assertThat(seite.locator("#secret-stand")).containsText("Secret gesetzt");
+        antworten.add(seite.content());
+        bild(seite, "oidc-dialog", modus, breite);
+        seite.click("#speichern");
+        assertThat(seite.locator(".pt-meldung").first()).containsText("OIDC-Konfiguration gespeichert.");
+        assertEquals("erstes-geheimnis", anbieter.findAll().getFirst().getClientSecret());
+        ohneQuerscrollen(seite);
+
+        seite.click("a[href*='aktion=bearbeiten']");
+        assertThat(seite.locator("#neuesSecret")).hasValue("");
+        antworten.add(seite.content());
+        seite.fill("#clientId", "andere-app");
+        seite.click("#speichern");
+        assertThat(seite.locator("dialog[open]")).hasCount(0);
+        assertEquals("andere-app", anbieter.findAll().getFirst().getClientId());
+        assertEquals("erstes-geheimnis", anbieter.findAll().getFirst().getClientSecret());
+
+        seite.click("a[href*='aktion=bearbeiten']");
+        var datei = seite.waitForDownload(() -> seite.click("#download button"));
+        assertEquals("oidc-beispiel.json", datei.suggestedFilename());
+        seite.click("#import summary");
+        seite.setInputFiles("#datei", new FilePayload("neu.json", "application/json",
+                "{\"clientId\":\"aus-datei\",\"clientSecret\":\"zweites-geheimnis\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        seite.click("#import button");
+        assertThat(seite.locator("#hinweis")).containsText("JSON importiert");
+        assertThat(seite.locator("#clientId")).hasValue("aus-datei");
+        antworten.add(seite.content());
+        seite.click("#speichern");
+        assertThat(seite.locator("dialog[open]")).hasCount(0);
+        assertEquals("zweites-geheimnis", anbieter.findAll().getFirst().getClientSecret());
+        assertTrue(antworten.stream().noneMatch(a -> a.contains("-geheimnis")), "Secret in der Seite");
+
+        seite.selectOption("#modus", "oidc");
+        assertThat(seite.locator("#login-link")).containsText("/login.html?modus=oidc");
+        seite.fill("#idp", "google");
+        seite.locator("#idp").press("Tab");
+        assertThat(seite.locator("#login-link")).containsText("modus=oidc&idp=google");
+        seite.waitForTimeout(100);
+        bild(seite, "oidc", modus, breite);
+
+        seite.click("a[href*='aktion=bearbeiten']");
+        seite.click("#loeschen button");
+        assertThat(seite.locator("#pt-rueckfrage")).containsText("OIDC-Konfiguration wirklich löschen?");
+        seite.click("#pt-rueckfrage button[value=ja]");
+        assertThat(seite.locator(".pt-leer")).containsText("Keine OIDC-Konfiguration vorhanden");
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+    }
+
+    @Test
+    void oidcNurFuerRootUndMitCsrf() {
+        Page admin = angemeldet("cora.muster@oidcrechte.example.ch", "light", "de", 1440, "USER", "ADMIN");
+        assertFalse(admin.context().request().get(url("/oidcconfig.html")).text().contains("id=\"login-links\""));
+        admin.context().close();
+        Page root = angemeldet("rosa.muster@oidcrechte.example.ch", "light", "en", 1440, "USER", "ROOT");
+        root.navigate(url("/oidcconfig.html"));
+        assertThat(root.locator("#neu")).hasText("New Configuration");
+        assertEquals(403, root.context().request().post(url("/oidcconfig.html"), formular("aktion", "speichern", "name", "x", "issuerUrl", "x", "clientId", "x")).status());
+        root.context().close();
     }
 
     private long token(String mandat, String name, int tage) {
