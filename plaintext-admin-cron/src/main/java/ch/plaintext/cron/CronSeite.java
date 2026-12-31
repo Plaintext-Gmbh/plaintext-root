@@ -17,10 +17,12 @@ import it.sauronsoftware.cron4j.SchedulingPattern;
 import jakarta.servlet.http.HttpSession;
 import org.ocpsoft.prettytime.PrettyTime;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -94,6 +96,14 @@ public class CronSeite {
                 Spalte.wert(new TableColumn("naechster", "Nächster Lauf", 84), Zeile::naechster).eigeneZelle(),
                 Spalte.wert(new TableColumn("autostart", "Autostart", 88), Zeile::autostart).eigeneZelle(),
                 Spalte.wert(new TableColumn("aktiv", "Aktiv", 52), Zeile::aktiv).eigeneZelle());
+    }
+
+    /** Before every display and every action, besides the page access guard. */
+    @ModelAttribute
+    void nurAdmin() {
+        if (!plaintextSecurity.ifGranted("ROLE_ADMIN") && !istRoot()) {
+            throw new AccessDeniedException("ADMIN or ROOT only");
+        }
     }
 
     // ---------- show ----------

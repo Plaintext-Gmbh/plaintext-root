@@ -18,6 +18,7 @@ import org.mockito.InOrder;
 import org.springframework.beans.factory.support.StaticListableBeanFactory;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -31,6 +32,7 @@ import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -88,6 +90,7 @@ class CronSeiteTest {
         when(controller.getCronsMap()).thenReturn(Map.of("garten", List.of(garten), "teich", List.of(teich)));
         when(controller.save(any())).thenAnswer(i -> i.getArgument(0));
         when(security.getMandat()).thenReturn("garten");
+        when(security.ifGranted("ROLE_ADMIN")).thenReturn(true);
     }
 
     private ResultActions zeige(String abfrage) throws Exception {
@@ -109,6 +112,17 @@ class CronSeiteTest {
 
     private static Meldung meldung(ResultActions antwort) {
         return (Meldung) antwort.andReturn().getFlashMap().get("meldung");
+    }
+
+    @Test
+    void nurFuerAdminUndRootBeiAnzeigeUndAktion() throws Exception {
+        when(security.ifGranted("ROLE_ADMIN")).thenReturn(false);
+        assertThatThrownBy(() -> zeige("")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> sende("starten", "garten")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        verify(controller, never()).trigger(any(), any());
+
+        when(security.ifGranted("root")).thenReturn(true);
+        zeige("").andExpect(status().isOk());
     }
 
     @Test

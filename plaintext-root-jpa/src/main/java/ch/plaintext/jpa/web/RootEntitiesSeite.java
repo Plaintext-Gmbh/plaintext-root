@@ -17,8 +17,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
 import org.springframework.transaction.support.TransactionOperations;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -54,6 +56,14 @@ public class RootEntitiesSeite extends DatenverwaltungSeite {
                              Tabellen tabellen, EntityManager entityManager, TransactionOperations transaktion) {
         super("rootentities", registryService, entityService, plaintextSecurity, tabellen, entityManager);
         this.transaktion = transaktion;
+    }
+
+    /** Before every display and every action, besides the page access guard. */
+    @ModelAttribute
+    void nurRoot() {
+        if (!plaintextSecurity.ifGranted("ROLE_ROOT")) {
+            throw new AccessDeniedException("ROOT only");
+        }
     }
 
     @Override

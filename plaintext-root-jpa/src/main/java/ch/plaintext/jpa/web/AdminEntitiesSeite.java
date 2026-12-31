@@ -10,7 +10,9 @@ import ch.plaintext.jpa.model.EntityDescriptor;
 import ch.plaintext.jpa.service.EntityRegistryService;
 import ch.plaintext.jpa.service.JpaEntityService;
 import jakarta.persistence.EntityManager;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import java.util.List;
@@ -33,6 +35,14 @@ public class AdminEntitiesSeite extends DatenverwaltungSeite {
     public AdminEntitiesSeite(EntityRegistryService registryService, JpaEntityService entityService, PlaintextSecurity plaintextSecurity,
                               Tabellen tabellen, EntityManager entityManager) {
         super("adminentities", registryService, entityService, plaintextSecurity, tabellen, entityManager);
+    }
+
+    /** Before every display and every action, besides the page access guard. */
+    @ModelAttribute
+    void nurAdmin() {
+        if (!plaintextSecurity.ifGranted("ROLE_ADMIN") && !istRoot()) {
+            throw new AccessDeniedException("ADMIN or ROOT only");
+        }
     }
 
     @Override

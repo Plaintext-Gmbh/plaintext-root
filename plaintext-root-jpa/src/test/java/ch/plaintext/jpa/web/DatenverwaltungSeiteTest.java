@@ -30,6 +30,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -47,6 +48,7 @@ import java.util.Map;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
@@ -157,6 +159,8 @@ class DatenverwaltungSeiteTest {
         when(ablagen.get("Fahrzeug").findAll()).thenReturn(List.of(tlf, fremd));
         when(ablagen.get("Fahrzeug").findByMandat("garten")).thenReturn(List.of(tlf));
         when(security.getMandat()).thenReturn("garten");
+        when(security.ifGranted("ROLE_ADMIN")).thenReturn(true);
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(true);
         when(security.getAllowedMandate()).thenReturn(Set.of("teich", "garten"));
 
         MockHttpServletRequest anfrage = new MockHttpServletRequest();
@@ -474,5 +478,27 @@ class DatenverwaltungSeiteTest {
         sende(admin, "export", "art", "Fahrzeug").andExpect(status().isBadRequest());
         sende(admin, "import", "art", "Fahrzeug").andExpect(status().isBadRequest());
         zeige(admin, "?art=Fahrzeug&dialog=import").andExpect(model().attribute("importieren", false)).andExpect(model().attribute("root", false));
+    }
+
+    @Test
+    void rootSeiteNurFuerRootBeiAnzeigeUndAktion() {
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(false); // ADMIN is not enough
+        assertThatThrownBy(() -> zeige(root, "?art=Fahrzeug")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> sende(root, "loeschen", "art", "Fahrzeug", "id", "7")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> sende(root, "export", "art", "Fahrzeug")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        verify(ablagen.get("Fahrzeug"), never()).deleteById(any());
+        verify(ablagen.get("Fahrzeug"), never()).findAll();
+    }
+
+    @Test
+    void adminSeiteNurFuerAdminUndRootBeiAnzeigeUndAktion() throws Exception {
+        when(security.ifGranted("ROLE_ADMIN")).thenReturn(false);
+        when(security.ifGranted("ROLE_ROOT")).thenReturn(false);
+        assertThatThrownBy(() -> zeige(admin, "?art=Fahrzeug")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> sende(admin, "loeschen", "art", "Fahrzeug", "id", "7")).hasRootCauseInstanceOf(AccessDeniedException.class);
+        verify(ablagen.get("Fahrzeug"), never()).deleteById(any());
+
+        when(security.ifGranted("ROLE_root")).thenReturn(true);
+        zeige(admin, "?art=Fahrzeug").andExpect(status().isOk());
     }
 }
