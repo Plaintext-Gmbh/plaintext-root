@@ -32,6 +32,9 @@ table.pt-tabelle :is(th, td) { padding: var(--pt-abstand-2) var(--pt-abstand-3);
 table.pt-tabelle th { background: var(--pt-flaeche-leise); }
 table.pt-tabelle .pt-zahl, table.pt-tabelle .pt-zeilenaktionen { text-align: right; }
 table.pt-tabelle form { display: inline; }
+/* Karte 3448: zweite Angabe unter dem Wert, und die ganze Zeile hervorheben (ein Element mit data-pt-hervor in einer Zelle). */
+table.pt-tabelle td small { display: block; }
+table.pt-tabelle tr:has([data-pt-hervor]) { background: var(--pt-status-warnung-flaeche); }
 .pt-blaettern { justify-content: center; margin-top: var(--pt-abstand-3); }
 
 /* Mass ist die sichtbare Fläche aus pt-seite.js, sonst 100% der Anzeigefläche. Kein vh oder dvh: auf dem Telefon meinen

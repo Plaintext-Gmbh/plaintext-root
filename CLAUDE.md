@@ -86,7 +86,7 @@ Woodpecker (`https://ci.plaintext.ch`), files in `.woodpecker/`, explained in `d
 
 - **Records in EL:** the `RecordELResolver` resolves `#{z.foo}` only through the record method
   `foo()` — do **not** write `getFoo()` bean getters on records, or the page stays empty with a
-  `PropertyNotFoundException` (`MenuDiagnoseZeile`, `MenuDiagnoseZeileElTest`).
+  `PropertyNotFoundException`.
 - **`f:metadata`** (`f:viewParam`, `preRenderView`) belongs directly under `ui:composition`, not
   inside a `ui:define` — otherwise it is silently ignored.
 - **No `onchange="submit()"` on `p:` components** — it triggers no request. Use `p:ajax` with a

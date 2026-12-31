@@ -12,6 +12,9 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3448: `menudiagnose.html` runs without JSF, with the adjustable table. All functions, address, menu entry and role stay.
+
 ## [3.248.0] - 2026-12-31
 
 ### Added

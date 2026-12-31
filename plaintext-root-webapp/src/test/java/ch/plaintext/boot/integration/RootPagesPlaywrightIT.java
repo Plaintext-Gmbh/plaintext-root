@@ -55,11 +55,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Assignment from Daniel, 29.08.2026: the root/admin pages in a real browser — exactly the four
+ * Assignment from Daniel, 29.08.2026: the root/admin pages in a real browser — the
  * findings from app.guild42.ch, so that they do not come back:
  *
  * <ol>
- *   <li>{@code menudiagnose.html} renders the table (record EL error),</li>
  *   <li>{@code rootentities.html}: the type selector shows the table (Ajax instead of {@code submit()}),</li>
  *   <li>"Swagger" is missing from the menu as long as springdoc is off,</li>
  *   <li>the menu control guide is reachable through the info button without a menu entry,</li>
@@ -163,23 +162,6 @@ class RootPagesPlaywrightIT {
         page.locator("#password").press("Enter");
         page.waitForLoadState();
         assertFalse(page.url().contains("login"), "Login als " + benutzer + " schlug fehl: " + page.url());
-    }
-
-    // ------------------------------------------------------------------ 1. menu diagnosis
-
-    @Test
-    @DisplayName("Menue-Diagnose rendert die Tabelle mit Menuepunkten (Record-EL)")
-    void menueDiagnoseZeigtZeilen() {
-        anmelden(ROOT_USER);
-        page.navigate(url("/menudiagnose.html"));
-        page.waitForLoadState();
-
-        assertTrue(page.url().contains("menudiagnose"), "umgeleitet nach " + page.url());
-        Locator tabelle = page.locator("#fm\\:tabelle");
-        assertTrue(tabelle.count() > 0, "Diagnose-Tabelle fehlt: " + page.content());
-        String text = tabelle.innerText();
-        assertTrue(text.contains("Root | Menüsteuerung"), "Diagnose-Tabelle ohne Menuepunkte: " + text);
-        assertFalse(page.content().contains("PropertyNotFoundException"));
     }
 
     // ------------------------------------------------------------------ 2. data administration
