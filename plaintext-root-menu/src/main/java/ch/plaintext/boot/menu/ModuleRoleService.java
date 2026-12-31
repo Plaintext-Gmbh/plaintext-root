@@ -17,9 +17,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 /**
  * Enforces the configurable module roles ({@link ModuleRoleProperties}): a module that has a role
@@ -34,7 +37,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <p><b>Module membership</b> is derived from existing metadata, the module itself is left
  * untouched: for every menu item the candidate keys are collected (its own {@code moduleId}, the
- * {@code moduleId} of every parent menu, as well as the
+ * {@code moduleId} of every parent menu (of several with the same title the one of its own module), as well as the
  * {@linkplain MenuItemImpl#getEffectiveMenuId() Menu-Root-Id} of the topmost parent menu). If one
  * of them matches a configured key, that key's role applies.</p>
  *
@@ -393,6 +396,10 @@ public class ModuleRoleService implements SmartInitializingSingleton {
                 merken(item, true, unsichtbarLinkSet, unsichtbarTitelSet);
             }
         }
+        byMenuTitle.keySet().removeAll(freieObermenues(items, i -> !i.getModuleRoles().isEmpty()));
+        rootTitel.removeAll(freieObermenues(items, MenuItemImpl::isModuleRoleOhneRoot));
+        adminTitel.removeAll(freieObermenues(items, MenuItemImpl::isModuleRoleOhneAdmin));
+        unsichtbarTitelSet.removeAll(freieObermenues(items, i -> !i.isModuleRoleSichtbar()));
         this.ohneRootLinks.set(Set.copyOf(rootLinks));
         this.ohneRootMenuTitel.set(Set.copyOf(rootTitel));
         this.ohneAdminLinks.set(Set.copyOf(adminLinks));
@@ -506,27 +513,38 @@ public class ModuleRoleService implements SmartInitializingSingleton {
         if (item == null) {
             return keys;
         }
-        Set<String> visited = new HashSet<>();
-
-        MenuItemImpl current = item;
-        MenuItemImpl topmost = item;
-        int depth = 0;
-        while (current != null && depth < MAX_PARENT_TIEFE) {
-            topmost = current;
-            addKey(keys, current.getModuleId());
-
-            String parentTitle = current.getParent();
-            if (parentTitle == null || parentTitle.trim().isEmpty() || !visited.add(parentTitle.trim())) {
-                break;
-            }
-            List<MenuItemImpl> parents = byTitle.get(parentTitle.trim());
-            current = (parents == null || parents.isEmpty()) ? null : parents.get(0);
-            depth++;
-        }
-
-        // Fallback for modules without a moduleId: the menu root id of the topmost menu item.
-        addKey(keys, topmost.getEffectiveMenuId());
+        sammle(item, ModuleRoleProperties.canonicalKey(item.getModuleId()), byTitle, new HashSet<>(), 0, keys);
         return keys;
+    }
+
+    /**
+     * Karte 3443: several modules may bring a parent menu with the same title. The item then follows the one of its own module.
+     * Without such a copy it keeps the keys of all of them, so that no protection is lost and the order does not matter.
+     */
+    private static void sammle(MenuItemImpl current, String eigenes, Map<String, List<MenuItemImpl>> byTitle, Set<String> visited,
+                               int depth, Set<String> keys) {
+        addKey(keys, current.getModuleId());
+        String parentTitle = current.getParent() == null ? "" : current.getParent().trim();
+        List<MenuItemImpl> parents = depth + 1 >= MAX_PARENT_TIEFE || parentTitle.isEmpty() || !visited.add(parentTitle)
+                ? List.of() : byTitle.getOrDefault(parentTitle, List.of());
+        if (parents.isEmpty()) {
+            // Fallback for modules without a moduleId: the menu root id of the topmost menu item.
+            addKey(keys, current.getEffectiveMenuId());
+            return;
+        }
+        List<MenuItemImpl> own = eigenes.isEmpty() ? List.of() : parents.stream()
+                .filter(p -> eigenes.equals(ModuleRoleProperties.canonicalKey(p.getModuleId()))).toList();
+        for (MenuItemImpl parent : own.isEmpty() ? parents : own) {
+            sammle(parent, eigenes, byTitle, new HashSet<>(visited), depth + 1, keys);
+        }
+    }
+
+    /** Karte 3443: titles of parent menus that at least one item brings without the restriction; it must not close the others by title. */
+    private static Set<String> freieObermenues(Collection<MenuItemImpl> items, Predicate<MenuItemImpl> eingeschraenkt) {
+        Set<String> obermenues = items.stream().map(MenuItemImpl::getParent).filter(Objects::nonNull).map(String::trim)
+                .collect(Collectors.toSet());
+        return items.stream().filter(i -> i.getTitle() != null && !eingeschraenkt.test(i)).map(i -> i.getTitle().trim())
+                .filter(obermenues::contains).collect(Collectors.toSet());
     }
 
     private static void addKey(Set<String> keys, String raw) {

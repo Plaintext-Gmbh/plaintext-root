@@ -68,6 +68,8 @@ plaintext:
 
 - **The key** is the `moduleId` of the menu entry, shown in *Root → Module* and in the startup log. Without a `moduleId` it is the id
   of the top menu entry. An unknown key is reported as a warning.
+- **Entries inherit** the keys of their parent menu. If several modules bring a parent menu with the same title, an entry follows the one of
+  its own module; without one it inherits from all of them. So a module that hangs its page under a shared menu brings that menu along.
 - **The file is the default.** At the first start its values go to the settings; afterwards *Root → Module* decides.
 - **The role is declared automatically**, a provider is not needed.
 - **After the deployment** nobody holds a new role yet. Until it is granted, only `admin` and `root` see the module.
