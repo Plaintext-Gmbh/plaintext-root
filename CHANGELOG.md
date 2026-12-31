@@ -30,6 +30,9 @@ exhaustive.
 ### Fixed
 - Karte 3443: on an instance without the login form (`plaintext.login.form=false`) the password no longer counts as a usable way in, so
   the last way that works cannot be switched off.
+- Karte 3443: when several modules bring a parent menu with the same title, an entry follows the one of its own module. Before, the first
+  one counted for all of them, so the role of one module also hid the entries of another. An entry whose module brings no such parent
+  menu keeps the keys of all of them. The tenant lists use the same keys (`docs/ROLE_REGISTRY.md`).
 
 ## [3.246.0] - 2026-12-31
 

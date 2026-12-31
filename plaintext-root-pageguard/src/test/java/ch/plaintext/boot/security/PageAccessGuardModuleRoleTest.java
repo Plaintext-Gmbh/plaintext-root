@@ -103,4 +103,30 @@ class PageAccessGuardModuleRoleTest {
         assertTrue(guard(Map.of("wiki", "wiki"), List.of("wiki"), Set.of("ROOT")).hasAccessToView("/kontakte.xhtml"),
                 "nicht gelistetes Modul unveraendert");
     }
+
+    @Test
+    void geteiltesObermenueSperrtNurDieSeitenDesStrengenModuls() {
+        // Karte 3443: beide Module bringen «Gemeinsam» mit, in beiden Reihenfolgen gilt dasselbe
+        for (boolean umgekehrt : new boolean[]{false, true}) {
+            List<MenuItemImpl> menues = new java.util.ArrayList<>();
+            for (String modul : List.of("streng", "offen")) {
+                MenuItemImpl oben = PageAccessGuardTestFactory.menu("Gemeinsam", "", "", Set.of("ROOT"), "ROOT");
+                MenuItemImpl seite = PageAccessGuardTestFactory.menu(modul, "Gemeinsam", modul + ".html", Set.of("ROOT"), "ROOT");
+                oben.setModuleId(modul);
+                seite.setModuleId(modul);
+                menues.addAll(List.of(oben, seite));
+            }
+            if (umgekehrt) {
+                java.util.Collections.reverse(menues);
+            }
+            ModuleRoleProperties regeln = new ModuleRoleProperties();
+            regeln.setModuleRoles(Map.of("streng", "streng"));
+            regeln.setStrengeModuleRoles(List.of("streng"));
+            new ModuleRoleService(null, regeln).resolve(menues);
+            PageAccessGuardService guard = PageAccessGuardTestFactory.strictMitMenues(menues.toArray(new MenuItemImpl[0]));
+
+            assertFalse(guard.hasAccessToView("/streng.xhtml"));
+            assertTrue(guard.hasAccessToView("/offen.xhtml"));
+        }
+    }
 }
