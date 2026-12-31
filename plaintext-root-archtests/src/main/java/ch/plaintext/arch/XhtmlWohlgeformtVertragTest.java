@@ -83,9 +83,10 @@ class XhtmlWohlgeformtVertragTest {
      * Die Werte der vier Kopien uebernommen (dort als {@code > n} formuliert, hier {@code >= n+1});
      * guild und fwtool am 22.09.2026 gezaehlt (21 bzw. 6 Dateien) und mit Abstand darunter gesetzt.
      * app am 31.12.2026 von 51 auf 31 gesenkt: Seiten wandern nach HTML, drei Module sind archiviert (Karte 3436).
+     * root am 31.12.2026 von 41 auf 20 gesenkt: Die Seiten unter Admin und Root sind umgezogen, gezaehlt 27 (Karte 3448).
      */
     static final Map<String, Integer> MINDESTENS_JE_REACTOR = Map.of(
-            "plaintext-root-parent", 41,
+            "plaintext-root-parent", 20,
             "plaintext-parent", 31,
             "plaintext-guild-parent", 15,
             "plaintext-schuetu-parent", 36,
