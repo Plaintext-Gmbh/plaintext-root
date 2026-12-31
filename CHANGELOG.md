@@ -19,8 +19,14 @@ exhaustive.
 ### Added
 - Karte 3422: `PlaintextSecurity.getNamenMitMandatAccess(tenant)` gives a module the first and last names of the people with
   access to a tenant, only for tenants the signed-in user may use. Everything else is missing without a reason given.
+- Karte 3397: `FreigabeLinks.linksVon(type, objectId)` and `widerrufe(type, objectId, linkId)` let a module page list and revoke its
+  share links, without the token (`FreigabeLinkInfo`). Until the freigabe module implements them they throw
+  `UnsupportedOperationException`.
 
 ### Fixed
+- Karte 3422: an entry `modul:<key>` in the menu list of a tenant now takes effect, for menu, page access and dashboard tiles, in both
+  modes. **Before the update, look through the lists under *Root → Menüsteuerung*:** in a blacklist such an entry now hides the
+  module, in a whitelist it shows it.
 - Karte 3422: `MandateMenuVisibilityService.getOrCreateConfig` passes a database error on instead of answering with an empty
   list. The page *Menüsteuerung* names the tenant whose list it could not read and does not offer it for saving.
 

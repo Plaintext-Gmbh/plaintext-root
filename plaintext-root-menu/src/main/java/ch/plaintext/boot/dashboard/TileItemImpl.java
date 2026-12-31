@@ -12,6 +12,7 @@ import org.springframework.beans.factory.BeanFactory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Implementation of a dashboard tile – analogous to
@@ -116,7 +117,9 @@ public class TileItemImpl {
         // Check the tenant-specific visibility if a provider is available
         if (menuVisibilityProvider != null) {
             String fullTitle = getVisibilityTitle();
-            boolean visible = menuVisibilityProvider.isMenuVisible(fullTitle);
+            Set<String> keys = moduleRoleService == null ? Set.of() : moduleRoleService.getModuleKeysForLink(link);
+            boolean visible = keys.isEmpty() ? menuVisibilityProvider.isMenuVisible(fullTitle)
+                    : menuVisibilityProvider.isMenuVisible(fullTitle, keys);
             if (!visible) {
                 log.debug("MenuVisibilityProvider hat Kachel ausgeblendet: {}", fullTitle);
             }

@@ -62,6 +62,7 @@ public class ModuleRoleService implements SmartInitializingSingleton {
      * being written to — hence {@link AtomicReference} as an explicitly thread-safe holder for the
      * snapshot.</p>
      */
+    private final AtomicReference<Map<String, Set<String>>> keysByLink = new AtomicReference<>(Map.of());
     private final AtomicReference<Map<String, List<String>>> rolesByLink = new AtomicReference<>(Map.of());
 
     /** Menu title -&gt; required roles; fallback for tiles without a matching link. */
@@ -178,6 +179,17 @@ public class ModuleRoleService implements SmartInitializingSingleton {
         }
         return menuTitle == null || menuTitle.trim().isEmpty()
                 || !unsichtbarTitel.get().contains(menuTitle.trim());
+    }
+
+    /**
+     * The module keys of the menu items behind a link, so that a tile follows the tenant list like its menu (Karte 3422).
+     *
+     * @param link canonicalised by this method (e.g. {@code wiki.html})
+     * @return the keys, empty if no menu item has this link
+     */
+    public Set<String> getModuleKeysForLink(String link) {
+        ensureResolved();
+        return keysByLink.get().getOrDefault(canonicalLink(link), Set.of());
     }
 
     /**
@@ -347,6 +359,7 @@ public class ModuleRoleService implements SmartInitializingSingleton {
         Set<String> keys = new TreeSet<>();
         Map<String, List<String>> byLink = new HashMap<>();
         Map<String, List<String>> byMenuTitle = new HashMap<>();
+        Map<String, Set<String>> keysOfLink = new HashMap<>();
 
         for (MenuItemImpl item : items) {
             Set<String> candidates = moduleKeysOf(item, byTitle);
@@ -356,6 +369,10 @@ public class ModuleRoleService implements SmartInitializingSingleton {
             // WHO may use a module; through the tenant lists root controls WHICH modules belong to
             // a tenant. Both therefore speak the same module vocabulary.
             item.setModuleKeys(List.copyOf(candidates));
+            String link = canonicalLink(item.getCommand());
+            if (!link.isEmpty()) {
+                keysOfLink.computeIfAbsent(link, k -> new HashSet<>()).addAll(candidates);
+            }
 
             List<String> required = requiredRolesOf(candidates, configured);
             item.setModuleRoles(required);
@@ -384,6 +401,7 @@ public class ModuleRoleService implements SmartInitializingSingleton {
         this.unsichtbarTitel.set(Set.copyOf(unsichtbarTitelSet));
 
         this.knownModuleKeys.set(Collections.unmodifiableSet(new TreeSet<>(keys)));
+        this.keysByLink.set(Map.copyOf(keysOfLink));
         this.rolesByLink.set(Map.copyOf(byLink));
         this.rolesByMenuTitle.set(Map.copyOf(byMenuTitle));
         this.resolved = true;
