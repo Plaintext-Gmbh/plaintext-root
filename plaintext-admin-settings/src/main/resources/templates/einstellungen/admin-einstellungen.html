@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--/* Karten 3340, 3448: Einstellungen des eigenen Mandats, der untere Bereich nur für ROOT. Controller: AdminEinstellungenSeite. */-->
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{huelle/seite :: seite(${i18n.text('Einstellungen')}, ~{::inhalt})}">
+<th:block th:fragment="inhalt">
+<link rel="stylesheet" th:href="@{/jakarta.faces.resource/css/einstellungen.css.xhtml?ln=plaintext-root}"/>
+<div class="pt-einst">
+    <header th:replace="~{huelle/bausteine :: kopf(${i18n.text('Einstellungen')}, ${#strings.replace(i18n.text('Gilt für das Mandat %1 und alle seine Benutzer.'), '%1', mandat)}, ~{})}"></header>
+    <div th:replace="~{einstellungen/bausteine :: hinweis}"></div>
+
+    <!--/* hx-boost aus: Farbe und obere Leiste liegen ausserhalb von #inhalt, die Seite lädt darum ganz. */-->
+    <form id="mandat" method="post" th:action="@{${adresse}}" hx-boost="false">
+        <div class="pt-karte">
+            <h2 th:text="${i18n.text('Obere Leiste')}"></h2>
+            <div th:replace="~{einstellungen/bausteine :: schalter('topbar', ${topbar}, 'Obere Leiste für Kunden anzeigen', 'Admin und Root sehen sie immer. Ohne Leiste stehen Profil, Sprache und Abmelden in der Fusszeile.')}"></div>
+        </div>
+        <div class="pt-karte">
+            <h2 th:text="${i18n.text('Farbe')}"></h2>
+            <input type="hidden" name="war_farbe" th:value="${gespeichert}"/>
+            <fieldset id="farbe" class="pt-einst-farben" th:classappend="${@userPreferencesBackingBean.farbeGewaehlt} ? 'pt-einst-andere'" aria-describedby="farbe-text"
+                      th:hx-get="@{${adresse}}" hx-trigger="change" hx-target="#farbdetail" hx-select="#farbdetail" hx-include="#farbe, #hex">
+                <legend th:text="${i18n.text('Farbe des Mandats')}"></legend>
+                <label th:each="w : ${ {'', 'green', 'blue', 'orange', 'eigene'} }"
+                       th:with="titel=${w == '' ? 'Vorgabe der App' : w == 'green' ? 'Grün' : w == 'blue' ? 'Blau' : w == 'orange' ? 'Orange' : 'Eigene …'}">
+                    <input type="radio" name="farbe" th:value="${w}" th:checked="${w == farbe}"/> <span th:text="${i18n.text(titel)}"></span></label>
+            </fieldset>
+            <small id="farbe-text" th:text="${i18n.text('Für Knöpfe, Links und Markierungen, hell und dunkel.')}"></small>
+            <div id="farbdetail" class="pt-einst-vorschau">
+                <span th:hidden="${farbe != 'eigene'}"><label for="hex" th:text="${i18n.text('Neue Farbe')}"></label>
+                    <input type="color" id="hex" name="hex" th:value="${hex}" th:hx-get="@{${adresse}}" hx-trigger="change" hx-target="#farbdetail" hx-select="#farbdetail" hx-include="#farbe, #hex"/></span>
+                <th:block th:if="${vorschau != ''}">
+                    <style th:text="|.pt-einst-muster { ${vorschau} }|"></style>
+                    <span class="pt-einst-muster" aria-hidden="true"><small th:text="${i18n.text('Vorschau')}"></small>
+                        <span class="pt-einst-knopf" th:text="${i18n.text('Speichern')}"></span> <span class="pt-einst-link" th:text="${i18n.text('Mein Profil')}"></span></span>
+                </th:block>
+            </div>
+            <div th:replace="~{einstellungen/bausteine :: schalter('eigeneErlaubt', ${eigeneErlaubt}, 'Benutzer dürfen eine eigene Farbe wählen', 'Aus: Alle sehen die Farbe des Mandats, auch wer früher eine eigene gewählt hat.')}"></div>
+        </div>
+        <button th:replace="~{einstellungen/bausteine :: speichern('speichern', 'mandat')}"></button>
+    </form>
+
+    <div th:if="${root}" id="nurRoot">
+        <p class="pt-einst-root" th:text="${i18n.text('Diese Abschnitte sieht nur ROOT, Admins sehen sie nicht.')}"></p>
+        <details class="pt-karte">
+            <summary><h2 th:text="${i18n.text('Erscheinungsbild')}"></h2><small th:text="${i18n.text('Logo hell und dunkel, Fusszeile, Sprachwechsel')}"></small></summary>
+
+            <section th:each="l : ${logos}" th:with="hell=${l.thema == 'light'}, id=|logo-${l.thema}|" th:id="${id}"
+                     th:attr="hx-target=|#${id}|,hx-select=|#${id}|" hx-select-oob="#einst-hinweis">
+                <h3 th:text="${hell ? i18n.text('Logo (Light Mode)') : i18n.text('Logo (Dark Mode)')}"></h3>
+                <form method="post" enctype="multipart/form-data" th:action="@{${adresse}}">
+                    <input type="hidden" name="thema" th:value="${l.thema}"/>
+                    <div class="pt-formular">
+                        <label th:for="|${id}-breite|" th:text="|${i18n.text('Breite')} (px)|"></label>
+                        <input type="number" name="breite" min="20" max="500" required th:id="|${id}-breite|" th:value="${l.breite}"/>
+                        <label th:for="|${id}-hoehe|" th:text="|${i18n.text('Höhe')} (px)|"></label>
+                        <input type="number" name="hoehe" min="10" max="200" required th:id="|${id}-hoehe|" th:value="${l.hoehe}"/>
+                        <label th:for="|${id}-datei|" th:text="${hell ? i18n.text('Light-Logo hochladen') : i18n.text('Dark-Logo hochladen')}"></label>
+                        <input type="file" name="datei" accept="image/png,image/webp,image/jpeg" th:id="|${id}-datei|" th:required="${!l.da}" data-pt-max-mb="2" th:data-pt-zu-gross="${i18n.text('Diese Datei ist zu gross.')}"/>
+                    </div>
+                    <div class="pt-knopfleiste">
+                        <button th:replace="~{einstellungen/bausteine :: speichern(|${id}-speichern|, 'logo')}"></button>
+                    </div>
+                </form>
+                <form th:if="${l.da}" method="post" th:action="@{${adresse}}" th:hx-confirm="${hell ? i18n.text('Light-Logo wirklich löschen?') : i18n.text('Dark-Logo wirklich löschen?')}">
+                    <input type="hidden" name="thema" th:value="${l.thema}"/>
+                    <button class="pt-knopf pt-knopf-gefahr" name="aktion" value="logo-entfernen" th:id="|${id}-entfernen|"><i class="pi pi-times" aria-hidden="true"></i> <span th:text="${i18n.text('Entfernen')}"></span></button>
+                </form>
+                <div th:if="${l.da}" th:class="${hell ? 'pt-einst-hell' : 'pt-einst-dunkel'}">
+                    <img class="pt-einst-logo" th:src="@{/api/branding/logo(theme=${l.thema},t=${jetzt})}" th:width="${l.breite}" th:height="${l.hoehe}"
+                         th:alt="${hell ? i18n.text('Light Logo Preview') : i18n.text('Dark Logo Preview')}"/></div>
+                <p th:unless="${l.da}" class="pt-hinweis" th:text="${hell ? i18n.text('Kein Light-Logo hochgeladen') : i18n.text('Kein Dark-Logo hochgeladen')}"></p>
+            </section>
+
+            <section id="sprache" hx-target="#sprache" hx-select="#sprache" hx-select-oob="#einst-hinweis">
+                <h3 th:text="${i18n.text('Sprachwechsel (Topbar)')}"></h3>
+                <form method="post" th:action="@{${adresse}}">
+                    <div th:replace="~{einstellungen/bausteine :: schalter('i18nEnabled', ${i18nEnabled}, 'Sprachwechsel anzeigen', null)}"></div>
+                    <input type="hidden" name="war_i18nIcon" th:value="${i18nIcon}"/>
+                    <fieldset class="pt-einst-farben pt-einst-icons">
+                        <legend th:text="${i18n.text('Icon')}"></legend>
+                        <label th:each="i : ${icons}"><input type="radio" name="i18nIcon" th:value="${i}" th:checked="${i == i18nIcon}"/> <i th:class="${i}" aria-hidden="true"></i>
+                            <span th:text="${#strings.capitalize(#strings.substringAfter(i, 'pi-'))}"></span></label>
+                    </fieldset>
+                    <div class="pt-knopfleiste"><button th:replace="~{einstellungen/bausteine :: speichern('sprache-speichern', 'sprache')}"></button></div>
+                </form>
+            </section>
+
+            <section id="fusszeile" hx-target="#fusszeile" hx-select="#fusszeile" hx-select-oob="#einst-hinweis">
+                <h3 th:text="${i18n.text('Footer')}"></h3>
+                <form method="post" th:action="@{${adresse}}">
+                    <div class="pt-formular">
+                        <label for="footerText" th:text="${i18n.text('Footer-Text')}"></label>
+                        <input type="text" id="footerText" name="footerText" maxlength="5000" th:value="${footerText}" th:placeholder="${i18n.text('z.B. Copyright © Meine Firma')}"/>
+                        <input type="hidden" name="war_footerText" th:value="${footerText}"/>
+                    </div>
+                    <div th:replace="~{einstellungen/bausteine :: schalter('showVersion', ${showVersion}, 'Version anzeigen', null)}"></div>
+                    <div th:replace="~{einstellungen/bausteine :: schalter('showRootVersion', ${showRootVersion}, 'Root-Version anzeigen', null)}"></div>
+                    <div th:replace="~{einstellungen/bausteine :: schalter('showBuildTimestamp', ${showBuildTimestamp}, 'Build-Zeitpunkt anzeigen', null)}"></div>
+                    <div class="pt-knopfleiste"><button th:replace="~{einstellungen/bausteine :: speichern('fusszeile-speichern', 'fusszeile')}"></button></div>
+                </form>
+                <p class="pt-hinweis" id="fusszeile-vorschau"><span th:text="${i18n.text('Vorschau')}"></span>:
+                    <span th:text="${#strings.isEmpty(footerText) ? 'Copyright © Plaintext.ch' : footerText}"></span>
+                    <span th:if="${showVersion}" th:text="'| ' + ${#strings.replace(i18n.text('Version %1'), '%1', @versionBean.version)}"></span>
+                    <span th:if="${showRootVersion}" th:text="'| ' + ${#strings.replace(i18n.text('Root %1'), '%1', @versionBean.rootVersion)}"></span>
+                    <span th:if="${showBuildTimestamp}" th:text="'| ' + ${@versionBean.buildTimestamp}"></span></p>
+            </section>
+        </details>
+    </div>
+</div>
+</th:block>
+</html>

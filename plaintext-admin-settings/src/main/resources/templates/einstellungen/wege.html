@@ -1,0 +1,133 @@
+<!--/* Karten 3388, 3425, 3448: die Wege der Login-Seite. Ein Schalter gilt sofort und zeigt, was wirkt, nicht was gespeichert ist;
+      was einem Weg fehlt (AnmeldeWege.fehlt), wird gleich am Schalter gefragt. versucht: was ROOT eben einschalten wollte. */-->
+<section th:fragment="wege" id="wege" hx-sync="this:drop" hx-target="#wege" hx-select="#wege" hx-select-oob="#einst-hinweis" xmlns:th="http://www.thymeleaf.org">
+
+    <!--/* Passkeys zählen beim Aussperr-Schutz nicht, dieser Schalter ist darum frei. */-->
+    <div class="pt-einst-zeile" th:with="s=${wege.schalter('PASSKEY')}, an=${wege.wirkt(s)}, fehlt=${wege.hinweis(s, versucht)}">
+        <div>
+            <label for="passkeyLoginEnabled" th:text="${i18n.text('Passkey')}"></label>
+            <small th:text="${i18n.text('Anmelden mit Face ID, Fingerabdruck oder PIN. Jeder Benutzer erstellt seine Passkeys selbst unter «Mein Profil», darum zählt der Weg beim Aussperr-Schutz nicht.')}"></small>
+            <small th:if="${wege.passkeyAdresse}" th:text="|${i18n.text('Gilt nur unter der Adresse')} ${wege.passkeyAdresse}. ${i18n.text('Nach einer Passkey-Anmeldung wird kein Zwei-Faktor-Code verlangt.')}|"></small>
+            <div th:if="${fehlt == 'ADRESSE'}" id="passkeyHinweis" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+                <p><strong th:text="${i18n.text('Es fehlt die Adresse dieser Instanz. Geben Sie sie hier an, dann ist der Weg sofort offen.')}"></strong></p>
+                <form th:replace="~{:: adresse('Speichern und einschalten')}"></form>
+                <form th:replace="~{:: wartet(${s})}"></form>
+            </div>
+            <details th:if="${an and !wege.passkeyAdresseFest}" id="passkeyAendern" class="pt-aufklappen" th:open="${versucht == 'PASSKEY'}">
+                <summary th:text="${i18n.text('Adresse ändern')}"></summary>
+                <div class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis"><form th:replace="~{:: adresse('Speichern')}"></form></div>
+            </details>
+            <div th:replace="~{:: ausgenommen(${s})}"></div>
+        </div>
+        <form th:replace="~{:: schalten(${s}, 'passkeyLoginEnabled', ${an}, false)}"></form>
+    </div>
+
+    <div class="pt-einst-zeile" th:with="s=${wege.schalter('EMAIL')}, an=${wege.wirkt(s)}">
+        <div>
+            <label for="emailLoginEnabled" th:text="${i18n.text('E-Mail-Adresse')}"></label>
+            <small th:text="${i18n.text('Wer seine Adresse eingibt, bekommt einen Code und einen Link per E-Mail.')}"></small>
+            <small th:if="${wege.emailCode}" th:text="${i18n.text('Diese Instanz meldet immer per E-Mail an (plaintext.login.art).')}"></small>
+            <small th:if="${an and wege.mailkontoWeg}" class="pt-text-fehler" th:text="${i18n.text('Das gewählte System-Mailkonto gibt es nicht mehr, oder es ist inaktiv. Wählen Sie unten ein anderes.')}"></small>
+            <th:block th:replace="~{:: mail(${s})}"></th:block>
+            <div th:replace="~{:: ausgenommen(${s})}"></div>
+        </div>
+        <form th:replace="~{:: schalten(${s}, 'emailLoginEnabled', ${an}, ${wege.emailCode})}"></form>
+    </div>
+    <th:block th:if="${wege.wirkt(wege.schalter('EMAIL')) and !wege.wirkt(wege.schalter('PASSWORT'))}">
+        <div th:replace="~{:: unterpunkt(${wege.schalter('REGISTRIERUNG')}, 'registrierungEmail', 'Selbst-Registrierung', 'Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.')}"></div>
+    </th:block>
+
+    <div class="pt-einst-zeile" th:with="s=${wege.schalter('PASSWORT')}, an=${wege.wirkt(s)}">
+        <div>
+            <label for="passwordManagementEnabled" th:text="${i18n.text('Benutzername und Passwort')}"></label>
+            <small th:text="${i18n.text('Aus: Auch «Passwort vergessen» und «Passwort ändern» fallen weg.')}"></small>
+            <small th:replace="~{:: letzter(${s})}"></small>
+            <div th:if="${wege.hinweis(s, versucht) == 'FORMULAR'}" id="formularHinweis" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+                <p><strong th:text="${i18n.text('Diese Instanz zeigt das Formular nicht (plaintext.login.form). Das ändert nur, wer den Server betreibt.')}"></strong></p>
+                <form th:replace="~{:: wartet(${s})}"></form>
+            </div>
+        </div>
+        <form th:replace="~{:: schalten(${s}, 'passwordManagementEnabled', ${an}, false)}"></form>
+    </div>
+    <th:block th:if="${wege.wirkt(wege.schalter('PASSWORT'))}">
+        <div th:replace="~{:: unterpunkt(${wege.schalter('RESET')}, 'passwordResetLinkEnabled', 'Passwort-Reset per Link', '«Passwort vergessen?» schickt einen einmaligen Link per E-Mail. Aus: Ein neues Passwort setzt der Admin oder die Anmeldung per E-Mail-Adresse.')}"></div>
+        <div th:replace="~{:: unterpunkt(${wege.schalter('REGISTRIERUNG')}, 'selfRegistrationEnabled', 'Selbst-Registrierung', 'Wer kein Konto hat, legt es selbst an: über «Konto anlegen» auf der Login-Seite oder mit der ersten Anmeldung per E-Mail-Adresse. Gilt für alle Mandate.')}"></div>
+    </th:block>
+
+    <div class="pt-einst-zeile" th:with="s=${wege.schalter('OIDC')}, an=${wege.wirkt(s)}, aktive=${@oidcConfigService.activeConfigs}">
+        <div>
+            <label for="oidcLoginEnabled" th:text="${i18n.text('OpenID Connect')}"></label>
+            <small th:text="${i18n.text('Anmelden über einen anderen Dienst. Bei einem Anbieter direkt, bei mehreren mit Auswahl.')}"></small>
+            <small th:unless="${aktive.isEmpty()}"><span th:text="|${aktive.size()} ${i18n.text('aktive Anbieter.')}|"></span> <a th:href="@{/oidcconfig.html}" th:text="${i18n.text('Anbieter verwalten')}"></a></small>
+            <small th:replace="~{:: letzter(${s})}"></small>
+            <div th:if="${wege.hinweis(s, versucht) == 'ANBIETER'}" id="oidcHinweis" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+                <p><strong th:text="${i18n.text('Es fehlt ein aktiver Anbieter. Richten Sie zuerst einen ein.')}"></strong> <a th:href="@{/oidcconfig.html}" th:text="${i18n.text('Anbieter einrichten')}"></a></p>
+                <form th:replace="~{:: wartet(${s})}"></form>
+            </div>
+        </div>
+        <form th:replace="~{:: schalten(${s}, 'oidcLoginEnabled', ${an}, false)}"></form>
+    </div>
+
+    <p th:if="${wege.notzugang}" class="pt-text-fehler"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span th:text="${i18n.text('Notzugang ist an: ROOT-Konten melden sich mit Passwort an, auch wenn der Weg aus ist. Nach der Reparatur plaintext.login.notzugang wieder ausschalten.')}"></span></p>
+</section>
+
+<!--/* Der Schalter allein im Formular: jede Änderung geht sofort an den Server. */-->
+<form th:fragment="schalten(s, id, an, fest)" method="post" th:action="@{${adresse}}" hx-trigger="change">
+    <input type="hidden" name="aktion" value="schalten"/><input type="hidden" name="schalter" th:value="${s}"/>
+    <input type="checkbox" role="switch" class="pt-schalter" name="an" value="true" autocomplete="off" th:id="${id}" th:checked="${an}" th:disabled="${fest}"/>
+</form>
+
+<form th:fragment="wartet(s)" th:if="${wege.wartet(s)}" method="post" th:action="@{${adresse}}">
+    <input type="hidden" name="schalter" th:value="${s}"/>
+    <small th:text="${i18n.text('Gespeichert ist «Ein»: Es gilt, sobald das Fehlende da ist.')}"></small>
+    <button class="pt-knopf pt-knopf-leise" name="aktion" value="vergessen" th:id="|vergiss-${s}|" th:text="${i18n.text('Ausgeschaltet lassen')}"></button>
+</form>
+
+<small th:fragment="letzter(s)" th:if="${wege.letzterWeg(s)}" class="pt-text-fehler" th:text="${i18n.text('Letzter nutzbarer Weg, lässt sich nicht ausschalten. Schalten Sie zuerst einen anderen Weg ein und melden Sie sich darüber an.')}"></small>
+
+<!--/* bestaetigt: genau dieses Ergebnis der Prüfung; ändert sich die Adresse oder die Zahl, fragt der Server neu. */-->
+<form th:fragment="adresse(knopf)" method="post" th:action="@{${adresse}}">
+    <label for="passkeyAdresse" th:text="|${i18n.text('Adresse dieser Instanz')} *|"></label>
+    <input type="url" id="passkeyAdresse" name="passkeyAdresse" required maxlength="200" placeholder="https://app.example.com" th:value="${passkeyEingabe ?: wege.passkeyVorschlag}"/>
+    <small th:text="${i18n.text('Genau so, wie sie im Browser steht. Passkeys gelten nur unter dieser Adresse. Wird sie später geändert, sind alle bestehenden Passkeys unbrauchbar.')}"></small>
+    <th:block th:if="${rueckfrage}">
+        <input type="hidden" name="bestaetigt" th:value="${rueckfrage}"/>
+        <p th:if="${rueckfrage.andereSeite}" class="pt-text-fehler" role="alert"><strong th:text="|${i18n.text('Sie haben diese Seite gerade unter einer anderen Adresse geöffnet. Passkeys funktionieren hier dann nicht, sondern nur unter')} ${rueckfrage.origin}|"></strong></p>
+        <p th:if="${rueckfrage.betroffen > 0}" class="pt-text-fehler" role="alert"><strong th:text="|${i18n.text('Bestehende Passkeys, die danach nicht mehr funktionieren:')} ${rueckfrage.betroffen}|"></strong></p>
+    </th:block>
+    <button class="pt-knopf" name="aktion" value="passkey" id="passkeySpeichern" th:classappend="${rueckfrage} ? 'pt-knopf-gefahr'" th:text="${rueckfrage != null ? i18n.text('Trotzdem speichern') : i18n.text(knopf)}"></button>
+</form>
+
+<!--/* Karte 3425: für wen ein eingeschalteter Weg nicht gilt, wegen des Hakens am Konto. */-->
+<div th:fragment="ausgenommen(s)" th:with="liste=${wege.ausgenommen(s)}" th:remove="${liste.isEmpty()} ? all : none" th:id="|ausgenommen-${s}|" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+    <p><strong th:text="|${i18n.text('Gilt nicht für Konten mit dem Haken «Nur über OpenID anmelden»:')} ${liste.size()}|"></strong></p>
+    <ul class="pt-einst-konten"><li th:each="k : ${liste}"><a th:href="@{/useradmin.html(id=${k.id})}" th:text="${k.name}"></a> <span th:text="|(${k.mandat})|"></span></li></ul>
+</div>
+
+<!--/* Was einem Schalter fehlt, der Mails verschickt. */-->
+<th:block th:fragment="mail(s)">
+    <div th:if="${wege.hinweis(s, versucht) == 'MAILMODUL'}" th:id="|mailmodul-${s}|" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+        <p><strong th:text="${i18n.text('Auf dieser Instanz ist das Modul «Mailbox» nicht geladen. Ohne Mailkonto kann sie nichts verschicken, der Schalter bleibt aus.')}"></strong></p></div>
+    <div th:if="${wege.hinweis(s, versucht) == 'MAILKONTO'}" th:id="|mailkonto-${s}|" class="pt-hinweisbox pt-hinweisbox-warnung pt-einst-hinweis">
+        <form th:unless="${wege.mailkonten.isEmpty()}" method="post" th:action="@{${adresse}}" hx-select-oob="#einst-hinweis,#mailkontoFeld">
+            <input type="hidden" name="schalter" th:value="${s}"/>
+            <p><strong th:text="${i18n.text('Es fehlt das System-Mailkonto. Wählen Sie es hier, dann gilt der Schalter sofort.')}"></strong></p>
+            <label th:for="|mailkontoWahl-${s}|" th:text="|${i18n.text('System-Mailkonto')} *|"></label>
+            <select name="konto" required th:id="|mailkontoWahl-${s}|"><option value="" th:text="${i18n.text('-- Auswählen --')}"></option>
+                <option th:each="k : ${wege.mailkonten}" th:value="${k.id}" th:text="|${k.name} (${k.emailAddress})|" th:selected="${k.id == vorwahl}"></option></select>
+            <button class="pt-knopf" name="aktion" value="mailkonto" th:id="|mailkontoSpeichern-${s}|" th:text="${i18n.text('Speichern und einschalten')}"></button>
+        </form>
+        <p th:if="${wege.mailkonten.isEmpty()}"><strong th:text="${i18n.text('Es gibt noch kein System-Mailkonto.')}"></strong>
+            <span th:text="${i18n.text('Legen Sie unter Mailkonten ein aktives Konto mit der Sichtbarkeit «Global – System» an und schalten Sie danach hier ein.')}"></span>
+            <a th:href="@{/mailbox-konten.html}" th:text="${i18n.text('Zu den Mailkonten')}"></a></p>
+    </div>
+    <form th:replace="~{:: wartet(${s})}"></form>
+</th:block>
+
+<!--/* Ein Schalter, der zu einem Weg gehört und nur mit ihm erscheint. */-->
+<div th:fragment="unterpunkt(s, id, titel, text)" class="pt-einst-zeile pt-einst-unter">
+    <div><label th:for="${id}" th:text="${i18n.text(titel)}"></label><small th:text="${i18n.text(text)}"></small>
+        <th:block th:replace="~{:: mail(${s})}"></th:block></div>
+    <form th:replace="~{:: schalten(${s}, ${id}, ${wege.wirkt(s)}, false)}"></form>
+</div>

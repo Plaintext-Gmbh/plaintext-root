@@ -76,7 +76,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 )
 @ActiveProfiles("test")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@Import({beispiel.BlaetternProbe.class, beispiel.TabellenProbe.class}) // beans of the test pages under nosec/
+@Import({beispiel.BlaetternProbe.class, beispiel.TabellenProbe.class, beispiel.ZeilenProbe.class}) // beans of the test pages under nosec/
 class AllPagesSmokePlaywrightIT {
 
     private static final String BENUTZER = "pw-alleseiten";

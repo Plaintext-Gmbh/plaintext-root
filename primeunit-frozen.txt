@@ -79,7 +79,6 @@
 0 keine-media-query *
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | style
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | style
 0 knopf-nur-symbol *
 0 nosec-static *
 0 onchange-submit *
@@ -101,4 +100,3 @@
 0 wohlgeformt *
 0 wortliste *
 1 wortliste plaintext-root-template/src/main/resources/META-INF/tags/dateiAblage.xhtml | p:commandButton
-1 wortliste plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | p:commandButton

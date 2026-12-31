@@ -3,6 +3,7 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.settings.service;
 
+import ch.plaintext.security.Geheim;
 import ch.plaintext.modules.ModuleDescriptor;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.settings.SettingsKeys;
@@ -67,7 +68,8 @@ public class ModulVorgaben {
             }
             settings.setSetting(v.schluessel(), SettingsKeys.MANDAT_GLOBAL, v.wert(),
                     v.typ() == null || v.typ().isBlank() ? "STRING" : v.typ().strip(), v.beschreibung());
-            log.info("Settings: Vorgabe {} = {} von Modul {} angelegt", v.schluessel(), v.wert(), m.moduleId());
+            log.info("Settings: Vorgabe {} = {} von Modul {} angelegt", v.schluessel(),
+                    Geheim.ist(v.schluessel(), v.wert()) ? "(verborgen)" : v.wert(), m.moduleId());
             return true;
         } catch (RuntimeException e) {
             log.warn("Settings: Vorgabe {} von Modul {} nicht geschrieben: {}", v.schluessel(), m.moduleId(), e.getMessage());

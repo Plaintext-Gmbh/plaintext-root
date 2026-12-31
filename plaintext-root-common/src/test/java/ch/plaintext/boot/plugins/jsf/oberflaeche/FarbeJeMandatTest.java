@@ -113,20 +113,23 @@ class FarbeJeMandatTest {
 
     @Test
     void nurAdminUndRootSetzen() {
-        assertThrows(AccessDeniedException.class, () -> farbe.setze("blue", true));
+        assertThrows(AccessDeniedException.class, () -> farbe.setzeFarbe("blue"));
+        assertThrows(AccessDeniedException.class, () -> farbe.setzeEigeneErlaubt(true));
         when(security.ifGranted("ROLE_ADMIN")).thenReturn(true);
-        assertThrows(IllegalArgumentException.class, () -> farbe.setze("</style>", true));
+        assertThrows(IllegalArgumentException.class, () -> farbe.setzeFarbe("</style>"));
         verify(settings, never()).setSetting(any(), any(), any(), any(), any());
 
-        farbe.setze("blue", false);
+        farbe.setzeFarbe("blue");
         verify(settings).setSetting(eq(FARBE), eq("alpha"), eq("blue"), eq("STRING"), anyString());
+        verify(settings, never()).setSetting(eq(EIGENE), any(), any(), any(), any());
+        farbe.setzeEigeneErlaubt(false);
         verify(settings).setSetting(eq(EIGENE), eq("alpha"), eq("false"), eq("BOOLEAN"), anyString());
 
         when(settings.exists(FARBE, "alpha")).thenReturn(true);
-        farbe.setze("", true);
+        farbe.setzeFarbe("");
         verify(settings).deleteSetting(FARBE, "alpha");
 
         when(security.getMandat()).thenReturn("global");
-        assertThrows(AccessDeniedException.class, () -> farbe.setze("blue", true), "der Wert für alle gehört ROOT");
+        assertThrows(AccessDeniedException.class, () -> farbe.setzeFarbe("blue"), "der Wert für alle gehört ROOT");
     }
 }

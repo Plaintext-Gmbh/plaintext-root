@@ -73,10 +73,8 @@ public class FarbeJeMandat {
     }
 
     /** @param farbe empty = the colour of the instance */
-    public void setze(String farbe, boolean eigeneErlaubt) {
-        if (!topbar.isSetzbar()) {
-            throw new AccessDeniedException("Farbe des Mandats: nur ADMIN und ROOT");
-        }
+    public void setzeFarbe(String farbe) {
+        nurVerwalter();
         String wert = farbe == null ? "" : farbe.trim();
         if (!wert.isEmpty() && gueltig(wert) == null) {
             throw new IllegalArgumentException("Diese Farbe gibt es nicht");
@@ -88,12 +86,29 @@ public class FarbeJeMandat {
         } else if (dienst.exists(SettingsKeys.OBERFLAECHE_FARBE, mandat)) {
             dienst.deleteSetting(SettingsKeys.OBERFLAECHE_FARBE, mandat);
         }
-        dienst.setSetting(SettingsKeys.OBERFLAECHE_EIGENE_FARBE, mandat, String.valueOf(eigeneErlaubt), "BOOLEAN",
+        vergiss();
+        log.info("Farbe: mandat={}, farbe={}", mandat, wert);
+    }
+
+    public void setzeEigeneErlaubt(boolean erlaubt) {
+        nurVerwalter();
+        String mandat = security.getMandat();
+        settings.getObject().setSetting(SettingsKeys.OBERFLAECHE_EIGENE_FARBE, mandat, String.valueOf(erlaubt), "BOOLEAN",
                 "Users may choose their own colour");
+        vergiss();
+        log.info("Farbe: mandat={}, eigene erlaubt={}", mandat, erlaubt);
+    }
+
+    private void nurVerwalter() {
+        if (!topbar.isSetzbar()) {
+            throw new AccessDeniedException("Farbe des Mandats: nur ADMIN und ROOT");
+        }
+    }
+
+    private static void vergiss() {
         RequestAttributes anfrage = RequestContextHolder.getRequestAttributes();
         if (anfrage != null) {
             anfrage.removeAttribute(JE_ANFRAGE, RequestAttributes.SCOPE_REQUEST);
         }
-        log.info("Farbe: mandat={}, farbe={}, eigene erlaubt={}", mandat, wert, eigeneErlaubt);
     }
 }

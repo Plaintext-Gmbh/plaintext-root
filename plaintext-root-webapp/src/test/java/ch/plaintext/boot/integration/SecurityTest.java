@@ -772,8 +772,8 @@ class SecurityTest {
     @Test
     void gesperrteSeiteBleibtInJederSchreibweiseGesperrt() {
         AngemeldeteSession session = meldeAn(GUARD_USER, GUARD_PASSWORD, "user");
-        for (String pfad : new String[]{"/setup.xhtml", "/setup.xhtm%6c", "/faces/setup.xhtml", "/faces/setup.xhtm%6c",
-                "/faces/faces/setup.xhtml", "/faces/sessions.xhtm%6c", "/demo.xhtm%6c"}) {
+        for (String pfad : new String[]{"/oidcconfig.xhtml", "/oidcconfig.xhtm%6c", "/faces/oidcconfig.xhtml", "/faces/oidcconfig.xhtm%6c",
+                "/faces/faces/oidcconfig.xhtml", "/setup.html", "/setup.htm%6c", "/admin-einstellungen.html", "/faces/sessions.xhtm%6c", "/demo.xhtm%6c"}) {
             ResponseEntity<String> antwort = lenientClient().post()
                     .uri(java.net.URI.create("http://localhost:" + port + pfad))
                     .header(HttpHeaders.COOKIE, session.cookie())

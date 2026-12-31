@@ -528,3 +528,70 @@ Nach dem Titel in der Sprache des Benutzers. Home, Root und Admin bleiben zuober
 Gespeichert, das Menü folgt ab der nächsten Seite.;en;Saved, the menu follows from the next page on.
 Gespeichert, das Menü folgt ab der nächsten Seite.;fr;Enregistré, le menu suivra dès la page suivante.
 Gespeichert, das Menü folgt ab der nächsten Seite.;it;Salvato, il menu seguirà dalla prossima pagina.
+# Karte 3448: Einstellungen ohne JSF
+-- Auswählen --;en;-- Select --
+-- Auswählen --;fr;-- Choisir --
+-- Auswählen --;it;-- Selezionare --
+Light-Logo hochgeladen;en;Light logo uploaded
+Light-Logo hochgeladen;fr;Logo clair téléversé
+Light-Logo hochgeladen;it;Logo chiaro caricato
+Dark-Logo hochgeladen;en;Dark logo uploaded
+Dark-Logo hochgeladen;fr;Logo sombre téléversé
+Dark-Logo hochgeladen;it;Logo scuro caricato
+Light-Logo: Dimensionen gespeichert;en;Light logo: dimensions saved
+Light-Logo: Dimensionen gespeichert;fr;Logo clair : dimensions enregistrées
+Light-Logo: Dimensionen gespeichert;it;Logo chiaro: dimensioni salvate
+Dark-Logo: Dimensionen gespeichert;en;Dark logo: dimensions saved
+Dark-Logo: Dimensionen gespeichert;fr;Logo sombre : dimensions enregistrées
+Dark-Logo: Dimensionen gespeichert;it;Logo scuro: dimensioni salvate
+Light-Logo gelöscht;en;Light logo deleted
+Light-Logo gelöscht;fr;Logo clair supprimé
+Light-Logo gelöscht;it;Logo chiaro eliminato
+Dark-Logo gelöscht;en;Dark logo deleted
+Dark-Logo gelöscht;fr;Logo sombre supprimé
+Dark-Logo gelöscht;it;Logo scuro eliminato
+Breite 20 bis 500, Höhe 10 bis 200 Pixel.;en;Width 20 to 500, height 10 to 200 pixels.
+Breite 20 bis 500, Höhe 10 bis 200 Pixel.;fr;Largeur de 20 à 500, hauteur de 10 à 200 pixels.
+Breite 20 bis 500, Höhe 10 bis 200 Pixel.;it;Larghezza da 20 a 500, altezza da 10 a 200 pixel.
+Diese Auswahl gibt es nicht.;en;This choice does not exist.
+Diese Auswahl gibt es nicht.;fr;Ce choix n’existe pas.
+Diese Auswahl gibt es nicht.;it;Questa scelta non esiste.
+Nicht mehr vorhanden;en;No longer available
+Nicht mehr vorhanden;fr;N’existe plus
+Nicht mehr vorhanden;it;Non più disponibile
+Gruppe;en;Group
+Gruppe;fr;Groupe
+Gruppe;it;Gruppo
+Suche in Schlüssel, Wert und Beschreibung;en;Search in key, value and description
+Suche in Schlüssel, Wert und Beschreibung;fr;Rechercher dans la clé, la valeur et la description
+Suche in Schlüssel, Wert und Beschreibung;it;Cerca in chiave, valore e descrizione
+gesetzt, verborgen;en;set, hidden
+gesetzt, verborgen;fr;défini, masqué
+gesetzt, verborgen;it;impostato, nascosto
+Neuer Wert;en;New value
+Neuer Wert;fr;Nouvelle valeur
+Neuer Wert;it;Nuovo valore
+Wert leeren;en;Clear the value
+Wert leeren;fr;Vider la valeur
+Wert leeren;it;Svuota il valore
+Der Wert ist geheim und wird nicht angezeigt. Leer lassen: Er bleibt, wie er ist.;en;The value is secret and is not shown. Leave empty: it stays as it is.
+Der Wert ist geheim und wird nicht angezeigt. Leer lassen: Er bleibt, wie er ist.;fr;La valeur est secrète et n’est pas affichée. Laisser vide : elle reste inchangée.
+Der Wert ist geheim und wird nicht angezeigt. Leer lassen: Er bleibt, wie er ist.;it;Il valore è segreto e non viene mostrato. Lasciare vuoto: rimane invariato.
+TT.MM.JJJJ HH:MM;en;DD.MM.YYYY HH:MM
+TT.MM.JJJJ HH:MM;fr;JJ.MM.AAAA HH:MM
+TT.MM.JJJJ HH:MM;it;GG.MM.AAAA HH:MM
+Bitte Datum und Zeit als TT.MM.JJJJ HH:MM eingeben.;en;Please enter date and time as DD.MM.YYYY HH:MM.
+Bitte Datum und Zeit als TT.MM.JJJJ HH:MM eingeben.;fr;Veuillez saisir la date et l’heure au format JJ.MM.AAAA HH:MM.
+Bitte Datum und Zeit als TT.MM.JJJJ HH:MM eingeben.;it;Inserire data e ora nel formato GG.MM.AAAA HH:MM.
+Dieser Eintrag wurde inzwischen geändert oder gelöscht. Bitte neu öffnen.;en;This entry has been changed or deleted meanwhile. Please open it again.
+Dieser Eintrag wurde inzwischen geändert oder gelöscht. Bitte neu öffnen.;fr;Cette entrée a été modifiée ou supprimée entre-temps. Veuillez la rouvrir.
+Dieser Eintrag wurde inzwischen geändert oder gelöscht. Bitte neu öffnen.;it;Questa voce è stata modificata o eliminata nel frattempo. Riaprirla.
+Diesen Schlüssel gibt es in diesem Mandat schon. Bitte den Eintrag bearbeiten.;en;This key already exists in this tenant. Please edit the entry.
+Diesen Schlüssel gibt es in diesem Mandat schon. Bitte den Eintrag bearbeiten.;fr;Cette clé existe déjà dans ce mandat. Veuillez modifier l’entrée.
+Diesen Schlüssel gibt es in diesem Mandat schon. Bitte den Eintrag bearbeiten.;it;Questa chiave esiste già in questo mandato. Modificare la voce.
+Die Startseite wurde inzwischen geändert.;en;The start page has been changed meanwhile.
+Die Startseite wurde inzwischen geändert.;fr;La page d’accueil a été modifiée entre-temps.
+Die Startseite wurde inzwischen geändert.;it;La pagina iniziale è stata modificata nel frattempo.
+Bitte die Seite neu laden und nochmals ändern.;en;Please reload the page and change it again.
+Bitte die Seite neu laden und nochmals ändern.;fr;Veuillez recharger la page et refaire la modification.
+Bitte die Seite neu laden und nochmals ändern.;it;Ricaricare la pagina e ripetere la modifica.

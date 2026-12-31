@@ -1,0 +1,43 @@
+<!--/* Karten 3042, 3448: Abschnitt «Home und Dashboard» der Seite setup.html. Controller: StartseiteSetup. */-->
+<section th:fragment="startseite" id="startseite" hx-target="#startseite" hx-select="#startseite" hx-select-oob="#einst-hinweis" xmlns:th="http://www.thymeleaf.org">
+    <link rel="stylesheet" th:href="@{/jakarta.faces.resource/css/startseite.css.xhtml?ln=plaintext-root}"/>
+    <form id="startseiteFormular" method="post" th:action="@{${adresse}}" th:with="m=${startseite}">
+        <input type="hidden" name="stand" th:value="${m.stand}"/>
+        <div class="pt-karte">
+            <h2 th:text="${i18n.text('Home und Dashboard')}"></h2>
+            <div class="pt-einst-zeile">
+                <div><label for="home" th:text="${i18n.text('Home anzeigen')}"></label><small th:text="${i18n.text('Aus: kein Menüpunkt, das Logo führt zur Startseite.')}"></small></div>
+                <input type="checkbox" role="switch" class="pt-schalter" id="home" name="home" value="true" th:checked="${m.home}"/>
+            </div>
+            <div class="pt-einst-zeile">
+                <div><label for="seite" th:text="${i18n.text('Startseite')}"></label><small th:text="${i18n.text('Gilt für alle, die keine eigene gewählt haben. Sind Home und Dashboard aus, muss hier eine andere Seite stehen.')}"></small></div>
+                <select id="seite" name="seite" data-pt-suche>
+                    <option value="" th:text="|${i18n.text('Wie konfiguriert')} (${konfiguriert})|"></option>
+                    <option value="index.html" th:text="${i18n.text('Dashboard')}" th:selected="${m.seite == 'index.html'}"></option>
+                    <option value="home.html" th:text="${i18n.text('Eigene Seite (Inhalt unten)')}" th:selected="${m.seite == 'home.html'}"></option>
+                    <option th:each="s : ${seiten}" th:value="${s.link}" th:selected="${s.link == m.seite}" th:text="|${s.imMenue ? i18n.text(s.titel) : s.titel} (${s.imMenue ? s.link : i18n.text('nicht im Menü')})|"></option>
+                </select>
+            </div>
+            <div class="pt-einst-zeile">
+                <div><label for="dashboard" th:text="${i18n.text('Dashboard anzeigen')}"></label><small th:text="${i18n.text('Aus: kein Menüpunkt, die Adresse führt zur Startseite.')}"></small></div>
+                <input type="checkbox" role="switch" class="pt-schalter" id="dashboard" name="dashboard" value="true" th:checked="${m.dashboard}"/>
+            </div>
+            <details class="pt-aufklappen" id="inhaltBereich" th:open="${m.offen != null}">
+                <summary><span th:text="${i18n.text('Inhalt der eigenen Startseite')}"></span></summary>
+                <p th:text="${i18n.text('HTML ohne Skripte, Formulare und fremde Bilder, sie werden entfernt. Eine Sprache ohne Text zeigt den deutschen.')}"></p>
+                <details th:each="s, i : ${sprachen}" class="pt-aufklappen" th:id="|sprache_${s}|" th:open="${m.offen == s or (m.offen == null and i.first)}">
+                    <summary th:text="|${i18n.text('Inhalt')} (${s})|"></summary>
+                    <textarea rows="14" class="pt-start-text" th:id="|text_${s}|" th:name="|text_${s}|" th:maxlength="${maxLaenge}" th:aria-label="|${i18n.text('Inhalt')} (${s})|" th:text="${m.texte.get(s)}"></textarea>
+                    <div class="pt-knopfleiste"><button class="pt-knopf pt-knopf-leise" name="vorschau" th:value="${s}" th:id="|zeigen_${s}|"><i class="pi pi-eye" aria-hidden="true"></i> <span th:text="${i18n.text('Vorschau')}"></span></button></div>
+                    <!--/* utext: HomeSeite bereinigt den Text mit jsoup, gleich wie home.xhtml (ADR 0012) */-->
+                    <div class="card pt-start" th:id="|vorschau_${s}|" th:utext="${m.vorschau(s)}"></div>
+                </details>
+            </details>
+            <div class="pt-knopfleiste">
+                <button class="pt-knopf" name="aktion" value="startseite" id="startseiteSpeichern"><i class="pi pi-check" aria-hidden="true"></i> <span th:text="${i18n.text('Speichern')}"></span></button>
+                <button class="pt-knopf pt-knopf-leise" form="startseiteZuruecksetzen" id="zuruecksetzen"><i class="pi pi-undo" aria-hidden="true"></i> <span th:text="${i18n.text('Zurücksetzen')}"></span></button>
+            </div>
+        </div>
+    </form>
+    <form id="startseiteZuruecksetzen" method="post" th:action="@{${adresse}}" th:hx-confirm="${i18n.text('Auswahl und Inhalte aller Sprachen löschen? Danach gilt wieder die Konfiguration der Instanz.')}"><input type="hidden" name="aktion" value="startseite-zuruecksetzen"/></form>
+</section>

@@ -1,0 +1,84 @@
+<ui:composition xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:pt="http://plaintext.ch/ui"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                xmlns="http://www.w3.org/1999/xhtml" template="/includes/template.xhtml">
+    <!-- Karte 3448: test page for pt:zeilenFeld and the row key; until then the tests used the page of the tenants. Bean: beispiel.ZeilenProbe -->
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{zeilenProbe.reload()}"/>
+    </f:metadata>
+    <ui:define name="content">
+        <h:form id="fm">
+            <input type="hidden" name="_csrf" value="#{_csrf.token}"/>
+            <p:dataList id="mandateList"
+                                   value="#{zeilenProbe.mandate}"
+                                   var="mandat"
+                                   type="none"
+                                   emptyMessage="#{i18n.t('Keine Mandate vorhanden')}">
+                            <div class="mandat-item #{mandat eq zeilenProbe.selectedMandat ? 'selected' : ''}">
+                                <p:commandLink action="#{zeilenProbe.selectMandatBySchluessel()}"
+                                             update="@form"
+                                             process="@this"
+                                             styleClass="ui-widget">
+                                    <f:param name="ptZeilenSchluessel" value="#{mandat}"/>
+                                    <i class="pi pi-folder mr-2"/>
+                                    <h:outputText value="#{mandat}"/>
+                                </p:commandLink>
+                            </div>
+                        </p:dataList>
+            <p:dataTable id="usersTable"
+                                   value="#{zeilenProbe.users}"
+                                   var="user"
+                                   rows="20"
+                                   paginator="true"
+                                   paginatorPosition="bottom"
+                                   emptyMessage="#{i18n.t('Keine Benutzer vorhanden')}"
+                                   filteredValue="#{zeilenProbe.filteredUsers}"
+                                   widgetVar="usersTable"
+                                   styleClass="pt-tabelle users-table"
+                                   reflow="true">
+
+                            <f:facet name="header">
+                                <div class="text-right">
+                                    <p:commandButton value="#{i18n.t('Filter zurücksetzen')}"
+                                                   icon="pi pi-filter-slash"
+                                                   update=":fm:usersTable"
+                                                   process="@this"
+                                                   onclick="PF('usersTable').clearFilters()"
+                                                   styleClass="ui-button-outlined"/>
+                                </div>
+                            </f:facet>
+
+                            <p:column headerText="#{i18n.t('Benutzername')}"
+                                    filterBy="#{user.username}"
+                                    filterMatchMode="contains">
+                                <h:outputText value="#{user.username}"/>
+                            </p:column>
+
+                            <p:column headerText="#{i18n.t('Mandat')}"
+                                    filterBy="#{user.mandat}"
+                                    filterMatchMode="contains">
+                                <p:selectOneMenu value="#{user.mandat}" styleClass="w-full">
+                                    <f:selectItem itemLabel="-- #{i18n.t('Kein Mandat')} --" itemValue="" noSelectionOption="true"/>
+                                    <f:selectItems value="#{zeilenProbe.allMandate}"
+                                                 var="m"
+                                                 itemLabel="#{m}"
+                                                 itemValue="#{m}"/>
+                                    <pt:zeilenFeld key="#{user.id}"/>
+                                    <p:ajax listener="#{zeilenProbe.saveUserMandat(user)}"
+                                          update=":fm:usersTable"
+                                          process="@this"/>
+                                </p:selectOneMenu>
+                            </p:column>
+
+                            <p:column headerText="#{i18n.t('Startseite')}"
+                                    filterBy="#{user.startpage}"
+                                    filterMatchMode="contains" styleClass="pt-mobil-aus">
+                                <h:outputText value="#{user.startpage}"/>
+                            </p:column>
+
+                        </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>
