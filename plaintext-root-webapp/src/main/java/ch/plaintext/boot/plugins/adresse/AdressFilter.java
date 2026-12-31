@@ -82,12 +82,13 @@ public class AdressFilter extends OncePerRequestFilter {
     private static void sitzungGehoertHierher(HttpServletRequest request, Ort ort) {
         HttpSession session = request.getSession(false);
         String hier = ort.mandat() == null ? "" : ort.mandat();
-        if (session == null || hier.equals(session.getAttribute(SITZUNG))) {
+        if (session == null) {
             return;
         }
-        if (session.getAttribute(SITZUNG) == null) {
+        Object bisher = session.getAttribute(SITZUNG); // read once: the first requests of a session come in parallel
+        if (bisher == null) {
             session.setAttribute(SITZUNG, hier);
-        } else {
+        } else if (!hier.equals(bisher)) {
             session.invalidate();
             SecurityContextHolder.clearContext();
         }
