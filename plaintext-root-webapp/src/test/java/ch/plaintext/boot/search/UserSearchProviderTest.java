@@ -52,7 +52,7 @@ class UserSearchProviderTest {
         UserSearchProvider p = new UserSearchProvider(repo, sec);
         List<SearchHit> hits = p.search("alic", 10);
         assertEquals(2, hits.size());
-        assertTrue(hits.stream().allMatch(h -> "useradmin.xhtml".equals(h.getLink())));
+        assertTrue(hits.stream().allMatch(h -> "useradmin.html".equals(h.getLink())));
     }
 
     @Test

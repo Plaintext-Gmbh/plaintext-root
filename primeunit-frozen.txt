@@ -8,7 +8,6 @@
 1 dialog-breite plaintext-root-template/src/main/resources/META-INF/tags/tableSettings.xhtml | p:dialog width
 0 dialog-mobile-safe *
 0 dialog-process *
-1 dialog-process plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:commandButton
 0 echte-umlaute *
 0 ein-growl *
 0 el-anfuehrungszeichen *
@@ -27,8 +26,6 @@
 3 fester-text plaintext-admin-oidc/src/main/resources/META-INF/resources/oidcconfig.xhtml | p:inputText placeholder
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | span #text
 2 fester-text plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | td #text
-1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/debug.xhtml | h:outputText value
-1 fester-text plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | p:column headerText
 0 formular-csrf *
 0 formular-id *
 0 formular-id-eindeutig *
@@ -83,14 +80,12 @@
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | button style
 2 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | div style
 1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/login-totp.xhtml | form style
-1 kein-style plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | i style
 0 keine-media-query *
 1 keine-media-query plaintext-root-jpa/src/main/resources/META-INF/resources/includes/entityverwaltung.xhtml | style
 1 keine-media-query plaintext-root-menu-visibility/src/main/resources/META-INF/resources/menuesteuerung-anleitung.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/index.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/login.xhtml | style
 1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/mandate.xhtml | style
-1 keine-media-query plaintext-root-webapp/src/main/resources/META-INF/resources/useradmin.xhtml | style
 0 knopf-nur-symbol *
 0 nosec-static *
 0 onchange-submit *
