@@ -28,7 +28,7 @@ document.addEventListener('click', function (e) {
 
 - **Listen on `document`** and read the values at the click: after a form that leads to another page they change.
 - **Page, module, version:** the page without its parameters; module and version come from the menu entry of the page. Without one
-  (such as the profile) the module is empty or missing and the version is that of the application.
+  (such as the profile) the module is empty or missing. Pages of the application itself have its version.
 - **Sending:** the CSRF token is the value of `#logoutForm input[name="_csrf"]`, header `X-CSRF-TOKEN`.
 - **The entry protects nothing.** The address the script calls checks the person itself. The script can be fetched without a login.
 - **`sichtbar()`** is asked once per request and only with a login. If it fails, the entry is missing, the page is not; the log
