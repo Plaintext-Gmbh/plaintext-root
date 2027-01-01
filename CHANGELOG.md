@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.255.0] - 2027-01-01
+
 ### Fixed
 - Karte 3450: «Alle anzeigen» below the bell and the link to the user administration in the top bar of JSF pages use the `.html` address. A test
   reports links of the shell that end in `.xhtml`.
