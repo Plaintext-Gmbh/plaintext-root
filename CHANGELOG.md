@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.257.0] - 2027-01-01
+
 ### Changed
 - Karte 3450: `PageGuardZuordnungTest` (`plaintext-root-archtests`) counts pages with a controller (`.html`) together with the XHTML views and
   checks their access rule in the same way. The minimum numbers stay. Both kinds must be found, otherwise the test is red.
