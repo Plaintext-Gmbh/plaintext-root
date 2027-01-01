@@ -12,6 +12,8 @@ import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.menu.MenuRegistryImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.bind.PropertySourcesPlaceholdersResolver;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
@@ -19,22 +21,31 @@ import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
+import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.springframework.core.type.AnnotationMetadata;
+import org.springframework.core.type.MethodMetadata;
+import org.springframework.core.type.classreading.MetadataReaderFactory;
+import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.annotation.Annotation;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.TreeSet;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -94,7 +105,12 @@ import static org.junit.jupiter.api.Assertions.fail;
  *       ({@code ausnahme.<kanonischer-view-name> = Grund}); ohne Datei gibt es keine. Heute hat
  *       kein Repo eine.</li>
  * </ul>
-  */
+ *
+ * <p><b>Karte 3450: Menuepunkte, die es erst zur Laufzeit gibt.</b> Meldet ein Modul seine Menuepunkte erst beim Start an, statt mit
+ * {@code @MenuAnnotation}, kennt dieser Test sie nicht. Solche Seiten stehen einzeln in derselben Vertragsdatei, mit der Klasse, die den
+ * Menuepunkt anmeldet, und dem Grund: {@code laufzeit.<seite> = <Klasse> | <Grund>}. Ob sie wirklich geschuetzt sind, muss der Consumer
+ * in der laufenden Anwendung zeigen, fuer jeden Eintrag derselben Datei.
+ */
 @Tag(ReactorLayout.NUR_APP)
 class PageGuardZuordnungTest {
 
@@ -116,7 +132,7 @@ class PageGuardZuordnungTest {
     private static final String MENU_BASISPAKET = "ch.plaintext";
 
     /**
-     * Untergrenze der ausgelieferten Views je Reactor (Schluessel = artifactId der Wurzel-pom). app,
+     * Untergrenze der ausgelieferten Seiten, Views und Seiten mit Controller zusammen (Karte 3450), je Reactor (Schluessel = artifactId der Wurzel-pom). app,
      * guild und schuetu trugen in ihren Kopien 40. root am 22.09.2026 gemessen: 37 Views am
      * Klassenpfad der root-webapp — die 40 der Kopien haetten root rot gefaerbt, ohne dass etwas
      * fehlt. iot und fwtool ziehen die root-Views ueber plaintext-root-webapp mit herein.
@@ -154,18 +170,8 @@ class PageGuardZuordnungTest {
     static final String VERTRAG = "page-guard-vertrag.properties";
 
     private static Set<String> ausnahmenLaden() {
-        Properties p = new Properties();
-        try (InputStream in = PageGuardZuordnungTest.class.getClassLoader().getResourceAsStream(
-                "page-guard-vertrag.properties")) {
-            if (in == null) {
-                return Set.of();
-            }
-            p.load(in);
-        } catch (IOException e) {
-            throw new IllegalStateException("page-guard-vertrag.properties nicht lesbar", e);
-        }
         Set<String> ausnahmen = new TreeSet<>();
-        for (String k : p.stringPropertyNames()) {
+        for (String k : vertrag().stringPropertyNames()) {
             if (k.startsWith("ausnahme.")) {
                 ausnahmen.add(k.substring("ausnahme.".length()));
             }
@@ -173,36 +179,65 @@ class PageGuardZuordnungTest {
         return Set.copyOf(ausnahmen);
     }
 
+    private static Properties vertrag() {
+        Properties p = new Properties();
+        try (InputStream in = PageGuardZuordnungTest.class.getClassLoader().getResourceAsStream(
+                "page-guard-vertrag.properties")) {
+            if (in != null) {
+                p.load(in);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("page-guard-vertrag.properties nicht lesbar", e);
+        }
+        return p;
+    }
+
+    private static final String LAUFZEIT = "laufzeit.";
+    private static final Pattern EINZELNE_SEITE = Pattern.compile("[A-Za-z0-9_/-]+");
+    private static final Pattern KLASSE_UND_GRUND = Pattern.compile("([\\w.$]+)\\s*\\|\\s*\\S.*");
+
+    /** Kanonische Namen der Seiten, deren Menuepunkt erst zur Laufzeit entsteht. Ein Muster, ein fehlender Grund oder eine fehlende Klasse ist rot. */
+    static Set<String> laufzeitSeiten(Properties vertrag, ClassLoader lader) {
+        Set<String> seiten = new TreeSet<>();
+        for (String k : vertrag.stringPropertyNames()) {
+            if (!k.startsWith(LAUFZEIT)) {
+                continue;
+            }
+            String seite = k.substring(LAUFZEIT.length());
+            Matcher wert = KLASSE_UND_GRUND.matcher(vertrag.getProperty(k).trim());
+            assertTrue(EINZELNE_SEITE.matcher(seite).matches() && wert.matches(),
+                    VERTRAG + ": «" + k + "» ist keine einzelne Seite mit Klasse und Grund (laufzeit.<seite> = <Klasse> | <Grund>)");
+            assertTrue(lader.getResource(wert.group(1).replace('.', '/') + ".class") != null,
+                    VERTRAG + ": die Klasse " + wert.group(1) + " zu «" + k + "» gibt es nicht auf dem Klassenpfad");
+            assertTrue(seiten.add(PageAccessGuardService.kanonisch(seite)), VERTRAG + ": «" + k + "» steht doppelt");
+        }
+        return seiten;
+    }
+
     // ------------------------------------------------------------------ Test 1
 
     @Test
     void jedeAusgelieferteViewHatEineZugriffsregel() throws IOException {
         PageAccessGuardService guard = guardAusEchterKonfiguration();
-        Map<String, String> views = ausgelieferteViews();
+        ClassLoader lader = getClass().getClassLoader();
+        Map<String, String> views = ausgelieferteViews(lader);
+        Map<String, String> controller = controllerSeiten(lader);
 
         int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_VIEWS_JE_REACTOR, MINDESTENS_VIEWS_SONST);
-        assertTrue(views.size() >= mindestens,
-                "Es wurden nur " + views.size() + " Views gefunden (festgehalten fuer " + reactor() + ": "
-                        + mindestens + ") — dann sucht der Test an der falschen Stelle und ein gruener "
-                        + "Lauf waere wertlos.");
-
-        List<String> ohneRegel = new ArrayList<>();
-        views.forEach((kanonisch, quelle) -> {
-            if (FREMDE_AUSNAHMEN.contains(kanonisch)) {
-                return;
-            }
-            if (!guard.istZugeordnet("/" + kanonisch + ".xhtml")) {
-                ohneRegel.add(kanonisch + "   (" + quelle + ")");
-            }
-        });
+        pruefeUmfang(views, controller, mindestens);
+        Map<String, String> seiten = zusammen(views, controller);
+        Set<String> laufzeit = laufzeitSeiten(vertrag(), lader);
+        List<String> ohneRegel = ohneRegel(guard, seiten, laufzeit);
 
         // Selbstauskunft: was wurde geprueft, und was bewusst nicht (Systemprompt 6.16).
-        System.out.println("PageGuardZuordnungTest: " + views.size() + " ausgelieferte Views geprueft, "
+        System.out.println("PageGuardZuordnungTest: " + seiten.size() + " ausgelieferte Seiten geprueft (" + views.size()
+                + " Views, " + controller.size() + " mit Controller), "
                 + FREMDE_AUSNAHMEN.size() + " fremde Ausnahme(n) uebersprungen " + FREMDE_AUSNAHMEN
+                + ", " + laufzeit.size() + " mit Menuepunkt erst zur Laufzeit " + laufzeit
                 + ", " + ohneRegel.size() + " ohne Regel.");
 
         if (!ohneRegel.isEmpty()) {
-            fail("Diese Views haben keine Zugriffsregel. In mode=REPORT sind sie fuer JEDEN "
+            fail("Diese Seiten haben keine Zugriffsregel. In mode=REPORT sind sie fuer JEDEN "
                     + "angemeldeten Benutzer per Direkt-URL erreichbar, in mode=STRICT sind sie fuer "
                     + "alle gesperrt — beides ist falsch. Abhilfe: @MenuAnnotation(link=\"….html\") "
                     + "ergaenzen, oder in application.yml unter "
@@ -211,6 +246,31 @@ class PageGuardZuordnungTest {
                     + "jeden Angemeldeten offen sein soll — .allowlist:\n  "
                     + String.join("\n  ", ohneRegel));
         }
+    }
+
+    /** Beide Quellen muessen etwas liefern: sonst deckte die eine zu, dass die Suche der anderen ins Leere greift. */
+    static void pruefeUmfang(Map<String, String> views, Map<String, String> controller, int mindestens) {
+        int gefunden = zusammen(views, controller).size();
+        assertTrue(!views.isEmpty() && !controller.isEmpty() && gefunden >= mindestens,
+                "Es wurden nur " + gefunden + " Seiten gefunden, " + views.size() + " Views und " + controller.size()
+                        + " mit Controller (festgehalten fuer " + reactor() + ": " + mindestens + ", beide Quellen nicht leer) — "
+                        + "dann sucht der Test an der falschen Stelle und ein gruener Lauf waere wertlos.");
+    }
+
+    static List<String> ohneRegel(PageAccessGuardService guard, Map<String, String> seiten, Set<String> laufzeit) {
+        List<String> ohneRegel = new ArrayList<>();
+        seiten.forEach((kanonisch, quelle) -> {
+            if (!FREMDE_AUSNAHMEN.contains(kanonisch) && !laufzeit.contains(kanonisch) && !guard.istZugeordnet("/" + kanonisch + ".html")) {
+                ohneRegel.add(kanonisch + "   (" + quelle + ")");
+            }
+        });
+        return ohneRegel;
+    }
+
+    private static Map<String, String> zusammen(Map<String, String> views, Map<String, String> controller) {
+        Map<String, String> alle = new TreeMap<>(controller);
+        alle.putAll(views);
+        return alle;
     }
 
     // ------------------------------------------------------------------ Test 2
@@ -249,20 +309,27 @@ class PageGuardZuordnungTest {
      */
     @Test
     void dieAusnahmenSindNochNoetig() throws IOException {
-        Map<String, String> views = ausgelieferteViews();
+        ClassLoader lader = getClass().getClassLoader();
+        Map<String, String> views = zusammen(ausgelieferteViews(lader), controllerSeiten(lader));
         PageAccessGuardService guard = guardAusEchterKonfiguration();
 
+        List<String> ueberfluessig = ueberfluessig(guard, views, FREMDE_AUSNAHMEN);
+        ueberfluessig.addAll(ueberfluessig(guard, views, laufzeitSeiten(vertrag(), lader)));
+        assertTrue(ueberfluessig.isEmpty(),
+                VERTRAG + " enthaelt Eintraege, die nicht mehr gebraucht werden — "
+                        + "bitte streichen:\n  " + String.join("\n  ", ueberfluessig));
+    }
+
+    static List<String> ueberfluessig(PageAccessGuardService guard, Map<String, String> seiten, Set<String> eintraege) {
         List<String> ueberfluessig = new ArrayList<>();
-        for (String ausnahme : FREMDE_AUSNAHMEN) {
-            if (!views.containsKey(ausnahme)) {
-                ueberfluessig.add(ausnahme + " — die View wird nicht mehr ausgeliefert");
-            } else if (guard.istZugeordnet("/" + ausnahme + ".xhtml")) {
-                ueberfluessig.add(ausnahme + " — die View hat inzwischen eine Regel");
+        for (String eintrag : eintraege) {
+            if (!seiten.containsKey(eintrag)) {
+                ueberfluessig.add(eintrag + " — die Seite wird nicht mehr ausgeliefert");
+            } else if (guard.istZugeordnet("/" + eintrag + ".xhtml")) {
+                ueberfluessig.add(eintrag + " — die Seite hat inzwischen eine Regel");
             }
         }
-        assertTrue(ueberfluessig.isEmpty(),
-                "FREMDE_AUSNAHMEN enthaelt Eintraege, die nicht mehr gebraucht werden — "
-                        + "bitte streichen:\n  " + String.join("\n  ", ueberfluessig));
+        return ueberfluessig;
     }
 
     // ------------------------------------------------------------------ Helfer
@@ -321,8 +388,8 @@ class PageGuardZuordnungTest {
     }
 
     /** Kanonischer View-Name -> Fundort. Fragmente und Templates bleiben aussen vor. */
-    private Map<String, String> ausgelieferteViews() throws IOException {
-        ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+    static Map<String, String> ausgelieferteViews(ClassLoader lader) throws IOException {
+        ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(lader);
         Map<String, String> ergebnis = new TreeMap<>();
         for (Resource resource : resolver.getResources(VIEW_MUSTER)) {
             String url = resource.getURL().toString();
@@ -339,24 +406,68 @@ class PageGuardZuordnungTest {
         return ergebnis;
     }
 
+    /**
+     * Seiten ohne View (Karte 3450): jede Adresse auf {@code .html} in einem {@code @Controller}, kanonischer Name -> Klasse.
+     * Gelesen wird die Klassendatei, nicht die Klasse: eine fehlende optionale Abhaengigkeit liesse sonst Seiten still weg.
+     * Geerbte Methoden und ein geerbtes {@code @RequestMapping} der Klasse zaehlen wie in Spring MVC mit.
+     */
+    static Map<String, String> controllerSeiten(ClassLoader lader) {
+        Map<String, String> ergebnis = new TreeMap<>();
+        SimpleMetadataReaderFactory leser = new SimpleMetadataReaderFactory(new DefaultResourceLoader(lader));
+        for (BeanDefinition definition : klassenMit(Controller.class, lader)) {
+            if (String.valueOf(definition.getResourceDescription()).contains("/test-classes/")) {
+                continue;
+            }
+            List<AnnotationMetadata> typen = new ArrayList<>();
+            mitObertypen(((AnnotatedBeanDefinition) definition).getMetadata(), leser, typen);
+            String[] basen = typen.stream().filter(t -> t.hasAnnotation(RequestMapping.class.getName())).findFirst()
+                    .map(PageGuardZuordnungTest::pfade).orElse(new String[]{""});
+            Set<String> pfade = new TreeSet<>(List.of(basen)); // auch ohne eine einzige lesbare Methode eine Seite
+            for (AnnotationMetadata typ : typen) {
+                for (MethodMetadata methode : typ.getAnnotatedMethods(RequestMapping.class.getName())) {
+                    for (String basis : basen) {
+                        for (String pfad : pfade(methode)) {
+                            pfade.add(basis + pfad);
+                        }
+                    }
+                }
+            }
+            pfade.stream().filter(p -> p.endsWith(".html"))
+                    .forEach(p -> ergebnis.putIfAbsent(PageAccessGuardService.kanonisch(p), typen.getFirst().getClassName()));
+        }
+        return ergebnis;
+    }
+
+    /** Die Klasse, dann ihre Oberklassen und Schnittstellen. */
+    private static void mitObertypen(AnnotationMetadata typ, MetadataReaderFactory leser, List<AnnotationMetadata> typen) {
+        typen.add(typ);
+        List<String> ober = new ArrayList<>(List.of(typ.getInterfaceNames()));
+        if (typ.getSuperClassName() != null) {
+            ober.addFirst(typ.getSuperClassName());
+        }
+        for (String name : ober) {
+            if (name.startsWith("java.")) {
+                continue;
+            }
+            AnnotationMetadata gelesen;
+            try {
+                gelesen = leser.getMetadataReader(name).getAnnotationMetadata();
+            } catch (IOException e) {
+                continue; // ohne diesen Obertyp laedt auch der Controller nicht, er liefert also keine Methode daraus aus
+            }
+            mitObertypen(gelesen, leser, typen);
+        }
+    }
+
+    private static String[] pfade(AnnotatedTypeMetadata stelle) {
+        Map<String, Object> werte = stelle.getAnnotationAttributes(RequestMapping.class.getName());
+        return werte != null && werte.get("path") instanceof String[] p && p.length > 0 ? p : new String[]{""};
+    }
+
     /** Alle {@code @MenuAnnotation}-Klassen des Klassenpfads als Menuepunkte. */
     private List<MenuItemImpl> menueEintraegeAusKlassenpfad() {
-        // Karte 1608: auch Menues mit @ConditionalOnProperty zaehlen als Regel. Ist die Bedingung aus, fehlt das
-        // Menue und STRICT sperrt die View; ist sie an, gelten die Rollen des Menues. Ohne diese Ausnahme wertete
-        // der Scanner die Bedingung gegen eine leere Umgebung aus und meldete die View als ungeregelt.
-        AnnotationTypeFilter menuFilter = new AnnotationTypeFilter(MenuAnnotation.class);
-        ClassPathScanningCandidateComponentProvider scanner =
-                new ClassPathScanningCandidateComponentProvider(false) {
-                    @Override
-                    protected boolean isCandidateComponent(org.springframework.core.type.classreading.MetadataReader leser)
-                            throws IOException {
-                        return menuFilter.match(leser, getMetadataReaderFactory());
-                    }
-                };
-        scanner.addIncludeFilter(menuFilter);
-
         List<MenuItemImpl> ergebnis = new ArrayList<>();
-        scanner.findCandidateComponents(MENU_BASISPAKET).forEach(definition -> {
+        klassenMit(MenuAnnotation.class, getClass().getClassLoader()).forEach(definition -> {
             String klassenName = definition.getBeanClassName();
             if (klassenName == null) {
                 return;
@@ -381,7 +492,25 @@ class PageGuardZuordnungTest {
         return ergebnis;
     }
 
-    private boolean istIncludeFragment(Resource resource) throws IOException {
+    private static Set<BeanDefinition> klassenMit(Class<? extends Annotation> annotation, ClassLoader lader) {
+        // Karte 1608: auch Menues mit @ConditionalOnProperty zaehlen als Regel. Ist die Bedingung aus, fehlt das
+        // Menue und STRICT sperrt die View; ist sie an, gelten die Rollen des Menues. Ohne diese Ausnahme wertete
+        // der Scanner die Bedingung gegen eine leere Umgebung aus und meldete die View als ungeregelt.
+        AnnotationTypeFilter filter = new AnnotationTypeFilter(annotation, false);
+        ClassPathScanningCandidateComponentProvider scanner =
+                new ClassPathScanningCandidateComponentProvider(false) {
+                    @Override
+                    protected boolean isCandidateComponent(org.springframework.core.type.classreading.MetadataReader leser)
+                            throws IOException {
+                        return filter.match(leser, getMetadataReaderFactory());
+                    }
+                };
+        scanner.setResourceLoader(new PathMatchingResourcePatternResolver(lader));
+        scanner.addIncludeFilter(filter);
+        return scanner.findCandidateComponents(MENU_BASISPAKET);
+    }
+
+    private static boolean istIncludeFragment(Resource resource) throws IOException {
         try (InputStream stream = resource.getInputStream()) {
             String inhalt = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
             Matcher composition = UI_COMPOSITION.matcher(inhalt);
@@ -390,7 +519,7 @@ class PageGuardZuordnungTest {
     }
 
     /** Nur der lesbare Rest der URL — der absolute Pfad der Buildmaschine hilft niemandem. */
-    private String kurz(String url) {
+    private static String kurz(String url) {
         int jar = url.indexOf(".jar!");
         if (jar >= 0) {
             int start = url.lastIndexOf('/', jar) + 1;

@@ -139,11 +139,7 @@ class XhtmlWohlgeformtVertragTest {
     @DisplayName("die Suche erfasst die XHTML-Dateien dieses Reactors")
     void dieSucheGreift() {
         ReactorLayout.nurMitJsfSeiten();
-        int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_JE_REACTOR, MINDESTENS_SONST);
-        assertTrue(xhtmls.size() >= mindestens,
-                "Nur " + xhtmls.size() + " XHTML-Dateien unter " + repoWurzel + " gefunden, festgehalten "
-                        + "sind fuer " + ReactorLayout.reactorArtifactId() + " mindestens " + mindestens
-                        + " — die Suche greift ins Leere und ihr Ergebnis ist wertlos.");
+        XhtmlBestand.pruefe(xhtmls, MINDESTENS_JE_REACTOR, MINDESTENS_SONST);
     }
 
     /**
