@@ -290,7 +290,8 @@ class DatenverwaltungSeiteTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"feld_rufname, ''", "feld_plaetze, 1.5", "feld_preis, viel", "feld_gebaut, morgen", "feld_raeder, ''", "feld_mandat, fremd"})
+    @CsvSource({"feld_rufname, ''", "feld_plaetze, 1.5", "feld_preis, viel", "feld_preis, 1e999999999", "feld_preis, 1E-999999999", "feld_preis, .",
+            "feld_gebaut, morgen", "feld_raeder, ''", "feld_mandat, fremd"})
     void ungueltigerWertBleibtImDialogStehen(String feld, String wert) throws Exception {
         ResultActions antwort = sende(root, "speichern", formular(zeige(root, "?art=Fahrzeug&bearbeiten=7"), "feld_notiz", "getippt", feld, wert));
 
@@ -299,6 +300,13 @@ class DatenverwaltungSeiteTest {
         assertThat(felder(antwort)).filteredOn(f -> "notiz".equals(f.name())).extracting(EntityFeld::wert).containsExactly("getippt");
         verify(ablagen.get("Fahrzeug"), never()).save(any());
         assertThat(tlf.notiz).isNull();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"1.5", "-0.25", ".5", "' 12345678901234567890.123456789 '"})
+    void normaleZahlWirdGespeichert(String wert) throws Exception {
+        sende(root, "speichern", formular(zeige(root, "?art=Fahrzeug&bearbeiten=7"), "feld_preis", wert));
+        assertThat(tlf.preis).isEqualByComparingTo(wert.trim());
     }
 
     @Test
