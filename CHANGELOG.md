@@ -21,6 +21,10 @@ exhaustive.
   path by path, instead of a fixed minimum number. An application that unpacks its modules switches this on with `xhtml-bestand.properties`
   on the test class path (`XhtmlBestand`); all others keep their number.
 
+### Fixed
+- Karte 3450: light or dark, the colour and the language of a new account, chosen before the login, also hold when the first page
+  after it does not use JSF. The cookies were read and written by JSF pages only.
+
 ## [3.256.0] - 2027-01-01
 
 ### Fixed
