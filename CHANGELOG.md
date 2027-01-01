@@ -12,6 +12,8 @@ exhaustive.
 
 ## [Unreleased]
 
+## [3.256.0] - 2027-01-01
+
 ### Fixed
 - Karte 3449: user settings (theme, language, table states, start page) survive when several requests of one session save at the same time.
   Before, such a save could fail, lose the change or empty the stored settings.
