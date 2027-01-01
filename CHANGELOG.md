@@ -12,6 +12,14 @@ exhaustive.
 
 ## [Unreleased]
 
+### Fixed
+- Karte 3449: user settings (theme, language, table states, start page) survive when several requests of one session save at the same time.
+  Before, such a save could fail, lose the change or empty the stored settings.
+- Karte 3449: a custom colour added to the palette, and a colour removed from it, stay after the next change of a setting.
+- Karte 3449: `/api/preferences/save` and the colour calls answer 500 when the settings could not be saved, no longer «OK».
+- Karte 3449: if stored objects (`SimpleStorable`) cannot be written or read, the log contains the exception with its stack trace, without values.
+  A failed write now fails the transaction instead of emptying the column.
+
 ## [3.255.0] - 2027-01-01
 
 ### Fixed

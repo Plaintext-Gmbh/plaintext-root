@@ -216,7 +216,7 @@ class UserPreferencesBackingBeanTest {
 
         bean.updateFromRestApi("crimson", null, null, null, null, null, null, null);
 
-        assertEquals("orange", existingPrefs.getComponentTheme());
+        assertEquals("orange", bean.getComponentTheme());
     }
 
     @Test
@@ -253,14 +253,15 @@ class UserPreferencesBackingBeanTest {
         existingPrefs.getTabellenStaende().put("m/alt", new ch.plaintext.boot.table.TableState());
         bean.init();
         reset(storage);
-        when(storage.save(any())).thenReturn(false, true);
+        when(storage.save(any())).thenThrow(new org.springframework.dao.DataIntegrityViolationException("zu lang"))
+                .thenReturn(true);
 
         ch.plaintext.boot.table.TableState neu = new ch.plaintext.boot.table.TableState();
         bean.merkeTabellenStand("m/neu", neu);
 
-        verify(storage, times(2)).save(existingPrefs);
-        assertEquals(java.util.Set.of("m/neu"), existingPrefs.getTabellenStaende().keySet());
-        assertSame(neu, existingPrefs.getTabellenStaende().get("m/neu"));
+        verify(storage, times(2)).save(any());
+        assertNull(bean.tabellenStand("m/alt"));
+        assertEquals(neu, bean.tabellenStand("m/neu"));
     }
 
     @Test
@@ -273,8 +274,9 @@ class UserPreferencesBackingBeanTest {
 
         bean.merkeTabellenStand("m/neu", new ch.plaintext.boot.table.TableState());
 
-        verify(storage, times(1)).save(existingPrefs);
-        assertEquals(2, existingPrefs.getTabellenStaende().size());
+        verify(storage, times(1)).save(any());
+        assertNotNull(bean.tabellenStand("m/alt"));
+        assertNotNull(bean.tabellenStand("m/neu"));
     }
 
     @Test

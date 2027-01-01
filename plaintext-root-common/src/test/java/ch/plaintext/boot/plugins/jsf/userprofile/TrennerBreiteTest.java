@@ -12,6 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -56,8 +58,8 @@ class TrennerBreiteTest {
     void normaleBreiteWirdGespeichert() {
         bean.merkeTrennerBreite("wiki", 320);
 
-        assertThat(prefs.getWikiTreeWidth()).isEqualTo(320);
-        verify(storage).save(prefs);
+        assertThat(bean.trennerBreite("wiki")).isEqualTo(320);
+        verify(storage).save(argThat(p -> p.getWikiTreeWidth() == 320));
     }
 
     @Test
@@ -66,8 +68,8 @@ class TrennerBreiteTest {
         bean.merkeTrennerBreite("wiki", 320);
         bean.merkeTrennerBreite("mail", 500);
 
-        assertThat(prefs.getWikiTreeWidth()).isEqualTo(320);
-        assertThat(prefs.getMailListWidth())
+        assertThat(bean.trennerBreite("wiki")).isEqualTo(320);
+        assertThat(bean.trennerBreite("mail"))
                 .as("ein gemeinsamer Wert wuerde beim Verschieben der einen Ansicht die andere mitverstellen")
                 .isEqualTo(500);
     }
@@ -77,7 +79,7 @@ class TrennerBreiteTest {
     void nullBreiteSperrtNichtAus() {
         bean.merkeTrennerBreite("wiki", 3);
 
-        assertThat(prefs.getWikiTreeWidth())
+        assertThat(bean.trennerBreite("wiki"))
                 .as("darunter ist der Griff nicht mehr zu treffen, und der Wert ueberlebt den Neustart")
                 .isEqualTo(UserPreferencesBackingBean.MIN_TRENNER_PX);
     }
@@ -87,7 +89,7 @@ class TrennerBreiteTest {
     void masslosBreiteWirdGedeckelt() {
         bean.merkeTrennerBreite("wiki", 99_999);
 
-        assertThat(prefs.getWikiTreeWidth()).isEqualTo(UserPreferencesBackingBean.MAX_TRENNER_PX);
+        assertThat(bean.trennerBreite("wiki")).isEqualTo(UserPreferencesBackingBean.MAX_TRENNER_PX);
     }
 
     @Test
@@ -96,7 +98,7 @@ class TrennerBreiteTest {
         bean.merkeTrennerBreite("wiki", 320);
         bean.merkeTrennerBreite("wiki", 0);
 
-        assertThat(prefs.getWikiTreeWidth())
+        assertThat(bean.trennerBreite("wiki"))
                 .as("ohne diesen Ausweg gaebe es keinen Weg zurueck zur Vorgabe")
                 .isZero();
     }
@@ -106,9 +108,9 @@ class TrennerBreiteTest {
     void unbekannterBereichTutNichts() {
         bean.merkeTrennerBreite("gibtsnicht", 320);
 
-        assertThat(prefs.getWikiTreeWidth()).isZero();
-        assertThat(prefs.getMailListWidth()).isZero();
-        verify(storage, never()).save(prefs);
+        assertThat(bean.trennerBreite("wiki")).isZero();
+        assertThat(bean.trennerBreite("mail")).isZero();
+        verify(storage, never()).save(any());
     }
 
     @Test
