@@ -154,7 +154,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/includes/config.xhtml",
                 "44213c3c44a8914744274c5c26753c970ddc5010404265c37a931972ad0746e6");
         GETEILTE_DATEIEN.put("META-INF/resources/includes/footer.xhtml",
-                "2ffd4d0f0b7fcd351c81d48293981695ae528c82d2425ca03ab36e10845c8da2");
+                "a6ce79c110d480dc2daea99003c0654abe939271055b30c7c4c115614757823a");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/button-spacing.css",
                 "e3093936dfc1cb009364665cc97a5db21ae85f018b6d9f6ec9c3aacdbe3ea57e");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/css/colors/color-avocado.css",
@@ -200,7 +200,7 @@ class PlaintextRootTemplateDriftTest {
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/pushstate.js",
                 "ff84eff15a1bfa8ccec5234e3b965c9db65e5042241fe46915bd77a5b366b5d5");
         GETEILTE_DATEIEN.put("META-INF/resources/plaintext-layout/js/topbar.js",
-                "2369f7e76dc883e5b42334a86281db088700673e3e5d79e4c0c3fb79cf7865cb");
+                "5537e5e5df3339fa5596e79f08a0d7faafc289fd50a5e72c0098035b06bc189a");
         GETEILTE_DATEIEN.put("META-INF/resources/primefaces-plaintext/theme.css",
                 "39f7efe0fc2eff1aa9e2799a0567590d9c927be1a02423c7eaf90f1a271f1abc");
         GETEILTE_DATEIEN.put("META-INF/tags/colAmount.xhtml",
