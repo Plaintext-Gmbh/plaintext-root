@@ -173,6 +173,9 @@
     <ui:fragment rendered="#{userPreferencesBackingBean.farbeGewaehlt}">
         <style id="pt-benutzerfarbe">html:root:root:root { #{themeColorProvider.css(userPreferencesBackingBean.componentTheme, userPreferencesBackingBean.darkMode, userPreferencesBackingBean.customColor)} }</style>
     </ui:fragment>
+    <ui:repeat value="#{benutzermenue.punkte}" var="b" rendered="#{benutzermenue != null}">
+        <script defer="defer" src="#{request.contextPath}#{b.skript}"></script>
+    </ui:repeat>
 
 </h:body>
 

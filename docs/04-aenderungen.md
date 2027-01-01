@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2027-01-01 | 3451 | Contract `ch.plaintext.BenutzermenuBeitrag` (root-interfaces), bean `benutzermenue` (root-web) for both page frames. `MenuItemImpl.version` from the jar manifest of the annotated class. `pt-seite.js` takes page, module and version from `#inhalt` after an exchange. No migration, no header changed. Tests in `BenutzermenueTest` and `TopbarJeMandatPlaywrightIT` |
 | 2027-01-01 | 3449 | `UserPreferencesBackingBean` never changes the settings object the requests of a session share; each change replaces it with a copy (lock in memory only, never around the database). After a version conflict it saves its own state again, and a newer state is written too. `UserPreferencesRestController` writes only through this bean. `SimpleStorableConverter` throws instead of returning `null`. Tests `EinstellungenGleichzeitigTest` and `EinstellungenGleichzeitigIT`. No migration |
 | 2026-12-31 | 3448 | `SetupSeite`, `AdminEinstellungenSeite` (admin-settings) and `StartseiteSetup` (webapp) replace the settings pages and their beans. `Geheim` decides which value stays hidden, `Eingaben` what changed. Old addresses lead on. No migration |
 | 2026-12-31 | 3448 | `MandateSeite` replaces `mandate.xhtml` and `MandateBackingBean`; the users are an adjustable table `mandate`, the rules of removing a tenant are unchanged. The tests of `pt:zeilenFeld` and the row key moved to the test page `nosec/zeilen-probe.xhtml` |

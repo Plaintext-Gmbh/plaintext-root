@@ -48,6 +48,12 @@ class MenuItemImplTest {
     class DefaultValues {
 
         @Test
+        void versionKommtAusDemJarDerKlasse() {
+            assertNotEquals("dev", MenuItemImpl.versionVon(Test.class));
+            assertEquals("dev", MenuItemImpl.versionVon(MenuItemImplTest.class), "ohne Jar");
+        }
+
+        @Test
         void shouldHaveDefaultOrder() {
             assertEquals(0, menuItem.getOrder());
         }

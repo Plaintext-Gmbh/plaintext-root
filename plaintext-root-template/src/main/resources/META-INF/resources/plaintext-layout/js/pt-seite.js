@@ -111,6 +111,13 @@
         dialogeOeffnen();
     }
     document.addEventListener('DOMContentLoaded', aufbereiten);
+    // Karte 3451: ein Formular kann auf eine andere Seite führen, die Kopfzeile bleibt dabei stehen; ihre Modulpunkte sollen die neue kennen.
+    document.addEventListener('htmx:afterSettle', function () {
+        var neu = document.getElementById('inhalt').dataset;
+        document.querySelectorAll('[data-pt-beitrag]').forEach(function (k) {
+            ['modul', 'version', 'seite'].forEach(function (n) { k.dataset[n] = neu[n] || ''; });
+        });
+    });
     document.addEventListener('htmx:afterSettle', aufbereiten);
 
     // Sichtbare Fläche für .pt-dialog: Tastatur und Browserleisten verkleinern auf dem Telefon nur den visualViewport.

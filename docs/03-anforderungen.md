@@ -5,6 +5,7 @@ Newest first. Kept since 15 December 2026; earlier requirements are in the [CHAN
 
 | Date | Card | Requirement | Analysis / implementation | State |
 |-------|-------|-------------|---------------------|-------|
+| 2027-01-01 | 3451 | A module shall offer a function of its own on every page, in the user menu, only to the people it chooses | The user menu knew only links from the configuration, the same for everybody. A bean per entry with its script; the module decides who sees it, root supplies page, module and version ([ui/BENUTZERMENUE.md](ui/BENUTZERMENUE.md)) | in review |
 | 2026-12-31 | 3448 | All pages under Admin and Root without JSF, in the design of «API Token», without losing a function or loosening a right | One change per small group of pages. For each page first the list of today's functions, then ticked off one by one; rights are checked on the server at every display and every action | in review |
 | 2026-12-31 | 3446 | User administration in the new design without JSF, and the adjustable table rebuilt with htmx so that other pages can follow | The table first, as a building block of its own that keeps every saved setting; the page is the second change, tested together with the former JSF table | implemented |
 | 2026-12-31 | 3445 | Everybody can store an own picture as icon under «Mein Profil», replace it and remove it | A row with a dialog under «Anzeige», the page stays as it is. The server draws the picture anew and small; only the person sees it. Interactive cropping left out, the middle of the picture is taken | in review |

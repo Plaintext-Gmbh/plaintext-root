@@ -56,6 +56,15 @@ public class MenuItemImpl extends AbstractMenuItem implements MenuRegistry.MenuI
      */
     private String quelle;
 
+    /** Karte 3451: version of that jar, {@code dev} without one (start from the IDE, groups, entries made at runtime). */
+    private String version = "dev";
+
+    /** Version from the jar manifest like {@link ch.plaintext.modules.ModuleDescriptor#version()}. */
+    public static String versionVon(Class<?> klasse) {
+        String v = klasse.getPackage() == null ? null : klasse.getPackage().getImplementationVersion();
+        return v == null || v.isBlank() ? "dev" : v;
+    }
+
     /** Code source of a class as used for {@link #quelle}; {@code null} if the JVM does not tell. */
     public static String quelleVon(Class<?> klasse) {
         java.security.CodeSource cs = klasse.getProtectionDomain().getCodeSource();
