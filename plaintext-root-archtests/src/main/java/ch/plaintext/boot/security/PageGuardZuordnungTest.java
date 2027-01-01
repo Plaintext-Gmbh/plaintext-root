@@ -12,6 +12,8 @@ import ch.plaintext.boot.menu.MenuItemImpl;
 import ch.plaintext.boot.menu.MenuRegistryImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.support.GenericApplicationContext;
+import org.springframework.beans.factory.annotation.AnnotatedBeanDefinition;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.bind.PropertySourcesPlaceholdersResolver;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
@@ -22,11 +24,17 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
+import org.springframework.core.type.AnnotatedTypeMetadata;
+import org.springframework.core.type.AnnotationMetadata;
+import org.springframework.core.type.MethodMetadata;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.annotation.Annotation;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -116,7 +124,7 @@ class PageGuardZuordnungTest {
     private static final String MENU_BASISPAKET = "ch.plaintext";
 
     /**
-     * Untergrenze der ausgelieferten Views je Reactor (Schluessel = artifactId der Wurzel-pom). app,
+     * Untergrenze der ausgelieferten Seiten, Views und Seiten mit Controller zusammen (Karte 3450), je Reactor (Schluessel = artifactId der Wurzel-pom). app,
      * guild und schuetu trugen in ihren Kopien 40. root am 22.09.2026 gemessen: 37 Views am
      * Klassenpfad der root-webapp — die 40 der Kopien haetten root rot gefaerbt, ohne dass etwas
      * fehlt. iot und fwtool ziehen die root-Views ueber plaintext-root-webapp mit herein.
@@ -178,31 +186,23 @@ class PageGuardZuordnungTest {
     @Test
     void jedeAusgelieferteViewHatEineZugriffsregel() throws IOException {
         PageAccessGuardService guard = guardAusEchterKonfiguration();
-        Map<String, String> views = ausgelieferteViews();
+        ClassLoader lader = getClass().getClassLoader();
+        Map<String, String> views = ausgelieferteViews(lader);
+        Map<String, String> controller = controllerSeiten(lader);
 
         int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_VIEWS_JE_REACTOR, MINDESTENS_VIEWS_SONST);
-        assertTrue(views.size() >= mindestens,
-                "Es wurden nur " + views.size() + " Views gefunden (festgehalten fuer " + reactor() + ": "
-                        + mindestens + ") — dann sucht der Test an der falschen Stelle und ein gruener "
-                        + "Lauf waere wertlos.");
-
-        List<String> ohneRegel = new ArrayList<>();
-        views.forEach((kanonisch, quelle) -> {
-            if (FREMDE_AUSNAHMEN.contains(kanonisch)) {
-                return;
-            }
-            if (!guard.istZugeordnet("/" + kanonisch + ".xhtml")) {
-                ohneRegel.add(kanonisch + "   (" + quelle + ")");
-            }
-        });
+        pruefeUmfang(views, controller, mindestens);
+        Map<String, String> seiten = zusammen(views, controller);
+        List<String> ohneRegel = ohneRegel(guard, seiten);
 
         // Selbstauskunft: was wurde geprueft, und was bewusst nicht (Systemprompt 6.16).
-        System.out.println("PageGuardZuordnungTest: " + views.size() + " ausgelieferte Views geprueft, "
+        System.out.println("PageGuardZuordnungTest: " + seiten.size() + " ausgelieferte Seiten geprueft (" + views.size()
+                + " Views, " + controller.size() + " mit Controller), "
                 + FREMDE_AUSNAHMEN.size() + " fremde Ausnahme(n) uebersprungen " + FREMDE_AUSNAHMEN
                 + ", " + ohneRegel.size() + " ohne Regel.");
 
         if (!ohneRegel.isEmpty()) {
-            fail("Diese Views haben keine Zugriffsregel. In mode=REPORT sind sie fuer JEDEN "
+            fail("Diese Seiten haben keine Zugriffsregel. In mode=REPORT sind sie fuer JEDEN "
                     + "angemeldeten Benutzer per Direkt-URL erreichbar, in mode=STRICT sind sie fuer "
                     + "alle gesperrt — beides ist falsch. Abhilfe: @MenuAnnotation(link=\"….html\") "
                     + "ergaenzen, oder in application.yml unter "
@@ -211,6 +211,31 @@ class PageGuardZuordnungTest {
                     + "jeden Angemeldeten offen sein soll — .allowlist:\n  "
                     + String.join("\n  ", ohneRegel));
         }
+    }
+
+    /** Beide Quellen muessen etwas liefern: sonst deckte die eine zu, dass die Suche der anderen ins Leere greift. */
+    static void pruefeUmfang(Map<String, String> views, Map<String, String> controller, int mindestens) {
+        int gefunden = zusammen(views, controller).size();
+        assertTrue(!views.isEmpty() && !controller.isEmpty() && gefunden >= mindestens,
+                "Es wurden nur " + gefunden + " Seiten gefunden, " + views.size() + " Views und " + controller.size()
+                        + " mit Controller (festgehalten fuer " + reactor() + ": " + mindestens + ", beide Quellen nicht leer) — "
+                        + "dann sucht der Test an der falschen Stelle und ein gruener Lauf waere wertlos.");
+    }
+
+    static List<String> ohneRegel(PageAccessGuardService guard, Map<String, String> seiten) {
+        List<String> ohneRegel = new ArrayList<>();
+        seiten.forEach((kanonisch, quelle) -> {
+            if (!FREMDE_AUSNAHMEN.contains(kanonisch) && !guard.istZugeordnet("/" + kanonisch + ".html")) {
+                ohneRegel.add(kanonisch + "   (" + quelle + ")");
+            }
+        });
+        return ohneRegel;
+    }
+
+    private static Map<String, String> zusammen(Map<String, String> views, Map<String, String> controller) {
+        Map<String, String> alle = new TreeMap<>(controller);
+        alle.putAll(views);
+        return alle;
     }
 
     // ------------------------------------------------------------------ Test 2
@@ -249,7 +274,8 @@ class PageGuardZuordnungTest {
      */
     @Test
     void dieAusnahmenSindNochNoetig() throws IOException {
-        Map<String, String> views = ausgelieferteViews();
+        ClassLoader lader = getClass().getClassLoader();
+        Map<String, String> views = zusammen(ausgelieferteViews(lader), controllerSeiten(lader));
         PageAccessGuardService guard = guardAusEchterKonfiguration();
 
         List<String> ueberfluessig = new ArrayList<>();
@@ -321,8 +347,8 @@ class PageGuardZuordnungTest {
     }
 
     /** Kanonischer View-Name -> Fundort. Fragmente und Templates bleiben aussen vor. */
-    private Map<String, String> ausgelieferteViews() throws IOException {
-        ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
+    static Map<String, String> ausgelieferteViews(ClassLoader lader) throws IOException {
+        ResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(lader);
         Map<String, String> ergebnis = new TreeMap<>();
         for (Resource resource : resolver.getResources(VIEW_MUSTER)) {
             String url = resource.getURL().toString();
@@ -339,24 +365,39 @@ class PageGuardZuordnungTest {
         return ergebnis;
     }
 
+    /**
+     * Seiten ohne View (Karte 3450): jede Adresse auf {@code .html} in einem {@code @Controller}, kanonischer Name -> Klasse.
+     * Gelesen wird die Klassendatei, nicht die Klasse: eine fehlende optionale Abhaengigkeit liesse sonst Seiten still weg.
+     */
+    static Map<String, String> controllerSeiten(ClassLoader lader) {
+        Map<String, String> ergebnis = new TreeMap<>();
+        for (BeanDefinition definition : klassenMit(Controller.class, lader)) {
+            if (String.valueOf(definition.getResourceDescription()).contains("/test-classes/")) {
+                continue;
+            }
+            AnnotationMetadata klasse = ((AnnotatedBeanDefinition) definition).getMetadata();
+            for (MethodMetadata methode : klasse.getAnnotatedMethods(RequestMapping.class.getName())) {
+                for (String basis : pfade(klasse)) {
+                    for (String pfad : pfade(methode)) {
+                        if ((basis + pfad).endsWith(".html")) {
+                            ergebnis.putIfAbsent(PageAccessGuardService.kanonisch(basis + pfad), klasse.getClassName());
+                        }
+                    }
+                }
+            }
+        }
+        return ergebnis;
+    }
+
+    private static String[] pfade(AnnotatedTypeMetadata stelle) {
+        Map<String, Object> werte = stelle.getAnnotationAttributes(RequestMapping.class.getName());
+        return werte != null && werte.get("path") instanceof String[] p && p.length > 0 ? p : new String[]{""};
+    }
+
     /** Alle {@code @MenuAnnotation}-Klassen des Klassenpfads als Menuepunkte. */
     private List<MenuItemImpl> menueEintraegeAusKlassenpfad() {
-        // Karte 1608: auch Menues mit @ConditionalOnProperty zaehlen als Regel. Ist die Bedingung aus, fehlt das
-        // Menue und STRICT sperrt die View; ist sie an, gelten die Rollen des Menues. Ohne diese Ausnahme wertete
-        // der Scanner die Bedingung gegen eine leere Umgebung aus und meldete die View als ungeregelt.
-        AnnotationTypeFilter menuFilter = new AnnotationTypeFilter(MenuAnnotation.class);
-        ClassPathScanningCandidateComponentProvider scanner =
-                new ClassPathScanningCandidateComponentProvider(false) {
-                    @Override
-                    protected boolean isCandidateComponent(org.springframework.core.type.classreading.MetadataReader leser)
-                            throws IOException {
-                        return menuFilter.match(leser, getMetadataReaderFactory());
-                    }
-                };
-        scanner.addIncludeFilter(menuFilter);
-
         List<MenuItemImpl> ergebnis = new ArrayList<>();
-        scanner.findCandidateComponents(MENU_BASISPAKET).forEach(definition -> {
+        klassenMit(MenuAnnotation.class, getClass().getClassLoader()).forEach(definition -> {
             String klassenName = definition.getBeanClassName();
             if (klassenName == null) {
                 return;
@@ -381,7 +422,25 @@ class PageGuardZuordnungTest {
         return ergebnis;
     }
 
-    private boolean istIncludeFragment(Resource resource) throws IOException {
+    private static Set<BeanDefinition> klassenMit(Class<? extends Annotation> annotation, ClassLoader lader) {
+        // Karte 1608: auch Menues mit @ConditionalOnProperty zaehlen als Regel. Ist die Bedingung aus, fehlt das
+        // Menue und STRICT sperrt die View; ist sie an, gelten die Rollen des Menues. Ohne diese Ausnahme wertete
+        // der Scanner die Bedingung gegen eine leere Umgebung aus und meldete die View als ungeregelt.
+        AnnotationTypeFilter filter = new AnnotationTypeFilter(annotation, false);
+        ClassPathScanningCandidateComponentProvider scanner =
+                new ClassPathScanningCandidateComponentProvider(false) {
+                    @Override
+                    protected boolean isCandidateComponent(org.springframework.core.type.classreading.MetadataReader leser)
+                            throws IOException {
+                        return filter.match(leser, getMetadataReaderFactory());
+                    }
+                };
+        scanner.setResourceLoader(new PathMatchingResourcePatternResolver(lader));
+        scanner.addIncludeFilter(filter);
+        return scanner.findCandidateComponents(MENU_BASISPAKET);
+    }
+
+    private static boolean istIncludeFragment(Resource resource) throws IOException {
         try (InputStream stream = resource.getInputStream()) {
             String inhalt = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
             Matcher composition = UI_COMPOSITION.matcher(inhalt);
@@ -390,7 +449,7 @@ class PageGuardZuordnungTest {
     }
 
     /** Nur der lesbare Rest der URL — der absolute Pfad der Buildmaschine hilft niemandem. */
-    private String kurz(String url) {
+    private static String kurz(String url) {
         int jar = url.indexOf(".jar!");
         if (jar >= 0) {
             int start = url.lastIndexOf('/', jar) + 1;

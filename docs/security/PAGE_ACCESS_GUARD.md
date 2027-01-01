@@ -111,7 +111,7 @@ unaffected by it.
 
 `PlaintextSecurityConfig` locks the admin and root pages independently of the menu (`ROOT_ONLY_PAGES`, `ADMIN_PAGES`). A new
 page of that kind goes into the list as well, not only into the menu; `SeitenrechteInvariantTest` compares the two.
-Applications check their own views with `PageGuardZuordnungTest` from `plaintext-root-archtests`.
+Applications check their own views and the pages of their controllers with `PageGuardZuordnungTest` from `plaintext-root-archtests`.
 
 Page protection does not replace checks in the action itself: services and MCP tools use `@PreAuthorize`.
 `@EnableMethodSecurity` must be active for that, which `MethodSecurityEnabledTest` enforces.

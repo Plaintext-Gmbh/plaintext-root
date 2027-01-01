@@ -12,6 +12,13 @@ exhaustive.
 
 ## [Unreleased]
 
+### Changed
+- Karte 3450: `PageGuardZuordnungTest` (`plaintext-root-archtests`) counts pages with a controller (`.html`) together with the XHTML views and
+  checks their access rule in the same way. The minimum numbers stay. Both kinds must be found, otherwise the test is red.
+- Karte 3450: `AjaxZielAufloesbarTest` and `XhtmlWohlgeformtVertragTest` can compare the XHTML files they read with those in the module jars,
+  path by path, instead of a fixed minimum number. An application that unpacks its modules switches this on with `xhtml-bestand.properties`
+  on the test class path (`XhtmlBestand`); all others keep their number.
+
 ## [3.256.0] - 2027-01-01
 
 ### Fixed

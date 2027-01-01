@@ -106,11 +106,7 @@ class AjaxZielAufloesbarTest {
                         + "  ->  " + fund.ziel());
             }
         }
-        int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_JE_REACTOR, MINDESTENS_SONST);
-        assertTrue(dateien.size() >= mindestens,
-                "Es wurden nur " + dateien.size() + " Facelets gefunden (festgehalten fuer "
-                        + ReactorLayout.reactorArtifactId() + ": " + mindestens + ") — vermutlich sucht der Test "
-                        + "an der falschen Stelle (" + repoWurzel() + "). Ein gruener Lauf waere wertlos.");
+        XhtmlBestand.pruefe(dateien, MINDESTENS_JE_REACTOR, MINDESTENS_SONST);
         assertTrue(verstoesse.isEmpty(),
                 "Diese Ajax-Ziele stehen in einer Datentabelle und sind relativ benannt:\n  "
                         + String.join("\n  ", verstoesse)
