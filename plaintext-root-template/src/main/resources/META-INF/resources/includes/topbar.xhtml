@@ -78,7 +78,7 @@
                          p:ifGranted intern tat (SecurityUtils: ExternalContext.isUserInRole). -->
                     <ui:fragment rendered="#{facesContext.externalContext.isUserInRole('ROLE_ADMIN') or facesContext.externalContext.isUserInRole('ROLE_ROOT')}">
                         <li class="topbar-item">
-                            <a href="useradmin.xhtml" title="#{i18n.t('Benutzer verwalten')}">
+                            <a href="useradmin.html" title="#{i18n.t('Benutzer verwalten')}">
                                 <i class="topbar-icon pi pi-users" style="font-size:1.5rem"/>
                             </a>
                         </li>
@@ -160,7 +160,7 @@
                                         </li>
                                     </ui:fragment>
                                     <li role="menuitem">
-                                        <a href="notifications.xhtml" class="topbar-dropdown-item">
+                                        <a href="notifications.html" class="topbar-dropdown-item">
                                             <i class="pi pi-list"/>
                                             <span>#{i18n.t('Alle anzeigen')}</span>
                                         </a>

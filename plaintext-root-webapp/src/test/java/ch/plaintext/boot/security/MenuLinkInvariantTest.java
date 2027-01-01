@@ -41,7 +41,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  *   <li>the target of every link exists in the repository, as an {@code .xhtml} or as the address of a controller
  *       (Karte 3403; {@code PlaintextControllerSeiteTest} checks those pages in detail),</li>
  *   <li>every shipped view has a menu entry, an alias or an
- *       allowlist/system-page entry.</li>
+ *       allowlist/system-page entry,</li>
+ *   <li>no link of the shell ends in {@code .xhtml}.</li>
  * </ol>
  */
 class MenuLinkInvariantTest {
@@ -54,6 +55,9 @@ class MenuLinkInvariantTest {
 
     private static final String ANNOTATION = "@MenuAnnotation";
     private static final Pattern LINK_ATTRIBUT = Pattern.compile("\\blink\\s*=\\s*\"([^\"]*)\"");
+
+    private static final String TEMPLATES_PFAD = "src/main/resources/templates";
+    private static final Pattern XHTML_LINK = Pattern.compile("\\b(?:href|outcome)\\s*=\\s*\"([^\"]*\\.xhtml[^\"]*)\"");
 
     private static final Pattern CONTROLLER = Pattern.compile("^@Controller\\b", Pattern.MULTILINE);
     private static final Pattern ADRESSE = Pattern.compile("\"/([\\w/-]+\\.html)\"");
@@ -237,6 +241,34 @@ class MenuLinkInvariantTest {
                     .hasAccessToView("/" + view + ".xhtml");
             return !ohneZiel && mitZiel;
         }
+    }
+
+    // ------------------------------------------------------------------ Test 5
+
+    /**
+     * The bell still linked {@code notifications.xhtml} after that page had lost its JSF version. {@code .html} works for both kinds, also
+     * for pages of a module this repository does not know.
+     */
+    @Test
+    void keinLinkDerHuelleZeigtAufXhtml() throws IOException {
+        Path repoRoot = findeRepoRoot();
+        List<Path> ordner = new ArrayList<>(verzeichnisse(repoRoot, RESOURCES_PFAD));
+        ordner.addAll(verzeichnisse(repoRoot, TEMPLATES_PFAD));
+        List<String> verstoesse = new ArrayList<>();
+        int gelesen = 0;
+        for (Path o : ordner) {
+            try (Stream<Path> stream = Files.walk(o)) {
+                for (Path datei : stream.filter(p -> p.toString().matches(".*\\.x?html")).toList()) {
+                    gelesen++;
+                    XHTML_LINK.matcher(Files.readString(datei)).results().map(m -> m.group(1))
+                            .filter(link -> !link.contains("jakarta.faces.resource")) // stylesheets
+                            .forEach(link -> verstoesse.add(repoRoot.relativize(datei) + ": " + link));
+                }
+            }
+        }
+        assertTrue(gelesen > 0, "Keine Seiten gefunden — Pfadauflösung prüfen");
+        assertTrue(verstoesse.isEmpty(), "Links der Hülle enden auf .html, sonst zeigen sie ins Leere, sobald die Seite ohne JSF läuft:\n  "
+                + String.join("\n  ", verstoesse));
     }
 
     // ----------------------------------------------------------------- Helpers
