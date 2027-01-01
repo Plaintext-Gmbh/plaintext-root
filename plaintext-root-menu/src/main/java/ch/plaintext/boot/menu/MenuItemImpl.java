@@ -11,9 +11,18 @@ import lombok.EqualsAndHashCode;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.BeanFactory;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.URI;
+import java.net.URLConnection;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import java.util.jar.Attributes;
+import java.util.jar.JarFile;
+import java.util.jar.Manifest;
 
 /**
  * Implementation of a menu item.
@@ -56,13 +65,41 @@ public class MenuItemImpl extends AbstractMenuItem implements MenuRegistry.MenuI
      */
     private String quelle;
 
-    /** Karte 3451: version of that jar, {@code dev} without one (start from the IDE, groups, entries made at runtime). */
-    private String version = "dev";
+    /** Karte 3451: version of that jar, see {@link #getVersion()}. */
+    private String version;
 
-    /** Version from the jar manifest like {@link ch.plaintext.modules.ModuleDescriptor#version()}. */
+    /** Version of the class from its jar manifest, {@code null} without one (the application itself, start from the IDE). */
     public static String versionVon(Class<?> klasse) {
-        String v = klasse.getPackage() == null ? null : klasse.getPackage().getImplementationVersion();
-        return v == null || v.isBlank() ? "dev" : v;
+        return klasse.getPackage() == null ? null : klasse.getPackage().getImplementationVersion();
+    }
+
+    /** Versions read from manifests, so that each jar is opened only once. */
+    private static final Map<String, String> VERSION_JE_QUELLE = new ConcurrentHashMap<>();
+
+    /** {@code dev} without a version. Entries a module creates itself may only name their {@link #quelle}; its manifest knows the version. */
+    public String getVersion() {
+        if (version != null) {
+            return version;
+        }
+        return quelle == null ? "dev" : VERSION_JE_QUELLE.computeIfAbsent(quelle, MenuItemImpl::versionAus);
+    }
+
+    private static String versionAus(String quelle) {
+        if (quelle.endsWith("/") && !quelle.endsWith("!/")) {
+            return "dev"; // a directory of classes
+        }
+        String jar = quelle.startsWith("jar:") ? quelle : "jar:" + quelle + "!/";
+        try {
+            URLConnection manifest = URI.create(jar + JarFile.MANIFEST_NAME).toURL().openConnection();
+            manifest.setUseCaches(false); // otherwise the JVM keeps the jar open
+            try (InputStream in = manifest.getInputStream()) {
+                String v = new Manifest(in).getMainAttributes().getValue(Attributes.Name.IMPLEMENTATION_VERSION);
+                return v == null || v.isBlank() ? "dev" : v;
+            }
+        } catch (IOException | IllegalArgumentException e) {
+            log.warn("No version for menu entries from {}: {}", quelle, e.toString());
+            return "dev";
+        }
     }
 
     /** Code source of a class as used for {@link #quelle}; {@code null} if the JVM does not tell. */
