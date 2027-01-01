@@ -7,7 +7,6 @@ import ch.plaintext.boot.plugins.log.Log;
 import ch.plaintext.boot.startseite.StartseitenLayout;
 import ch.plaintext.boot.table.TableState;
 import jakarta.annotation.PostConstruct;
-import jakarta.faces.context.ExternalContext;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -28,6 +27,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 import org.springframework.util.SerializationUtils;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -187,8 +188,8 @@ public class UserPreferencesBackingBean implements Serializable {
         String cookieColor = loadCookieValue("plaintext-color");
 
         if (geladen != null) {
-            log.info("PREFS-INIT user={} componentTheme={} darkMode={} customColor={} farbwahl={} cookieColor={}",
-                    Log.mail(username), geladen.getComponentTheme(), geladen.getDarkMode(), geladen.getCustomColor(), geladen.getFarbwahl(), cookieColor);
+            log.info("PREFS-INIT user={} componentTheme={} darkMode={} customColor={} farbwahl={}",
+                    Log.mail(username), geladen.getComponentTheme(), geladen.getDarkMode(), geladen.getCustomColor(), geladen.getFarbwahl());
 
             themaAusCookie(geladen, cookieTheme);
             // Beide Schritte laufen immer, erst danach wird entschieden (Karte 1410: aufgeteilt,
@@ -249,7 +250,7 @@ public class UserPreferencesBackingBean implements Serializable {
      */
     private void themaAusCookie(UserPreference prefs, String cookieTheme) {
         if (cookieTheme != null && !cookieTheme.equals(prefs.getDarkMode())) {
-            log.debug("Cookie theme '{}' differs from DB '{}', updating DB to match cookie", cookieTheme, prefs.getDarkMode());
+            log.debug("Cookie theme differs from DB '{}', taking it over", prefs.getDarkMode());
             prefs.setDarkMode(cookieTheme);
             prefs.setTopbarTheme(cookieTheme);
             prefs.setMenuTheme(cookieTheme);
@@ -878,13 +879,10 @@ public class UserPreferencesBackingBean implements Serializable {
      */
     private String loadCookieValue(String cookieName) {
         try {
-            FacesContext context = FacesContext.getCurrentInstance();
-            if (context == null) {
+            HttpServletRequest request = anfrage();
+            if (request == null) {
                 return null;
             }
-
-            ExternalContext externalContext = context.getExternalContext();
-            HttpServletRequest request = (HttpServletRequest) externalContext.getRequest();
 
             Cookie[] cookies = request.getCookies();
             if (cookies != null) {
@@ -902,7 +900,7 @@ public class UserPreferencesBackingBean implements Serializable {
                 }
             }
         } catch (Exception e) {
-            log.error("Error loading cookie '{}': {}", cookieName, e.getMessage(), e);
+            cookieFehler("loading", cookieName, e);
         }
         return null;
     }
@@ -912,13 +910,10 @@ public class UserPreferencesBackingBean implements Serializable {
      */
     private void saveCookie(String name, String wert) {
         try {
-            FacesContext context = FacesContext.getCurrentInstance();
-            if (context == null) {
+            HttpServletResponse response = antwort();
+            if (response == null || response.isCommitted()) {
                 return;
             }
-
-            ExternalContext externalContext = context.getExternalContext();
-            HttpServletResponse response = (HttpServletResponse) externalContext.getResponse();
 
             Cookie cookie = new Cookie(name, wert);
             cookie.setPath("/");
@@ -931,9 +926,35 @@ public class UserPreferencesBackingBean implements Serializable {
             cookie.setSecure(true);    // HTTPS only; harmless on http://localhost dev
             cookie.setAttribute("SameSite", "Lax");
             response.addCookie(cookie);
-            log.debug("Saved cookie {}: {}", name, wert);
+            log.debug("Saved cookie {}", name);
         } catch (Exception e) {
-            log.error("Error saving display preference to cookie: " + e.getMessage(), e);
+            cookieFehler("saving", name, e);
+        }
+    }
+
+    /** Karte 3450: the page after the login may come from a controller, without JSF. {@code null} outside a request. */
+    private static HttpServletRequest anfrage() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces != null) {
+            return (HttpServletRequest) faces.getExternalContext().getRequest();
+        }
+        return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getRequest() : null;
+    }
+
+    private static HttpServletResponse antwort() {
+        FacesContext faces = FacesContext.getCurrentInstance();
+        if (faces != null) {
+            return (HttpServletResponse) faces.getExternalContext().getResponse();
+        }
+        return RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getResponse() : null;
+    }
+
+    /** Without JSF the request may already be over (background work), which is no error. Never logs the value. */
+    private static void cookieFehler(String was, String name, Exception e) {
+        if (FacesContext.getCurrentInstance() == null) {
+            log.debug("No {} of cookie '{}': {}", was, name, e.getClass().getSimpleName());
+        } else {
+            log.error("Error {} cookie '{}': {}", was, name, e.getMessage(), e);
         }
     }
 
