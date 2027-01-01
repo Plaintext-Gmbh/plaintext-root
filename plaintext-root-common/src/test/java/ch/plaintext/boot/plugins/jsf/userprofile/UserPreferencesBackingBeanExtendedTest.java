@@ -172,13 +172,13 @@ class UserPreferencesBackingBeanExtendedTest {
         bean.updateFromRestApi("blue", "dark", "layout-horizontal",
                 "dark", "dark", "filled", "false", null);
 
-        assertEquals("blue", prefs.getComponentTheme());
-        assertEquals("dark", prefs.getDarkMode());
-        assertEquals("layout-horizontal", prefs.getMenuMode());
-        assertEquals("dark", prefs.getTopbarTheme());
-        assertEquals("dark", prefs.getMenuTheme());
-        assertEquals("filled", prefs.getInputStyle());
-        assertFalse(prefs.isMenuStatic());
+        assertEquals("blue", bean.getComponentTheme());
+        assertEquals("dark", bean.getDarkMode());
+        assertEquals("layout-horizontal", bean.getMenuMode());
+        assertEquals("dark", bean.getTopbarTheme());
+        assertEquals("dark", bean.getMenuTheme());
+        assertEquals("filled", bean.getInputStyle());
+        assertFalse(bean.isMenuStatic());
     }
 
     @Test
@@ -188,8 +188,8 @@ class UserPreferencesBackingBeanExtendedTest {
 
         bean.updateFromRestApi(null, null, null, null, null, null, null, null);
 
-        assertEquals("green", prefs.getComponentTheme());
-        assertEquals("light", prefs.getDarkMode());
+        assertEquals("green", bean.getComponentTheme());
+        assertEquals("light", bean.getDarkMode());
     }
 
     @Test
@@ -198,7 +198,7 @@ class UserPreferencesBackingBeanExtendedTest {
 
         bean.updateFromRestApi("", "", "", "", "", "", "", null);
 
-        assertEquals("green", prefs.getComponentTheme());
+        assertEquals("green", bean.getComponentTheme());
     }
 
     // ==================== Karte 2792: Touren je Person ====================
@@ -209,10 +209,10 @@ class UserPreferencesBackingBeanExtendedTest {
         assertTrue(bean.isTourAn());
         bean.setTourAus(true);
         assertTrue(bean.isTourAus());
-        assertEquals(java.util.List.of("aus"), prefs.getTabellenSpalten().get("tour"));
+        assertEquals(java.util.List.of("aus"), bean.tabellenSpalten("tour"));
         bean.setTourAn(true);
         assertFalse(bean.isTourAus());
-        verify(storage, org.mockito.Mockito.times(2)).save(prefs);
+        verify(storage, org.mockito.Mockito.times(2)).save(any());
     }
 
     // ==================== save ====================
@@ -328,10 +328,10 @@ class UserPreferencesBackingBeanExtendedTest {
     void toggleMenuStatic_shouldToggle() {
         prefs.setMenuStatic(true);
         bean.toggleMenuStatic();
-        assertFalse(prefs.isMenuStatic());
+        assertFalse(bean.isMenuStatic());
 
         bean.toggleMenuStatic();
-        assertTrue(prefs.isMenuStatic());
+        assertTrue(bean.isMenuStatic());
     }
 
     // ==================== ComponentTheme inner class ====================

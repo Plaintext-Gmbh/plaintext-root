@@ -20,15 +20,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.context.annotation.ScopedProxyMode;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
+import org.springframework.util.SerializationUtils;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * Session-scoped bean for managing user preferences with PrimeFaces integration.
@@ -91,9 +95,15 @@ public class UserPreferencesBackingBean implements Serializable {
     /**
      * Single source of truth for all user preference data.
      * Replaces previous field duplication.
-     * Marked transient as UserPreference is not Serializable.
+     * Transient: after a session has been restored it is loaded again.
+     *
+     * <p>Karte 3449: all requests of the session share this object, and saving walks through its maps. So nobody
+     * changes it once it is set; {@link #aendere} replaces it with a changed copy.</p>
      */
-    private transient UserPreference prefs;
+    private transient volatile UserPreference prefs;
+
+    /** Each conflict means that another request has saved, so a handful of attempts is enough. */
+    private static final int MAX_KONFLIKTE = 10;
 
     @Getter
     @Setter
@@ -160,13 +170,15 @@ public class UserPreferencesBackingBean implements Serializable {
      * entsteht.
      */
     private void laden(String username) {
+        UserPreference vorher = prefs;
         if (username == null) {
-            prefs = new UserPreference();
-            prefs.setLanguage(defaultLanguage);
-            standardModusSetzen();
+            UserPreference anonym = new UserPreference();
+            anonym.setLanguage(defaultLanguage);
+            standardModusSetzen(anonym);
+            setzeFallsNochGilt(vorher, anonym);
             return;
         }
-        prefs = storage.findByUniqueId(username);
+        UserPreference geladen = storage.findByUniqueId(username);
 
         // Load theme from cookie if available (for seamless login experience)
         String cookieTheme = loadThemeFromCookie();
@@ -174,36 +186,47 @@ public class UserPreferencesBackingBean implements Serializable {
         // Load color theme from cookie if available
         String cookieColor = loadCookieValue("plaintext-color");
 
-        if (prefs != null) {
+        if (geladen != null) {
             log.info("PREFS-INIT user={} componentTheme={} darkMode={} customColor={} farbwahl={} cookieColor={}",
-                    Log.mail(username), prefs.getComponentTheme(), prefs.getDarkMode(), prefs.getCustomColor(), prefs.getFarbwahl(), cookieColor);
+                    Log.mail(username), geladen.getComponentTheme(), geladen.getDarkMode(), geladen.getCustomColor(), geladen.getFarbwahl(), cookieColor);
 
-            themaAusCookie(cookieTheme);
+            themaAusCookie(geladen, cookieTheme);
             // Beide Schritte laufen immer, erst danach wird entschieden (Karte 1410: aufgeteilt,
             // Reihenfolge und Wirkung wie vorher).
-            boolean farbwahlGeaendert = farbwahlNachtragen(cookieColor);
-            boolean themenGeaendert = themenAngleichen();
-            boolean varianteGeaendert = gestricheneVarianteErsetzen();
-            if (farbwahlGeaendert || themenGeaendert || varianteGeaendert) {
+            boolean farbwahlGeaendert = farbwahlNachtragen(geladen, cookieColor);
+            boolean themenGeaendert = themenAngleichen(geladen);
+            boolean varianteGeaendert = gestricheneVarianteErsetzen(geladen);
+            if (setzeFallsNochGilt(vorher, geladen) && (farbwahlGeaendert || themenGeaendert || varianteGeaendert)) {
                 save(); // Persist the corrected values
             }
             // Karte 3086: die Datenbank gilt, nicht das Cookie. Vorher schrieb ein altes Cookie eines zweiten Geräts
             // (oder eines anderen Benutzers) seine Farbe zurück. Das Cookie zieht nach, für die Anmeldeseite.
-            if (isEigeneFarbeErlaubt() && gewaehlt(prefs)) {
-                saveCookie("plaintext-color", prefs.getComponentTheme());
-                saveCookie("plaintext-custom-color", prefs.getCustomColor() == null ? "" : prefs.getCustomColor());
+            if (isEigeneFarbeErlaubt() && gewaehlt(geladen)) {
+                saveCookie("plaintext-color", geladen.getComponentTheme());
+                saveCookie("plaintext-custom-color", geladen.getCustomColor() == null ? "" : geladen.getCustomColor());
             }
         } else {
-            prefs = new UserPreference();
-            prefs.setUniqueId(username);
-            prefs.setLanguage(spracheNeuesKonto(loadCookieValue("plaintext-lang"), defaultLanguage));
-            standardModusSetzen();
+            geladen = new UserPreference();
+            geladen.setUniqueId(username);
+            geladen.setLanguage(spracheNeuesKonto(loadCookieValue("plaintext-lang"), defaultLanguage));
+            standardModusSetzen(geladen);
             if (modusUmschalter) {
-                themaAusCookie(cookieTheme); // Karte 2590: neues Konto übernimmt die Wahl von vor der Anmeldung
+                themaAusCookie(geladen, cookieTheme); // Karte 2590: neues Konto übernimmt die Wahl von vor der Anmeldung
             }
-            themenAngleichen(); // Karte 2578: sonst bleiben Topbar und Menü bis zur nächsten Anmeldung hell
-            save();
+            themenAngleichen(geladen); // Karte 2578: sonst bleiben Topbar und Menü bis zur nächsten Anmeldung hell
+            if (setzeFallsNochGilt(vorher, geladen)) {
+                save();
+            }
         }
+    }
+
+    /** Two first requests load at the same time: the later one must not replace what the earlier one has already changed. */
+    private synchronized boolean setzeFallsNochGilt(UserPreference vorher, UserPreference neu) {
+        if (prefs != vorher) {
+            return false;
+        }
+        prefs = neu;
+        return true;
     }
 
     /**
@@ -214,7 +237,7 @@ public class UserPreferencesBackingBean implements Serializable {
         return cookie != null && java.util.List.of("de", "en", "fr", "it").contains(cookie) ? cookie : vorgabe;
     }
 
-    private void standardModusSetzen() {
+    private void standardModusSetzen(UserPreference prefs) {
         if ("dark".equals(standardModus) || LIGHT.equals(standardModus)) {
             prefs.setDarkMode(standardModus);
         }
@@ -224,7 +247,7 @@ public class UserPreferencesBackingBean implements Serializable {
      * Theme (hell/dunkel) aus dem Cookie in die Einstellungen uebernehmen, wenn es abweicht (nahtloser
      * Wechsel nach der Anmeldung). Loest fuer sich keine Speicherung aus, wie vor Karte 1410.
      */
-    private void themaAusCookie(String cookieTheme) {
+    private void themaAusCookie(UserPreference prefs, String cookieTheme) {
         if (cookieTheme != null && !cookieTheme.equals(prefs.getDarkMode())) {
             log.debug("Cookie theme '{}' differs from DB '{}', updating DB to match cookie", cookieTheme, prefs.getDarkMode());
             prefs.setDarkMode(cookieTheme);
@@ -239,7 +262,7 @@ public class UserPreferencesBackingBean implements Serializable {
      * der drei verbliebenen ersetzen und das zurueckschreiben — sonst stuende der alte Name ewig
      * in der Datenbank und jede Stelle, die ihn liest, muesste den Rueckfall selbst kennen.
      */
-    private boolean gestricheneVarianteErsetzen() {
+    private boolean gestricheneVarianteErsetzen(UserPreference prefs) {
         String gespeichert = prefs.getComponentTheme();
         String gilt = ThemeColorProvider.variante(gespeichert);
         if (gilt == null || gilt.equals(gespeichert)) {
@@ -254,7 +277,7 @@ public class UserPreferencesBackingBean implements Serializable {
      * Karte 3086: Konten von vor der Farbwahl einordnen. Eine andere Farbe als die Vorgabe wurde gewählt, ebenso die
      * Vorgabe, wenn das Cookie dieses Browsers sie bestätigt (es entsteht nur beim Wählen). {@code true}, wenn geändert.
      */
-    private boolean farbwahlNachtragen(String cookieColor) {
+    private boolean farbwahlNachtragen(UserPreference prefs, String cookieColor) {
         String farbe = prefs.getComponentTheme();
         if (prefs.getFarbwahl() != null || farbe == null
                 || new UserPreference().getComponentTheme().equals(farbe)
@@ -269,7 +292,7 @@ public class UserPreferencesBackingBean implements Serializable {
      * Topbar- und Menue-Theme auf {@code darkMode} angleichen (sonst rendern sie falsch) und den alten
      * Vorgabewert {@code menuStatic=false} migrieren; {@code true}, wenn sich etwas geaendert hat.
      */
-    private boolean themenAngleichen() {
+    private boolean themenAngleichen(UserPreference prefs) {
         boolean geaendert = false;
         if (!prefs.getTopbarTheme().equals(prefs.getDarkMode())) {
             log.debug("Syncing topbarTheme from '{}' to '{}' to match darkMode", prefs.getTopbarTheme(), prefs.getDarkMode());
@@ -328,8 +351,8 @@ public class UserPreferencesBackingBean implements Serializable {
                     tabelle, prefs != null);
             return;
         }
-        prefs().getTabellenSpalten().put(tabelle,
-                spalten == null ? new ArrayList<>() : new ArrayList<>(spalten));
+        List<String> kopie = spalten == null ? new ArrayList<>() : new ArrayList<>(spalten);
+        aendere(p -> p.getTabellenSpalten().put(tabelle, kopie));
         save();
     }
 
@@ -395,18 +418,25 @@ public class UserPreferencesBackingBean implements Serializable {
                     schluessel, prefs != null);
             return;
         }
-        if (stand == null) {
-            prefs().getTabellenStaende().remove(schluessel);
-        } else {
-            prefs().getTabellenStaende().put(schluessel, stand);
-        }
-        if (!save() && stand != null) {
-            // Karte 2333 (Daniel 17.11.): scheitert das Speichern (MY_OBJECT ist VARCHAR(30000),
-            // viele Staende passen nicht), zaehlt der neue Stand - die alten der anderen
-            // Tabellen fallen weg, "das ist nicht so schlimm".
-            prefs().getTabellenStaende().keySet().retainAll(java.util.Set.of(schluessel));
+        TableState kopie = kopie(stand);
+        aendere(p -> {
+            if (kopie == null) {
+                p.getTabellenStaende().remove(schluessel);
+            } else {
+                p.getTabellenStaende().put(schluessel, kopie);
+            }
+        });
+        try {
+            speichern();
+        } catch (DataIntegrityViolationException e) {
+            // Karte 2333 (Daniel 17.11.): passen die Staende nicht in die Spalte (vor Karte 2347
+            // VARCHAR(30000), seither TEXT), zaehlt der neue - die alten der anderen Tabellen fallen weg, "das ist nicht
+            // so schlimm". Jeder andere Fehler laesst sie stehen (Karte 3449).
+            aendere(p -> p.getTabellenStaende().keySet().retainAll(java.util.Set.of(schluessel)));
             log.warn("Tabellenstand '{}' nur ohne die uebrigen Staende speicherbar", schluessel);
             save();
+        } catch (RuntimeException e) {
+            log.error("Error saving user preferences: " + e.getMessage(), e);
         }
     }
 
@@ -415,9 +445,8 @@ public class UserPreferencesBackingBean implements Serializable {
      * then starts with the table's defaults (and, in the store, with the fallback to
      * {@link #tabellenSpalten(String)}).
      *
-     * <p>Returns the stored instance itself, not a copy: {@code TableSettings} keeps working on
-     * it and hands it back to {@link #merkeTabellenStand(String, TableState)} after every change.
-     * A copy would only add a place where two states could drift apart.
+     * <p>Returns a copy: {@code TableSettings} keeps working on it while another request of the same session may be
+     * saving (Karte 3449), and hands it back to {@link #merkeTabellenStand(String, TableState)} after every change.
      *
      * @param schluessel key of the table state, tenant included
      * @return the stored state or {@code null}
@@ -427,7 +456,7 @@ public class UserPreferencesBackingBean implements Serializable {
             // After a session has been restored, the transient field is empty.
             return null;
         }
-        return prefs().getTabellenStaende().get(schluessel);
+        return kopie(prefs().getTabellenStaende().get(schluessel));
     }
 
     /**
@@ -443,11 +472,14 @@ public class UserPreferencesBackingBean implements Serializable {
                     schluessel, prefs != null);
             return;
         }
-        if (layout == null) {
-            prefs().getStartseiten().remove(schluessel);
-        } else {
-            prefs().getStartseiten().put(schluessel, layout);
-        }
+        StartseitenLayout kopie = kopie(layout);
+        aendere(p -> {
+            if (kopie == null) {
+                p.getStartseiten().remove(schluessel);
+            } else {
+                p.getStartseiten().put(schluessel, kopie);
+            }
+        });
         save();
     }
 
@@ -461,15 +493,15 @@ public class UserPreferencesBackingBean implements Serializable {
         if (prefs() == null || schluessel == null) {
             return null;
         }
-        return prefs().getStartseiten().get(schluessel);
+        return kopie(prefs().getStartseiten().get(schluessel));
     }
 
     public void merkeTrennerBreite(String bereich, int breite) {
         int wert = breite <= 0 ? 0 : Math.clamp(breite, MIN_TRENNER_PX, MAX_TRENNER_PX);
         if ("wiki".equals(bereich)) {
-            prefs().setWikiTreeWidth(wert);
+            aendere(p -> p.setWikiTreeWidth(wert));
         } else if ("mail".equals(bereich)) {
-            prefs().setMailListWidth(wert);
+            aendere(p -> p.setMailListWidth(wert));
         } else {
             log.debug("Unbekannter Trenner-Bereich '{}' — ignoriert", bereich);
             return;
@@ -517,35 +549,60 @@ public class UserPreferencesBackingBean implements Serializable {
     public static final int MAX_TRENNER_PX = 900;
 
     /**
-     * Save preferences with optimistic locking retry.
-     * No longer synchronized — uses JPA @Version for concurrency control.
+     * Replaces the settings with a changed copy. The lock covers memory only, never the database: whoever waits here
+     * may already hold a connection.
      */
-    public boolean save() {
-        UserPreference aktuell = prefs();
-        if (aktuell == null || aktuell.getUniqueId() == null) {
-            // Ohne Anmeldung (Anmeldeseite) wird nichts gespeichert — ein Datensatz
-            // "anonymousUser" waere der gemeinsame Stand aller, siehe prefs().
-            log.debug("Einstellungen ohne angemeldeten Benutzer - nicht gespeichert");
-            return false;
+    private void aendere(Consumer<UserPreference> aenderung) {
+        if (prefs() == null) {
+            return;
         }
+        synchronized (this) {
+            UserPreference neu = kopie(prefs);
+            aenderung.accept(neu);
+            prefs = neu;
+        }
+    }
+
+    private static <T extends Serializable> T kopie(T original) {
+        return original == null ? null : SerializationUtils.clone(original);
+    }
+
+    /** Saves the settings of this session; {@code false} when they are not in the database afterwards. */
+    public boolean save() {
         try {
-            return storage.save(aktuell);
-        } catch (org.springframework.orm.ObjectOptimisticLockingFailureException e) {
-            log.debug("Optimistic lock conflict on preferences save, retrying...");
-            try {
-                // Reload and re-apply
-                UserPreference fresh = storage.findByUniqueId(aktuell.getUniqueId());
-                if (fresh != null) {
-                    prefs = fresh;
-                }
-                return storage.save(prefs);
-            } catch (Exception retryEx) {
-                log.error("Retry failed for preferences save: " + retryEx.getMessage(), retryEx);
-                return false;
-            }
-        } catch (Exception e) {
+            return speichern();
+        } catch (RuntimeException e) {
             log.error("Error saving user preferences: " + e.getMessage(), e);
             return false;
+        }
+    }
+
+    /**
+     * Karte 3449: several requests of the session save at the same time without waiting for each other. After a
+     * conflict ({@code @Version}) this request saves again, with the current state instead of the one from the database,
+     * which would drop its own change. If a newer state appeared while it was writing, it writes that one as well;
+     * otherwise a slow request could leave an older state behind.
+     */
+    private boolean speichern() {
+        int konflikte = 0;
+        while (true) {
+            UserPreference aktuell = prefs();
+            if (aktuell == null || aktuell.getUniqueId() == null) {
+                // Ohne Anmeldung (Anmeldeseite) wird nichts gespeichert — ein Datensatz
+                // "anonymousUser" waere der gemeinsame Stand aller, siehe prefs().
+                log.debug("Einstellungen ohne angemeldeten Benutzer - nicht gespeichert");
+                return false;
+            }
+            try {
+                boolean gespeichert = storage.save(aktuell);
+                if (!gespeichert || aktuell == prefs) {
+                    return gespeichert;
+                }
+            } catch (OptimisticLockingFailureException e) {
+                if (++konflikte >= MAX_KONFLIKTE) {
+                    throw e;
+                }
+            }
         }
     }
 
@@ -557,24 +614,26 @@ public class UserPreferencesBackingBean implements Serializable {
     public void updateFromRestApi(String componentTheme, String darkMode, String menuMode,
                                    String topbarTheme, String menuTheme, String inputStyle,
                                    String menuStatic, String customColor) {
-        if (componentTheme != null && !componentTheme.isEmpty()) {
-            prefs().setComponentTheme(ThemeColorProvider.variante(componentTheme));
-            prefs().setFarbwahl(UserPreference.FARBE_GEWAEHLT);
-        }
-        wennGesetzt(darkMode, v -> prefs().setDarkMode(v));
-        wennGesetzt(menuMode, v -> prefs().setMenuMode(v));
-        wennGesetzt(topbarTheme, v -> prefs().setTopbarTheme(v));
-        wennGesetzt(menuTheme, v -> prefs().setMenuTheme(v));
-        wennGesetzt(inputStyle, v -> prefs().setInputStyle(v));
-        wennGesetzt(menuStatic, v -> prefs().setMenuStatic(Boolean.parseBoolean(v)));
-        if (customColor != null) {
-            // Allow empty string to clear custom color
-            prefs().setCustomColor(customColor.isEmpty() ? null : customColor);
-        }
+        aendere(p -> {
+            if (componentTheme != null && !componentTheme.isEmpty()) {
+                p.setComponentTheme(ThemeColorProvider.variante(componentTheme));
+                p.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+            }
+            wennGesetzt(darkMode, p::setDarkMode);
+            wennGesetzt(menuMode, p::setMenuMode);
+            wennGesetzt(topbarTheme, p::setTopbarTheme);
+            wennGesetzt(menuTheme, p::setMenuTheme);
+            wennGesetzt(inputStyle, p::setInputStyle);
+            wennGesetzt(menuStatic, v -> p.setMenuStatic(Boolean.parseBoolean(v)));
+            if (customColor != null) {
+                // Allow empty string to clear custom color
+                p.setCustomColor(customColor.isEmpty() ? null : customColor);
+            }
+        });
         log.debug("✅ Session bean updated via REST API");
     }
 
-    private static void wennGesetzt(String wert, java.util.function.Consumer<String> setter) {
+    private static void wennGesetzt(String wert, Consumer<String> setter) {
         if (wert != null && !wert.isEmpty()) {
             setter.accept(wert);
         }
@@ -613,7 +672,7 @@ public class UserPreferencesBackingBean implements Serializable {
     /** «Überspringen»: es bleibt bei der Farbe der Instanz, gefragt wird nicht mehr. */
     public void farbwahlUeberspringen() {
         if (isFarbwahlOffen()) {
-            prefs().setFarbwahl(UserPreference.FARBE_UEBERSPRUNGEN);
+            aendere(p -> p.setFarbwahl(UserPreference.FARBE_UEBERSPRUNGEN));
             save();
         }
     }
@@ -629,7 +688,7 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setCustomColor(String customColor) {
-        prefs().setCustomColor(customColor);
+        aendere(p -> p.setCustomColor(customColor));
         save();
     }
 
@@ -650,6 +709,28 @@ public class UserPreferencesBackingBean implements Serializable {
             }
         }
         return visible;
+    }
+
+    /** Adds a colour to the palette; {@code false} when it could not be saved. */
+    public boolean farbeHinzufuegen(String name, String hex) {
+        aendere(p -> p.getCustomColors().add(new UserPreference.NamedColor(name, hex)));
+        return save();
+    }
+
+    /** Removes the user's own colour of that name; any other key hides a predefined colour. */
+    public boolean farbeEntfernen(String farbe) {
+        aendere(p -> {
+            if (!p.getCustomColors().removeIf(c -> farbe.equals(c.getName()))) {
+                p.getHiddenColors().add(farbe);
+            }
+        });
+        return save();
+    }
+
+    /** Shows all hidden predefined colours again. */
+    public boolean farbenEinblenden() {
+        aendere(p -> p.getHiddenColors().clear());
+        return save();
     }
 
     /**
@@ -727,7 +808,7 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setLanguage(String language) {
-        prefs().setLanguage(language);
+        aendere(p -> p.setLanguage(language));
         save();
     }
 
@@ -761,10 +842,12 @@ public class UserPreferencesBackingBean implements Serializable {
     // ==================== Setters with PrimeFaces Integration ====================
 
     public void setDarkMode2(String darkMode) {
-        prefs().setDarkMode(darkMode);
-        prefs().setMenuTheme(darkMode);
-        prefs().setTopbarTheme(darkMode);
-        prefs().setLightLogo(!darkMode.equals(LIGHT));
+        aendere(p -> {
+            p.setDarkMode(darkMode);
+            p.setMenuTheme(darkMode);
+            p.setTopbarTheme(darkMode);
+            p.setLightLogo(!darkMode.equals(LIGHT));
+        });
         // Update data-theme attribute on HTML element to prevent flash
         PrimeFaces.current().executeScript("document.documentElement.setAttribute('data-theme', '" + darkMode + "')");
         // Save theme to cookie for consistent login experience
@@ -855,8 +938,10 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setComponentTheme(String componentTheme) {
-        prefs().setComponentTheme(componentTheme);
-        prefs().setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+        aendere(p -> {
+            p.setComponentTheme(componentTheme);
+            p.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
+        });
         save();
     }
 
@@ -865,14 +950,16 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setMenuTheme(String menuTheme) {
-        prefs().setMenuTheme(menuTheme);
+        aendere(p -> p.setMenuTheme(menuTheme));
         wechsleBereich(menuTheme, LAYOUT_MENU);
         save();
     }
 
     public void setTopbarTheme(String topbarTheme) {
-        prefs().setTopbarTheme(topbarTheme);
-        prefs().setLightLogo(!topbarTheme.equals(LIGHT));
+        aendere(p -> {
+            p.setTopbarTheme(topbarTheme);
+            p.setLightLogo(!topbarTheme.equals(LIGHT));
+        });
 
         wechsleBereich(topbarTheme, LAYOUT_TOPBAR);
         if (LAYOUT_HORIZONTAL.equals(prefs().getMenuMode())) {
@@ -882,9 +969,9 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setMenuMode(String menuMode) {
-        prefs().setMenuMode(menuMode);
+        aendere(p -> p.setMenuMode(menuMode));
         if (LAYOUT_HORIZONTAL.equals(menuMode)) {
-            prefs().setMenuTheme(prefs().getTopbarTheme());
+            aendere(p -> p.setMenuTheme(p.getTopbarTheme()));
             wechsleBereich(prefs().getMenuTheme(), LAYOUT_MENU);
         }
         PrimeFaces.current().executeScript("Plaintext.Configurator.changeMenuMode('" + menuMode + "')");
@@ -892,24 +979,24 @@ public class UserPreferencesBackingBean implements Serializable {
     }
 
     public void setInputStyle(String inputStyle) {
-        prefs().setInputStyle(inputStyle);
+        aendere(p -> p.setInputStyle(inputStyle));
         PrimeFaces.current().executeScript("Plaintext.Configurator.updateInputStyle('" + inputStyle + "')");
         save();
     }
 
     public void setMenuStatic(boolean menuStatic) {
-        prefs().setMenuStatic(menuStatic);
+        aendere(p -> p.setMenuStatic(menuStatic));
         save();
     }
 
     public void toggleMenuStatic() {
-        prefs().setMenuStatic(!prefs().isMenuStatic());
+        aendere(p -> p.setMenuStatic(!p.isMenuStatic()));
         save();
     }
 
     public void onMenuTypeChange() {
         if (LAYOUT_HORIZONTAL.equals(prefs().getMenuMode())) {
-            prefs().setMenuTheme(prefs().getTopbarTheme());
+            aendere(p -> p.setMenuTheme(p.getTopbarTheme()));
             wechsleBereich(prefs().getMenuTheme(), LAYOUT_MENU);
         }
         save();

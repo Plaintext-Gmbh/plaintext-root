@@ -5,6 +5,7 @@ package ch.plaintext.boot.plugins.objstore;
 
 import ch.plaintext.framework.XstreamBaseJPAConverter;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.DefaultTyping;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -80,10 +81,12 @@ public class SimpleStorableConverter implements AttributeConverter<SimpleStorabl
         }
         try {
             return mapper.writeValueAsString(object);
-        } catch (Exception e) { // NOSONAR - a serialization failure must not blow up the transaction
-            log.error("[SimpleStorableConverter] Serialisierung fehlgeschlagen | typ={} | fehler={}",
-                    object.getClass().getName(), e.getMessage());
-            return null;
+        } catch (Exception e) {
+            // Karte 3449: returning null here would empty the column; the transaction fails and the stored state stays.
+            Exception ohneWerte = ohneWerte(e);
+            log.error("[SimpleStorableConverter] Serialisierung fehlgeschlagen | typ={} | feld={}",
+                    object.getClass().getName(), feld(e), ohneWerte);
+            throw new IllegalStateException("Serialisierung fehlgeschlagen: " + object.getClass().getName(), ohneWerte);
         }
     }
 
@@ -105,8 +108,20 @@ public class SimpleStorableConverter implements AttributeConverter<SimpleStorabl
         try {
             return mapper.readValue(trimmed, SimpleStorable.class);
         } catch (Exception e) { // NOSONAR - a broken value must not blow up the query
-            log.error("[SimpleStorableConverter] Deserialisierung fehlgeschlagen | fehler={}", e.getMessage());
+            log.error("[SimpleStorableConverter] Deserialisierung fehlgeschlagen | feld={}", feld(e), ohneWerte(e));
             return null;
         }
+    }
+
+    /** Top-level field of the record; deeper levels are map keys and therefore data. */
+    private static String feld(Exception e) {
+        return e instanceof JacksonException j && !j.getPath().isEmpty() ? j.getPath().getFirst().getPropertyName() : "-";
+    }
+
+    /** Type and stack trace of each cause without its message: Jackson quotes values of the record there. */
+    private static Exception ohneWerte(Throwable e) {
+        Exception kopie = new Exception(e.getClass().getName(), e.getCause() == null ? null : ohneWerte(e.getCause()));
+        kopie.setStackTrace(e.getStackTrace());
+        return kopie;
     }
 }

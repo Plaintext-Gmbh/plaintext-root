@@ -40,9 +40,6 @@ public class UserPreferencesRestController {
     private static final String INTERNER_FEHLER = "ERROR: Internal server error";
 
     @Autowired
-    private UserPrefsSimpleStorage storage;
-
-    @Autowired
     private UserPreferencesBackingBean userPreferencesBackingBean;
 
     @Operation(summary = "Save user preferences",
@@ -89,30 +86,13 @@ public class UserPreferencesRestController {
             String farbvariante = ThemeColorProvider.variante(componentTheme);
             validateHexColor(customColor);
 
-            UserPreference prefs = ladeOderNeu(username);
-
-            // Update only provided values
-            wennGesetzt(farbvariante, wert -> {
-                prefs.setComponentTheme(wert);
-                prefs.setFarbwahl(UserPreference.FARBE_GEWAEHLT);
-            });
-            wennGesetzt(darkMode, prefs::setDarkMode);
-            wennGesetzt(menuMode, prefs::setMenuMode);
-            wennGesetzt(topbarTheme, prefs::setTopbarTheme);
-            wennGesetzt(menuTheme, prefs::setMenuTheme);
-            wennGesetzt(inputStyle, prefs::setInputStyle);
-            wennGesetzt(menuStatic, wert -> prefs.setMenuStatic(Boolean.parseBoolean(wert)));
-            if (customColor != null) {
-                // Allow empty string to clear custom color
-                prefs.setCustomColor(customColor.isEmpty() ? null : customColor);
+            // Karte 3449: only through the session bean. Writing to the database beside it loses changes of other
+            // requests of the same session.
+            userPreferencesBackingBean.updateFromRestApi(farbvariante, darkMode, menuMode,
+                    topbarTheme, menuTheme, inputStyle, menuStatic, customColor);
+            if (!userPreferencesBackingBean.save()) {
+                return ResponseEntity.status(500).body(INTERNER_FEHLER);
             }
-
-            // Save to database
-            storage.save(prefs);
-
-            log.debug("✅ Saved preferences to DB for user {}: componentTheme={}, darkMode={}, menuMode={}, topbarTheme={}, menuTheme={}, inputStyle={}",
-                Log.mail(username), prefs.getComponentTheme(), prefs.getDarkMode(), prefs.getMenuMode(),
-                prefs.getTopbarTheme(), prefs.getMenuTheme(), prefs.getInputStyle());
 
             // CRITICAL: Save theme to cookie for consistent login experience
             wennGesetzt(darkMode, wert -> saveThemeToCookie(response, "plaintext-theme", wert));
@@ -122,11 +102,6 @@ public class UserPreferencesRestController {
             if (customColor != null) {
                 saveThemeToCookie(response, "plaintext-custom-color", customColor);
             }
-
-            // Also update the session-scoped UserPreferencesBackingBean
-            // Otherwise, the session bean will have stale values on next page load
-            aktualisiereSitzung(bean -> bean.updateFromRestApi(farbvariante, darkMode, menuMode,
-                    topbarTheme, menuTheme, inputStyle, menuStatic, customColor));
 
             return ResponseEntity.ok("OK");
         } catch (IllegalArgumentException e) {
@@ -168,12 +143,9 @@ public class UserPreferencesRestController {
                 return ResponseEntity.badRequest().body("Invalid hex color format. Expected: #RRGGBB");
             }
 
-            UserPreference prefs = ladeOderNeu(username);
-
-            prefs.getCustomColors().add(new UserPreference.NamedColor(name.trim(), hex));
-            storage.save(prefs);
-
-            aktualisiereSitzung(UserPreferencesBackingBean::save);
+            if (!userPreferencesBackingBean.farbeHinzufuegen(name.trim(), hex)) {
+                return ResponseEntity.status(500).body(INTERNER_FEHLER);
+            }
 
             log.debug("Added custom color '{}' ({}) for user {}", name, hex, Log.mail(username));
             return ResponseEntity.ok("OK");
@@ -205,22 +177,9 @@ public class UserPreferencesRestController {
                 return ResponseEntity.badRequest().body("colorKey is required");
             }
 
-            UserPreference prefs = storage.findByUniqueId(username);
-            if (prefs == null) {
-                return ResponseEntity.ok("OK"); // Nothing to delete
+            if (!userPreferencesBackingBean.farbeEntfernen(colorKey)) {
+                return ResponseEntity.status(500).body(INTERNER_FEHLER);
             }
-
-            // Check if it's a custom color (try to remove by name)
-            boolean removedCustom = prefs.getCustomColors().removeIf(c -> colorKey.equals(c.getName()));
-
-            if (!removedCustom) {
-                // It's a predefined color - hide it
-                prefs.getHiddenColors().add(colorKey);
-            }
-
-            storage.save(prefs);
-
-            aktualisiereSitzung(UserPreferencesBackingBean::save);
 
             log.debug("Deleted/hidden color '{}' for user {}", colorKey, Log.mail(username));
             return ResponseEntity.ok("OK");
@@ -247,15 +206,9 @@ public class UserPreferencesRestController {
 
             String username = auth.getName();
 
-            UserPreference prefs = storage.findByUniqueId(username);
-            if (prefs == null) {
-                return ResponseEntity.ok("OK");
+            if (!userPreferencesBackingBean.farbenEinblenden()) {
+                return ResponseEntity.status(500).body(INTERNER_FEHLER);
             }
-
-            prefs.getHiddenColors().clear();
-            storage.save(prefs);
-
-            aktualisiereSitzung(UserPreferencesBackingBean::save);
 
             log.debug("Restored all hidden colors for user {}", Log.mail(username));
             return ResponseEntity.ok("OK");
@@ -281,29 +234,9 @@ public class UserPreferencesRestController {
         return ResponseEntity.ok("OK");
     }
 
-    private UserPreference ladeOderNeu(String username) {
-        UserPreference prefs = storage.findByUniqueId(username);
-        if (prefs == null) {
-            prefs = new UserPreference();
-            prefs.setUniqueId(username);
-        }
-        return prefs;
-    }
-
     private static void wennGesetzt(String wert, Consumer<String> ziel) {
         if (wert != null && !wert.isEmpty()) {
             ziel.accept(wert);
-        }
-    }
-
-    /** Best effort: the preferences are already in the database, a missing session must not fail the call. */
-    private void aktualisiereSitzung(Consumer<UserPreferencesBackingBean> aenderung) {
-        try {
-            if (userPreferencesBackingBean != null) {
-                aenderung.accept(userPreferencesBackingBean);
-            }
-        } catch (Exception e) {
-            log.debug("Session bean update skipped (DB save succeeded): {}", e.getMessage());
         }
     }
 

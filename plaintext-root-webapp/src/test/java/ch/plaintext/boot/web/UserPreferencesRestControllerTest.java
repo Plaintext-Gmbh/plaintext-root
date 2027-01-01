@@ -24,6 +24,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Collections;
 import java.util.List;
@@ -43,14 +44,20 @@ class UserPreferencesRestControllerTest {
     @Mock
     private UserPrefsSimpleStorage storage;
 
-    @Mock
-    private UserPreferencesBackingBean userPreferencesBackingBean;
+    @InjectMocks
+    private UserPreferencesBackingBean bean;
 
     @Mock
     private HttpServletResponse response;
 
-    @InjectMocks
-    private UserPreferencesRestController controller;
+    private final UserPreferencesRestController controller = new UserPreferencesRestController();
+
+    /** Was zuletzt in der Ablage ankam. */
+    private UserPreference gespeichert() {
+        ArgumentCaptor<UserPreference> saved = ArgumentCaptor.forClass(UserPreference.class);
+        verify(storage, atLeastOnce()).save(saved.capture());
+        return saved.getValue();
+    }
 
     @BeforeEach
     void setUp() {
@@ -61,6 +68,8 @@ class UserPreferencesRestControllerTest {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
+        ReflectionTestUtils.setField(controller, "userPreferencesBackingBean", bean);
+        when(storage.save(any())).thenReturn(true);
     }
 
     @AfterEach
@@ -80,7 +89,7 @@ class UserPreferencesRestControllerTest {
 
         assertEquals(200, result.getStatusCode().value());
         assertEquals("OK", result.getBody());
-        verify(storage).save(any(UserPreference.class));
+        gespeichert();
     }
 
     @Test
@@ -91,7 +100,7 @@ class UserPreferencesRestControllerTest {
                 "green", null, null, null, null, null, null, null, response);
 
         assertEquals(200, result.getStatusCode().value());
-        verify(storage).save(any(UserPreference.class));
+        gespeichert();
     }
 
     @Test
@@ -107,8 +116,8 @@ class UserPreferencesRestControllerTest {
 
         assertEquals(200, result.getStatusCode().value());
         // Only componentTheme should be updated
-        assertEquals("blue", existingPrefs.getComponentTheme());
-        assertEquals("light", existingPrefs.getDarkMode()); // unchanged
+        assertEquals("blue", gespeichert().getComponentTheme());
+        assertEquals("light", gespeichert().getDarkMode()); // unchanged
     }
 
     @Test
@@ -122,7 +131,7 @@ class UserPreferencesRestControllerTest {
                 "", "", "", "", "", "", "", null, response);
 
         assertEquals(200, result.getStatusCode().value());
-        assertEquals("green", existingPrefs.getComponentTheme()); // unchanged
+        assertEquals("green", gespeichert().getComponentTheme()); // unchanged
     }
 
     @Test
@@ -139,17 +148,13 @@ class UserPreferencesRestControllerTest {
 
     @Test
     void savePreferences_shouldUpdateSessionBean() {
-        UserPreference existingPrefs = new UserPreference();
-        existingPrefs.setUniqueId("test@example.com");
-        when(storage.findByUniqueId("test@example.com")).thenReturn(existingPrefs);
-
         controller.savePreferences(
                 "blue", "dark", "layout-horizontal",
                 "dark", "dark", "filled", "true", null, response);
 
-        verify(userPreferencesBackingBean).updateFromRestApi(
-                "blue", "dark", "layout-horizontal",
-                "dark", "dark", "filled", "true", null);
+        assertEquals("blue", bean.getComponentTheme());
+        assertEquals("dark", bean.getDarkMode());
+        assertEquals("layout-horizontal", bean.getMenuMode());
     }
 
     @Test
@@ -197,7 +202,7 @@ class UserPreferencesRestControllerTest {
         controller.savePreferences(
                 null, null, null, null, null, null, "true", null, response);
 
-        assertTrue(existingPrefs.isMenuStatic());
+        assertTrue(gespeichert().isMenuStatic());
     }
 
     @Test
@@ -210,7 +215,7 @@ class UserPreferencesRestControllerTest {
         controller.savePreferences(
                 null, null, null, null, null, null, "false", null, response);
 
-        assertFalse(existingPrefs.isMenuStatic());
+        assertFalse(gespeichert().isMenuStatic());
     }
 
     @Test
@@ -223,8 +228,8 @@ class UserPreferencesRestControllerTest {
                 "custom", null, null, null, null, null, null, "#FF5733", response);
 
         assertEquals(200, result.getStatusCode().value());
-        assertEquals("custom", existingPrefs.getComponentTheme());
-        assertEquals("#FF5733", existingPrefs.getCustomColor());
+        assertEquals("custom", gespeichert().getComponentTheme());
+        assertEquals("#FF5733", gespeichert().getCustomColor());
     }
 
     @Test
@@ -238,7 +243,7 @@ class UserPreferencesRestControllerTest {
                 "green", null, null, null, null, null, null, "", response);
 
         assertEquals(200, result.getStatusCode().value());
-        assertNull(existingPrefs.getCustomColor());
+        assertNull(gespeichert().getCustomColor());
     }
 
     @Test
@@ -254,17 +259,13 @@ class UserPreferencesRestControllerTest {
         assertTrue(result.getBody().contains("Invalid hex color"));
     }
 
+    /** Karte 3449: nicht gespeichert heisst nicht «OK». */
     @Test
-    void savePreferences_shouldReturnOk_whenSessionBeanFails() {
-        when(storage.findByUniqueId("test@example.com")).thenReturn(new UserPreference());
-        doThrow(new IllegalStateException("keine Session")).when(userPreferencesBackingBean)
-                .updateFromRestApi(any(), any(), any(), any(), any(), any(), any(), any());
+    void savePreferences_shouldReturn500_whenNotSaved() {
+        when(storage.save(any())).thenReturn(false);
 
-        ResponseEntity<String> result = controller.savePreferences(
-                null, "dark", null, null, null, null, null, null, response);
-
-        assertEquals(200, result.getStatusCode().value());
-        verify(storage).save(any());
+        assertEquals(500, controller.savePreferences(null, "dark", null, null, null, null, null, null, response)
+                .getStatusCode().value());
     }
 
     @Test
@@ -285,36 +286,28 @@ class UserPreferencesRestControllerTest {
     }
 
     @Test
-    void addColor_shouldCreatePrefsAndTrimName_evenIfSessionBeanFails() {
-        doThrow(new IllegalStateException("keine Session")).when(userPreferencesBackingBean).save();
-
+    void addColor_shouldCreatePrefsAndTrimName() {
         assertEquals("OK", controller.addColor(" Wald ", "#00FF00").getBody());
 
-        ArgumentCaptor<UserPreference> saved = ArgumentCaptor.forClass(UserPreference.class);
-        verify(storage).save(saved.capture());
-        verify(userPreferencesBackingBean).save();
-        assertEquals("test@example.com", saved.getValue().getUniqueId());
-        assertEquals("Wald", saved.getValue().getCustomColors().getFirst().getName());
-        assertEquals("#00FF00", saved.getValue().getCustomColors().getFirst().getHex());
+        assertEquals("test@example.com", gespeichert().getUniqueId());
+        assertEquals("Wald", gespeichert().getCustomColors().getFirst().getName());
+        assertEquals("#00FF00", gespeichert().getCustomColors().getFirst().getHex());
+        assertEquals("Wald", bean.getCustomColors().getFirst().getName());
     }
 
     @Test
     void deleteColor_shouldRemoveCustomColorAndHidePredefined() {
-        UserPreference prefs = new UserPreference();
-        prefs.getCustomColors().add(new UserPreference.NamedColor("Wald", "#00FF00"));
-        when(storage.findByUniqueId("test@example.com")).thenReturn(prefs);
+        controller.addColor("Wald", "#00FF00");
 
         assertEquals("OK", controller.deleteColor("Wald").getBody());
-        assertTrue(prefs.getCustomColors().isEmpty());
-        assertTrue(prefs.getHiddenColors().isEmpty());
+        assertTrue(gespeichert().getCustomColors().isEmpty());
+        assertTrue(gespeichert().getHiddenColors().isEmpty());
 
         assertEquals("OK", controller.deleteColor("blue").getBody());
-        assertEquals(Set.of("blue"), prefs.getHiddenColors());
-        verify(userPreferencesBackingBean, times(2)).save();
+        assertEquals(Set.of("blue"), gespeichert().getHiddenColors());
 
         assertEquals("OK", controller.restoreColors().getBody());
-        assertTrue(prefs.getHiddenColors().isEmpty());
-        verify(userPreferencesBackingBean, times(3)).save();
+        assertTrue(gespeichert().getHiddenColors().isEmpty());
     }
 
     @Test
@@ -326,7 +319,7 @@ class UserPreferencesRestControllerTest {
             assertEquals(401, result.getStatusCode().value());
             assertEquals("NOT_AUTHENTICATED", result.getBody());
         }
-        verifyNoInteractions(storage, userPreferencesBackingBean);
+        verify(storage, never()).save(any());
     }
 
     @Test

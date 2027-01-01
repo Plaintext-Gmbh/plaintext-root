@@ -121,6 +121,51 @@ class SimpleStorableConverterTest {
         assertNull(converter.convertToEntityAttribute("   "));
     }
 
+    /** Karte 3449: {@code null} würde den gespeicherten Stand leeren; im Log steht die Ausnahme ohne Werte. */
+    @Test
+    void fehlerBeimSchreibenLeertDieSpalteNicht() {
+        ch.qos.logback.classic.Logger logger =
+                (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(SimpleStorableConverter.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> log =
+                new ch.qos.logback.core.read.ListAppender<>();
+        log.start();
+        logger.addAppender(log);
+        try {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> converter.convertToDatabaseColumn(new Unschreibbar()))
+                    .isInstanceOf(IllegalStateException.class)
+                    .hasStackTraceContaining("ConcurrentModificationException")
+                    .satisfies(e -> org.assertj.core.api.Assertions.assertThat(
+                            org.apache.commons.lang3.exception.ExceptionUtils.getStackTrace(e)).doesNotContain("geheimer Wert"));
+            converter.convertToEntityAttribute("{\"geheimer Wert\": geheimer Wert}");
+        } finally {
+            logger.detachAppender(log);
+        }
+
+        org.assertj.core.api.Assertions.assertThat(log.list).hasSize(2).allSatisfy(zeile -> {
+            org.assertj.core.api.Assertions.assertThat(zeile.getThrowableProxy()).isNotNull();
+            org.assertj.core.api.Assertions.assertThat(zeile.getFormattedMessage()
+                    + ch.qos.logback.classic.spi.ThrowableProxyUtil.asString(zeile.getThrowableProxy()))
+                    .doesNotContain("geheimer Wert");
+        });
+        org.assertj.core.api.Assertions.assertThat(log.list.getFirst().getFormattedMessage()).contains("feld=farben");
+    }
+
+    public static class Unschreibbar implements SimpleStorable<Unschreibbar> {
+        @Override
+        public String getUniqueId() {
+            return "x";
+        }
+
+        @Override
+        public void setUniqueId(String id) {
+            // nicht gebraucht
+        }
+
+        public java.util.Map<String, String> getFarben() {
+            throw new java.util.ConcurrentModificationException("geheimer Wert");
+        }
+    }
+
     @Test
     @DisplayName("Ein defekter Wert sprengt die Abfrage nicht")
     void brokenValueReturnsNull() {
