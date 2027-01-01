@@ -34,7 +34,7 @@ public class Benutzermenue {
     private final HttpServletRequest anfrage;
     private final String version;
 
-    /** {@code modul} is empty for a page without a menu entry, {@code version} is then the one of the application. */
+    /** {@code modul} is empty for a page without a menu entry, {@code version} is the one of the application if the page is not part of a module jar. */
     public record Punkt(String id, String text, String icon, String skript, String modul, String version, String seite) {
     }
 
@@ -64,7 +64,7 @@ public class Benutzermenue {
             String seite = UrlPathHelper.defaultInstance.getPathWithinApplication(anfrage).substring(1).replaceFirst("\\.xhtml$", ".html");
             MenuItemImpl eintrag = eintrag(seite);
             return new Punkt(b.id(), b.text(), b.icon(), Oberflaeche.mitStand(b.skript()),
-                    eintrag == null ? "" : modul(eintrag), eintrag == null ? version : eintrag.getVersion(), seite);
+                    eintrag == null ? "" : modul(eintrag), version(eintrag), seite);
         } catch (RuntimeException e) {
             // One faulty module must not take down every page of the application.
             log.error("User menu: entry of {} left out", b.getClass().getName(), e);
@@ -75,6 +75,11 @@ public class Benutzermenue {
     /** Not every entry names its module; the derived keys begin with the closest one, at the latest the menu id of the topmost entry. */
     private static String modul(MenuItemImpl m) {
         return hatModul(m) ? m.getModuleId() : m.getModuleKeys().stream().findFirst().orElse("");
+    }
+
+    /** An entry without a version of its own ({@code dev}) lies in the application itself, e.g. the start page. */
+    private String version(MenuItemImpl m) {
+        return m == null || "dev".equals(m.getVersion()) ? version : m.getVersion();
     }
 
     private static boolean hatModul(MenuItemImpl m) {

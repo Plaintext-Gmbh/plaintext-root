@@ -111,6 +111,13 @@ class BenutzermenueTest {
     }
 
     @Test
+    void eintragDerAnwendungSelbstHatIhreVersion() {
+        beitrag("notiz", () -> true);
+        eintrag("index.html", "", null);
+        assertEquals("9.9.9", auf("/app/index.html").getPunkte().getFirst().version());
+    }
+
+    @Test
     void ohneAnmeldungWirdNiemandGefragt() {
         beitrag("notiz", () -> ++gefragt > 0);
         assertTrue(mit(new MockHttpServletRequest("GET", "/login.html")).getPunkte().isEmpty());

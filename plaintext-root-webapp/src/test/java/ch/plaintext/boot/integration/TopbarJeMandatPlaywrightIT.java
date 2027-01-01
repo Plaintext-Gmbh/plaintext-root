@@ -10,6 +10,7 @@ import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
 import ch.plaintext.BenutzermenuBeitrag;
 import ch.plaintext.PlaintextSecurity;
+import ch.plaintext.boot.web.VersionBean;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
@@ -73,6 +74,7 @@ class TopbarJeMandatPlaywrightIT {
     @Autowired PasswordEncoder passwordEncoder;
     @Autowired UserPrefsSimpleStorage einstellungen;
     @Autowired ISettingsService settings;
+    @Autowired VersionBean version;
 
     private Playwright playwright;
     private Browser browser;
@@ -218,7 +220,7 @@ class TopbarJeMandatPlaywrightIT {
         bild(seite, "beitrag-" + name + "-" + mandat, modus, breite);
         assertEquals("", punkt.evaluate("e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 36 ? '' : JSON.stringify(r); }"), "im Bild");
         punkt.click();
-        assertThat(seite.locator("body")).hasAttribute("data-probe", "beispiel|dev|" + name + ".html|csrf");
+        assertThat(seite.locator("body")).hasAttribute("data-probe", "beispiel|" + version.getVersion() + "|" + name + ".html|csrf");
         if (leiste) {
             assertThat(seite.locator("#user-menu-dropdown")).isHidden();
         }

@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2027-01-01 | 3451 | `Benutzermenue`: pages whose menu entry lies in the application itself, such as the start page, report the version of the application instead of `dev`. Test in `BenutzermenueTest` |
 | 2027-01-01 | 3451 | Contract `ch.plaintext.BenutzermenuBeitrag` (root-interfaces), bean `benutzermenue` (root-web) for both page frames. `MenuItemImpl.version` from the jar manifest of the annotated class, otherwise of the jar named in `quelle`, read once per jar. `pt-seite.js` takes page, module and version from `#inhalt` after an exchange. No migration, no header changed. Tests in `BenutzermenueTest` and `TopbarJeMandatPlaywrightIT` |
 | 2027-01-01 | 3449 | `UserPreferencesBackingBean` never changes the settings object the requests of a session share; each change replaces it with a copy (lock in memory only, never around the database). After a version conflict it saves its own state again, and a newer state is written too. `UserPreferencesRestController` writes only through this bean. `SimpleStorableConverter` throws instead of returning `null`. Tests `EinstellungenGleichzeitigTest` and `EinstellungenGleichzeitigIT`. No migration |
 | 2026-12-31 | 3448 | `SetupSeite`, `AdminEinstellungenSeite` (admin-settings) and `StartseiteSetup` (webapp) replace the settings pages and their beans. `Geheim` decides which value stays hidden, `Eingaben` what changed. Old addresses lead on. No migration |
