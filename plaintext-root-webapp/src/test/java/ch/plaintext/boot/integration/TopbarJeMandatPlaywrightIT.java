@@ -8,11 +8,13 @@ import ch.plaintext.boot.plugins.jsf.userprofile.UserPreference;
 import ch.plaintext.boot.plugins.jsf.userprofile.UserPrefsSimpleStorage;
 import ch.plaintext.boot.plugins.security.model.MyUserEntity;
 import ch.plaintext.boot.plugins.security.persistence.MyUserRepository;
+import ch.plaintext.BenutzermenuBeitrag;
 import ch.plaintext.PlaintextSecurity;
 import ch.plaintext.settings.ISettingsService;
 import ch.plaintext.testsupport.EmbeddedPg;
 import com.microsoft.playwright.Browser;
 import com.microsoft.playwright.BrowserType;
+import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
 import com.microsoft.playwright.Playwright;
 import org.junit.jupiter.api.AfterAll;
@@ -27,6 +29,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import org.springframework.stereotype.Component;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -51,7 +54,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "spring.docker.compose.enabled=false", "plaintext.cron.default-enabled=false", "plaintext.cron.default-startup=false",
         "plaintext.menu.scan-package=ch.plaintext,beispiel", "plaintext.oberflaeche.topbar-rollen=KASSE",
-        "plaintext.oberflaeche.farbwahl=false"})
+        "plaintext.oberflaeche.farbwahl=false", "plaintext.security.page-guard.aliases.einladen=beispiel"})
 @ActiveProfiles("test")
 @Import(BeispielSeite.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -180,6 +183,58 @@ class TopbarJeMandatPlaywrightIT {
         assertThat(seite.locator(".layout-topbar")).isVisible();
         assertEquals(List.of(), jsFehler);
         seite.context().close();
+    }
+
+    /** Karte 3451: entry of a module, only for the people of one test. */
+    @Component
+    @ConditionalOnProperty("plaintext.oberflaeche.topbar-rollen")
+    static class BeitragProbe implements BenutzermenuBeitrag {
+        @Autowired PlaintextSecurity security;
+
+        @Override public String id() { return "probe"; }
+        @Override public String text() { return "Notiz"; }
+        @Override public String icon() { return "pi pi-comment"; }
+        @Override public String skript() { return "/jakarta.faces.resource/probe.js.xhtml?ln=beitrag"; }
+        @Override public boolean sichtbar() { return security.getUser().startsWith("tb-beitrag"); }
+    }
+
+    /**
+     * Karte 3451: the entry of a module in the user menu or the footer, on a JSF page ({@code einladen}) and on one without
+     * JSF. Its script knows module, version and page, and the headers of root allow a picture of the screen.
+     */
+    @ParameterizedTest(name = "{0} {1} {2}px {3}")
+    @CsvSource({"einladen, beta, 1440, light", "einladen, beta, 390, dark", "einladen, alpha, 390, light",
+            "beispiel, beta, 1440, dark", "beispiel, beta, 390, light", "beispiel, alpha, 1440, light"})
+    void punktEinesModulsMitSkript(String name, String mandat, int breite, String modus) {
+        Page seite = angemeldet("tb-beitrag-" + mandat + modus + breite, mandat, modus, breite, "USER", "BEISPIEL");
+        seite.navigate(url("/" + name + ".html?geheim=42"));
+        boolean leiste = mandat.equals("beta");
+        if (leiste) {
+            seite.locator("#user-menu-button").click();
+        }
+        Locator punkt = seite.locator("[data-pt-beitrag=probe]");
+        assertThat(punkt).hasText("Notiz");
+        assertThat(punkt).isVisible();
+        bild(seite, "beitrag-" + name + "-" + mandat, modus, breite);
+        assertEquals("", punkt.evaluate("e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 36 ? '' : JSON.stringify(r); }"), "im Bild");
+        punkt.click();
+        assertThat(seite.locator("body")).hasAttribute("data-probe", "beispiel|dev|" + name + ".html|csrf");
+        if (leiste) {
+            assertThat(seite.locator("#user-menu-dropdown")).isHidden();
+        }
+        if (name.equals("beispiel")) { // a form that leads to another page exchanges only #inhalt, the button follows
+            seite.evaluate("() => { const f = document.createElement('form'); f.action = '/myuser.html'; document.getElementById('inhalt').append(f); htmx.process(f); f.requestSubmit(); }");
+            assertThat(seite.locator("[data-pt-beitrag=probe]")).hasAttribute("data-seite", "myuser.html");
+            assertThat(seite.locator("[data-pt-beitrag=probe]")).hasAttribute("data-modul", "");
+        }
+        assertEquals(true, seite.evaluate("document.featurePolicy.allowsFeature('display-capture')"), "Bildschirmaufnahme");
+        assertEquals(List.of(), jsFehler);
+        seite.context().close();
+
+        Page andere = angemeldet("tb-ohne-" + mandat + modus + breite, mandat, modus, breite, "USER", "BEISPIEL");
+        andere.navigate(url("/" + name + ".html"));
+        assertThat(andere.locator("[data-pt-beitrag], script[src*=probe]")).hasCount(0);
+        andere.context().close();
     }
 
     private static void bild(Page seite, String name, String modus, int breite) {

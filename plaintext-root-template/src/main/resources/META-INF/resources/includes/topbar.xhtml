@@ -204,6 +204,15 @@
                                     </a>
                                 </li>
                             </ui:repeat>
+                            <!-- Karte 3451: Punkte der Module (BenutzermenuBeitrag), ihr Skript lädt template.xhtml -->
+                            <ui:repeat value="#{benutzermenue.punkte}" var="b" rendered="#{benutzermenue != null}">
+                                <li role="menuitem">
+                                    <button type="button" class="topbar-dropdown-item" data-pt-beitrag="#{b.id}" data-modul="#{b.modul}" data-version="#{b.version}" data-seite="#{b.seite}">
+                                        <i class="#{b.icon}"/>
+                                        <span>#{i18n.t(b.text)}</span>
+                                    </button>
+                                </li>
+                            </ui:repeat>
                             <ui:fragment rendered="#{oberflaeche == null or oberflaeche.topbarApiToken}">
                                 <li role="menuitem">
                                     <a href="api-token.html" class="topbar-dropdown-item">

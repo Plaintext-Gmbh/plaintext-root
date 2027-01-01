@@ -3,6 +3,12 @@
  * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
 package ch.plaintext.boot.menu;
 
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.jar.Attributes;
+import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import ch.plaintext.MenuVisibilityProvider;
 import ch.plaintext.modules.ModuleEnablementProvider;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +52,40 @@ class MenuItemImplTest {
 
     @Nested
     class DefaultValues {
+
+        @Test
+        void versionKommtAusDemJarDerKlasse() {
+            assertNotNull(MenuItemImpl.versionVon(Test.class));
+            assertNull(MenuItemImpl.versionVon(MenuItemImplTest.class), "ohne Jar");
+        }
+
+        /** An entry created by a module itself, like those of the script pages, sets only the source. */
+        @Test
+        void versionKommtSonstAusDemManifestDerQuelle() {
+            assertEquals(MenuItemImpl.versionVon(Test.class), ausQuelle(MenuItemImpl.quelleVon(Test.class)));
+            assertEquals("dev", ausQuelle(MenuItemImpl.quelleVon(MenuItemImplTest.class)), "Ordner mit Klassen");
+            assertEquals("dev", ausQuelle(null));
+            assertEquals("dev", ausQuelle("file:/gibt/es/nicht.jar"));
+        }
+
+        @Test
+        void jedesJarWirdNurEinmalGelesen(@TempDir Path ordner) throws Exception {
+            Path jar = ordner.resolve("modul.jar");
+            Manifest manifest = new Manifest();
+            manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+            manifest.getMainAttributes().put(Attributes.Name.IMPLEMENTATION_VERSION, "1.1.1");
+            new JarOutputStream(Files.newOutputStream(jar), manifest).close();
+            String quelle = jar.toUri().toString();
+            assertEquals("1.1.1", ausQuelle(quelle));
+            Files.delete(jar);
+            assertEquals("1.1.1", ausQuelle(quelle), "ein zweiter Eintrag desselben Jars");
+        }
+
+        private String ausQuelle(String quelle) {
+            MenuItemImpl m = new MenuItemImpl();
+            m.setQuelle(quelle);
+            return m.getVersion();
+        }
 
         @Test
         void shouldHaveDefaultOrder() {

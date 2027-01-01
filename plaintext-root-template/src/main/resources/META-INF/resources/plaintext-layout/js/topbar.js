@@ -47,9 +47,11 @@
 
         // Alles zuklappen, was weder gerade umgeschaltet wird noch den Klick enthaelt
         // (ein Klick IM Menue — etwa auf "Als gelesen markieren" — darf es nicht schliessen).
+        // Karte 3451: ein Punkt eines Moduls oeffnet etwas ueber der Seite, da stuende das Menue im Weg.
+        var beitrag = ziel && ziel.closest('[data-pt-beitrag]');
         document.querySelectorAll('[data-pt-dropdown]').forEach(function (b) {
             var dd = menueVon(b);
-            if (dd && b !== ausloeser && !dd.contains(e.target)) {
+            if (dd && b !== ausloeser && (beitrag || !dd.contains(e.target))) {
                 dd.style.display = 'none';
             }
         });

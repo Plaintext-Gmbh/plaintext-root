@@ -74,7 +74,7 @@ random password is shown nowhere. On a local development database:
 | [Translations](docs/TRANSLATIONS.md) | German as the key, the CSV for the other languages |
 | [Adjustable table without JSF](docs/ui/ADJUSTABLE_TABLE.md) | The same for Thymeleaf pages, and how to convert a JSF table |
 | [Table settings](docs/pt-tableSettings-einsetzen.md) | Columns, widths and profiles per user |
-| [Search](docs/SEARCH.md), [deep links](docs/DEEPLINKS.md), [tours](docs/ui/TOUREN.md) | Hits for the global search, links to one record, guided tours |
+| [Search](docs/SEARCH.md), [deep links](docs/DEEPLINKS.md), [tours](docs/ui/TOUREN.md), [user menu](docs/ui/BENUTZERMENUE.md) | Hits for the global search, links to one record, guided tours, an entry in the user menu |
 | [Flyway migrations](docs/FLYWAY_MIGRATIONS.md) | Name and write a migration |
 | [Connections between modules](docs/CONNECTIONS.md) | Link modules by publish and subscribe; says what is built and what is planned |
 | [Optional modules](docs/OPTIONAL_MODULES.md) | Which modules an instance can choose or leave out |

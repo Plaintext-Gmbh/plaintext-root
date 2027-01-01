@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3451: a module can add an entry to the user menu of every page, with and without JSF, together with its script
+  (`BenutzermenuBeitrag`, [guide](docs/ui/BENUTZERMENUE.md)). The script learns page, module and version. Without such a bean
+  nothing changes.
+
 ## [3.258.0] - 2027-01-01
 
 ## [3.257.0] - 2027-01-01

@@ -11,6 +11,9 @@
                 <ui:repeat value="#{oberflaeche.benutzermenue}" var="b" rendered="#{oberflaeche != null}">
                     <a href="#{b.url}">#{i18n.t(b.text)}</a>
                 </ui:repeat>
+                <ui:repeat value="#{benutzermenue.punkte}" var="b" rendered="#{benutzermenue != null}">
+                    <button type="button" data-pt-beitrag="#{b.id}" data-modul="#{b.modul}" data-version="#{b.version}" data-seite="#{b.seite}">#{i18n.t(b.text)}</button>
+                </ui:repeat>
                 <ui:fragment rendered="#{oberflaeche == null or oberflaeche.topbarApiToken}">
                     <a href="api-token.html">#{i18n.t('API Token')}</a>
                 </ui:fragment>

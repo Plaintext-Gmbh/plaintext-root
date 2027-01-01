@@ -8,6 +8,7 @@
     color: var(--text-color); text-decoration: none; gap: 0.75rem;
     transition: background-color 0.2s;
 }
+button.topbar-dropdown-item { box-sizing: border-box; width: 100%; border: 0; background: transparent; font: inherit; cursor: pointer; }
 .topbar-dropdown-item:hover { background-color: var(--surface-hover); }
 .topbar-dropdown-item small {
     font-size: 0.7rem; opacity: 0.6; text-transform: uppercase; margin-left: auto;

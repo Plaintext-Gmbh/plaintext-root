@@ -55,6 +55,7 @@
                     <ul id="user-menu-dropdown" class="topbar-dropdown" style="display:none;">
                         <li><a th:href="@{/myuser.html}" class="topbar-dropdown-item"><i class="pi pi-user"></i><span th:text="${i18n.text('Mein Profil')}"></span></a></li>
                         <li th:each="e : ${o.benutzermenue}"><a th:href="${e.url}" class="topbar-dropdown-item"><i class="pi pi-link"></i><span th:text="${i18n.text(e.text)}"></span></a></li>
+                        <li th:each="e : ${@benutzermenue.punkte}"><button type="button" class="topbar-dropdown-item" th:attr="data-pt-beitrag=${e.id},data-modul=${e.modul},data-version=${e.version},data-seite=${e.seite}"><i th:class="${e.icon}"></i><span th:text="${i18n.text(e.text)}"></span></button></li>
                         <li th:if="${o.topbarApiToken}"><a th:href="@{/api-token.html}" class="topbar-dropdown-item"><i class="pi pi-key"></i><span th:text="${i18n.text('API Token')}"></span></a></li>
                     </ul>
                 </li>
@@ -122,6 +123,7 @@
 <nav th:fragment="konto(p)" class="pt-konto" th:aria-label="${i18n.text('Benutzerkonto')}" th:hx-headers='|{"X-CSRF-TOKEN":"${_csrf.token}"}|' hx-swap="none">
     <a th:href="@{/myuser.html}" th:text="${i18n.text('Mein Profil')}"></a>
     <a th:each="e : ${@oberflaeche.benutzermenue}" th:href="${e.url}" th:text="${i18n.text(e.text)}"></a>
+    <button type="button" th:each="e : ${@benutzermenue.punkte}" th:attr="data-pt-beitrag=${e.id},data-modul=${e.modul},data-version=${e.version},data-seite=${e.seite}" th:text="${i18n.text(e.text)}"></button>
     <a th:if="${@oberflaeche.topbarApiToken}" th:href="@{/api-token.html}" th:text="${i18n.text('API Token')}"></a>
     <span th:if="${@i18nService.i18nEnabled}" class="pt-konto-sprache">
         <button type="button" th:each="l : ${@i18nService.availableLanguages}" th:lang="${l}" th:text="${l}" th:title="${i18n.text('Sprache wechseln')}"
