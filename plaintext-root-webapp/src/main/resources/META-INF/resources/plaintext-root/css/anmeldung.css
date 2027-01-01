@@ -59,6 +59,8 @@ details li { margin-bottom: .4rem; }
 .andere { margin-top: .3rem; }
 
 footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--linie); font-size: .9rem; display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; }
+footer .admin { color: var(--leise); text-decoration: none; }
+footer .admin:hover, footer .admin:focus-visible { text-decoration: underline; }
 .neben form { display: block; }
 
 @media (min-width: 760px) {

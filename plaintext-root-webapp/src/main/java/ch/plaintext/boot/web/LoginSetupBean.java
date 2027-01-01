@@ -84,6 +84,10 @@ public class LoginSetupBean implements Serializable {
     @Value("${plaintext.login.art:}")
     private String art = "";
 
+    /** Karte 3453: the card is the side for staff then, new accounts come from the own pages under {@code /anmelden}. */
+    @Value("${plaintext.email-anmeldung.admin-link:false}")
+    private boolean adminLink;
+
     /** For modules: one way to the sign-in, no separate «Konto anlegen». */
     public boolean isEmailCodeActive() {
         return "email-code".equals(art);
@@ -249,6 +253,9 @@ public class LoginSetupBean implements Serializable {
     }
 
     public boolean isSelfRegistrationActive() {
+        if (adminLink && isEmailCodeActive()) {
+            return false;
+        }
         try {
             return setupConfigService.isSelfRegistrationEnabledAnywhere();
         } catch (Exception e) {

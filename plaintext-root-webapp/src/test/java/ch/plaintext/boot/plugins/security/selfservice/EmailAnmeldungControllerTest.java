@@ -108,6 +108,19 @@ class EmailAnmeldungControllerTest {
         mvc.perform(get("/anmelden/passwort")).andExpect(status().isSeeOther()).andExpect(header().string("Location", "/anmelden"));
     }
 
+    @Test
+    @DisplayName("Karte 3453: der Link Admin nur mit der Einstellung und nur auf den eigenen Seiten; der Passwortweg bleibt offen")
+    void adminLink() throws Exception {
+        String link = "<footer><a class=\"admin\" href=\"/login.html?admin=1&amp;lang=de\">Admin</a></footer>";
+        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).doesNotContain("admin=1").contains("Mit Passwort anmelden");
+        props.setAdminLink(true);
+        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).contains(link).doesNotContain("Mit Passwort anmelden");
+        assertThat(mvc.perform(get("/anmelden/passwort")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .contains(link).contains("name=\"password\"");
+        when(wege.emailCode()).thenReturn(false);
+        assertThat(mvc.perform(get("/anmelden")).andReturn().getResponse().getContentAsString()).doesNotContain("admin=1");
+    }
+
     @SuppressWarnings("unchecked")
     private static <T> ObjectProvider<T> anbieter(T bean) {
         ObjectProvider<T> p = mock(ObjectProvider.class);
