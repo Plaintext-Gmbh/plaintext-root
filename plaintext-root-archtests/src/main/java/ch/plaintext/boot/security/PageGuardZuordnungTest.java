@@ -21,12 +21,15 @@ import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.PropertySource;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.DefaultResourceLoader;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.core.type.MethodMetadata;
+import org.springframework.core.type.classreading.MetadataReaderFactory;
+import org.springframework.core.type.classreading.SimpleMetadataReaderFactory;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,9 +43,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
-import java.util.TreeSet;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -368,25 +371,54 @@ class PageGuardZuordnungTest {
     /**
      * Seiten ohne View (Karte 3450): jede Adresse auf {@code .html} in einem {@code @Controller}, kanonischer Name -> Klasse.
      * Gelesen wird die Klassendatei, nicht die Klasse: eine fehlende optionale Abhaengigkeit liesse sonst Seiten still weg.
+     * Geerbte Methoden und ein geerbtes {@code @RequestMapping} der Klasse zaehlen wie in Spring MVC mit.
      */
     static Map<String, String> controllerSeiten(ClassLoader lader) {
         Map<String, String> ergebnis = new TreeMap<>();
+        SimpleMetadataReaderFactory leser = new SimpleMetadataReaderFactory(new DefaultResourceLoader(lader));
         for (BeanDefinition definition : klassenMit(Controller.class, lader)) {
             if (String.valueOf(definition.getResourceDescription()).contains("/test-classes/")) {
                 continue;
             }
-            AnnotationMetadata klasse = ((AnnotatedBeanDefinition) definition).getMetadata();
-            for (MethodMetadata methode : klasse.getAnnotatedMethods(RequestMapping.class.getName())) {
-                for (String basis : pfade(klasse)) {
-                    for (String pfad : pfade(methode)) {
-                        if ((basis + pfad).endsWith(".html")) {
-                            ergebnis.putIfAbsent(PageAccessGuardService.kanonisch(basis + pfad), klasse.getClassName());
+            List<AnnotationMetadata> typen = new ArrayList<>();
+            mitObertypen(((AnnotatedBeanDefinition) definition).getMetadata(), leser, typen);
+            String[] basen = typen.stream().filter(t -> t.hasAnnotation(RequestMapping.class.getName())).findFirst()
+                    .map(PageGuardZuordnungTest::pfade).orElse(new String[]{""});
+            Set<String> pfade = new TreeSet<>(List.of(basen)); // auch ohne eine einzige lesbare Methode eine Seite
+            for (AnnotationMetadata typ : typen) {
+                for (MethodMetadata methode : typ.getAnnotatedMethods(RequestMapping.class.getName())) {
+                    for (String basis : basen) {
+                        for (String pfad : pfade(methode)) {
+                            pfade.add(basis + pfad);
                         }
                     }
                 }
             }
+            pfade.stream().filter(p -> p.endsWith(".html"))
+                    .forEach(p -> ergebnis.putIfAbsent(PageAccessGuardService.kanonisch(p), typen.getFirst().getClassName()));
         }
         return ergebnis;
+    }
+
+    /** Die Klasse, dann ihre Oberklassen und Schnittstellen. */
+    private static void mitObertypen(AnnotationMetadata typ, MetadataReaderFactory leser, List<AnnotationMetadata> typen) {
+        typen.add(typ);
+        List<String> ober = new ArrayList<>(List.of(typ.getInterfaceNames()));
+        if (typ.getSuperClassName() != null) {
+            ober.addFirst(typ.getSuperClassName());
+        }
+        for (String name : ober) {
+            if (name.startsWith("java.")) {
+                continue;
+            }
+            AnnotationMetadata gelesen;
+            try {
+                gelesen = leser.getMetadataReader(name).getAnnotationMetadata();
+            } catch (IOException e) {
+                continue; // ohne diesen Obertyp laedt auch der Controller nicht, er liefert also keine Methode daraus aus
+            }
+            mitObertypen(gelesen, leser, typen);
+        }
     }
 
     private static String[] pfade(AnnotatedTypeMetadata stelle) {

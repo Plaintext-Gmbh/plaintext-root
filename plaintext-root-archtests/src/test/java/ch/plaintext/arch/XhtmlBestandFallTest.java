@@ -38,7 +38,14 @@ class XhtmlBestandFallTest {
     void emptyFolderIsRedAndSaysWhatToDo() {
         AssertionError e = assertThrows(AssertionError.class, () -> XhtmlBestand.pruefe(List.of(), JARS, Set.of()));
         assertTrue(e.getMessage().contains("diese Regel löschen"), e.getMessage());
-        assertThrows(AssertionError.class, () -> XhtmlBestand.pruefe(List.of(), Map.of(), Set.of()), "no jar at all is red too");
+    }
+
+    @Test
+    void noModuleJarIsRedEvenIfTheApplicationHasItsOwnXhtml() {
+        List<Path> eigene = List.of(Path.of("/repo/app/src/main/resources/META-INF/resources/a.xhtml"));
+        AssertionError e = assertThrows(AssertionError.class, () -> XhtmlBestand.pruefe(eigene, Map.of(), Set.of()));
+        assertTrue(e.getMessage().startsWith("Kein Modul-Jar"), e.getMessage());
+        assertDoesNotThrow(() -> XhtmlBestand.pruefe(eigene, Map.of("plaintext-modul-ohne", Set.of()), Set.of()), "a module without XHTML counts");
     }
 
     @Test
@@ -62,9 +69,11 @@ class XhtmlBestandFallTest {
     @Test
     void expectedFilesComeFromTheJars(@TempDir Path ordner) throws Exception {
         Path modul = jar(ordner.resolve("plaintext-modul-eins-1.2.3.jar"), "META-INF/resources/a.xhtml", "META-INF/resources/a.css");
+        Path ohne = jar(ordner.resolve("plaintext-modul-ohne-2.0.0.jar"), "templates/a.html");
         Path fremd = jar(ordner.resolve("primefaces-16.0.6.jar"), "META-INF/resources/x.xhtml");
-        try (URLClassLoader lader = new URLClassLoader(new URL[]{modul.toUri().toURL(), fremd.toUri().toURL()}, null)) {
-            assertEquals(Map.of("plaintext-modul-eins", Set.of("META-INF/resources/a.xhtml")), XhtmlBestand.ausModulJars(lader));
+        try (URLClassLoader lader = new URLClassLoader(new URL[]{modul.toUri().toURL(), ohne.toUri().toURL(), fremd.toUri().toURL()}, null)) {
+            assertEquals(Map.of("plaintext-modul-eins", Set.of("META-INF/resources/a.xhtml"), "plaintext-modul-ohne", Set.of()),
+                    XhtmlBestand.ausModulJars(lader));
         }
     }
 

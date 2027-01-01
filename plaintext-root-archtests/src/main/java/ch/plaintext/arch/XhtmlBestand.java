@@ -67,6 +67,7 @@ public final class XhtmlBestand {
     static void pruefe(Collection<Path> gelesen, Map<String, Set<String>> jars, Set<String> nichtEntpackt) {
         assertTrue(!gelesen.isEmpty(), "Keine XHTML-Datei gelesen: externe-module/ ist nicht entpackt oder die Suche greift ins Leere. "
                 + "Gibt es wirklich keine XHTML mehr, diese Regel löschen.");
+        assertTrue(!jars.isEmpty(), "Kein Modul-Jar auf dem Klassenpfad erkannt: der Abgleich hätte nichts zu vergleichen.");
 
         Set<String> soll = new TreeSet<>();
         jars.forEach((modul, pfade) -> {

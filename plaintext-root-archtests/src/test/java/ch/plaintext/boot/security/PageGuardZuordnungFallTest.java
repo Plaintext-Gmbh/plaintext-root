@@ -56,6 +56,29 @@ class PageGuardZuordnungFallTest {
         }
     }
 
+    abstract static class FallBasis {
+        @GetMapping
+        String zeige() {
+            return "fall";
+        }
+
+        @GetMapping("/fall-geerbt.html")
+        String geerbt() {
+            return "fall";
+        }
+    }
+
+    /** Path at the class, every method inherited. */
+    @Controller
+    @RequestMapping("/fall-nur-klasse.html")
+    static class FallNurKlasse extends FallBasis {
+    }
+
+    /** No path at the class, the inherited method brings its own. */
+    @Controller
+    static class FallErbt extends FallBasis {
+    }
+
     @TempDir
     Path ordner;
 
@@ -80,7 +103,7 @@ class PageGuardZuordnungFallTest {
 
     @Test
     void controllerPageWithoutRuleIsReported() throws Exception {
-        for (Class<?> k : List.of(FallSeite.class, FallDetail.class)) {
+        for (Class<?> k : List.of(FallSeite.class, FallDetail.class, FallBasis.class, FallNurKlasse.class, FallErbt.class)) {
             String datei = k.getName().replace('.', '/') + ".class";
             Path ziel = ordner.resolve(datei);
             Files.createDirectories(ziel.getParent());
@@ -95,11 +118,13 @@ class PageGuardZuordnungFallTest {
             }
         }) {
             Map<String, String> seiten = PageGuardZuordnungTest.controllerSeiten(lader);
-            assertTrue(seiten.keySet().containsAll(List.of("fall-liste", "fall-detail")), seiten.toString());
+            assertTrue(seiten.keySet().containsAll(List.of("fall-liste", "fall-detail", "fall-nur-klasse", "fall-geerbt")), seiten.toString());
             assertFalse(seiten.containsKey("fall-daten"), "no address on .html, no page");
 
             List<String> ohneRegel = PageGuardZuordnungTest.ohneRegel(guard("fall-liste.html"), seiten);
-            assertTrue(ohneRegel.stream().anyMatch(z -> z.startsWith("fall-detail ")), ohneRegel.toString());
+            for (String seite : List.of("fall-detail ", "fall-nur-klasse ", "fall-geerbt ")) {
+                assertTrue(ohneRegel.stream().anyMatch(z -> z.startsWith(seite)), seite + ohneRegel);
+            }
             assertTrue(ohneRegel.stream().noneMatch(z -> z.startsWith("fall-liste ")), ohneRegel.toString());
         }
     }
