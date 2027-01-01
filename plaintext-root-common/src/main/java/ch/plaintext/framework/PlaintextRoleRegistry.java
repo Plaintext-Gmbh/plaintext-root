@@ -166,4 +166,24 @@ public class PlaintextRoleRegistry {
         }
         return "";
     }
+
+    /**
+     * Karte 3456: does this provider, and no other module, declare the role? The mapping of roles to modules in the configuration
+     * ({@link ModuleRoleDeclarationProvider}) is no module and does not count.
+     *
+     * @param modul    a registered provider bean
+     * @param roleName role name in any spelling
+     */
+    public boolean gehoertNur(PlaintextRoleProvider modul, String roleName) {
+        if (modul == null || roleName == null || roleName.isBlank() || roleProviders == null) {
+            return false;
+        }
+        String gesucht = PlaintextRole.of(roleName).normalizedName();
+        List<PlaintextRoleProvider> wer = roleProviders.stream().filter(p -> !(p instanceof ModuleRoleDeclarationProvider)).filter(p -> {
+            Map<String, PlaintextRole> rollen = new LinkedHashMap<>();
+            collectFrom(p, rollen);
+            return rollen.containsKey(gesucht);
+        }).toList();
+        return wer.size() == 1 && wer.get(0) == modul;
+    }
 }

@@ -98,6 +98,18 @@ granted.
 
 Accounts with `root` or an operator role are edited and deleted by root only. A role that was already granted stays.
 
+### On a page of a module
+
+A module can give and take its own role on a page of its own, for example in its settings:
+
+```java
+rollenVergabe.setze(meinRoleProvider, "notiz", username, true);   // RollenVergabe and the provider bean are injected
+```
+
+Only ROOT may, and not while acting as somebody else. The role must be declared by this provider and by no other module; privileged
+roles are refused. All other roles of the account stay, and the change is logged like one in the user administration. A refusal is a
+`RollenVergabe.Abgelehnt` with a message for the person. The change reaches the session at the next sign-in.
+
 ## Reading roles from outside
 
 `GET /api/root/rollen[?modul=…]` and the MCP tool `list_roles` (`plaintext-modul-role-assignment`) list every role the instance knows,

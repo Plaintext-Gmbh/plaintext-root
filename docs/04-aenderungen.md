@@ -5,6 +5,7 @@ Newest first, one entry per PR, in English. Kept since 15 December 2026, before 
 
 | Date | Card | Change |
 |-------|-------|----------|
+| 2027-01-01 | 3456 | Contract `ch.plaintext.framework.RollenVergabe` (root-common), implemented by `BenutzerVerwaltung`; `PlaintextRoleRegistry.gehoertNur` decides whose role it is. No migration. Tests in `BenutzerVerwaltungTest` |
 | 2027-01-01 | 3451 | `Benutzermenue`: pages whose menu entry lies in the application itself, such as the start page, report the version of the application instead of `dev`. Test in `BenutzermenueTest` |
 | 2027-01-01 | 3451 | Contract `ch.plaintext.BenutzermenuBeitrag` (root-interfaces), bean `benutzermenue` (root-web) for both page frames. `MenuItemImpl.version` from the jar manifest of the annotated class, otherwise of the jar named in `quelle`, read once per jar. `pt-seite.js` takes page, module and version from `#inhalt` after an exchange. No migration, no header changed. Tests in `BenutzermenueTest` and `TopbarJeMandatPlaywrightIT` |
 | 2027-01-01 | 3453 | `plaintext.email-anmeldung.admin-link` (default off): link «Admin» in the footer of `EmailAnmeldungController`, `EmailAnmeldungWeiche` lets a browser with the cookie `plaintext-anmeldung-admin` stay on `login.xhtml`. No migration. Tests in `AdminLinkPlaywrightIT` and `EmailAnmeldungControllerTest` |

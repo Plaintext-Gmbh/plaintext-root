@@ -16,8 +16,11 @@ import ch.plaintext.boot.plugins.security.persistence.UserMandateRepository;
 import ch.plaintext.boot.plugins.security.selfservice.EmailAnmeldungController;
 import ch.plaintext.boot.plugins.security.service.AnmeldedatenWiderruf;
 import ch.plaintext.boot.plugins.security.service.KontosperreService;
+import ch.plaintext.framework.PlaintextRole;
+import ch.plaintext.framework.PlaintextRoleProvider;
 import ch.plaintext.framework.PlaintextRoleRegistry;
 import ch.plaintext.framework.PrivilegedRoleRules;
+import ch.plaintext.framework.RollenVergabe;
 import ch.plaintext.settings.ISetupConfigService;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.ServletContext;
@@ -57,7 +60,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class BenutzerVerwaltung {
+public class BenutzerVerwaltung implements RollenVergabe {
 
     private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
     /** Column width of {@code destructive_action_audit.detail}. */
@@ -87,7 +90,7 @@ public class BenutzerVerwaltung {
     private final ObjectProvider<ISetupConfigService> setup;
 
     /** Nothing was changed; the message is meant for the person. */
-    public static class Abgelehnt extends RuntimeException {
+    public static class Abgelehnt extends RollenVergabe.Abgelehnt {
         public Abgelehnt(String meldung) {
             super(meldung);
         }
@@ -402,6 +405,41 @@ public class BenutzerVerwaltung {
         if (!isRoot() && hatFremdesZusatzmandat(konto.getUsername())) {
             throw verweigert(MEHRMANDANTEN_KONTO_NUR_ROOT, konto.getId());
         }
+    }
+
+    // ---------- one role, for a page of a module ----------
+
+    @Override
+    public boolean setze(PlaintextRoleProvider modul, String rolle, String username, boolean geben) {
+        PlaintextRoleRegistry register = rollenRegister.getIfAvailable();
+        if (!isRoot() || security.isImpersonating() || register == null || !register.gehoertNur(modul, rolle)
+                || PrivilegedRoleRules.isPrivileged(rolle) || PrivilegedRoleRules.isNieVergebbar(rolle)) {
+            throw verweigert(KEINE_BERECHTIGUNG, username);
+        }
+        String name = PlaintextRole.of(rolle).normalizedName();
+        List<Runnable> danach = new ArrayList<>();
+        inTransaktion(() -> {
+            MyUserEntity konto = username == null ? null : konten.findByUsername(username);
+            if (konto == null) {
+                throw new Abgelehnt(KONTO_FEHLT);
+            }
+            Set<String> vorher = Set.copyOf(rollen(konto));
+            Set<String> neu = new HashSet<>(vorher);
+            boolean hat = vorher.stream().anyMatch(r -> ohnePraefix(r).equals(name));
+            if (hat == geben) {
+                return;
+            }
+            if (geben) {
+                neu.add(name);
+            } else {
+                neu.removeIf(r -> ohnePraefix(r).equals(name));
+            }
+            konto.setRoles(neu);
+            konten.save(konto);
+            danach.add(() -> protokolliereRollen(konto, vorher));
+        });
+        danach.forEach(Runnable::run);
+        return !danach.isEmpty();
     }
 
     // ---------- additional tenants ----------
