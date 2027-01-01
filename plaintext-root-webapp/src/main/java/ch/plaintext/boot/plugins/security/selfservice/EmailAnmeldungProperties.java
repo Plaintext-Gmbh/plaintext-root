@@ -42,6 +42,12 @@ public class EmailAnmeldungProperties {
      */
     private List<String> anbieter = List.of();
 
+    /**
+     * Karte 3453: an inconspicuous link «Admin» at the bottom of the own pages ({@code plaintext.login.art=email-code}) to the
+     * usual login card; «Mit Passwort anmelden» goes from the first page. Convenience only, every way keeps its switch.
+     */
+    private boolean adminLink;
+
     /** How long the browser remembers the address (only the address, only for the pages under {@code /anmelden}). */
     private Duration adresseMerken = Duration.ofDays(180);
 }

@@ -130,6 +130,13 @@ sends this mail too and is hidden while the way is off (Karte 3393).
 `plaintext.login.art: email-code` instead replaces the whole login page by `/anmelden` with pages of its own: `/login.html`
 leads there, `?modus=` and `?idp=` still open the former page. The setting is read at startup.
 
+With `admin-link: true` these pages carry a small link «Admin» in the footer to the usual login card, with every way that is
+switched on but without «Konto anlegen»; «Mit Passwort anmelden» then goes from the first page, the page `/anmelden/passwort` stays. The cookie
+`plaintext-anmeldung-admin` (HttpOnly, Secure, SameSite=Lax, until the browser closes) keeps the browser on the card after an
+error, a logout or an expired session. Opening any page under `/anmelden` deletes it, so choosing the e-mail way on the card
+leads back to the own pages. **The link is convenience, no protection:** the cookie proves nothing, both sides post to the same
+addresses with the same switches, locks and counters. The session stays the same, and with it the remembered target.
+
 Keep the session timeout (30 min) above `gueltig`, otherwise the session ends before the code. A form sent after the session has
 ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another page leads back to that page.
 
@@ -142,6 +149,7 @@ ended leads to the sign-in page with `pt-abgelaufen=1`; a public form of another
 | `mail-farbe` | `#2E7D32` | colour of the button in the mail |
 | `adresse-merken` | `180d` | how long the browser remembers the proven address |
 | `name` | `spring.application.name` | name of the application on the pages and in the mail, when no `AnmeldeRahmen` names one |
+| `admin-link` | `false` | link «Admin» to the login card, only with `plaintext.login.art: email-code` |
 | `anbieter` | empty | providers shown as «Weiter mit …», as aliases in Keycloak: `google,microsoft` |
 
 **Needed under *Root → Einstellungen → Anmeldung*, for the whole application.** Otherwise no mail leaves, and the page must not tell:

@@ -12,6 +12,11 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3453: an instance with `plaintext.login.art: email-code` can show a small link «Admin» on its sign-in pages that leads to the
+  usual login card (`plaintext.email-anmeldung.admin-link`, default off, [guide](docs/security/LOGIN_PATHS.md)). Without the setting
+  nothing changes.
+
 ## [3.259.0] - 2027-01-01
 
 ### Added

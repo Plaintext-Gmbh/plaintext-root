@@ -137,7 +137,7 @@ public class EmailAnmeldungController {
         if (karte()) {
             return "<a class=\"link\" href=\"/login.html\"><span aria-hidden=\"true\">&larr; </span>{{Andere Anmeldung}}</a>";
         }
-        return wege.offen(Weg.PASSWORT) ? "<a class=\"link\" href=\"/anmelden/passwort\">{{Mit Passwort anmelden}}</a>" : "";
+        return wege.offen(Weg.PASSWORT) && !props.isAdminLink() ? "<a class=\"link\" href=\"/anmelden/passwort\">{{Mit Passwort anmelden}}</a>" : "";
     }
 
     private String passwortSeite() {
@@ -572,6 +572,9 @@ public class EmailAnmeldungController {
         StringBuilder links = new StringBuilder();
         oberflaeche.getLinks().stream().filter(l -> l.getUrl() != null && !l.getUrl().isBlank())
                 .forEach(l -> links.append("<a href=\"").append(text(l.getUrl())).append("\">{{").append(text(l.getText())).append("}}</a> "));
+        if (!karte() && props.isAdminLink()) { // Karte 3453; the card itself does not ask the browser for the language
+            links.append("<a class=\"admin\" href=\"").append(EmailAnmeldungWeiche.ADMIN).append("&amp;lang=").append(sprache).append("\">{{Admin}}</a>");
+        }
         String name = text(anbieter().name());
         String html = """
                 <!DOCTYPE html>
