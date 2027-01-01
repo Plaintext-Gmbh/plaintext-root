@@ -14,6 +14,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
+import java.util.regex.Pattern;
 
 /**
  * One field of the edit dialog: its value as the text of an HTML field, and back.
@@ -25,6 +26,9 @@ import java.util.Date;
 public record EntityFeld(String name, String titel, String eingabe, boolean pflicht, String wert, String fehler) {
 
     private static final int EINZEILIG = 100;
+
+    /** Plain digits only, as {@link #text} writes them: written out, a number with an exponent can be of any length. */
+    private static final Pattern KOMMAZAHL = Pattern.compile("[+-]?(?=\\.?\\d)\\d{0,100}(?:\\.\\d{0,100})?");
 
     static EntityFeld von(FieldMetadata feld, Object wert) {
         String text = text(wert);
@@ -113,6 +117,9 @@ public record EntityFeld(String name, String titel, String eingabe, boolean pfli
             return Float.valueOf(text);
         }
         if (typ == BigDecimal.class) {
+            if (!KOMMAZAHL.matcher(text).matches()) {
+                throw new NumberFormatException("not a plain number");
+            }
             return new BigDecimal(text);
         }
         if (typ == LocalDate.class) {
