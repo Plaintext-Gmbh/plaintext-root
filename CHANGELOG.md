@@ -12,6 +12,10 @@ exhaustive.
 
 ## [Unreleased]
 
+### Added
+- Karte 3456: a module can give and take the role it declares itself on a page of its own (`RollenVergabe`,
+  [guide](docs/ROLE_REGISTRY.md)). Only for ROOT; lock and log are those of the user administration.
+
 ## [3.261.0] - 2027-01-01
 
 ### Added

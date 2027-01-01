@@ -18,7 +18,11 @@ import ch.plaintext.boot.plugins.security.web.BenutzerVerwaltung.Abgelehnt;
 import ch.plaintext.boot.plugins.security.web.BenutzerVerwaltung.Eingabe;
 import ch.plaintext.boot.plugins.security.web.BenutzerVerwaltung.EntzugBestaetigen;
 import ch.plaintext.boot.plugins.security.web.BenutzerVerwaltung.Rolle;
+import ch.plaintext.framework.ModuleRoleDeclarationProvider;
+import ch.plaintext.framework.PlaintextRole;
+import ch.plaintext.framework.PlaintextRoleProvider;
 import ch.plaintext.framework.PlaintextRoleRegistry;
+import ch.plaintext.framework.RollenVergabe;
 import ch.plaintext.settings.ISetupConfigService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
@@ -627,5 +631,68 @@ class BenutzerVerwaltungTest {
         verwaltung.wechsleZu(5L);
         assertThatThrownBy(() -> verwaltung.wechsleZu(5L)).hasMessageContaining("bereits im Wechsel");
         verify(security, org.mockito.Mockito.times(2)).startImpersonation(5L);
+    }
+
+    // ---------- one role, for a page of a module (Karte 3456) ----------
+
+    private static PlaintextRoleProvider modul(String... rollen) {
+        return () -> Set.of(rollen);
+    }
+
+    private final PlaintextRoleProvider notiz = modul("notiz", "admin", "herdr", "mandat_x", "system", "geteilt");
+    private final PlaintextRoleProvider anderes = modul("anderes", "geteilt");
+
+    private void mitModulen() {
+        alsRoot();
+        ModuleRoleDeclarationProvider zuordnung = mock(ModuleRoleDeclarationProvider.class); // the configuration names the role as well
+        when(zuordnung.getDeclaredRoles()).thenReturn(Set.of(PlaintextRole.of("notiz")));
+        PlaintextRoleRegistry echt = new PlaintextRoleRegistry(List.of(notiz, anderes, zuordnung));
+        when(register.gehoertNur(any(), any())).thenAnswer(i -> echt.gehoertNur(i.getArgument(0), i.getArgument(1)));
+    }
+
+    @Test
+    void modulrolleGebenUndNehmen_alleAnderenRollenBleiben_mitProtokoll() {
+        mitModulen();
+        MyUserEntity k = konto(5, "beta", "user", "ROOT", "PROPERTY_MEHR", "unbekannt", "mandat_alt");
+        Set<String> vorher = Set.copyOf(k.getRoles());
+        assertThat(verwaltung.setze(notiz, "ROLE_Notiz", ANNA, true)).isTrue();
+        assertThat(k.getRoles()).containsAll(vorher).contains("notiz").hasSize(vorher.size() + 1);
+        assertThat(verwaltung.setze(notiz, "notiz", ANNA, true)).as("schon da").isFalse();
+        verify(audit).logDestructiveAction(eq("UI"), eq("USER_ROLES_CHANGED"), any(), eq("5"), contains("vergeben: [notiz]; durch: leitung@example.com"));
+        assertThat(verwaltung.setze(notiz, "notiz", ANNA, false)).isTrue();
+        assertThat(k.getRoles()).isEqualTo(vorher);
+        verify(audit).logDestructiveAction(any(), any(), any(), any(), contains("entzogen: [notiz]"));
+    }
+
+    @Test
+    void modulrolleNehmen_jedeSchreibweise() {
+        mitModulen();
+        MyUserEntity k = konto(5, "beta", "user", "ROLE_NOTIZ", "Notiz");
+        verwaltung.setze(notiz, "notiz", ANNA, false);
+        assertThat(k.getRoles()).contains("user").noneMatch(r -> r.toLowerCase().contains("notiz"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"anderes", "geteilt", "admin", "ROLE_ADMIN", "root", "herdr", "mandat_x", "system", "unbekannt", " "})
+    void modulrolle_nurDieEigeneUndKeinePrivilegierte(String rolle) {
+        mitModulen();
+        konto(5, "beta", "user");
+        assertThatThrownBy(() -> verwaltung.setze(notiz, rolle, ANNA, true)).isInstanceOf(RollenVergabe.Abgelehnt.class);
+        nichtsGeschrieben();
+    }
+
+    @Test
+    void modulrolle_nurRoot_nichtImWechsel_nurAngemeldeteModule() {
+        mitModulen();
+        konto(5, "alpha", "user");
+        assertThatThrownBy(() -> verwaltung.setze(modul("notiz"), "notiz", ANNA, true)).as("nicht registriert").isInstanceOf(Abgelehnt.class);
+        assertThatThrownBy(() -> verwaltung.setze(null, "notiz", ANNA, true)).isInstanceOf(Abgelehnt.class);
+        assertThatThrownBy(() -> verwaltung.setze(notiz, "notiz", "niemand@example.com", true)).isInstanceOf(Abgelehnt.class);
+        when(security.isImpersonating()).thenReturn(true);
+        assertThatThrownBy(() -> verwaltung.setze(notiz, "notiz", ANNA, true)).as("im Wechsel").isInstanceOf(Abgelehnt.class);
+        when(security.isImpersonating()).thenReturn(false);
+        when(security.ifGranted("ROLE_root")).thenReturn(false);
+        assertThatThrownBy(() -> verwaltung.setze(notiz, "notiz", ANNA, true)).as("ADMIN").isInstanceOf(Abgelehnt.class);
+        nichtsGeschrieben();
     }
 }
