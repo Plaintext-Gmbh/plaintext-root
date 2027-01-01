@@ -105,7 +105,12 @@ import static org.junit.jupiter.api.Assertions.fail;
  *       ({@code ausnahme.<kanonischer-view-name> = Grund}); ohne Datei gibt es keine. Heute hat
  *       kein Repo eine.</li>
  * </ul>
-  */
+ *
+ * <p><b>Karte 3450: Menuepunkte, die es erst zur Laufzeit gibt.</b> Meldet ein Modul seine Menuepunkte erst beim Start an, statt mit
+ * {@code @MenuAnnotation}, kennt dieser Test sie nicht. Solche Seiten stehen einzeln in derselben Vertragsdatei, mit der Klasse, die den
+ * Menuepunkt anmeldet, und dem Grund: {@code laufzeit.<seite> = <Klasse> | <Grund>}. Ob sie wirklich geschuetzt sind, muss der Consumer
+ * in der laufenden Anwendung zeigen, fuer jeden Eintrag derselben Datei.
+ */
 @Tag(ReactorLayout.NUR_APP)
 class PageGuardZuordnungTest {
 
@@ -165,23 +170,48 @@ class PageGuardZuordnungTest {
     static final String VERTRAG = "page-guard-vertrag.properties";
 
     private static Set<String> ausnahmenLaden() {
-        Properties p = new Properties();
-        try (InputStream in = PageGuardZuordnungTest.class.getClassLoader().getResourceAsStream(
-                "page-guard-vertrag.properties")) {
-            if (in == null) {
-                return Set.of();
-            }
-            p.load(in);
-        } catch (IOException e) {
-            throw new IllegalStateException("page-guard-vertrag.properties nicht lesbar", e);
-        }
         Set<String> ausnahmen = new TreeSet<>();
-        for (String k : p.stringPropertyNames()) {
+        for (String k : vertrag().stringPropertyNames()) {
             if (k.startsWith("ausnahme.")) {
                 ausnahmen.add(k.substring("ausnahme.".length()));
             }
         }
         return Set.copyOf(ausnahmen);
+    }
+
+    private static Properties vertrag() {
+        Properties p = new Properties();
+        try (InputStream in = PageGuardZuordnungTest.class.getClassLoader().getResourceAsStream(
+                "page-guard-vertrag.properties")) {
+            if (in != null) {
+                p.load(in);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("page-guard-vertrag.properties nicht lesbar", e);
+        }
+        return p;
+    }
+
+    private static final String LAUFZEIT = "laufzeit.";
+    private static final Pattern EINZELNE_SEITE = Pattern.compile("[A-Za-z0-9_/-]+");
+    private static final Pattern KLASSE_UND_GRUND = Pattern.compile("([\\w.$]+)\\s*\\|\\s*\\S.*");
+
+    /** Kanonische Namen der Seiten, deren Menuepunkt erst zur Laufzeit entsteht. Ein Muster, ein fehlender Grund oder eine fehlende Klasse ist rot. */
+    static Set<String> laufzeitSeiten(Properties vertrag, ClassLoader lader) {
+        Set<String> seiten = new TreeSet<>();
+        for (String k : vertrag.stringPropertyNames()) {
+            if (!k.startsWith(LAUFZEIT)) {
+                continue;
+            }
+            String seite = k.substring(LAUFZEIT.length());
+            Matcher wert = KLASSE_UND_GRUND.matcher(vertrag.getProperty(k).trim());
+            assertTrue(EINZELNE_SEITE.matcher(seite).matches() && wert.matches(),
+                    VERTRAG + ": «" + k + "» ist keine einzelne Seite mit Klasse und Grund (laufzeit.<seite> = <Klasse> | <Grund>)");
+            assertTrue(lader.getResource(wert.group(1).replace('.', '/') + ".class") != null,
+                    VERTRAG + ": die Klasse " + wert.group(1) + " zu «" + k + "» gibt es nicht auf dem Klassenpfad");
+            assertTrue(seiten.add(PageAccessGuardService.kanonisch(seite)), VERTRAG + ": «" + k + "» steht doppelt");
+        }
+        return seiten;
     }
 
     // ------------------------------------------------------------------ Test 1
@@ -196,12 +226,14 @@ class PageGuardZuordnungTest {
         int mindestens = ReactorLayout.mindestensFuerDiesenReactor(MINDESTENS_VIEWS_JE_REACTOR, MINDESTENS_VIEWS_SONST);
         pruefeUmfang(views, controller, mindestens);
         Map<String, String> seiten = zusammen(views, controller);
-        List<String> ohneRegel = ohneRegel(guard, seiten);
+        Set<String> laufzeit = laufzeitSeiten(vertrag(), lader);
+        List<String> ohneRegel = ohneRegel(guard, seiten, laufzeit);
 
         // Selbstauskunft: was wurde geprueft, und was bewusst nicht (Systemprompt 6.16).
         System.out.println("PageGuardZuordnungTest: " + seiten.size() + " ausgelieferte Seiten geprueft (" + views.size()
                 + " Views, " + controller.size() + " mit Controller), "
                 + FREMDE_AUSNAHMEN.size() + " fremde Ausnahme(n) uebersprungen " + FREMDE_AUSNAHMEN
+                + ", " + laufzeit.size() + " mit Menuepunkt erst zur Laufzeit " + laufzeit
                 + ", " + ohneRegel.size() + " ohne Regel.");
 
         if (!ohneRegel.isEmpty()) {
@@ -225,10 +257,10 @@ class PageGuardZuordnungTest {
                         + "dann sucht der Test an der falschen Stelle und ein gruener Lauf waere wertlos.");
     }
 
-    static List<String> ohneRegel(PageAccessGuardService guard, Map<String, String> seiten) {
+    static List<String> ohneRegel(PageAccessGuardService guard, Map<String, String> seiten, Set<String> laufzeit) {
         List<String> ohneRegel = new ArrayList<>();
         seiten.forEach((kanonisch, quelle) -> {
-            if (!FREMDE_AUSNAHMEN.contains(kanonisch) && !guard.istZugeordnet("/" + kanonisch + ".html")) {
+            if (!FREMDE_AUSNAHMEN.contains(kanonisch) && !laufzeit.contains(kanonisch) && !guard.istZugeordnet("/" + kanonisch + ".html")) {
                 ohneRegel.add(kanonisch + "   (" + quelle + ")");
             }
         });
@@ -281,17 +313,23 @@ class PageGuardZuordnungTest {
         Map<String, String> views = zusammen(ausgelieferteViews(lader), controllerSeiten(lader));
         PageAccessGuardService guard = guardAusEchterKonfiguration();
 
+        List<String> ueberfluessig = ueberfluessig(guard, views, FREMDE_AUSNAHMEN);
+        ueberfluessig.addAll(ueberfluessig(guard, views, laufzeitSeiten(vertrag(), lader)));
+        assertTrue(ueberfluessig.isEmpty(),
+                VERTRAG + " enthaelt Eintraege, die nicht mehr gebraucht werden — "
+                        + "bitte streichen:\n  " + String.join("\n  ", ueberfluessig));
+    }
+
+    static List<String> ueberfluessig(PageAccessGuardService guard, Map<String, String> seiten, Set<String> eintraege) {
         List<String> ueberfluessig = new ArrayList<>();
-        for (String ausnahme : FREMDE_AUSNAHMEN) {
-            if (!views.containsKey(ausnahme)) {
-                ueberfluessig.add(ausnahme + " — die View wird nicht mehr ausgeliefert");
-            } else if (guard.istZugeordnet("/" + ausnahme + ".xhtml")) {
-                ueberfluessig.add(ausnahme + " — die View hat inzwischen eine Regel");
+        for (String eintrag : eintraege) {
+            if (!seiten.containsKey(eintrag)) {
+                ueberfluessig.add(eintrag + " — die Seite wird nicht mehr ausgeliefert");
+            } else if (guard.istZugeordnet("/" + eintrag + ".xhtml")) {
+                ueberfluessig.add(eintrag + " — die Seite hat inzwischen eine Regel");
             }
         }
-        assertTrue(ueberfluessig.isEmpty(),
-                "FREMDE_AUSNAHMEN enthaelt Eintraege, die nicht mehr gebraucht werden — "
-                        + "bitte streichen:\n  " + String.join("\n  ", ueberfluessig));
+        return ueberfluessig;
     }
 
     // ------------------------------------------------------------------ Helfer

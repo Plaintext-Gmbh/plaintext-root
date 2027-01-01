@@ -22,6 +22,8 @@ import java.nio.file.Path;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -121,12 +123,45 @@ class PageGuardZuordnungFallTest {
             assertTrue(seiten.keySet().containsAll(List.of("fall-liste", "fall-detail", "fall-nur-klasse", "fall-geerbt")), seiten.toString());
             assertFalse(seiten.containsKey("fall-daten"), "no address on .html, no page");
 
-            List<String> ohneRegel = PageGuardZuordnungTest.ohneRegel(guard("fall-liste.html"), seiten);
+            List<String> ohneRegel = PageGuardZuordnungTest.ohneRegel(guard("fall-liste.html"), seiten, Set.of());
             for (String seite : List.of("fall-detail ", "fall-nur-klasse ", "fall-geerbt ")) {
                 assertTrue(ohneRegel.stream().anyMatch(z -> z.startsWith(seite)), seite + ohneRegel);
             }
             assertTrue(ohneRegel.stream().noneMatch(z -> z.startsWith("fall-liste ")), ohneRegel.toString());
         }
+    }
+
+    @Test
+    void pagesWithAMenuEntryAtRuntimeAreListedOneByOne() {
+        ClassLoader lader = getClass().getClassLoader();
+        String klasse = getClass().getName();
+        Set<String> gelistet = PageGuardZuordnungTest.laufzeitSeiten(vertrag("laufzeit.fallNeu", klasse + " | registers at start"), lader);
+        assertEquals(Set.of("fallneu"), gelistet);
+        assertEquals(Set.of(), PageGuardZuordnungTest.laufzeitSeiten(new Properties(), lader), "no file, no change");
+
+        Map<String, String> seiten = Map.of("fallneu", "x", "fallanders", "y", "fallmenue", "z");
+        PageAccessGuardService guard = guard("fallmenue.html");
+        assertEquals(List.of("fallanders   (y)"), PageGuardZuordnungTest.ohneRegel(guard, seiten, gelistet), "only the listed page is excused");
+
+        assertEquals(List.of(), PageGuardZuordnungTest.ueberfluessig(guard, seiten, gelistet));
+        assertEquals(1, PageGuardZuordnungTest.ueberfluessig(guard, seiten, Set.of("fallmenue")).size(), "has a rule by now");
+        assertEquals(1, PageGuardZuordnungTest.ueberfluessig(guard, seiten, Set.of("fallweg")).size(), "no longer delivered");
+    }
+
+    @Test
+    void patternsAndIncompleteEntriesAreRed() {
+        ClassLoader lader = getClass().getClassLoader();
+        String gut = getClass().getName() + " | reason";
+        for (Properties p : List.of(vertrag("laufzeit.fall*", gut), vertrag("laufzeit.", gut), vertrag("laufzeit.fall", getClass().getName()),
+                vertrag("laufzeit.fall", getClass().getName() + " | "), vertrag("laufzeit.fall", "ch.plaintext.GibtEsNicht | reason"))) {
+            assertThrows(AssertionError.class, () -> PageGuardZuordnungTest.laufzeitSeiten(p, lader), p.toString());
+        }
+    }
+
+    private static Properties vertrag(String schluessel, String wert) {
+        Properties p = new Properties();
+        p.setProperty(schluessel, wert);
+        return p;
     }
 
     private static PageAccessGuardService guard(String link) {
